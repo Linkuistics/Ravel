@@ -590,13 +590,16 @@ The retiring worker's digest and installed path blocked examples that used only 
 Scanning all Rust files also treated a newer integration test as a stale production binary, although Cargo could reuse that binary.
 Define freshness by the inputs of the executable that the example actually runs.
 Check both sides: a newer production input must refuse, and an unrelated newer test must pass.
-The controls use a scratch checkout with independent timestamps, so they do not alter the source they are measuring.
+The controls use a scratch checkout with independent timestamps, so they do not change the source they are measuring.
+
 The fresh review found that a path pattern could include tests when the checkout had an ancestor named `src`.
 Placing the scratch checkout under such an ancestor reproduced the false refusal.
-Include the surrounding path in a control when a check uses path patterns; selecting source directories before traversal avoids this dependency.
+Include the surrounding path in a control when a check uses path patterns.
+Selecting source directories before traversal avoids this dependency.
 The excerpt-checker controls also assumed that chapters 1–6 contained no excerpts after chapter 4 had gained one.
 A control over a changing document should require valid excerpts without freezing their count.
-Use a fixed fixture for the separate case of a document with no excerpts.
+
+Use a dedicated fixture for the separate case of a document with no excerpts.
 
 ### L41. Keep reader evidence separate from mechanical and model evidence
 
@@ -940,7 +943,8 @@ Session `configuration-names-k114`, 2026-10-29, extends this rule to comments an
 Classify what each occurrence names before replacing it. An operating-system cancellation policy is not an owner configuration script.
 A comment that names a historical JSON field or a deliberately rejected filename must retain that exact identifier.
 Check both the remaining old tokens and the new replacement phrases: an old-token search cannot find a wrong new phrase.
-The session reviewer found these errors in comments, the reference opening and a cancellation table; the mechanical corrections retain the existing contract.
+
+The session reviewer found these errors in comments, the reference opening and a cancellation table. The mechanical corrections retain the existing contract.
 
 **Additional session evidence:** `configuration-names-k113`, 2026-10-29,
 changed diagnostic codes and JSON fields. Retained-name explanations in
@@ -1072,6 +1076,7 @@ The trial also read beyond its stopping boundary during a later citation lookup.
 Proof `rhai-book-use-k96`, 2026-10-29, used physically bounded copies for a second trial in a separate leaf.
 The LLM ran the revised first example once and reported no instruction gap. The supervisor checked the captured result and unchanged inputs separately.
 The reader's first report described standard error before it read the captured output. Its unedited report and separate correction preserve that error.
+
 Read each observation before reporting it. A plausible diagnostic is not evidence of the actual stream.
 This trial supplies one model judgement and one execution result. It does not replace the owner's resumed read or establish novice comprehension.
 
@@ -1165,7 +1170,7 @@ The help and the specification already named the four classes. The chapter now n
 
 The same read found that the installed-layout table lacked the notice file that the installation now places.
 
-**Check:** For each list in a reference entry, name the source that defines it, such as a function, a constant or a manifest. Compare each item. A test that asserts the complement, such as names that stay grantable, is direct evidence.
+**Check:** For each list in a reference entry, name the source that defines it. Such a source can be a function, a constant or a manifest. Compare each item. A test that asserts the complement, such as names that stay grantable, is direct evidence.
 
 ### L73. Observe the property that tells two roles apart
 
@@ -1173,7 +1178,7 @@ A demonstration that two roles are separate must observe a property that differs
 When one executable has two roles, its name and its program path are the same in both. Such an observation cannot show which role acted.
 
 **Source:** Session evidence, `ravel-book-inside-k329`, 2026-11-11.
-**Ravel application:** Chapter 7's example shows that the Ravel CLI, not the Rhai worker, starts a harness run.
+**Ravel application:** Chapter 7's example shows that the Ravel CLI, not the Rhai worker, performs a harness run.
 `ps -o comm=` gave `ravel` for the parent. The worker is the same binary, so that value would be the same if the worker were the parent.
 The fakes now print `ps -o args=`. The Ravel CLI shows `ravel start-session`, and the worker shows `ravel-rhai-config-worker`.
 
@@ -1200,6 +1205,7 @@ For each example, list the inputs that the product reads outside the command's o
 **Source:** Session evidence, `ravel-book-inside-k329`, 2026-11-11.
 **Ravel application:** A Homebrew installation writes `share/ravel/installation.json`. With no `skills.sources`, Ravel then reads the default skill directory, also under `env -i` with an empty `HOME`.
 If that directory holds a source, the prompt gains a preamble. The checkout build has no record, so the examples check cannot see this.
+
 Proof `ravel-book-inside-k311` tested all complete examples with a copied
 executable, a real installation record and a valid default source. Eight
 examples in chapters 4 and 5 failed while the checkout-build check passed.
@@ -1208,7 +1214,7 @@ settings, and their setup and file inventories name that input. Chapter 7
 uses the same settings rule. The retired-format example refuses before skill
 resolution. The proof evidence records both builds' final results.
 
-**Check:** For each complete example, name each file that the product reads by the location of its executable, not by `HOME` or the working directory. Compare a claimed line that such a file can change.
+**Check:** For each complete example, name each file that the product finds through the location of its executable. Leave out files that it finds through `HOME` or the working directory. Compare a claimed line that such a file can change.
 
 ### L76. Check that an excerpt is still on the path that the text describes
 
@@ -1267,7 +1273,7 @@ A control copy that claimed 124 for the second example failed.
 
 ### L80. Treat the environment of a check as one of its inputs
 
-A test suite reads the environment of the shell that starts it. An exported variable can then do the work that the code under test should do.
+A test suite reads the environment of the shell that runs it. An exported variable can then do the work that the code under test should do.
 A mutant that removes that work still passes, and the suite fails for a reason that is not in the code.
 Before a check that a book reports, name the variables that the suite or its fakes read from the environment. Run the check without them, or say that they were set.
 
@@ -1360,12 +1366,12 @@ The chapter now states that reason, so a later check can find out whether the re
 **Check:** For each step, quote the sentence that gives its reason, or record that it has none.
 For each reason, name the state that it depends on and read that state in the external system. Remove a step whose reason no longer holds, and run the procedure again without it.
 
-### L86. Tell the readers of a fixed copy what changed
+### L86. Tell the readers of a frozen copy what changed
 
 A release can publish a copy of a document that nobody can change afterwards, such as a book for each version.
 An external change can then make an instruction in that copy stale, although the copy still names the current version.
 Correct the current text. Also tell the readers who followed the old instruction what changed and what to do.
-Name the fixed copy, the old instruction and the check that shows the new state.
+Name the frozen copy, the old instruction and the check that shows the new state.
 
 **Source:** Session evidence, `rhai-book-inside-k120`, 2026-11-14.
 
@@ -1375,14 +1381,14 @@ That reader's `PATH` then keeps `ravel@2` ahead of later upgrades of `ravel`.
 
 Chapter 3 now names that copy and the old step. It tells the reader to remove the directory from `PATH` and check `command -v ravel`.
 
-**Check:** List each fixed copy that the current text replaces, such as each published release of the document. Compare its instructions with the current text.
+**Check:** List each frozen copy that the current text replaces, such as each published release of the document. Compare its instructions with the current text.
 For each difference that an external change caused, find the sentence in the current text that tells the old copy's reader what to do.
 
-### L87. Separate evidence of current behavior from evidence of a transition
+### L87. Separate evidence of current behaviour from evidence of a transition
 
 A check of the current system can pass after its earlier form has disappeared.
 That result establishes what works now. It cannot establish that a conversion
-preserved the earlier behavior, or that an earlier file was kept unchanged.
+preserved the earlier behaviour, or that an earlier file was kept unchanged.
 When reporting a completed transition, name which claims require the earlier
 input and say whether that input was available. Keep those claims open until
 the input is recovered or the owner accepts a narrower completion criterion.
@@ -1593,7 +1599,7 @@ On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
 Such a tutorial might use only a formal structure.
 Explore readable steps with executable blocks and explicit prerequisites.
 Also explore shared state between steps, reset rules, and expected outputs or state checks.
-The existing Markdown example checker, `scripts/examples.sh`, is a starting point. No format is selected yet.
+The existing Markdown example checker, `scripts/examples.sh`, can serve as a base. No format is selected yet.
 
 Mechanical execution and the reader assessment are separate questions.
 The TestSubject lesson above states the owner's intended use of an LLM reader.
