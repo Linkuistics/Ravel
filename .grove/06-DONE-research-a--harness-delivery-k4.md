@@ -53,3 +53,17 @@ by the consumer's subject.
   Show where it fails, with a citation.
 - These harnesses change monthly. Give the date and version of each source.
 - Record silence where the search found no primary source.
+
+## Decisions (running log)
+
+- **Gemini CLI comes from mise, through Homebrew where Homebrew packages it.**
+  The owner wrote: "you should install gemini cli via mise", and then: "if it
+  installs via brew, prefer that installer via mise". mise drives Homebrew
+  only in the machine bootstrap, so `"brew:gemini-cli" = "latest"` in the
+  global mise configuration installs the machine copy (0.71.0). The mise
+  registry offers only the npm backend for a project pin. So
+  `launcher/mise.toml` pins `gemini = "0.71.1"` beside `claude` and `codex`,
+  because the launcher's tasks never rely on a global program. This repeats
+  the pattern of Claude Code and Codex: a Homebrew cask for the machine, and a
+  pin for the tasks. The root brief and `gemini-cli-trial-k33` now say that
+  only the sign-in remains.
