@@ -601,6 +601,15 @@ A control over a changing document should require valid excerpts without freezin
 
 Use a dedicated fixture for the separate case of a document with no excerpts.
 
+Combine `harness-delivery-k6`, 2026-11-26, found a long-sentence report that depended on the line wrapping.
+The same four-line paragraph gave a 28-word sentence as wrapped, and no finding when one line break was removed.
+The paragraph on one line gave no finding either.
+Controlled pairs with possessives and with a quotation across a line break did not reproduce it, so the cause is unknown.
+
+When a report disagrees with your own count, bisect it in a scratch copy.
+Join one line break at a time, and find the break that changes the report.
+Reword the reported sentences, and do not mark a departure for a count that a reader does not see.
+
 ### L41. Keep reader evidence separate from mechanical and model evidence
 
 Record the reader's words, location, progress, task performance and unreached material.
@@ -1406,6 +1415,41 @@ the task was closed.
 **Check:** For each preservation or equivalence claim in a transition report,
 name both compared inputs and the comparison result. If either input is
 missing, state the narrower claim that the available check supports.
+
+### L88. Resolve a skill's generic path against the component that owns the document
+
+A shared skill can name a repository-relative path, such as `docs/research/<slug>-b.md`.
+A product with several components keeps the documents of each component in its own directory.
+Read such a path relative to the component that owns the subject.
+When the task names a path, use the task's path.
+
+**Source:** Session evidence, `harness-delivery-k6`, 2026-11-26.
+
+**Ravel application:** The family skill of the research pack names `docs/research/<slug>-b.md`.
+The session `harness-delivery-k5` therefore wrote survey B to the root `docs/research/`.
+The combiner's task file named `launcher/docs/research/`, and the context map gives the root to product-wide records.
+The combiner moved the file without an edit.
+
+**Check:** For each new document, compare its directory with the path in the task file.
+Also compare it with the component directories in `CONTEXT-MAP.md`.
+
+### L89. Grade an agreement between two model-written sources by the independence of their evidence
+
+Two surveys from models can agree because both read one vendor page, or because both repeat one training corpus.
+An agreement on one source counts once.
+For each load-bearing agreed claim, name the evidence class of each source.
+Give a verdict: independent, shared source or single source.
+Test a claim that rests on documentation alone with the installed artefact, where a test is cheap.
+
+**Source:** Session evidence, `harness-delivery-k6`, 2026-11-26. The `grove-combine-research` skill states the rule: "Agreement without independent primary sourcing is a red flag, not a confirmation."
+
+**Ravel application:** The combined survey `launcher/docs/research/harness-delivery.md` grades each agreement.
+Both surveys took the Claude Code skill budgets from one documentation page, so the adapter measures them.
+Survey B proposed a Gemini CLI system settings path from the tagged documentation.
+One `gemini --help` run in a scratch home showed that the CLI skips such a file unless root owns it.
+
+**Check:** For each agreed claim in a combined document, find both bases and the verdict.
+For each verdict of shared source, find the measurement that a later step owes.
 
 ### Disposition of the task's candidate readings
 
