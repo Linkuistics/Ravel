@@ -46,3 +46,17 @@ by the consumer's subject.
 - The fallback to beat is "Lua 5.4 through `mlua` with vendored source". Show
   where it fails, with a citation.
 - Record silence where the search found no primary source.
+
+## Decisions (running log)
+
+- **The survey is `launcher/docs/research/lua-runtime-a.md`.** The family
+  skill names `docs/research/<slug>-a.md`. Lesson L88 reads that path against
+  the component that owns the subject. The design and implementation leaves
+  name the same path.
+- **Five helpers gathered the evidence, and this session checked 26 claims.**
+  Two helpers searched the web, one read the binding sources, and two ran
+  experiments in the scratch directory. No helper wrote in the repository.
+- **This leaf grows no tree and cuts no review.** The research family grows no
+  tree, and this node has no `research-b` or `combine-research` leaf. The
+  adversarial challenge falls to the `review-design` sibling that
+  `configuration-contract-k19` cuts.
