@@ -26,8 +26,10 @@ tests.
 
 ## Notes
 
-- Gemini CLI is not installed on the owner's machine. First, ask the owner to
-  install it and sign in. If the answer is pending, keep this leaf live.
+- Gemini CLI is installed, but nobody is signed in to it. The machine
+  bootstrap installs the Homebrew formula `gemini-cli`, and
+  `launcher/mise.toml` pins the copy that the tasks call. First, ask the
+  owner to sign in. If the answer is pending, keep this leaf live.
 - Do not mark the trial done before it ran. Fake-seam results are not evidence
   of a real trial.
 - This leaf sits after the work that does not use its result. The book and the

@@ -94,7 +94,7 @@ this order, and each increment leaves the product working.
    the releases. The owner's direction is one Ravel package that ships every
    component.
 9. **Gemini CLI trial** (`gemini-cli-trial`). The real trial waits for the
-   owner to install Gemini CLI and sign in. It sits after the work that does
+   owner to sign in to Gemini CLI. It sits after the work that does
    not use its result, and before the book and the release, which do.
 10. **Book and release** (`book`, `release`). The book follows its editorial
     pipeline, and the release ships migration notes.
@@ -203,8 +203,10 @@ each merged pack, and a release smoke without a separate Lua installation.
   the language.
 - **Fixtures.** Never publish the owner's configuration or secrets as test
   fixtures.
-- **Gemini CLI.** The owner's machine has no Gemini CLI yet. Its trials need an
-  installation and a sign-in first.
+- **Gemini CLI.** On 2026-11-26, the owner asked for Gemini CLI through mise.
+  The machine bootstrap installs the Homebrew formula `gemini-cli`, and
+  `launcher/mise.toml` pins a copy for the launcher's tasks. Its trials need
+  the owner's sign-in first.
 - **Research to commission.** Two questions need answers before the design.
   First, how far can one generic prompt delivery reach across harnesses, and
   what can one launch configure on each supported harness? Second, which Lua

@@ -40,6 +40,9 @@ docker-cli = "29.9.3"
 # The opt-in harness smoke tasks make one real call through each harness.
 claude = "2.1.322"
 codex = "0.172.0"
+# Gemini CLI is the third supported harness. The harness research reads its
+# help, and its real trial calls it.
+gemini = "0.71.1"
 # mise sets RUSTUP_TOOLCHAIN, which rustup ranks above rust-toolchain.toml, so
 # this entry names the same release, profile, components and targets as that
 # file. Keep the two identical.
