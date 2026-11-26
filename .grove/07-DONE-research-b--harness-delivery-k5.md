@@ -53,3 +53,34 @@ by the consumer's subject.
   Show where it fails, with a citation.
 - These harnesses change monthly. Give the date and version of each source.
 - Record silence where the search found no primary source.
+
+## Decisions (running log)
+
+- Keep this survey independent of the `research-a` artifact. Use the shared
+  brief and primary vendor sources, local pinned CLI help and reported failures.
+  Distinguish documentation claims, local observations and design implications.
+- The locally pinned launch surfaces are Claude Code 2.1.322, Codex CLI
+  0.172.0 and Gemini CLI 0.71.1. Their `--version` and `--help` commands ran
+  on 2026-11-26. These checks made no model calls and establish no real-trial
+  result or authentication success.
+- Write the independent survey to `docs/research/harness-delivery-b.md`, with
+  sections for every named consumer. Keep vendor documentation, historical
+  incident reports and adapter design implications distinct. A missing fixed
+  prompt limit or inheritance guarantee is recorded as a search limit rather
+  than supplied from inference.
+- Native skill loading and executable hooks have separate contracts. The
+  survey records collision rules, recovery budgets and hook trust/lifecycle
+  limits so the following design can choose explicit alternatives. It changes
+  no adapter, skill format or recorded architecture decision.
+
+## Deliverable and verification
+
+- [Independent survey B](../docs/research/harness-delivery-b.md).
+- Checked all six consumer sections and all five walk-away checks against the
+  brief. Every Markdown source reference resolves, with no unused definition.
+- All 47 source destinations returned HTTP 200. The survey's SHA-256 was
+  unchanged before and after that check:
+  `31d05aec9be7c9ad9a1f6da25b985c6846233492ac671751558e9caa3cf85a22`.
+- The pinned CLI help/version checks were read-only. No model calls,
+  authenticated harness trials or product test suites ran for this
+  documentation-only survey.
