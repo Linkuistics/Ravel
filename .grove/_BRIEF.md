@@ -190,6 +190,11 @@ each merged pack, and a release smoke without a separate Lua installation.
   unmerged changes. Its snapshot brings today's files only, so its private
   history stays private. The deletion of its local checkout removes the
   abandoned changes.
+- **The archived sources.** The six repositories of the first merge stage
+  are archived, and each README points to its place in Ravel. Five plugin
+  manifests in the packs still name their source repository in `repository`.
+  The pack conversion updates those fields. The writing pack sends failure
+  reports to Ravel's issues.
 - **The DesignSkills archive.** Once `main` holds DesignSkills, its source
   repository gets a README pointer to `packs/design/`. Then the leaf that
   lands it archives the repository on GitHub.
