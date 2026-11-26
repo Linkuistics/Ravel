@@ -32,6 +32,11 @@ The spec and the decision records settle each item below.
 - The one place that registers a configuration language. Removing Rhai later
   deletes its module and its tests, and changes only that place.
 - A table-oriented example and a programmable example.
+- A kind whose provider, model and effort a model chooses, through a harness
+  run. The contract states what the model reads, how Ravel checks its answer,
+  and what happens on a timeout, an invalid answer or an exhausted budget.
+  Static inspection and the evaluated preview show such a kind. The owner's
+  words are in the running log of `configuration-experience-k7`.
 
 ## Notes
 

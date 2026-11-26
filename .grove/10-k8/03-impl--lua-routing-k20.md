@@ -25,6 +25,9 @@ a `config.rhai` can route.
 - Tests at the command-line seam cover discovery, conflicts, host calls,
   modules, invalid values and errors. Others cover bounds, cancellation,
   protected paths and a script that runs a harness.
+- A test at the command-line seam routes a kind by a model's answer. A fake
+  harness gives the answer. The test covers a valid answer, an invalid answer
+  and a timeout, as the spec states.
 - The third-party notices include the Lua runtime and its bindings.
 - The book is not this leaf's. The root leaf `book` revises it.
 
