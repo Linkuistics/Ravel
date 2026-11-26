@@ -1451,6 +1451,27 @@ One `gemini --help` run in a scratch home showed that the CLI skips such a file 
 **Check:** For each agreed claim in a combined document, find both bases and the verdict.
 For each verdict of shared source, find the measurement that a later step owes.
 
+### L90. Record a silence only for a search that ran and a control that matched
+
+A survey records "no primary source found" as a finding, so that a later reader skips that search.
+That record is a measurement.
+It needs a search that ran, the terms that it used, and a control that found a known item with the same instrument.
+A helper's statement that it did not search is not silence. Run the search, or keep the question open.
+
+A search can also read clean because the instrument failed.
+Markup can split a quoted sentence in a fetched page, so remove the markup before you search for a quotation.
+
+**Source:** Session evidence, `lua-runtime-k18`, 2026-11-26.
+
+**Ravel application:** The build helper said that it did not search `mlua`'s issues for the `getrandom` link failure of Lua 5.5.
+The first draft of `launcher/docs/research/lua-runtime-a.md` still listed that question under silence.
+The session then searched for "getrandom" and "glibc", with "panic=abort" as a control that found mlua#628.
+In the same session, two searches of raw HTML found no match for exact quotations from the Lua manual and the Luau sandbox guide.
+Both quotations matched after the session removed the markup.
+
+**Check:** For each silence entry, find its search terms and a control that matched.
+For each quotation checked on a web page, find that the search ran on text without markup.
+
 ### Disposition of the task's candidate readings
 
 These dispositions concern session analysis recorded in the task mandate. They are not additional owner decisions.
