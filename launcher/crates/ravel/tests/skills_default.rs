@@ -17,14 +17,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use serde_json::{Value, json};
-use support::rhai::rhai_script;
+use support::lua::{UNPARSED, command, routed};
 use support::{Run, Sandbox, mkfifo, run, text, write};
 
 const RECORD: &str = "share/ravel/installation.json";
-
-/// A configuration script that cannot parse: a refusal before it proves that
-/// no worker evaluated the entry.
-const UNPARSED: &str = "export const SCHEMA_VERSION = 4;\nfn select(request, context) {\n";
 
 /// A sandbox with a Homebrew-shaped installation of the development build.
 ///
@@ -164,12 +160,7 @@ impl Fixture {
 
     /// A configuration script that launches `fake-agent` with the prompt.
     fn route(&self) {
-        self.personal_rhai(&rhai_script(
-            r#"fn select(request, context) {
-    #{ status: "selected", program: "fake-agent", args: [request.prompt],
-       provider: "fixture", model: "fixture", effort: "high", reason: "fixture" }
-}"#,
-        ));
+        self.personal_lua(&routed(&command("fake-agent", "{ ravel.prompt }")));
     }
 
     fn no_cache(&self) -> bool {
@@ -392,7 +383,7 @@ fn each_refusing_entry_refuses_as_skill_directory_invalid_and_no_worker_launches
     for (case, name, make) in refusing_rows() {
         let fixture = Fixture::new();
         fixture.linked_source("grove", "grove-core", &["skills"]);
-        fixture.personal_rhai(UNPARSED);
+        fixture.personal_lua(UNPARSED);
         let entry = fixture.directory.join(name);
         make(&fixture, &entry);
 
@@ -445,7 +436,7 @@ fn a_malformed_record_refuses_unless_the_settings_name_the_sources() {
         ),
     ] {
         fixture.record(&text_of_record);
-        fixture.personal_rhai(UNPARSED);
+        fixture.personal_lua(UNPARSED);
         let error = fixture.refused(3);
         assert_eq!(error["code"], "skill_directory_invalid", "{case}: {error}");
         assert_eq!(error["stage"], "skills", "{case}");
@@ -482,7 +473,7 @@ fn a_malformed_record_refuses_unless_the_settings_name_the_sources() {
 fn a_mandatory_reference_to_an_absent_default_source_refuses_as_missing() {
     let fixture = Fixture::new();
     fixture.linked_source("grove", "grove-core", &["skills"]);
-    fixture.personal_rhai(UNPARSED);
+    fixture.personal_lua(UNPARSED);
     fixture.settings(&json!({"skills": {"schemaVersion": 1, "mandatory": [
         {"source": "grove-core", "path": "skills/grove-core-skills/SKILL.md"},
         {"source": "writing", "path": "skills/w/SKILL.md"}

@@ -10,6 +10,7 @@
 //! proves a stop or a refusal has a firing control: the same configuration script under a
 //! change that makes it succeed.
 
+#[path = "support/rhai.rs"]
 mod support;
 
 use std::fs;

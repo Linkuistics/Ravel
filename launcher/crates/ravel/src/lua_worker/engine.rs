@@ -210,18 +210,22 @@ fn run(
     let config = routes::config(&state.kit, &value)
         .map_err(|problem| at_entry(problem.failure("load"), &state))?;
 
-    // The request record, then the context of the selection.
-    let request_record = request_record(&lua, &state, request).map_err(internal)?;
+    // The context of the selection, then the request record of the route
+    // functions. `load_context` receives its own copy of the request, so a
+    // change that it makes does not reach a route function
+    // (`docs/specs/skill-discovery.md`, *Evaluation order and reads*).
     let context = match &config.load_context {
         Some(loader) => {
             state.phase.set(Phase::Context);
-            Some(load_context(&lua, &state, &call, loader, &request_record)?)
+            let loader_request = request_record(&lua, &state, request).map_err(internal)?;
+            Some(load_context(&lua, &state, &call, loader, &loader_request)?)
         }
         None => match select_context.or_else(|| request.get("context")) {
             Some(value) => Some(convert::from_json(&lua, &state.kit, value).map_err(internal)?),
             None => None,
         },
     };
+    let request_record = request_record(&lua, &state, request).map_err(internal)?;
 
     state.phase.set(Phase::Selection);
     let kind = request

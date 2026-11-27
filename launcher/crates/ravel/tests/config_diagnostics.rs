@@ -1,9 +1,10 @@
-//! Public configuration diagnostics through the real CLI in a private home.
+//! Public configuration diagnostics through the real CLI in a private home,
+//! with a Lua configuration script.
 
 mod support;
 
 use serde_json::json;
-use support::rhai::{rhai_script, routing};
+use support::lua::{UNPARSED, command, config, routed};
 use support::{Sandbox, text};
 
 const OWNER_TEXT: &str = "policy_owner policy.select policyCode";
@@ -12,15 +13,21 @@ const OWNER_TEXT: &str = "policy_owner policy.select policyCode";
 fn configuration_refusals_use_schema_two_and_preserve_owner_values() {
     for loader in [false, true] {
         let sandbox = Sandbox::new();
-        let recorded = sandbox.recording_agent();
-        let function = if loader {
-            "load_context(request)"
+        let recorded = sandbox.recording("recording-agent");
+        let refusal = format!(
+            "ravel.refuse {{ code = {OWNER_TEXT:?}, message = {OWNER_TEXT:?}, remedy = {OWNER_TEXT:?} }}"
+        );
+        sandbox.personal_lua(&if loader {
+            config(
+                "",
+                &format!(
+                    "  load_context = function(request) return {refusal} end,\n  \
+                     otherwise = function() error(\"never select\") end,\n"
+                ),
+            )
         } else {
-            "select(request, context)"
-        };
-        sandbox.personal_rhai(&rhai_script(&(format!(
-            "fn {function} {{ #{{ status: \"refused\", code: {OWNER_TEXT:?}, message: {OWNER_TEXT:?}, remedy: {OWNER_TEXT:?} }} }}"
-        ) + if loader { "\nfn select(request, context) { throw \"never select\"; }" } else { "" })));
+            routed(&format!("function(request, context) return {refusal} end"))
+        });
         let document = sandbox.start(&["--kind", OWNER_TEXT, "--json"]).refusal(3);
         assert_eq!(document["schemaVersion"], 2, "{document}");
         let error = &document["error"];
@@ -33,15 +40,23 @@ fn configuration_refusals_use_schema_two_and_preserve_owner_values() {
             error["message"]
                 .as_str()
                 .unwrap()
-                .starts_with("the configuration script ")
+                .starts_with("the configuration script "),
+            "{error}"
         );
         assert!(error["message"].as_str().unwrap().ends_with(OWNER_TEXT));
         if loader {
-            assert_eq!(error["location"], "config.load_context");
-            assert_eq!(error["stage"], "context");
+            // A Lua report names the field of the configuration table.
+            assert_eq!(error["location"], "load_context", "{error}");
+            assert_eq!(error["stage"], "context", "{error}");
         }
         assert!(recorded.argv().is_none());
-        assert_eq!(std::fs::read_dir(&sandbox.tmp).unwrap().count(), 0);
+        // The record of the fake stays in `TMPDIR`, and no file of Ravel does.
+        let left: Vec<_> = std::fs::read_dir(&sandbox.tmp)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name())
+            .filter(|name| name.to_string_lossy().starts_with("ravel-"))
+            .collect();
+        assert!(left.is_empty(), "{left:?}");
 
         let plain = sandbox.start(&["--kind", OWNER_TEXT]);
         assert_eq!(plain.code, Some(3));
@@ -54,17 +69,18 @@ fn configuration_refusals_use_schema_two_and_preserve_owner_values() {
     }
 }
 
+/// The Lua contract has no write to standard error, so this case checks the
+/// prefix of the configuration's standard output only.
 #[test]
 fn notices_and_stream_prefixes_use_configuration_names_without_rewriting_output() {
     let sandbox = Sandbox::new();
-    sandbox.recording_agent();
-    let source = routing("[request.schemaVersion.to_string(), request.prompt]").replace(
-        "fn select(request, context) {",
-        &format!("fn select(request, context) {{ print({OWNER_TEXT:?}); debug({OWNER_TEXT:?});"),
-    );
-    let path = sandbox.personal_rhai(&source);
+    let recorded = sandbox.recording("recording-agent");
+    let path = sandbox.personal_lua(&routed(&format!(
+        "function(request, context) print({OWNER_TEXT:?}) return {} end",
+        command("recording-agent", "{ ravel.prompt }")
+    )));
     let report = sandbox.start(&["--kind", "check", "--json"]).report();
-    assert_eq!(report["schemaVersion"], 2);
+    assert_eq!(recorded.argv().unwrap(), ["p"]);
     assert_eq!(
         report["config"]["path"],
         text(&path.canonicalize().unwrap())
@@ -82,31 +98,25 @@ fn notices_and_stream_prefixes_use_configuration_names_without_rewriting_output(
             .stderr
             .contains(&format!("config stdout: {OWNER_TEXT}\n"))
     );
-    assert!(
-        plain
-            .stderr
-            .lines()
-            .any(|line| line.starts_with("config stderr:") && line.contains(OWNER_TEXT))
-    );
 }
 
 #[test]
 fn entry_and_engine_refusals_use_configuration_codes() {
     for (source, expected) in [
         (None, "config_missing"),
-        (Some("not valid Rhai !!!"), "config_parse_failed"),
+        (Some(UNPARSED), "config_parse_failed"),
         (
-            Some("export const SCHEMA_VERSION = 4; export const VERSION = \"v\";"),
+            Some("return { contract = 1, version = \"v\" }"),
             "config_invalid",
         ),
         (
-            Some("import \"missing\" as missing;"),
+            Some("local missing = require \"missing\"\nreturn missing"),
             "config_import_failed",
         ),
     ] {
         let sandbox = Sandbox::new();
         if let Some(source) = source {
-            sandbox.personal_rhai(source);
+            sandbox.personal_lua(source);
         }
         let document = sandbox.start(&["--kind", "check", "--json"]).refusal(3);
         assert_eq!(document["schemaVersion"], 2);

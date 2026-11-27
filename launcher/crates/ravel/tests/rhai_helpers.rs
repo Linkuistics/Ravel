@@ -8,6 +8,7 @@
 //! private `PATH`, and the configuration script hands what it computed to the recording
 //! harness as arguments, so a test sees what the script saw.
 
+#[path = "support/rhai.rs"]
 mod support;
 
 use std::ffi::OsStr;

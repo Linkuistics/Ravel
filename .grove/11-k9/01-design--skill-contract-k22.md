@@ -59,3 +59,9 @@ The spec and the decision records settle each design question below.
   challenge. Cut a `review-design` sibling as the last act.
 - Do not cut implementation leaves. The node already holds them. If the spec
   changes their slicing, cut a `planning` leaf instead.
+- `rhai-isolation-mixed-tests-k45` found a gap between the two prompts. A Lua
+  notice lists the arguments of a command route, and `ravel.prompt` marks
+  only the prepared prompt. A route that delivers the original prompt must
+  copy `request.originalPrompt` into `args`, and the notice then holds caller
+  bytes. Decide whether the original prompt needs its own marker, or what the
+  notice shows instead.

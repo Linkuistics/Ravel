@@ -8,6 +8,7 @@
 //! has no `skills` settings key yet. Tests 1 and 3 of *Frame bounds* run here too.
 //! Test 2 is the unit test of the check in `rhai_worker::serve`.
 
+#[path = "support/rhai.rs"]
 mod support;
 
 use std::fs;

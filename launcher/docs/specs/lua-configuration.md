@@ -328,7 +328,9 @@ harness entry of the route. `ravel.decide` uses the same helper.
 ### The request and the context
 
 Every function of the configuration table receives the request as a table. Its
-fields carry the JSON names of the shared specification.
+fields carry the JSON names of the shared specification. `load_context` and the
+route functions each receive their own copy of the request. A change that
+`load_context` makes to its copy therefore does not reach a route function.
 
 | Field | Type | Meaning |
 |---|---|---|

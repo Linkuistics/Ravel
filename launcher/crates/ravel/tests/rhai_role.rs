@@ -6,6 +6,7 @@
 //! socket and speak the frames by hand, so they exercise exactly what
 //! `worker::supervise` launches, without `start-session`.
 
+#[path = "support/rhai.rs"]
 mod support;
 
 use std::io::{Read, Write};

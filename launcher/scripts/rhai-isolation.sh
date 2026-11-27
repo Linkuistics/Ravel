@@ -15,7 +15,6 @@
 #   registry       crates/ravel/src/languages.rs
 #   documentation  docs/, README.md and CONTEXT.md
 #   changelog      CHANGELOG.md
-#   pending        a file in scripts/rhai-isolation.pending
 #
 # Any other file outside the module that names Rhai fails the check, with two
 # exceptions for the lines of the module in shared files:
@@ -42,7 +41,6 @@ root="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 cd "$root"
 
 readonly MODULE_PATHS=scripts/rhai-module.paths
-readonly PENDING=scripts/rhai-isolation.pending
 readonly REGISTRY=crates/ravel/src/languages.rs
 readonly MANIFESTS=(Cargo.toml crates/ravel/Cargo.toml about.toml Taskfile.yml .config/nextest.toml)
 readonly BEGIN='# rhai-module: begin'
@@ -68,8 +66,6 @@ entries() {
   exit 1
 }
 mapfile -t patterns < <(entries "$MODULE_PATHS")
-pending=()
-[[ -f "$PENDING" ]] && mapfile -t pending < <(entries "$PENDING")
 
 mapfile -d '' -t files < <(git ls-files -z --cached --others --exclude-standard --deduplicate)
 declare -A present=()
@@ -96,14 +92,6 @@ in_module() {
       matched["$pattern"]=1
       return 0
     fi
-  done
-  return 1
-}
-
-is_pending() {
-  local entry
-  for entry in "${pending[@]}"; do
-    [[ "$entry" == "$1" ]] && return 0
   done
   return 1
 }
@@ -152,7 +140,6 @@ check_lock() {
 
 module_hits=0
 listed=0
-pending_hits=0
 mapfile -t sorted < <(printf '%s\n' "${!present[@]}" | LC_ALL=C sort)
 for file in "${sorted[@]}"; do
   names=0
@@ -163,10 +150,7 @@ for file in "${sorted[@]}"; do
     [[ -n "${content[$file]:-}" ]] && module_hits=$((module_hits + 1))
     continue
   fi
-  if ((!names)); then
-    is_pending "$file" && fail "$file names no Rhai: remove it from $PENDING"
-    continue
-  fi
+  ((names)) || continue
   class=
   case "$file" in
     "$REGISTRY") class=registry ;;
@@ -181,10 +165,6 @@ for file in "${sorted[@]}"; do
         check_manifest "$file"
         continue
       fi
-      if is_pending "$file"; then
-        class=pending
-        pending_hits=$((pending_hits + 1))
-      fi
       ;;
   esac
   if [[ -z "$class" ]]; then
@@ -195,9 +175,6 @@ for file in "${sorted[@]}"; do
   listed=$((listed + 1))
 done
 
-for entry in "${pending[@]}"; do
-  [[ -n "${present[$entry]:-}" ]] || fail "$PENDING lists $entry, which is no file"
-done
 for pattern in "${patterns[@]}"; do
   [[ -n "${matched[$pattern]:-}" ]] ||
     fail "positive control: the module pattern $pattern matches no file"
@@ -208,5 +185,5 @@ if ((failures > 0)); then
   printf 'rhai-isolation: %d failures\n' "$failures" >&2
   exit 1
 fi
-printf 'rhai-isolation: passed: the content of %d files of the module names Rhai, and %d files outside it are listed (%d pending)\n' \
-  "$module_hits" "$listed" "$pending_hits"
+printf 'rhai-isolation: passed: the content of %d files of the module names Rhai, and %d files outside it are listed\n' \
+  "$module_hits" "$listed"

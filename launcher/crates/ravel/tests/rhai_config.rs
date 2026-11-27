@@ -4,8 +4,9 @@
 //! `docs/specs/rhai-configuration.md`, *The configuration module*).
 //!
 //! Everything runs in a sandbox home, with fake harness scripts on a private
-//! `PATH`. Hostile ambient inputs and diagnostics are covered in `hostile.rs`.
+//! `PATH`. Hostile ambient inputs and diagnostics are covered in `rhai_hostile.rs`.
 
+#[path = "support/rhai.rs"]
 mod support;
 
 use std::fs;

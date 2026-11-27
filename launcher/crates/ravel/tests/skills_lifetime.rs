@@ -23,15 +23,11 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
-use support::rhai::rhai_script;
+use support::lua::{UNPARSED, command, config};
 use support::{FRONT, Run, Sandbox, run, write};
 
 const SETTINGS: &str = ".config/ravel/settings.json";
 const CACHE: &str = ".cache/ravel/skills/v1";
-
-/// A configuration script that cannot parse: a refusal before it proves that
-/// no worker evaluated the entry.
-const UNPARSED: &str = "export const SCHEMA_VERSION = 4;\nfn select(request, context) {\n";
 
 /// `paths DESCRIPTOR KEY` prints the `path` of each record of the array `KEY`
 /// of a descriptor, one on each line.
@@ -157,16 +153,11 @@ fn local(id: &str, path: &Path, roots: &[&str]) -> Value {
 fn routes(table: &[(&str, &str)]) -> String {
     let entries: Vec<String> = table
         .iter()
-        .map(|(kind, program)| format!("{kind:?}: {program:?}"))
+        .map(|(kind, program)| {
+            format!("    [{kind:?}] = {},", command(program, "{ ravel.prompt }"))
+        })
         .collect();
-    rhai_script(&format!(
-        r#"const TABLE = #{{ {} }};
-fn select(request, context) {{
-    #{{ status: "selected", program: global::TABLE[request.kind], args: [request.prompt],
-       provider: "fixture", model: "fixture", effort: "high", reason: "fixture" }}
-}}"#,
-        entries.join(", ")
-    ))
+    config(&entries.join("\n"), "")
 }
 
 /// Wait until `path` exists, for at most a minute.
@@ -273,7 +264,7 @@ fn independent_and_detached_readers_outlive_the_session_and_ordinary_descendants
             detached_pid = records.join("detached.pid"),
         ),
     );
-    fixture.personal_rhai(&routes(&[("check", "parent")]));
+    fixture.personal_lua(&routes(&[("check", "parent")]));
 
     // An independent reader takes the path from `skills resolve`, as a
     // harness that the owner opens does. It runs outside every session.
@@ -383,7 +374,7 @@ fn a_quiet_manual_removal_loses_reuse_and_never_substitutes_a_neighbour() {
         source.to_str().unwrap(),
         "{document}"
     );
-    fixture.personal_rhai(UNPARSED);
+    fixture.personal_lua(UNPARSED);
     let launch = fixture.start_with("check", "p", None);
     assert_eq!(
         launch.refusal(3)["error"]["code"],
@@ -561,7 +552,7 @@ exec "$FRONT" end-session ignored"#,
             channel = records.join("inner-channel"),
         ),
     );
-    fixture.personal_rhai(&routes(&[
+    fixture.personal_lua(&routes(&[
         ("outer", "outer-agent"),
         ("inner", "inner-agent"),
     ]));
@@ -633,16 +624,18 @@ fn the_variable_recovers_a_lost_prompt_path_and_without_both_channels_nothing_su
     };
     enabled();
     fixture.program("forgetful", FORGETFUL);
-    fixture.personal_rhai(&rhai_script(
-        r#"fn select(request, context) {
-    let args = if request.kind == "scrubbed" {
-        ["-u", "RAVEL_SKILL_DIRECTORIES", "forgetful", request.prompt]
-    } else {
-        ["forgetful", request.prompt]
-    };
-    #{ status: "selected", program: "env", args: args,
-       provider: "fixture", model: "fixture", effort: "high", reason: "fixture" }
-}"#,
+    fixture.personal_lua(&config(
+        &format!(
+            "    scrubbed = {},",
+            command(
+                "env",
+                r#"{ "-u", "RAVEL_SKILL_DIRECTORIES", "forgetful", ravel.prompt }"#
+            )
+        ),
+        &format!(
+            "  otherwise = {},\n",
+            command("env", r#"{ "forgetful", ravel.prompt }"#)
+        ),
     ));
     let stale = Some("/stale/.cache/ravel/skills/v1/descriptors/stale/directories.json");
 

@@ -6,6 +6,7 @@
 //! The conflict needs two evaluated languages, so this test belongs to the
 //! Rhai module, which a later major removes with it.
 
+#[path = "support/rhai.rs"]
 mod support;
 
 use std::fs;

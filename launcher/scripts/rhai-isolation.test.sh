@@ -25,11 +25,10 @@ tree() {
     cd "$dir"
     git init -q .
     put scripts/rhai-module.paths $'# The module.\ncrates/ravel/src/rhai_worker/*\nscripts/rhai-*'
-    put scripts/rhai-isolation.pending $'# Pending.\ncrates/ravel/tests/mixed.rs'
     put crates/ravel/src/rhai_worker/mod.rs '//! The Rhai worker.'
     put crates/ravel/src/languages.rs 'pub mod rhai_worker;'
     put crates/ravel/src/main.rs 'fn main() {}'
-    put crates/ravel/tests/mixed.rs '// A Rhai case.'
+    put crates/ravel/tests/mixed.rs '// A Lua case.'
     put docs/specs/rhai.md 'Rhai.'
     put README.md 'Rhai and Lua.'
     put CHANGELOG.md '- Rhai keeps its behaviour.'
@@ -56,7 +55,7 @@ fails() {
 
 clean="$(tree clean)"
 listing="$(passes "$clean")"
-expected=$'pending        crates/ravel/tests/mixed.rs\nregistry       crates/ravel/src/languages.rs\nchangelog      CHANGELOG.md\ndocumentation  README.md\ndocumentation  docs/specs/rhai.md'
+expected=$'registry       crates/ravel/src/languages.rs\nchangelog      CHANGELOG.md\ndocumentation  README.md\ndocumentation  docs/specs/rhai.md'
 [[ "$(grep -v '^rhai-isolation:' <<<"$listing" | LC_ALL=C sort)" == "$(LC_ALL=C sort <<<"$expected")" ]] ||
   fail "the clean tree listed the wrong files: $listing"
 [[ "$listing" == *'the content of 2 files of the module names Rhai'* ]] ||
@@ -105,14 +104,10 @@ printf '\n# rhai is pinned\n' >>"$t/Cargo.lock"
 fails "$t" 'Cargo.lock:18 names Rhai outside a Rhai crate entry'
 broken=$((broken + 1))
 
-t="$(tree pending-clean)"
-put "$t/crates/ravel/tests/mixed.rs" '// A Lua case.'
-fails "$t" 'crates/ravel/tests/mixed.rs names no Rhai: remove it'
-broken=$((broken + 1))
-
-t="$(tree pending-missing)"
-printf 'crates/ravel/tests/gone.rs\n' >>"$t/scripts/rhai-isolation.pending"
-fails "$t" 'lists crates/ravel/tests/gone.rs, which is no file'
+# A test outside the module that names Rhai fails. No list excuses it.
+t="$(tree mixed-test)"
+put "$t/crates/ravel/tests/mixed.rs" '// A Rhai case.'
+fails "$t" 'crates/ravel/tests/mixed.rs names Rhai outside the Rhai module'
 broken=$((broken + 1))
 
 # The positive controls. A module that the scan cannot see fails the check.

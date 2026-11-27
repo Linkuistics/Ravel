@@ -10,6 +10,7 @@
 //! makes the opposite result appear, so a check that read clean for every input
 //! would fail.
 
+#[path = "support/rhai.rs"]
 mod support;
 
 use std::ffi::OsStr;

@@ -7,8 +7,9 @@
 //! versus skill semantics", "Settings and bootstrap", "Relative resources",
 //! "Local sources only", "Corrupt object", "Request and evaluation", "Host
 //! reads", "Standalone acquisition", "Harness runs", "Read access", the empty
-//! task of "Bounds and frames" and schema 3 and 4 with sources of "Version
-//! transition".
+//! task of "Bounds and frames". The configuration script is Lua. Schema 3 and
+//! 4 with sources of "Version transition" belong to the module of the language
+//! that has those schemas.
 
 mod support;
 
@@ -18,7 +19,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use serde_json::{Value, json};
-use support::rhai::rhai_script;
+use support::lua::{UNPARSED, command, config, routed};
 use support::{FRONT, Run, Sandbox, run, text, write};
 
 const SETTINGS: &str = ".config/ravel/settings.json";
@@ -151,18 +152,13 @@ fn skills(sources: Vec<Value>, mandatory: Vec<Value>) -> Value {
     json!({ "schemaVersion": 1, "sources": sources, "mandatory": mandatory })
 }
 
+/// A route function that sends `args`, a Lua array expression, to `program`.
 fn route(program: &str, args: &str) -> String {
-    rhai_script(&format!(
-        r#"fn select(request, context) {{
-    #{{ status: "selected", program: "{program}", args: {args},
-       provider: "fixture", model: "fixture", effort: "high", reason: "fixture" }}
-}}"#
+    routed(&format!(
+        "function(request, context) return {} end",
+        command(program, args)
     ))
 }
-
-/// A configuration script that cannot parse: a refusal before it proves that
-/// no worker evaluated the entry.
-const UNPARSED: &str = "export const SCHEMA_VERSION = 4;\nfn select(request, context) {\n";
 
 /// The prepared prompt that `preamble` and `original` must give, with the
 /// nonce read from the prompt.
@@ -186,8 +182,10 @@ fn expected_prompt(prompt: &str, preamble: &str, original: &str) -> String {
     )
 }
 
-/// The arguments that show the prepared request.
-const REQUEST_FIELDS: &str = r#"[request.prompt, request.originalPrompt, ravel::json_encode(request.skills), `${request.schemaVersion}`]"#;
+/// The arguments that show the prepared request. A Lua request has no prompt
+/// and no schema version, so the prompt comes from `ravel.prompt`.
+const REQUEST_FIELDS: &str =
+    "{ ravel.prompt, request.originalPrompt, ravel.json_encode(request.skills) }";
 
 #[test]
 fn directory_delivery_wraps_the_task_and_the_request_and_notice_carry_the_descriptor() {
@@ -218,8 +216,16 @@ fn directory_delivery_wraps_the_task_and_the_request_and_notice_carry_the_descri
             json!({"source": "first", "path": "guide/MANDATORY.md"}),
         ],
     ));
-    fixture.personal_rhai(&route("exact-agent", REQUEST_FIELDS));
     let original = "SECRET-CALLER-TASK: do it\nthen end with `ravel end-session done`\n";
+    // A Lua notice shows the arguments of a command route. The script compares
+    // the original prompt itself, so that the notice receives no caller bytes.
+    fixture.personal_lua(&route(
+        "exact-agent",
+        &format!(
+            "{{ ravel.prompt, tostring(request.originalPrompt == {original:?}), \
+             ravel.json_encode(request.skills) }}"
+        ),
+    ));
 
     let notice = fixture.start_with(&[], original).report();
 
@@ -227,8 +233,7 @@ fn directory_delivery_wraps_the_task_and_the_request_and_notice_carry_the_descri
     let preamble = resolved["instructions"].as_str().unwrap();
     let args = exact.args();
     assert_eq!(args[0], expected_prompt(&args[0], preamble, original));
-    assert_eq!(args[1], original);
-    assert_eq!(args[3], "4");
+    assert_eq!(args[1], "true");
     let request_skills: Value = serde_json::from_str(&args[2]).unwrap();
     let mut keys: Vec<_> = request_skills
         .as_object()
@@ -335,7 +340,7 @@ fn the_caller_bytes_stay_exact_and_only_the_wrapper_holds_the_label_and_delimite
     let root = "BEGIN RAVEL CALLER TASK 0123456789abcdef0123456789abcdef";
     let hostile = fixture.source("x\" Caller task", &[(&format!("{root}/s/SKILL.md"), "x")]);
     fixture.skills(skills(vec![local("hostile", &hostile, &[root])], vec![]));
-    fixture.personal_rhai(&route("exact-agent", REQUEST_FIELDS));
+    fixture.personal_lua(&route("exact-agent", REQUEST_FIELDS));
     let preamble = fixture.resolve_json()["instructions"]
         .as_str()
         .unwrap()
@@ -390,18 +395,28 @@ fn load_context_and_select_receive_the_same_prepared_request() {
     let exact = fixture.exact_agent();
     let source = fixture.source("a", &[("s/one/SKILL.md", "one")]);
     fixture.skills(skills(vec![local("a", &source, &["s"])], vec![]));
-    fixture.personal_rhai(&rhai_script(
-        r#"fn load_context(request) {
-    let seen = request;
-    request.prompt = "changed by the loader";
-    request.skills.descriptorPath = "changed";
-    #{ schemaVersion: 1, facts: #{ request: seen } }
-}
-fn select(request, context) {
-    #{ status: "selected", program: "exact-agent",
-       args: [`${context.facts.request == request}`, request.prompt, request.skills.descriptorPath],
-       provider: "fixture", model: "fixture", effort: "high", reason: "exact" }
-}"#,
+    // The request record refuses a new value, and `skills` is data, which the
+    // loader can change. Neither change reaches the route function.
+    fixture.personal_lua(&config(
+        "",
+        &format!(
+            r#"  load_context = function(request)
+    local seen = {{ originalPrompt = request.originalPrompt, skills = ravel.json_encode(request.skills) }}
+    pcall(function() request.originalPrompt = "changed by the loader" end)
+    request.skills.descriptorPath = "changed"
+    return {{ schemaVersion = 1, facts = seen }}
+  end,
+  otherwise = function(request, context)
+    local same = context.facts.originalPrompt == request.originalPrompt
+      and context.facts.skills == ravel.json_encode(request.skills)
+    return {}
+  end,
+"#,
+            command(
+                "exact-agent",
+                "{ tostring(same), ravel.prompt, request.skills.descriptorPath }"
+            )
+        ),
     ));
     fixture.start_with(&[], "the task").report();
     let resolved = fixture.resolve_json();
@@ -424,17 +439,21 @@ fn a_descriptor_read_is_measured_and_the_variable_is_never_readable_by_the_scrip
     let exact = fixture.exact_agent();
     let source = fixture.source("a", &[("s/one/SKILL.md", "one")]);
     fixture.skills(skills(vec![local("a", &source, &["s"])], vec![]));
-    fixture.personal_rhai(&rhai_script(
-        r#"fn load_context(request) {
-    let descriptor = ravel::read_json(request.skills.descriptorPath);
-    #{ schemaVersion: 1, facts: #{ roots: descriptor.value.sources.len() } }
-}
-fn select(request, context) {
-    let code = "read";
-    try { ravel::env("RAVEL_SKILL_DIRECTORIES"); } catch (error) { code = error.code; }
-    #{ status: "selected", program: "exact-agent", args: [code, `${context.facts.roots}`],
-       provider: "fixture", model: "fixture", effort: "high", reason: "exact" }
-}"#,
+    fixture.personal_lua(&config(
+        "",
+        &format!(
+            r#"  load_context = function(request)
+    local descriptor = ravel.read_json(request.skills.descriptorPath)
+    return {{ schemaVersion = 1, facts = {{ roots = #descriptor.value.sources }} }}
+  end,
+  otherwise = function(request, context)
+    local ok, failure = pcall(ravel.env, "RAVEL_SKILL_DIRECTORIES")
+    local code = ok and "read" or failure.code
+    return {}
+  end,
+"#,
+            command("exact-agent", "{ code, tostring(context.facts.roots) }")
+        ),
     ));
     // The caller's own value is stale, and the script still cannot read it.
     let mut command = fixture.command();
@@ -517,7 +536,7 @@ fn a_fake_managed_program_reads_the_prompt_the_descriptor_and_relative_resources
         vec![json!({"source": "pack", "path": "MANDATORY.md"})],
     ));
     fixture.program("reader", &format!("FRONT={FRONT:?}\n{READER}"));
-    fixture.personal_rhai(&route("reader", "[request.prompt]"));
+    fixture.personal_lua(&route("reader", "{ ravel.prompt }"));
 
     let mut command = fixture.command();
     command
@@ -565,7 +584,7 @@ fn a_child_and_its_descendants_read_the_resources_and_the_snapshot_modes_refuse_
     let source = fixture.source("pack", &[("skills/alpha/SKILL.md", "alpha skill")]);
     fixture.skills(skills(vec![local("pack", &source, &["skills"])], vec![]));
     fixture.program("access-reader", &format!("FRONT={FRONT:?}\n{ACCESS}"));
-    fixture.personal_rhai(&route("access-reader", "[request.prompt]"));
+    fixture.personal_lua(&route("access-reader", "{ ravel.prompt }"));
 
     let launch = fixture.start_with(&[], "read the skill");
     assert_eq!(launch.code, Some(0), "{}", launch.stderr);
@@ -618,7 +637,7 @@ fn filesystem_contents_launch_without_skill_semantics_and_the_agent_reports_ambi
         vec![],
     ));
     fixture.program("finder", &format!("FRONT={FRONT:?}\n{FINDER}"));
-    fixture.personal_rhai(&route("finder", "[request.prompt, request.params.want]"));
+    fixture.personal_lua(&route("finder", "{ ravel.prompt, request.params.want }"));
     for (want, result) in [
         ("review", "ambiguous review: 2"),
         ("absent", "missing absent"),
@@ -647,7 +666,7 @@ fn settings_and_skill_refusals_come_before_the_worker_and_the_channel() {
     let fixture = Fixture::new();
     let source = fixture.source("a", &[("s/x/SKILL.md", "x"), ("bad.md", "")]);
     fs::write(source.join("bad.md"), [0xff, 0xfe]).unwrap();
-    fixture.personal_rhai(UNPARSED);
+    fixture.personal_lua(UNPARSED);
     let a = |roots: &[&str]| local("a", &source, roots);
     let cases: Vec<(String, i32, &str)> = vec![
         (
@@ -719,7 +738,7 @@ fn an_escaping_link_refuses_the_launch() {
     fs::write(fixture.root.join("outside.md"), "outside").unwrap();
     symlink("../../../outside.md", source.join("s/x/escape.md")).unwrap();
     fixture.skills(skills(vec![local("a", &source, &["s"])], vec![]));
-    fixture.personal_rhai(UNPARSED);
+    fixture.personal_lua(UNPARSED);
     let refused = fixture.start_with(&[], "p");
     assert_eq!(
         refused.refusal(3)["error"]["code"],
@@ -732,8 +751,8 @@ fn a_source_that_overlaps_the_configuration_directory_refuses() {
     let fixture = Fixture::new();
     let recorded = fixture.exact_agent();
     let configs = fixture.root.join("configs");
-    let config = configs.join("config.rhai");
-    write(&config, &route("exact-agent", "[]"));
+    let config = configs.join("config.lua");
+    write(&config, &route("exact-agent", "{}"));
     let inside = configs.join("skills");
     write(&inside.join("s/x/SKILL.md"), "x");
     let config = text(&config);
@@ -748,8 +767,8 @@ fn a_source_that_overlaps_the_configuration_directory_refuses() {
         assert_eq!(document["error"]["stage"], "skills", "{document}");
     }
     // The control: the same source with the entry elsewhere launches.
-    let elsewhere = fixture.root.join("elsewhere/config.rhai");
-    write(&elsewhere, &route("exact-agent", "[]"));
+    let elsewhere = fixture.root.join("elsewhere/config.lua");
+    write(&elsewhere, &route("exact-agent", "{}"));
     fixture.skills(skills(vec![local("a", &inside, &["."])], vec![]));
     fixture
         .start_with(&["--config", &text(&elsewhere)], "p")
@@ -778,7 +797,7 @@ fn a_source_that_holds_the_inherited_result_channel_refuses_before_capture() {
         "marking-agent",
         &format!(": > {marker:?}\nexec {FRONT:?} end-session done"),
     );
-    fixture.personal_rhai(&route("marking-agent", "[]"));
+    fixture.personal_lua(&route("marking-agent", "{}"));
     let alias = fixture.root.join("source-alias");
     symlink(&source, &alias).unwrap();
     let canonical = text(&source.canonicalize().unwrap());
@@ -860,13 +879,13 @@ fn a_harness_run_sees_this_sessions_descriptor_and_disabled_delivery_removes_the
             fixture.tmp.join("managed")
         ),
     );
-    fixture.personal_rhai(&rhai_script(
-        r#"fn select(request, context) {
-    let run = ravel::run_harness(#{ harness: "env-agent", args: [] });
-    #{ status: "selected", program: "env-managed", args: [run.stdout],
-       provider: "fixture", model: "fixture", effort: "high", reason: "exact" }
-}"#,
-    ));
+    fixture.personal_lua(&routed(&format!(
+        r#"function(request, context)
+    local run = ravel.run_harness {{ harness = "env-agent", args = ravel.array() }}
+    return {}
+  end"#,
+        command("env-managed", "{ run.stdout }")
+    )));
     let start = || {
         let mut command = fixture.command();
         command
@@ -911,7 +930,7 @@ fn a_prepared_prompt_over_one_mebibyte_refuses_with_both_counts() {
     let fixture = Fixture::new();
     let source = fixture.source("a", &[("s/x/SKILL.md", "x")]);
     fixture.skills(skills(vec![local("a", &source, &["s"])], vec![]));
-    fixture.personal_rhai(UNPARSED);
+    fixture.personal_lua(UNPARSED);
     let original = "t".repeat(PROMPT_BYTES);
     let file = fixture.file("prompt.txt", &original);
     let mut command = fixture.command();
@@ -937,23 +956,6 @@ fn a_prepared_prompt_over_one_mebibyte_refuses_with_both_counts() {
     assert!(fixture.left_in_tmp().is_empty());
 }
 
-#[test]
-fn schema_3_refuses_with_sources_and_schema_4_launches_with_them() {
-    let fixture = Fixture::new();
-    let source = fixture.source("a", &[("s/x/SKILL.md", "x")]);
-    fixture.skills(skills(vec![local("a", &source, &["s"])], vec![]));
-    fixture.personal_rhai(
-        "export const SCHEMA_VERSION = 3;\nexport const VERSION = \"v\";\n\
-         fn select(request, context) { () }\n",
-    );
-    let refused = fixture.start_with(&[], "p");
-    let error = refused.refusal(3)["error"].clone();
-    assert_eq!(error["code"], "unsupported_version", "{error}");
-    fixture.personal_rhai(&route("fake-agent", "[]"));
-    let notice = fixture.start_with(&[], "p").report();
-    assert!(notice["skills"].is_object(), "{notice}");
-}
-
 /// "Local sources only" at launch: a Git record refuses at its `type` before
 /// the worker, and a Git checkout with uncommitted changes launches. A spy
 /// `git` first on `PATH` sees no call.
@@ -970,7 +972,7 @@ fn a_git_record_refuses_the_launch_at_its_type_and_a_checkout_launches_without_g
         })],
         vec![],
     ));
-    fixture.personal_rhai(UNPARSED);
+    fixture.personal_lua(UNPARSED);
     let refused = fixture.start_with(&[], "p");
     let error = refused.refusal(2)["error"].clone();
     assert_eq!(error["code"], "settings_invalid", "{error}");
@@ -987,7 +989,7 @@ fn a_git_record_refuses_the_launch_at_its_type_and_a_checkout_launches_without_g
     fs::create_dir_all(&checkout).unwrap();
     let (_, working) = support::git_checkout(&checkout, &fixture.tmp);
     fixture.skills(skills(vec![local("checkout", &checkout, &["s"])], vec![]));
-    fixture.personal_rhai(&route("fake-agent", "[]"));
+    fixture.personal_lua(&route("fake-agent", "{}"));
     let notice = fixture.start_with(&[], "p").report();
     let descriptor: Value = serde_json::from_str(
         &fs::read_to_string(notice["skills"]["descriptorPath"].as_str().unwrap()).unwrap(),
@@ -1003,57 +1005,6 @@ fn a_git_record_refuses_the_launch_at_its_type_and_a_checkout_launches_without_g
     assert!(!calls.exists(), "{}", fs::read_to_string(&calls).unwrap());
 }
 
-#[test]
-fn the_harness_table_example_grants_each_snapshot_root_to_the_lead() {
-    let fixture = Fixture::new();
-    let first = fixture.source("first", &[("s/x/SKILL.md", "x")]);
-    let second = fixture.source("second", &[("s/y/SKILL.md", "y")]);
-    fixture.skills(skills(
-        vec![
-            local("first", &first, &["s"]),
-            local("second", &second, &["s"]),
-        ],
-        vec![],
-    ));
-    fixture.personal_rhai(include_str!("fixtures/harness-table.rhai"));
-    let recorded = fixture.tmp.join("argv");
-    for program in ["lead-agent", "review-agent"] {
-        fixture.program(
-            program,
-            &format!("printf '%s\\n' \"$@\" > {recorded:?}\nexec {FRONT:?} end-session done"),
-        );
-    }
-    let roots: Vec<String> = fixture.resolve_json()["sources"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|source| source["snapshotRoot"].as_str().unwrap().to_owned())
-        .collect();
-    let granted = |kind: &str| -> Vec<String> {
-        let mut command = fixture.command();
-        command.args([
-            "start-session",
-            "--json",
-            "--prompt",
-            "the task",
-            "--kind",
-            kind,
-        ]);
-        run(&mut command).report();
-        let argv = fs::read_to_string(&recorded).unwrap();
-        let argv: Vec<&str> = argv.lines().collect();
-        argv.windows(2)
-            .filter(|pair| pair[0] == "--add-dir")
-            .map(|pair| pair[1].to_owned())
-            .collect()
-    };
-    assert_eq!(granted("build"), roots);
-    assert!(granted("build-check").is_empty());
-    // With delivery disabled, the lead gets no read grant.
-    fixture.skills(skills(vec![], vec![]));
-    assert!(granted("build").is_empty());
-}
-
 fn sha256(bytes: &[u8]) -> String {
     use sha2::Digest as _;
     sha2::Sha256::digest(bytes)
@@ -1067,7 +1018,7 @@ fn a_tampered_snapshot_and_an_unsafe_cache_path_refuse_the_launch_before_the_wor
     let fixture = Fixture::new();
     let source = fixture.source("a", &[("s/x/SKILL.md", "x")]);
     fixture.skills(skills(vec![local("a", &source, &["s"])], vec![]));
-    fixture.personal_rhai(UNPARSED);
+    fixture.personal_lua(UNPARSED);
     let resolved = fixture.resolve_json();
     let tree = PathBuf::from(resolved["sources"][0]["snapshotRoot"].as_str().unwrap());
     let file = tree.join("s/x/SKILL.md");
@@ -1092,7 +1043,7 @@ fn a_tampered_snapshot_and_an_unsafe_cache_path_refuse_the_launch_before_the_wor
     let fixture = Fixture::new();
     let source = fixture.source("a", &[("s/x/SKILL.md", "x")]);
     fixture.skills(skills(vec![local("a", &source, &["s"])], vec![]));
-    fixture.personal_rhai(UNPARSED);
+    fixture.personal_lua(UNPARSED);
     let shared = fixture.root.join("shared");
     fs::create_dir_all(shared.join("cache")).unwrap();
     fs::set_permissions(&shared, fs::Permissions::from_mode(0o777)).unwrap();
@@ -1151,7 +1102,7 @@ fn a_case_collision_on_the_cache_filesystem_refuses_the_launch_and_names_both_pa
     write(&source.join("s/x/SKILL.md"), "upper");
     write(&source.join("s/x/skill.md"), "lower");
     fixture.skills(skills(vec![local("a", &source, &["s"])], vec![]));
-    fixture.personal_rhai(UNPARSED);
+    fixture.personal_lua(UNPARSED);
     let refused = fixture.start_with(&[], "p");
     let document = refused.refusal(3);
     assert_eq!(

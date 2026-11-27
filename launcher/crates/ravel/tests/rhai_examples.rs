@@ -37,6 +37,7 @@
 //! A case that must differ says why, in `Expect::Differs`, and the test proves
 //! that it does.
 
+#[path = "support/rhai.rs"]
 mod support;
 
 use std::fs;

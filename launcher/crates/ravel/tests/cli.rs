@@ -1,10 +1,17 @@
-//! Actual command boundary: temporary configuration scripts and fixture processes only.
+//! Actual command boundary: temporary Lua configuration scripts and fixture
+//! processes only.
 use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Output};
 
 mod support;
-use support::rhai;
+use support::lua;
+
+/// A route body that never returns. `string.find` backtracks through every
+/// split of the subject, and the instruction hook never runs inside the C
+/// function, so only the deadline or a signal ends the worker.
+const NEVER_RETURNS: &str =
+    "    string.find(string.rep(\"a\", 40), string.rep(\"a*\", 40) .. \"b\")";
 
 struct Fixture {
     _dir: tempfile::TempDir,
@@ -33,7 +40,7 @@ impl Fixture {
         command
     }
     fn start(&self, config: &str, prompt: &str) -> Output {
-        let path = self.root.join("policy.rhai");
+        let path = self.root.join("policy.lua");
         fs::write(&path, config).unwrap();
         self.command()
             .args(["start-session", "--kind", "check", "--config"])
@@ -43,15 +50,28 @@ impl Fixture {
             .unwrap()
     }
     fn selecting(&self, script: &str, result: &str) -> String {
+        self.selecting_with(script, &format!("{result:?}"), "", "")
+    }
+
+    /// A route to `/bin/sh` with `script`, the front, `result` and the prompt
+    /// as its arguments. `result` is a Lua expression. `body` runs in the route
+    /// function before it returns, and `extra` adds fields to the configuration
+    /// table.
+    fn selecting_with(&self, script: &str, result: &str, body: &str, extra: &str) -> String {
         let front = format!("{:?}", Self::front().to_str().unwrap());
         format!(
-            r#"export const SCHEMA_VERSION = 4;
-export const VERSION = "cli-test";
-fn select(request, context) {{
- #{{ status: "selected", program: "/bin/sh",
- args: ["-c", {script:?}, "fixture", {front}, {result:?}, request.prompt],
- provider: "fixture", model: "fixture", effort: "fixture", reason: "command seam" }}
-}}"#
+            r#"return {{
+  contract = 1,
+  version = "cli-test",
+  kinds = {{}},
+{extra}  otherwise = function(request, context)
+{body}
+    return {{ program = "/bin/sh",
+      args = {{ "-c", {script:?}, "fixture", {front}, {result}, ravel.prompt }},
+      provider = "fixture", model = "fixture", effort = "fixture", reason = "command seam" }}
+  end,
+}}
+"#
         )
     }
 
@@ -65,20 +85,27 @@ fn select(request, context) {{
         .unwrap();
     }
 
-    // The controller changes permissions after select begins, then releases
-    // it. This preserves the fault boundary without ambient I/O in Rhai.
+    // The controller changes permissions after the route function begins,
+    // then releases it. This preserves the fault boundary without ambient I/O
+    // in Lua. Lua has no sleep, so the function waits about 20 ms between two
+    // reads of the release file, on the clock of `ravel.remaining`. Its 256
+    // measured reads then wait for several seconds.
     fn cleanup_fault(&self, closed_stdout: bool, setup: impl FnOnce()) -> Output {
         let release = self.root.join("work/release");
         fs::write(&release, "wait").unwrap();
         self.allow_barrier();
-        let source = self.selecting("exit 91", "unused").replace(
-            "fn select(request, context) {",
-            r#"fn select(request, context) {
- let barrier = ravel::run_harness(#{ harness: "barrier", args: ["-c", ": > setup-ready"] });
- if barrier.status != "exited" || barrier.exitCode != 0 { throw "barrier failed"; }
- while ravel::read_text("release").text != "ready" { sleep(1); }"#,
+        let source = self.selecting_with(
+            "exit 91",
+            "\"unused\"",
+            r#"    local barrier = ravel.run_harness { harness = "barrier", args = { "-c", ": > setup-ready" } }
+    if barrier.status ~= "exited" or barrier.exitCode ~= 0 then error("barrier failed") end
+    while ravel.read_text("release").text ~= "ready" do
+      local start = ravel.remaining().ms
+      repeat until start - ravel.remaining().ms >= 20
+    end"#,
+            "",
         );
-        let config = self.root.join("owner/policy.rhai");
+        let config = self.root.join("owner/policy.lua");
         fs::create_dir_all(config.parent().unwrap()).unwrap();
         fs::write(&config, source).unwrap();
         let diagnostics = self.root.join("diagnostics");
@@ -210,9 +237,10 @@ fn routed_result_is_exact_prompt_is_unchanged_and_child_stdout_is_separate() {
 fn refused_config_never_launches_and_unreported_exit_is_failure() {
     let fixture = Fixture::new();
     let refused = fixture.start(
-        &rhai::rhai_script(
-            r#"fn select(request, context) {
-#{status: "refused", code: "no_route", message: "no route", remedy: "choose a route"} }"#,
+        &lua::routed(
+            r#"function(request, context)
+    return ravel.refuse { code = "no_route", message = "no route", remedy = "choose a route" }
+  end"#,
         ),
         "caller",
     );
@@ -253,25 +281,28 @@ fn context_reads_params_choice_and_environment_grants_reach_config() {
     let file = fixture.root.join("work/data.json");
     fs::write(file, r#"{"answer":"from context"}"#).unwrap();
     fs::write(fixture.root.join("work/.ravel-choice"), "careful").unwrap();
-    let mut config = fixture.selecting(r#""$1" end-session "$2""#, "unused");
-    config = config.replace("fn select(request, context) {", r#"fn load_context(request) {
- let read = ravel::read_json("data.json");
- #{schemaVersion: 1, facts: read.value, sources: [read.source]}
-}
-fn select(request, context) {
- for name in ["RAVEL_EXIT_FILE", "HARNESS_DISPATCH_EXIT_FILE", "UNGRANTED"] {
-     let denied = false;
-     try { ravel::env(name); } catch (error) { denied = error.code == "env_not_granted"; }
-     if !denied { throw `unexpected environment grant: ${name}`; }
- }
- if ravel::env("TOKEN") != "granted" { throw "no granted token"; }
- let choice = ravel::read_text(".ravel-choice");
- if choice.text != "careful" { throw "choice was not read"; }
- if context.measured[0].via != "read_json" || context.measured[0].bytes != 25 { throw "read not measured"; }
- if request.params.profile != "exact\ntext" { throw "parameters changed"; }
- print("policy stdout"); debug("policy stderr");"#)
-        .replace("\"unused\", request.prompt", "context.facts.answer, request.prompt");
-    let path = fixture.root.join("policy.rhai");
+    // The Lua contract has no write to standard error, so only the standard
+    // output of the configuration is checked here.
+    let config = fixture.selecting_with(
+        r#""$1" end-session "$2""#,
+        "context.facts.answer",
+        r#"    for _, name in ipairs({ "RAVEL_EXIT_FILE", "HARNESS_DISPATCH_EXIT_FILE", "UNGRANTED" }) do
+      local ok, failure = pcall(ravel.env, name)
+      if ok or failure.code ~= "env_not_granted" then error("unexpected environment grant: " .. name) end
+    end
+    if ravel.env("TOKEN") ~= "granted" then error("no granted token") end
+    local choice = ravel.read_text(".ravel-choice")
+    if choice.text ~= "careful" then error("choice was not read") end
+    if context.measured[1].via ~= "read_json" or context.measured[1].bytes ~= 25 then error("read not measured") end
+    if request.params.profile ~= "exact\ntext" then error("parameters changed") end
+    print("policy stdout")"#,
+        r#"  load_context = function(request)
+    local read = ravel.read_json("data.json")
+    return { schemaVersion = 1, facts = read.value, sources = { read.source } }
+  end,
+"#,
+    );
+    let path = fixture.root.join("policy.lua");
     fs::write(&path, config).unwrap();
     let output = fixture
         .command()
@@ -301,7 +332,7 @@ fn select(request, context) {
     );
     assert_eq!(output.stdout, b"from context");
     let diagnostics = String::from_utf8(output.stderr).unwrap();
-    assert!(diagnostics.contains("policy stdout") && diagnostics.contains("policy stderr"));
+    assert!(diagnostics.contains("policy stdout"), "{diagnostics}");
     assert!(!fixture.root.join("old-never-created").exists());
     assert!(!fixture.root.join("new-never-created").exists());
 }
@@ -312,9 +343,11 @@ fn settings_bounds_and_discarded_storage_refuse_without_launching() {
     let config = fixture.root.join("home/.config/ravel");
     fs::create_dir_all(&config).unwrap();
     fs::write(config.join("settings.json"), r#"{"contextBytes": 1}"#).unwrap();
-    let source = fixture.selecting("exit 0", "unused").replace(
-        "fn select(request, context)",
-        "fn load_context(request) { #{ schemaVersion: 1, facts: #{} } } fn select(request, context)",
+    let source = fixture.selecting_with(
+        "exit 0",
+        "\"unused\"",
+        "",
+        "  load_context = function(request) return { schemaVersion = 1, facts = ravel.object() } end,\n",
     );
     let output = fixture.start(&source, "caller");
     assert_eq!(output.status.code(), Some(3));
@@ -335,7 +368,7 @@ fn settings_bounds_and_discarded_storage_refuse_without_launching() {
         "HARNESS_DISPATCH_EXIT_FILE",
         "LD_PRELOAD",
     ] {
-        let path = fixture.root.join("policy.rhai");
+        let path = fixture.root.join("policy.lua");
         let output = fixture
             .command()
             .args([
@@ -378,17 +411,20 @@ fn cancellation_during_selection_launches_nothing_and_during_session_reaps_group
     for selection in [true, false] {
         let fixture = Fixture::new();
         let marker = fixture.root.join("ready");
-        let path = fixture.root.join("policy.rhai");
+        let path = fixture.root.join("policy.lua");
         let config = if selection {
             fixture.allow_barrier();
             let ready = format!("echo ready > {marker:?}");
-            rhai::rhai_script(&format!(
-                r#"fn select(request, context) {{
-    let barrier = ravel::run_harness(#{{ harness: "barrier", args: ["-c", {ready:?}] }});
-    if barrier.status != "exited" || barrier.exitCode != 0 {{ throw "barrier failed"; }}
-    sleep(600);
-}}"#
-            ))
+            fixture.selecting_with(
+                "exit 0",
+                "\"unused\"",
+                &format!(
+                    r#"    local barrier = ravel.run_harness {{ harness = "barrier", args = {{ "-c", {ready:?} }} }}
+    if barrier.status ~= "exited" or barrier.exitCode ~= 0 then error("barrier failed") end
+{NEVER_RETURNS}"#
+                ),
+                "",
+            )
         } else {
             fixture.selecting(
                 &format!("echo $$ > {marker:?}; while :; do sleep 1; done"),
@@ -415,7 +451,7 @@ fn cancellation_during_selection_launches_nothing_and_during_session_reaps_group
         // the barrier harness called by select, or the managed shell itself.
         await_file(&marker);
         let worker = if selection {
-            Some(rhai::worker_of(front.id()))
+            Some(lua::worker_of(front.id()))
         } else {
             None
         };
@@ -426,7 +462,10 @@ fn cancellation_during_selection_launches_nothing_and_during_session_reaps_group
         assert!(output.stdout.is_empty());
         assert_eq!(fs::read_dir(fixture.root.join("tmp")).unwrap().count(), 0);
         if let Some(worker) = worker {
-            assert!(rhai::gone(worker), "selection worker survived cancellation");
+            assert!(
+                support::gone(worker),
+                "selection worker survived cancellation"
+            );
         }
         if !selection {
             let child: i32 = fs::read_to_string(marker).unwrap().trim().parse().unwrap();
@@ -440,7 +479,7 @@ fn cancellation_during_selection_launches_nothing_and_during_session_reaps_group
 #[test]
 fn nested_command_context_is_isolated_and_first_result_wins() {
     let fixture = Fixture::new();
-    let inner = fixture.root.join("inner.rhai");
+    let inner = fixture.root.join("inner.lua");
     let inner_config = fixture.selecting(
         r#""$1" end-session inner; "$1" end-session ignored"#,
         "unused",
@@ -467,8 +506,8 @@ fn withdrawn_confinement_flags_refuse_before_settings_and_a_prompt_word_is_calle
     let settings = fixture.root.join("home/.config/ravel/settings.json");
     fs::create_dir_all(settings.parent().unwrap()).unwrap();
     fs::write(&settings, "{").unwrap();
-    let config = fixture.root.join("policy.rhai");
-    fs::write(&config, "fn select(request, context) {").unwrap();
+    let config = fixture.root.join("policy.lua");
+    fs::write(&config, lua::UNPARSED).unwrap();
     let launch = |flags: &[&str], json: bool| {
         let mut command = fixture.command();
         command
@@ -540,14 +579,14 @@ fn withdrawn_confinement_flags_refuse_before_settings_and_a_prompt_word_is_calle
     // session launches with it as its prompt.
     fs::remove_file(&settings).unwrap();
     fs::write(
-        fixture.root.join("selecting.rhai"),
+        fixture.root.join("selecting.lua"),
         fixture.selecting(r#""$1" end-session -- "$3""#, "unused"),
     )
     .unwrap();
     let output = fixture
         .command()
         .args(["start-session", "--kind", "check", "--config"])
-        .arg(fixture.root.join("selecting.rhai"))
+        .arg(fixture.root.join("selecting.lua"))
         .args(["--prompt", "--confine"])
         .output()
         .unwrap();
@@ -562,10 +601,10 @@ fn withdrawn_confinement_flags_refuse_before_settings_and_a_prompt_word_is_calle
 #[test]
 fn selection_deadline_stops_real_worker() {
     let fixture = Fixture::new();
-    let config = fixture.root.join("policy.rhai");
+    let config = fixture.root.join("policy.lua");
     fs::write(
         &config,
-        rhai::rhai_script("fn select(request, context) { sleep(600); }"),
+        fixture.selecting_with("exit 0", "\"unused\"", NEVER_RETURNS, ""),
     )
     .unwrap();
     let output = fixture
@@ -655,9 +694,8 @@ fn terminal_recovery_cli_role() {
         fs::write(&script, format!("#!{}\n", interpreter.display())).unwrap();
         fs::set_permissions(&script, fs::Permissions::from_mode(0o700)).unwrap();
         let config = format!(
-            r#"export const SCHEMA_VERSION = 4;
-export const VERSION = "C4-cli";
-fn select(request, context) {{ #{{ status: "selected", program: {:?}, args: [], provider: "fixture", model: "fixture", effort: "fixture", reason: "C4 real failed exec" }} }}"#,
+            r#"return {{ contract = 1, version = "C4-cli", kinds = {{}},
+  otherwise = {{ program = {:?}, args = {{}}, provider = "fixture", model = "fixture", effort = "fixture", reason = "C4 real failed exec" }} }}"#,
             script.to_str().unwrap()
         );
         let output = fixture.start(&config, "C4 no model service");
@@ -687,7 +725,7 @@ fn select(request, context) {{ #{{ status: "selected", program: {:?}, args: [], 
         assert_eq!(after.c_lflag & !libc::PENDIN, saved.c_lflag & !libc::PENDIN);
         assert_eq!(fs::read_dir(fixture.root.join("tmp")).unwrap().count(), 0);
         eprintln!(
-            "C4 public CLI {name}: real Rhai configuration script, failed exec {expected}, empty stdout, foreground/modes restored, private directory removed"
+            "C4 public CLI {name}: real Lua configuration script, failed exec {expected}, empty stdout, foreground/modes restored, private directory removed"
         );
     }
     assert_eq!(unsafe { libc::close(tty) }, 0);

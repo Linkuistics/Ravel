@@ -10,6 +10,7 @@
 //! depth of an expression, the number of functions, the map size) are proven in
 //! the unit tests of `rhai_worker::engine`.
 
+#[path = "support/rhai.rs"]
 mod support;
 
 use std::os::unix::process::ExitStatusExt as _;

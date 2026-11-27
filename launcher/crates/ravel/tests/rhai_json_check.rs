@@ -8,6 +8,7 @@
 //! matching case beside it that must pass, so a helper that threw for every
 //! input would fail the test.
 
+#[path = "support/rhai.rs"]
 mod support;
 
 use support::rhai::{Recorded, rhai_script};

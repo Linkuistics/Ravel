@@ -25,6 +25,10 @@ engine_targets=(
   rhai_harness_run
   rhai_llm_calls
   rhai_examples
+  rhai_coexistence
+  rhai_diagnostics
+  rhai_hostile
+  rhai_skills
 )
 
 # The hostile target and its classes, in order. The firing control of each class

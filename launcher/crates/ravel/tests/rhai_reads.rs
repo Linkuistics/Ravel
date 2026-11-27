@@ -7,6 +7,7 @@
 //! `PATH`. The configuration script hands what it read to the recording harness as arguments,
 //! so a test sees what the script saw.
 
+#[path = "support/rhai.rs"]
 mod support;
 
 use std::fs;

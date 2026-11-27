@@ -117,3 +117,22 @@ pub fn refused(run: &super::Run, code: &str) -> Value {
     assert_eq!(document["error"]["code"], code, "{document}");
     document["error"].clone()
 }
+
+/// A configuration script that cannot parse. A refusal before the worker
+/// therefore proves that no worker evaluated the entry.
+pub const UNPARSED: &str = "return {\n";
+
+/// A command route to `program` with `args`, a Lua array expression. The
+/// labels are fixed, and the reason is `fixture`.
+pub fn command(program: &str, args: &str) -> String {
+    format!(
+        "{{ program = {program:?}, args = {args}, provider = \"fixture\", model = \"fixture\", \
+         effort = \"high\", reason = \"fixture\" }}"
+    )
+}
+
+/// A configuration that routes every kind to the route value `route`, through
+/// `otherwise`.
+pub fn routed(route: &str) -> String {
+    config("", &format!("  otherwise = {route},\n"))
+}

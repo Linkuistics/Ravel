@@ -22,7 +22,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
-use support::rhai::rhai_script;
+use support::lua::{command, routed};
 use support::{Sandbox, write};
 
 const SETTINGS: &str = ".config/ravel/settings.json";
@@ -119,12 +119,7 @@ impl Fixture {
     }
 
     fn start_command(&self) -> Command {
-        self.personal_rhai(&rhai_script(
-            r#"fn select(request, context) {
-    #{ status: "selected", program: "fake-agent", args: [],
-       provider: "fixture", model: "fixture", effort: "high", reason: "fixture" }
-}"#,
-        ));
+        self.personal_lua(&routed(&command("fake-agent", "{}")));
         let mut command = self.command();
         command.args([
             "start-session",

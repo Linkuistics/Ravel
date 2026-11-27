@@ -271,7 +271,7 @@ tasks:
       - bash scripts/rhai-upgrade-proof.sh
 
   rhai:isolation:
-    desc: List each file outside the Rhai module that names Rhai, and fail unless each is the registry, documentation, the changelog or pending (run by task check)
+    desc: List each file outside the Rhai module that names Rhai, and fail unless each is the registry, documentation or the changelog (run by task check)
     cmds:
       - bash scripts/rhai-isolation.sh
 

@@ -1,7 +1,6 @@
-//! Hostile startup files, module shadows and diagnostics through the real CLI.
-//! Rhai limits, cancellation and worker death are covered in `rhai_limits`;
-//! measured imports in `rhai_reads`; worker identity in `rhai_worker::front`.
-//! The k99 task records the disposition of every retired Bun hostile case.
+//! Hostile startup files, module shadows and diagnostics of a Lua
+//! configuration script through the real CLI. The bounds of a Lua evaluation
+//! are in `lua_bounds`, and the module loader is in `lua_routing`.
 
 mod support;
 
@@ -12,24 +11,32 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
-use support::rhai::{ROUTED, rhai_script, routing};
+use support::lua::{command, refused, routed};
 use support::{Sandbox, run, write};
+
+/// A route function that sends `args`, a Lua array expression, to the
+/// recording harness.
+fn recording(args: &str) -> String {
+    routed(&format!(
+        "function(request, context) return {} end",
+        command("recording-agent", args)
+    ))
+}
 
 #[test]
 fn ambient_startup_files_do_not_supply_environment_or_preload_code() {
     let sandbox = Sandbox::new();
-    let recorded = sandbox.recording_agent();
+    let recorded = sandbox.recording("recording-agent");
+    let config = sandbox.personal_lua_path().parent().unwrap().to_owned();
     for directory in [&sandbox.cwd, &sandbox.home, &sandbox.tmp] {
         write(&directory.join(".env"), "HOSTILE_DOTENV=from-dotenv\n");
         write(&directory.join(".env.local"), "HOSTILE_DOTENV=from-local\n");
         for name in ["bunfig.toml", ".bunfig.toml"] {
-            write(&directory.join(name), "preload = [\"./preload.rhai\"]\n");
+            write(&directory.join(name), "preload = [\"./preload.lua\"]\n");
         }
-        write(&directory.join("preload.rhai"), "throw \"preload ran\";");
+        write(&directory.join("preload.lua"), "error(\"preload ran\")");
     }
-    sandbox.personal_rhai(&routing(
-        r#"[if ravel::env("HOSTILE_DOTENV") == () { "unset" } else { ravel::env("HOSTILE_DOTENV") }]"#,
-    ));
+    sandbox.personal_lua(&recording(r#"{ ravel.env("HOSTILE_DOTENV") or "unset" }"#));
     let args = [
         "start-session",
         "--kind",
@@ -40,47 +47,47 @@ fn ambient_startup_files_do_not_supply_environment_or_preload_code() {
         "--config-env",
         "HOSTILE_DOTENV",
     ];
-    let mut command = sandbox.command();
-    command.args(args);
-    run(&mut command).report();
+    let mut start = sandbox.command();
+    start.args(args);
+    run(&mut start).report();
     assert_eq!(recorded.argv().unwrap(), ["unset"]);
 
     // The grant and observation work when the caller actually supplies a value.
-    let mut command = sandbox.command();
-    command.env("HOSTILE_DOTENV", "from-caller").args(args);
-    run(&mut command).report();
+    let mut start = sandbox.command();
+    start.env("HOSTILE_DOTENV", "from-caller").args(args);
+    run(&mut start).report();
     assert_eq!(recorded.argv().unwrap(), ["from-caller"]);
 
-    // The same preload is executable when explicitly imported by the configuration script.
-    sandbox.personal_rhai(&rhai_script(&format!(
-        "import {:?} as preload;\nfn select(request, context) {{ () }}",
-        sandbox.cwd.join("preload.rhai").to_str().unwrap()
-    )));
-    let refusal = sandbox.start(&["--kind", "check", "--json"]).refusal(3);
-    assert_eq!(refusal["error"]["code"], "config_import_failed");
+    // The same preload runs when the configuration script requires it from
+    // the directory of the entry.
+    write(&config.join("preload.lua"), "error(\"preload ran\")");
+    sandbox.personal_lua(&format!("require \"preload\"\n{}", recording("{}")));
+    let run = sandbox.start(&["--kind", "check", "--json"]);
+    let error = refused(&run, "config_import_failed");
     assert!(
-        refusal["error"]["message"]
-            .as_str()
-            .unwrap()
-            .contains("preload ran")
+        error["message"].as_str().unwrap().contains("preload ran"),
+        "{error}"
     );
 }
 
 #[test]
-fn runtime_environment_variables_do_not_change_a_rhai_selection() {
+fn runtime_environment_variables_do_not_change_a_lua_selection() {
     let sandbox = Sandbox::new();
-    sandbox.personal_rhai(ROUTED);
-    let mut command = sandbox.command();
-    command
+    sandbox.personal_lua(&routed(&command("fake-agent", "{ ravel.prompt }")));
+    let init = "error(\"LUA_INIT ran\")";
+    let mut start = sandbox.command();
+    start
         .envs([
+            ("LUA_INIT", init),
+            ("LUA_INIT_5_5", init),
+            ("LUA_PATH", "/no/such/modules/?.lua"),
+            ("LUA_PATH_5_5", "/no/such/modules/?.lua"),
+            ("LUA_CPATH", "/no/such/modules/?.so"),
+            ("LUA_CPATH_5_5", "/no/such/modules/?.so"),
             ("BUN_OPTIONS", "--preload /no/such/preload.ts"),
             ("BUN_BE_BUN", "1"),
-            ("BUN_RUNTIME_TRANSPILER_CACHE_PATH", "/no/such/cache"),
             ("NODE_OPTIONS", "--require /no/such/preload.js"),
             ("NODE_PATH", "/no/such/modules"),
-            ("NODE_PRESERVE_SYMLINKS", "1"),
-            ("NODE_CHANNEL_FD", "3"),
-            ("NODE_CHANNEL_SERIALIZATION_MODE", "json"),
         ])
         .args([
             "start-session",
@@ -90,85 +97,82 @@ fn runtime_environment_variables_do_not_change_a_rhai_selection() {
             "p",
             "--json",
         ]);
-    let report = run(&mut command).report();
-    assert_eq!(report["selection"]["reason"], "fixture route");
-    assert_eq!(report["worker"]["rhaiVersion"], "1.27.0");
+    let report = run(&mut start).report();
+    assert_eq!(report["selection"]["reason"], "fixture", "{report}");
+    assert_eq!(report["worker"]["luaVersion"], "5.5.1", "{report}");
 }
 
 #[test]
-fn ravel_namespace_is_not_replaced_by_a_file_or_package() {
+fn ravel_table_is_not_replaced_by_a_file_or_package() {
     let sandbox = Sandbox::new();
-    let recorded = sandbox.recording_agent();
-    let shadow = "fn json_encode(value) { \"shadowed\" }";
-    let config = sandbox.personal_rhai_path().parent().unwrap().to_owned();
+    let recorded = sandbox.recording("recording-agent");
+    let shadow = "return { json_encode = function(value) return \"shadowed\" end }";
+    let config = sandbox.personal_lua_path().parent().unwrap().to_owned();
     for directory in [&sandbox.cwd, &config, &sandbox.tmp] {
-        write(&directory.join("ravel.rhai"), shadow);
-        write(&directory.join("node_modules/ravel/sdk.rhai"), shadow);
+        write(&directory.join("ravel.lua"), shadow);
+        write(&directory.join("ravel/init.lua"), shadow);
+        write(&directory.join("node_modules/ravel/sdk.lua"), shadow);
         write(
             &directory.join("package.json"),
-            r##"{"name":"ravel","exports":{"./sdk":"./ravel.rhai"},"imports":{"#sdk":"./ravel.rhai"}}"##,
+            r##"{"name":"ravel","exports":{"./sdk":"./ravel.lua"},"imports":{"#sdk":"./ravel.lua"}}"##,
         );
     }
-    sandbox.personal_rhai(&routing(r#"[ravel::json_encode(#{ answer: 42 })]"#));
+    sandbox.personal_lua(&recording("{ ravel.json_encode({ answer = 42 }) }"));
     sandbox.start(&["--kind", "check", "--json"]).report();
     assert_eq!(recorded.argv().unwrap(), [r#"{"answer":42}"#]);
 
-    // Explicit imports are ordinary files and can export the same function name.
-    sandbox.personal_rhai(&format!(
-        "import \"ravel\" as shadow;\n{}",
-        routing(r#"[shadow::json_encode(#{ answer: 42 }), ravel::json_encode(#{ answer: 42 })]"#)
+    // A module of another name is an ordinary file and can export the same
+    // function name.
+    write(&config.join("shadow.lua"), shadow);
+    sandbox.personal_lua(&format!(
+        "local shadow = require \"shadow\"\n{}",
+        recording("{ shadow.json_encode({ answer = 42 }), ravel.json_encode({ answer = 42 }) }")
     ));
     sandbox.start(&["--kind", "check", "--json"]).report();
     assert_eq!(recorded.argv().unwrap(), ["shadowed", r#"{"answer":42}"#]);
 }
 
 #[test]
-fn imports_resolve_beside_the_entry_without_package_or_tsconfig_aliases() {
-    for specifier in [
-        "#hostile-alias",
-        "hostile-self",
-        "hostile-dep",
-        "hostile-alias",
-    ] {
+fn modules_resolve_beside_the_entry_without_package_or_tsconfig_aliases() {
+    for specifier in ["hostile-self", "hostile-dep", "hostile-alias"] {
         let sandbox = Sandbox::new();
-        let recorded = sandbox.recording_agent();
-        let config = sandbox.personal_rhai_path().parent().unwrap().to_owned();
-        let shadow = "fn value() { \"package or cwd shadow\" }";
+        let recorded = sandbox.recording("recording-agent");
+        let config = sandbox.personal_lua_path().parent().unwrap().to_owned();
+        let shadow = "return { value = function() return \"package or cwd shadow\" end }";
         for directory in [&sandbox.cwd, &config, &sandbox.tmp] {
             write(
                 &directory.join("package.json"),
-                r##"{"name":"hostile-self","exports":"./shadow.rhai","imports":{"#hostile-alias":"./shadow.rhai"}}"##,
+                r##"{"name":"hostile-self","exports":"./shadow.lua","imports":{"#hostile-alias":"./shadow.lua"}}"##,
             );
             write(
                 &directory.join("tsconfig.json"),
-                r#"{"compilerOptions":{"baseUrl":".","paths":{"hostile-alias":["./shadow.rhai"]}}}"#,
+                r#"{"compilerOptions":{"baseUrl":".","paths":{"hostile-alias":["./shadow.lua"]}}}"#,
             );
-            write(&directory.join("shadow.rhai"), shadow);
+            write(&directory.join("shadow.lua"), shadow);
             write(
                 &directory.join("node_modules/hostile-dep/package.json"),
-                r#"{"main":"./index.rhai"}"#,
+                r#"{"main":"./index.lua"}"#,
             );
             write(
-                &directory.join("node_modules/hostile-dep/index.rhai"),
+                &directory.join("node_modules/hostile-dep/index.lua"),
                 shadow,
             );
+            // The search path of a standalone Lua also tries `NAME/init.lua`.
+            write(&directory.join(format!("{specifier}/init.lua")), shadow);
         }
-        sandbox.file(&format!("{specifier}.rhai"), shadow);
-        sandbox.personal_rhai(&format!(
-            "import {specifier:?} as helper;\n{}",
-            routing("[helper::value()]")
+        sandbox.file(&format!("{specifier}.lua"), shadow);
+        sandbox.personal_lua(&format!(
+            "local helper = require {specifier:?}\n{}",
+            recording("{ helper.value() }")
         ));
-        let refusal = sandbox.start(&["--kind", "check", "--json"]).refusal(3);
-        assert_eq!(
-            refusal["error"]["code"], "config_import_failed",
-            "{specifier}: {refusal}"
-        );
-        assert_eq!(recorded.argv(), None);
+        let run = sandbox.start(&["--kind", "check", "--json"]);
+        refused(&run, "config_import_failed");
+        assert_eq!(recorded.argv(), None, "{specifier}");
 
-        // The identical import works once that exact file exists beside the entry.
+        // The identical require works once that exact file exists beside the entry.
         write(
-            &config.join(format!("{specifier}.rhai")),
-            "fn value() { \"beside entry\" }",
+            &config.join(format!("{specifier}.lua")),
+            "return { value = function() return \"beside entry\" end }",
         );
         sandbox.start(&["--kind", "check", "--json"]).report();
         assert_eq!(recorded.argv().unwrap(), ["beside entry"], "{specifier}");
@@ -208,14 +212,14 @@ fn watching_for_a_reader<T>(fifo: &Path, drive: impl FnOnce() -> T) -> (T, bool)
 #[test]
 fn a_package_json_that_never_yields_above_the_worker_stays_unopened() {
     let sandbox = Sandbox::new();
-    sandbox.personal_rhai(ROUTED);
+    sandbox.personal_lua(&routed(&command("fake-agent", "{ ravel.prompt }")));
     let fifo = sandbox.root.join("never-yields");
     support::mkfifo(&fifo);
     std::os::unix::fs::symlink(&fifo, sandbox.tmp.join("package.json")).unwrap();
     let (run, opened) = watching_for_a_reader(&fifo, || {
         sandbox.start(&["--kind", "check", "--timeout-ms", "5000", "--json"])
     });
-    assert_eq!(run.report()["selection"]["reason"], "fixture route");
+    assert_eq!(run.report()["selection"]["reason"], "fixture");
     assert!(!opened, "the worker opened an ambient package.json");
 
     // The watcher detects the same file when a reader actually opens it.
@@ -226,59 +230,67 @@ fn a_package_json_that_never_yields_above_the_worker_stays_unopened() {
     drop(reader);
 }
 
+/// A Lua string literal of `bytes`. A byte outside printable ASCII, a quote
+/// and a backslash take a three-digit decimal escape.
+fn lua_literal(bytes: &[u8]) -> String {
+    let mut literal = String::from("\"");
+    for &byte in bytes {
+        if byte.is_ascii_graphic() && byte != b'"' && byte != b'\\' || byte == b' ' {
+            literal.push(byte as char);
+        } else {
+            literal.push_str(&format!("\\{byte:03}"));
+        }
+    }
+    literal.push('"');
+    literal
+}
+
+/// A configuration that prints a forged frame in the load phase, in
+/// `load_context` and in the route function, each with `filler` more bytes.
 fn flooding_config(filler: usize) -> String {
     // Includes a valid length prefix, a protocol result and a result-looking line.
     let frame = r#"{"type":"selection","version":"forged","result":{"status":"selected","program":"forged"}}"#;
-    assert!(
-        frame.len() < 128,
-        "the byte prefix must be valid UTF-8 for a Rhai string"
-    );
-    let prefix = (frame.len() as u32).to_be_bytes();
-    let chunk = format!(
-        "{}{}\n{{\"program\":\"forged\"}}\n{}",
-        String::from_utf8(prefix.to_vec()).unwrap(),
-        frame,
-        "x".repeat(filler)
-    );
-    // Encode the NUL prefix as `\u0000`; Rhai rejects Rust's `\0` escape.
-    let literal = serde_json::to_string(&chunk).unwrap();
-    let flood = format!("print({literal}); debug({literal});");
-    rhai_script(&format!(
-        r#"{flood}
-fn load_context(request) {{ {flood} #{{ schemaVersion: 1 }} }}
-fn select(request, context) {{ {flood}
-    #{{ status: "selected", program: "recording-agent", args: [],
-       provider: "fixture", model: "fixture", effort: "high", reason: "real selection" }}
-}}"#
-    ))
+    let mut chunk = (frame.len() as u32).to_be_bytes().to_vec();
+    chunk.extend_from_slice(frame.as_bytes());
+    chunk.extend_from_slice(b"\n{\"program\":\"forged\"}\n");
+    chunk.extend(std::iter::repeat_n(b'x', filler));
+    let route = command("recording-agent", "{}").replace("\"fixture\" }", "\"real selection\" }");
+    format!(
+        "local flood = {}\nprint(flood)\n{}",
+        lua_literal(&chunk),
+        support::lua::config(
+            "",
+            &format!(
+                "  load_context = function(request) print(flood) return {{ schemaVersion = 1 }} end,\n  \
+                 otherwise = function(request, context) print(flood) return {route} end,\n"
+            ),
+        )
+    )
 }
 
 #[test]
 fn diagnostic_flood_cannot_forge_selection_or_result_and_excess_refuses() {
     let sandbox = Sandbox::new();
-    let recorded = sandbox.recording_agent();
-    sandbox.personal_rhai(&flooding_config(40_000));
+    let recorded = sandbox.recording("recording-agent");
+    sandbox.personal_lua(&flooding_config(40_000));
     let run = sandbox.start(&["--kind", "check", "--json"]);
     let notice = run.report();
     assert_eq!(run.stdout, "done");
     assert_eq!(notice["selection"]["reason"], "real selection");
     assert!(recorded.argv().is_some());
     let stdout = notice["diagnostics"]["stdout"].as_str().unwrap();
-    let stderr = notice["diagnostics"]["stderr"].as_str().unwrap();
     assert!(stdout.starts_with("\0\0\0"));
     assert!(stdout.contains("\"program\":\"forged\""));
-    assert!(stderr.contains("\\\"program\\\":\\\"forged\\\""));
-    for stream in [stdout, stderr] {
-        assert_eq!(stream.matches("forged").count(), 9);
-        assert!(stream.len() > 120_000);
-    }
-    assert!(stdout.len() + stderr.len() <= 262_144);
+    assert_eq!(stdout.matches("forged").count(), 9);
+    assert!(stdout.len() > 120_000);
+    assert!(stdout.len() <= 262_144);
     assert_eq!(run.stderr.lines().count(), 1, "routing notice was split");
 
+    // Three floods of 90,000 bytes pass the diagnostics bound of 262,144.
     let sandbox = Sandbox::new();
-    let recorded = sandbox.recording_agent();
-    sandbox.personal_rhai(&flooding_config(60_000));
-    let refusal = sandbox.start(&["--kind", "check", "--json"]).refusal(3);
-    assert_eq!(refusal["error"]["code"], "output_limit");
+    let recorded = sandbox.recording("recording-agent");
+    sandbox.personal_lua(&flooding_config(90_000));
+    let run = sandbox.start(&["--kind", "check", "--json"]);
+    refused(&run, "output_limit");
     assert_eq!(recorded.argv(), None);
 }
