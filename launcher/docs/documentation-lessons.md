@@ -1926,6 +1926,27 @@ move was in `lua-packaging-k41`.
 **Check:** For each moved or deleted path, run the two book checks, or search
 `docs/book/src` for the old path.
 
+### L103. Explain code in a removable module's neighbour without the module
+
+A unit-test leaf moved fixtures from the Rhai worker to the Lua worker. The
+first comment in the new Lua fixture said that a route function runs "as a
+Rhai `select` did". The isolation check of the Rhai module failed on that
+comment, because a later major removes the Rhai module. After that removal, the
+comment would explain the code by a reference to removed code.
+
+When code sits beside a module that a later release removes, explain the code
+by its own behaviour. Do not compare it with the module that leaves. Keep a
+comparison in the running log or in the commit message, which record history.
+
+**Source:** Session evidence, `rhai-isolation-unit-tests-k44`, 2026-11-27.
+
+**Ravel application:** The comment in
+`launcher/crates/ravel/src/lua_worker/fixtures.rs` now says that the function
+runs in the evaluation phase, after the load phase.
+
+**Check:** Run `task rhai:isolation`. In another project, search the code
+beside a removable module for the name of that module.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
