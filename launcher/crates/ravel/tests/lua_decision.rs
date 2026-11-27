@@ -13,8 +13,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 use support::lua::{config, refused};
-use support::rhai::gone;
-use support::{Run, Sandbox};
+use support::{Run, Sandbox, gone};
 
 /// The task of every run. No notice and no refusal may hold it.
 const TASK: &str = "the caller's private task";

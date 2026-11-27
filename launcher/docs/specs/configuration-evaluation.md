@@ -187,7 +187,18 @@ to a retired format, whose remedy names `config.lua`.
 
 A check lists every file outside the Rhai module that names Rhai. Only the
 registry, the documentation and the changelog may appear. The positive control
-of the check is the Rhai module itself.
+of the check is the Rhai module itself. The task `rhai:isolation` runs the
+check, and `task check` runs it too.
+
+The file `scripts/rhai-module.paths` lists the paths of the module. Five shared
+manifests hold lines of the module beside shared lines: `Cargo.toml`,
+`crates/ravel/Cargo.toml`, `about.toml`, `Taskfile.yml` and
+`.config/nextest.toml`. In these files, each line of the module lies between a
+`# rhai-module: begin` mark and a `# rhai-module: end` mark. The later major
+removes each region with its two marks. `Cargo.lock` names Rhai only in the
+package entries of the Rhai crates and in the dependency entries that name
+them. Cargo writes those lines from the manifests, so the removal regenerates
+the lock.
 
 ### Request, context and selection
 

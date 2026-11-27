@@ -18,11 +18,13 @@ all = { level = "deny", priority = -1 }
 [workspace.lints.rust]
 unfulfilled_lint_expectations = "deny"
 
+# rhai-module: begin
 # The operations bound is 100,000,000, and the hostile-script tests run an endless
 # loop to it. Unoptimised Rhai needs about fifteen seconds for that, so the test
 # builds optimise the engine. Debug assertions stay on, as in every dev build.
 [profile.dev.package.rhai]
 opt-level = 3
+# rhai-module: end
 
 # The byte-bound tests of skill resolution capture up to 512 MiB, and each
 # byte is hashed at least twice. Unoptimised SHA-256 needs about nine seconds

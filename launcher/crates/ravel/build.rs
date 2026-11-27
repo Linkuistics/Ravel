@@ -1,4 +1,4 @@
-//! Embed the source identity of this executable and its internal Rhai worker.
+//! Embed the source identity of this executable and of its internal worker roles.
 
 use std::fmt::Write as _;
 use std::fs;

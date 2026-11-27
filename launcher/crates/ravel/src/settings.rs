@@ -342,7 +342,7 @@ mod tests {
             ),
             (r#"{ "stateDir": 7 }"#, "settings_invalid", Some("stateDir")),
             (
-                r#"{ "config": "/p/policy.rhai" }"#,
+                r#"{ "config": "/p/config.lua" }"#,
                 "settings_invalid",
                 Some("config"),
             ),
@@ -365,7 +365,7 @@ mod tests {
     }
 
     #[test]
-    fn the_two_keys_of_a_rhai_config_are_read_and_default_to_nothing() {
+    fn the_two_harness_keys_are_read_and_default_to_nothing() {
         let none = read("{}").unwrap();
         assert!(none.harnesses.is_empty());
         assert_eq!(none.budgets.harness_runs, None);

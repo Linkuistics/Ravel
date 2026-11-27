@@ -537,7 +537,7 @@ mod tests {
                 Err(failed("cleanup", "output cannot be restored")),
             ],
             Some(signal),
-            "policy.rhai",
+            "config.lua",
             &mut diagnostics,
         )
         .unwrap_err();
@@ -567,7 +567,7 @@ mod tests {
             None,
             vec![Err(failed("cleanup", "channel cannot be removed"))],
             Some(signal),
-            "policy.rhai",
+            "config.lua",
             &mut diagnostics,
         )
         .unwrap_err();
@@ -598,7 +598,7 @@ mod tests {
             Some(&ended),
             vec![],
             crate::cancellation::Signal::of(libc::SIGTERM),
-            "policy.rhai",
+            "config.lua",
             &mut diagnostics,
         )
         .unwrap_err();
@@ -646,7 +646,7 @@ mod tests {
                     Err(failed("cleanup", "output restore failure")),
                 ],
                 joined,
-                "policy.rhai",
+                "config.lua",
                 &mut diagnostics,
             )
             .unwrap_err();
@@ -704,7 +704,7 @@ mod tests {
                 None,
                 vec![],
                 signal,
-                "policy.rhai",
+                "config.lua",
                 &mut Vec::new(),
             )
             .unwrap_err();
@@ -728,7 +728,7 @@ mod tests {
                     Some(&ended),
                     vec![Ok(())],
                     None,
-                    "policy.rhai",
+                    "config.lua",
                     &mut Vec::new()
                 )
                 .unwrap(),

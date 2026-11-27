@@ -6,6 +6,7 @@ ignore-dev-dependencies = true
 # the release targets from release-common.sh, rather than duplicating them here.
 no-clearly-defined = true
 
+# rhai-module: begin
 # Rhai 1.27.0 depends on smartstring even with its compact_str feature enabled.
 # compact_str keeps smartstring's implementation out of the Rhai build, but
 # Cargo's dependency metadata still includes the crate. Keep its notice and
@@ -13,6 +14,7 @@ no-clearly-defined = true
 # https://docs.rs/crate/rhai/1.27.0/source/src/lib.rs (SmartString aliases)
 [smartstring]
 accepted = ["MPL-2.0"]
+# rhai-module: end
 
 # lua-src 551.1.1 has no licence file that cargo-about accepts: its LICENSE
 # scores 0.66 against the 0.8 threshold, so the notices would get the blank MIT

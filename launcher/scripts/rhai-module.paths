@@ -1,0 +1,19 @@
+# The paths of the Rhai module (`docs/specs/configuration-evaluation.md`,
+# *The configuration languages*). The isolation check reads this file.
+#
+# Each line is one bash pattern, relative to the launcher directory. A `*`
+# also matches a `/`. Every pattern must match at least one file.
+#
+# A later major deletes the module in these steps:
+# 1. Delete every file that a pattern below matches.
+# 2. Delete each `# rhai-module: begin` region in the shared manifests.
+# 3. Regenerate Cargo.lock.
+# 4. Change the Rhai entry of crates/ravel/src/languages.rs to a retired format.
+crates/ravel/src/rhai_worker/*
+crates/ravel/tests/rhai_*.rs
+crates/ravel/tests/support/rhai.rs
+crates/ravel/tests/fixtures/*.rhai
+crates/ravel/tests/equivalence/*
+crates/ravel/examples/*.rhai
+scripts/rhai-*
+docs/specs/rhai-configuration.md

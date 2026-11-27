@@ -1,0 +1,35 @@
+# The files outside the Rhai module that still name Rhai, while the siblings
+# of rhai-isolation-check-k42 migrate them. Each line is one path, relative to
+# the launcher directory.
+#
+# The isolation check reports a listed file as pending. A listed file that
+# names no Rhai fails the check, so this list can only shrink. The leaf
+# rhai-isolation-mixed-tests deletes this file and the support for it.
+#
+# rhai-isolation-scripts
+scripts/examples-fixtures/pages/cancel.md
+scripts/examples-fixtures/pages/pass.md
+scripts/examples-fixtures/pages/shapes.md
+scripts/examples.sh
+scripts/examples.test.sh
+scripts/excerpts.test.sh
+scripts/harness-smoke.sh
+scripts/installed-pair-smoke.sh
+scripts/installed-smoke.sh
+scripts/native-linux/Dockerfile
+scripts/native-linux/measure.sh
+scripts/release-archives.test.sh
+# rhai-isolation-unit-tests
+crates/ravel/src/native_entry_tests.rs
+crates/ravel/src/partial_acquisition_tests.rs
+crates/ravel/src/worker/native_tests.rs
+crates/ravel/src/worker_admission_tests.rs
+# rhai-isolation-mixed-tests
+crates/ravel/tests/cli.rs
+crates/ravel/tests/config_diagnostics.rs
+crates/ravel/tests/hostile.rs
+crates/ravel/tests/skills_bounds.rs
+crates/ravel/tests/skills_default.rs
+crates/ravel/tests/skills_launch.rs
+crates/ravel/tests/skills_lifetime.rs
+crates/ravel/tests/support/mod.rs

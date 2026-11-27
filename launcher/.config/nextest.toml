@@ -1,5 +1,5 @@
-# Copying isolated worker/front fixtures and starting Rhai must not compete with
-# the suite while a protected one-second selection deadline is being measured.
+# Copying isolated worker/front fixtures and starting a configuration worker
+# must not compete with the suite while a protected one-second selection deadline is being measured.
 # No retry or deadline widening: reserve this run's slots for each C2/C3 case.
 # Verified with nextest 0.9.148's `help repo-config` and:
 # https://nexte.st/docs/configuration/reference/#profilename-threads-required
@@ -8,6 +8,7 @@ filter = "test(worker_reap_admission) | test(partial_acquisition_cleanup)"
 threads-required = "num-test-threads"
 
 
+# rhai-module: begin
 # Each frame-bound test of `rhai_request` encodes an evaluate frame of about
 # 38 MB in both processes. Running it beside the wall-clock controls of
 # `rhai_limits` can delay a control past its one-second limit, so it takes the
@@ -15,6 +16,7 @@ threads-required = "num-test-threads"
 [[profile.default.overrides]]
 filter = "binary(rhai_request) & test(/frame/)"
 threads-required = "num-test-threads"
+# rhai-module: end
 
 # The deadline cases of `lua_decision` measure a run that times out against
 # the whole deadline of a decision, which keeps a reserve of six seconds. A

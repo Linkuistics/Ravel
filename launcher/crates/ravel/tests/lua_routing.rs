@@ -8,7 +8,6 @@
 mod support;
 
 use std::fs;
-use std::os::unix::fs::PermissionsExt as _;
 
 use serde_json::json;
 use support::lua::{SETTINGS, config, refused};
@@ -530,33 +529,6 @@ fn a_harness_run_in_the_load_phase_ends_the_evaluation() {
         config("    impl = claude,", "")
     ));
     refused(&start(&sandbox, "impl", "p"), "host_request_invalid");
-}
-
-#[test]
-fn both_default_entries_conflict_before_either_is_opened() {
-    let sandbox = sandbox();
-    let lua = sandbox.personal_lua(&config("    impl = claude,", ""));
-    let rhai = sandbox.personal_rhai(support::rhai::ROUTED);
-    for path in [&lua, &rhai] {
-        fs::set_permissions(path, fs::Permissions::from_mode(0o000)).unwrap();
-    }
-    let error = refused(&start(&sandbox, "impl", "p"), "config_conflict");
-    let remedy = error["remedy"].as_str().unwrap();
-    assert!(
-        remedy.contains("config.lua") && remedy.contains("config.rhai"),
-        "{error}"
-    );
-    for path in [&lua, &rhai] {
-        fs::set_permissions(path, fs::Permissions::from_mode(0o644)).unwrap();
-    }
-    // An explicit entry names one file, so it never conflicts.
-    let rhai_text = text(&rhai);
-    let notice = sandbox
-        .run(&[
-            "--json", "--kind", "impl", "--prompt", "p", "--config", &rhai_text,
-        ])
-        .report();
-    assert_eq!(notice["worker"]["rhaiVersion"], "1.27.0", "{notice}");
 }
 
 #[test]

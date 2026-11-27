@@ -17,12 +17,14 @@ tasks:
     cmds:
       - python3 -m http.server {{.PORT}} --bind 127.0.0.1 --directory docs/design/skill-discovery
 
+  # rhai-module: begin
   docs:rhai-configuration:
     desc: Serve the editable Rhai configuration evaluation views of the 2.0.0 design on localhost (Mermaid needs network access)
     vars:
       PORT: '{{.PORT | default "8776"}}'
     cmds:
       - python3 -m http.server {{.PORT}} --bind 127.0.0.1 --directory docs/design/rhai-configuration
+  # rhai-module: end
 
   docs:lua-configuration:
     desc: Serve the editable Lua configuration contract views on localhost (Mermaid needs network access)
@@ -233,7 +235,7 @@ tasks:
       - bash scripts/native-linux.sh image {{.PLATFORM}}
 
   test:native-linux:
-    desc: Run current Rust, Rhai and native-entry checks on a GNU/Linux target in Docker (OUT must not exist)
+    desc: Run current Rust, configuration worker and native-entry checks on a GNU/Linux target in Docker (OUT must not exist)
     requires:
       vars:
         - name: PLATFORM
@@ -248,9 +250,13 @@ tasks:
       - cargo nextest run --locked -p keyed-launch {{.CLI_ARGS}}
 
   check:
-    desc: Check formatting, lint all targets and test the Rust workspace
+    desc: Check formatting, lint all targets, check the isolation of each configuration language and test the Rust workspace
     silent: true
     cmds:
+      # rhai-module: begin
+      - task: rhai:isolation:test
+      - bash scripts/rhai-isolation.sh --quiet
+      # rhai-module: end
       - bash scripts/check.sh
 
   test:lua-bounds:mutants:
@@ -258,10 +264,22 @@ tasks:
     cmds:
       - bash scripts/lua-bounds.mutants.sh
 
+  # rhai-module: begin
   rhai:upgrade-proof:
     desc: Prove a Rhai upgrade. Print the pin, run the rhai_* engine tests, then each hostile class in a fixed order, and fail on a missing or empty target
     cmds:
       - bash scripts/rhai-upgrade-proof.sh
+
+  rhai:isolation:
+    desc: List each file outside the Rhai module that names Rhai, and fail unless each is the registry, documentation, the changelog or pending (run by task check)
+    cmds:
+      - bash scripts/rhai-isolation.sh
+
+  rhai:isolation:test:
+    desc: Test the isolation check of the Rhai module against scratch trees, with each control seen to fail (run by task check)
+    cmds:
+      - bash scripts/rhai-isolation.test.sh
+  # rhai-module: end
 
   harness:smoke:claude:
     desc: "Opt-in, spends subscription usage: make one real LLM call through Claude Code with the owner's sign-in and check the route"
