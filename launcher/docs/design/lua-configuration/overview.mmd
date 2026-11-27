@@ -1,0 +1,25 @@
+flowchart TB
+  start["Start here: the caller runs ravel start-session"]
+  registry["Ravel CLI · entry discovery and the language registry<br/>the one place that names each configuration language"]
+  subgraph workers["One worker per evaluation, a separate process"]
+    direction LR
+    luaeng["Lua worker: 2.x<br/>Lua 5.5.1 through mlua<br/>config.lua and its modules"]
+    rhaieng["Rhai worker: 2.0, unchanged<br/>Rhai 1.27.0<br/>config.rhai and its imports"]
+  end
+  host["Ravel CLI · host capabilities<br/>measured reads · env · discovery · harness runs<br/>budgets · deadline · cancellation"]
+  judge["Ravel CLI · judge<br/>checks the route"]
+  adapters["Ravel CLI · harness adapters<br/>claude-code · codex · gemini-cli"]
+  runner["Ravel CLI · runner<br/>launches and supervises"]
+  start -->|"1 · flags and prompt"| registry
+  registry -->|"2 · starts the worker of the entry's language"| workers
+  workers <-->|"3 · host calls on fd 3"| host
+  workers -->|"4 · sends the route as JSON"| judge
+  judge -->|"5 · passes a harness route"| adapters
+  adapters -->|"6 · gives program and arguments"| runner
+  judge -->|"5 · passes a command route,<br/>or a Rhai program and args"| runner
+  classDef start fill:#20344d,color:#fff,stroke:#20344d,font-weight:bold
+  classDef agreed fill:#e5f4e8,color:#163d1f,stroke:#3c8a4f
+  classDef frozen fill:#eef3f8,color:#20344d,stroke:#6b7f95
+  class start start
+  class luaeng,adapters agreed
+  class rhaieng frozen

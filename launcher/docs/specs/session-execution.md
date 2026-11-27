@@ -15,11 +15,11 @@ These specifications remain the behavioural authority for that explanation.
 ## Installed boundary
 
 The [installed layout and delivery contract](configuration-evaluation.md#installed-layout-and-delivery) owns the executable, examples, notices and installation checks.
-The Rhai worker is the Ravel executable in an internal role.
+The configuration worker is the Ravel executable in an internal role.
 
 <!-- tc: depart synonym-rotation because launch names process admission while start describes creating the worker -->
 It must finish evaluation and required cleanup before the managed launch.
-The [worker contract](configuration-evaluation.md#the-rhai-worker) owns its protocol, identity, isolation and admission rules.
+The [worker contract](configuration-evaluation.md#the-configuration-worker) owns its protocol, identity, isolation and admission rules.
 
 ## Archives and platform floors
 

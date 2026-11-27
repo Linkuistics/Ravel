@@ -1,0 +1,28 @@
+flowchart LR
+  start["Start here: a later major removes Rhai"]
+  subgraph rhaimod["The Rhai module: deleted whole"]
+    direction TB
+    src["Rhai worker source<br/>engine · converter · limits"]
+    tests["Rhai tests"]
+    ex["Rhai examples<br/>static · sample · llm"]
+    pin["rhai build feature<br/>and its dependency pin"]
+    notice["smartstring notice entry"]
+    rspec["Rhai configuration spec"]
+  end
+  subgraph shared["Shared code: unchanged"]
+    direction TB
+    hostcode["Host capabilities, budgets,<br/>harness runs, judge, runner"]
+    luamod["Lua module"]
+  end
+  registry["Language registry<br/>the one changed place:<br/>Rhai becomes a retired format"]
+  start -->|"deletes"| rhaimod
+  start -->|"edits one entry of"| registry
+  registry -->|"names"| luamod
+  registry -.->|"no longer starts"| src
+  hostcode ---|"never names Rhai"| luamod
+  classDef start fill:#20344d,color:#fff,stroke:#20344d,font-weight:bold
+  classDef gone fill:#fbe9e7,color:#5c1a10,stroke:#b5442e
+  classDef keep fill:#e5f4e8,color:#163d1f,stroke:#3c8a4f
+  class start start
+  class src,tests,ex,pin,notice,rspec gone
+  class hostcode,luamod,registry keep

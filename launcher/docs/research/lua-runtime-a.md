@@ -828,3 +828,26 @@ part gave stable lengths, because the seeded probe then has a width of zero
 (source, `ltable.c`). The third table reached the seeded path, but twenty runs
 inside one second still agreed. The standalone seed mixes in `time(NULL)`, so
 runs one second apart were needed (source, `lauxlib.c`).
+
+## Where the findings landed
+
+The design leaf `configuration-contract-k19` adopted these findings on
+2026-11-27:
+
+- **The runtime and the binding.** Lua 5.5.1 through `mlua` 0.12.3, with a
+  `getrandom` shim at the glibc 2.17 floor. The decision record
+  [the configuration script uses Lua](../adr/the-configuration-script-uses-lua.md)
+  records the choice, and the
+  [Lua configuration specification](../specs/lua-configuration.md#runtime-and-bindings)
+  names the reason against each other candidate.
+<!-- tc: depart synonym-rotation because the title of the decision record is a name -->
+- **The process boundary.** The counting allocator and the kill of the worker
+  stay the hard bounds. The record
+  [configuration evaluation precedes the launch](../adr/configuration-evaluation-precedes-the-launch.md)
+  cites the native calls and the caught limits of this survey.
+- **The libraries, the conversion and the hook.** The Lua specification opens a
+  short list of libraries, loads text only and installs a global hook before any
+  script code. Its converter reads every key and never trusts `#` or the order
+  of `pairs`. A breach of the instruction bound ends the worker from Rust.
+- **The notices.** The configuration evaluation specification adds the
+  `clarify` entry for `lua-src` and a check of the generated notices.

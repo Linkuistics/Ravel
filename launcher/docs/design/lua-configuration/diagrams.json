@@ -1,0 +1,123 @@
+{
+  "title": "Lua configuration contract for Ravel 2.x",
+  "intro": "How a 2.x Ravel evaluates a Lua configuration beside an unchanged Rhai one. Green marks a choice that the owner made, or a bound that a script cannot escape. Red marks a refusal, or a part that a later major deletes. Graph views start at the dark node labelled Start here, and numbered edge labels give the order of steps. The sequence starts at its first message. The specifications docs/specs/lua-configuration.md and docs/specs/configuration-evaluation.md are the authority for every rule drawn here.",
+  "groups": [
+    {
+      "id": "shape",
+      "title": "Shape of the system",
+      "description": "Which parts are the same for every language, and which part each language owns."
+    },
+    {
+      "id": "contract",
+      "title": "The configuration contract",
+      "description": "What config.lua returns, and how Ravel turns one kind into a command line."
+    },
+    {
+      "id": "boundary",
+      "title": "Values at the boundary",
+      "description": "How a Lua value becomes JSON, and when Ravel refuses one."
+    },
+    {
+      "id": "model",
+      "title": "A kind that a model routes",
+      "description": "How ravel.decide asks a model to choose from the owner's menu."
+    },
+    {
+      "id": "worker",
+      "title": "The worker and its bounds",
+      "description": "Which limits end the evaluation, whatever the script does."
+    },
+    {
+      "id": "coexistence",
+      "title": "Coexistence with Rhai",
+      "description": "Which file Ravel evaluates, and what a later major removes."
+    }
+  ],
+  "discussion": {
+    "title": "The whole Lua configuration contract, for agreement",
+    "status": "Proposed for agreement. The owner settled four trade-offs on 2026-11-27, and the specifications now state the whole contract",
+    "summary": "The owner chose Lua 5.5.1, harness adapters that build the command line, harness options as verbatim args, and base routes in the list part of a route table. The specifications lua-configuration, configuration-evaluation and rhai-configuration now state the whole contract. The decision records the-configuration-script-uses-lua and ravel-builds-the-command-line-of-a-supported-harness record its two hard-to-reverse choices. The owner now agrees the contract and restates it.",
+    "diagramIds": [
+      "overview",
+      "config-table",
+      "route-resolution",
+      "entry-discovery",
+      "conversion",
+      "decide-sequence",
+      "bounds",
+      "removal"
+    ],
+    "updatedDiagrams": [
+      {
+        "id": "overview",
+        "summary": "The Lua worker and the harness adapters are now the owner's choices, not open questions."
+      },
+      {
+        "id": "config-table",
+        "summary": "The harness route is now the owner's choice, not an open question."
+      },
+      {
+        "id": "route-resolution",
+        "summary": "The merge of base routes and the adapter are now the owner's choices, not open questions."
+      }
+    ]
+  },
+  "diagrams": [
+    {
+      "id": "overview",
+      "group": "shape",
+      "title": "Languages plug into one evaluation host",
+      "source": "overview.mmd",
+      "caption": "AGREED shape, 2026-11-27. Entry discovery asks the language registry which worker to start. Both workers use the same host capabilities over fd 3, so measured reads, budgets, harness runs and cancellation stay one implementation. A Lua harness route reaches a harness adapter, which builds the command line, as the owner chose. A command route, and every Rhai selection, carries its program and args as written. The view omits the reader thread and the stop path, which the Rhai views of 2.0 already draw and which do not change."
+    },
+    {
+      "id": "config-table",
+      "group": "contract",
+      "title": "What config.lua returns",
+      "source": "config-table.mmd",
+      "caption": "The module returns one table. Each kind maps to a route value: a route table, a function of the request and the context, a decision, or a refusal. A route table names a harness entry (a harness route) or a program (a command route). Ravel refuses an unknown field with its path, such as kinds.review.efort. The skill contract adds selection fields, such as applied and available, as optional fields of the same tables. The owner chose the harness route and verbatim args on 2026-11-27."
+    },
+    {
+      "id": "route-resolution",
+      "group": "contract",
+      "title": "From one kind to a command line",
+      "source": "route-resolution.mmd",
+      "caption": "An unlisted kind uses otherwise, or refuses as kind_not_routed. A function or a decision gives another route value, which Ravel resolves the same way. Base routes merge before the check: a route's own field replaces the field of its bases, and two bases that set the same field refuse. A harness adapter builds the command line of a harness route, and the prompt goes last. A command route places the prompt where it writes ravel.prompt, so no prompt body enters the selection or the log. The owner chose both rules on 2026-11-27."
+    },
+    {
+      "id": "conversion",
+      "group": "boundary",
+      "title": "How a Lua value becomes JSON",
+      "source": "conversion.mmd",
+      "caption": "One converter of Ravel's own. It enumerates every key, so a table with a hole refuses on every run, whatever # returns. An empty table needs a mark or a typed place, such as args. JSON null arrives in Lua as ravel.null, which is true in a condition. Every refusal names its location, such as result.args[2]. The survey lua-runtime-a shows the default conversion of mlua losing data in silence."
+    },
+    {
+      "id": "decide-sequence",
+      "group": "model",
+      "title": "One kind that a model routes",
+      "source": "decide-sequence.mmd",
+      "caption": "ravel.decide checks the budget and the time first, so an exhausted budget or a passed deadline never ends the evaluation where the fallback cannot apply. The deciding model reads the question, the menu and the caller's task on standard input. Its answer must be one JSON object that names one menu entry. Without a fallback, every failure refuses with a remedy. Static inspection shows the menu, the deciding model, the fallback and the cost of one harness run."
+    },
+    {
+      "id": "bounds",
+      "group": "worker",
+      "title": "Which limits a script cannot escape",
+      "source": "bounds.mmd",
+      "caption": "The worker stays a separate process, as for Rhai. The counting allocator and the instruction hook end the worker from Rust, so no Lua code runs after a breach. The kill at the deadline is the only stop for a C function that never yields. Lua's own errors stay ordinary errors, because the bounds above still hold. The survey lua-runtime-a gives the experiments behind each green box."
+    },
+    {
+      "id": "entry-discovery",
+      "group": "coexistence",
+      "title": "Which configuration file Ravel evaluates",
+      "source": "entry-discovery.mmd",
+      "caption": "AGREED rule, proposed codes. When both config.lua and config.rhai exist, Ravel refuses and opens neither, as the owner chose in configuration-experience-k7. An explicit --config chooses by its extension, so it never conflicts. A lone policy.ts still refuses as retired."
+    },
+    {
+      "id": "removal",
+      "group": "coexistence",
+      "title": "What a later major removes",
+      "source": "removal.mmd",
+      "caption": "The Rhai module is everything that names Rhai. The later major deletes it whole and edits one entry of the language registry, where Rhai becomes a retired format with a remedy. A check keeps every other source file, test, task and release script free of the name Rhai, so the deletion leaves nothing behind."
+    }
+  ]
+}

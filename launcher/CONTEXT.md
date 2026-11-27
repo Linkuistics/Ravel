@@ -38,9 +38,10 @@ from the **Launcher CLI**'s one-session lifetime.
 **Configuration**: The **Owner**'s **Configuration script** and **Settings**
 together.
 
-**Configuration script**: The owner's executable Rhai script that has the
-authority to select a command or refuse the caller's request. Its default file
-is `config.rhai`. Its author controls how it routes requests.
+**Configuration script**: The owner's executable Lua or Rhai script that has
+the authority to select a command or refuse the caller's request. Its default
+file is `config.lua`, or `config.rhai` for Rhai. Its author controls how it
+routes requests.
 _Avoid_: owner policy, policy (unqualified)
 
 **Settings**: The **Owner**'s values in `settings.json`, such as bounds, the
@@ -48,22 +49,42 @@ harnesses and environment grants. The **Configuration script** cannot change
 them.
 _Avoid_: owner settings
 
-**Selection context**: The JSON data that the **Configuration script**'s
-`select` receives. It is the **Caller**'s context document, or the context that
+**Selection context**: The JSON data that the selection step of the
+**Configuration script** receives. It is the **Caller**'s context document, or the context that
 the script's own loader assembled. Ravel measures each source that the loader
 reads through a **Host capability**. It is data, never authority.
 _Avoid_: policy context, context (unqualified), session context
 
 **Refusal**: A decision not to launch. The **Configuration script** itself makes
 it, or Ravel makes it when it cannot accept that script's file, behaviour or
-data. It is not a failure of the **Rhai worker** or of supervision.
+data. It is not a failure of the **Configuration worker** or of supervision.
 _Avoid_: rejection, error
 
-**Rhai worker**: The separate process, a second copy of the `ravel`
+**Configuration worker**: The separate process, a second copy of the `ravel`
 executable, that evaluates the **Configuration script** for the **Ravel CLI**.
 It only computes, and it asks the Ravel CLI for each **Host capability**. It is
-not a managed process and receives no session-result context.
-_Avoid_: policy worker
+not a managed process and receives no session-result context. A Lua worker and
+a Rhai worker are its two forms.
+_Avoid_: policy worker, Rhai worker for both forms
+
+**Language registry**: The one table in the **Ravel CLI** that names each
+configuration format: Lua, Rhai and the retired TypeScript. It is the only
+place outside a language's module that names that language. A later major
+removes Rhai there.
+
+**Route**: What a Lua **Configuration script** gives one **Kind**. A harness
+route names a harness entry of the **Settings**, a **Provider**, a model and an
+effort, and the **Harness adapter** builds its command line. A command route
+names a program and its arguments, as a Rhai selection does.
+_Avoid_: selection, for the Lua value
+
+**Harness adapter**: Ravel's code for one **Supported harness**. It builds the
+command line of a harness route. With skill delivery, it also builds the native
+delivery of skills. A harness entry in the **Settings** names its adapter.
+
+**Deciding model**: The model that `ravel.decide` asks to choose the **Route**
+of a **Kind** from a menu that the **Owner** writes. It runs in a **Harness
+run**, and it never chooses a route outside the menu.
 
 **Host capability**: An operation that the **Configuration script** asks the
 **Ravel CLI** to perform during evaluation. Examples are a measured read and a
@@ -228,14 +249,17 @@ context. A nested **Session** is not a delegate.
   session" for that. A **Managed process** stays in the **Caller**'s POSIX
   session, in a process group of its own.
 - **"Context"** alone is ambiguous. Say **Session-result context** for the
-  inherited `RAVEL_EXIT_FILE` path, **Selection context** for the data that
-  `select` receives, and working directory for the request's `cwd`.
+  inherited `RAVEL_EXIT_FILE` path. Say **Selection context** for the data
+  that the selection step receives. Say working directory for the request's
+  `cwd`.
 - **"Kind"** is the **Caller**'s token. Grove passes its own task kind as the
   **Kind**, but Ravel neither knows nor checks Grove's kinds.
 - **"Channel"**: the result channel is Ravel's private directory and completion
   file, through which `end-session` sends the result. It uses the runner's
   completion channel, which only signals that a file appeared.
-- **"Worker"** means the **Rhai worker** process, never a thread.
+- **"Worker"** means the **Configuration worker** process, never a thread.
+- **"Decision"** in the Lua specification is the value that `ravel.decide`
+  returns. Say decision record for an architecture decision record.
 - **"Provider"** means only the owner's model-origin label in a selection.
 - **"LLM call"** means a **Harness run** that asks a model a question. Ravel
   sends no request to a model service itself.
@@ -258,8 +282,8 @@ the next task?”
 
 Ravel maintainer: “Ravel completes the cleanup of the managed job and returns
 those bytes. The caller decides whether they mean another task. The
-configuration script chooses the command for each request. The Rhai worker
-never receives the session-result context.”
+configuration script chooses the command for each request. The configuration
+worker never receives the session-result context.”
 
 Owner: “Can my configuration script ask a model which harness to use for a
 task?”

@@ -111,7 +111,7 @@ consumer readiness evidence. Missing evidence refuses with a remedy.
 
 Promotion also moves every default-channel user to Rhai configuration. Ravel
 2.0.0 refuses a HOME that holds only `policy.ts` with `config_format_retired`
-and exit 3, as [the configuration script uses Rhai](../adr/configuration-script-uses-rhai.md)
+and exit 3, as [the configuration script uses Lua](../adr/the-configuration-script-uses-lua.md)
 records. The tagged 2.0.0 changelog must name that format change, the refusal
 and book chapter 4, which the refusal's remedy cites.
 

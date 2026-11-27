@@ -1,12 +1,24 @@
 # A configuration script asks a model through a harness run
 
-A configuration script asks a model a question with `ravel::run_harness`. The harness is
-Claude Code or Codex, which the owner names in settings. The harness signs in
-with the owner's own subscription. Ravel holds no model credential, and it never
-calls a model service itself. It builds no argument that is specific to a
-harness, and it parses no output of a harness. The
+A configuration script asks a model a question with a harness run:
+`ravel.run_harness` in Lua, or `ravel::run_harness` in Rhai. The harness is one
+that the owner names in settings, such as Claude Code, Codex or Gemini CLI. The
+harness signs in with the owner's own subscription. Ravel holds no model
+credential, and it never calls a model service itself. The
 [configuration evaluation specification](../specs/configuration-evaluation.md#llm-calls-through-a-harness)
 states the rules.
+
+The host capability stays generic. It runs the program of a harness entry with
+the arguments and the standard input that the script gives. It parses no output
+of a harness.
+
+The Lua helper `ravel.decide` runs on top of it, as the
+[Lua configuration specification](../specs/lua-configuration.md#a-kind-that-a-model-routes)
+states. The helper takes the arguments of a headless run from the harness
+adapter, as
+[Ravel builds the command line of a supported harness](ravel-builds-the-command-line-of-a-supported-harness.md)
+records. It reads the answer from standard output only. It adds no host
+capability.
 
 The trade-off is the sign-ins that the owner already uses against the weight of
 a harness process. A subscription sign-in works only in its own harness.
@@ -25,9 +37,9 @@ exchange, and a real exchange needed an API key that the owner does not use.
 The price is a harness process for every LLM call. It costs seconds of start-up
 and the context of the harness, where an HTTP request costs one round trip.
 Ravel cannot count the tokens of a call, and it cannot check an answer in the
-transport. The script reads the usage from the output, and `ravel::json_check`
-checks the shape of a structured answer. Each subscription has rate limits of
-its own, which Ravel cannot see.
+transport. The script reads the usage from the output, and `json_check` checks
+the shape of a structured answer. Each subscription has rate limits of its own,
+which Ravel cannot see.
 
 The design rejected four other shapes:
 
@@ -35,9 +47,9 @@ The design rejected four other shapes:
   endpoints in settings. GitHub issue 2 asked for it, and Ravel built it. The
   owner then removed it and amended the issue, because the owner's sign-ins
   cannot fill its credential slot.
-- A fourth endpoint type whose transport is a harness. Ravel would then build
-  the arguments of each harness and parse its output, and a harness release
-  would change Ravel.
+- A fourth endpoint type whose transport is a harness. Ravel would then parse
+  the output of each harness in its host, and a change of output format in a
+  harness release would change Ravel.
 - A nested `start-session` inside a harness run, with a depth bound in place of
   the re-entry refusal. Each level would have budgets of its own. The outer stop
   cannot reach the process group of the nested managed process, and both levels

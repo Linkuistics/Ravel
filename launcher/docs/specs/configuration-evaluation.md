@@ -2,32 +2,46 @@
 
 # Configuration evaluation
 
-This specification describes the current Rhai configuration evaluation path for Ravel 2.0.0.
-It owns entry discovery, requests, selection context, selections, settings, host capabilities, evaluation bounds and delivery.
-The [session execution specification](session-execution.md) owns the managed launch and result contract.
-The [completion specification](result-job-completion.md) owns detailed settlement and native-entry requirements.
-The migration section records the retired TypeScript correspondence.
+This specification describes how Ravel 2.x evaluates a configuration script
+before a launch. It owns the rules that the Lua and Rhai configuration
+languages share. These rules cover entry discovery, the language registry,
+requests, the selection context, selections, settings and host capabilities.
+They also cover the evaluation bounds, cancellation, notices and delivery.
+
+The [Lua configuration specification](lua-configuration.md) owns the Lua
+contract, the primary language of 2.x. The
+[Rhai configuration specification](rhai-configuration.md) keeps the Rhai
+contract of Ravel 2.0.0, which 2.x does not change. The
+[session execution specification](session-execution.md) owns the managed launch
+and result contract. The [completion specification](result-job-completion.md)
+owns detailed settlement and native-entry requirements.
 
 The [skill discovery specification](skill-discovery.md) owns skill directory delivery.
 It defines the request fields `originalPrompt`, `prompt` and `skills`, and the settings key `skills`.
 
-Three decisions bind this area:
+Four decisions bind this area:
 
-- [the configuration script uses Rhai](../adr/configuration-script-uses-rhai.md).
-- [configuration evaluation precedes the launch](../adr/configuration-evaluation-precedes-the-launch.md).
-- [a configuration script asks a model through a harness run](../adr/a-configuration-script-asks-a-model-through-a-harness-run.md).
+- [The configuration script uses Lua](../adr/the-configuration-script-uses-lua.md).
+- [Configuration evaluation precedes the launch](../adr/configuration-evaluation-precedes-the-launch.md).
+- [A configuration script asks a model through a harness run](../adr/a-configuration-script-asks-a-model-through-a-harness-run.md).
+- [Ravel builds the command line of a supported harness](../adr/ravel-builds-the-command-line-of-a-supported-harness.md).
 
 The decision that [the launched child is a job](../adr/the-launched-child-is-a-job.md)
 governs each harness run.
 
-The [glossary](../../CONTEXT.md) defines the terms. GitHub issue 2 states the requirements and the acceptance criteria. The
-[design views](../design/rhai-configuration/README.md) draw the processes, the
-evaluation sequence and the paths that stop an evaluation.
+The [glossary](../../CONTEXT.md) defines the terms. GitHub issues 2 and 6 state
+the requirements. The [Lua design views](../design/lua-configuration/README.md)
+draw the language registry, the configuration table and the bounds. The
+[Rhai design views](../design/rhai-configuration/README.md) draw the processes,
+the evaluation sequence and the paths that stop an evaluation.
 
 ## Problem
 
-Ravel 1.x evaluated a TypeScript configuration script. Its Bun worker required a JavaScript runtime, runtime notices, startup controls and target checks. Most configuration scripts are small tables that choose a harness, a
-model and an effort. They need none of that runtime.
+Ravel 2.x reads a configuration script in two languages. Lua is the primary
+language. Rhai keeps its 2.0.0 behaviour for owners who have not moved to Lua.
+Both languages need the same authority, the same host capabilities and the
+same bounds. A later major removes Rhai, and that removal must not reach the
+code that both languages use.
 
 Owners also want a configuration script to ask a model a question, for example to classify a
 task before it chooses a route. A 1.x script needed its own process or network code for that work. Ravel controlled neither its deadline nor its cleanup. The owner signs in to Claude Code and Codex with a
@@ -36,8 +50,10 @@ send.
 
 ## Solution
 
-The configuration script is a Rhai module. Ravel evaluates it in a Rhai worker,
-which is Ravel's own binary in an internal role. The worker only computes.
+The configuration script is a Lua chunk or a Rhai module. Ravel evaluates it in
+a configuration worker, which is Ravel's own binary in an internal role. The
+worker only computes. One language registry names each configuration language,
+its default entry, its extensions and its worker role.
 
 The worker has an empty environment. It reads no file and launches no process. Ravel
 trusts the configuration script, so a configuration script can still receive a credential through a
@@ -48,17 +64,19 @@ discovery and harness runs. The Ravel CLI performs each one and returns data.
 It runs a harness that the owner names in settings through the runner, as a job
 with a result channel of its own. The data helpers run in the worker.
 
-An LLM call is a harness run. The configuration script runs Claude Code or Codex
-noninteractively, with the arguments of that harness. The harness uses the
-owner's own sign-in. The configuration script reads the answer from the output of the run or
-from its result. Ravel holds no model credential, opens no network connection
-and builds no argument that is specific to a harness.
+An LLM call is a harness run. The configuration script runs a harness, such as
+Claude Code or Codex, noninteractively. The harness uses the owner's own
+sign-in. The configuration script reads the answer from the output of the run
+or from its result. Ravel holds no model credential and opens no network
+connection.
+
+The host builds no argument for a harness run. A Lua script can take the
+arguments of a supported harness from its harness adapter.
 
 The outcome of a host call is data that the script interprets. A harness run
 that Ravel stops at its own deadline or at its output bound is such an outcome.
 A breach of any other bound ends the evaluation. The script cannot catch that
-breach with `try`. That holds when the breach happens inside a function pointer,
-such as the closure that `map` runs.
+breach, with `try` in Rhai or with `pcall` in Lua.
 
 The Ravel CLI kills
 the worker at the deadline or on cancellation. It stops the host work in
@@ -75,93 +93,101 @@ The caller supplies the request and interprets the result. The script selects th
 | Component | Pin | Role |
 |---|---|---|
 | Rust | 1.99.1, edition 2024 | The workspace floor and the toolchain file. It is the newest stable release at design time |
-| Rhai | `=1.27.0`, with the `compact_str` feature | The configuration script language in the worker |
 | Tokio | 1, a current-thread runtime | The asynchronous runtime of the evaluation phase |
 
-The design relies only on Rhai interfaces that it checked against the source of
-the pinned release. The Rhai build never enables `unchecked`, because that
-feature removes every limit. The owner chose the newest stable Rust as the
-floor, and a later release may raise it through the upgrade checks.
+The Lua and Rhai specifications pin their runtimes. The owner chose the newest
+stable Rust as the floor, and a later release may raise it through the upgrade
+checks.
 
 Ravel has no LLM client library. Rig, reqwest and rustls are not dependencies,
 because a [harness run](#llm-calls-through-a-harness) makes each LLM call.
 
-The design considered unreleased Rhai 1.27.1 changes for two issues.
-One removes the endless loop of `pad` with an empty padding string (rhaiscript/rhai#1195).
-The other restores imports for a closure that a host calls after the script ends (rhaiscript/rhai#1193). Ravel
-calls named functions and holds no closure, so the second issue does not reach
-it. A test guards the case.
-
-Rhai's default limits differ between debug and release builds. In a debug
-build, the call depth and the two expression depths are 8, 32 and 16. A release
-build has 64, 64 and 32. Ravel sets every limit itself, so tests and releases
-agree.
-
 ### Configuration entry and discovery
 
-The default entry is `$HOME/.config/ravel/config.rhai`, and `HOME` must be
-absolute. `--config PATH` names another entry, relative to the caller's working
+The default directory is `$HOME/.config/ravel`, and `HOME` must be absolute.
+`--config PATH` names another entry, relative to the caller's working
 directory. There is no search, no environment override and no fallback.
 
-`policy.rhai` is not a default-path alias. An explicit `.rhai` entry may have
-any basename, including `policy.rhai`. The historical `policy.ts` probe below
-only produces a retired-format refusal. It never selects an entry.
+Discovery reads only the [language registry](#the-configuration-languages).
+Lua has the default entry `config.lua` and the extension `.lua`. Rhai has the
+default entry `config.rhai` and the extension `.rhai`. The retired TypeScript
+format names `policy.ts` and six extensions, which refuse with a remedy.
 
 | Entry state | Result |
 |---|---|
-| `config.rhai` exists | Ravel evaluates it, and it does not open `policy.ts` |
-| Only `policy.ts` exists | `config_format_retired`, exit 3. The remedy names `config.rhai` and the book's chapter 4, "Write a configuration script" |
-| Neither file exists | `config_missing`, exit 3. The message names `config.rhai` |
-| `--config` names a `.rhai` file | Ravel evaluates it |
+| Only `config.lua` exists | Ravel evaluates it as Lua |
+| Only `config.rhai` exists | Ravel evaluates it as Rhai, exactly as 2.0.0 does |
+| Both `config.lua` and `config.rhai` exist | `config_conflict`, exit 3. Ravel opens neither file. The remedy asks the owner to remove one, or to pass `--config` |
+| Neither exists, and `policy.ts` exists | `config_format_retired`, exit 3. The remedy names `config.lua` and the book's chapter 4, "Write a configuration script" |
+| None of the three exists | `config_missing`, exit 3. The message names `config.lua` |
+| `--config` names a `.lua` file | Ravel evaluates it as Lua |
+| `--config` names a `.rhai` file | Ravel evaluates it as Rhai |
 | `--config` names a `.ts`, `.mts`, `.cts`, `.js`, `.mjs` or `.cjs` file | `config_format_retired`, exit 3 |
-| `--config` names any other file | `config_unreadable`, exit 3. The remedy asks for a `.rhai` file |
+| `--config` names any other file | `config_unreadable`, exit 3. The remedy asks for a `.lua` or a `.rhai` file |
+
+The owner chose the refusal for both files on 2026-11-26. Ravel checks both
+default files before it reads either, so it never evaluates the wrong script in
+silence. An explicit `--config` names one file, so it never conflicts.
+
+`policy.rhai` is not a default-path alias. An explicit entry may have any
+basename with a registered extension, including `policy.rhai`. The `policy.ts`
+probe only produces a retired-format refusal. It never selects an entry.
 
 The entry must canonicalise to a readable regular UTF-8 file of at most 1 MiB.
-Ravel admits a symlink by its real file. Imports then resolve from the directory
-of that real file. Settings stay at `$HOME/.config/ravel/settings.json`, also
-with `--config`.
+Ravel admits a symlink by its real file. Modules then resolve from the
+directory of that real file. Settings stay at `$HOME/.config/ravel/settings.json`,
+also with `--config`.
 
-A module import has the form `import "PATH" as NAME;`. A relative path resolves
-from the directory of the importing file. Ravel appends `.rhai` when the path
-has no extension, and it accepts an absolute path. The Ravel CLI reads each
+Each language states how a script loads its modules. The Ravel CLI reads each
 module with the file rules of the entry, and each module loads once per
-evaluation.
+evaluation. A failed load refuses as `config_import_failed`. Ravel measures the
+entry and every module. The routing notice lists each with its canonical name,
+its byte count and its SHA-256.
 
-A missing or unreadable module, a cycle or a 65th module refuses as
-`config_import_failed`. The bound counts distinct imported files, excluding the entry. An import of a loaded
-module is no new module, however many import statements run.
+### The configuration languages
 
-Ravel measures the entry and every module. The routing notice lists each with
-its canonical name, its byte count and its SHA-256. Ravel 2.0.0 embeds no module
-of its own, so every import names a file.
+One language registry in the Ravel CLI names every configuration format. It is
+the only place outside a language's module that names that language. Each
+entry has these parts:
 
-### The configuration module
+| Part | Meaning |
+|---|---|
+| Name | `lua`, `rhai` or `typescript` |
+| Status | Evaluated or retired |
+| Default entry | The basename in `$HOME/.config/ravel`, such as `config.lua` |
+| Extensions | The extensions that `--config` accepts for the format |
+| Worker role | For an evaluated language, the internal role that runs its engine |
+| Remedy | For a retired format, the remedy of `config_format_retired` |
 
-| Export | Required | Meaning |
+Entry discovery, the conflict rule, the choice of a worker role, the handshake
+and the notice read the registry. No other code of the Ravel CLI names a
+language.
+
+A language module owns its engine, its value converter, its module loader, its
+engine limits and the names of its host functions. It reaches the host
+capabilities only through the protocol of the configuration worker. The host
+capabilities, the budgets, the harness runs, the harness adapters, the judge
+and the runner know no language.
+
+| Format | Status in 2.x | Build |
 |---|---|---|
-| `SCHEMA_VERSION` | Yes | The constant 4. Another value, including 3, refuses as `unsupported_version` |
-| `VERSION` | Yes | A nonblank string that the owner maintains. The notice reports it |
-| `fn select(request, context)` | Yes | It returns a selection or a refusal |
-| `fn load_context(request)` | No | It returns a selection context or a refusal |
+| Lua | Evaluated | Always |
+| Rhai | Evaluated | Only with the build feature `rhai`, which is on by default |
+| TypeScript | Retired since 2.0.0 | Always |
 
-Ravel evaluates the entry as a module. Its top-level statements run once, before
-any of its functions. A missing export, a wrong arity or a blank version refuses
-as `config_invalid`.
+A build without the feature `rhai` has no Rhai entry in its registry, so
+`config.rhai` is an ordinary file there. The check of the build without Rhai
+runs the Lua tests at the command-line seam.
 
-Other functions and constants are helpers of the configuration script. A function reads a top-level constant through the `global::` namespace, such as
-`global::TABLE`. Rhai functions do not see the variables around them. A wrapper
-configuration script imports another module and calls its `select`. It can change the
-selection that comes back.
+A later major removes Rhai in two moves. First, it removes the Rhai module.
+That module is the Rhai source, its tests, its examples and its Taskfile tasks.
+It is also the build feature with its dependency pin, the notice entry and the
+Rhai configuration specification. Second, it changes the Rhai entry of the registry
+to a retired format, whose remedy names `config.lua`.
 
-The engine runs in a strict mode:
-
-- An undefined variable fails when the script compiles.
-- An absent map property fails with a source location, so a mistyped field
-  cannot read as `()`.
-- Ravel disables `eval`. A configuration script cannot run text as code, such as the answer
-  of a model.
-- `print` writes to the captured configuration script stdout. `debug` writes to the captured
-  configuration script stderr.
+A check lists every file outside the Rhai module that names Rhai. Only the
+registry, the documentation and the changelog may appear. The positive control
+of the check is the Rhai module itself.
 
 ### Request, context and selection
 
@@ -175,40 +201,47 @@ Ravel preserves its UTF-8 bytes, including empty text and newlines, in `original
 The prompt bound is 1 MiB, although platform argument limits can refuse less.
 A prompt file resolves against the caller's working directory. Ravel never reads a prompt from terminal stdin.
 
-With skill delivery disabled, `prompt` holds the same bytes as `originalPrompt`, and Ravel adds no instructions.
-With delivery enabled, `prompt` is the [prepared prompt](skill-discovery.md#the-prepared-prompt).
+With skill delivery disabled, the prompt to deliver holds the same bytes as `originalPrompt`, and Ravel adds no instructions.
+With delivery enabled, it is the [prepared prompt](skill-discovery.md#the-prepared-prompt).
+A Rhai script reads it as `request.prompt`. A Lua script never reads it, because Ravel places it, as the Lua specification states.
 
 Each repeatable `--param NAME=VALUE` supplies caller data.
 A name must be nonempty, contain no `=` and occur once. The value is the exact text after the first `=`.
 All names and values together have a bound of 65,536 UTF-8 bytes.
 
-The request is a map. Every documented field is present. An optional field that
-the caller did not supply holds `()`.
+The request is data with the fields below. An optional field that the caller
+did not supply is absent. Each language specification states how its scripts
+see an absent field.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `schemaVersion` | The integer 4 | The version of this request shape |
+| `schemaVersion` | The integer 4 | Rhai only. The version of the Rhai request shape |
 | `kind` | String | The caller's kind |
 | `originalPrompt` | String | The caller's prompt, unchanged |
-| `prompt` | String | The prompt to deliver. It equals `originalPrompt` unless skill delivery prepared it |
+| `prompt` | String | Rhai only. The prompt to deliver |
 | `cwd` | String | The caller's working directory, as data |
 | `params` | Map of strings | Each `--param NAME=VALUE` |
-| `taskFile` | String or `()` | The caller's `--task-file`, absolute. Ravel does not read it |
-| `taskId` | String or `()` | The caller's `--task-id` |
-| `context` | Map or `()` | The caller's `--context` document, checked |
-| `skills` | Map or `()` | The resolved skill directories, or `()` with delivery disabled. The skill discovery specification defines the map |
-| `limits` | Map | The effective bounds, for reading |
+| `taskFile` | String, optional | The caller's `--task-file`, absolute. Ravel does not read it |
+| `taskId` | String, optional | The caller's `--task-id` |
+| `context` | Object, optional | The caller's `--context` document, checked |
+| `skills` | Object, optional | The resolved skill directories, absent with delivery disabled. The skill discovery specification defines the object |
+| `limits` | Object | The effective bounds, for reading |
 
 `limits` holds `selectionMs`, `contextBytes`, `sourceBytes`, `sources`,
-`messageBytes`, `diagnosticsBytes` and `harnessRuns`. A configuration script cannot raise any
-of them. Map keys keep their documented JSON names, so a value converts to JSON unchanged. Host functions use the snake-case names of Rhai.
+`messageBytes`, `diagnosticsBytes` and `harnessRuns`. A configuration script
+cannot raise any of them. Fields keep their documented JSON names in both
+languages, so a value converts to JSON unchanged.
 
-The selection context uses schema version 1 and the checks below. Without
-`load_context`, `select` receives the caller's context with its measurement, or
-`()`. With `load_context`, `select` receives what it returns, with the measured
-sources attached. A `load_context` that returns `()` refuses as
-`context_invalid`. One that returns a refusal refuses as `config_refused`, and
-`select` does not run.
+The selection step is the part of a script that chooses the route: a route
+value in Lua, `select` in Rhai. A context loader is `load_context` in either
+language.
+
+The selection context uses schema version 1 and the checks below. Without a
+context loader, the selection step receives the caller's context with its
+measurement, or no context. With a context loader, the selection step receives
+what the loader returns, with the measured sources attached. A loader that
+returns no value refuses as `context_invalid`. One that returns a refusal
+refuses as `config_refused`, and the selection step does not run.
 
 A selection context is a JSON object with these fields:
 
@@ -229,53 +262,55 @@ Ravel attaches that list from its own reads, with the caller's document first. A
 
 Ravel never truncates the delivered context.
 
-`select` returns one of two maps:
+The worker sends the Ravel CLI one selection document. It has one of three
+forms:
 
-| Map | Fields |
-|---|---|
-| Selected | `status: "selected"`, `program`, `args`, `provider`, `model`, `effort` and `reason` |
-| Refused | `status: "refused"`, `code`, `message` and `remedy` |
+| Form | Fields | Languages |
+|---|---|---|
+| Command | `status: "selected"`, `program`, `args`, `provider`, `model`, `effort` and `reason` | Lua and Rhai |
+| Harness | `status: "selected"`, `harness`, `provider`, `model`, `effort`, `directories`, `args` and `reason` | Lua |
+| Refused | `status: "refused"`, `code`, `message` and `remedy` | Lua and Rhai |
 
-All listed fields are required, and no unknown field is present. The strings are nonblank, except that an argument can be empty. `program` and every argument must contain no NUL.
+All listed fields are required, and no unknown field is present. The strings
+are nonblank, except that an argument can be empty. `program` and every
+argument must contain no NUL. The judge accepts from each language only the
+forms of its specification, so a Rhai selection in the harness form refuses as
+`selection_malformed`.
 
-`args` is an array of UTF-8 strings. Ravel performs no shell expansion or word splitting. A shell runs only when the script selects one.
+In the command form, `args` is an array of UTF-8 strings. A Lua selection can
+also hold one element `{"ravelPrompt": true}`, where the Ravel CLI puts the
+prompt to deliver at the launch. Ravel performs no shell expansion or word
+splitting. A shell runs only when the script selects one.
+
+In the harness form, `harness` names a harness entry that has an adapter.
+`effort` is a string or `null`. `directories` is an array of absolute paths, and
+`args` is an array of strings. The Ravel CLI builds the program and the
+arguments with the adapter of the entry, as the Lua specification states.
 
 Absolute paths, relative paths with separators and `PATH` names resolve in the caller's execution context. The labels are owner text, and Ravel assigns them no provider integration. A refusal launches nothing and carries the owner's code as `configCode`.
 
-A return of `()`
-refuses as `selection_abstained`. An uncaught error refuses as
-`selection_threw`, with the file, the line and the column. Ravel never
-substitutes another route.
+A selection step that returns no value refuses as `selection_abstained`. An
+uncaught error refuses as `selection_threw`, with the file and the line. Ravel
+never substitutes another route.
 
-### Conversion at the boundary
+### Values at the boundary
 
-Every value that crosses between Rhai and the Ravel CLI is JSON data. One
-converter applies the same rules in both directions. It names the location of
-each value that it refuses, such as `result.args[2]`.
+Every value that crosses between a script and the Ravel CLI is JSON data. Each
+language converts with one converter of its own, in both directions. The
+converter names the location of each value that it refuses, such as
+`result.args[2]`. Arrays and objects nest at most 100 levels. From JSON, an
+integer outside the signed 64-bit range becomes a float. The Lua and Rhai
+specifications give the table of each converter.
 
-| Rhai value | JSON value |
-|---|---|
-| `()` | `null` |
-| Boolean | Boolean |
-| 64-bit integer | Integer |
-| Float | Number. NaN and the infinities refuse |
-| String | String |
-| Array | Array |
-| Object map | Object |
-| Character, BLOB, function pointer, timestamp, range or custom type | Refused |
-
-From JSON, an integer outside the signed 64-bit range becomes a float. A shared
-value that a closure captured converts as its current content. Arrays and
-maps nest at most 100 levels. A deeper value refuses at its location.
-
-### The Rhai worker
+### The configuration worker
 
 The Ravel CLI launches the worker when it re-executes its own binary in an
-internal role. On Linux it executes the running image itself. On macOS it
-executes the canonical path that it resolved when it launched. In both cases the
-worker reports the build identity of its binary. The Ravel CLI
-refuses another identity as `worker_identity_mismatch`, and a worker that cannot
-launch as `worker_missing`.
+internal role. The language registry names the role of each language. On Linux
+the Ravel CLI executes the running image itself. On macOS it executes the
+canonical path that it resolved when it launched. In both cases the worker
+reports the build identity of its binary. The Ravel CLI refuses another
+identity as `worker_identity_mismatch`, and a worker that cannot launch as
+`worker_missing`.
 
 The worker gets a private mode-0700 empty
 directory, null stdin, an empty environment and the private socket at fd 3. It
@@ -283,7 +318,12 @@ inherits no other descriptor. The internal role accepts no command-line input,
 and without the expected socket and handshake it exits with status 2. It cannot
 launch a process or read a file, so it offers no bypass of selection.
 
-The private socket carries length-prefixed JSON frames, separately from stdout and stderr. The handshake checks protocol 1, package version, build identity and Rhai version before evaluation. The build identity hashes the Rust sources of Ravel and its runner, the crate manifest, build script and Cargo lockfile.
+The private socket carries length-prefixed JSON frames, separately from stdout
+and stderr. The handshake checks protocol 1, package version, build identity
+and the version of the language runtime before evaluation. A Rhai worker
+reports `rhaiVersion`, as in 2.0.0. A Lua worker reports `language`,
+`luaVersion` and `mluaVersion`. The build identity hashes the Rust sources of
+Ravel and its runner, the crate manifest, build script and Cargo lockfile.
 
 It pairs the supervisor and worker builds. It does not authenticate the installation against its owner. The Ravel CLI drains and bounds worker stdout and stderr concurrently.
 
@@ -291,63 +331,11 @@ Neither stream can supply a selection or an opaque result.
 
 Admission follows the [worker teardown contract](result-job-completion.md#worker-teardown-before-admission), including failure precedence and diagnostic retention.
 
-The worker evaluates the script on one thread with a stack of 64 MiB. Its engine
-limits are fixed:
-
-| Limit | Value | Breach |
-|---|---|---|
-| Operations | 100,000,000 | `script_limit` |
-| Call depth | 64 | `script_limit` |
-| Expression depth | 64 at the top level, 32 in a function | `script_limit` |
-| String | 16 MiB | `script_limit` |
-| Array, with nested elements counted | 1,048,576 | `script_limit` |
-| Object map, with nested properties counted | 1,048,576 | `script_limit` |
-| Variables at one time | 16,384 | `script_limit` |
-| Script functions | 4,096 | `script_limit` |
-| Modules | 64 | `config_import_failed` |
-| Worker heap | 1 GiB | `memory_limit` |
-
-A counting allocator in the worker enforces the heap bound. It counts every live
-byte of the worker process. When an allocation would pass the bound, the worker
-reports `memory_limit` and exits.
-
-The script cannot catch an engine limit with `try`. Rhai passes these errors
-unwrapped through the boundary of a script function, and `try` does not catch
-them. Rhai 1.27.0 does wrap every error that crosses a call of a function
-pointer in the array and map functions. `try` catches that wrapper whatever it
-holds.
-
-The worker replaces each of those functions. A replacement does what the
-original does. At the end of a pointer call it returns an error that `try`
-cannot catch as it is.
-
-It wraps every other error as before. So an ordinary
-`throw` in a closure is still caught. A call-depth, data-size or variable breach
-ends the evaluation.
-
-The replaced functions are the 16 call sites of `call_raw_with_extra_args` in
-Rhai 1.27.0. Those are `for_each`, `map`, `filter`, `find`, `find_map`,
-`index_of`, `some`, `all`, `reduce`, `reduce_rev`, `zip`, `drain` and `retain`
-of an array, and `map`, `filter`, `drain` and `retain` of an object map. They
-include the deprecated forms that name a function with a string, such as
-`map("f")` and `drain("f")`.
-
-Rhai 1.27.0 also drops the error of a comparer
-closure in `dedup`, in `sort` and in `order`, with no `try` involved. `order`
-is also exported as `order_by`, and it calls the original `sort_by` in Rust, so
-a replacement of `sort_by` does not reach it. The worker replaces those
-functions too, and the string forms of `dedup` and `sort`. Each replacement
-returns the first error of the comparer, as `map` does.
-
-The worker counts operations itself, in the progress hook, for the top level
-and `select` together. It latches a breach of the operations bound when it
-happens, and it refuses that breach whatever the script returns afterwards. This
-is a second line for the one limit that Rhai reports through a hook.
-
-Rhai checks a data size when a call returns a value. It does not check the size
-when `push` or an index assignment grows a container in place. A script can grow
-a container past its size limit with those calls, and the heap bound ends that
-growth.
+The worker evaluates the script on one thread with a stack of 64 MiB. Each
+language specification lists its engine limits. A counting allocator in the
+worker enforces the heap bound of 1 GiB for both languages. It counts every
+live byte of the worker process. When an allocation would pass the bound, the
+worker reports `memory_limit` and exits.
 
 The worker exits after it sends its result. The Ravel CLI reaps it and removes
 its private directory before the managed process launches.
@@ -486,26 +474,28 @@ CLI. The refusal and its report are already written at that time.
 
 ### Host capabilities
 
-All host functions are in the `ravel` namespace. Each one is available in
-`load_context`, in `select` and at the top level of a module.
+Lua names each host function `ravel.NAME`, and Rhai `ravel::NAME`. The table
+uses the bare name. Each language specification states the phases in which a
+function is available.
 
 | Function | Returns | Data failure | Ends the evaluation |
 |---|---|---|---|
-| `ravel::read_text(path)`, `ravel::read_text(path, max_bytes)` | `#{ text, source }` | A thrown map: `source_missing`, `source_not_regular`, `source_unreadable` or `source_not_utf8` | `source_too_large`, `too_many_sources` |
-| `ravel::read_json(path)`, `ravel::read_json(path, max_bytes)` | `#{ value, source }` | As `read_text`, and `source_invalid_json` | As `read_text` |
-| `ravel::json_parse(text)` | A value | A thrown `json_invalid` | Nothing |
-| `ravel::json_encode(value)` | A string | A thrown `json_unencodable` | Nothing |
-| `ravel::json_check(value, schema)` | The value, unchanged | A thrown `json_mismatch`, `schema_invalid` or `json_unencodable` | Nothing |
-| `ravel::uuid_v4()` | A string | Nothing | Nothing |
-| `ravel::path_resolve(base, path)` | A string | A thrown `path_not_absolute` | Nothing |
-| `ravel::path_parent(path)` | A string | A thrown `path_not_absolute` | Nothing |
-| `ravel::env(name)` | A string or `()` | A thrown `env_not_granted` or `env_not_utf8` | Nothing |
-| `ravel::harnesses()` | An array of maps | Nothing | Nothing |
-| `ravel::remaining()` | A map | Nothing | Nothing |
-| `ravel::run_harness(request)` | A result map | A `status` other than `exited` | A budget, the whole deadline, cancellation, `host_request_invalid`, `harness_cleanup_failed` |
+| `read_text(path)`, `read_text(path, max_bytes)` | An object with `text` and `source` | `source_missing`, `source_not_regular`, `source_unreadable` or `source_not_utf8` | `source_too_large`, `too_many_sources` |
+| `read_json(path)`, `read_json(path, max_bytes)` | An object with `value` and `source` | As `read_text`, and `source_invalid_json` | As `read_text` |
+| `json_parse(text)` | A value | `json_invalid` | Nothing |
+| `json_encode(value)` | A string | `json_unencodable` | Nothing |
+| `json_check(value, schema)` | The value, unchanged | `json_mismatch`, `schema_invalid` or `json_unencodable` | Nothing |
+| `uuid_v4()` | A string | Nothing | Nothing |
+| `path_resolve(base, path)` | A string | `path_not_absolute` | Nothing |
+| `path_parent(path)` | A string | `path_not_absolute` | Nothing |
+| `env(name)` | A string, or no value | `env_not_granted` or `env_not_utf8` | Nothing |
+| `harnesses()` | An array of objects | Nothing | Nothing |
+| `remaining()` | An object | Nothing | Nothing |
+| `run_harness(request)` | A result object | A `status` other than `exited` | A budget, the whole deadline, cancellation, `host_request_invalid`, `harness_cleanup_failed` |
 
-A thrown map has `code`, `message` and, where it applies, `name`. The script can
-catch it. A malformed request to any host function ends the evaluation as
+A data failure is an error value with `code`, `message` and, where it applies,
+`name`. A Rhai script catches it with `try`, and a Lua script with `pcall`. A
+malformed request to any host function ends the evaluation as
 `host_request_invalid`. Its location names the function, the field and the line
 in the script.
 
@@ -532,10 +522,9 @@ message names the first level past the bound.
 
 Reads that `load_context` makes enter the `measured` list of the delivered
 context. The caller's document comes first, when there is one. Ravel
-also measures the reads that `select` and the top level make, and the notice
+also measures the reads that the selection step and the top level make, and the notice
 lists every read with its phase. A breach of a read
-bound refuses even if the script catches the error. The shipped sample reads a choice file with `read_text` and `split()`.
-
+bound refuses even if the script catches the error. The shipped samples read a choice file with `read_text`.
 #### Data helpers
 
 `json_parse` parses strict JSON. `json_encode` writes the canonical form of
@@ -550,15 +539,10 @@ Ravel:
   reads back exactly, such as `1.5`, `1.0`, `1e-7` and `1e+21`. A float keeps
   its type when `json_parse` reads it back.
 
-Equal values therefore give equal bytes. For a string that Rhai can hold,
+Equal values therefore give equal bytes. For a string that the language can hold,
 `json_encode` writes the bytes that `JSON.stringify` writes. A caller that needs
 a fixed member order, such as the provider receipt of Grove, therefore joins
 members that `json_encode` wrote.
-
-The `to_json` of Rhai writes strings with Rust
-debug escapes, which are not JSON for control characters. The `parse_json` of
-Rhai reads Rhai syntax, so it accepts a trailing comma and a single-quoted
-string. Neither is part of the contract of Ravel.
 
 A value that has no JSON form throws `json_unencodable`, and its message names
 the location, such as `value.args[2]`. A text that is not strict JSON throws
@@ -601,7 +585,7 @@ The check converts the value by the conversion rule. A value with no JSON form
 throws `json_unencodable`, as in `json_encode`.
 
 The data helpers run in the worker and send no message. `json_encode` may write
-any string that Rhai can hold, which is more than one message of the worker
+any string that the language can hold, which is more than one message of the worker
 holds.
 
 `uuid_v4` returns a random version 4 UUID in lowercase hexadecimal. It takes its
@@ -625,9 +609,8 @@ argument is.
 unset. The readable names are `HOME`, `PATH`, `TMPDIR`, `LANG`, `LC_*` and the
 names that `configEnv` or `--config-env` grant. Any other name throws
 `env_not_granted`, whether or not the caller has set it, and the message never
-holds a value. A value that is not UTF-8 throws `env_not_utf8`, because a Rhai
-string holds UTF-8 only. The worker itself has no environment.
-
+holds a value. A value that is not UTF-8 throws `env_not_utf8`, because Ravel passes
+only UTF-8 to a script. The worker itself has no environment.
 #### Discovery
 
 `harnesses()` returns one map for each harness entry, in name order. Each map
@@ -651,9 +634,12 @@ network and runs no harness. It reports availability, never a recommendation. A
 harness offers no model list that Ravel can read without a run, so Ravel lists
 only the labels that the owner writes.
 
+A Lua script also reads `adapter` in each entry: the name of its harness
+adapter, or no value. A Rhai script reads the fields of 2.0.0 only.
+
 #### Harness runs
 
-`ravel::run_harness(request)` runs a harness that settings name, through the
+`run_harness(request)` runs a harness that settings name, through the
 runner, and returns what happened. It never evaluates a configuration script.
 
 | Field | Type | Required | Meaning |
@@ -665,7 +651,9 @@ runner, and returns what happened. It never evaluates a configuration script.
 
 The program of the run is the program of the entry, and the script supplies the
 arguments. The owner fixes the program, and the script supplies its argument vector. The script decides where a prompt goes: into an argument or into
-`stdin`. Ravel builds no argument that is specific to a harness.
+`stdin`. The host builds no argument for a harness run. A Lua script can take
+the arguments of a supported harness from its adapter with
+`ravel.headless_args`.
 
 A harness run has these properties:
 
@@ -706,13 +694,13 @@ A run whose process group survives cleanup, or whose reap fails, ends the
 evaluation as `harness_cleanup_failed`, exit 5. The script interprets the
 output, the exit status and `result`, and Ravel judges none of them. A session
 identifier that a harness prints reaches the script only in that output.
-
 #### LLM calls through a harness
 
 An LLM call is a harness run whose program asks a model one question and prints
-the answer. The owner names Claude Code or Codex in a harness entry, and the
-configuration script supplies the noninteractive arguments of that harness. Ravel builds no
-argument that is specific to a harness, and it parses no output of a harness.
+the answer. The owner names a harness, such as Claude Code or Codex, in a
+harness entry. The configuration script supplies the noninteractive arguments
+of that harness, or a Lua script takes them from the adapter of the entry. The
+host parses no output of a harness.
 The rules of [harness runs](#harness-runs) apply unchanged. They cover the
 budget, the deadlines, the output bounds, the environment and the stop.
 
@@ -730,8 +718,8 @@ The script owns the question and the answer:
 - It chooses the model, the effort and the tools with the flags of the harness.
 - It reads the answer from `stdout`, or from `result` when the harness sends the
   answer with `end-session`.
-- It parses a JSON answer with `ravel::json_parse`, and it checks the shape with
-  `ravel::json_check`.
+- It parses a JSON answer with `json_parse`, and it checks the shape with
+  `json_check`.
 - It reads a failure, such as a refusal or a rate limit, from the exit status
   and the output. It decides whether to try again or to try another harness.
 
@@ -751,7 +739,7 @@ and [Codex non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-
 
 A script cannot write a file. A Codex call with structured output therefore
 names a schema file that the owner keeps. The script reads the same file with
-`ravel::read_json`.
+`read_json`.
 
 It then checks the answer against the schema that Codex
 received. A harness run can read a schema file beside the configuration script.
@@ -768,6 +756,10 @@ status and its elapsed time. A script that copies an answer into the context
 that `load_context` returns, or into its own output, publishes the answer
 there. The notice reports the delivered context.
 
+The Lua helper `ravel.decide` makes one such call to let a model choose the
+route of a kind. It reads the answer from standard output only. The
+[Lua specification](lua-configuration.md#a-kind-that-a-model-routes) states it.
+
 ### Credentials
 
 Ravel holds no model credential. It reads no API key and no sign-in, and it
@@ -777,7 +769,7 @@ Ravel trusts the configuration script, because the owner writes it. The credenti
 therefore do not defend against the configuration script. They keep Ravel itself from holding
 or passing on a credential, as the terms of the harnesses require. The data
 that a configuration script reads stays untrusted, such as a context document, a file or the
-answer of a model. That is why Ravel disables `eval`.
+answer of a model. That is why neither language can run text as code.
 
 A harness run receives the environment of a managed process. That is the
 caller's environment with the same scrub. A run therefore has the owner's
@@ -867,7 +859,7 @@ this technique. The task reads no sign-in, because the harness opens its own
 store. The task also removes the API keys from the environment, so the call
 proves the sign-in.
 
-The credential boundary covers the caller variables that `ravel::env` serves. It
+The credential boundary covers the caller variables that `env` serves. It
 is not a filesystem sandbox. A measured read is not limited by path, so a
 configuration script that reads a file that holds a credential receives the credential.
 
@@ -897,9 +889,9 @@ Ravel 2.0.0 refuses `--policy-env` as an unknown option and `policyEnv` as an un
 
 `configEnv` is an array of environment names. A grant must be nonempty UTF-8 and contain no `=`. Names in `LD_*`, `DYLD_*`, `RAVEL_*` and `HARNESS_DISPATCH_*` are reserved and refuse as `excluded_grant`, exit 2.
 
-Other malformed grants refuse as `malformed_input`, exit 2. Bun and Node variables are ordinary grantable names after runtime removal. Grants let `ravel::env` read caller values through the Ravel CLI.
+Other malformed grants refuse as `malformed_input`, exit 2. Bun and Node variables are ordinary grantable names after runtime removal. Grants let `env` read caller values through the Ravel CLI.
 
-They do not populate the Rhai worker's empty environment. Diagnostics report grant names and presence, never values. The six exact controls scrubbed for a managed launch are a separate rule in the session spec.
+They do not populate the configuration worker's empty environment. Diagnostics report grant names and presence, never values. The six exact controls scrubbed for a managed launch are a separate rule in the session spec.
 
 ### Harness entries
 
@@ -911,6 +903,7 @@ a digit. An unknown field refuses as `settings_invalid`.
 |---|---|---|
 | `program` | String | Required and nonempty. An absolute path, a `PATH` name or a relative path with a separator. Ravel resolves it as it resolves a selected program |
 | `capabilities` | Array of nonempty strings | Optional labels that discovery repeats |
+| `adapter` | String | Optional. `claude-code`, `codex` or `gemini-cli`. A Lua harness route needs it. A Rhai script never reads it |
 
 A settings problem names its place in the file, such as
 `harnesses.claude.program` or `budgets.harnessRuns`, as the `location` of the
@@ -930,14 +923,15 @@ refusal.
 | Harness runs | 0 | `budgets.harnessRuns`, from 0 to 16 | `harness_budget_exhausted`, exit 3 |
 | Harness output | 1,048,576 bytes for each stream | Fixed | The run ends as `output_limit` |
 | Host calls at one time | 1 | Fixed by the synchronous script | None |
-| Engine limits and worker heap | As in the Rhai worker section | Fixed | `script_limit` or `memory_limit`, exit 3 |
+| Engine limits and worker heap | As in each language specification | Fixed | `script_limit` or `memory_limit`, exit 3 |
 
 The bounds compose by these rules:
 
 - Every budget belongs to one evaluation, which is one `start-session`. A nested
   session in a managed process has budgets of its own.
 - The whole deadline runs from the launch of the worker to the judged result. It
-  covers the import, `load_context`, `select` and every host call.
+  covers the load of the entry and its modules, the context loader, the
+  selection step and every host call.
 - The deadline of a harness run is the smaller of its `timeoutMs` and the time
   that remains. When the whole deadline passes during a run, the evaluation
   ends, not only the run.
@@ -1000,11 +994,10 @@ A consumed signal therefore also wins over a breach
 of a bound and over a cleanup failure. The report keeps the replaced refusal as
 the original failure. No managed process launches after a stop.
 
-The worker also checks a stop flag at each Rhai operation, so a cooperative
-script stops at once. The flag is set when the Ravel CLI closes its end of the
-private socket. A native call that does not yield stops only when the
-worker dies. Examples are `sleep` and the `pad` loop of Rhai 1.27.0. That is why
-the worker is a process.
+Each language reads a stop flag between its own steps, as its specification
+states, so a cooperative script stops at once. The flag is set when the Ravel
+CLI closes its end of the private socket. A native call that does not yield
+stops only when the worker dies. That is why the worker is a process.
 
 A stop of an LLM call cancels local work only. The model service behind the
 harness may finish a request that it already accepted, and it may count that
@@ -1017,7 +1010,7 @@ returns to the script, and it reaches no stream unless the script prints it.
 The configuration script's `print` and `debug` output, the notices of Ravel and the runner
 reports go to stderr.
 
-The JSON routing notice uses schema version 2:
+The JSON routing notice of a Rhai evaluation uses schema version 2, as in 2.0.0:
 
 - `worker` reports `path`, `version`, `buildId` and `rhaiVersion`.
 - `config.modules` lists the canonical name, bytes and SHA-256 of the entry and
@@ -1045,22 +1038,42 @@ named script locations becomes `config.`. Owner strings and opaque results
 remain unchanged. For an error in a script, its
 `location` has the form `LINE:COLUMN`, and its `source` names the file.
 
+The routing notice of a Lua evaluation uses schema version 3. It has the
+members of version 2, with these changes:
+
+- `config.language` is `lua`.
+- `worker` reports `language`, `luaVersion` and `mluaVersion` in place of
+  `rhaiVersion`.
+- `selection` reports the form of the route. For a harness route it adds the
+  harness entry and its adapter. It reports the command line with the prompt as
+  the placeholder `<prompt>`.
+- `decision` reports the kind, the outcome and the chosen name of a
+  model-chosen route, or `null`.
+
+Neither notice holds a prompt body, the answer of a model or the reason of a
+model.
+
 ### Errors and refusals
 
 The tables below name configuration refusals and worker failures.
-A Rhai function returns synchronously, so it cannot leave a promise unsettled.
+A script function returns synchronously, so it cannot leave a promise unsettled.
 
 | Code | Stage | Exit | Meaning |
 |---|---|---|---|
 | `home_unset` | `authority` | 3 | Default discovery lacks an absolute `HOME` |
-| `config_missing` | `authority` | 3 | The selected Rhai entry does not exist |
+| `config_missing` | `authority` | 3 | No configuration entry exists. The message names `config.lua` |
+| `config_conflict` | `authority` | 3 | Both `config.lua` and `config.rhai` exist. Ravel opens neither |
 | `config_unreadable` | `authority` | 3 | Entry admission, reading or extension checks failed |
 | `context_unreadable` | `context` | 3 | Ravel cannot read the caller's context document |
 | `context_invalid` | `context` | 3 | Caller or loader context failed shape checks |
 | `context_too_large` | `context` | 3 | Caller or delivered context exceeds its byte budget |
 | `source_too_large` | `context` | 3 | A measured source exceeds its read bound |
 | `too_many_sources` | `context` | 3 | The source count exceeds its bound |
-| `selection_abstained` | `selection` | 3 | `select` returned `()` |
+| `selection_abstained` | `selection` | 3 | The selection step returned no value: `()` in Rhai, `nil` in Lua |
+| `kind_not_routed` | `selection` | 3 | A Lua configuration has no route for the kind and no `otherwise` |
+| `route_conflict` | `load` or `selection` | 3 | Two base routes of a Lua route set the same field, or the bases nest too deep |
+| `route_unsupported` | `load` or `selection` | 3 | A Lua harness route names an entry without an adapter, or a field that its adapter cannot express |
+| `decision_failed` | `selection` | 3 | A model-chosen route without a fallback found no menu entry. The report names the outcome |
 | `selection_malformed` | `selection` | 3 | The selected or refused map failed shape checks |
 | `config_refused` | `context` or `selection` | 3 | The script refused, with its code in `configCode` |
 | `message_too_large` | `selection` | 3 | A script result exceeds the message bound |
@@ -1068,14 +1081,15 @@ A Rhai function returns synchronously, so it cannot leave a promise unsettled.
 | `selection_timeout` | `evaluation` | 124 | The whole evaluation deadline passed |
 | `selection_cancelled` | `evaluation` | 128 plus signal | INT, TERM or HUP cancelled evaluation |
 | `protocol_error` | `worker` | 5 | The private conversation violated its frame contract |
-| `config_format_retired` | `authority` | 3 | The entry is TypeScript or JavaScript. Write a Rhai configuration script with chapter 4 of the book |
+| `config_format_retired` | `authority` | 3 | The entry is a retired format, such as TypeScript or JavaScript. Write a Lua configuration script with chapter 4 of the book |
 | `config_reentry_refused` | `authority` | 3 | `start-session` runs inside a harness run, where it cannot select |
-| `config_parse_failed` | `load` | 3 | A syntax error in the entry or a module, with its file, line and column |
+| `config_parse_failed` | `load` | 3 | A syntax error or a binary chunk in the entry or a module, with its file and line |
+| `config_load_failed` | `load` | 3 | The load phase of a Lua entry raised an error that it did not catch |
 | `config_import_failed` | `load` | 3 | A module is missing, unreadable, too large, in a cycle or the 65th, or its top level failed |
-| `config_invalid` | `validation` | 3 | An export is missing or has the wrong arity, or the version is blank |
-| `unsupported_version` | `validation` or `context` | 3 | Script `SCHEMA_VERSION` is not 4, or the selection context has an unsupported unsigned schema version instead of 1 |
-| `selection_threw` | `selection` | 3 | `select` raised an uncaught error. The report has its file, line and column |
-| `context_loader_failed` | `context` | 3 | `load_context` raised an uncaught error. The report has its file, line and column |
+| `config_invalid` | `validation` or `load` | 3 | An export or a field is missing, unknown or of the wrong type or arity, or the version is blank |
+| `unsupported_version` | `validation` or `context` | 3 | A Rhai `SCHEMA_VERSION` is not 4, a Lua `contract` is not 1, or the selection context has an unsupported unsigned schema version instead of 1 |
+| `selection_threw` | `selection` | 3 | The selection step raised an uncaught error. The report has its file and line |
+| `context_loader_failed` | `context` | 3 | The context loader raised an uncaught error. The report has its file and line |
 | `host_request_invalid` | `load`, `context` or `selection` | 3 | A host function received a malformed request |
 | `script_limit` | `evaluation` | 3 | An engine limit, which `bound` names |
 | `memory_limit` | `evaluation` | 3 | The worker heap reached 1 GiB |
@@ -1136,8 +1150,8 @@ Completion authority stays separate:
 
 The installation holds these files:
 
-- `bin/ravel`, the only executable. Its Rhai worker is the same binary in an internal role.
-- `share/ravel/examples/`, with `static.rhai`, `sample.rhai` and `llm.rhai`.
+- `bin/ravel`, the only executable. Its configuration workers are the same binary in internal roles.
+- `share/ravel/examples/`, with `static.lua`, `sample.lua` and `llm.lua`, and the Rhai examples `static.rhai`, `sample.rhai` and `llm.rhai`.
 - `share/ravel/notices/THIRD-PARTY-NOTICES.md`, the notices for the Rust dependency tree.
 
 `task notices` uses pinned cargo-about 0.8.4 and locked Cargo metadata.
@@ -1145,6 +1159,10 @@ It writes `target/notices/THIRD-PARTY-NOTICES.md` and refuses a licence outside 
 Installation, archives and the Homebrew formula copy those bytes unchanged.
 Rhai lists `smartstring`, which is MPL-2.0, although `compact_str` keeps its code out of the build.
 The allowlist records that distinction.
+
+With Ravel's configuration, cargo-about replaces the Lua licence of `lua-src` with a template that lacks the line "Lua.org, PUC-Rio".
+A `clarify` entry restores it, and a check of the generated file refuses notices without that line, because a stale checksum drops the entry in silence.
+The `vendored` feature of `mlua` also lists `luajit-src`, although no LuaJIT code enters the build.
 
 `task install PREFIX=/path` builds and verifies the installation from that prefix alone.
 `task smoke` exercises a disposable prefix through the executable directly and through a relative symlink.
@@ -1170,119 +1188,50 @@ The same direct/symlink installation check runs on every target. Containers and 
 Skill publication needs a kernel and a cache filesystem with a rename that does not replace, as the [skill discovery specification](skill-discovery.md#publication-concurrency-and-cleanup) states.
 
 The Homebrew formula installs the same files and requires no Grove dependency.
-Its temporary-prefix test imports the installed Rhai static example and checks exact result bytes through a symlink.
+Its temporary-prefix test requires the installed Lua static example and checks exact result bytes through a symlink.
+The release scripts take the example files from the examples directory, so they name no language.
 These preparation tasks neither cut nor publish a release.
 The [delivery instructions](../book/src/11-deliver-ravel.md) own prerequisites, publication and recovery procedures.
 
-### Migration
-
-Ravel 2.0.0 is a clean cutover with no compatibility period. The precedence of
-the entry lets a Grove session that Ravel 1.1.0 launched keep reading
-`policy.ts`, while 2.0.0 reads `config.rhai`.
-
-| TypeScript 1.x | Rhai 2.0.0 |
-|---|---|
-| `~/.config/ravel/policy.ts` | `~/.config/ravel/config.rhai` |
-| `export const policy = definePolicy({ … })` | A module with `SCHEMA_VERSION`, `VERSION`, `select` and optionally `load_context` |
-| `schemaVersion: 2` | `export const SCHEMA_VERSION = 4;` |
-| `version` | `export const VERSION = "…";` |
-| `select(request, context, host)` | `fn select(request, context)` |
-| `loadContext(request, host)` | `fn load_context(request)` |
-| `request.prompt`, the caller's prompt | `request.originalPrompt`. `request.prompt` is the prompt to deliver |
-| `host.readText`, `host.readJson` | `ravel::read_text`, `ravel::read_json`, now in every phase |
-| `host.diagnostic(text)` | `debug(text)` |
-| `host.signal` | Nothing. The worker stops the script itself |
-| `readChoice` and `CHOICE_FILE` | A function in the sample, with `ravel::read_text` and `split()` |
-| `import … from "ravel/sdk"` | Nothing. The host functions are built in |
-| `import … from "ravel/examples/static"` | A copy of `static.rhai`, imported by its path |
-| `./module.ts` imports | `import "module" as module;` |
-| `node:fs` reads | `ravel::read_text`, which Ravel measures |
-| `resolve` and `dirname` from `node:path` | `ravel::path_resolve`, `ravel::path_parent` |
-| `randomUUID` from `node:crypto` | `ravel::uuid_v4` |
-| `JSON.parse`, `JSON.stringify` | `ravel::json_parse`, `ravel::json_encode` |
-| `process.env.NAME` | `ravel::env("NAME")` |
-| `fetch` to a model API | `ravel::run_harness` with a harness entry for Claude Code or Codex, which uses its own sign-in |
-| Code that launches a process | `ravel::run_harness`, with a harness entry in settings |
-| `async` and `await` | Ordinary calls |
-| `settings.json` keys | Unchanged, plus `harnesses`, `budgets` and `skills` |
-
-The owner chose a one-off manual conversion of their configuration on
-2026-10-26. The book has no migration chapter and assumes no TypeScript
-knowledge. Its [chapter 4](../book/src/04-write-a-configuration-script.md) teaches
-Rhai configuration script authoring directly. The translated examples and their equivalence
-checks remain inputs to the manual conversion. The table above records the
-implementation correspondence, outside the book.
-
-Before removal, paired command-line runs compared TypeScript configurations with their Rhai translations over one request table.
-The observations covered routing notices, fake-harness argument vectors, delivered contexts and refusals.
-Those results are frozen fixtures. Current tests compare Rhai execution with those fixtures and never execute the retired worker.
-
-#### Frozen comparison rules
-
-The comparison checks routing choices, fake-harness argument vectors, delivered context values and refusal classifications.
-It normalises sandbox paths. It excludes notice versions, configuration and worker identities, timing, signal reports and fields that only Rhai reports.
-Those Rhai fields are measured reads, harness runs and their budget.
-
-Context digests differ across sandbox paths. Each live encoded-byte count is checked against its actual value before path normalisation.
-Runtime-specific decoder or system-error messages can differ while their refusal code, stage, exit status and remedy remain equal.
-
-The retained cases require these intentional differences:
-
-- A choice file beyond its read bound ends Rhai evaluation as `source_too_large`, rather than the former `choice_unreadable` refusal.
-- U+FEFF and U+0085 have different whitespace classifications in JavaScript and Rhai splitting or trimming.
-- An invalid UTF-8 jj store path refuses in Rhai, while TypeScript decoded it with replacement characters.
-
-The tests prove those differences and keep their reasons beside each case.
-Frozen TypeScript observations remain unchanged. Passing this comparison does not claim equality of every runtime field or every possible input.
-
-
-Grove's helpers move in Linkuistics/grove#24. They need these capabilities, and
-Ravel's own tests prove each one without Grove code:
-
-- `read_text` for the task file.
-- `json_parse` and `json_encode`.
-- The string functions of Rhai for the handle and the marker lines.
-- `uuid_v4`.
-- A module import by path.
-- A wrapper that calls the `select` of another module.
-
 ### Upgrades
 
-A Rhai upgrade changes one pin. A Taskfile task proves it at the command-line
-seam with the engine tests and the hostile classes, and each hostile class keeps
-its firing control.
+The Lua and Rhai specifications state how an upgrade of each runtime is proved.
 
-A new release of Claude Code or Codex changes no code of Ravel. Ravel builds no
-argument that is specific to a harness, and it parses no output of a harness.
-The owner's configuration script holds the recipe of each call. The opt-in smoke tasks make one
-real LLM call through each of the two harnesses, with the owner's sign-in. They
-are `task harness:smoke:claude` and `task harness:smoke:codex`.
+A new release of Claude Code, Codex or Gemini CLI changes no code of Ravel,
+unless it renames an option that a harness adapter writes. A Rhai script and a
+Lua command route hold the recipe of each call themselves. The opt-in smoke
+tasks make one real LLM call through each harness, with the owner's sign-in.
+They are `task harness:smoke:claude` and `task harness:smoke:codex`.
 
 An owner runs them after a harness upgrade to check the recipes that the book
-gives. Each call spends subscription usage.
+gives and the forms that the adapters write. Each call spends subscription
+usage.
 
 ## Requirements
 
+SHALL carries its BCP 14 meaning (RFC 2119, RFC 8174), only in capitals.
+
 ### Requirement: Deterministic selection
 
-Ravel SHALL select from a Rhai configuration script that makes no host call, with no network
-access and no harness entry configured.
+Ravel SHALL select from a configuration script that makes no host call, with no
+network access and no harness run.
 
 #### Scenario: Route table
 
-- **WHEN** a configuration script maps `kind` to a harness, a model and an effort in a table
+- **WHEN** a Lua or a Rhai configuration script maps `kind` to a harness, a
+  model and an effort in a table
 - **THEN** the fake harness receives the argument vector from the table, and
   the notice reports no harness run
 
 ### Requirement: Generic LLM interaction
 
-Ravel SHALL let a configuration script build a question, ask a model through a harness run and
-interpret the answer. Ravel SHALL build no argument that is specific to a
-harness.
+Ravel SHALL let a configuration script build a question, ask a model through
+a harness run and interpret the answer. The host SHALL build no argument for a
+harness run.
 
 #### Scenario: LLM-assisted selection
 
-- **WHEN** `select` runs a fake harness that classifies the prompt, and maps
+- **WHEN** the selection step runs a fake harness that classifies the prompt, and maps
   its answer to a route
 - **THEN** Ravel launches that route, the fake harness ran once as a harness
   run, and it received exactly the arguments and the `stdin` of the script
@@ -1291,13 +1240,13 @@ harness.
 
 - **WHEN** `load_context` runs a fake harness for a summary and returns the
   summary in `facts`
-- **THEN** `select` receives the summary in the delivered context
+- **THEN** the selection step receives the summary in the delivered context
 
 #### Scenario: A structured answer that does not match
 
 - **WHEN** a fake harness prints a JSON answer that lacks a required property,
-  and the configuration script checks it with `ravel::json_check` under `try`
-- **THEN** the catch block receives `json_mismatch` with the location of the
+  and the configuration script checks it with `json_check` and catches the failure
+- **THEN** the script receives `json_mismatch` with the location of the
   property and no part of the answer, and the configuration script goes on
 
 #### Scenario: A failed call and a fallback
@@ -1312,14 +1261,14 @@ harness.
 Ravel SHALL measure and report every read. Discovery SHALL report configuration
 and availability only.
 
-#### Scenario: A read in select
+#### Scenario: A read in the selection step
 
-- **WHEN** `select` reads a file with `ravel::read_text`
+- **WHEN** the selection step reads a file with `read_text`
 - **THEN** the notice lists the read with its phase, its bytes and its SHA-256
 
 #### Scenario: A FIFO as a source
 
-- **WHEN** `select` calls `ravel::read_text` on a FIFO that no process writes
+- **WHEN** the selection step calls `read_text` on a FIFO that no process writes
 - **THEN** `read_text` throws `source_not_regular` at once, and the evaluation
   goes on
 
@@ -1339,33 +1288,6 @@ SHALL refuse inside a harness run.
 - **WHEN** a fake harness in a harness run sends `end-session other`
 - **THEN** the script receives `other` as `result`, and the session returns only
   the value of the managed process
-
-### Requirement: Typed boundaries
-
-Ravel SHALL refuse a malformed selection, context or host request with its
-location. It SHALL NOT launch from one.
-
-#### Scenario: Unknown field
-
-- **WHEN** `select` returns a selection with an extra field
-- **THEN** Ravel exits 3 with `selection_malformed` and the location of the field
-
-#### Scenario: Wrong argument type
-
-- **WHEN** a configuration script calls `ravel::run_harness` with an integer in `args`
-- **THEN** Ravel exits 3 with `host_request_invalid`, and the report names the
-  field and the line of the script
-
-### Requirement: Script failures with locations
-
-Ravel SHALL report a parse error and an uncaught runtime error with the file,
-the line and the column.
-
-#### Scenario: Syntax error in a module
-
-- **WHEN** an imported module has a syntax error
-- **THEN** Ravel exits 3 with `config_parse_failed`, and `source` names that
-  module
 
 ### Requirement: Harness failures are data
 
@@ -1403,7 +1325,7 @@ signal SHALL win over the deadline.
 
 #### Scenario: A native call that does not yield
 
-- **WHEN** `select` calls `sleep(600)`
+- **WHEN** a Rhai `select` calls `sleep(600)`
 - **THEN** Ravel exits 124 with `selection_timeout` within the deadline and its
   teardown bound
 
@@ -1425,50 +1347,10 @@ signal SHALL win over the deadline.
 - **THEN** Ravel exits 143 with `selection_cancelled` and raises TERM, and the
   report keeps `selection_timeout` as the original failure
 
-### Requirement: Resource exhaustion
-
-Ravel SHALL end the evaluation at a breach of each bound in the
-[budget table](#evaluation-budgets-and-their-composition). The deadline and the
-output bound of one harness run are the exceptions. The script SHALL NOT catch a
-breach with `try`.
-That holds for a breach in the script itself and for a call-depth, data-size or
-variable breach inside the call of a function pointer. A breach of the
-operations bound or of the heap bound SHALL end the evaluation, however the
-script handles errors.
-
-#### Scenario: Caught budget breach
-
-- **WHEN** a configuration script with `budgets.harnessRuns` of 1 wraps a second harness run
-  in `try`
-- **THEN** Ravel exits 3 with `harness_budget_exhausted`
-
-#### Scenario: Memory
-
-- **WHEN** a configuration script grows an array of strings without end
-- **THEN** Ravel exits 3 with `memory_limit` or `script_limit`, and the Ravel CLI
-  survives to report it
-
-#### Scenario: A breach inside a function pointer under `try`
-
-- **WHEN** a configuration script wraps `[1].map(|x| ..)` in `try`, and the closure breaches
-  the call depth, a data size or the variable bound
-- **THEN** Ravel exits 3 with `script_limit`, and nothing launches
-
-#### Scenario: An ordinary error inside a function pointer under `try`
-
-- **WHEN** a configuration script wraps `[1].map(|x| throw "boom")` in `try`
-- **THEN** the catch block runs with the thrown value, and the configuration script goes on
-
-#### Scenario: A breach inside a comparer
-
-- **WHEN** a configuration script recurses past the call depth inside the comparer of `sort`,
-  `order`, `order_by` or `dedup`
-- **THEN** Ravel exits 3 with `script_limit`, and nothing launches
-
 ### Requirement: Credential boundary
 
 Ravel SHALL hold no model credential. A harness run SHALL receive the environment
-of a managed process. `ravel::env` SHALL return no caller variable outside the
+of a managed process. `env` SHALL return no caller variable outside the
 readable names and the grants. Ravel SHALL remove no credential from a measured
 read or from the output of a harness run, because it trusts the configuration script.
 
@@ -1477,7 +1359,7 @@ read or from the output of a harness run, because it trusts the configuration sc
 - **WHEN** the caller's environment holds a sentinel `ANTHROPIC_API_KEY` that
   no grant names
 - **AND** a script that makes no measured read and runs no harness calls
-  `ravel::env` with that name and prints every other value that it can reach
+  `env` with that name and prints every other value that it can reach
 - **THEN** `env` throws `env_not_granted`, and the sentinel appears in no
   diagnostic or notice
 
@@ -1488,61 +1370,72 @@ read or from the output of a harness run, because it trusts the configuration sc
 - **THEN** the script receives the caller's `HOME` and the sentinel, both
   unchanged
 
-### Requirement: Migration equivalence
+### Requirement: Entry discovery
 
-Each translated configuration SHALL satisfy the [frozen comparison rules](#frozen-comparison-rules) for choices, arguments, contexts and refusals.
-The comparison SHALL preserve its exclusions and prove each intentional difference.
-
-#### Scenario: The owner-shaped configuration script
-
-- **WHEN** the translation of the owner-shaped configuration script runs in a secondary jj
-  workspace for every kind that it lists
-- **THEN** each argument vector equals its frozen TypeScript observation, including
-  the `--add-dir` grant of the main repository
-
-### Requirement: Entry precedence
-
-Ravel SHALL evaluate `config.rhai` when it exists. It SHALL refuse a lone
-`policy.ts` with the migration remedy.
+Ravel SHALL evaluate the one default entry that exists. It SHALL refuse while
+both `config.lua` and `config.rhai` exist, and it SHALL open neither. It SHALL
+refuse a lone `policy.ts` with the remedy that names `config.lua`.
 
 #### Scenario: Both files
 
-- **WHEN** both `config.rhai` and `policy.ts` exist in the configuration
+- **WHEN** both `config.lua` and `config.rhai` exist in the configuration
   directory
-- **THEN** Ravel evaluates `config.rhai` and does not open `policy.ts`
+- **THEN** Ravel exits 3 with `config_conflict`, the remedy names both files,
+  and neither file was read
 
-### Requirement: Request schema 4
+#### Scenario: An explicit entry beside both files
 
-Ravel SHALL evaluate only a configuration script that exports `SCHEMA_VERSION`
-4. With skill delivery disabled, `request.prompt` SHALL equal
-`request.originalPrompt`.
+- **WHEN** both default files exist, and `--config` names `config.rhai`
+- **THEN** Ravel evaluates `config.rhai` as 2.0.0 does
 
-#### Scenario: A schema-3 script
+#### Scenario: A retired format
 
-- **WHEN** a configuration script exports `SCHEMA_VERSION` 3, and no settings
-  file exists
-- **THEN** Ravel exits 3 with `unsupported_version`, and the remedy names
-  `originalPrompt`
+- **WHEN** only `policy.ts` exists in the configuration directory
+- **THEN** Ravel exits 3 with `config_format_retired`, and the remedy names
+  `config.lua`
 
-#### Scenario: Disabled delivery
+### Requirement: Language isolation
 
-- **WHEN** a schema-4 script prints the request, and the settings hold no
-  `skills` key
-- **THEN** `prompt` and `originalPrompt` hold the caller's bytes, and `skills`
-  is `()`
+The language registry SHALL be the only place outside a language's module that
+names that language. A build without the Rhai module SHALL pass the Lua tests.
+
+#### Scenario: The build without Rhai
+
+- **WHEN** Ravel builds without the feature `rhai`
+- **THEN** the Lua tests pass at the command-line seam, and the registry names
+  no Rhai entry
+
+#### Scenario: The isolation check
+
+- **WHEN** a source file, a test or a release script outside the Rhai module
+  names Rhai
+- **THEN** the isolation check fails and names the file
 
 ## Test seams
 
-The owner agreed one command-line seam in the requirements session. Acceptance tests run the real `ravel start-session` against a sandbox home that
-holds `config.rhai` and `settings.json`. Fake harness scripts on a private `PATH`
-stand behind it, as the existing tests use. They serve the managed process and
-the harness runs, and with them the LLM calls. A fake harness for an LLM call
-prints a scripted answer, and it records its arguments and its `stdin` for the
-test.
+The owner agreed the command-line seam in the requirements sessions. Acceptance
+tests run the real `ravel start-session` against a sandbox home that holds
+`config.lua` or `config.rhai`, and `settings.json`. Fake harness scripts on a
+private `PATH` stand behind it, as the existing tests use. They serve the
+managed process and the harness runs, and with them the LLM calls. A fake
+harness for an LLM call prints a scripted answer, and it records its arguments
+and its `stdin` for the test.
 
-Acceptance tests use the real Rhai worker and runner. Opt-in Taskfile smoke
-tasks make one real LLM call through Claude Code and one through Codex, with the
-owner's sign-in. The default test run never includes them.
+Acceptance tests use the real configuration workers and runner. Opt-in
+Taskfile smoke tasks make one real LLM call through Claude Code and one through
+Codex, with the owner's sign-in. The default test run never includes them.
+
+Three more seams belong to the coexistence of the two languages:
+
+- **The comparison of the owner's configuration.** A Taskfile task on the
+  owner's machine runs the real `config.rhai` and its Lua translation through
+  the command-line seam. It covers every configured kind and an unknown kind,
+  and it writes its results outside the repository.
+- **The build without Rhai.** A check builds Ravel without the feature `rhai`
+  and runs the Lua tests at the command-line seam.
+- **The isolation check.** A check lists the files outside the Rhai module that
+  name Rhai, as [the configuration languages](#the-configuration-languages)
+  states.
 
 Hostile checks retain their applicable firing controls. Configuration scripts at the same seam
 test the pure functions, such as `json_encode`, `json_check` and `path_resolve`. Engine unit tests supplement this seam.
@@ -1563,27 +1456,25 @@ on the unit tests of the supervision.
 
 ## Out of scope
 
-- A verb that evaluates a configuration script without a launch. The owner kept it out of this
-  workstream.
+- The inspection commands. The skill discovery specification proposes them,
+  and the Lua specification states what they show of a route.
 - A call from Ravel itself to a model service, through Rig or another HTTP
   client. The owner removed it, because a subscription sign-in works only in
   its own harness.
 - A nested `start-session` inside a harness run. A configuration script calls its own route
   function instead.
-- Arguments or output parsing that are specific to a harness. The owner's
-  configuration script holds each recipe.
+- Output parsing in the host that is specific to a harness. A harness adapter
+  builds the arguments of a supported harness. `ravel.decide` reads standard
+  output only.
 - Usage accounting and a token budget for an LLM call. Ravel does not read the
   output of a harness.
 - Streaming answers to a script.
 - More than one host call at a time.
 - Live model lists.
-- Modules embedded in Ravel, such as a successor to `ravel/sdk`.
-- A regular-expression host function. The string functions of Rhai parse a
-  handle and a marker line, and the tests prove it.
+- Modules that a script loads from Ravel. Ravel's Lua helpers are fields of the
+  `ravel` table.
 - A host function that takes a URL or a credential. A script reaches a model
   only through a harness run.
 - A filesystem sandbox. A measured read can read each file that the user can
   read.
-- A compatibility period for TypeScript.
-- The port of Grove's helpers, which Linkuistics/grove#24 carries.
-- A port of the book checks that run on Bun.
+- A precedence between `config.lua` and `config.rhai`.

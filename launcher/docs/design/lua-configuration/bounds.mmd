@@ -1,0 +1,25 @@
+flowchart TD
+  start["Start here: a Lua script passes a limit"]
+  which{"Which limit?"}
+  heap["Worker heap 1 GiB<br/>counting allocator"]
+  instr["100,000,000 instructions<br/>global hook every 1,000"]
+  dead["Whole deadline or a signal"]
+  budget["Harness runs, measured sources,<br/>read size, context, message size"]
+  luaerr["Lua's own limits<br/>stack overflow, not enough memory in a C call"]
+  exitheap["The worker writes memory_limit and exits.<br/>No Lua code runs afterwards"]
+  exitinstr["The hook writes script_limit with the line and exits.<br/>No pcall, no __close handler runs"]
+  kill["The CLI stops host work, then TERM and KILL the worker.<br/>This also ends a C call that never yields, such as string.find"]
+  cliend["The CLI ends the evaluation.<br/>The worker hears nothing more"]
+  catch["An ordinary Lua error.<br/>pcall can catch it, and the bounds above still hold"]
+  start --> which
+  which --> heap --> exitheap
+  which --> instr --> exitinstr
+  which --> dead --> kill
+  which --> budget --> cliend
+  which --> luaerr --> catch
+  classDef start fill:#20344d,color:#fff,stroke:#20344d,font-weight:bold
+  classDef hard fill:#e5f4e8,color:#163d1f,stroke:#3c8a4f
+  classDef soft fill:#eef3f8,color:#20344d,stroke:#6b7f95
+  class start start
+  class exitheap,exitinstr,kill,cliend hard
+  class catch soft

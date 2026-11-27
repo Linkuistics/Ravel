@@ -114,15 +114,18 @@ confirmation.
 - Requirements statement: Linkuistics/Ravel#6, with #4 and #5. The running log
   of `plan-k1` holds each decision beside the owner's words.
 - This work reworks four decision records:
-  - `configuration-script-uses-rhai`
+  - `the-configuration-script-uses-lua`, which was
+    `configuration-script-uses-rhai`
   - `skill-preparation-precedes-evaluation`
   - `skill-sources-are-local-directories`
   - `installed-skill-sources-are-the-default`
 - Before any major release, read the decision record
   `a-caller-transition-publishes-a-versioned-formula-first`.
-- Specs: `launcher/docs/specs/configuration-evaluation.md` and
+- Specs: `launcher/docs/specs/configuration-evaluation.md`,
+  `launcher/docs/specs/lua-configuration.md`,
+  `launcher/docs/specs/rhai-configuration.md` and
   `launcher/docs/specs/skill-discovery.md`.
-- Configuration terms in play: **Configuration script**, **Rhai worker**,
+- Configuration terms in play: **Configuration script**, **Configuration worker**,
   **Original prompt** and **Prepared prompt**.
 - Skill terms in play: **Skill source**, **Default skill directory**, **Skill
   identifier**, **Applied skill**, **Available skill** and **Supported

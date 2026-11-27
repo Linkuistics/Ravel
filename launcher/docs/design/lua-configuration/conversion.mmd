@@ -1,0 +1,36 @@
+flowchart TD
+  start["Start here: a Lua value crosses to the Ravel CLI"]
+  kind{"What type is it?"}
+  null["ravel.null → null"]
+  scalar["boolean → boolean<br/>integer → integer<br/>finite float → number"]
+  nan["Refuse: NaN or an infinity"]
+  str{"Is the string UTF-8?"}
+  strok["→ string"]
+  strbad["Refuse: not UTF-8"]
+  keys{"What keys does the table hold?<br/>all keys are read, # is never used"}
+  arr["Exactly 1 to n → array"]
+  obj["Only strings → object<br/>written in key order"]
+  empty{"No keys: is it marked,<br/>or at a typed place?"}
+  emptyok["ravel.array() → []<br/>ravel.object() → {}<br/>a typed place gives its type"]
+  emptybad["Refuse: an empty table<br/>with no type"]
+  mixed["Refuse: mixed keys, a hole,<br/>a float or another key type"]
+  other["Refuse: function, thread,<br/>other userdata, nil in a list"]
+  start --> kind
+  kind -->|"the null marker"| null
+  kind -->|"boolean or number"| scalar
+  scalar -.->|"NaN or infinity"| nan
+  kind -->|"string"| str
+  str -->|"yes"| strok
+  str -->|"no"| strbad
+  kind -->|"table"| keys
+  keys --> arr
+  keys --> obj
+  keys -->|"none"| empty
+  empty -->|"yes"| emptyok
+  empty -->|"no"| emptybad
+  keys --> mixed
+  kind -->|"anything else"| other
+  classDef start fill:#20344d,color:#fff,stroke:#20344d,font-weight:bold
+  classDef refuse fill:#fbe9e7,color:#5c1a10,stroke:#b5442e
+  class start start
+  class nan,strbad,emptybad,mixed,other refuse

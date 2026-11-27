@@ -22,8 +22,10 @@ Make embedded Lua the primary configuration language of Ravel for routing. A
 - A Taskfile task on the owner's machine compares the owner's real
   `config.rhai` with its Lua translation. It covers every configured kind and an
   unknown kind. The results match, and they stay outside the repository.
-- The spec `configuration-evaluation` and the decision record
-  `configuration-script-uses-rhai` match the delivered contract.
+- The specs `configuration-evaluation`, `lua-configuration` and
+  `rhai-configuration` match the delivered contract. So do the decision
+  records `the-configuration-script-uses-lua` and
+  `ravel-builds-the-command-line-of-a-supported-harness`.
 
 ## Decomposition
 
@@ -41,10 +43,14 @@ delivered contract.
 
 ## Pointers
 
-- Decision records: `configuration-script-uses-rhai`,
+- Decision records: `the-configuration-script-uses-lua`,
+  `ravel-builds-the-command-line-of-a-supported-harness`,
   `configuration-evaluation-precedes-the-launch`,
   `a-configuration-script-asks-a-model-through-a-harness-run`.
-- Spec: `launcher/docs/specs/configuration-evaluation.md`.
-- Terms: **Configuration script**, **Rhai worker**.
+- Specs: `launcher/docs/specs/configuration-evaluation.md`,
+  `launcher/docs/specs/lua-configuration.md` and
+  `launcher/docs/specs/rhai-configuration.md`.
+- Terms: **Configuration script**, **Configuration worker**, **Route**,
+  **Harness adapter**, **Language registry**, **Deciding model**.
 - The seams in play are the command-line seam, the owner comparison and the
   build without Rhai. The root brief states them.

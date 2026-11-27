@@ -1,0 +1,34 @@
+flowchart TD
+  start["Start here: a request for one kind"]
+  listed{"Does kinds hold the kind?"}
+  other{"Does otherwise exist?"}
+  unrouted["Refuse: kind_not_routed, exit 3"]
+  what{"What is the route value?"}
+  invoke["Call the function<br/>with the request and the context"]
+  ask["Run the deciding model<br/>one harness run"]
+  refused["Refuse: config_refused<br/>with the owner's code"]
+  merge["Merge the base routes<br/>and check every field"]
+  which{"Does the route name a harness or a program?"}
+  adapter["The harness adapter builds the command line<br/>program from settings · model · effort<br/>directories · args · prompt last"]
+  command["Program and args as written<br/>ravel.prompt becomes the prompt"]
+  launch["Launch the managed process"]
+  start --> listed
+  listed -->|"yes"| what
+  listed -->|"no"| other
+  other -->|"yes"| what
+  other -->|"no"| unrouted
+  what -->|"a function"| invoke
+  invoke -->|"returns a route value"| what
+  what -->|"a decision"| ask
+  ask -->|"gives a menu route,<br/>the fallback or a refusal"| what
+  what -->|"a refusal"| refused
+  what -->|"a route table"| merge
+  merge --> which
+  which -->|"harness"| adapter
+  which -->|"program"| command
+  adapter --> launch
+  command --> launch
+  classDef start fill:#20344d,color:#fff,stroke:#20344d,font-weight:bold
+  classDef agreed fill:#e5f4e8,color:#163d1f,stroke:#3c8a4f
+  class start start
+  class adapter,merge agreed

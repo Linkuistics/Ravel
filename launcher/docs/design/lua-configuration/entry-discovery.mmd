@@ -1,0 +1,33 @@
+flowchart TD
+  start["Start here: start-session needs a configuration entry"]
+  reentry{"Is RAVEL_CONFIG_RUN set?"}
+  given{"Is --config given?"}
+  ext{"What is its extension?"}
+  both{"Which of config.lua and config.rhai<br/>exist in ~/.config/ravel?"}
+  ts{"Does policy.ts exist?"}
+  evallua["Evaluate the entry as Lua"]
+  evalrhai["Evaluate the entry as Rhai<br/>exactly as 2.0 does"]
+  conflict["Refuse: config_conflict, exit 3<br/>names both files · opens neither<br/>remedy: remove one, or pass --config"]
+  retired["Refuse: config_format_retired, exit 3<br/>remedy names config.lua"]
+  missing["Refuse: config_missing, exit 3<br/>names config.lua"]
+  unreadable["Refuse: config_unreadable, exit 3<br/>asks for .lua or .rhai"]
+  reent["Refuse: config_reentry_refused, exit 3"]
+  start --> reentry
+  reentry -->|"yes"| reent
+  reentry -->|"no"| given
+  given -->|"yes"| ext
+  ext -->|".lua"| evallua
+  ext -->|".rhai"| evalrhai
+  ext -->|".ts .mts .cts .js .mjs .cjs"| retired
+  ext -->|"any other"| unreadable
+  given -->|"no"| both
+  both -->|"only config.lua"| evallua
+  both -->|"only config.rhai"| evalrhai
+  both -->|"both"| conflict
+  both -->|"neither"| ts
+  ts -->|"yes"| retired
+  ts -->|"no"| missing
+  classDef start fill:#20344d,color:#fff,stroke:#20344d,font-weight:bold
+  classDef agreed fill:#e5f4e8,color:#163d1f,stroke:#3c8a4f
+  class start start
+  class conflict agreed

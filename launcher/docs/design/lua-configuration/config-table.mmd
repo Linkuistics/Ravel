@@ -1,0 +1,31 @@
+flowchart TB
+  start["Start here: config.lua returns one table"]
+  contract["contract = 1<br/>the version of this contract"]
+  version["version = owner text<br/>the notice reports it"]
+  kinds["kinds<br/>kind name → route value"]
+  otherwise["otherwise · optional<br/>the route value of an unlisted kind"]
+  loader["load_context(request) · optional<br/>builds the selection context"]
+  value{"A route value is one of"}
+  routetable["A route table"]
+  fn["A function(request, context)<br/>that returns a route table or a refusal"]
+  decide["ravel.decide { … }<br/>a model chooses from a menu"]
+  refuse["ravel.refuse { code, message, remedy }"]
+  harness["Harness route<br/>harness · provider · model · effort<br/>directories · args · reason"]
+  command["Command route<br/>program · args · provider<br/>model · effort · reason"]
+  start --> contract
+  start --> version
+  start --> kinds
+  start --> otherwise
+  start --> loader
+  kinds -->|"each value is"| value
+  otherwise -->|"is"| value
+  value --> routetable
+  value --> fn
+  value --> decide
+  value --> refuse
+  routetable -->|"names a harness entry"| harness
+  routetable -->|"names a program"| command
+  classDef start fill:#20344d,color:#fff,stroke:#20344d,font-weight:bold
+  classDef agreed fill:#e5f4e8,color:#163d1f,stroke:#3c8a4f
+  class start start
+  class harness agreed

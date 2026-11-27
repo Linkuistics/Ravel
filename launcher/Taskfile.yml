@@ -24,6 +24,13 @@ tasks:
     cmds:
       - python3 -m http.server {{.PORT}} --bind 127.0.0.1 --directory docs/design/rhai-configuration
 
+  docs:lua-configuration:
+    desc: Serve the editable Lua configuration contract views on localhost (Mermaid needs network access)
+    vars:
+      PORT: '{{.PORT | default "8779"}}'
+    cmds:
+      - python3 -m http.server {{.PORT}} --bind 127.0.0.1 --directory docs/design/lua-configuration
+
   docs:book:
     desc: Build the book, then serve it on localhost and rebuild on change (needs task setup)
     vars:

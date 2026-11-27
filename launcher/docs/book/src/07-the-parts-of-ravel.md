@@ -380,8 +380,8 @@ removed that worker. Thus, the installation has no JavaScript runtime, no SDK
 and no declaration file. It has no separate worker executable under `libexec`
 either.
 
-The decision record “The configuration script uses Rhai”, in
-`docs/adr/configuration-script-uses-rhai.md`, gives the reason. Ravel chose a small embedded language with no effects of its
+The decision record “The configuration script uses Lua”, in
+`docs/adr/the-configuration-script-uses-lua.md`, gives the reason. Ravel chose a small embedded language with no effects of its
 own, in place of a typed language with packages. [Chapter 4](04-write-a-configuration-script.md)
 teaches the language.
 

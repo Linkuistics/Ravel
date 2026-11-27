@@ -1,0 +1,25 @@
+sequenceDiagram
+  autonumber
+  participant W as Lua worker (ravel.decide)
+  participant C as Ravel CLI
+  participant R as Runner
+  participant H as Deciding harness, such as claude -p
+  W->>C: host call remaining()
+  C-->>W: harnessRuns and ms left
+  alt no run left, or too little time
+    W->>W: use the fallback, or refuse decision_failed
+  else a run fits
+    W->>C: host call run_harness: headless command from the adapter, question on stdin
+    C->>R: launch as a job with its own deadline
+    R->>H: question, menu and the caller's task on stdin
+    H-->>R: answer text on stdout
+    R-->>C: exited, timed_out, output_limit or signalled
+    C-->>W: the run's result map
+    W->>W: json_parse, then json_check against the menu names
+    alt one menu name
+      W->>W: that menu route is the route
+    else timeout, failed run or invalid answer
+      W->>W: use the fallback, or refuse decision_failed
+    end
+  end
+  Note over W,C: The notice names the run, its status and the chosen menu name. No prompt body or answer text reaches the log.

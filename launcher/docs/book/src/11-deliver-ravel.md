@@ -788,7 +788,7 @@ Ravel checks the configuration entry before it prepares skills or starts the
 Rhai worker. Thus, the refusal is the same for an installation with a
 default skill directory. The remedy names
 [chapter 4, “Write a configuration script”](04-write-a-configuration-script.md).
-The decision record `docs/adr/configuration-script-uses-rhai.md` gives the
+The decision record `docs/adr/the-configuration-script-uses-lua.md` gives the
 reason for the change. The 2.0.0 release notes name this refusal and that
 chapter. The [diagnostic codes in chapter 6](06-reference.md#diagnostic-codes)
 list `config_format_retired` with the other refusals of the authority stage.
