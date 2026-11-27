@@ -460,24 +460,25 @@ fn partial_acquisition_cleanup_fixture() {
     let command = serde_json::json!({"status":"selected","program":program,"args":["-c","echo started > \"$1\"; \"$2\" end-session -- \"$3\"; exit 7","fixture",root.join("work/started"),std::env::var("C3_FRONT").unwrap(),value],"provider":"fixture","model":"fixture","effort":"fixture","reason":"cleanup"});
     let config_dir = root.join("owner");
     fs::create_dir(&config_dir).unwrap();
-    let config = config_dir.join("policy.rhai");
+    use crate::lua_worker::fixtures;
+    let config = config_dir.join("config.lua");
     let body = if route.contains("refusal") {
-        "return #{status: \"refused\", code: \"owner_declined\", message: \"owner original detail\", remedy: \"owner original remedy\"};".to_owned()
+        fixtures::OWNER_REFUSAL.to_owned()
     } else if route.contains("timeout") {
-        "print(\"selection timeout ready\"); sleep(600);".to_owned()
-    } else if route.contains("overflow") {
-        "loop { print(\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"); }"
-            .to_owned()
-    } else {
         format!(
-            "return ravel::json_parse({});",
-            serde_json::json!(command.to_string())
+            "print(\"selection timeout ready\")\n{}",
+            fixtures::UNYIELDING
         )
+    } else if route.contains("overflow") {
+        fixtures::ENDLESS_OUTPUT.to_owned()
+    } else {
+        format!("return {}", fixtures::route(&command))
     };
-    fs::write(&config,format!("export const SCHEMA_VERSION = 4; export const VERSION = \"fixture\"; print(\"owner stdout\"); debug(\"owner stderr\"); fn select(request, context) {{ {body} }}")).unwrap();
-    let worker = root.join("bin/rhai-role");
-    crate::languages::rhai_worker::fixtures::install_role(&worker, false);
-    crate::languages::rhai_worker::fixtures::use_executable(worker.clone());
+    let entry = fixtures::entry("fixture", "print(\"owner stdout\")", "check", &body);
+    fs::write(&config, entry).unwrap();
+    let worker = root.join("bin/lua-role");
+    fixtures::install_role(&worker, false);
+    fixtures::use_executable(worker.clone());
     if route.contains("protocol") || route.contains("nonzero") {
         use std::os::unix::fs::PermissionsExt as _;
         let mode = if route.contains("protocol") {
@@ -702,7 +703,7 @@ fn partial_acquisition_cleanup_fixture() {
                 && !route.contains("overflow")
                 && !route.contains("nonzero")
             {
-                crate::languages::rhai_worker::fixtures::assert_owner_diagnostics(&error);
+                fixtures::assert_owner_diagnostics(&error);
             }
         }
         CONTROL.with(|c| {

@@ -17,6 +17,8 @@
 mod convert;
 mod decide;
 mod engine;
+#[cfg(test)]
+pub(crate) mod fixtures;
 pub mod front;
 mod link;
 mod ravel;

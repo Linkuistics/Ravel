@@ -6,11 +6,6 @@
 # names no Rhai fails the check, so this list can only shrink. The leaf
 # rhai-isolation-mixed-tests deletes this file and the support for it.
 #
-# rhai-isolation-unit-tests
-crates/ravel/src/native_entry_tests.rs
-crates/ravel/src/partial_acquisition_tests.rs
-crates/ravel/src/worker/native_tests.rs
-crates/ravel/src/worker_admission_tests.rs
 # rhai-isolation-mixed-tests
 crates/ravel/tests/cli.rs
 crates/ravel/tests/config_diagnostics.rs

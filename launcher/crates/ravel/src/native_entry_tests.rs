@@ -1,4 +1,4 @@
-//! Private executable-entry fixtures: real Rhai worker, fake managed process.
+//! Private executable-entry fixtures: real Lua worker, fake managed process.
 use std::cell::{Cell, RefCell};
 use std::fs::{self, File};
 use std::io::{self, Write as _};
@@ -332,12 +332,19 @@ pub(crate) fn run_role() {
     if case["result"] == "policy-refusal" || case["outcome"] == "policy-refusal" {
         selected = json!({"status":"refused","code":"owner_declined","message":"native entry refusal","remedy":"none"});
     }
-    // E08's private worker returns this verbatim; the real worker reads policy.rhai.
+    // E08's private worker returns this verbatim; the real worker reads config.lua.
     fs::write(directory.join("e08-selection.json"), selected.to_string()).unwrap();
-    let config = directory.join("policy.rhai");
-    fs::write(&config, format!("export const SCHEMA_VERSION = 4; export const VERSION = \"native-entry\"; fn select(request, context) {{ ravel::json_parse({}) }}", json!(selected.to_string()))).unwrap();
+    let config = directory.join("config.lua");
+    let route = crate::lua_worker::fixtures::route(&selected);
+    let entry = crate::lua_worker::fixtures::entry(
+        "native-entry",
+        "",
+        "native",
+        &format!("return {route}"),
+    );
+    fs::write(&config, entry).unwrap();
     if family() == "E08" {
-        crate::languages::rhai_worker::fixtures::use_executable(directory.join("bin/e08-worker"));
+        crate::lua_worker::fixtures::use_executable(directory.join("bin/e08-worker"));
     }
     // Only the fake managed process receives this marker. Worker environment
     // scrubbing remains the product's real implementation.

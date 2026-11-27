@@ -184,3 +184,20 @@ impl Evaluate {
         })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The role, run as an ignored test by the script that
+    /// `fixtures::install_role` writes. Libtest owns `main`, so a unit fixture
+    /// cannot reach the role through `argv[0]`.
+    #[test]
+    #[ignore = "process-isolated role, run only by fixtures::install_role"]
+    fn role_fixture() {
+        if let Err(reason) = serve() {
+            eprintln!("role fixture stopped: {reason}");
+            std::process::exit(i32::from(EXIT_ROLE_REFUSED));
+        }
+    }
+}

@@ -17,8 +17,6 @@ mod callbacks;
 pub mod choose;
 pub mod convert;
 pub mod engine;
-#[cfg(test)]
-pub(crate) mod fixtures;
 pub mod front;
 mod helpers;
 mod judge;

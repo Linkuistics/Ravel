@@ -46,8 +46,8 @@ struct Control {
     guard_broken: bool,
     /// F03's break: a reader creation/mask failure is ignored.
     ignore_reader_failures: bool,
-    /// F03's mask fault belongs to diagnostic-reader creation. Rhai later
-    /// creates a separate filesystem reader which must not retrigger it.
+    /// F03's mask fault belongs to diagnostic-reader creation. The shared front
+    /// later creates a separate filesystem reader which must not retrigger it.
     diagnostic_readers_done: bool,
     /// How long the teardown actually took when its deadline expired.
     teardown_took: Option<Duration>,
@@ -591,17 +591,10 @@ pub(crate) fn e08_worker() -> ! {
         serde_json::from_slice(&fs::read(std::env::var_os("K28_E08_SELECTION").unwrap()).unwrap())
             .unwrap();
     let mut channel = unsafe { UnixStream::from_raw_fd(CHANNEL_FD) };
-    write_frame(
-        &mut channel,
-        &json!({"type":"hello","protocol":crate::languages::rhai_worker::PROTOCOL,"packageVersion":PACKAGE_VERSION,"buildId":crate::languages::rhai_worker::BUILD_ID,"rhaiVersion":crate::languages::rhai_worker::RHAI_VERSION}),
-    )
-    .unwrap();
+    write_frame(&mut channel, &crate::lua_worker::fixtures::hello()).unwrap();
     let evaluate = read_frame(&mut channel, 1_048_576).unwrap();
     assert_eq!(evaluate["type"], "evaluate");
-    assert_eq!(
-        evaluate["protocol"],
-        crate::languages::rhai_worker::PROTOCOL
-    );
+    assert_eq!(evaluate["protocol"], crate::config_worker::PROTOCOL);
     println!("owner stdout");
     eprintln!("owner stderr");
     if let Some(socket) = std::env::var_os("K28_E08_HOLDER")
