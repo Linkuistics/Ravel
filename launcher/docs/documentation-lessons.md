@@ -700,6 +700,10 @@ The `documentation-lessons-k79` task lists a browser-written snapshot as a candi
 The current commit history ranges from concise subjects to subjects that repeat long implementation inventories.
 Put detailed evidence in task records, and preserve a useful subject and focused explanation for the next reader.
 
+`configuration-contract-k19` reproduced the browser case on 2026-11-27.
+The Playwright browser tool wrote `.playwright-mcp/` at the root of the workspace, and jj recorded its screenshots in the working copy.
+The session removed them before its commit.
+
 ### L48. Capture lessons as they arise and keep later decisions current
 
 Add each new documentation or communication lesson to the shared record when it arises.
@@ -1471,6 +1475,63 @@ Both quotations matched after the session removed the markup.
 
 **Check:** For each silence entry, find its search terms and a control that matched.
 For each quotation checked on a web page, find that the search ran on text without markup.
+
+### L91. Search for a renamed record's old name, not only for its links
+
+A rename of a decision record or a specification leaves citations behind.
+A link checker finds only link targets. Prose can also name the old path in
+code font, and it can quote the old title.
+Search every document, brief and code comment for the old slug. Update the path
+and the title together.
+
+**Source:** Session evidence, `configuration-contract-k19`, 2026-11-27.
+
+**Ravel application:** The record `configuration-script-uses-rhai` became
+`the-configuration-script-uses-lua`. Two book chapters named the old path in
+code font, and one quoted the old title. No link checker would see either.
+A search for the old slug found them, and the release-channels specification
+and two briefs.
+
+**Check:** After a rename, search for the old slug. Find no match outside frozen
+evidence and finished task files.
+
+### L92. Keep a long code example out of a blockquote that a prose checker reads
+
+A prose checker can read each line of a blockquote as prose, also inside a
+fenced code block. A departure marker before the blockquote then does not reach
+those lines.
+Give a long code example a plain label paragraph, such as "Complete example",
+and a fenced block outside the blockquote. Keep a blockquote for a short note.
+
+**Source:** Session evidence, `configuration-contract-k19`, 2026-11-27.
+
+**Ravel application:** The first draft of
+`launcher/docs/specs/lua-configuration.md` put its Lua examples in
+blockquotes. The checker reported long sentences on lines of Lua code.
+Markers before the blockquotes did not accept them. The examples now follow
+plain label paragraphs, as the 2.0.0 specification's code blocks do.
+
+**Check:** Run the checker on the document. Find no finding on a line of code.
+
+### L93. Split a specification along the boundary of a later removal
+
+A part of a design that a later release removes needs a specification of its
+own. The removal then takes away a whole file. It does not edit a shared
+document, where a remaining rule can lose the clause that it depends on.
+Keep the section titles of the shared specification stable, so that links and
+code comments still find them.
+
+**Source:** Session evidence, `configuration-contract-k19`, 2026-11-27. The
+owner asked on 2026-11-26 that the removal of Rhai "doesn't entangle".
+
+**Ravel application:** The Rhai sections of `configuration-evaluation.md`
+moved to `rhai-configuration.md`. The Lua contract went to
+`lua-configuration.md`. Ten of the eleven anchors that other documents cite
+stayed in the shared specification. The one broken anchor, `the-rhai-worker`,
+now points to the configuration worker.
+
+**Check:** Find that each part a later release removes has its own document.
+Check every anchor that other documents cite into the split documents.
 
 ### Disposition of the task's candidate readings
 
