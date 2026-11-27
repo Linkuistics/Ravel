@@ -61,3 +61,18 @@ evidence for it.
   The log records the producer's framing.
 - Never publish the owner's configuration or secrets. The translated mock-ups
   of `configuration-experience-k7` stay outside the repository.
+
+## Decisions (running log)
+
+- **The review has actionable findings.** The findings and the answers to all
+  eight review questions are in
+  `launcher/docs/design/lua-configuration/review-findings.md`, with the Rhai
+  reference inventory beside it. They are anchored to the producer's commit.
+  This session changes no implementation, test, spec or decision record.
+- **The graph was unavailable.** Indexing refused because a pre-coordination
+  or unverified CBM generation was active. Direct source reads and bounded
+  searches supplied the evidence; the review makes no graph-coverage claim.
+- **Integration precedes implementation.** The flat sibling
+  `configuration-contract-k37` follows this review immediately, before
+  `lua-routing-k20`. It reads this review's commit and triages the findings;
+  its body does not turn the finding list into its charter.
