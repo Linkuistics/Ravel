@@ -7,7 +7,7 @@ flowchart TD
   budget["Harness runs, measured sources,<br/>read size, context, message size"]
   luaerr["Lua's own limits<br/>stack overflow, not enough memory in a C call"]
   exitheap["The worker writes memory_limit and exits.<br/>No Lua code runs afterwards"]
-  exitinstr["The hook writes script_limit with the line and exits.<br/>No pcall, no __close handler runs"]
+  exitinstr["The hook writes script_limit with the line and exits.<br/>No pcall, no __close handler runs.<br/>setmetatable refuses __gc, which runs with hooks off"]
   kill["The CLI stops host work, then TERM and KILL the worker.<br/>This also ends a C call that never yields, such as string.find"]
   cliend["The CLI ends the evaluation.<br/>The worker hears nothing more"]
   catch["An ordinary Lua error.<br/>pcall can catch it, and the bounds above still hold"]

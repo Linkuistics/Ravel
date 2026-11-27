@@ -191,7 +191,7 @@ A **command route** names a program, as a Rhai selection does:
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `program` | String | Yes | An absolute path, a `PATH` name or a relative path with a separator |
-| `args` | Array | Yes | The whole argument vector. Each element is a string or `ravel.prompt` |
+| `args` | Array | Yes | The whole argument vector. Each element is a string, `ravel.prompt` or a joined argument |
 | `provider` | String | Yes | The owner's label for the origin of the model |
 | `model` | String | Yes | The owner's label for the model |
 | `effort` | String | Yes | The owner's label for the effort |
@@ -201,12 +201,24 @@ Strings are nonblank, except that an argument can be empty. No string holds a
 NUL. A directory is absolute, and Ravel does not resolve it. Ravel performs no
 shell expansion or word splitting.
 
-`ravel.prompt` marks the place of the prompt in a command route. It stands for
-one whole argument, and it occurs at most once. At the launch, the Ravel CLI
-puts the prompt there. The prompt is the prepared prompt when skill delivery is
-enabled, and the original prompt otherwise. A command route without
-`ravel.prompt` delivers no prompt. No prompt body therefore enters a selection,
-a notice or a log.
+`ravel.prompt` marks a place of the prompt in a command route. As an element
+of `args`, it stands for one whole argument. Lua's `..` joins it with a string
+into one argument, such as `"--query=" .. ravel.prompt`. The result is a
+**joined argument**. The `..` operator joins a joined argument again with a
+string, with `ravel.prompt` or with another joined argument. When one operand
+is the marker or a joined argument, an operand of any other type raises an
+error that names the type.
+
+The marker can occur in several arguments, and more than once in one argument.
+A Rhai selection can build an argument from `request.prompt` or repeat it, so a
+command route can do both.
+
+At the launch, the Ravel CLI puts the prompt in each place of the marker. The
+prompt is the prepared prompt when skill delivery is enabled, and the original
+prompt otherwise. A command route without `ravel.prompt` delivers no prompt. No
+prompt body therefore enters a selection, a notice or a log. The marker and a
+joined argument stand only in the `args` of a command route. Anywhere else, the
+converter refuses them with their path.
 
 When a route has no `reason`, Ravel writes one from where the route came from,
 such as `kinds.review` or `otherwise`. A route from a function adds the line
@@ -292,6 +304,13 @@ The `--` before a prompt ends the options. The first character of a prompt can
 be a dash. A prompt can also follow an option that takes many values, such as
 `--add-dir` of Claude Code. Such a prompt still stays the prompt. The `=` form does the same for Gemini CLI.
 
+Gemini CLI splits the value of `--include-directories` at each comma, and it
+removes the white space at both ends of each part. It has no escape for a
+comma. The `gemini-cli` adapter therefore refuses a directory that holds a
+comma, or that has white space at either end, as `route_unsupported`. The
+remedy names the directory. Such a directory works on Claude Code and Codex,
+which take each directory as one argument.
+
 An adapter checks nothing in `args`. The owner chose verbatim options on
 2026-11-27. A new harness option therefore needs no Ravel release. A renamed
 model, effort, directory or prompt option of a supported harness does need
@@ -363,7 +382,7 @@ The worker opens this set and nothing else:
 
 | Name | What the script gets |
 |---|---|
-| Base functions | `assert`, `error`, `getmetatable`, `ipairs`, `next`, `pairs`, `pcall`, `rawequal`, `rawget`, `rawlen`, `rawset`, `select`, `setmetatable`, `tonumber`, `tostring`, `type`, `xpcall`, `_G` and `_VERSION` |
+| Base functions | `assert`, `error`, `getmetatable`, `ipairs`, `next`, `pairs`, `pcall`, `rawequal`, `rawget`, `rawlen`, `rawset`, `select`, `setmetatable` without `__gc`, `tonumber`, `tostring`, `type`, `xpcall`, `_G` and `_VERSION` |
 | `print` | Writes to the captured configuration stdout |
 | `require` | Ravel's module loader, as [modules](#modules) states |
 | `string` | The string library without `string.dump` |
@@ -381,6 +400,14 @@ These names are absent:
 | `debug` | It removes the instruction hook and reads the internals of any function |
 | `collectgarbage` | A configuration has no use for it |
 | `warn` | `print` is the one diagnostic channel |
+
+Ravel's `setmetatable` raises an error when the metatable holds a `__gc`
+field, which it reads with `rawget`. Lua runs a `__gc` handler with every hook
+off, so neither the instruction bound nor the stop flag would reach it. Lua
+marks a table for finalisation only when `setmetatable` finds `__gc`. A `__gc`
+field that the script adds later therefore marks nothing. Ravel's own records
+and markers carry no `__gc` handler in Lua either. The error is an ordinary
+error, and no finaliser exists whether or not a `pcall` catches it.
 
 A read of an undefined global raises an error that names it, such as "undefined
 global `prnt`". The error carries the file and the line. An assignment to a
@@ -556,7 +583,9 @@ handler runs.
 
 No Lua code runs after a breach of either bound. A `pcall`, an `xpcall` and a
 `__close` handler therefore cannot catch it. A coroutine that the script
-creates shares the global hook, so it counts too.
+creates shares the global hook, so it counts too. Lua turns every hook off
+while a `__gc` handler runs. A configuration therefore has no `__gc` handler,
+as [globals and libraries](#globals-and-libraries) states.
 
 The hook also reads the stop flag. The flag is set when the Ravel CLI closes
 its end of the private socket, so a cooperative script stops within 1,000
@@ -591,9 +620,9 @@ from a menu that the owner writes. A decision is a route value.
 | `ask` | Route table | Yes | The deciding model. It is a harness route |
 | `choose` | Table | Yes | The menu: 1 to 16 entries, each from a name to `{ route = …, when = … }` |
 | `question` | String | No | The question before the menu |
-| `sees` | Array of strings | No | The request fields that the model also reads |
-| `fallback` | String | No | The name of the menu entry that a failure uses |
-| `timeoutMs` | Integer | No | The deadline of the run, at least 1,000 |
+| `sees` | Array of strings | No | The request fields that the model also reads. Without it, the model reads none |
+| `fallback` | String | No | The name of the menu entry that a failure uses. Without it, a failure refuses |
+| `timeoutMs` | Integer | No | The longest deadline of the run, at least 1,000. Without it, the deadline is the time that remains, less the reserve |
 
 A menu name has 1 to 64 lowercase ASCII letters, digits, `_` or `-`. Its
 first character is a letter. Each entry has a route table in `route` and a
@@ -609,6 +638,7 @@ The deciding model reads one text on standard input, in this order:
    best."
 2. The menu: each name with its description, in the order of the names.
 3. The fields that `sees` names, as one JSON object in Ravel's canonical form.
+   Without `sees`, the text leaves out this part.
 4. The format of the answer: one JSON object with `choice`, a menu name, and
    `reason`, one sentence.
 5. The caller's task, the original prompt, last.
@@ -617,12 +647,13 @@ The model never reads a route of the menu. It chooses by name and description.
 
 A decision runs in these steps:
 
-1. It reads `ravel.remaining()`. When no harness run remains, the outcome is
-   `no_budget`, and Ravel runs no harness.
-2. It computes the deadline of the run. That is the smaller of `timeoutMs` and
-   the time that remains, less a reserve. The reserve is the kill-grace of the
-   runner and one second. When the deadline is under 1,000 ms, the outcome is
-   `no_time`, and Ravel runs no harness.
+1. It reads `ravel.remaining()` once. When no harness run remains, the outcome
+   is `no_budget`, and Ravel runs no harness.
+2. It computes the deadline of the run as `min(timeoutMs, ms − reserve)`.
+   `ms` is the time that step 1 read. The reserve is the kill-grace of the
+   runner and one second. Without `timeoutMs`, the deadline is `ms − reserve`.
+   When the deadline is under 1,000 ms, the outcome is `no_time`, and Ravel
+   runs no harness.
 3. It runs the harness entry of `ask` with `ravel.run_harness`. The arguments
    come from `ravel.headless_args(ask)`, and the text goes on standard input.
 4. It reads the answer from standard output. It removes the whitespace at both
@@ -649,6 +680,12 @@ reason of the route names the outcome. Without a fallback, the kind refuses as
 `decision_failed`, exit 3. The remedy names the outcome and the setting to
 change, such as `budgets.harnessRuns` or `timeoutMs`. No route is chosen in
 silence.
+
+The reserve leaves time for the teardown of a run that reaches its deadline. It
+also leaves one second for the answer, the check and the fallback. Work between
+the read of step 1 and the run uses part of that second. An example is the
+lookup of the program. The reserve is therefore a margin, not a promise that
+the fallback applies.
 
 Three events still end the evaluation itself:
 
@@ -841,7 +878,7 @@ correspondence.
 | `fn select(request, context)` | `kinds`, with a function where a route needs logic, and `otherwise` |
 | `fn load_context(request)` | `load_context = function(request) … end` |
 | A selected map with `program` and `args` | A command route, or a harness route that the adapter builds |
-| `request.prompt` in `args` | `ravel.prompt` in a command route. A harness route places the prompt itself |
+| `request.prompt` in `args` | `ravel.prompt` in a command route, joined with `..` where Rhai joined strings with `+`. A harness route places the prompt itself |
 | `#{ status: "refused", … }` | `ravel.refuse { … }` |
 | `()` for an absent value | `nil` in a record, `ravel.null` in data |
 | `ravel::read_text(path)` | `ravel.read_text(path)` |
@@ -884,6 +921,14 @@ no host call and no harness run.
 - **WHEN** a command route lists `ravel.prompt` as its last argument
 - **THEN** the fake program receives the prompt there, and the notice shows no
   prompt body
+
+#### Scenario: A joined prompt argument
+
+- **WHEN** skill delivery is enabled, and a command route has
+  `args = { "--query=" .. ravel.prompt, ravel.prompt }`
+- **THEN** the fake program receives `--query=` and the prepared prompt as one
+  argument, and then the prepared prompt again
+- **AND** the notice shows `--query=<prompt>` and `<prompt>`, and no prompt body
 
 #### Scenario: An unlisted kind
 
@@ -974,6 +1019,19 @@ never yields.
 - **WHEN** a `__close` handler runs an endless loop after an error
 - **THEN** Ravel exits 3 with `script_limit`
 
+#### Scenario: A finaliser
+
+- **WHEN** the load phase calls `setmetatable` with a metatable whose `__gc`
+  runs an endless loop
+- **THEN** Ravel exits 3 with `config_load_failed`, and the report names `__gc`
+  and the line
+
+#### Scenario: A finaliser added later
+
+- **WHEN** a script adds an endless `__gc` to a metatable after `setmetatable`,
+  drops the table, and then allocates 100 MiB in small strings
+- **THEN** no finaliser runs, and Ravel launches the route before the deadline
+
 #### Scenario: Memory inside pcall
 
 - **WHEN** a script grows a string without end inside `pcall`
@@ -1033,6 +1091,30 @@ or refuse as `decision_failed`, for every outcome other than `chosen`.
 - **WHEN** `budgets.harnessRuns` is 0, and the decision has the fallback `deep`
 - **THEN** Ravel runs no harness, and it launches the route of `deep`
 
+#### Scenario: Omitted optional fields
+
+- **WHEN** a decision sets neither `sees` nor `timeoutMs`, the whole deadline is
+  10,000 ms, the decision has the fallback `deep`, and the fake deciding harness
+  never exits
+- **THEN** the fake harness read no request field other than the caller's task,
+  and the run ends as `timed_out`
+- **AND** Ravel launches the route of `deep` before the whole deadline passes
+
+#### Scenario: A short deadline with time to spare
+
+- **WHEN** a decision has `timeoutMs = 1000`, the whole deadline is 30,000 ms,
+  the decision has the fallback `deep`, and the fake deciding harness never
+  exits
+- **THEN** Ravel runs the harness, the run ends as `timed_out`, and the reason
+  of the route of `deep` names `timed_out`, not `no_time`
+
+#### Scenario: Too little time
+
+- **WHEN** the whole deadline is 5,000 ms, which is under the reserve, and the
+  decision has the fallback `deep`
+- **THEN** Ravel runs no harness, and the reason of the route of `deep` names
+  `no_time`
+
 ### Requirement: Adapters build the command line
 
 Each adapter SHALL write the parts of [harness adapters](#harness-adapters) in
@@ -1052,6 +1134,13 @@ their order. The prompt SHALL never be read as an option.
 - **THEN** Ravel exits 3 with `route_unsupported`, and the remedy names the
   effort
 
+#### Scenario: A comma in a directory on Gemini CLI
+
+- **WHEN** a harness route on an entry with the adapter `gemini-cli` has the
+  directory `/work/team,private`
+- **THEN** Ravel exits 3 with `route_unsupported`, the remedy names the
+  directory, and the fake Gemini CLI does not run
+
 ## Test seams
 
 The command-line seam of the shared specification carries every requirement
@@ -1061,8 +1150,8 @@ A fake deciding harness prints a scripted answer.
 
 The Lua engine tests supplement this seam. They cover the converter, the
 merge of base routes and the field checks. The hostile classes run the
-instruction, heap, coroutine, close-handler and pattern cases, each with a
-firing control.
+instruction, heap, coroutine, close-handler, finaliser and pattern cases, each
+with a firing control.
 
 The comparison of the owner's configuration and the build without Rhai are
 the seams of the shared specification. The opt-in smoke tasks prove each

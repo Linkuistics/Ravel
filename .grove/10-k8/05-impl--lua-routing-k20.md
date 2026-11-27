@@ -12,8 +12,10 @@ Implement Lua routing beside Rhai, as the specs `lua-configuration` and
   `launcher/docs/specs/configuration-evaluation.md` and
   `launcher/docs/specs/rhai-configuration.md`, and the decision records that
   `configuration-contract-k19` reworked.
-- The findings of the review `configuration-contract-k36`, and of its
-  integration if one exists.
+- The findings of the review `configuration-contract-k36`, in
+  `launcher/docs/design/lua-configuration/review-findings.md`, with the Rhai
+  reference inventory beside it. The integration `configuration-contract-k37`
+  fixed the specs, and its running log gives the reason for each fix.
 - The survey `launcher/docs/research/lua-runtime-a.md`, section on the lua-routing
   implementation.
 
@@ -48,6 +50,11 @@ Implement Lua routing beside Rhai, as the specs `lua-configuration` and
 - Code comments cite sections of `configuration-evaluation.md` that moved to
   `rhai-configuration.md`, such as *The Rhai worker*. Fix each citation when
   the module split moves its code.
+- The integration added scenarios to `lua-configuration`. They cover a
+  finaliser, a joined prompt argument, a comma in a directory on Gemini CLI and
+  the deadline of a decision's run. They bind like every other scenario.
+- Groups C and F of the Rhai reference inventory name build and check settings
+  outside the explicit removal list. The isolation check covers them too.
 - The specs `result-job-completion` and `skill-discovery` still describe the
   Rhai path as the only one. Fix the routing statements of
   `result-job-completion` when the code serves both languages.

@@ -277,10 +277,16 @@ argument must contain no NUL. The judge accepts from each language only the
 forms of its specification, so a Rhai selection in the harness form refuses as
 `selection_malformed`.
 
-In the command form, `args` is an array of UTF-8 strings. A Lua selection can
-also hold one element `{"ravelPrompt": true}`, where the Ravel CLI puts the
+In the command form, `args` is an array of UTF-8 strings. In a Lua selection,
+an element can also be `{"ravelPrompt": true}`, where the Ravel CLI puts the
 prompt to deliver at the launch. Ravel performs no shell expansion or word
 splitting. A shell runs only when the script selects one.
+
+In a Lua selection, an element can also be `{"ravelJoin": PARTS}`, the joined
+argument of the Lua specification. PARTS is an array of at least two parts. Each part is a
+string or `{"ravelPrompt": true}`, and at least one part is
+`{"ravelPrompt": true}`. The Ravel CLI writes the parts in their order as one
+argument. Both forms can occur in more than one element.
 
 In the harness form, `harness` names a harness entry that has an adapter.
 `effort` is a string or `null`. `directories` is an array of absolute paths, and
@@ -1046,7 +1052,8 @@ members of version 2, with these changes:
   `rhaiVersion`.
 - `selection` reports the form of the route. For a harness route it adds the
   harness entry and its adapter. It reports the command line with the prompt as
-  the placeholder `<prompt>`.
+  the placeholder `<prompt>`. A joined argument shows `<prompt>` in each place
+  of the prompt, such as `--query=<prompt>`.
 - `decision` reports the kind, the outcome and the chosen name of a
   model-chosen route, or `null`.
 

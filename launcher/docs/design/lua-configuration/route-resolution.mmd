@@ -10,7 +10,7 @@ flowchart TD
   merge["Merge the base routes<br/>and check every field"]
   which{"Does the route name a harness or a program?"}
   adapter["The harness adapter builds the command line<br/>program from settings · model · effort<br/>directories · args · prompt last"]
-  command["Program and args as written<br/>ravel.prompt becomes the prompt"]
+  command["Program and args as written<br/>each ravel.prompt becomes the prompt,<br/>also inside a joined argument"]
   launch["Launch the managed process"]
   start --> listed
   listed -->|"yes"| what

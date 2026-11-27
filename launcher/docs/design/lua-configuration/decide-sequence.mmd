@@ -6,7 +6,8 @@ sequenceDiagram
   participant H as Deciding harness, such as claude -p
   W->>C: host call remaining()
   C-->>W: harnessRuns and ms left
-  alt no run left, or too little time
+  Note over W: deadline of the run = min(timeoutMs, ms left − reserve)<br/>reserve = kill-grace of the runner + 1 s
+  alt no run left, or a deadline under 1,000 ms
     W->>W: use the fallback, or refuse decision_failed
   else a run fits
     W->>C: host call run_harness: headless command from the adapter, question on stdin

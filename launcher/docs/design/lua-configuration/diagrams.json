@@ -34,9 +34,9 @@
     }
   ],
   "discussion": {
-    "title": "The whole Lua configuration contract, for agreement",
-    "status": "Proposed for agreement. The owner settled four trade-offs on 2026-11-27, and the specifications now state the whole contract",
-    "summary": "The owner chose Lua 5.5.1, harness adapters that build the command line, harness options as verbatim args, and base routes in the list part of a route table. The specifications lua-configuration, configuration-evaluation and rhai-configuration now state the whole contract. The decision records the-configuration-script-uses-lua and ravel-builds-the-command-line-of-a-supported-harness record its two hard-to-reverse choices. The owner now agrees the contract and restates it.",
+    "title": "The Lua configuration contract after its review",
+    "status": "Agreed by the owner on 2026-11-27. The integration configuration-contract-k37 then applied four repairs from the review configuration-contract-k36",
+    "summary": "The owner agreed the contract on 2026-11-27: the Lua provides values, and Ravel adapts them to the harness. The integration then repaired four gaps that the review found, inside the agreed design. setmetatable refuses __gc, because Lua runs a finaliser with every hook off. The gemini-cli adapter refuses a directory that Gemini CLI would split at a comma. ravel.prompt can stand inside a joined argument and occur more than once, as a Rhai prompt can. A decision states the default of each optional field and one formula for the deadline of its run.",
     "diagramIds": [
       "overview",
       "config-table",
@@ -49,16 +49,16 @@
     ],
     "updatedDiagrams": [
       {
-        "id": "overview",
-        "summary": "The Lua worker and the harness adapters are now the owner's choices, not open questions."
-      },
-      {
-        "id": "config-table",
-        "summary": "The harness route is now the owner's choice, not an open question."
-      },
-      {
         "id": "route-resolution",
-        "summary": "The merge of base routes and the adapter are now the owner's choices, not open questions."
+        "summary": "A command route puts the prompt at each ravel.prompt, also inside a joined argument."
+      },
+      {
+        "id": "decide-sequence",
+        "summary": "The sequence now shows the formula for the deadline of the run and the reserve."
+      },
+      {
+        "id": "bounds",
+        "summary": "The instruction bound now names the refusal of __gc, because a finaliser runs with every hook off."
       }
     ]
   },
@@ -82,7 +82,7 @@
       "group": "contract",
       "title": "From one kind to a command line",
       "source": "route-resolution.mmd",
-      "caption": "An unlisted kind uses otherwise, or refuses as kind_not_routed. A function or a decision gives another route value, which Ravel resolves the same way. Base routes merge before the check: a route's own field replaces the field of its bases, and two bases that set the same field refuse. A harness adapter builds the command line of a harness route, and the prompt goes last. A command route places the prompt where it writes ravel.prompt, so no prompt body enters the selection or the log. The owner chose both rules on 2026-11-27."
+      "caption": "An unlisted kind uses otherwise, or refuses as kind_not_routed. A function or a decision gives another route value, which Ravel resolves the same way. Base routes merge before the check: a route's own field replaces the field of its bases, and two bases that set the same field refuse. A harness adapter builds the command line of a harness route, and the prompt goes last. A command route puts the prompt at each ravel.prompt, also inside a joined argument, so no prompt body enters the selection or the log. The owner chose both rules on 2026-11-27."
     },
     {
       "id": "conversion",
@@ -96,14 +96,14 @@
       "group": "model",
       "title": "One kind that a model routes",
       "source": "decide-sequence.mmd",
-      "caption": "ravel.decide checks the budget and the time first, so an exhausted budget or a passed deadline never ends the evaluation where the fallback cannot apply. The deciding model reads the question, the menu and the caller's task on standard input. Its answer must be one JSON object that names one menu entry. Without a fallback, every failure refuses with a remedy. Static inspection shows the menu, the deciding model, the fallback and the cost of one harness run."
+      "caption": "ravel.decide checks the budget and the time first, so an exhausted budget or a passed deadline never ends the evaluation where the fallback cannot apply. The deadline of the run is the smaller of timeoutMs and the time left less the reserve of the kill-grace and one second. The deciding model reads the question, the menu and the caller's task on standard input. Its answer must be one JSON object that names one menu entry. Without a fallback, every failure refuses with a remedy. Static inspection shows the menu, the deciding model, the fallback and the cost of one harness run."
     },
     {
       "id": "bounds",
       "group": "worker",
       "title": "Which limits a script cannot escape",
       "source": "bounds.mmd",
-      "caption": "The worker stays a separate process, as for Rhai. The counting allocator and the instruction hook end the worker from Rust, so no Lua code runs after a breach. The kill at the deadline is the only stop for a C function that never yields. Lua's own errors stay ordinary errors, because the bounds above still hold. The survey lua-runtime-a gives the experiments behind each green box."
+      "caption": "The worker stays a separate process, as for Rhai. The counting allocator and the instruction hook end the worker from Rust, so no Lua code runs after a breach. Lua runs a __gc handler with every hook off, so setmetatable refuses a metatable that holds __gc. The kill at the deadline is the only stop for a C function that never yields. Lua's own errors stay ordinary errors, because the bounds above still hold. The survey lua-runtime-a gives the experiments behind each green box."
     },
     {
       "id": "entry-discovery",
