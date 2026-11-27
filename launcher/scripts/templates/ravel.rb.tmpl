@@ -30,7 +30,8 @@ class @CLASS@ < Formula
 
   def install
     # Homebrew prefix/test helpers: https://docs.brew.sh/Formula-Cookbook
-    # Rhai is embedded in the executable; examples and Rust notices are data.
+    # The configuration languages are embedded in the executable; examples and
+    # Rust notices are data.
     bin.install "bin/ravel"
     (share/"ravel").install "share/ravel/examples", "share/ravel/notices"
     # docs/specs/skill-discovery.md, "The installation record". The shared
@@ -63,26 +64,31 @@ class @CLASS@ < Formula
       exec "$1" end-session -- "$2"
     SH
     (testpath/"fake-agent").chmod 0755
-    (testpath/"config.rhai").write <<~RHAI
-      import "#{(share/"ravel/examples/static").to_s}" as starter;
-      export const SCHEMA_VERSION = 4;
-      export const VERSION = "brew-test";
-      fn select(request, context) {
-        let routes = \#{ check: |request| \#{
-          program: #{(testpath/"fake-agent").to_s.inspect},
-          args: [#{(testpath/"ravel").to_s.inspect}, request.prompt],
-          provider: "fixture", model: "none", effort: "none"
-        } };
-        starter::select_route(routes, request)
+    # The installed Lua starter, which the entry requires through a link
+    # beside it. The route takes the starter's labels from its base and
+    # replaces the command.
+    ln_s share/"ravel/examples/static.lua", testpath/"static.lua"
+    (testpath/"config.lua").write <<~LUA
+      local starter = require "static"
+      return {
+        contract = 1,
+        version = "brew-test",
+        kinds = {
+          check = {
+            starter.kinds.feature,
+            program = #{(testpath/"fake-agent").to_s.inspect},
+            args = { #{(testpath/"ravel").to_s.inspect}, ravel.prompt },
+          },
+        },
       }
-    RHAI
+    LUA
     # Scrub live authority and configuration. The child ends this fixture's
     # session and its output must not contaminate the opaque result stream.
     ["exact result", "", "first\nsecond\n", "--help"].each do |result|
       command = ["/usr/bin/env", "-i", "PATH=/usr/bin:/bin",
                  "HOME=#{testpath}/home", "TMPDIR=#{testpath}/tmp",
                  (testpath/"ravel").to_s, "start-session", "--kind", "check",
-                 "--config", (testpath/"config.rhai").to_s, "--prompt", result]
+                 "--config", (testpath/"config.lua").to_s, "--prompt", result]
       assert_equal result, shell_output(command.shelljoin)
     end
     assert_equal [], Dir.children(testpath/"tmp")
@@ -112,8 +118,9 @@ class @CLASS@ < Formula
     # A launch protects the directory of its configuration script, which
     # must not hold the source.
     (testpath/"launch").mkpath
-    cp testpath/"config.rhai", testpath/"launch/config.rhai"
-    launch = no_settings + ["start-session", "--kind", "check", "--config", (testpath/"launch/config.rhai").to_s,
+    cp testpath/"config.lua", testpath/"launch/config.lua"
+    ln_s share/"ravel/examples/static.lua", testpath/"launch/static.lua"
+    launch = no_settings + ["start-session", "--kind", "check", "--config", (testpath/"launch/config.lua").to_s,
                             "--prompt", "task", "--json"]
     shell_output("#{launch.shelljoin} 2>#{(testpath/"notice").to_s.shellescape}")
     notice = (testpath/"notice").readlines.filter_map do |line|

@@ -26,7 +26,8 @@ done
 # (docs/specs/skill-discovery.md). An archive or install.sh writes none.
 [[ ! -e "$prefix/share/ravel/installation.json" && ! -L "$prefix/share/ravel/installation.json" ]] ||
   fail 'an archive or script installation holds share/ravel/installation.json'
-for asset in examples/static.rhai examples/sample.rhai examples/llm.rhai notices/THIRD-PARTY-NOTICES.md; do
+for asset in examples/static.lua examples/sample.lua examples/llm.lua \
+  examples/static.rhai examples/sample.rhai examples/llm.rhai notices/THIRD-PARTY-NOTICES.md; do
   [[ -s "$prefix/share/ravel/$asset" && ! -x "$prefix/share/ravel/$asset" ]] || fail "missing or executable installed $asset"
 done
 # A relative link from a different prefix, as a package manager links a keg.
@@ -58,6 +59,22 @@ for label in direct symlink; do
     grep -Fq '"reason":"careful choice"' "$dir/diagnostics" || fail "$label did not use the imported example and choice"
     grep -Fq 'fixture stdout' "$dir/diagnostics" || fail "$label lost child output"
     [[ -z "$(ls -A "$dir/tmp")" ]] || fail "$label left temporary session resources"
+  done
+  # The installed Lua examples run on the embedded Lua runtime alone. The
+  # explicit entry stands beside the copy of static.lua that it requires.
+  mkdir -p "$dir/lua"
+  cp "$prefix/share/ravel/examples/sample.lua" "$dir/lua/config.lua"
+  cp "$prefix/share/ravel/examples/static.lua" "$dir/lua/static.lua"
+  for result in 'exact result' '' $'first\nsecond\n' '--help'; do
+    printf '%s' "$result" >"$dir/expected"
+    (cd "$dir/cwd" && env -i HOME="$dir/home" TMPDIR="$dir/tmp" \
+      PATH="$dir/bin:$tools" SMOKE_FRONT="$front" \
+      "$front" start-session --kind feature --config "$dir/lua/config.lua" --prompt "$result" --json) \
+      >"$dir/result" 2>"$dir/diagnostics" || fail "$label routed Lua sample failed: $(cat "$dir/diagnostics")"
+    cmp -s "$dir/expected" "$dir/result" || fail "$label changed the Lua result"
+    grep -Fq '"reason":"careful choice"' "$dir/diagnostics" || fail "$label did not use the required Lua example and choice"
+    grep -Fq '"language":"lua"' "$dir/diagnostics" || fail "$label did not evaluate Lua"
+    [[ -z "$(ls -A "$dir/tmp")" ]] || fail "$label left temporary Lua session resources"
   done
   # Measured reads, relative Rhai imports and params need only installed Ravel.
   mkdir -p "$dir/policy"
@@ -99,5 +116,5 @@ RHAI
   fi
   [[ ! -s "$dir/stale.out" ]] || fail "$label wrote a stale result"
   [[ -z "$(ls -A "$dir/tmp")" ]] || fail "$label left temporary evaluation resources"
-  printf 'installed-smoke: %s Rhai imports/context/params, exact/empty/multiline/flag results, retired format and stale context passed\n' "$label"
+  printf 'installed-smoke: %s Lua sample, Rhai imports/context/params, exact/empty/multiline/flag results, retired format and stale context passed\n' "$label"
 done

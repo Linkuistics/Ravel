@@ -13,3 +13,25 @@ no-clearly-defined = true
 # https://docs.rs/crate/rhai/1.27.0/source/src/lib.rs (SmartString aliases)
 [smartstring]
 accepted = ["MPL-2.0"]
+
+# lua-src 551.1.1 has no licence file that cargo-about accepts: its LICENSE
+# scores 0.66 against the 0.8 threshold, so the notices would get the blank MIT
+# template and no "Lua.org, PUC-Rio" line. The clarification names the crate's
+# LICENSE and the notice block at the end of lua.h, the copyright of the Lua
+# 5.5.1 source that bin/ravel compiles. A checksum that no longer matches makes
+# cargo-about drop the clarification in silence and still exit 0, so
+# scripts/notices.sh refuses notices without that line
+# (`docs/specs/configuration-evaluation.md`, *Installed layout and delivery*).
+# https://github.com/EmbarkStudios/cargo-about/blob/0.8.4/docs/src/cli/generate/config.md#the-clarify-field-optional
+[lua-src.clarify]
+license = "MIT"
+
+[[lua-src.clarify.files]]
+path = "LICENSE"
+checksum = "bb53bb4136a0ac250ba54c3baf6fb0ee22f33879a696848dc0d0aa64dfa9412d"
+
+[[lua-src.clarify.files]]
+path = "lua-5.5.1/lua.h"
+checksum = "97b9ec0526db7004ec824f0ad3add710b72892cd01d8b333cbba04dc71e738d8"
+start = "Copyright (C) 1994-2026 Lua.org, PUC-Rio."
+end = "SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."

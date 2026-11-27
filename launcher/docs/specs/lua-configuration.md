@@ -77,8 +77,8 @@ before the run. Without a fallback, every failure refuses with a remedy.
 | `mlua-sys` | `=0.14.0` | The C interface under `mlua` |
 
 The build compiles the Lua source into `bin/ravel`. A release needs no separate
-Lua installation, and the archives gain no file. The Lua build uses unwinding
-panics, as the rest of Ravel does.
+Lua installation, and the runtime adds no file to the archives. The Lua build
+uses unwinding panics, as the rest of Ravel does.
 
 `mlua-sys` 0.14.0 seeds a Lua 5.5 state with `getrandom` from glibc. glibc added
 that symbol in 2.25, so the link fails at Ravel's glibc 2.17 floor. Ravel

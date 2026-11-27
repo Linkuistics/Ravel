@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Real-tool controls: narrowing the inventory, broadening licence acceptance,
-# truncating a previous output on failure or bypassing the pin must fail here.
+# truncating a previous output on failure, bypassing the pin or losing the Lua
+# copyright line must fail here.
 set -euo pipefail
 IFS=$'\n\t'
 
@@ -126,5 +127,46 @@ fi
 grep -Fq '0.8.4' "$scratch/refusal" || fail 'pin refusal omitted the required version'
 cmp "$scratch/mpl.md" "$out" || fail 'pin refusal replaced the previous notice'
 [[ -z "$(find "$fixture/target/notices" -name '.notices.*' -print)" ]] || fail 'temporary output leaked'
+
+# The lua-src clarification of the production about.toml must match the locked
+# crate and give Lua's copyright line. A change inside the checksummed text
+# makes cargo-about drop the clarification and still exit 0, so the generator
+# itself must refuse. A second fixture holds a lua-src made of the locked
+# crate's licence files.
+lua_src="$(cargo metadata --locked --offline --format-version 1 --manifest-path "$root/Cargo.toml" |
+  jq -r '.packages[] | select(.name == "lua-src") | .manifest_path')"
+[[ -f "$lua_src" ]] || fail 'the locked graph has no lua-src to copy'
+lua_src="$(dirname "$lua_src")"
+lua="$scratch/lua fixture"
+mkdir -p "$lua/scripts/templates" "$lua/src" "$lua/target/tools/cargo-about/bin" "$lua/lua-src/src" "$lua/lua-src/lua-5.5.1"
+cp "$root/scripts/notices.sh" "$root/scripts/release-common.sh" "$root/scripts/release-channel.sh" "$lua/scripts/"
+cp "$root/scripts/templates/notices.md.hbs" "$lua/scripts/templates/"
+cp "$root/about.toml" "$root/LICENSE" "$lua/"
+ln -s "$tool" "$lua/target/tools/cargo-about/bin/cargo-about"
+printf 'pub fn fixture() {}\n' >"$lua/src/lib.rs"
+touch "$lua/lua-src/src/lib.rs"
+cp "$lua_src/LICENSE" "$lua/lua-src/"
+cp "$lua_src/lua-5.5.1/lua.h" "$lua/lua-src/lua-5.5.1/"
+printf '[package]\nname = "lua-src"\nversion = "551.1.1"\nlicense = "MIT"\n' >"$lua/lua-src/Cargo.toml"
+cat >"$lua/Cargo.toml" <<'TOML'
+[package]
+name = "lua-notice-fixture"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+[dependencies]
+lua-src = { path = "lua-src" }
+TOML
+(cd "$lua" && cargo generate-lockfile --offline)
+lua_out="$lua/target/notices/THIRD-PARTY-NOTICES.md"
+bash "$lua/scripts/notices.sh" generate
+grep -Fq 'Copyright (C) 1994-2026 Lua.org, PUC-Rio.' "$lua_out" || fail 'the lua-src clarification did not apply'
+cp "$lua_out" "$scratch/lua.md"
+sed -i.bak 's/included in all copies/included in every copy/' "$lua/lua-src/lua-5.5.1/lua.h"
+if bash "$lua/scripts/notices.sh" generate >"$scratch/refusal" 2>&1; then
+  fail 'notices without "Lua.org, PUC-Rio" passed'
+fi
+grep -Fq 'Lua.org, PUC-Rio' "$scratch/refusal" || fail "the refusal did not name the Lua line: $(cat "$scratch/refusal")"
+cmp "$scratch/lua.md" "$lua_out" || fail 'the Lua refusal replaced the previous notice'
 
 echo 'Cargo notice controls: all passed'

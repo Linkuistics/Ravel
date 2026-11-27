@@ -1015,7 +1015,7 @@ fn the_harness_table_example_grants_each_snapshot_root_to_the_lead() {
         ],
         vec![],
     ));
-    fixture.personal_rhai(include_str!("../examples/harness-table.rhai"));
+    fixture.personal_rhai(include_str!("fixtures/harness-table.rhai"));
     let recorded = fixture.tmp.join("argv");
     for program in ["lead-agent", "review-agent"] {
         fixture.program(

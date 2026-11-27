@@ -28,18 +28,38 @@ TARGETS=(
   x86_64-unknown-linux-gnu
 )
 
-# Exact release payload plus archive-only licence and orientation files.
-# Rhai is embedded in bin/ravel; all other payload files are data.
+# The checkout that holds this file.
+RAVEL_RELEASE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# The name of each file in ROOT's examples directory (by default this
+# checkout's), in byte order. Every file there ships in share/ravel/examples,
+# so no release script names a configuration language
+# (docs/specs/configuration-evaluation.md, "Installed layout and delivery").
+# A directory with no file fails, because that is a broken checkout.
+example_names() {
+  local dir="${1:-$RAVEL_RELEASE_ROOT}/crates/ravel/examples" file names=()
+  for file in "$dir"/*; do
+    [[ -f "$file" ]] && names+=("${file##*/}")
+  done
+  ((${#names[@]} > 0)) || {
+    echo "release-common: $dir holds no example" >&2
+    return 1
+  }
+  printf '%s\n' "${names[@]}" | LC_ALL=C sort
+}
+
+# Exact release payload plus archive-only licence and orientation files. The
+# configuration languages are embedded in bin/ravel; all other payload files
+# are data. The examples are the files of the examples directory.
 archive_manifest() {
-  cat <<'EOF'
-LICENSE
-README.md
-bin/ravel
-share/ravel/examples/llm.rhai
-share/ravel/examples/sample.rhai
-share/ravel/examples/static.rhai
-share/ravel/notices/THIRD-PARTY-NOTICES.md
-EOF
+  local names name
+  names="$(example_names)" || return 1
+  {
+    printf '%s\n' LICENSE README.md bin/ravel share/ravel/notices/THIRD-PARTY-NOTICES.md
+    while IFS= read -r name; do
+      echo "share/ravel/examples/$name"
+    done <<<"$names"
+  } | LC_ALL=C sort
 }
 
 archive_executables() {
@@ -49,12 +69,13 @@ archive_executables() {
 # Shared by task install and release-build. The caller builds the executable
 # and generates notices first; failure cannot silently reuse missing inputs.
 stage_installation() {
-  local root="$1" binary="$2" prefix="$3" example
+  local root="$1" binary="$2" prefix="$3" names example
+  names="$(example_names "$root")" || return 1
   mkdir -p "$prefix/bin" "$prefix/share/ravel/examples" "$prefix/share/ravel/notices" || return 1
   install -m 0755 "$binary" "$prefix/bin/ravel" || return 1
-  for example in static sample llm; do
-    install -m 0644 "$root/crates/ravel/examples/$example.rhai" "$prefix/share/ravel/examples/$example.rhai" || return 1
-  done
+  while IFS= read -r example; do
+    install -m 0644 "$root/crates/ravel/examples/$example" "$prefix/share/ravel/examples/$example" || return 1
+  done <<<"$names"
   install -m 0644 "$root/target/notices/THIRD-PARTY-NOTICES.md" \
     "$prefix/share/ravel/notices/THIRD-PARTY-NOTICES.md"
 }

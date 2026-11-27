@@ -279,7 +279,7 @@ tasks:
       - bash scripts/harness-smoke.test.sh
 
   install:
-    desc: Install and verify Ravel, Rhai examples and Rust notices under PREFIX (default ~/.local)
+    desc: Install and verify Ravel, the configuration examples and Rust notices under PREFIX (default ~/.local)
     silent: true
     vars:
       PREFIX: '{{.PREFIX | default (printf "%s/.local" .HOME)}}'

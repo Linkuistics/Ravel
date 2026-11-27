@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Exact-manifest controls against the real Rhai delivery staging function.
+# Exact-manifest controls against the real delivery staging function.
 set -euo pipefail
 IFS=$'\n\t'
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -46,11 +46,14 @@ refused_archive() {
 expected_manifest='LICENSE
 README.md
 bin/ravel
+share/ravel/examples/llm.lua
 share/ravel/examples/llm.rhai
+share/ravel/examples/sample.lua
 share/ravel/examples/sample.rhai
+share/ravel/examples/static.lua
 share/ravel/examples/static.rhai
 share/ravel/notices/THIRD-PARTY-NOTICES.md'
-[[ "$(archive_manifest)" == "$expected_manifest" ]] || fail 'archive manifest differs from the Rhai delivery contract'
+[[ "$(archive_manifest)" == "$expected_manifest" ]] || fail 'archive manifest differs from the delivery contract'
 [[ "$(archive_executables)" == bin/ravel ]] || fail 'bin/ravel must be the only executable'
 
 # Stage actual built assets through the same entry point as installation and
@@ -60,9 +63,23 @@ stage_installation "$repo_root" "$repo_root/target/debug/ravel" "$scratch/instal
 (cd "$scratch/installed" && find . ! -type d | sed 's|^\./||' | LC_ALL=C sort) >"$scratch/staged"
 printf '%s\n' "$expected_manifest" | sed '/^[^/]*$/d' >"$scratch/expected"
 diff -u "$scratch/expected" "$scratch/staged" || fail 'staged payload differs from the manifest'
-for example in static sample llm; do
-  cmp "$repo_root/crates/ravel/examples/$example.rhai" "$scratch/installed/share/ravel/examples/$example.rhai"
-done
+while IFS= read -r example; do
+  cmp "$repo_root/crates/ravel/examples/$example" "$scratch/installed/share/ravel/examples/$example"
+done < <(example_names)
+
+# Staging takes the files of the examples directory, whatever their names, and
+# refuses a checkout with no example.
+mkdir -p "$scratch/other/crates/ravel/examples" "$scratch/other/target/notices"
+printf 'one\n' >"$scratch/other/crates/ravel/examples/only.txt"
+touch "$scratch/other/target/notices/THIRD-PARTY-NOTICES.md"
+stage_installation "$scratch/other" "$repo_root/target/debug/ravel" "$scratch/other-installed"
+[[ "$(ls -A "$scratch/other-installed/share/ravel/examples")" == only.txt ]] ||
+  fail 'staging did not take exactly the files of the examples directory'
+rm "$scratch/other/crates/ravel/examples/only.txt"
+if stage_installation "$scratch/other" "$repo_root/target/debug/ravel" "$scratch/empty-installed" 2>"$scratch/refusal"; then
+  fail 'staging accepted an examples directory with no file'
+fi
+grep -Fq 'holds no example' "$scratch/refusal" || fail "the empty refusal was not reported: $(cat "$scratch/refusal")"
 cmp "$repo_root/target/notices/THIRD-PARTY-NOTICES.md" "$scratch/installed/share/ravel/notices/THIRD-PARTY-NOTICES.md"
 
 # Homebrew's real install/test is also exercised by task release:formula.
@@ -114,9 +131,9 @@ pack_fixture "$top"
 refused_archive "$top" "$top/bin/ravel is not executable"
 
 stage_archive "$top"
-chmod +x "$scratch/archive/stage/$top/share/ravel/examples/static.rhai"
+chmod +x "$scratch/archive/stage/$top/share/ravel/examples/static.lua"
 pack_fixture "$top"
-refused_archive "$top" "$top/share/ravel/examples/static.rhai is unexpectedly executable"
+refused_archive "$top" "$top/share/ravel/examples/static.lua is unexpectedly executable"
 
 # Every payload/metafile must be regular, including data files.
 while IFS= read -r entry; do

@@ -1197,7 +1197,8 @@ Skill publication needs a kernel and a cache filesystem with a rename that does 
 
 The Homebrew formula installs the same files and requires no Grove dependency.
 Its temporary-prefix test requires the installed Lua static example and checks exact result bytes through a symlink.
-The release scripts take the example files from the examples directory, so they name no language.
+The release scripts take every file of the examples directory, `crates/ravel/examples/`, so they name no language.
+That directory holds only the shipped examples.
 These preparation tasks neither cut nor publish a release.
 The [delivery instructions](../book/src/11-deliver-ravel.md) own prerequisites, publication and recovery procedures.
 

@@ -50,7 +50,7 @@ use support::{FRONT, Run, Sandbox, run, text, write};
 
 const RHAI_STATIC: &str = include_str!("../examples/static.rhai");
 const RHAI_SAMPLE: &str = include_str!("../examples/sample.rhai");
-const RHAI_HARNESS_TABLE: &str = include_str!("../examples/harness-table.rhai");
+const RHAI_HARNESS_TABLE: &str = include_str!("fixtures/harness-table.rhai");
 const RHAI_LLM: &str = include_str!("../examples/llm.rhai");
 
 const CONFIG: &str = ".config/ravel";

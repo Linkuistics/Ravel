@@ -62,7 +62,7 @@ runner can change process-wide signal state, and its return does not restore
 that state. A program that needs supervised harness sessions invokes the Ravel
 CLI as a child process.
 
-An installation contains `bin/ravel`, three Rhai examples in
+An installation contains `bin/ravel`, three Lua and three Rhai examples in
 `share/ravel/examples/`, and Rust dependency notices at
 `share/ravel/notices/THIRD-PARTY-NOTICES.md`. From a checkout, `task notices`
 generates those notices at `target/notices/THIRD-PARTY-NOTICES.md`.

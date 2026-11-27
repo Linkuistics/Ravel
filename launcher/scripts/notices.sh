@@ -43,6 +43,13 @@ case "${1:-}" in
     "$TOOL" generate --workspace --frozen --fail "${target_args[@]}" \
       --config "$ROOT/about.toml" "$ROOT/scripts/templates/notices.md.hbs" >"$tmp"
     [[ -s "$tmp" ]] || die 'cargo-about produced an empty notice'
+    # The lua-src clarification in about.toml restores Lua's copyright line. A
+    # checksum that no longer matches drops it in silence, and cargo-about still
+    # exits 0 (docs/specs/configuration-evaluation.md, "Installed layout and
+    # delivery"). So a graph with lua-src needs that line.
+    if grep -qx 'name = "lua-src"' Cargo.lock && ! grep -Fq 'Lua.org, PUC-Rio' "$tmp"; then
+      die 'the notices lack the line "Lua.org, PUC-Rio"; update the checksums of the lua-src clarification in about.toml'
+    fi
     chmod 0644 "$tmp"
     mv "$tmp" "$ROOT/target/notices/THIRD-PARTY-NOTICES.md"
     echo 'notices: generated target/notices/THIRD-PARTY-NOTICES.md'

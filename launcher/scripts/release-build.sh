@@ -6,7 +6,7 @@
 # (scripts/release-channel.sh); the unreleased path renders no formula.
 # A target override still clears target/archives, so stale archives cannot pass.
 # The working-copy workspace version determines the archive/executable version.
-# Rhai examples and generated Rust notices are staged by release-common.sh.
+# The examples and the generated Rust notices are staged by release-common.sh.
 
 set -euo pipefail
 IFS=$'\n\t'

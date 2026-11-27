@@ -134,6 +134,8 @@ pub fn executable(language: &Language) -> Result<PathBuf, Refusal> {
     }
     #[cfg(target_os = "linux")]
     {
+        // Only the macOS lookup can fail, so only its refusal names the worker.
+        let _ = language;
         Ok(PathBuf::from("/proc/self/exe"))
     }
     #[cfg(not(target_os = "linux"))]

@@ -13,7 +13,9 @@ RECORD = "share/ravel/installation.json".freeze
 # The archive holds no record; only the formula's installation writes one.
 expected = (["bin", "share", RECORD] + Dir.glob("{bin,share}/**/*", base: source)).sort
 raise "the archive holds an installation record" if File.exist?(Pathname(source)/RECORD)
-assets = %w[examples/static.rhai examples/sample.rhai examples/llm.rhai notices/THIRD-PARTY-NOTICES.md]
+# Every example that the archive ships, whatever its language, and the notice.
+assets = Dir.glob("examples/*", base: Pathname(source)/"share/ravel").sort + %w[notices/THIRD-PARTY-NOTICES.md]
+raise "the archive ships no example" if assets.length == 1
 expected_assets = assets.to_h { |asset| [asset, File.binread(Pathname(source)/"share/ravel"/asset)] }
 expected_record = { "schemaVersion" => 1, "skillDirectory" => "#{HOMEBREW_PREFIX}/share/ravel/skills" }
 

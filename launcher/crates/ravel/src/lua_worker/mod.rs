@@ -11,7 +11,8 @@
 //! The module owns the engine (`engine`), the converter (`convert`), the checks
 //! of the configuration table and of routes (`routes`), the `ravel` table
 //! (`ravel`), the kind that a model routes (`decide`) and the link to the front
-//! (`link`).
+//! (`link`). On GNU/Linux it also owns the `getrandom` that seeds a Lua state
+//! at the glibc floor (`seed`).
 
 mod convert;
 mod decide;
@@ -21,6 +22,8 @@ mod link;
 mod ravel;
 pub mod role;
 mod routes;
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+mod seed;
 
 /// The `arg0` that marks the role. `main` compares the whole of `argv[0]` to
 /// it, so a path that ends in this name is no role.
