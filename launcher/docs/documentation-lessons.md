@@ -497,6 +497,10 @@ Background figure porting records show a pattern that missed green arrows until 
 **Ravel application:** Link, figure, digest and prose checks use planted failures.
 Strict modes matter because the default book prose reports exit 0 despite findings.
 
+Integration `configuration-contract-k37`, 2026-11-27, wrote a local anchor check that removed underscores from heading anchors.
+It reported the valid anchor `#ravel_skill_directories` as broken. A planted broken anchor cannot show such a false alarm.
+Include a known valid subject of each special form, such as an anchor with an underscore.
+
 ### L36. Enumerate the whole claim before classifying matches
 
 Use the scope of the claim rather than a remembered file list.
@@ -1144,6 +1148,10 @@ Draft `rhai-book-use-k117`, 2026-10-29, found the same defect in a fragment labe
 Proof `rhai-book-use-k96`, 2026-10-29, found the same false label in chapter 5's repeated review prompt.
 The chapter 1 correction had not reached that copy. Distinguish a byte read from semantic interpretation in every repetition, including fragment labels.
 
+Integration `configuration-contract-k37`, 2026-11-27, found the converse defect. A restriction without its condition reads as a rule for every case.
+The first wording of the joined argument said that "any other operand of `..` raises an error". A reader could infer that ordinary Lua concatenation of a string and a number refuses.
+The rule now puts its condition first: an operand that is the prompt marker. A probe showed that plain `..` still works.
+
 ### L70. Say when a command is not yet for the reader to run
 
 A conceptual page before the installation can show commands as fragments. A reader who sees a command can try to type it, and the command then fails for a reason that the page does not give.
@@ -1532,6 +1540,47 @@ now points to the configuration worker.
 
 **Check:** Find that each part a later release removes has its own document.
 Check every anchor that other documents cite into the split documents.
+
+### L94. Give a computed rule as one formula, with the default of each optional input
+
+Prose such as "the smaller of A and B, less C" fits two formulas. A reader can
+take C from the smaller value or from B alone.
+Give the formula in code font. Name the source of each variable. Give the value
+of each optional input that the formula reads.
+
+**Source:** Session evidence, finding F4 of the review
+`configuration-contract-k36` and its integration `configuration-contract-k37`,
+2026-11-27.
+
+**Ravel application:** The decision steps of
+`launcher/docs/specs/lua-configuration.md` said "the smaller of `timeoutMs` and
+the time that remains, less a reserve". Take 30 seconds left, a `timeoutMs` of
+1 second and a reserve of 6 seconds. One reading skipped the run, and the other
+gave it 1 second. `timeoutMs` and `sees` also had no default. The spec now
+states `min(timeoutMs, ms − reserve)` and both defaults. Two neighbouring rules
+chose the formula: the static warning and the default deadline of a harness
+run.
+
+**Check:** For each computed value, find one formula and a default for each
+optional input. Compute one boundary case under every reading of the old prose.
+
+### L95. Name an operator in words where no code font protects it
+
+A prose checker reads each full stop as the end of a sentence. In plain text
+without code font, such as a caption string in JSON, the checker then counts
+the Lua operator `..` as two sentence ends.
+In such text, name the concept that the operator builds. Keep the operator in
+code font in the specification.
+
+**Source:** Session evidence, `configuration-contract-k37`, 2026-11-27.
+
+**Ravel application:** The captions of
+`launcher/docs/design/lua-configuration/diagrams.json` are plain strings. A
+caption that named `..` gave the checker a paragraph of 8 sentences. The
+captions now say "a joined argument", the term of the specification.
+
+**Check:** Run the checker on the captions through standard input. Find no
+paragraph finding that an operator causes.
 
 ### Disposition of the task's candidate readings
 
