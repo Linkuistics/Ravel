@@ -1902,6 +1902,30 @@ archives.
 describes. When the answer is one component, rewrite the sentence with that
 component as its subject.
 
+### L102. Run the book checks in a leaf that moves or deletes a tracked file
+
+An implementation leaf moved `harness-table.rhai` from the examples directory
+to the test fixtures. It changed the two tests that read the file, and
+`task check` passed. Chapter 4 of the book still quoted the file by its old
+path, so the excerpt check failed. `task check` runs no book check, so the leaf
+saw no failure. The next leaf found it, because its own acceptance ran
+`docs:excerpts:test`.
+
+When a leaf moves or deletes a tracked file, run `task docs:excerpts` and
+`task docs:examples` before its commit, even when it changes no page. L23 says
+to correct a moved excerpt in the same increment, and this check finds the
+excerpt.
+
+**Source:** Session evidence, `rhai-isolation-scripts-k43`, 2026-11-27. The
+move was in `lua-packaging-k41`.
+
+**Ravel application:** The excerpt label in
+`launcher/docs/book/src/04-write-a-configuration-script.md` now names
+`crates/ravel/tests/fixtures/harness-table.rhai`.
+
+**Check:** For each moved or deleted path, run the two book checks, or search
+`docs/book/src` for the old path.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
