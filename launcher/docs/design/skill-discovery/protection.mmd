@@ -1,0 +1,21 @@
+flowchart TD
+  start["Start here: the configuration<br/>directory ~/.config/ravel"]:::start
+  never["config.lua, config.rhai,<br/>settings.json and Lua modules<br/>Never captured"]
+  skills{"skills is a<br/>real directory?"}
+  nolink["Not followed: no owner namespace<br/>A session that names one refuses,<br/>and the remedy names the link"]
+  entry{"Each entry of skills"}
+  ns["A real directory with<br/>a namespace name:<br/>one namespace and<br/>one source boundary"]
+  notns["A link, a file or a bad name:<br/>not followed, not a namespace<br/>Remedy for a checkout:<br/>name it in skills.sources"]
+  links{"A link inside<br/>the namespace?"}
+  keep["Kept when its whole chain<br/>stays inside that namespace"]
+  escape["skill_resource_invalid:<br/>it leaves the boundary"]
+  start -->|"1. any other file"| never
+  start -->|"1. skills"| skills
+  skills -.->|"no, a link"| nolink
+  skills -->|"2. yes"| entry
+  entry -->|"3. a real directory"| ns
+  entry -.->|otherwise| notns
+  ns -->|4| links
+  links -->|"5. it stays inside"| keep
+  links -.->|"it leaves"| escape
+  classDef start fill:#173451,color:#fff,stroke:#102a43,font-weight:bold

@@ -39,8 +39,10 @@ Code, Codex and Gemini CLI.
 The design comes first, because one skill form serves every later leaf. After
 it, each leaf leaves the product working and adds one verifiable behaviour.
 
-1. `skill-contract`: the design of the skill form, selection, delivery and
-   inspection. The owner agrees its spec.
+1. `skill-contract` and `skill-delivery-contract`: the design, in two slices.
+   The first slice designs the skill form, the identifiers and the selection.
+   The second designs delivery and inspection, and it cuts one review of the
+   whole design. The owner agrees each slice of the spec.
 2. `skill-sources`: Ravel reads the one form from both skill directories, with
    namespaces, descriptions and the protected configuration directory. Static
    inspection shows the result.
@@ -58,8 +60,10 @@ neither, so this scope earns its own node.
 
 ## Pointers
 
-- Decision records to rework: `skill-preparation-precedes-evaluation`,
-  `skill-sources-are-local-directories`,
+- Decision records of the skill design: `a-skill-has-one-form`,
+  `every-skill-identifier-has-a-namespace`,
+  `the-configuration-script-selects-skills`,
+  `skill-sources-are-local-directories` and
   `installed-skill-sources-are-the-default`.
 - Also read `skill-resources-outlive-sessions` and
   `ravel-does-not-confine-a-session`.

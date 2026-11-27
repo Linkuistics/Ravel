@@ -166,27 +166,50 @@ _Avoid_: confinement, for anything that Ravel 2.0.0 does
 
 ## Skill delivery
 
-**Skill source**: A local directory that the **Owner** names in the
-**Settings**, or that a package exposes in the **Default skill directory**.
-It supplies skill guidance and the resources of that guidance. Ravel reads it
+**Skill source**: A local directory of skill guidance. The
+**Owner** names it in the **Settings**, or a package exposes it in the
+**Default skill directory**. Each **Skill namespace** of the **Owner skill
+directory** is one too. It holds the guidance with its resources. Ravel reads it
 and never fetches, installs or updates it. A tool outside Ravel puts it in
 place, for example as a checkout of a repository or as a Homebrew keg.
 
-**Skill identifier**: The name of one skill, qualified by the namespace that
-holds it. No two skills share an identifier.
+**Skill identifier**: The **Skill namespace**, a colon and the **Bare name**
+of one skill, such as `superpowers:brainstorming`. No two skills share an
+identifier.
 _Avoid_: skill name, for the identifier
 
+**Skill namespace**: The part of a **Skill identifier** before the colon. It
+is the source ID of an installed or configured **Skill source**, or the name of
+a directory in the **Owner skill directory**.
+_Avoid_: plugin, scope
+
+**Bare name**: The part of a **Skill identifier** after the colon. It is the
+name of the skill's file, without `.md`, or of its directory.
+
+**Owner skill directory**: The directory `$HOME/.config/ravel/skills`, where
+the **Owner** keeps their own skills for a Lua **Configuration script**. Each
+directory in it is one **Skill namespace**.
+
+**Skill selection**: The **Applied skills**, the **Available skills** and the
+bare-name namespaces that a Lua **Configuration script** gives one **Session**.
+_Avoid_: selection (unqualified)
+
+**Skill hook**: An action that the metadata of a skill declares for one of six
+portable events of a **Session**. It adds context or observes, and only the
+hooks of an **Applied skill** run.
+
 **Applied skill**: A skill that the **Configuration script** gives a
-**Session** unconditionally. The agent follows it for the whole session. The
-**Owner**'s writing rules are an example.
+**Session** unconditionally. The agent follows it for the whole session, and
+its **Skill hooks** run. The **Owner**'s writing rules are an example.
 
 **Available skill**: A skill that the **Configuration script** offers a
 **Session** for use that depends on the task. The agent reads it when the task
 needs it.
 
-**Default skill directory**: The directory whose entries are the **Skill
-sources** when the **Settings** name no `sources`. Each entry name is a source
-ID. Homebrew formulae link their **Source aliases** into it. It belongs to one
+**Default skill directory**: The directory whose entries are the installed
+**Skill sources**. A Rhai **Configuration script** reads it when the
+**Settings** name no `sources`, and a Lua one unless `defaults` is `false`.
+Each entry name is a source ID. Homebrew formulae link their **Source aliases** into it. It belongs to one
 Ravel installation, not to a `HOME`.
 
 **Source alias**: A relative directory symlink that a package installs in
@@ -200,7 +223,7 @@ that installation. Ravel's Homebrew formula writes it, and an installation
 without it has no default skill directory.
 
 **Skill directories**: The absolute search directories that Ravel adds to the
-prompt. They are in retained copies of the **Skill sources**. The agent finds
+prompt of a Rhai **Configuration script**. They are in retained copies of the **Skill sources**. The agent finds
 the applicable skills there. Ravel keeps no index of skill names or
 descriptions.
 
@@ -227,10 +250,11 @@ task actions. They are file references, not skill names.
 `originalPrompt`. It includes the caller's instructions that end the
 **Session**.
 
-**Prepared prompt**: The `prompt` of the request when skill delivery is
-enabled. It holds the **Skill directories** and the instructions that tell the
-agent how to read skills. Then it holds the **Original prompt**, intact, in a
-block of its own. It gives configured content no system authority.
+**Prepared prompt**: The text that the **Harness** receives when a
+**Session** delivers skills. It holds the **Original prompt**, intact, in a
+block of its own. Under Rhai, it is the request's `prompt`, with the **Skill
+directories** first. Under Lua, Ravel builds it after the **Skill selection**.
+It gives configured content no system authority.
 
 **Delegate**: An agent that a **Harness** creates for delegated work. It reuses
 the **Skill directories** and the **Directory descriptor** of its parent. Ravel
@@ -269,8 +293,11 @@ context. A nested **Session** is not a delegate.
 - **"Result"** means the **Opaque result**, never the **Managed process**'s
   exit status or the work a **Harness** did.
 - **"Skill name"** alone is ambiguous. Say **Skill identifier** for the
-  namespaced name, and bare name for the part without its namespace. Grove's
-  prompts name skills by their bare names.
+  namespaced name, and **Bare name** for the part without its namespace.
+  Grove's prompts name skills by their bare names.
+- **"Selection"** alone is ambiguous. A Lua **Configuration script** gives a
+  **Kind** a **Route**, and it gives a **Session** a **Skill selection**. A Rhai selection is the map that
+  `select` returns.
 - **"Prompt"** alone is ambiguous when skill delivery is enabled. Say
   **Original prompt** for the caller's bytes and **Prepared prompt** for the
   text that the harness receives. With delivery disabled, the two are equal.

@@ -1,0 +1,17 @@
+flowchart TD
+  start["Start here: a skill<br/>lives in one of<br/>three places"]:::start
+  owner["Owner skill directory<br/>~/.config/ravel/skills/NS/<br/>Each real directory<br/>is one namespace"]
+  installed["Default skill directory<br/>share/ravel/skills/ID<br/>Roots: skills, craft"]
+  configured["Configured source<br/>settings skills.sources<br/>id, path, roots"]
+  ns["Namespace<br/>NS or ID"]
+  id["Skill identifier<br/>NAMESPACE:NAME"]
+  conflict["One namespace from two places<br/>is a conflict, never an override<br/>It refuses a session that names it"]
+  start -->|"1. the owner's own"| owner
+  start -->|"1. a package installed it"| installed
+  start -->|"1. the settings name it"| configured
+  owner -->|"2. its directory name"| ns
+  installed -->|"2. its entry name"| ns
+  configured -->|"2. its id"| ns
+  ns -->|"3. joins the skill's name"| id
+  ns -.->|"the same name twice"| conflict
+  classDef start fill:#173451,color:#fff,stroke:#102a43,font-weight:bold

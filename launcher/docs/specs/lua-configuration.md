@@ -121,6 +121,9 @@ cannot depend on it.
 | `kinds` | Yes | A table from a kind to a route value. It can be empty |
 | `otherwise` | No | The route value of a kind that `kinds` does not hold |
 | `load_context` | No | A function of the request that returns a selection context or a refusal |
+| `applied` | No | The default applied skills of every route, as [skill selection fields](#skill-selection-fields) states |
+| `available` | No | The default available skills of every route |
+| `bare_names` | No | The default namespaces that answer a bare name |
 
 Each key of `kinds` is a nonempty string. Any other field, a missing required
 field, a blank version or a value of the wrong type refuses as
@@ -131,9 +134,10 @@ field, a blank version or a value of the wrong type refuses as
 loader. Its result is a selection context with schema version 1. A context
 loader that returns `nil` refuses as `context_invalid`.
 
-A later contract adds optional fields to the configuration table and to the
-route table, as [selection fields to come](#selection-fields-to-come) states.
-An existing field keeps its meaning while `contract` stays 1.
+A later contract can add optional fields to the configuration table and to
+the route table. [Skill selection fields](#skill-selection-fields) states the
+rule for such a field. An existing field keeps its meaning while `contract`
+stays 1.
 
 ### Route values
 
@@ -343,10 +347,9 @@ route functions each receive their own copy of the request. A change that
 | `taskFile` | String or `nil` | The caller's `--task-file`, absolute. Ravel does not read it |
 | `taskId` | String or `nil` | The caller's `--task-id` |
 | `context` | Data or `nil` | The caller's `--context` document, checked |
-| `skills` | Data or `nil` | The resolved skill directories, or `nil` with delivery disabled |
 | `limits` | Record | The effective bounds, for reading |
 
-The Lua request has no `prompt` field and no `schemaVersion` field. Ravel
+The Lua request has no `prompt`, `skills` or `schemaVersion` field. Ravel
 places the prompt itself: through the adapter of a harness route, or at
 `ravel.prompt` in a command route. The configuration table declares its own
 contract version in `contract`.
@@ -359,8 +362,8 @@ undocumented field raises an error that names the record and the field, such as
 "request has no field `knd`". The error carries the file and the line of the
 read. A record protects its metatable.
 
-Everything that came from JSON is plain **data**: `params`, `context`,
-`skills`, the value of `ravel.read_json` and the value of `ravel.json_parse`.
+Everything that came from JSON is plain **data**: `params`, `context`, the
+value of `ravel.read_json` and the value of `ravel.json_parse`.
 A read of an absent key of data gives `nil`, as in any Lua table. The selection
 context that a function receives is data.
 
@@ -769,23 +772,42 @@ model's reason. It shows the command line that the adapter builds, with the
 place of the prompt marked. The skill discovery specification states how the
 preview shows the exact prompt.
 
-### Selection fields to come
+### Skill selection fields
 
-The [skill discovery specification](skill-discovery.md) adds skill selection to
-this contract. It adds optional fields to the configuration table and to the
-route table, such as the `applied`, `available` and `bare_names` of the
-configuration mock-ups. Three rules hold for every selection field that it adds:
+A route can carry a skill selection: its applied skills, its available skills
+and the namespaces that answer a bare name. The
+[skill discovery specification](skill-discovery.md#skill-selection-in-a-lua-configuration)
+owns what each field means and how Ravel checks it against the skills.
 
+| Field | Type | Meaning |
+|---|---|---|
+| `applied` | Array of strings | Skill references of the applied skills, in order |
+| `available` | Array of strings | Skill references of the available skills |
+| `bare_names` | Array of strings | Namespaces whose skills answer a bare name |
+
+A skill reference is a skill identifier, such as `superpowers:brainstorming`,
+or a namespace pattern, such as `superpowers:*`.
+
+Each field can stand in the configuration table, in a harness route and in a
+command route. These rules hold:
+
+- The field of the configuration table is the default of every route. A
+  route's own field replaces it whole, as a field that a route writes beside its
+  bases does in [base routes](#base-routes). An empty array is an empty value.
+- Base routes merge these fields by the rules of base routes. Two bases that set
+  one field refuse as `route_conflict`.
+- A route from a function, a decision or a menu entry carries the fields in the
+  same way. A refusal carries none.
+- The converter checks the form of each element and refuses a repeated element
+  in one field, with its path, such as `kinds.design.applied[2]`.
 - A field that this Ravel does not know refuses as `config_invalid`. An older
   Ravel therefore never ignores a selection field in silence.
-- A field of a route can have a default in the configuration table. The skill
-  discovery specification states how the two combine. A route's own field is
-  an explicit replacement, as in [base routes](#base-routes).
 - An optional field leaves `contract` at 1. A change to the meaning of an
   existing field raises `contract`.
 
-The selection that the worker sends then carries the new fields beside the
-route. The adapters read them to build the delivery of each supported harness.
+The worker sends the skill selection beside the route. The Ravel CLI checks it
+after the evaluation, and the adapters read it to build the delivery of each
+supported harness.
 
 ### Examples
 
@@ -1192,8 +1214,6 @@ adapter against the real harness.
 
 ## Out of scope
 
-- Skill selection. The skill discovery specification adds it as selection
-  fields.
 - The inspection commands and their layout. The skill discovery specification
   proposes them.
 - A sandbox inside the Lua runtime. The process boundary is the only boundary.

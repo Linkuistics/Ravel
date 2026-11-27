@@ -520,8 +520,9 @@ Without that explicit array, a Homebrew installation reads its default
 skill directory and can add a preamble to the prompt.
 
 Why does the Ravel CLI prepare skills, and not the script? The decision record
-“Skill preparation precedes evaluation”, in
-`docs/adr/skill-preparation-precedes-evaluation.md`, gives the reason. One owner gives the same behaviour to every script, and the
+“The configuration script selects skills”, in
+`docs/adr/the-configuration-script-selects-skills.md`, gives the reason for a
+Rhai script. One owner gives the same behaviour to every script, and the
 script still builds its own command. A helper that each script calls would
 make delivery depend on each script. The source of this step is in
 `crates/ravel/src/skills/`. `launch.rs` holds the step, and the other modules

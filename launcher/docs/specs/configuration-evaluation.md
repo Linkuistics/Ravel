@@ -16,7 +16,7 @@ contract of Ravel 2.0.0, which 2.x does not change. The
 and result contract. The [completion specification](result-job-completion.md)
 owns detailed settlement and native-entry requirements.
 
-The [skill discovery specification](skill-discovery.md) owns skill directory delivery.
+The [skill discovery specification](skill-discovery.md) owns skills: the skill form, the skill selection of a Lua script and the directory delivery of a Rhai script.
 It defines the request fields `originalPrompt`, `prompt` and `skills`, and the settings key `skills`.
 
 Four decisions bind this area:
@@ -220,7 +220,7 @@ A prompt file resolves against the caller's working directory. Ravel never reads
 
 With skill delivery disabled, the prompt to deliver holds the same bytes as `originalPrompt`, and Ravel adds no instructions.
 With delivery enabled, it is the [prepared prompt](skill-discovery.md#the-prepared-prompt).
-A Rhai script reads it as `request.prompt`. A Lua script never reads it, because Ravel places it, as the Lua specification states.
+A Rhai script reads it as `request.prompt`. A Lua script never reads it, because Ravel builds it after the skill selection and places it, as the Lua specification states.
 
 Each repeatable `--param NAME=VALUE` supplies caller data.
 A name must be nonempty, contain no `=` and occur once. The value is the exact text after the first `=`.
@@ -241,7 +241,7 @@ see an absent field.
 | `taskFile` | String, optional | The caller's `--task-file`, absolute. Ravel does not read it |
 | `taskId` | String, optional | The caller's `--task-id` |
 | `context` | Object, optional | The caller's `--context` document, checked |
-| `skills` | Object, optional | The resolved skill directories, absent with delivery disabled. The skill discovery specification defines the object |
+| `skills` | Object, optional | Rhai only. The resolved skill directories, absent with delivery disabled. The skill discovery specification defines the object |
 | `limits` | Object | The effective bounds, for reading |
 
 `limits` holds `selectionMs`, `contextBytes`, `sourceBytes`, `sources`,

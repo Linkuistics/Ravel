@@ -159,7 +159,8 @@ there, but no such kernel was measured.
 
 ## Records
 
-[Skill preparation precedes evaluation](adr/skill-preparation-precedes-evaluation.md)
+The record `skill-preparation-precedes-evaluation`, now
+[the configuration script selects skills](adr/the-configuration-script-selects-skills.md),
 replaces the historical record `skill-preparation-precedes-policy`. It adds the
 refusal of schema 3 with delivery disabled.
 [Skill resources outlive sessions](adr/skill-resources-outlive-sessions.md)

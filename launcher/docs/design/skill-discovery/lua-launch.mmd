@@ -1,0 +1,14 @@
+sequenceDiagram
+  participant C as Caller
+  participant R as Ravel CLI
+  participant W as Lua worker
+  participant S as Skill sources and cache
+  participant H as Harness
+  C->>R: start-session with a kind and the original prompt
+  R->>R: Read the settings and find config.lua
+  R->>W: Evaluate the request, which holds the original prompt only
+  W-->>R: The route and the skill selection: applied, available, bare_names
+  R->>S: List the namespaces, then capture each source that the skill selection names
+  S-->>R: Snapshots that hold the selected skills
+  R->>R: Check the skill selection, then build the delivery (skill-delivery-contract)
+  R->>H: Launch with the prepared prompt, which holds the original prompt intact

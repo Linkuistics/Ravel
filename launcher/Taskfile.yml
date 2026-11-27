@@ -11,7 +11,7 @@ tasks:
       - python3 -m http.server {{.PORT}} --bind 127.0.0.1 --directory docs/design/result-job
 
   docs:skills:
-    desc: Serve the editable skill directory delivery views of the 2.0.0 design on localhost (Mermaid needs network access)
+    desc: Serve the editable skill views on localhost, for the Lua skill contract and the 2.0.0 directory delivery (Mermaid needs network access)
     vars:
       PORT: '{{.PORT | default "8778"}}'
     cmds:

@@ -1,0 +1,30 @@
+flowchart TD
+  start["Start here: one entry<br/>of a root"]:::start
+  dot{"Name starts<br/>with a dot?"}
+  ignored["Ignored"]
+  shape{"What is the entry?"}
+  file["File skill<br/>NAME.md<br/>The file is the whole skill"]
+  dir["Directory skill<br/>NAME/SKILL.md<br/>The directory holds<br/>its resources"]
+  other["Not a skill<br/>Inspection lists it"]
+  fm{"Front matter<br/>on line 1?"}
+  meta["Read description and hooks<br/>A name must equal NAME<br/>Other keys: no effect,<br/>listed as ignored"]
+  para["Description: the first<br/>paragraph of the body"]
+  check{"Valid metadata,<br/>a description of at most<br/>1,536 characters and<br/>one skill per identifier?"}
+  valid["Valid skill<br/>NAMESPACE:NAME"]
+  invalid["Invalid skill<br/>Inspection lists the reason<br/>It refuses only a session<br/>that selects it"]
+  start -->|1| dot
+  dot -.->|yes| ignored
+  dot -->|"2. no"| shape
+  shape -->|"3. a regular file NAME.md"| file
+  shape -->|"3. a directory NAME with SKILL.md"| dir
+  shape -.->|"anything else, or NAME<br/>outside the grammar"| other
+  file -->|4| fm
+  dir -->|4| fm
+  fm -->|"5. yes"| meta
+  fm -->|"5. no"| para
+  meta -->|"6. no description key"| para
+  meta -->|"6. description key"| check
+  para -->|7| check
+  check -->|"8. yes"| valid
+  check -.->|no| invalid
+  classDef start fill:#173451,color:#fff,stroke:#102a43,font-weight:bold

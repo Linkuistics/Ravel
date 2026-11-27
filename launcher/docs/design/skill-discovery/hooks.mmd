@@ -1,0 +1,18 @@
+flowchart TD
+  start["Start here: an applied skill<br/>declares hooks in its metadata"]:::start
+  ev["One event of six:<br/>session-start, delegate-start,<br/>prompt, after-write,<br/>reply, delegate-reply"]
+  inject["inject: FILE<br/>Ravel adds the text<br/>of that file"]
+  run["run: PROGRAM and its arguments<br/>Ravel runs the program with<br/>the event as JSON on standard input"]
+  out{"What does the<br/>program write?"}
+  ctx["One JSON object<br/>with context: Ravel adds<br/>that text"]
+  nothing["Nothing is added<br/>The event continues<br/>No hook blocks"]
+  native["Each harness adapter maps the<br/>event to its native form<br/>(skill-delivery-contract)"]
+  start -->|1| ev
+  ev -->|"2. static text"| inject
+  ev -->|"2. code"| run
+  run -->|3| out
+  out -->|"4. an object with context"| ctx
+  out -.->|"nothing, a failure<br/>or a timeout"| nothing
+  inject -->|5| native
+  ctx -->|5| native
+  classDef start fill:#173451,color:#fff,stroke:#102a43,font-weight:bold

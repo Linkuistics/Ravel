@@ -1,22 +1,38 @@
 # Skill discovery
 
-Ravel resolves the skill sources that the owner configures, or the sources that
-packages install in its default skill directory. It adds their directory paths
-and loading instructions to the prompt before the configuration script runs.
-The agent finds the applicable skills in those directories and reads them. Ravel does not resolve a skill that a caller names.
-The caller still supplies its task, its conventions and its exact ending
-instructions.
+A skill is guidance that an agent reads, with the resources that the guidance
+uses. Ravel finds skills in local directories and delivers them to a session.
+This specification states how Ravel 2.x does that for each configuration
+language:
+
+- With a Lua configuration script, each skill has one form and a namespaced
+  identifier. The configuration script selects the applied and the available
+  skills of each kind. Ravel then captures the selected skills and builds their
+  delivery.
+- With a Rhai configuration script, Ravel keeps the directory delivery of Ravel
+  2.0.0. It adds skill directories and loading instructions to the prompt
+  before the script runs, and the agent finds the skills in those directories.
+
+In both cases, the caller still supplies its task, its conventions and its
+exact ending instructions.
 
 ## Status and ownership
 
-This specification states the directory-delivery contract of Ravel 2.0.0,
-which combines it with the Rhai configuration script. Ravel 2.0.0 implements
-the whole contract. That includes the
-[default skill directory](#default-skill-directory) and the refusal of a source
-`type` other than `local` in [settings](#settings).
+This specification states two contracts.
 
-Skill sources are local directories. Ravel reads them, and it does not fetch,
-install or update them, as
+- **The Lua contract** is a design that no release implements yet. The owner
+  agreed its skill form, identifiers, sources and skill selection on
+  2026-11-27.
+  [Delivery under Lua](#delivery-under-lua) lists the parts that are still
+  open: delivery, the hook translation, the gaps and the inspection commands.
+- **The Rhai contract** is the directory-delivery contract of Ravel 2.0.0,
+  which Ravel 2.0.0 implements whole. A 2.x release keeps it unchanged, as
+  [the configuration script uses Lua](../adr/the-configuration-script-uses-lua.md)
+  records. [The contract of a Rhai configuration](#the-contract-of-a-rhai-configuration)
+  says which sections hold it.
+
+Skill sources are local directories in both contracts. Ravel reads them, and it
+does not fetch, install or update them, as
 [skill sources are local directories](../adr/skill-sources-are-local-directories.md)
 records.
 
@@ -25,35 +41,47 @@ reads it. [Release channels](release-channels.md) renders `ravel@2` and
 `ravel` from that one template.
 
 Grove's `docs/common-loading-acceptance-record.md` holds the
-[actual harness trials](#actual-harness-trials) of Claude Code and Codex. They
-ran staged builds before the 2.0.0 cut, and each case states its limit. The
-[design evidence](../skill-discovery-design-evidence.md) records the source
-observations, the base of each stage and the handoff of each stage.
+[actual harness trials](#actual-harness-trials) of Claude Code and Codex for
+the Rhai contract. They ran staged builds before the 2.0.0 cut, and each case
+states its limit. The [design evidence](../skill-discovery-design-evidence.md)
+records the source observations, the base of each stage and the handoff of each
+stage.
 
 Each rule has one owner:
 
-- This specification owns the `skills` settings object, the default skill
-  directory and its installation record, source resolution, the retained
-  resources and the directory descriptor. It also owns the
-  prepared prompt, `ravel skills resolve`, `RAVEL_SKILL_DIRECTORIES`, the skill
-  bounds and failures, the read access to skill resources and the acceptance
-  cases of this feature.
+- This specification owns the skill form, its metadata and its hooks. It owns
+  skill identifiers, namespaces and the owner skill directory. It owns the
+  `skills` settings object in both versions and the default skill directory.
+  It also owns source resolution, the retained resources and the meaning of
+  the skill selection. It owns the order of skill work in a launch and the
+  protection of the configuration directory. For Rhai, it owns the directory descriptor, the prepared prompt,
+  `ravel skills resolve`, `RAVEL_SKILL_DIRECTORIES` and the read access to
+  skill resources. It owns the skill bounds, the skill failures and the
+  acceptance cases of this feature.
+- The [Lua configuration specification](lua-configuration.md) owns the
+  configuration table and the route tables, where the fields of the skill
+  selection stand.
 - The [configuration evaluation specification](configuration-evaluation.md)
   owns the request map and the settings file as a whole. It also owns the host
-  capabilities, the Rhai worker, its frames and the evaluation bounds. It lists the schema-4
-  fields and links here for their meaning.
+  capabilities, the configuration worker, its frames and the evaluation bounds.
 - The [session execution specification](session-execution.md) owns the
   managed process, the result channel and the refusal of the removed
   confinement flags.
 
-Five decision records bind this feature:
+Seven decision records bind this feature:
 
-- [Skill preparation precedes evaluation](../adr/skill-preparation-precedes-evaluation.md)
-  records the boundary and the schema change.
+- [A skill has one form](../adr/a-skill-has-one-form.md) records the authoring
+  form, the metadata, the keys outside the form and the hook contract.
+- [Every skill identifier has a namespace](../adr/every-skill-identifier-has-a-namespace.md)
+  records the namespaces, the conflict rule and the bare names.
+- [The configuration script selects skills](../adr/the-configuration-script-selects-skills.md)
+  records the order of a Lua launch, and why a Rhai configuration keeps the
+  2.0.0 order.
 - [Skill sources are local directories](../adr/skill-sources-are-local-directories.md)
   records why Ravel installs no source.
 - [Installed skill sources are the default](../adr/installed-skill-sources-are-the-default.md)
-  records why Ravel reads the default skill directory without settings.
+  records why Ravel reads the default skill directory without settings, and
+  why configured sources add to it under Lua.
 - [Skill resources outlive sessions](../adr/skill-resources-outlive-sessions.md)
   records retention.
 - [Ravel supervises the session](../adr/ravel-supervises-the-session.md)
@@ -62,7 +90,584 @@ Five decision records bind this feature:
 The [visual views](../design/skill-discovery/index.html#discussion) show the
 flow.
 
+## The skill form
+
+The skill form is the one way to write a skill for a Lua configuration. Its
+author writes no manifest and no installation for any harness.
+[A skill has one form](../adr/a-skill-has-one-form.md) records the decision.
+
+### Roots and entries
+
+A **root** is a directory whose entries are skills. Each namespace has one or
+more roots:
+
+| Namespace from | Its roots |
+|---|---|
+| A directory of the owner skill directory | That directory itself |
+| An entry of the default skill directory | `skills` and `craft`, each where it exists, in that order |
+| A configured source | The `roots` of its record |
+
+Ravel reads each entry of a root as the table states. NAME follows the name
+grammar below.
+
+| Entry | Result |
+|---|---|
+| A name whose first character is `.` | Ignored |
+| A regular file `NAME.md` | A **file skill**. The file is the whole skill |
+| A directory `NAME` that holds a regular file `SKILL.md` | A **directory skill**. `SKILL.md` is the skill, and the directory holds its supporting resources |
+| Any other entry | Not a skill |
+
+An admitted link counts as the object at the end of its chain, by the link
+rules of [sources and retained resources](#sources-and-retained-resources). An
+entry that is not a skill refuses nothing. Static inspection lists it with the
+reason, such as a name outside the grammar or a directory without `SKILL.md`.
+A selection of the identifier that the owner meant then refuses as
+`skill_not_found`.
+
+Ravel reads only the entries of a root. It never searches a skill directory for
+nested skills.
+
+**The name grammar.** NAME has 1 to 64 lowercase ASCII letters and digits, in
+groups that single hyphens separate. Its first character is a letter. It is the
+grammar of a source ID. The **bare name** of a skill is its NAME.
+
+**The skill identifier** is the namespace, a colon and the bare name, such as
+`superpowers:brainstorming`. [Namespaces and sources](#namespaces-and-sources)
+states where the namespace comes from.
+
+Two entries that give one identifier make that identifier invalid. Examples are
+`x.md` and a directory `x` in one root, or `x` in both roots of one source.
+Neither entry wins, and [valid and invalid skills](#valid-and-invalid-skills)
+states the effect.
+
+### Supporting resources
+
+A directory skill reads its resources relative to its own directory, as
+[sources and retained resources](#sources-and-retained-resources) states. A
+reference with `../` that stays inside the source still works. A file skill has
+no supporting resources, so a skill that needs resources is a directory skill.
+
+### The metadata form
+
+A skill can open with **front matter**: the line `---` as its first line, a
+YAML mapping, and a closing line `---`. The front matter is optional. A file
+whose first line is not `---` has no metadata.
+
+Ravel reads the front matter as one YAML 1.2 document whose top level is a
+mapping. An anchor, an alias, a tag or a repeated key makes the metadata
+invalid. The front matter has at most 65,536 bytes.
+
+Ravel reads three keys:
+
+| Key | Type | Meaning |
+|---|---|---|
+| `description` | String | When the agent should read the skill. [Descriptions](#descriptions) states the rules |
+| `hooks` | Mapping | The hooks of the skill, as [hooks](#hooks) states |
+| `name` | String | Optional. When present, it equals the bare name. The path gives the identifier, so the key serves only skills that follow the Agent Skills standard |
+
+A key outside these three has **no effect**. Ravel does not read it, and no
+delivery passes it to a harness. Static inspection lists it as ignored.
+Installed skills use `harnesses`, `paths` and `disable-model-invocation` today.
+Each of them therefore changes nothing on any harness, so a skill behaves the
+same way everywhere. The owner chose this rule on 2026-11-27.
+
+A misspelt key, such as `descripton`, is a key outside the form. Static
+inspection shows it, and the description then comes from the first paragraph.
+
+A value of the wrong type for a key that Ravel reads makes the metadata
+invalid. An example is a list for `description`. A `name` that differs from the
+bare name makes the metadata invalid too.
+
+### Descriptions
+
+The description tells the agent when to read an available skill. It comes from
+the `description` key. Without that key, it comes from the **first paragraph**
+of the body.
+
+The body follows the front matter, or it is the whole file when the file has
+no front matter. Ravel skips blank lines, ATX headings and HTML comments at the
+beginning of a line, such as `<!-- tc: on -->`. The first paragraph is the next
+run of non-blank lines, up to a blank line.
+
+A run that opens with a code fence, a list item, a table row, a block quote or
+an HTML tag is no paragraph. A body whose first run is not a
+paragraph gives no description.
+
+Ravel collapses each run of white space, line breaks included, to one space,
+and it removes the white space at both ends. Inline Markdown stays as written.
+A description has at least 1 character and at most 1,536 characters. Claude
+Code lists 1,536 characters of a description in full. A skill without a
+description, or with a longer one, is invalid.
+
+**Fragment** (a file skill without metadata, with its later lines omitted)
+
+```markdown
+# Commit style
+
+Use this when you write a commit message in one of my repositories.
+
+Write the subject in the imperative mood, at most 60 characters.
+```
+
+The description is "Use this when you write a commit message in one of my
+repositories."
+
+### Hooks
+
+A hook lets a skill act at an event of the session, beyond its text. Only the
+hooks of an [applied skill](../../CONTEXT.md) run. The hooks of an available
+skill never run, because the agent may never read that skill.
+
+`hooks` maps an event to one handler. Six events exist:
+
+| Event | When it happens | Output of a handler |
+|---|---|---|
+| `session-start` | At the beginning of the session, at a resume, and when the harness clears or compacts its context | Context |
+| `delegate-start` | The harness creates a delegate | Context |
+| `prompt` | A new prompt reaches the model, before the model handles it | Context |
+| `after-write` | A tool of the harness wrote or edited files | Context |
+| `reply` | The model ends a reply | None |
+| `delegate-reply` | A delegate ends its reply | None |
+
+A handler is a mapping with exactly one of `inject` and `run`:
+
+- `inject: PATH` adds the text of a file to the context of the model at the
+  event. PATH is relative to the skill directory. The file is a regular UTF-8
+  file of the skill, with at most 10,000 characters. `inject` is valid only for
+  an event whose output is context.
+- `run: [PROGRAM, ARGUMENT, …]` runs a program. PROGRAM is a path relative to
+  the skill directory, to a regular file with an executable bit. Ravel passes
+  each argument unchanged, with no shell. An optional `timeoutMs` beside `run`
+  is an integer from 1,000 to 60,000, and its default is 10,000.
+
+A file skill has no resources, so `hooks` in a file skill makes the skill
+invalid. An unknown event, an unknown handler key, a missing file and an
+`inject` on a reply event also make the skill invalid.
+
+The program of `run` receives one JSON object on standard input:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `schemaVersion` | The integer 1 | The version of this object |
+| `event` | String | The event |
+| `skill` | String | The skill identifier |
+| `skillDirectory` | String | The absolute directory of the skill in its snapshot |
+| `harness` | String or `null` | The adapter of the harness, such as `claude-code` |
+| `sessionId` | String or `null` | The identity of the session in the harness |
+| `delegateId` | String or `null` | The identity of the delegate in the harness. It is `null` outside a delegate |
+| `source` | String or `null` | For `session-start`: `startup`, `resume`, `clear` or `compact` |
+| `cwd` | String | The working directory of the event |
+| `paths` | Array of strings | For `after-write`: the absolute paths that the tool wrote. It is empty for every other event |
+| `reply` | String or `null` | For a reply event: the text of the reply |
+| `model` | String or `null` | The model of the session, when the harness reports it |
+
+A field that the harness does not supply is `null`, or empty for `paths`. The
+program never receives a native payload, so it handles every harness in one
+way.
+
+The program runs in the working directory of the event, with the environment
+that the harness gives its hooks. For an event whose output is context, the
+program writes nothing, or one JSON object with exactly the member `context`.
+That member is a string of at most 10,000 characters, and Ravel adds it to the
+context of the model. For a reply event, Ravel ignores the output.
+
+A hook never blocks. A program that exits with a status other than 0, passes
+its timeout or writes anything else adds nothing, and the event continues. No
+hook of the form denies a tool, changes the input of a tool or holds back a
+reply. The owner chose these six portable events on 2026-11-27, rather than
+native hook declarations for each harness.
+
+Two applied skills can declare one event. Their handlers run in the order of
+`applied`, and their contexts join in that order.
+
+**Fragment** (the front matter of a directory skill, without its body)
+
+```yaml
+---
+description: Controlled-English writing rules for all prose that a model writes.
+hooks:
+  session-start:
+    inject: always-on/instruction.md
+  prompt:
+    inject: always-on/reminder.md
+  after-write:
+    run: [scripts/tc-hook, write]
+  reply:
+    run: [scripts/tc-hook, reply]
+---
+```
+
+The delivery design maps each event to the native events of each harness. It
+also states which fields of the object each harness supplies, and what happens
+to an event that a harness lacks. [Delivery under Lua](#delivery-under-lua)
+lists that work.
+
+## Namespaces and sources
+
+Every skill identifier has a namespace, and two skills never share an
+identifier. No rule of precedence chooses between equal names.
+[Every skill identifier has a namespace](../adr/every-skill-identifier-has-a-namespace.md)
+records why.
+
+### Where a namespace comes from
+
+Under Lua, a namespace comes from one of three places:
+
+| Place | Namespace | Example |
+|---|---|---|
+| The owner skill directory, `$HOME/.config/ravel/skills` | The name of each real directory in it | `~/.config/ravel/skills/antony/commit-style.md` is `antony:commit-style` |
+| The default skill directory of the installation | The name of each entry, which is its source ID | `share/ravel/skills/superpowers/skills/brainstorming/SKILL.md` is `superpowers:brainstorming` |
+| A configured source in the settings | Its `id` | A source with the `id` `team` and the root `skills` gives `team:NAME` |
+
+A session's skill selection **names** a namespace when one of its references
+holds that namespace, or when `bare_names` lists it.
+
+A namespace from two places is a **namespace conflict**. An example is an owner
+directory `superpowers` beside the installed source `superpowers`. No place
+wins. The conflict refuses a session whose skill selection names that
+namespace, as `skill_namespace_conflict`. The refusal names both places. The
+remedy is to rename the owner directory or the configured source, or to set
+`defaults` to `false`.
+
+### The owner skill directory
+
+The **owner skill directory** is `$HOME/.config/ravel/skills`. It holds the
+owner's own skills, with no manifest and no installation for a harness. It
+stays at that path with `--config`, as the settings file does.
+
+| Entry of the owner skill directory | Result |
+|---|---|
+| A name whose first character is `.` | Ignored |
+| A real directory with a name of the source-ID grammar | A namespace. The directory is its only root and its source boundary |
+| A link, a file or any other name | Not a namespace. Ravel does not follow it |
+
+An absent owner skill directory gives no namespace and refuses nothing. Static
+inspection lists each entry that is not a namespace. A session that names such
+an entry refuses as `skill_not_found`, and the remedy names the entry. For a
+linked checkout, the remedy is a configured source.
+[Protection of the configuration directory](#protection-of-the-configuration-directory)
+states why Ravel follows no link at these two levels.
+
+**Fragment** (a layout of the owner skill directory, with one namespace)
+
+```text
+~/.config/ravel/skills/
+  antony/
+    commit-style.md            antony:commit-style, a file skill
+    release-check/
+      SKILL.md                 antony:release-check, a directory skill
+      check.sh                 a supporting resource of antony:release-check
+```
+
+Each namespace directory is one source for capture, with its own snapshot,
+digest and bounds.
+
+### Installed and configured sources
+
+Under Lua, the settings object `skills` has `schemaVersion` 2. It accepts
+exactly `schemaVersion` and the optional `defaults`, `sources` and
+`resolutionTimeoutMs`:
+
+| Key | Contract |
+|---|---|
+| `schemaVersion` | The integer 2 |
+| `defaults` | A boolean, `true` by default. `false` reads no default skill directory and no installation record |
+| `sources` | An array of source records, as in [settings](#settings). Each record adds one namespace beside the installed sources |
+| `resolutionTimeoutMs` | As in [settings](#settings) |
+
+The source records and their checks are those of version 1. A `sources` array
+adds to the installed sources and never replaces them, as
+[installed skill sources are the default](../adr/installed-skill-sources-are-the-default.md)
+records. `mandatory` is not a key of version 2, so it refuses as
+`settings_invalid`. Its remedy names `applied` in the configuration script.
+
+An absent `skills` key means version 2 with every default. Ravel then reads the
+installed sources and the owner skill directory.
+
+The default skill directory keeps its
+[installation record, entries, roots and packaging](#default-skill-directory).
+Under Lua, an entry that the entry table refuses refuses only a session that
+names its namespace, as [valid and invalid skills](#valid-and-invalid-skills)
+states.
+
+**Each language reads one version.** A Lua configuration reads version 2 only,
+and a Rhai configuration reads version 1 only. A settings file with the other
+version refuses as `settings_invalid` at `skills.schemaVersion`, exit 2. The
+remedy names the version that the language reads and the changes between the
+versions. No settings key therefore changes its meaning with the language of
+the script.
+
+## Protection of the configuration directory
+
+The configuration directory `$HOME/.config/ravel` holds the configuration
+script, its Lua modules, the settings file and the owner skill directory. Ravel
+copies skill content into a cache that outlives the session, and agents read
+that cache. A capture must therefore never reach anything else in the
+configuration directory, or a result channel.
+
+- Ravel captures only the namespace directories of the owner skill directory.
+- `skills` must be a real directory. When it is a link, Ravel does not follow
+  it, and the owner skill directory gives no namespace. A session that names
+  an owner namespace then refuses as `skill_not_found`, and the remedy names
+  the link.
+- Each namespace is a real directory. Ravel follows no link at that level, so a
+  namespace cannot reach a directory outside `skills`.
+- Inside a namespace, Ravel admits a link only when its whole chain stays inside
+  that namespace directory, by the rules of
+  [sources and retained resources](#sources-and-retained-resources). Any other
+  link refuses as `skill_resource_invalid`.
+
+A link at the top two levels could name `..` or another ancestor of the
+configuration directory. Its capture would then publish `config.lua`,
+`settings.json` or a Lua module into the cache. The rules above make such a
+capture impossible, whatever the links name.
+
+The checks of [read access and delegation](#read-access-and-delegation) still
+apply to installed and configured sources. Such a source that overlaps the
+configuration directory, the settings file, the skill cache or a known result
+channel refuses as `skill_access_unavailable`. Ravel also checks each owner
+namespace against the cache root and against the result channel of an
+enclosing session.
+
+## Skill selection in a Lua configuration
+
+The **skill selection** of a session is its applied skills, its available
+skills and its bare-name namespaces. A Lua configuration script chooses it for
+each kind with three fields:
+
+| Field | Value | Meaning |
+|---|---|---|
+| `applied` | Array of skill references | The [applied skills](../../CONTEXT.md), in order. The agent follows each of them for the whole session, and their hooks run |
+| `available` | Array of skill references | The [available skills](../../CONTEXT.md). The agent reads one when the task needs it |
+| `bare_names` | Array of namespaces | The namespaces whose skills answer a bare name, as [bare names](#bare-names) states |
+
+A **skill reference** is a skill identifier, such as
+`superpowers:brainstorming`, or a namespace pattern `NAMESPACE:*`. The pattern
+stands for every skill of that namespace. No other pattern exists.
+
+### Defaults and replacement
+
+Each field can stand in the configuration table and in a route table, as the
+[Lua configuration specification](lua-configuration.md#skill-selection-fields)
+states. The field of the configuration table is the default of every route. A
+route's own field replaces that default whole. A field that stands in neither
+place is empty, and an empty array is empty too.
+
+Base routes merge these fields as they merge every other field. Two bases that
+set one field refuse as `route_conflict`, and the route's own field replaces
+the field of its bases. A route from a function, a decision or a menu entry
+carries the fields in the same way. A refusal carries none.
+
+**Fragment** (`config.lua`, without `contract`, `version` and the other kinds)
+
+```lua
+local opus = { harness = "claude", provider = "anthropic", model = "claude-opus-5-5" }
+
+return {
+  applied = { "writing:technical-communication" },
+  available = { "grove-core:*", "design:*", "superpowers:*" },
+  bare_names = { "grove-core", "design" },
+  kinds = {
+    design = { opus, effort = "xhigh" },
+    ["copy-edit"] = { opus, effort = "high",
+      applied = { "writing:technical-communication", "antony:house-style" } },
+    ["release-notes"] = { opus, effort = "medium", applied = {} },
+  },
+}
+```
+
+The kind `design` receives the three defaults. `copy-edit` replaces `applied`
+with two skills. `release-notes` applies no skill, and it keeps the default
+`available` and `bare_names`.
+
+A session whose configuration sets none of the three fields receives no skills.
+The owner chose that default on 2026-11-27. The configuration therefore shows
+every skill of every kind.
+
+### Order and overlap
+
+- `applied` keeps its listed order. A pattern expands at its place, to its
+  skills in the byte order of their bare names. A skill that an earlier
+  reference already gave keeps its first place.
+- `available` holds each skill that its references give and that `applied`
+  does not hold. Its order is the byte order of the identifiers. The agent
+  receives the available skills as a set, so their order chooses nothing.
+- A skill that both fields give stays applied. An applied skill reaches the
+  agent whole, so to offer it as available too would add nothing.
+- A reference that occurs twice in one field refuses as `config_invalid`. So
+  does a namespace that occurs twice in `bare_names`.
+
+Ravel checks the form of each reference when it converts the value. It checks
+a value of the table at load, and a value from a function when the function
+returns it. The
+report names the field, such as `kinds.design.applied[2]`.
+
+### Checks before the launch
+
+After the evaluation, the Ravel CLI checks the skill selection against the
+namespaces and the skills. Each failure refuses before any launch, at stage
+`skills`, exit 3:
+
+| Code | Cause |
+|---|---|
+| `skill_not_found` | A reference names a namespace or an identifier that does not exist. The remedy names static inspection, which lists the namespaces and the skills |
+| `skill_namespace_conflict` | The skill selection names a namespace that two places give |
+| `skill_invalid` | A selected skill is invalid. The refusal names the skill and the reason |
+| `skill_bare_name_conflict` | Two delivered skills of the bare-name namespaces have one bare name |
+| `skill_limit_exceeded` | After the expansion of patterns, `applied` holds more than 64 skills or `available` more than 1,024. Or `bare_names` holds more than 64 namespaces |
+
+A pattern selects every skill of its namespace, so one invalid skill in that
+namespace refuses the session. The remedy names the skill, so the owner can
+repair it or name the other skills one by one. Ravel never leaves out a
+selected skill in silence.
+
+### Bare names
+
+A caller can name a skill by its bare name alone. Grove's prompts do this, as
+in "Load the `grove-design` skill". Ravel never reads the caller's prompt, so
+the configuration states which namespaces answer a bare name.
+
+Each delivered skill, applied or available, answers its bare name when
+`bare_names` lists its namespace. Among those skills, each bare name must be
+unique, or the session refuses as `skill_bare_name_conflict`. The refusal names
+both identifiers. No namespace wins, because the order of `bare_names` chooses
+nothing. A bare name outside the map names no skill of the session.
+
+The delivery tells the agent which identifier each bare name of the map means.
+[Delivery under Lua](#delivery-under-lua) lists that work. Grove needs no
+change, because its prompts already tell the agent not to assume a namespace.
+
+### The request of a Lua configuration
+
+The Lua request has no field `skills`. The worker reads no skill, and Ravel
+lists the namespaces only after the evaluation. A function chooses skills by
+their references, and the Ravel CLI checks them afterwards. A Rhai request keeps
+`skills`, as [request and configuration script](#request-and-configuration-script)
+states.
+
+## The order of a Lua launch
+
+`start-session` with a Lua configuration runs these steps in this order:
+
+1. It checks for `RAVEL_CONFIG_RUN`, as the
+   [re-entry rule](configuration-evaluation.md#re-entry-and-completion-authority)
+   requires.
+2. It reads the settings and the caller inputs, and it finds the entry of the
+   configuration script.
+3. It launches the Lua worker, which evaluates the request. The worker returns
+   the route and the skill selection, and the Ravel CLI reaps it.
+4. It lists the namespaces of the three places. It captures each source that
+   holds a namespace that the skill selection names, and it reads the selected
+   skills.
+5. It checks the skill selection, and it builds the delivery of the selected
+   skills.
+6. It allocates the result channel, writes the routing notice and launches the
+   managed process.
+
+A failure in step 4 or step 5 launches nothing and creates no result channel.
+
+Step 4 captures and publishes each source by every rule of
+[sources and retained resources](#sources-and-retained-resources), under the
+deadline `resolutionTimeoutMs`. That deadline runs from the end of the
+evaluation, so it never shortens the evaluation. Ravel lists a source that the skill selection
+does not name, but it never captures it. A broken source therefore refuses
+only a session that names it.
+
+The original prompt and the prepared prompt stay distinct. The worker receives
+only the original prompt, as `request.originalPrompt`. Ravel builds the
+prepared prompt in step 5, after the skill selection exists. It places the
+prepared prompt through the adapter of a harness route, or at `ravel.prompt` in
+a command route.
+
+The prepared prompt holds the original prompt intact. With an
+empty skill selection, the prepared prompt equals the original prompt byte for
+byte. [Delivery under Lua](#delivery-under-lua) lists what else it holds.
+
+A harness run during the evaluation, such as the run of `ravel.decide`,
+receives no skills. It answers a question for the configuration, and no skill
+selection exists yet.
+
+[The configuration script selects skills](../adr/the-configuration-script-selects-skills.md)
+records this order. A Rhai configuration keeps the order that
+[ownership and order](#ownership-and-order) states.
+
+## Valid and invalid skills
+
+Ravel reads each skill that a session selects. A skill is **invalid** when one
+of these conditions holds:
+
+- Its metadata is invalid, as [the metadata form](#the-metadata-form) states.
+- Its `name` differs from its bare name.
+- It has no description, or one longer than 1,536 characters.
+- Its hooks break a rule of [hooks](#hooks).
+- Another entry gives the same identifier.
+- Its skill file is not UTF-8.
+
+An invalid skill refuses only a session whose skill selection holds it, as
+`skill_invalid`. The owner chose this scope on 2026-11-27. One broken skill in
+one installed package therefore stops no other session. Static inspection lists
+every invalid skill with its reason, so a broken skill that no kind selects
+still shows.
+
+The failures of a whole source keep their codes. Examples are a missing source,
+a link that leaves the source, a breach of a bound and a cache problem. Under
+Lua, such a failure also refuses only a session that names a namespace of that
+source, because Ravel captures no other source.
+
+## What inspection shows about skills
+
+The delivery design settles the inspection commands. Whatever their form,
+static inspection shows these facts about skills, with no evaluation:
+
+- Each namespace, the place that gives it and each namespace conflict.
+- Each skill: its identifier, its file, its form, its description, and whether
+  the description came from `description` or from the first paragraph.
+- The hooks of each skill, by event and handler. Each key outside the form,
+  marked as ignored.
+- Each invalid skill, and each entry that is not a skill or a namespace, with
+  the reason.
+- For each kind whose value is a route table: its applied skills in order, its available
+  skills and its bare-name map.
+
+The owner then sees what the agent sees, as the owner asked on 2026-11-26.
+
+## Delivery under Lua
+
+The delivery design settles how Ravel delivers a skill selection to each
+harness. Until it does, the sections of the Rhai contract describe the delivery
+of a Rhai configuration only. The delivery design settles these subjects:
+
+- Delivery through the prompt to every harness, and native delivery on each
+  supported harness. Both cover prompt size, file access, native name
+  collisions, compaction, delegation and stable content for continuations.
+- How the delivery tells the agent the bare-name map.
+- The translation of each hook event to each supported harness. That covers
+  trust, the fields of the hook object that each harness supplies, and each
+  event without a native counterpart.
+- The documented gap of each harness, with its explicit alternative or
+  actionable refusal.
+- The inspection commands, their output and the logs. Ordinary logs show no
+  prompt body by default.
+- A marker for the original prompt in a command route, and what the routing
+  notice shows.
+- The counterparts of `ravel skills resolve` and `RAVEL_SKILL_DIRECTORIES` for a
+  Lua configuration.
+
+## The contract of a Rhai configuration
+
+A Rhai configuration keeps the directory delivery of Ravel 2.0.0 exactly. The
+sections from [ownership and order](#ownership-and-order) to
+[compatibility and transition](#compatibility-and-transition) state it. They
+also hold rules that both languages share: the
+[default skill directory](#default-skill-directory),
+[sources and retained resources](#sources-and-retained-resources), the source
+bounds and the read access to snapshots. A section that holds a rule for Rhai
+only says so.
+
 ## Ownership and order
+
+This section states the order of a Rhai configuration. Under Lua,
+[the order of a Lua launch](#the-order-of-a-lua-launch) applies.
 
 The Ravel CLI resolves the sources, checks the resources and publishes the
 snapshots and the descriptor. It prepares the prompt. The Rhai worker receives a complete request. It finds no skill and
@@ -109,6 +714,11 @@ selected. It is not configuration authority, and it grants no access.
 
 ## Settings
 
+This section states version 1 of the `skills` object, which a Rhai
+configuration reads. A Lua configuration reads version 2, as
+[installed and configured sources](#installed-and-configured-sources) states.
+The source records, the roots and the deadline below serve both versions.
+
 The settings file `$HOME/.config/ravel/settings.json` gains an optional
 `skills` key. It sits beside `timeoutMs`, `contextBytes`, `configEnv`,
 `harnesses` and `budgets`. The file stays at that path, also with `--config`.
@@ -117,7 +727,7 @@ lookup. A configuration script holds no skill configuration.
 
 Source content stays separate from the protected configuration. A source is
 trusted because the owner configured it, not because a task names it.
-[Skill preparation precedes evaluation](../adr/skill-preparation-precedes-evaluation.md)
+[The configuration script selects skills](../adr/the-configuration-script-selects-skills.md)
 records why skills share the settings file, and why use of two majors at once
 isolates `HOME`.
 
@@ -246,6 +856,11 @@ configuration before a bootstrap launch. No option of one session skips the
 owner's guidance.
 
 ## Default skill directory
+
+Both languages read the default skill directory. Under Rhai, Ravel reads it
+when the settings name no `sources`. Under Lua, Ravel reads it unless `defaults`
+is `false`, and configured sources add to it. Under Lua, an entry that the entry
+table refuses refuses only a session that names its namespace.
 
 A package manager can be unable to write into `HOME`. Homebrew is the case,
 because its sandbox denies those writes. A package can still install skill
@@ -405,6 +1020,9 @@ executable without a record.
 that Ravel 1.1 also reads.
 
 ## Agent discovery and native installations
+
+This section states agent discovery for a Rhai configuration. The delivery
+design states it for Lua, as [delivery under Lua](#delivery-under-lua) lists.
 
 The agent lists the `SKILL.md` files beneath the supplied directories. It reads
 their names and trigger descriptions. It opens applicable guidance before the
@@ -632,6 +1250,10 @@ accidents. They do not prevent deliberate changes by the same user.
 
 ## Directory descriptor and loading contract
 
+The directory descriptor, the preamble, `RAVEL_SKILL_DIRECTORIES` and
+`ravel skills resolve` belong to the Rhai contract. The delivery design states
+their counterparts for Lua.
+
 One immutable `directories.json` records the prepared directory set. It holds
 `schemaVersion: 1`, `sources`, `directories` and `mandatory`, and no skill
 entries. The descriptor, the request and `skills resolve --json` use the same
@@ -766,6 +1388,11 @@ a prerequisite of a caller such as Grove.
 
 ## Request and configuration script
 
+This section states the request of a Rhai configuration. The Lua request has no
+`prompt` and no `skills`, as
+[the request of a Lua configuration](#the-request-of-a-lua-configuration)
+states.
+
 The script and request schema is **4**. Schema 4 adds `originalPrompt` and
 `skills`, and it changes `prompt` to the text prepared for delivery. The
 [configuration evaluation specification](configuration-evaluation.md#request-context-and-selection)
@@ -855,13 +1482,21 @@ of a session.
 
 ## Bounds
 
-All byte bounds count UTF-8 or raw file bytes, not characters. The skill bounds
-are public refusal boundaries, not truncation rules. The byte and count bounds
+All byte bounds count UTF-8 or raw file bytes, not characters. A character
+bound counts Unicode scalar values. The skill bounds are public refusal
+boundaries, not truncation rules. The byte and count bounds
 are constant, and the owner sets the resolution deadline.
 
 | Subject | Bound |
 | --- | --- |
-| Sources, configured or default | 16 |
+| Sources that one resolution captures | 16 under Rhai, 64 under Lua |
+| Namespaces that one Lua launch lists | 256 |
+| Front matter of one skill | 65,536 bytes |
+| One description | 1,536 characters |
+| One injected file / the context from one handler | 10,000 characters each |
+| Timeout of one handler | From 1,000 to 60,000 ms, 10,000 ms by default |
+| Applied / available skills after the expansion of patterns | 64 / 1,024 |
+| Namespaces in `bare_names` | 64 |
 | Search directories / mandatory files | 256 / 256 |
 | One mandatory file | 65,536 bytes |
 | One regular supporting resource | 16 MiB |
@@ -898,7 +1533,11 @@ the script-result bound or the argument limit of the platform.
 
 | Code | Stage | Exit | Meaning and remedy |
 | --- | --- | --- | --- |
-| `settings_invalid` | `cli` | 2 | A malformed `skills` object, a source `type` other than `local`, a mandatory source ID that `sources` does not name or a repeated member name. Repair the settings at the reported `location`. A source `type` is `local`. Make any checkout of a repository with a tool outside Ravel |
+| `settings_invalid` | `cli` | 2 | A malformed `skills` object, a source `type` other than `local`, a mandatory source ID that `sources` does not name or a repeated member name. A `schemaVersion` that the language of the script does not read, or `mandatory` in version 2. Repair the settings at the reported `location`. A source `type` is `local`. Make any checkout of a repository with a tool outside Ravel |
+| `skill_not_found` | `skills` | 3 | Lua only. A skill reference names a namespace or an identifier that does not exist. Static inspection lists the namespaces and the skills |
+| `skill_namespace_conflict` | `skills` | 3 | Lua only. The skill selection names a namespace that two places give. Rename the owner directory or the configured source, or set `defaults` to `false` |
+| `skill_invalid` | `skills` | 3 | Lua only. A selected skill is invalid. The refusal names the skill and the reason. Repair the skill, or leave it out of the skill selection |
+| `skill_bare_name_conflict` | `skills` | 3 | Lua only. Two delivered skills of the bare-name namespaces share a bare name. Remove one namespace from `bare_names`, or leave one skill out |
 | `skill_source_missing` | `skills` | 3 | A local source directory or a configured root does not exist. Or a mandatory reference names a source that the default skill directory does not hold. Restore or install the source, or change the settings deliberately |
 | `skill_directory_invalid` | `skills` | 3 | The installation record is invalid, or an entry of the default skill directory is not a source. Remove or repair the entry, or reinstall the package that installed it |
 | `skill_source_changed` | `skills` | 3 | A local source changed during capture. Keep it quiet and try again |
@@ -931,6 +1570,11 @@ A consumed signal wins over a resolution refusal, as in the
 The report then keeps that refusal as the original failure.
 
 ## Read access and delegation
+
+The read access to snapshots and the overlap checks of this section apply to
+both languages. Under Lua, the owner skill directory also follows
+[protection of the configuration directory](#protection-of-the-configuration-directory).
+The delivery design states delegation for Lua.
 
 The managed process and each harness run can read the descriptor and every
 captured resource, also outside the working directory. Ravel publishes them at
@@ -1023,7 +1667,7 @@ still refuses as `config_reentry_refused`.
 This feature changes the promise that `request.prompt` is the caller's prompt,
 unchanged, and that Ravel adds no instructions. It ships inside the combined
 Ravel 2.0.0, with script and request schema 4.
-[Skill preparation precedes evaluation](../adr/skill-preparation-precedes-evaluation.md)
+[The configuration script selects skills](../adr/the-configuration-script-selects-skills.md)
 records why.
 
 ### Schemas and identities
@@ -1109,6 +1753,38 @@ cache is the one new persistence surface. The feature manages no marketplace,
 fetches no source, removes no native hook, runs no source code and edits no
 settings.
 
+### From Rhai to Lua
+
+An owner who moves from a Rhai configuration to a Lua configuration makes four
+changes:
+
+1. In the settings, change `skills.schemaVersion` to 2, or remove the `skills`
+   key.
+2. Move each `mandatory` file to `applied` in `config.lua`, by its skill
+   identifier. For example, the file `skills/using-superpowers/SKILL.md` of the
+   source `superpowers` becomes `superpowers:using-superpowers`.
+3. Check `sources`. Under Lua, each record adds to the installed sources. A
+   record that repeats an installed source then gives a namespace conflict. To
+   keep exactly the configured sources, set `defaults` to `false`.
+4. Select the skills of each kind. A Lua configuration that names no skills
+   delivers none. Add `available` for the namespaces that the sessions use, and
+   `bare_names` for the namespaces whose bare names the callers use.
+
+For Grove, `bare_names` lists the namespaces of Grove's sources, such as
+`grove-core` and `design`. Without the skill selection, a Grove session reports
+its kind skill missing and stops without completion.
+
+Existing skills need no change. Grove's skills and the skills of DesignSkills
+keep their present form. Each is a directory with `SKILL.md`, front matter
+with a `name` equal to the directory name, and a `description`. Their key
+`harnesses` has no effect. Under Lua, the keys `paths` and
+`disable-model-invocation` lose the effect that Claude Code gave them. The
+configuration offers a skill that the agent reads only on request to the kinds
+that need it, and to no other kind.
+
+Ravel has external users, so the release notes carry these four changes as
+migration notes.
+
 ## Test seams and acceptance
 
 Use the public `ravel skills resolve` and `start-session` boundaries. Supply
@@ -1153,6 +1829,28 @@ installed-pair part of "Version transition".
 | Nested sessions | A nested resolution sees current sources and returns only its own result. The paths and channel of the parent stay intact |
 | Version transition | Schema 3 refuses with and without sources. Schema 4 works with and without sources. A mismatched pair refuses. Ravel 1.1.0 refuses shared settings that hold `skills`, exit 2, and separate prefixes cannot prevent it. Ravel 2.0.0 refuses `policyEnv`. An isolated `HOME` permits 1.1 native-only and 2.0 directory launches at the same time. In a shared `HOME` without `skills`, a 2.0 launch delivers the default sources. Existing ending commands stay usable |
 | Standalone resolution | No configuration script, channel or harness. The plain preamble and the JSON describe the same directories as a launch. Disabled and failed outputs differ. Retries keep only complete useful objects |
+
+### Cases of the Lua skill contract
+
+These cases run at the command-line seam: the real `ravel` commands, a sandbox
+home and fake harness programs on a private `PATH`. Each fake records its
+arguments, environment, input and the files that it can read. The cases of
+delivery, the hook translation and inspection belong to the delivery design.
+
+| Case | Observable acceptance at the public seam |
+| --- | --- |
+| File and directory skills | An owner namespace with `commit-style.md` and `release-check/SKILL.md` gives `antony:commit-style` and `antony:release-check`. A dot entry, a directory without `SKILL.md` and a name outside the grammar give no skill and refuse nothing. A selection of the meant identifier refuses as `skill_not_found` |
+| Descriptions | A `description` key wins. Without it, the first paragraph after a heading and a `<!-- tc: on -->` line serves, with its white space collapsed. A folded YAML block works. 1,536 characters pass, and 1,537 make the skill invalid. A body that opens with a list gives no description |
+| Keys outside the form | `harnesses`, `paths`, `disable-model-invocation` and a misspelt `descripton` change nothing. A `name` that differs from the bare name, an anchor, a tag and a repeated key make the skill invalid |
+| Hooks | A directory skill with `inject` and `run` handlers is valid. `hooks` in a file skill, `inject` on `reply`, an unknown event and a missing program make the skill invalid. An available skill's hooks never run |
+| Namespaces | Owner, installed and configured sources each give namespaces. `sources` adds to the installed sources, and `defaults: false` omits them. A namespace from two places refuses only a session that names it, as `skill_namespace_conflict`, and the refusal names both places |
+| Protection | A linked `skills`, a linked namespace and a link to `..` give no namespace and capture nothing. A link inside a namespace that leaves it refuses as `skill_resource_invalid`. No snapshot ever holds `config.lua`, `settings.json` or a Lua module. A configured source that overlaps the configuration directory refuses as `skill_access_unavailable` |
+| Settings versions | Lua with version 1 and Rhai with version 2 refuse as `settings_invalid` at `skills.schemaVersion`, exit 2. `mandatory` in version 2 refuses with a remedy that names `applied`. An absent `skills` key reads the installed sources and the owner skill directory |
+| Defaults and replacement | A route's own field replaces the table's field whole, and `{}` empties it. Two bases that set `applied` refuse as `route_conflict`. A function result and a menu route carry the fields. With no field anywhere, the prompt equals the original prompt byte for byte |
+| Order and overlap | `applied` keeps its order, and a pattern expands in name order at its place. `available` follows identifier order and leaves out applied skills. A repeated reference in one field refuses as `config_invalid` |
+| Checks before the launch | An unknown namespace or identifier refuses as `skill_not_found`. An invalid skill under a pattern refuses as `skill_invalid` and names the skill. Two delivered skills with one bare name in the bare-name namespaces refuse as `skill_bare_name_conflict`. Each count bound refuses above its limit and passes at it |
+| Order of a Lua launch | The worker receives no `skills` and no prepared prompt. A spy records that Ravel captures only the sources that the skill selection names. A broken source that no reference names refuses nothing. A harness run during the evaluation receives no skills. The resolution deadline runs after the evaluation |
+| Rhai unchanged | Each case of the table above this section passes with a Rhai configuration and version-1 settings, as in Ravel 2.0.0 |
 
 ### Actual harness trials
 
@@ -1201,7 +1899,13 @@ trials.
 
 ## Out of scope
 
-- A skill catalogue, a name resolver or a lookup command.
+- A resolver of skill names in a caller's prompt. Ravel never reads the prompt
+  for skill names.
+- Under Rhai, any reading of skill names or metadata.
+- An override of an installed skill. If one ever arrives, it is an explicit
+  mechanism, never a rule of precedence between equal names.
+- A skill pattern other than `NAMESPACE:*`.
+- A hook that blocks, denies or changes a tool call or a reply.
 - Automatic configuration of harness sessions that the owner opens
   independently.
 - A garbage collector or a prune command.
@@ -1212,8 +1916,8 @@ trials.
 - A source override for one launch.
 - Roots of a default source other than `skills` and `craft`, and a descriptor
   that would name them.
-- A list of required default sources, and explicit sources beside the default
-  ones.
+- A list of required default sources.
+- Under Rhai, explicit sources beside the default ones.
 - Operating-system confinement of a session.
   [Ravel does not confine a session](../adr/ravel-does-not-confine-a-session.md)
   records why.

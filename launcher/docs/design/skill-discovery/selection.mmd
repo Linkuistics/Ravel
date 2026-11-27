@@ -1,0 +1,24 @@
+flowchart TD
+  start["Start here: the route<br/>that the kind resolves to,<br/>for its skill selection"]:::start
+  own{"Does the route set<br/>the field itself?"}
+  routeval["The route's list replaces<br/>the default, and an<br/>empty list is empty"]
+  tableval["The configuration<br/>table's list, or empty"]
+  expand["Expand NS:* to every<br/>skill of NS, in name order"]
+  minus["available: leave out<br/>each skill that applied holds"]
+  found{"Each namespace and identifier<br/>exists, and each selected<br/>skill is valid?"}
+  refuse["skill_not_found or<br/>skill_invalid<br/>No launch"]
+  bare{"Among the delivered skills of<br/>the bare_names namespaces,<br/>is each bare name unique?"}
+  conflict["skill_bare_name_conflict<br/>No launch"]
+  sel["Skill selection: applied in listed order,<br/>available in identifier order,<br/>and the bare-name map"]
+  start -->|"1. for applied, available<br/>and bare_names"| own
+  own -->|"2. yes"| routeval
+  own -->|"2. no"| tableval
+  routeval -->|3| expand
+  tableval -->|3| expand
+  expand -->|4| minus
+  minus -->|5| found
+  found -.->|no| refuse
+  found -->|"6. yes"| bare
+  bare -.->|no| conflict
+  bare -->|"7. yes"| sel
+  classDef start fill:#173451,color:#fff,stroke:#102a43,font-weight:bold

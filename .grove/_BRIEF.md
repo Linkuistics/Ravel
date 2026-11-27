@@ -116,9 +116,12 @@ confirmation.
 - This work reworks four decision records:
   - `the-configuration-script-uses-lua`, which was
     `configuration-script-uses-rhai`
-  - `skill-preparation-precedes-evaluation`
+  - `the-configuration-script-selects-skills`, which was
+    `skill-preparation-precedes-evaluation`
   - `skill-sources-are-local-directories`
   - `installed-skill-sources-are-the-default`
+- It adds the decision records `a-skill-has-one-form` and
+  `every-skill-identifier-has-a-namespace`.
 - Before any major release, read the decision record
   `a-caller-transition-publishes-a-versioned-formula-first`.
 - Specs: `launcher/docs/specs/configuration-evaluation.md`,

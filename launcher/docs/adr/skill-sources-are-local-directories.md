@@ -1,8 +1,9 @@
 # Skill sources are local directories
 
 Ravel reads each skill source from a local directory. The owner configures
-that directory, or a package installs it in the default skill directory. Ravel
-does not fetch, install or update a source. Skill delivery runs
+that directory, or a package installs it in the default skill directory. Under
+Lua, each namespace directory of the owner skill directory `~/.config/ravel/skills`
+is a local source too. Ravel does not fetch, install or update a source. Skill delivery runs
 no VCS command and makes no network request. A tool outside Ravel puts each
 checkout in place and chooses its revision.
 
