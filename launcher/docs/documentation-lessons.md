@@ -2018,6 +2018,72 @@ reason.
 **Check:** Before a question about a file location, list the programs that
 discover files there. Give the rule of each program.
 
+### L107. Measure the material before you adopt a limit from a standard
+
+The Agent Skills standard limits a skill description to 1,024 characters. The
+skill design measured the 64 installed skills first. One description, in the
+third-party skill `quint:quint-modeling`, had 1,224 characters. The limit of
+the standard would have made a real skill invalid. The specification took
+1,536 characters, the length that Claude Code lists in full.
+
+Before a specification adopts a limit from a standard, measure the material
+that the limit will govern. State the largest real value beside the chosen
+limit, so that a reader sees why the limit differs from the standard.
+
+**Source:** Session evidence, `skill-contract-k22`, 2026-11-27.
+
+**Ravel application:** The section *Descriptions* of the skill discovery
+specification states the limit and the Claude Code length. The decision record
+`a-skill-has-one-form` keeps the form that the measurement tested.
+
+**Check:** For each limit in a specification, name the measurement behind it
+and its largest real value.
+
+### L108. Settle a mock-up that contradicts itself by an agreed rule, and say so
+
+A configuration mock-up that the owner accepted held two comments that cannot
+both hold. One said that a route's `applied` adds to the default. Another route
+used `applied = {}` to remove the default skill. The owner had accepted the
+density of the mock-up, not that contradiction. The skill design settled it by
+the rule that the owner had agreed for the Lua contract: a route's own field
+replaces the default whole. The running log records the contradiction and the
+rule.
+
+When a mock-up that an owner accepted contradicts itself, do not choose a
+reading in silence. Settle it by a rule that the owner agreed elsewhere, and
+record both the contradiction and that rule. When no agreed rule settles it,
+ask the owner.
+
+**Source:** Session evidence, `skill-contract-k22`, 2026-11-27.
+
+**Ravel application:** The section *Defaults and replacement* of the skill
+discovery specification states the rule. Its example route wants the default
+skill and one more, so it lists both.
+
+**Check:** Before a design builds on a mock-up, compare each comment of the
+mock-up with the values of its examples.
+
+### L109. Quote an agreement exactly, and say when no restatement came
+
+At the agreement point of the skill design, the session asked the owner to
+restate the decision in their own words. The owner wrote "I agree with your
+recommendation". The running log quotes that reply and states that no
+restatement came. The agreement therefore rests on the session's summary of
+eight rules, which the owner accepted. A paraphrase recorded as the owner's
+restatement would claim an understanding that nobody showed.
+
+When an owner agrees without a restatement, quote the reply exactly. State
+that the agreement rests on the summary that the owner accepted, and keep that
+summary beside the reply.
+
+**Source:** Owner evidence, the reply in `skill-contract-k22` on 2026-11-27.
+
+**Ravel application:** The running log of `skill-contract-k22` quotes the reply
+and lists the eight rules of the summary.
+
+**Check:** For each recorded agreement, find the owner's exact words and the
+summary that they answered.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
