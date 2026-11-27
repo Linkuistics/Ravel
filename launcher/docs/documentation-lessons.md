@@ -1947,6 +1947,29 @@ runs in the evaluation phase, after the load phase.
 **Check:** Run `task rhai:isolation`. In another project, search the code
 beside a removable module for the name of that module.
 
+### L104. Point from a removable module to its neighbour, never back
+
+A test leaf moved Rhai cases out of shared test files into Rhai test files.
+The first comments in the shared files named the new Rhai files, so that a
+reader could find the moved cases. The isolation check of the Rhai module
+failed on those comments. After the removal of the module, each pointer would
+name a file that no longer exists.
+
+When a removable module and a shared file refer to each other, put the
+reference in the removable module. Its comment names the shared file, which
+stays. The shared file explains its own cases and names no file of the
+module. L103 covers a comparison with the module, and this rule covers a
+pointer to it.
+
+**Source:** Session evidence, `rhai-isolation-mixed-tests-k45`, 2026-11-27.
+
+**Ravel application:** `rhai_diagnostics.rs`, `rhai_skills.rs` and
+`rhai_hostile.rs` name `config_diagnostics`, `skills_launch` and `hostile`.
+Those three Lua files name no Rhai file.
+
+**Check:** Run `task rhai:isolation`. In another project, search the shared
+files beside a removable module for the paths of that module.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
