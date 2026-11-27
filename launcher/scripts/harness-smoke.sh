@@ -2,9 +2,9 @@
 # Make one real LLM call through a harness, with the owner's sign-in, and prove
 # the recipe of the book at the command-line seam (docs/specs/configuration-evaluation.md,
 # "LLM calls through a harness", "Credentials" and "Upgrades"). The real
-# `ravel start-session` evaluates a Rhai configuration script in a sandbox home. The configuration script
+# `ravel start-session` evaluates a Lua configuration script in a sandbox home. The configuration script
 # asks the harness one question with a fixed answer shape, parses the answer
-# with ravel::json_parse, checks it with ravel::json_check, and selects a
+# with ravel.json_parse, checks it with ravel.json_check, and selects a
 # harmless fake program as the route. This script checks the route and the
 # notice. A real call spends subscription usage, so no default task runs it.
 #
@@ -198,46 +198,51 @@ case "$harness" in
     # The schema travels as text in the argument. The value of the answer is in
     # `structured_output` of the one JSON document that --output-format json
     # writes. No --bare: that flag never reads the sign-in.
-    call="ravel::run_harness(#{
-        harness: \"claude\",
-        args: [\"-p\", \"--model\", \"haiku\", \"--tools\", \"\", \"--no-session-persistence\",
-               \"--output-format\", \"json\", \"--json-schema\", ravel::json_encode(schema)],
-        stdin: \"$question\",
-    })"
-    answer='ravel::json_parse(run.stdout).structured_output'
-    schema_source='let schema = ravel::json_parse(`'"$schema"'`);'
+    call="ravel.run_harness {
+        harness = \"claude\",
+        args = { \"-p\", \"--model\", \"haiku\", \"--tools\", \"\", \"--no-session-persistence\",
+                 \"--output-format\", \"json\", \"--json-schema\", ravel.json_encode(schema) },
+        stdin = \"$question\",
+      }"
+    answer='ravel.json_parse(run.stdout).structured_output'
+    schema_source='local schema = ravel.json_parse([['"$schema"']])'
     ;;
   codex)
     # The schema travels as a file in the sandbox, which a run can read.
     # The final message, which is the answer, is all of stdout.
     printf '%s\n' "$schema" >"$work/answer-schema.json"
-    call="ravel::run_harness(#{
-        harness: \"codex\",
-        args: [\"exec\", \"--ephemeral\", \"--skip-git-repo-check\", \"--sandbox\", \"read-only\",
-               \"-c\", \"model_reasoning_effort=\\\"low\\\"\",
-               \"--output-schema\", ravel::path_resolve(request.cwd, \"answer-schema.json\"), \"-\"],
-        stdin: \"$question\",
-    })"
-    answer='ravel::json_parse(run.stdout)'
-    schema_source='let schema = ravel::read_json("answer-schema.json").value;'
+    call="ravel.run_harness {
+        harness = \"codex\",
+        args = { \"exec\", \"--ephemeral\", \"--skip-git-repo-check\", \"--sandbox\", \"read-only\",
+                 \"-c\", \"model_reasoning_effort=\\\"low\\\"\",
+                 \"--output-schema\", ravel.path_resolve(request.cwd, \"answer-schema.json\"), \"-\" },
+        stdin = \"$question\",
+      }"
+    answer='ravel.json_parse(run.stdout)'
+    schema_source='local schema = ravel.read_json("answer-schema.json").value'
     ;;
 esac
 
-cat >"$home/.config/ravel/config.rhai" <<EOF
-export const SCHEMA_VERSION = 4;
-export const VERSION = "harness-smoke-$harness";
-
-fn select(request, context) {
-    $schema_source
-    let run = $call;
-    if run.status != "exited" || run.exitCode != 0 {
-        return #{ status: "refused", code: "smoke_call_failed",
-            message: "$harness ended with status " + run.status + " and exit code " + run.exitCode,
-            remedy: "stderr of the harness: " + run.stderr };
-    }
-    let reply = ravel::json_check($answer, schema);
-    #{ status: "selected", program: "smoke-route", args: ["routed", reply.prime],
-       provider: "$harness", model: "smoke", effort: "low", reason: "the fixed question" }
+cat >"$home/.config/ravel/config.lua" <<EOF
+return {
+  contract = 1,
+  version = "harness-smoke-$harness",
+  kinds = {
+    smoke = function(request)
+      $schema_source
+      local run = $call
+      if run.status ~= "exited" or run.exitCode ~= 0 then
+        return ravel.refuse {
+          code = "smoke_call_failed",
+          message = "$harness ended with status " .. run.status .. " and exit code " .. tostring(run.exitCode),
+          remedy = "stderr of the harness: " .. run.stderr,
+        }
+      end
+      local reply = ravel.json_check($answer, schema)
+      return { program = "smoke-route", args = { "routed", reply.prime },
+        provider = "$harness", model = "smoke", effort = "low", reason = "the fixed question" }
+    end,
+  },
 }
 EOF
 

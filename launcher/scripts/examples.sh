@@ -4,8 +4,8 @@
 #   scripts/examples.sh check [PAGE-OR-DIR...]   (default: docs/book/src)
 #
 # Every example runs through the seam Ravel's CLI tests use (Fixture in
-# crates/ravel/tests/cli.rs): the built `ravel` binary re-executed as its Rhai
-# worker, real Rhai configuration script evaluation, fake agent programs, an empty
+# crates/ravel/tests/cli.rs): the built `ravel` binary re-executed as its
+# configuration worker, real configuration script evaluation, fake agent programs, an empty
 # environment, a private HOME and TMPDIR and a PATH of `/usr/bin:/bin` plus the
 # one directory holding `ravel`. No real agent, model or personal configuration script is
 # reachable. The convention is written in docs/book/examples.md; the controls
@@ -39,7 +39,8 @@ readonly SEAM_PATH_TAIL="/usr/bin:/bin"
 
 
 # Refuse a binary older than its production Rust inputs before any example
-# runs. Rhai re-executes this binary, so there is no separate worker to pair.
+# runs. Each configuration worker re-executes this binary, so there is no
+# separate worker to pair.
 # A touched input causes refusal, which is the safe direction. Integration
 # tests are not inputs: Cargo can rebuild those without replacing the binary.
 require_fresh_build() {

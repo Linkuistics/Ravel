@@ -12,13 +12,13 @@
 #   2. the declared minimum Rust building and linting the workspace: build with
 #      every target (test binaries included), clippy with warnings denied, and
 #      rustfmt's check;
-#   3. development setup, the Rhai worker tests and the current native-entry
-#      checks, including the private main-thread executable;
+#   3. development setup, the tests of each configuration worker and the
+#      current native-entry checks, including the private main-thread executable;
 #   4. the complete current check and test tasks, with source digests unchanged.
 #
 # The frozen TypeScript incumbent and its R01 identity inventory belong to the
 # archived native-entry campaign. Runtime contraction intentionally retires
-# their Bun-specific tests, and the incumbent cannot run current Rhai fixtures.
+# their Bun-specific tests, and the incumbent cannot run current configuration fixtures.
 # Keep its original evidence intact; this task measures the current product and
 # makes no new claim about conformance to that frozen campaign.
 #
@@ -102,13 +102,23 @@ step rust-build cargo build --locked --workspace --all-targets
 step rust-clippy cargo clippy --locked --workspace --all-targets -- -D warnings
 step rust-fmt cargo fmt --all --check
 
-# 3. Current development setup, Rhai worker and native-entry checks.
+# 3. Current development setup, configuration worker and native-entry checks.
 step development-setup task setup
-# The Rhai worker: its limits, role and configuration script tests and every unit test
-# that names it, through the real CLI. No nextest profile here writes junit, so
-# the summary line of OUT/rhai-worker.txt is the record.
-step rhai-worker cargo nextest run --locked -p ravel --no-fail-fast \
-  -E 'binary(/^rhai_/) | test(/rhai/)'
+# One step for each configuration worker: each profile of .config/nextest.toml
+# whose name ends in `-worker` selects the tests of one worker, and the step
+# takes the profile's name. No nextest profile here writes junit, so the summary
+# line of OUT/<profile>.txt is the record. A configuration with no such profile
+# is a broken checkout.
+workers=0
+while IFS= read -r profile; do
+  workers=$((workers + 1))
+  step "$profile" cargo nextest run --locked -p ravel --no-fail-fast --profile "$profile"
+done < <(sed -n 's/^\[profile\.\([a-z0-9]*-worker\)\]$/\1/p' .config/nextest.toml)
+if [ "$workers" -eq 0 ]; then
+  printf 'measure: .config/nextest.toml holds no worker profile\n' >&2
+  printf '%s\t%s\n' worker-profiles 1 >>"$status"
+  failed=1
+fi
 step native-entry task test:native-entry
 
 # 4. The current workspace, including the CLI and retained hostile tests.

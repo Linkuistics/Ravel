@@ -97,16 +97,20 @@ export const policy = definePolicy({
   },
 });
 TS
-cat >"$new_home/.config/ravel/config.rhai" <<'RHAI'
-export const SCHEMA_VERSION = 4;
-export const VERSION = "pair-new";
-fn select(request, context) {
-    if request.skills == () { throw "skill delivery is disabled"; }
-    #{ status: "selected", program: request.params.fixture,
-       args: ["new", request.prompt, request.skills.mandatory[0].path],
-       provider: "fixture", model: "fixture", effort: "high", reason: "pair new" }
+cat >"$new_home/.config/ravel/config.lua" <<'LUA'
+return {
+  contract = 1,
+  version = "pair-new",
+  kinds = {
+    pair = function(request)
+      if request.skills == nil then error("skill delivery is disabled") end
+      return { program = request.params.fixture,
+        args = { "new", ravel.prompt, request.skills.mandatory[1].path },
+        provider = "fixture", model = "fixture", effort = "high", reason = "pair new" }
+    end,
+  },
 }
-RHAI
+LUA
 printf 'Read this mandatory guidance first.\n' >"$work/source/mandatory.md"
 printf '%s\n' '---' 'name: craft' 'description: A pair-smoke craft skill.' '---' 'Craft guidance.' \
   >"$work/source/craft/SKILL.md"

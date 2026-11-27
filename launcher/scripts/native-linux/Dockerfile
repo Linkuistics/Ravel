@@ -1,4 +1,4 @@
-# The GNU/Linux environment for current Rust, Rhai and native-entry checks.
+# The GNU/Linux environment for current Rust, configuration worker and native-entry checks.
 #
 # One image per platform: linux/arm64 runs natively on the Docker VM's kernel;
 # linux/amd64 runs under the VM's user-mode emulator and is recorded as emulated.

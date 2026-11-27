@@ -169,7 +169,7 @@ ravel end-session -- "continue"
 }
 
 control_without_worker() {
-  # Re-executing this binary must be sufficient for Rhai examples: the copied
+  # Re-executing this binary must be sufficient for configuration examples: the copied
   # binary has no libexec neighbour and no worker source digest is required.
   local dir="$WORK/standalone"
   mkdir -p "$dir/bin"
@@ -268,19 +268,19 @@ control_file_after_command() {
 
 control_path_escape() {
   local page
-  page="$(mutated escape '**`config.rhai`**
+  page="$(mutated escape '**`config.lua`**
 
-```rhai
-export const SCHEMA_VERSION' '**`../config.rhai`**
+```lua
+return {' '**`../config.lua`**
 
-```rhai
-export const SCHEMA_VERSION')"
+```lua
+return {')"
   expect_fail path_escape 'is not a plain relative path' "$page"
 }
 
 control_duplicate_file() {
   local page
-  page="$(mutated duplicate '**`bin/claude`**' '**`config.rhai`**')"
+  page="$(mutated duplicate '**`bin/claude`**' '**`config.lua`**')"
   expect_fail duplicate_file 'is given twice' "$page"
 }
 

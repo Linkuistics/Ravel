@@ -140,7 +140,7 @@ No personal configuration script or settings enter the run, and no real model re
 The session examples explicitly disable skill sources in their private settings.
 Thus, an installed Ravel with a default skill directory receives the same inputs.
 The retired-format example refuses before source resolution and needs no such settings.
-Real Rhai configuration script evaluation runs in the built Ravel binary, re-executed as its internal worker.
+Real configuration script evaluation runs in the built Ravel binary, re-executed as its internal worker.
 
 The checker needs only the Rust binary; it does not look for a separate worker or its source digest.
 Before extracting examples, it refuses a binary older than a production Rust source,

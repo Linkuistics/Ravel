@@ -338,6 +338,9 @@ tasks:
     silent: true
     cmds:
       - bash scripts/release-check.sh archives
+      # rhai-module: begin
+      - bash scripts/rhai-release-archives.test.sh
+      # rhai-module: end
 
   release:formula:
     desc: Render both channels' unpublished formulae from the three unreleased archives and test each through Homebrew

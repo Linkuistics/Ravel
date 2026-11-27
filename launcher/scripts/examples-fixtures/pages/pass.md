@@ -7,21 +7,21 @@ This page is a control for `scripts/examples.sh`. It is not part of the book.
 Complete example: route every request to a fake `claude`, which publishes
 `continue`.
 
-**`config.rhai`**
+**`config.lua`**
 
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "book-example";
-fn select(request, context) {
-    #{
-      status: "selected",
-      program: "claude",
-      args: ["-p", request.prompt],
-      provider: "fixture",
-      model: "fixture",
-      effort: "fixture",
-      reason: "route every request to the fake claude",
-    }
+```lua
+return {
+  contract = 1,
+  version = "book-example",
+  kinds = {},
+  otherwise = {
+    program = "claude",
+    args = { "-p", ravel.prompt },
+    provider = "fixture",
+    model = "fixture",
+    effort = "fixture",
+    reason = "route every request to the fake claude",
+  },
 }
 ```
 
@@ -36,7 +36,7 @@ ravel end-session -- "continue"
 **Command**
 
 ```console
-$ PATH="$PWD/bin:$PATH" ravel start-session --kind check --config config.rhai --prompt "Review the change."
+$ PATH="$PWD/bin:$PATH" ravel start-session --kind check --config config.lua --prompt "Review the change."
 ```
 
 **Standard output, without a final newline**
@@ -62,25 +62,25 @@ ravel: starting provider fixture, model fixture, effort fixture for kind "check"
 
 Complete example: a configuration script that refuses every request, and the refusal text.
 
-**`config.rhai`**
+**`config.lua`**
 
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "book-example";
-fn select(request, context) {
-    #{
-      status: "refused",
-      code: "no_route",
-      message: "no route for this kind",
-      remedy: "choose a kind the policy routes",
-    }
+```lua
+return {
+  contract = 1,
+  version = "book-example",
+  kinds = {},
+  otherwise = ravel.refuse {
+    code = "no_route",
+    message = "no route for this kind",
+    remedy = "choose a kind the policy routes",
+  },
 }
 ```
 
 **Command**
 
 ```console
-$ ravel start-session --kind check --config config.rhai --prompt "Review the change."
+$ ravel start-session --kind check --config config.lua --prompt "Review the change."
 ```
 
 **Standard output**
@@ -91,9 +91,9 @@ $ ravel start-session --kind check --config config.rhai --prompt "Review the cha
 **Standard error**
 
 ```text
-ravel: refused (config_refused, stage selection): the configuration script <scratch>/work/config.rhai refused the selection: no route for this kind
+ravel: refused (config_refused, stage selection): the configuration script <scratch>/work/config.lua refused the selection: no route for this kind
   input: --kind check
-  source: <scratch>/work/config.rhai
+  source: <scratch>/work/config.lua
   config code: no_route
   remedy: choose a kind the policy routes
 ```
@@ -127,10 +127,8 @@ two
 0
 ```
 
-Fragment: the selection function alone, without the exported constants.
+Fragment: the route of an unlisted kind alone, without the rest of the configuration table.
 
-```rhai
-fn select(request, context) {
-  #{ status: "refused", code: "no_route", message: "", remedy: "" }
-}
+```lua
+otherwise = ravel.refuse { code = "no_route", message = "", remedy = "" },
 ```

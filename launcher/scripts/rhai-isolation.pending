@@ -6,19 +6,6 @@
 # names no Rhai fails the check, so this list can only shrink. The leaf
 # rhai-isolation-mixed-tests deletes this file and the support for it.
 #
-# rhai-isolation-scripts
-scripts/examples-fixtures/pages/cancel.md
-scripts/examples-fixtures/pages/pass.md
-scripts/examples-fixtures/pages/shapes.md
-scripts/examples.sh
-scripts/examples.test.sh
-scripts/excerpts.test.sh
-scripts/harness-smoke.sh
-scripts/installed-pair-smoke.sh
-scripts/installed-smoke.sh
-scripts/native-linux/Dockerfile
-scripts/native-linux/measure.sh
-scripts/release-archives.test.sh
 # rhai-isolation-unit-tests
 crates/ravel/src/native_entry_tests.rs
 crates/ravel/src/partial_acquisition_tests.rs

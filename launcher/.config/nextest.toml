@@ -42,3 +42,18 @@ threads-required = "num-test-threads"
 # https://nexte.st/docs/features/slow-tests/
 [profile.mutants]
 slow-timeout = { period = "30s", terminate-after = 4 }
+
+# The tests of each configuration worker, one profile for each language.
+# scripts/native-linux/measure.sh runs each profile whose name ends in
+# `-worker` as one step of its own, so that script names no language. Each
+# profile inherits the overrides of the default profile.
+# Verified with nextest 0.9.152's `help repo-config` and:
+# https://nexte.st/docs/selecting/#running-a-subset-of-tests-by-default
+# https://nexte.st/docs/configuration/per-test-overrides/
+[profile.lua-worker]
+default-filter = "binary(/^lua_/) | test(/(^|::|_)lua(_|::|$)/)"
+
+# rhai-module: begin
+[profile.rhai-worker]
+default-filter = "binary(/^rhai_/) | test(/rhai/)"
+# rhai-module: end

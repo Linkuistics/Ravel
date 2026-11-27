@@ -43,17 +43,25 @@ refused_archive() {
 }
 
 # Independent contract: changing the manifest cannot quietly narrow delivery.
+# The contract names the shared entries and the Lua examples. Every other entry
+# must be a file of the examples directory. A language module ships those
+# files, and the module's own test names them, so that no release script names
+# a configuration language (docs/specs/configuration-evaluation.md, "Installed
+# layout and delivery").
 expected_manifest='LICENSE
 README.md
 bin/ravel
 share/ravel/examples/llm.lua
-share/ravel/examples/llm.rhai
 share/ravel/examples/sample.lua
-share/ravel/examples/sample.rhai
 share/ravel/examples/static.lua
-share/ravel/examples/static.rhai
 share/ravel/notices/THIRD-PARTY-NOTICES.md'
-[[ "$(archive_manifest)" == "$expected_manifest" ]] || fail 'archive manifest differs from the delivery contract'
+manifest="$(archive_manifest)"
+missing="$(LC_ALL=C comm -23 <(printf '%s\n' "$expected_manifest") <(printf '%s\n' "$manifest"))"
+[[ -z "$missing" ]] || fail "archive manifest lacks the delivery contract's $(tr '\n' ' ' <<<"$missing")"
+while IFS= read -r entry; do
+  [[ "$entry" == share/ravel/examples/* && -f "$repo_root/crates/ravel/examples/${entry#share/ravel/examples/}" ]] ||
+    fail "archive manifest holds $entry, which is neither in the delivery contract nor a file of the examples directory"
+done < <(LC_ALL=C comm -13 <(printf '%s\n' "$expected_manifest") <(printf '%s\n' "$manifest"))
 [[ "$(archive_executables)" == bin/ravel ]] || fail 'bin/ravel must be the only executable'
 
 # Stage actual built assets through the same entry point as installation and
@@ -61,7 +69,7 @@ share/ravel/notices/THIRD-PARTY-NOTICES.md'
 task --dir "$repo_root" build notices
 stage_installation "$repo_root" "$repo_root/target/debug/ravel" "$scratch/installed"
 (cd "$scratch/installed" && find . ! -type d | sed 's|^\./||' | LC_ALL=C sort) >"$scratch/staged"
-printf '%s\n' "$expected_manifest" | sed '/^[^/]*$/d' >"$scratch/expected"
+printf '%s\n' "$manifest" | sed '/^[^/]*$/d' >"$scratch/expected"
 diff -u "$scratch/expected" "$scratch/staged" || fail 'staged payload differs from the manifest'
 while IFS= read -r example; do
   cmp "$repo_root/crates/ravel/examples/$example" "$scratch/installed/share/ravel/examples/$example"

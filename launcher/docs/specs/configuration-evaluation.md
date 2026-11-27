@@ -200,6 +200,12 @@ package entries of the Rhai crates and in the dependency entries that name
 them. Cargo writes those lines from the manifests, so the removal regenerates
 the lock.
 
+Each language has a nextest profile, `<language>-worker` in
+`.config/nextest.toml`, that selects the tests of its worker. The campaign of
+`task test:native-linux` runs each such profile as one step of its own. So the
+scripts of the release, the smoke and the campaign name no language. A language
+module puts its own cases in files that a name pattern selects.
+
 ### Request, context and selection
 
 `kind` is an open nonempty caller token. Ravel derives no kind or identity from a task file or filename.
@@ -1212,6 +1218,13 @@ The release scripts take every file of the examples directory, `crates/ravel/exa
 That directory holds only the shipped examples.
 These preparation tasks neither cut nor publish a release.
 The [delivery instructions](../book/src/11-deliver-ravel.md) own prerequisites, publication and recovery procedures.
+
+The shared archive test names the shared entries and the Lua examples.
+It accepts any other entry only as a file of the examples directory.
+The test of each language module names the examples of that module.
+The installed smoke, `scripts/installed-smoke.sh`, runs its shared cases in Lua.
+A language module adds its own installed cases in `scripts/<module>-installed-cases.sh`.
+The smoke runs each such file through the executable and through its link, and the release smoke copies those files to each target.
 
 ### Upgrades
 

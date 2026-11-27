@@ -155,13 +155,13 @@ nonblank_k() {
 # ---------------------------------------------------------------- the controls
 
 control_languages_pass() {
-  local rhai rust toml sh
+  local lua rust toml sh
   rust="$(excerpt_md crates/ravel/src/run.rs 2 9 rust)"
-  rhai="$(excerpt_md crates/ravel/examples/static.rhai 2 9 rhai)"
+  lua="$(excerpt_md crates/ravel/examples/static.lua 2 9 lua)"
   toml="$(excerpt_md Cargo.toml 2 9 toml)"
   sh="$(excerpt_md scripts/examples.sh 2 9 sh)"
   expect_pass languages_pass '^excerpts: 4 passed, 0 failed; 0 page error\(s\)$' \
-    "$(page languages "$rust" "" "$rhai" "" "$toml" "" "$sh")"
+    "$(page languages "$rust" "" "$lua" "" "$toml" "" "$sh")"
 }
 
 control_chapters_one_to_six_pass() {
@@ -400,7 +400,7 @@ control_directory_argument_and_missing_page() {
 control_excerpt_blocks_are_not_examples() {
   local errors
   errors="$(extractor_errors "$(page agree \
-    "$(excerpt_md crates/ravel/examples/static.rhai 2 9 rhai)" "" \
+    "$(excerpt_md crates/ravel/examples/static.lua 2 9 lua)" "" \
     "$(excerpt_md scripts/examples.sh 2 9 sh)" "" \
     "$(excerpt_md crates/ravel/src/run.rs 2 9 '')" "" \
     "$(excerpt_md scripts/examples.sh 2 9 console)")")"

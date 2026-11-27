@@ -26,7 +26,9 @@
 # scripts/release-smoke-target.sh runs inside each environment: it asserts the
 # environment, extracts the archive with that environment's tar into a fresh
 # prefix, checks the versions, and runs ravel's installed-layout
-# cases, scripts/installed-smoke.sh.
+# cases, scripts/installed-smoke.sh. Those cases run each language module's
+# scripts/*-installed-cases.sh beside them, so each environment receives those
+# files too.
 #
 # WHY A CONTROL. A userland that is not really at the floor passes everything a
 # floor userland passes. So each Linux run also executes a pair of probes built
@@ -326,13 +328,17 @@ copy_from_image() {
 # reach, so every step before the run returns its own failure.
 
 # The inputs every Linux route reads, in MOUNT: the archive, the two
-# in-environment scripts, and the glibc and CPU probes.
+# in-environment scripts, the language modules' case files that installed-smoke.sh
+# runs from its own directory, and the glibc and CPU probes.
 stage_linux_inputs() {
-  local target="$1" archive="$2" mount="$3" arch="${1%%-*}"
+  local target="$1" archive="$2" mount="$3" arch="${1%%-*}" file
   mkdir -p "$mount/probes" || return 1
   build_glibc_probes "$arch" "$mount/probes"
   build_cpu_probe "$arch" "$mount/probes"
-  cp "$archive" "$TARGET_SCRIPT" "$CASES" "$mount/"
+  cp "$archive" "$TARGET_SCRIPT" "$CASES" "$mount/" || return 1
+  for file in "$(dirname "$CASES")"/*-installed-cases.sh; do
+    [[ ! -f "$file" ]] || cp "$file" "$mount/" || return 1
+  done
 }
 
 smoke_in_floor_container() {

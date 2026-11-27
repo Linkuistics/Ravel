@@ -428,7 +428,7 @@ needs a read grant for the skill snapshots. Make that grant from
 `request.skills`, for example one argument for each `snapshotRoot`. The
 repository example `harness-table.rhai` does this for its lead harness.
 
-Excerpt from `crates/ravel/examples/harness-table.rhai`: the function that
+Excerpt from `crates/ravel/tests/fixtures/harness-table.rhai`: the function that
 lists the snapshot roots. The function `harness_args` puts each root after
 `--add-dir`.
 
