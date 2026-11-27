@@ -333,9 +333,11 @@ fn configuration_default_does_not_alias_policy_rhai_but_explicit_paths_accept_it
     support::write(&old, &routing("[request.prompt]"));
 
     let missing = refused(&start(&sandbox, &[]), "config_missing", Some(&recorded));
+    // Ravel 2.x names the default entry of its primary language, config.lua
+    // (`docs/specs/configuration-evaluation.md`, *Configuration entry and discovery*).
     assert_eq!(
         missing["source"],
-        text(&sandbox.home.join(".config/ravel/config.rhai"))
+        text(&sandbox.home.join(".config/ravel/config.lua"))
     );
 
     let absolute = start(&sandbox, &["--config", &text(&old)]).report();
@@ -522,7 +524,8 @@ fn the_entry_must_exist_and_be_a_regular_file() {
     let neither = refused(&start(&sandbox, &[]), "config_missing", None);
     assert_eq!(neither["stage"], "authority");
     assert!(neither["message"].as_str().unwrap().contains("config.rhai"));
-    assert_eq!(neither["source"], text(&sandbox.personal_rhai_path()));
+    // Ravel 2.x names the default entry of its primary language as the source.
+    assert_eq!(neither["source"], text(&sandbox.personal_lua_path()));
 
     let named = refused(
         &start(&sandbox, &["--config", "absent.rhai"]),

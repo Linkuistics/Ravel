@@ -8,15 +8,18 @@ use crate::authority::{self, ConfigEntry};
 use crate::cancellation;
 use crate::cli::SelectionArgs;
 use crate::config::{self, Command};
+use crate::config_worker::front as shared_front;
+use crate::config_worker::harness::{RunRecord, RunSetup};
 use crate::context::{self, Delivered, Measured, SourceBreach};
 use crate::inputs::Inputs;
+use crate::languages::Engine;
 use crate::limits::{Bound, Limits, Origin};
 use crate::program::{self, Executable};
 use crate::refusal::{Diagnostics, EXIT_REFUSED, EXIT_WORKER, Failure, Refusal, Stage};
 use crate::rhai_worker::engine::SCHEMA_VERSION;
 use crate::rhai_worker::front::{self as rhai_front, Admitted, Session};
-use crate::rhai_worker::harness::{RunRecord, RunSetup};
 use crate::rhai_worker::{Limit, Module, Read, Reply, ScriptFailure};
+use crate::selection;
 use crate::settings::Settings;
 use crate::skills::launch::Delivery;
 
@@ -86,7 +89,10 @@ pub fn choose_prepared(prepared: Prepared, setup: &RunSetup) -> Result<Selected,
         skills,
     } = prepared;
     let source = entry.display();
-    let evaluated = evaluate_and_resolve_rhai(inputs, entry, skills, setup);
+    let evaluated = match entry.engine {
+        Engine::Lua => evaluate_and_resolve_lua(inputs, entry, skills, setup),
+        Engine::Rhai => evaluate_and_resolve_rhai(inputs, entry, skills, setup),
+    };
 
     match evaluated {
         // The program is resolved, and the handlers stay: the caller decides
@@ -164,7 +170,12 @@ fn evaluate_and_resolve_rhai(
         Reply::Selection { result, .. } => {
             config::judge_result(result.clone(), &inputs.kind, &source).map(|_| ())
         }
-        Reply::Failure(failure) => Err(script_refusal(failure, &source, &inputs.limits)),
+        Reply::Failure(failure) => Err(script_refusal(
+            failure,
+            &source,
+            &inputs.limits,
+            "the Rhai worker",
+        )),
     };
     let evaluation = rhai_front::evaluate(
         &Admitted {
@@ -201,7 +212,12 @@ fn evaluate_and_resolve_rhai(
     let (version, result) = match evaluation.reply {
         Reply::Selection { version, result } => (version, result),
         Reply::Failure(failure) => {
-            return Err(refuse(script_refusal(&failure, &source, &inputs.limits)));
+            return Err(refuse(script_refusal(
+                &failure,
+                &source,
+                &inputs.limits,
+                "the Rhai worker",
+            )));
         }
     };
     let command = config::judge_result(result, &inputs.kind, &source).map_err(refuse)?;
@@ -229,6 +245,327 @@ fn evaluate_and_resolve_rhai(
     })
 }
 
+/// Evaluate an entry of Lua in the Lua worker, judge its selection and resolve
+/// the program (`docs/specs/lua-configuration.md`). The worker sends a route in
+/// the command form with prompt places, in the harness form, or a refusal. The
+/// prompt to deliver goes into the places, or through the adapter.
+fn evaluate_and_resolve_lua(
+    inputs: Inputs,
+    entry: ConfigEntry,
+    skills: Option<Delivery>,
+    setup: &RunSetup,
+) -> Result<Choice, Failure> {
+    let source = entry.display();
+    let unreadable = |what: &str| entry.admitted.unreadable(what);
+    let language = &crate::lua_worker::front::LANGUAGE;
+    let context = inputs
+        .context
+        .as_ref()
+        .map(|caller| {
+            context::deliver(
+                caller.value.clone(),
+                vec![caller.measured.clone()],
+                false,
+                &inputs.limits,
+                &caller.measured.name,
+            )
+        })
+        .transpose()?;
+    let program = shared_front::executable(language)?;
+    let launch = shared_front::launch(language, &program, Vec::new());
+    let prompt = skills
+        .as_ref()
+        .map_or(inputs.prompt.text.clone(), |skills| skills.prompt.clone());
+    let mut judge =
+        |value: Value, sources: Vec<Measured>| lua_context(value, sources, &inputs, &source);
+    let reply_judge = |reply: &Reply| match reply {
+        Reply::Selection { result, .. } => {
+            selection::judge(result, &inputs.kind, &source, &inputs.directory, &prompt).map(|_| ())
+        }
+        Reply::Failure(failure) => Err(lua_refusal(failure, &source, &inputs)),
+    };
+    let evaluation = shared_front::evaluate(
+        language,
+        &Admitted {
+            name: &entry.path,
+            unreadable: &unreadable,
+        },
+        &lua_request(&inputs, skills.as_ref()),
+        context.as_ref().map(|delivered| &delivered.value),
+        launch,
+        &inputs.limits,
+        Session {
+            cwd: &inputs.cwd,
+            grants: &inputs.grants,
+            directory: &inputs.directory,
+            caller: inputs.context.as_ref().map(|caller| &caller.measured),
+            setup,
+            judge: &mut judge,
+            reply_judge: &reply_judge,
+        },
+    )?;
+    let diagnostics = evaluation.diagnostics;
+    let refuse = |refusal: Refusal| {
+        let refusal = if evaluation.operational.is_empty() {
+            refusal
+        } else {
+            refusal.report(
+                &evaluation.operational.join("\n"),
+                "inspect reported worker operations before retrying",
+            )
+        };
+        Failure::with_diagnostics(refusal, diagnostics.clone())
+    };
+    let (version, result) = match evaluation.reply {
+        Reply::Selection { version, result } => (version, result),
+        Reply::Failure(failure) => return Err(refuse(lua_refusal(&failure, &source, &inputs))),
+    };
+    let judged = selection::judge(&result, &inputs.kind, &source, &inputs.directory, &prompt)
+        .map_err(refuse)?;
+    let command = judged.command;
+    cancellation::check(&source).map_err(refuse)?;
+    let path = std::env::var_os("PATH");
+    let executable = program::resolve(&command.program, &source, &inputs.cwd, path.as_deref())
+        .map_err(refuse)?;
+    Ok(Choice {
+        version,
+        worker: evaluation.worker,
+        elapsed: evaluation.elapsed,
+        inputs,
+        entry,
+        command,
+        executable,
+        context: evaluation.delivered.or(context),
+        modules: evaluation.modules,
+        reads: evaluation.reads,
+        runs: evaluation.runs,
+        skills,
+        diagnostics,
+        operational: evaluation.operational,
+    })
+}
+
+/// The request of a Lua evaluation. It has no `prompt` and no `schemaVersion`:
+/// Ravel places the prompt, and the configuration table declares its contract.
+/// The worker adds `limits` from its own copy of the bounds.
+fn lua_request(inputs: &Inputs, skills: Option<&Delivery>) -> Value {
+    let mut request = rhai_request(inputs, skills);
+    if let Some(fields) = request.as_object_mut() {
+        fields.remove("prompt");
+    }
+    request
+}
+
+/// Judge the context that `load_context` returned. A refusal arrives in the
+/// refused form of the selection document.
+fn lua_context(
+    value: Value,
+    sources: Vec<Measured>,
+    inputs: &Inputs,
+    source: &str,
+) -> Result<Delivered, Refusal> {
+    if let Some(fields) = value
+        .as_object()
+        .filter(|fields| fields.get("status") == Some(&Value::from("refused")))
+    {
+        let text = |name: &str| {
+            fields
+                .get(name)
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned()
+        };
+        return Err(Refusal::new(
+            "config_refused",
+            Stage::Context,
+            EXIT_REFUSED,
+            format!(
+                "the configuration script {source} refused the selection in load_context: {}",
+                text("message")
+            ),
+            text("remedy"),
+        )
+        .config_code(text("code"))
+        .input(format!("--kind {}", inputs.kind))
+        .source(source)
+        .location("load_context"));
+    }
+    context::deliver(value, sources, true, &inputs.limits, source)
+}
+
+/// The refusal for a failure the Lua worker reported. The codes of the shared
+/// specification keep their refusals. The codes of the Lua contract take Lua
+/// remedies, and a position becomes `LINE`.
+fn lua_refusal(failure: &ScriptFailure, source: &str, inputs: &Inputs) -> Refusal {
+    let file = failure.file.as_deref().unwrap_or(source);
+    let stage_of = |stage: &str| match stage {
+        "load" => Stage::Load,
+        "context" => Stage::Context,
+        _ => Stage::Selection,
+    };
+    let (code, stage, remedy): (&'static str, Stage, String) = match failure.code.as_str() {
+        "config_parse_failed" => (
+            "config_parse_failed",
+            Stage::Load,
+            format!(
+                "fix the syntax error in {file}, at the line the location names; a configuration \
+                 script is Lua 5.5 text, never a binary chunk"
+            ),
+        ),
+        "config_import_failed" => (
+            "config_import_failed",
+            stage_of(&failure.stage),
+            format!(
+                "fix {file}, or the module it requires: a module name is segments of ASCII \
+                 letters, digits, _ or - joined by dots, the name lib.routes loads lib/routes.lua \
+                 from the directory of the entry, a module is UTF-8 text of at most 1 MiB, at most \
+                 64 modules load, none may require itself, and the chunk of each must run to its end"
+            ),
+        ),
+        "config_load_failed" => (
+            "config_load_failed",
+            Stage::Load,
+            format!(
+                "fix the top level of {file} so that it runs to its end and returns the \
+                 configuration table"
+            ),
+        ),
+        "config_invalid" => (
+            "config_invalid",
+            Stage::Load,
+            format!(
+                "correct the named field in {file}: the configuration table holds contract = 1, a \
+                 nonblank version and kinds, and optionally otherwise and load_context; a route \
+                 holds exactly one of harness and program"
+            ),
+        ),
+        "unsupported_version" => (
+            "unsupported_version",
+            Stage::Load,
+            format!(
+                "set contract = 1 in the configuration table of {file}; this release reads only the contract 1"
+            ),
+        ),
+        "route_conflict" => (
+            "route_conflict",
+            stage_of(&failure.stage),
+            format!(
+                "in {file}, set the named field in the route itself, or remove it from all but one \
+                 base; base routes nest at most 8 levels and never contain themselves"
+            ),
+        ),
+        "kind_not_routed" => (
+            "kind_not_routed",
+            Stage::Selection,
+            format!(
+                "add the kind {:?} to kinds in {file}, or give the configuration table an otherwise",
+                inputs.kind
+            ),
+        ),
+        "selection_abstained" => (
+            "selection_abstained",
+            Stage::Selection,
+            format!(
+                "return a route value from the route function in {file} on every path; to \
+                 decline, return ravel.refuse {{ code = …, message = …, remedy = … }}; ravel never \
+                 picks a route for a configuration script that abstains"
+            ),
+        ),
+        "selection_threw" => (
+            "selection_threw",
+            Stage::Selection,
+            format!(
+                "fix the route function in {file} so that it returns a route value on every path; \
+                 to decline, return ravel.refuse {{ code = …, message = …, remedy = … }} rather \
+                 than raising an error"
+            ),
+        ),
+        "selection_malformed" => (
+            "selection_malformed",
+            Stage::Selection,
+            format!(
+                "return a route table, a function or a refusal from the route function in {file}; \
+                 a route holds exactly one of harness and program, and a chain holds at most 16 \
+                 functions"
+            ),
+        ),
+        "context_loader_failed" => (
+            "context_loader_failed",
+            Stage::Context,
+            format!(
+                "fix load_context in {file}, or supply what it requires; a loader that fails \
+                 fails the whole selection, and nothing is selected without its context"
+            ),
+        ),
+        "context_invalid" => (
+            "context_invalid",
+            Stage::Context,
+            format!(
+                "return plain data from load_context in {file}: tables with string keys or with \
+                 the keys 1 to n, strings, finite numbers, booleans and ravel.null, nested at most \
+                 100 levels; mark an empty table with ravel.array() or ravel.object()"
+            ),
+        ),
+        "script_limit" | "memory_limit" => return lua_limit_refusal(failure, file),
+        _ => return script_refusal(failure, source, &inputs.limits, "the Lua worker"),
+    };
+    let refusal =
+        Refusal::new(code, stage, EXIT_REFUSED, failure.message.clone(), remedy).source(file);
+    match (failure.line, &failure.path) {
+        (Some(line), _) => refusal.location(line.to_string()),
+        (None, Some(path)) => refusal.location(path),
+        (None, None) => refusal,
+    }
+}
+
+/// The refusal for the instruction bound or the heap of the Lua worker.
+fn lua_limit_refusal(failure: &ScriptFailure, file: &str) -> Refusal {
+    let Some((name, unit, value)) = failure.bound.as_deref().and_then(crate::lua_worker::bound)
+    else {
+        return Refusal::new(
+            "worker_failed",
+            Stage::Worker,
+            EXIT_WORKER,
+            format!(
+                "the Lua worker reported {} without a bound this front knows: {}",
+                failure.code, failure.message
+            ),
+            "reinstall ravel, and start the session again",
+        )
+        .source(file);
+    };
+    let (code, advice): (&'static str, &str) = if failure.code == "memory_limit" {
+        (
+            "memory_limit",
+            "make the configuration script hold less at one time; the worker ends at 1 GiB of heap",
+        )
+    } else {
+        (
+            "script_limit",
+            "make the configuration script do less: it runs at most 100,000,000 Lua instructions, \
+             and neither pcall nor a coroutine can raise or escape the bound",
+        )
+    };
+    let refusal = Refusal::new(
+        code,
+        Stage::Evaluation,
+        EXIT_REFUSED,
+        failure.message.clone(),
+        advice,
+    )
+    .source(file)
+    .bound(Bound {
+        name,
+        unit,
+        value,
+        origin: Origin::Fixed,
+    });
+    match failure.line {
+        Some(line) => refusal.location(line.to_string()),
+        None => refusal,
+    }
+}
+
 /// Judge and measure the context that `load_context` returned. A result with a
 /// `status` is no context: it is the configuration script's refusal, or it is malformed. (rhai)
 fn rhai_context(
@@ -248,7 +585,7 @@ fn rhai_context(
 
 /// The refusal for a failure the Rhai worker reported. The code and stage are
 /// the worker's, and a position in the entry becomes `LINE:COLUMN`. (rhai)
-fn script_refusal(failure: &ScriptFailure, source: &str, limits: &Limits) -> Refusal {
+fn script_refusal(failure: &ScriptFailure, source: &str, limits: &Limits, worker: &str) -> Refusal {
     let file = failure.file.as_deref().unwrap_or(source);
     let position = match (failure.line, failure.column) {
         (Some(line), Some(column)) => Some(format!("{line}:{column}")),
@@ -418,8 +755,7 @@ fn script_refusal(failure: &ScriptFailure, source: &str, limits: &Limits) -> Ref
                 Stage::Worker,
                 EXIT_WORKER,
                 format!(
-                    "the Rhai worker reported the code {other}, which this front does not \
-                     know: {}",
+                    "{worker} reported the code {other}, which this front does not know: {}",
                     failure.message
                 ),
                 "reinstall ravel, and start the session again",

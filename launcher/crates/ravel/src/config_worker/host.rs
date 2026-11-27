@@ -22,7 +22,7 @@ use serde_json::{Value, json};
 use sha2::{Digest as _, Sha256};
 use tokio::sync::oneshot;
 
-use super::convert::check_depth;
+use super::depth::check_depth;
 use super::discovery;
 use super::harness::{
     self, Executed, Plan, Request, RunRecord, RunSetup, Unavailable, cleanup_message,
@@ -30,7 +30,7 @@ use super::harness::{
 };
 use super::reader::{FileFailure, Reader, canonical, read_file};
 use super::{Bounds, MAX_MODULES, Module, Phase, Read, ScriptFailure};
-use crate::authority::RHAI_ENTRY_BYTES;
+use crate::authority::ENTRY_BYTES;
 use crate::context::{Measured, hex};
 use crate::environment::{Grants, Lookup};
 use crate::frame::FRONT_FRAME_BYTES;
@@ -87,6 +87,12 @@ pub(super) struct Surroundings {
     pub caller: Option<Measured>,
     /// How the CLI launches a harness run.
     pub setup: RunSetup,
+    /// How a report names a string of the language, such as "a Rhai string".
+    pub string: &'static str,
+    /// The extension a module path takes when its import names none.
+    pub module_extension: &'static str,
+    /// Whether discovery reports the adapter of each harness entry.
+    pub adapters: bool,
 }
 
 pub(super) struct Host {
@@ -111,6 +117,12 @@ pub(super) struct Host {
     modules: Vec<Module>,
     /// How the CLI launches a harness run.
     setup: RunSetup,
+    /// How a report names a string of the language.
+    string: &'static str,
+    /// The extension a module path takes when its import names none.
+    module_extension: &'static str,
+    /// Whether discovery reports the adapter of each harness entry.
+    adapters: bool,
     /// Every harness run of the evaluation, in order, for the notice.
     runs: Vec<RunRecord>,
     /// The runs that the runner launched, which the budget counts.
@@ -148,6 +160,9 @@ impl Host {
             directory,
             caller,
             setup,
+            string,
+            module_extension,
+            adapters,
         } = around;
         Host {
             reader,
@@ -161,6 +176,9 @@ impl Host {
             undecoded: 0,
             modules: Vec::new(),
             setup,
+            string,
+            module_extension,
+            adapters,
             runs: Vec::new(),
             launched: 0,
             flight: None,
@@ -173,8 +191,8 @@ impl Host {
     pub(super) async fn read_entry(&mut self, name: &str) -> Result<String, String> {
         let path = PathBuf::from(name);
         let sent = self.reader.run(move || {
-            let content = read_file(&path, RHAI_ENTRY_BYTES)
-                .map_err(|failure| describe(&failure, RHAI_ENTRY_BYTES, "an entry"))?;
+            let content = read_file(&path, ENTRY_BYTES)
+                .map_err(|failure| describe(&failure, ENTRY_BYTES, "an entry"))?;
             let source = String::from_utf8(content.bytes)
                 .map_err(|error| format!("is not valid UTF-8: {}", error.utf8_error()))?;
             let module = Module {
@@ -281,7 +299,10 @@ impl Host {
                 )),
                 Err(_) => failure(
                     "env_not_utf8",
-                    format!("the variable {name} does not hold UTF-8, which a Rhai string needs"),
+                    format!(
+                        "the variable {name} does not hold UTF-8, which {} needs",
+                        self.string
+                    ),
                 ),
             },
             Lookup::Unset => Answer::Reply(encode(
@@ -302,10 +323,11 @@ impl Host {
     async fn harnesses(&self, phase: Phase, site: &Site) -> Answer {
         let harnesses = self.directory.harnesses.clone();
         let cwd = self.cwd.clone();
+        let adapters = self.adapters;
         let path = std::env::var_os("PATH");
         let sent = self
             .reader
-            .run(move || discovery::harnesses(&harnesses, &cwd, path.as_deref()));
+            .run(move || discovery::harnesses(&harnesses, &cwd, path.as_deref(), adapters));
         match sent.await {
             Ok(value) => Answer::Reply(encode(
                 &json!({ "type": "reply", "status": "ok", "value": value }),
@@ -584,7 +606,7 @@ impl Host {
                 message,
             )))
         };
-        let target = module_path(given, Path::new(from));
+        let target = module_path(given, Path::new(from), self.module_extension);
         let shown = target.to_string_lossy().into_owned();
         let known: HashSet<String> = self
             .modules
@@ -620,8 +642,8 @@ impl Host {
 }
 
 /// The file an import names: relative to the directory of the importing file,
-/// with `.rhai` appended when the path has no extension.
-fn module_path(given: &str, from: &Path) -> PathBuf {
+/// with `extension` appended when the path has no extension.
+fn module_path(given: &str, from: &Path, extension: &str) -> PathBuf {
     let given = Path::new(given);
     let mut target = if given.is_absolute() {
         given.to_path_buf()
@@ -629,7 +651,7 @@ fn module_path(given: &str, from: &Path) -> PathBuf {
         from.parent().unwrap_or_else(|| Path::new("/")).join(given)
     };
     if target.extension().is_none() {
-        target.set_extension("rhai");
+        target.set_extension(extension);
     }
     target
 }
@@ -644,16 +666,15 @@ enum Loaded {
 }
 
 /// Read a module with the file rules of the entry: a regular UTF-8 file of at
-/// most [`RHAI_ENTRY_BYTES`]. A module that is already loaded is not read again.
+/// most [`ENTRY_BYTES`]. A module that is already loaded is not read again.
 /// The error is the end of a sentence about the module.
 fn load_module(target: &Path, known: &HashSet<String>) -> Result<Loaded, String> {
-    let name =
-        canonical(target).map_err(|failure| describe(&failure, RHAI_ENTRY_BYTES, "a module"))?;
+    let name = canonical(target).map_err(|failure| describe(&failure, ENTRY_BYTES, "a module"))?;
     if known.contains(&name) {
         return Ok(Loaded::Known(name));
     }
-    let content = read_file(Path::new(&name), RHAI_ENTRY_BYTES)
-        .map_err(|failure| describe(&failure, RHAI_ENTRY_BYTES, "a module"))?;
+    let content = read_file(Path::new(&name), ENTRY_BYTES)
+        .map_err(|failure| describe(&failure, ENTRY_BYTES, "a module"))?;
     let source = String::from_utf8(content.bytes)
         .map_err(|error| format!("is not valid UTF-8: {}", error.utf8_error()))?;
     let module = Module {

@@ -1,5 +1,6 @@
-//! The strict Rhai engine and the module contract (`docs/specs/configuration-evaluation.md`,
-//! *The configuration module* and *Request, context and selection*).
+//! The strict Rhai engine and the module contract (`docs/specs/rhai-configuration.md`,
+//! *The configuration module*, and `docs/specs/configuration-evaluation.md`,
+//! *Request, context and selection*).
 //!
 //! The worker hands this module one entry source and one request. It compiles
 //! the source, runs its top level once as a module, checks the exports and calls
@@ -557,7 +558,7 @@ pub(super) fn limit_failure(
             limit.name()
         ),
     )
-    .bound(limit);
+    .bound(limit.name());
     match position {
         Some(position) => at(failure, file, position),
         None => failure.at(file, None, None),

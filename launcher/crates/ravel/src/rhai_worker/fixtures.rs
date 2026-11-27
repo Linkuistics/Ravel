@@ -1,21 +1,10 @@
 //! Private launch seam for process-isolated unit fixtures. Never compiled into
 //! the installed executable; the native-main fixture normally uses its real role.
-use std::cell::RefCell;
 use std::fs;
 use std::os::unix::fs::PermissionsExt as _;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-thread_local! {
-    static EXECUTABLE: RefCell<Option<PathBuf>> = const { RefCell::new(None) };
-}
-
-pub(crate) fn executable() -> Option<PathBuf> {
-    EXECUTABLE.with(|value| value.borrow().clone())
-}
-
-pub(crate) fn use_executable(program: PathBuf) {
-    EXECUTABLE.with(|value| *value.borrow_mut() = Some(program));
-}
+pub(crate) use crate::config_worker::fixtures::use_executable;
 
 /// Libtest owns main and cannot dispatch argv[0]. Run the same role implementation
 /// through its ignored test, with exactly the environment the supervisor supplies.

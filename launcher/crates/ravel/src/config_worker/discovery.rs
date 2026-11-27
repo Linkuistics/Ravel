@@ -17,7 +17,14 @@ use crate::program;
 /// `ravel::harnesses()`: one map for each entry, in name order. The program
 /// resolves as a selected program resolves, and nothing runs. This looks at the
 /// filesystem, so the reader thread calls it.
-pub(super) fn harnesses(harnesses: &Harnesses, cwd: &Path, path: Option<&OsStr>) -> Value {
+/// With `adapters`, each map adds `adapter`, a string or null, as a Lua script
+/// reads it. A Rhai script never reads it, so its maps keep the 2.0.0 fields.
+pub(super) fn harnesses(
+    harnesses: &Harnesses,
+    cwd: &Path,
+    path: Option<&OsStr>,
+    adapters: bool,
+) -> Value {
     harnesses
         .iter()
         .map(|(name, harness)| {
@@ -34,14 +41,18 @@ pub(super) fn harnesses(harnesses: &Harnesses, cwd: &Path, path: Option<&OsStr>)
                 }
                 Err(_) => (Value::Null, json!("not_executable")),
             };
-            json!({
+            let mut entry = json!({
                 "name": name,
                 "program": harness.program,
                 "available": resolved.is_string(),
                 "resolved": resolved,
                 "reason": reason,
                 "capabilities": harness.capabilities,
-            })
+            });
+            if adapters {
+                entry["adapter"] = json!(harness.adapter.map(|adapter| adapter.name()));
+            }
+            entry
         })
         .collect()
 }

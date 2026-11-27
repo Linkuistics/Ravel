@@ -11,6 +11,8 @@ use std::collections::BTreeMap;
 
 use serde_json::{Map, Value};
 
+use crate::adapters::Adapter;
+
 /// A name has 1 to 64 lowercase letters, digits and dashes, and its first
 /// character is a letter or a digit.
 const NAME_MAX: usize = 64;
@@ -40,6 +42,9 @@ impl Problem {
 pub struct Harness {
     pub program: String,
     pub capabilities: Vec<String>,
+    /// The adapter that builds a Lua harness route on this entry. A Rhai script
+    /// never reads it.
+    pub adapter: Option<Adapter>,
 }
 
 /// The map under `harnesses` of the settings, entry by entry.
@@ -139,13 +144,25 @@ fn harness(name: &str, entry: &Value) -> Result<Harness, Problem> {
     if let Some(problem) = name_problem(name, "harnesses") {
         return Err(problem);
     }
-    let map = fields(entry, &location, &["program", "capabilities"])?;
+    let map = fields(entry, &location, &["program", "capabilities", "adapter"])?;
     let program = string(map, &location, "program")?
         .ok_or_else(|| Problem::new(format!("{location}.program"), "is required"))?
         .to_owned();
+    let adapter = string(map, &location, "adapter")?
+        .map(|name| {
+            Adapter::from_name(name).ok_or_else(|| {
+                let known: Vec<&str> = Adapter::ALL.iter().map(|adapter| adapter.name()).collect();
+                Problem::new(
+                    format!("{location}.adapter"),
+                    format!("holds {name:?}, which is not one of {}", known.join(", ")),
+                )
+            })
+        })
+        .transpose()?;
     Ok(Harness {
         program,
         capabilities: strings(map, &location, "capabilities")?,
+        adapter,
     })
 }
 
@@ -165,6 +182,11 @@ mod tests {
         assert_eq!(parsed["claude"].program, "claude");
         assert_eq!(parsed["claude"].capabilities, ["edit", "shell"]);
         assert!(parsed["bare"].capabilities.is_empty());
+        assert_eq!(parsed["bare"].adapter, None);
+        let adapted =
+            parse_harnesses(&json!({ "g": { "program": "gemini", "adapter": "gemini-cli" } }))
+                .unwrap();
+        assert_eq!(adapted["g"].adapter, Some(Adapter::GeminiCli));
         for (value, location) in [
             (json!(3), "harnesses"),
             (json!({ "A": { "program": "x" } }), "harnesses"),
@@ -183,6 +205,10 @@ mod tests {
             (
                 json!({ "a": { "program": "x", "args": [] } }),
                 "harnesses.a.args",
+            ),
+            (
+                json!({ "a": { "program": "x", "adapter": "pi" } }),
+                "harnesses.a.adapter",
             ),
         ] {
             assert_eq!(

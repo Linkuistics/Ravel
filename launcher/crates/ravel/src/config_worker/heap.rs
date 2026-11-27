@@ -1,5 +1,5 @@
 //! The counting allocator behind the heap bound of the worker
-//! (`docs/specs/configuration-evaluation.md`, *The Rhai worker*).
+//! (`docs/specs/configuration-evaluation.md`, *The configuration worker*).
 //!
 //! The binary installs [`Counting`] as its global allocator and counts every
 //! live byte, in the front as in the role. The count stays harmless until the
@@ -17,7 +17,7 @@ use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicUsize, Ordering::Relaxed};
 
 use serde_json::json;
 
-use super::{Limit, ScriptFailure};
+use super::{HEAP_BOUND, ScriptFailure};
 use crate::worker::CHANNEL_FD;
 
 /// The exit status of a worker that ended at the heap bound. The failure frame
@@ -41,9 +41,10 @@ static REPORT_LEN: AtomicUsize = AtomicUsize::new(0);
 static BREACHED: AtomicBool = AtomicBool::new(false);
 
 /// Bound the live bytes of this process to `bytes` from now on. The role calls
-/// it once, before it runs any configuration script code.
-pub fn arm(bytes: usize) {
-    let frame = Box::leak(report(bytes).into_boxed_slice());
+/// it once, before it runs any configuration script code. `worker` names the
+/// worker in the report, such as "the Rhai worker".
+pub fn arm(bytes: usize, worker: &str) {
+    let frame = Box::leak(report(bytes, worker).into_boxed_slice());
     REPORT_LEN.store(frame.len(), Relaxed);
     REPORT.store(frame.as_mut_ptr(), Relaxed);
     BOUND.store(bytes, Relaxed);
@@ -51,13 +52,13 @@ pub fn arm(bytes: usize) {
 
 /// The `memory_limit` failure as a whole frame: the four-byte big-endian length
 /// and the JSON body that `frame::read_frame` reads.
-fn report(bytes: usize) -> Vec<u8> {
-    let failure = ScriptFailure::new(
+fn report(bytes: usize, worker: &str) -> Vec<u8> {
+    let mut failure = ScriptFailure::new(
         "memory_limit",
         "evaluation",
-        format!("the Rhai worker's heap reached the bound of {bytes} bytes"),
-    )
-    .bound(Limit::Heap);
+        format!("{worker}'s heap reached the bound of {bytes} bytes"),
+    );
+    failure.bound = Some(HEAP_BOUND.to_owned());
     let body = serde_json::to_vec(&json!({ "type": "failure", "failure": failure.to_json() }))
         .expect("a failure frame encodes");
     let length = u32::try_from(body.len()).expect("a short frame");
@@ -159,12 +160,12 @@ unsafe impl GlobalAlloc for Counting {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::config_worker::Reply;
     use crate::frame::read_frame;
-    use crate::rhai_worker::Reply;
 
     #[test]
     fn the_prepared_report_is_a_frame_the_front_reads_as_a_memory_limit_failure() {
-        let frame = report(1 << 30);
+        let frame = report(1 << 30, "the Rhai worker");
         let value = read_frame(frame.as_slice(), frame.len()).unwrap();
         match Reply::from_frame(&value) {
             Some(Reply::Failure(failure)) => {

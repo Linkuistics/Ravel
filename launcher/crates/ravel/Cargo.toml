@@ -21,6 +21,12 @@ keyed-launch = { path = "../keyed-launch" }
 libc = "0.2"
 tempfile = "3.10"
 rhai = { version = "=1.27.0", features = ["compact_str"] }
+# The Lua runtime of the Lua worker: PUC Lua 5.5.1, compiled into bin/ravel
+# (`docs/specs/lua-configuration.md`, *Runtime and bindings*).
+# https://docs.rs/crate/mlua/0.12.3/source/Cargo.toml.orig
+mlua = { version = "=0.12.3", features = ["lua55", "vendored"] }
+# The C interface under mlua, pinned with it.
+mlua-sys = { version = "=0.14.0", default-features = false }
 # The evaluation phase serves the worker from a current-thread runtime, and the
 # reader thread has one of its own.
 # https://docs.rs/tokio/1/tokio/runtime/struct.Builder.html#method.new_current_thread
@@ -28,6 +34,9 @@ tokio = { version = "1", features = ["rt", "net", "time", "macros", "sync", "io-
 
 [build-dependencies]
 sha2 = "0.10"
+# The Lua source that mlua-sys compiles. Cargo shares one release of a build
+# dependency across the graph, so this line pins the build of mlua-sys.
+lua-src = "=551.1.1"
 
 # Private fixture seam: forwards the runner's off-by-default fault feature.
 [features]

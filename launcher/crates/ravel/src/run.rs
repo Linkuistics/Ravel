@@ -14,9 +14,9 @@ use serde_json::json;
 
 use crate::choice::{self, Selected};
 use crate::cli::RunArgs;
+use crate::config_worker::harness::RunSetup;
 use crate::environment::{CONFIG_RUN, LAUNCH_CONTROLS};
 use crate::refusal::{EXIT_MALFORMED, EXIT_REFUSED, EXIT_WORKER, Failure, Refusal, Stage};
-use crate::rhai_worker::harness::RunSetup;
 use crate::signal_state;
 use crate::skills::launch::SKILL_DIRECTORIES;
 
@@ -94,11 +94,13 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
                 .map_err(|error| failed("session_channel_unavailable", error))?,
         );
         if args.json {
-            let worker = &choice.worker;
-            let worker = json!({"path": worker.path, "version": worker.package_version, "buildId": worker.build_id, "rhaiVersion": worker.rhai_version});
+            let worker = choice.worker.to_json();
+            // A Lua harness route without an effort has none, and its notice
+            // shows null; a Rhai selection always has one.
+            let effort = Some(&choice.command.effort).filter(|effort| !effort.is_empty());
             let mut notice = json!({"schemaVersion": 2, "selection": {
             "provider": choice.command.provider, "model": choice.command.model,
-            "effort": choice.command.effort, "reason": choice.command.reason,
+            "effort": effort, "reason": choice.command.reason,
         }, "config": {"path": choice.entry.path, "version": choice.version},
         "worker": worker,
         "selectionMs": choice.elapsed.as_millis(), "context": choice.context.as_ref().map(|context| context.to_json(true)),
@@ -113,17 +115,17 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
             notice["config"]["modules"] = choice
                 .modules
                 .iter()
-                .map(crate::rhai_worker::Module::to_json)
+                .map(crate::config_worker::Module::to_json)
                 .collect();
             notice["reads"] = choice
                 .reads
                 .iter()
-                .map(crate::rhai_worker::Read::to_json)
+                .map(crate::config_worker::Read::to_json)
                 .collect();
             notice["harnessRuns"] = choice
                 .runs
                 .iter()
-                .map(crate::rhai_worker::harness::RunRecord::to_json)
+                .map(crate::config_worker::harness::RunRecord::to_json)
                 .collect();
             // Counts and digests of both prompts, never their text
             // (`docs/specs/skill-discovery.md`, *Diagnostics*).
@@ -137,15 +139,22 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
             for bound in choice.inputs.limits.budgets.bounds() {
                 notice["bounds"][bound.name] = bound.to_json();
             }
+            // The arguments of a selection whose prompt Ravel places, with
+            // `<prompt>` in each place and no prompt body.
+            if let Some(shown) = &choice.command.shown {
+                notice["selection"]["args"] = json!(shown);
+            }
             selection_notice = Some(notice);
         } else {
             eprint!("{}", choice.diagnostics.to_text());
+            let effort = if choice.command.effort.is_empty() {
+                "none"
+            } else {
+                &choice.command.effort
+            };
             eprintln!(
                 "ravel: starting provider {}, model {}, effort {} for kind {:?}",
-                choice.command.provider,
-                choice.command.model,
-                choice.command.effort,
-                choice.inputs.kind
+                choice.command.provider, choice.command.model, effort, choice.inputs.kind
             );
         }
 

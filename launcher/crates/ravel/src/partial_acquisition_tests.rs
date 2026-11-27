@@ -563,7 +563,7 @@ fn partial_acquisition_cleanup_fixture() {
     {
         let selected = crate::choice::choose_prepared(
             crate::choice::prepare(&args.selection).unwrap(),
-            &crate::rhai_worker::harness::RunSetup::default(),
+            &crate::config_worker::harness::RunSetup::default(),
         );
         eprintln!("Selected={}", selected.is_ok());
         assert_eq!(

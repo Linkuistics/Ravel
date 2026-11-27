@@ -1,15 +1,19 @@
 //! Route and supervise a session through the generic Rhai worker.
+mod adapters;
 mod authority;
 mod cancellation;
 mod choice;
 mod cli;
 mod config;
+mod config_worker;
 mod context;
 mod environment;
 mod frame;
 mod harness_entries;
 mod inputs;
+mod languages;
 mod limits;
+mod lua_worker;
 #[cfg(test)]
 #[path = "../../keyed-launch/src/native_barrier.rs"]
 mod native_barrier;
@@ -20,6 +24,7 @@ mod refusal;
 mod rhai_worker;
 mod run;
 mod schema;
+mod selection;
 mod settings;
 mod signal_state;
 mod skills;
@@ -48,6 +53,12 @@ fn main() -> ExitCode {
         .is_some_and(|arg0| arg0 == rhai_worker::ARG0)
     {
         return rhai_worker::role::run();
+    }
+    if std::env::args_os()
+        .next()
+        .is_some_and(|arg0| arg0 == lua_worker::ARG0)
+    {
+        return lua_worker::role::run();
     }
     let arguments: Vec<OsString> = std::env::args_os().collect();
     // Only a command line that did not parse, or whose words are never parsed,

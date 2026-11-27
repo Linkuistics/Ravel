@@ -14,7 +14,7 @@ use std::io::{self, Read, Write};
 
 use serde_json::Value;
 
-use crate::authority::RHAI_ENTRY_BYTES;
+use crate::authority::ENTRY_BYTES;
 use crate::inputs::{PARAMS_LIMIT, PROMPT_LIMIT, TASK_ID_LIMIT};
 use crate::limits::{CONTEXT_MAX_BYTES, MESSAGE_BYTES};
 
@@ -37,8 +37,7 @@ const EVALUATE_ENVELOPE_BYTES: u64 = 1024 * 1024;
 /// value. The caller's context travels twice: in `request.context` and as the
 /// delivered context in `selectContext`. Each encodes to at most the context
 /// budget, so it does not escape again.
-const EVALUATE_BYTES: u64 = ESCAPE
-    * (RHAI_ENTRY_BYTES + 2 * PROMPT_LIMIT as u64 + TASK_ID_LIMIT as u64)
+const EVALUATE_BYTES: u64 = ESCAPE * (ENTRY_BYTES + 2 * PROMPT_LIMIT as u64 + TASK_ID_LIMIT as u64)
     + 2 * ESCAPE * PARAMS_LIMIT as u64
     + 2 * CONTEXT_MAX_BYTES
     + DESCRIPTOR_BYTES

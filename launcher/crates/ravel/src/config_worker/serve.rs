@@ -106,6 +106,8 @@ impl Watch<'_> {
 /// What the evaluation is of, and how to describe the worker if it breaks.
 pub(super) struct Setup<'a> {
     pub program: &'a Path,
+    /// How a report names the worker, such as "the Rhai worker".
+    pub worker: &'a str,
     pub rebuild: &'a str,
     /// The canonical path of the entry, which the reader thread reads.
     pub entry: &'a str,
@@ -127,6 +129,7 @@ pub(super) async fn serve(
 ) -> Result<Served, Conversation> {
     let Setup {
         program,
+        worker,
         rebuild,
         entry,
         unreadable,
@@ -180,7 +183,7 @@ pub(super) async fn serve(
             .await?
             .map_err(|error| match error {
                 error @ (FrameError::TooLarge(..) | FrameError::NotJson(_)) => {
-                    broken(format!("the Rhai worker sent a malformed frame: {error}"))
+                    broken(format!("{worker} sent a malformed frame: {error}"))
                 }
                 other => Conversation::failed(other, true),
             })?;
@@ -189,7 +192,9 @@ pub(super) async fn serve(
                 if length > message.saturating_add(ENVELOPE) {
                     return Err(broken("a host frame passed the message bound".to_owned()));
                 }
-                let called = watch.until(during_call(&stream, host.call(&frame))).await;
+                let called = watch
+                    .until(during_call(&stream, (worker, rebuild), host.call(&frame)))
+                    .await;
                 // A stop drops the call, and a harness run that the call was
                 // waiting for goes on until it is asked to stop.
                 let answer = match called {
@@ -323,18 +328,19 @@ fn finish(reply: Reply, delivered: Option<Delivered>, host: Host) -> Result<Serv
 /// The script is synchronous, so a worker with a call in progress sends nothing.
 async fn during_call<T>(
     stream: &UnixStream,
+    named: (&str, &str),
     call: impl Future<Output = T>,
 ) -> Result<T, Conversation> {
     tokio::select! {
         biased;
-        interrupted = unexpected(stream) => Err(interrupted),
+        interrupted = unexpected(stream, named) => Err(interrupted),
         done = call => Ok(done),
     }
 }
 
 /// Resolve when the channel has something to read or has closed, neither of
 /// which a worker waiting for a reply does.
-async fn unexpected(stream: &UnixStream) -> Conversation {
+async fn unexpected(stream: &UnixStream, (worker, rebuild): (&str, &str)) -> Conversation {
     loop {
         if let Err(error) = stream.readable().await {
             return Conversation::Ended(FrameError::Io(error));
@@ -346,12 +352,11 @@ async fn unexpected(stream: &UnixStream) -> Conversation {
                     "worker_failed",
                     Stage::Worker,
                     EXIT_WORKER,
-                    "the Rhai worker sent a message while a host call was in progress, \
-                         which a synchronous script cannot do"
-                        .to_owned(),
-                    "reinstall ravel, and start the session again; the Rhai worker is the \
-                         ravel binary itself, so it differs only when that file was replaced \
-                         while ravel ran",
+                    format!(
+                        "{worker} sent a message while a host call was in progress, which a \
+                         synchronous script cannot do"
+                    ),
+                    rebuild,
                 ));
             }
             Err(error) if error.kind() == ErrorKind::WouldBlock => {}
@@ -407,7 +412,7 @@ mod tests {
     use std::time::{Duration, Instant as StdInstant};
 
     use super::*;
-    use crate::rhai_worker::reader::Reader;
+    use crate::config_worker::reader::Reader;
 
     fn runtime() -> tokio::runtime::Runtime {
         tokio::runtime::Builder::new_current_thread()
@@ -463,7 +468,12 @@ mod tests {
         let outcome = runtime().block_on(async {
             let stream = UnixStream::from_std(ours).unwrap();
             theirs.write_all(&[0]).unwrap();
-            during_call(&stream, std::future::pending::<()>()).await
+            during_call(
+                &stream,
+                ("the worker", "rebuild"),
+                std::future::pending::<()>(),
+            )
+            .await
         });
         match outcome {
             Err(Conversation::Broken(refusal)) => assert_eq!(refusal.code, "worker_failed"),
@@ -477,7 +487,12 @@ mod tests {
         let outcome = runtime().block_on(async {
             let stream = UnixStream::from_std(ours).unwrap();
             drop(theirs);
-            during_call(&stream, std::future::pending::<()>()).await
+            during_call(
+                &stream,
+                ("the worker", "rebuild"),
+                std::future::pending::<()>(),
+            )
+            .await
         });
         assert!(matches!(
             outcome,
@@ -490,7 +505,7 @@ mod tests {
         let (ours, _theirs) = pair();
         let outcome = runtime().block_on(async {
             let stream = UnixStream::from_std(ours).unwrap();
-            during_call(&stream, async { 7 }).await
+            during_call(&stream, ("the worker", "rebuild"), async { 7 }).await
         });
         assert!(matches!(outcome, Ok(7)));
     }

@@ -14,8 +14,13 @@ pub struct Command {
     pub args: Vec<String>,
     pub provider: String,
     pub model: String,
+    /// The owner's effort label. A Lua harness route without an effort has
+    /// none, and leaves it empty; a Rhai selection always has one.
     pub effort: String,
     pub reason: String,
+    /// The arguments with `<prompt>` in each place of the prompt, for the
+    /// notice. Only a selection whose prompt Ravel places has them.
+    pub shown: Option<Vec<String>>,
 }
 
 const SELECTED_FIELDS: [&str; 7] = [
@@ -173,6 +178,7 @@ pub fn judge_result(result: Value, kind: &str, source: &str) -> Result<Command, 
         model: nonblank("model")?,
         effort: nonblank("effort")?,
         reason: nonblank("reason")?,
+        shown: None,
     })
 }
 

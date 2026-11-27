@@ -18,8 +18,9 @@ use serde_json::{Value, json};
 use super::bridge::{Bridge, Link};
 use super::engine::{self, Entry, Latch};
 use super::{
-    BUILD_ID, Bounds, EXIT_ROLE_REFUSED, Limit, PROTOCOL, RHAI_VERSION, Reply, ScriptFailure, heap,
+    BUILD_ID, Bounds, EXIT_ROLE_REFUSED, Limit, PROTOCOL, RHAI_VERSION, Reply, ScriptFailure,
 };
+use crate::config_worker::heap;
 use crate::frame::{FRONT_FRAME_BYTES, read_frame, write_frame};
 use crate::worker::CHANNEL_FD;
 
@@ -63,7 +64,10 @@ fn serve() -> Result<(), Stop> {
         take_channel().ok_or_else(|| Stop::refused("descriptor 3 is not the protocol socket"))?;
     // Bound the heap before the first configuration script byte arrives, so no configuration script code
     // ever runs unbounded.
-    heap::arm(usize::try_from(Limit::Heap.value()).unwrap_or(usize::MAX));
+    heap::arm(
+        usize::try_from(Limit::Heap.value()).unwrap_or(usize::MAX),
+        "the Rhai worker",
+    );
     let hello = json!({
         "type": "hello",
         "protocol": PROTOCOL,

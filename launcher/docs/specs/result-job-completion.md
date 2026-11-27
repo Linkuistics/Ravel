@@ -1,9 +1,9 @@
 # Result-job completion
 
-This contract applies to the current Rhai path.
+This contract applies to the configuration worker of each evaluated language, Lua and Rhai. Both workers use the same front, supervision and teardown.
 The linked acquisition, correction and native-entry receipts record earlier pinned revisions, including the retired TypeScript implementation.
-Their observations qualify those revisions and targets. They do not establish conformance of the current Rhai evaluator.
-Current command-line acceptance checks use a real Rhai configuration script and fake launched programs.
+Their observations qualify those revisions and targets. They do not establish conformance of the current evaluators.
+Current command-line acceptance checks use real Lua and Rhai configuration scripts and fake launched programs.
 
 <!-- tc: pending because the completion contract exceeds 60 hard findings and this reconciliation changes other sections -->
 
@@ -160,7 +160,7 @@ even when cancellation is the primary outcome.
 
 <!-- tc: depart synonym-rotation because confirmed reap is an observed lifecycle fact and checked removal is a separate resource operation -->
 The evaluator SHALL require confirmed worker reap before returning a successful
-evaluation. A successful Rhai conversation plus a teardown wait error is worker failure, with exit 5.
+evaluation. A successful worker conversation plus a teardown wait error is worker failure, with exit 5.
 It cannot reach command resolution, successful selection or a managed launch. Any confirmed exit status meets the reap
 prerequisite. It need not be status zero. A timeout, configuration refusal, protocol
 failure or output-bound breach keeps its existing classification when cleanup
@@ -176,7 +176,7 @@ directory. No managed launch follows an unconfirmed reap or a failed required
 directory cleanup. An unconfirmed reap is uncertainty, not evidence that the
 worker remains alive or that it is gone. Failure reports the worker identity,
 failed operation and recovery advice without pretending that an unsuccessful
-wait can establish a successful cleanup. The Rhai worker cannot launch a child. Harness-run cleanup follows the
+wait can establish a successful cleanup. A configuration worker cannot launch a child. Harness-run cleanup follows the
 [configuration evaluation contract](configuration-evaluation.md#cancellation-and-deadlines).
 
 ### Cleanup after partial acquisition
@@ -314,7 +314,7 @@ delivered to the launcher follow its cancellation policy.
 <!-- tc: on -->
 
 The launcher must establish its child-watching state before **any** child it
-needs to reap, including the Rhai worker. Inherited ignored SIGCHLD or
+needs to reap, including the configuration worker. Inherited ignored SIGCHLD or
 SA_NOCLDWAIT cannot silently remove the reap prerequisite. Any repair is host
 state owned for the launcher lifetime.
 
@@ -367,8 +367,8 @@ known protection and every failure report through explicit settlement. No new
 child is admitted after a failed transition.
 
 Output-reader shielding is checked
-before creation and lasts until each thread exits. The file-reader thread of a
-Rhai evaluation takes the same shield. A failed block, creation or creator
+before creation and lasts until each thread exits. The file-reader thread of an
+evaluation takes the same shield, in either language. A failed block, creation or creator
 restore refuses the evaluation before any host call runs.
 
 Bounded diagnostic
@@ -460,7 +460,7 @@ independent adoption.
 
 ## Test seams for the repair contract
 
-Retain the agreed public CLI with a real Rhai configuration script and fake managed jobs,
+Retain the agreed public CLI with a real configuration script and fake managed jobs,
 transport/real-process boundary and runner/PTY boundary. Existing private process
 waiting is the enabling point for cancellation followed by observation or reap
 failure. The justified new private controls cover evaluator teardown reports before success admission, allocator-local post-creation failure and cleanup reports.
@@ -519,7 +519,7 @@ retain the closed comparison's funding/history and remaining cost, delivery,
 search, runtime and whole-replacement lifecycle questions. Association support
 does not establish complete settlement or runtime conformance.
 
-Use the already agreed CLI with a real Rhai configuration script and fake launched
+Use the already agreed CLI with a real configuration script and fake launched
 programs, transport/real-process tests, and runner/terminal tests. Any touched composition must retain first-writer and anchored-read checks, nesting and publication/cancellation overlap.
 It must retain combined result/cleanup failure diagnostics and precedence, late-signal handoff, descendant cleanup, reap and terminal recovery. An unrelated ending is a discriminating interface case. Source
 reasoning and diagrams establish no runtime preservation, external adoption

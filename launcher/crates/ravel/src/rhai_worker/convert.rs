@@ -1,4 +1,4 @@
-//! The one converter between Rhai values and JSON (`docs/specs/configuration-evaluation.md`,
+//! The one converter between Rhai values and JSON (`docs/specs/rhai-configuration.md`,
 //! *Conversion at the boundary*).
 //!
 //! Every value that crosses between the script and the front is JSON data, and
@@ -8,24 +8,7 @@
 use rhai::{Array, Dynamic, Map};
 use serde_json::{Number, Value};
 
-/// How deep arrays and maps may nest. `serde_json` refuses to read a frame
-/// nested past 128 levels, so a deeper value would break the protocol instead
-/// of refusing at its location.
-pub const MAX_DEPTH: usize = 100;
-
-/// A value the table refuses, with where it is and why.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Refused {
-    /// The location, such as `result.args[2]`.
-    pub path: String,
-    pub reason: String,
-}
-
-impl std::fmt::Display for Refused {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}: {}", self.path, self.reason)
-    }
-}
+pub use crate::config_worker::depth::{MAX_DEPTH, Refused, check_depth};
 
 /// The JSON form of `value`, whose location is `root` in a refusal.
 pub fn to_json(value: &Dynamic, root: &str) -> Result<Value, Refused> {
@@ -54,35 +37,6 @@ pub fn from_json(value: &Value) -> Dynamic {
             Dynamic::from_map(map)
         }
     }
-}
-
-/// Refuse a JSON value that nests deeper than [`MAX_DEPTH`], at the location of
-/// the first container past it. This is the bound of `to_json` for a value that
-/// arrives as JSON, such as a file that `read_json` parsed.
-pub fn check_depth(value: &Value, root: &str) -> Result<(), Refused> {
-    fn walk(value: &Value, path: &mut Path) -> Result<(), Refused> {
-        match value {
-            Value::Array(items) => {
-                too_deep(path)?;
-                for (index, item) in items.iter().enumerate() {
-                    path.enter(format_args!("[{index}]"));
-                    walk(item, path)?;
-                    path.leave();
-                }
-            }
-            Value::Object(fields) => {
-                too_deep(path)?;
-                for (key, item) in fields {
-                    path.enter(format_args!(".{key}"));
-                    walk(item, path)?;
-                    path.leave();
-                }
-            }
-            _ => {}
-        }
-        Ok(())
-    }
-    walk(value, &mut Path::new(root))
 }
 
 /// The location of the value being converted, built up as the walk descends.
