@@ -10,9 +10,11 @@
 //!
 //! The module owns the engine (`engine`), the converter (`convert`), the checks
 //! of the configuration table and of routes (`routes`), the `ravel` table
-//! (`ravel`) and the link to the front (`link`).
+//! (`ravel`), the kind that a model routes (`decide`) and the link to the front
+//! (`link`).
 
 mod convert;
+mod decide;
 mod engine;
 pub mod front;
 mod link;

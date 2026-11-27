@@ -42,5 +42,9 @@ GNU/Linux link.
 ## Notes
 
 - `llm.lua` needs `ravel.decide`, which `lua-decision-k38` delivers first.
+- Since `lua-decision-k38`, the Lua notice carries `decision`: the kind, the
+  outcome and the chosen name, or `null`. A Rhai notice has no such member.
+  The Lua notice still says schema version 2, and the move to version 3 is
+  this leaf's work.
 - The build without Rhai and its Lua tests belong to
   `configuration-parity-k21`, which follows this leaf.

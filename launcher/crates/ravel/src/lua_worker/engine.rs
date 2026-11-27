@@ -21,6 +21,7 @@ use mlua::{
 use serde_json::{Value, json};
 
 use super::convert::{self, Kit, Place, type_name};
+use super::decide::{self, Decision};
 use super::routes;
 use super::{FUNCTION_DEPTH, HOOK_EVERY, INSTRUCTIONS, INSTRUCTIONS_BOUND, link, ravel};
 use crate::config_worker::{Bounds, Phase, Reply, ScriptFailure};
@@ -96,6 +97,9 @@ pub struct State {
     loading: RefCell<Vec<String>>,
     /// Where the last error that reached the worker was raised.
     located: RefCell<Option<(String, u64)>>,
+    /// The checked snapshot of each decision that `ravel.decide` made, by the
+    /// index that the kit records for it.
+    pub decisions: RefCell<Vec<Rc<Decision>>>,
 }
 
 /// One evaluation's input, from the evaluate frame.
@@ -188,6 +192,7 @@ fn run(
         modules: RefCell::new(HashMap::new()),
         loading: RefCell::new(Vec::new()),
         located: RefCell::new(None),
+        decisions: RefCell::new(Vec::new()),
     });
     let call = globals(&lua, &state).map_err(internal)?;
 
@@ -286,6 +291,15 @@ fn run(
                     ));
                 }
             }
+            // A model chooses the route from the menu. The menu holds route
+            // tables, which the decision checked, so the result is final.
+            Lua_::Table(table) if state.kit.decision(&Lua_::Table(table.clone())).is_some() => {
+                let decision = decide::of(&state, &Lua_::Table(table))
+                    .expect("the kit indexes only decisions that the state holds");
+                let route = decide::run(&lua, &state, &decision, request, &reason)
+                    .map_err(|failure| at_entry(*failure, &state))?;
+                return Ok(selection(&config.version, route));
+            }
             Lua_::Table(table) if state.kit.is_refusal(&Lua_::Table(table.clone())) => {
                 return Ok(selection(
                     &config.version,
@@ -320,8 +334,8 @@ fn run(
                         "selection_malformed",
                         "selection",
                         format!(
-                            "{reason}: a route value is a route table, a function or a refusal, and \
-                             the function returned {}",
+                            "{reason}: a route value is a route table, a function, a decision or a \
+                             refusal, and the function returned {}",
                             type_name(&other)
                         ),
                     ),
@@ -407,15 +421,26 @@ fn kit(lua: &Lua) -> mlua::Result<Kit> {
     let joined = sealed("joined argument")?;
     let prompt = lua.create_table()?;
     let prompt_meta = sealed("ravel.prompt")?;
-    let marks = lua.create_table()?;
     let weak = lua.create_table()?;
     weak.raw_set("__mode", "k")?;
-    marks.set_metatable(Some(weak))?;
+    let marks = lua.create_table()?;
+    marks.set_metatable(Some(weak.clone()))?;
+    let decisions = lua.create_table()?;
+    decisions.set_metatable(Some(weak))?;
+    let decision = sealed("decision")?;
+    decision.raw_set(
+        "__newindex",
+        lua.create_function(|_, _: MultiValue| -> mlua::Result<()> {
+            Err(mlua::Error::runtime("a decision holds no field"))
+        })?,
+    )?;
     let kit = Kit {
         null,
         prompt: prompt.clone(),
         joined: joined.clone(),
         refusal: sealed("refusal")?,
+        decision,
+        decisions,
         marks,
     };
     for metatable in [&prompt_meta, &joined] {

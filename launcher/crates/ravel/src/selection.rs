@@ -21,6 +21,10 @@ pub const PROMPT_PLACE: &str = "<prompt>";
 #[derive(Debug)]
 pub struct Judged {
     pub command: Command,
+    /// What the notice reports about a model-chosen route: the kind, the
+    /// outcome and the chosen name, or `null` for any other route
+    /// (`docs/specs/lua-configuration.md`, *A kind that a model routes*).
+    pub decision: Value,
 }
 
 /// Judge the selection document of a language whose specification has prompt
@@ -59,6 +63,7 @@ pub fn judge(
             )),
         }
     };
+    let decision = decision(fields, &malformed)?;
     match fields.get("status").and_then(Value::as_str) {
         Some("refused") => {
             only(fields, &["status", "code", "message", "remedy"], &malformed)?;
@@ -86,6 +91,7 @@ pub fn judge(
                     "directories",
                     "args",
                     "reason",
+                    "decision",
                 ],
                 &malformed,
             )?;
@@ -142,6 +148,7 @@ pub fn judge(
                     reason: text("reason")?,
                     shown: Some(shown),
                 },
+                decision,
             })
         }
         Some("selected") => {
@@ -149,6 +156,7 @@ pub fn judge(
                 fields,
                 &[
                     "status", "program", "args", "provider", "model", "effort", "reason",
+                    "decision",
                 ],
                 &malformed,
             )?;
@@ -205,6 +213,7 @@ pub fn judge(
                     reason: text("reason")?,
                     shown: Some(shown),
                 },
+                decision,
             })
         }
         _ => Err(malformed(
@@ -212,6 +221,32 @@ pub fn judge(
             "`status` must be \"selected\" or \"refused\"".to_owned(),
         )),
     }
+}
+
+/// The `decision` member of a selected route: an object of the strings `kind`,
+/// `outcome` and `choice`, or `null` when the route has none. A refusal never
+/// carries one.
+fn decision(
+    fields: &Map<String, Value>,
+    malformed: &impl Fn(&str, String) -> Refusal,
+) -> Result<Value, Refusal> {
+    let Some(given) = fields.get("decision") else {
+        return Ok(Value::Null);
+    };
+    let well_formed = given.as_object().is_some_and(|members| {
+        members.len() == 3
+            && ["kind", "outcome", "choice"]
+                .iter()
+                .all(|name| members.get(*name).is_some_and(Value::is_string))
+    });
+    if !well_formed || fields.get("status") != Some(&Value::from("selected")) {
+        return Err(malformed(
+            "result.decision",
+            "`decision` belongs to a selected route, and holds the strings kind, outcome and choice"
+                .to_owned(),
+        ));
+    }
+    Ok(given.clone())
 }
 
 enum Part<'a> {

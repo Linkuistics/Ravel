@@ -249,6 +249,10 @@ pub struct ScriptFailure {
     pub source: Option<String>,
     /// For `source_too_large`: the `max_bytes` the read passed, if it passed one.
     pub max_bytes: Option<u64>,
+    /// A remedy that depends on what happened, which only the worker knows,
+    /// such as the outcome of a Lua decision (`decision_failed`) or the part of
+    /// a route that an adapter cannot write (`route_unsupported`).
+    pub remedy: Option<String>,
 }
 
 impl ScriptFailure {
@@ -265,6 +269,7 @@ impl ScriptFailure {
             bound: None,
             source: None,
             max_bytes: None,
+            remedy: None,
         }
     }
 
@@ -296,6 +301,7 @@ impl ScriptFailure {
             ("path", &self.path),
             ("bound", &self.bound),
             ("source", &self.source),
+            ("remedy", &self.remedy),
         ] {
             if let Some(value) = value {
                 map.insert(name.into(), json!(value));
@@ -329,6 +335,7 @@ impl ScriptFailure {
             bound: text("bound"),
             source: text("source"),
             max_bytes: number("maxBytes"),
+            remedy: text("remedy"),
         })
     }
 }
@@ -397,6 +404,10 @@ mod tests {
         let failure = Reply::Failure(
             ScriptFailure::new("selection_threw", "selection", "boom").at("p.rhai", Some(3), None),
         );
+        assert_eq!(Reply::from_frame(&failure.to_frame()), Some(failure));
+        let mut remedied = ScriptFailure::new("decision_failed", "selection", "no entry");
+        remedied.remedy = Some("give the decision a fallback".to_owned());
+        let failure = Reply::Failure(remedied);
         assert_eq!(Reply::from_frame(&failure.to_frame()), Some(failure));
         assert_eq!(Reply::from_frame(&json!({ "type": "other" })), None);
     }

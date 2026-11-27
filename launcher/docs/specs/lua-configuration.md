@@ -630,7 +630,15 @@ nonblank description in `when`. The description tells the model when the entry
 fits.
 
 `sees` can name `kind`, `cwd`, `params`, `taskId` and `context`. `fallback`
-names an entry of the menu. Ravel checks a fixed decision at load.
+names an entry of the menu.
+
+`ravel.decide` checks its fields when the script calls it. A mistake ends the
+evaluation as `host_request_invalid`, as for every function of `ravel`. The
+report names the field, such as `choose.quick.route.efort`, and the line of the
+call. The script calls a fixed decision in the load phase. Ravel therefore
+checks a fixed decision at load, and its mistake refuses every kind. The
+decision keeps the checked routes, so a later change to a base table does not
+change it.
 
 The deciding model reads one text on standard input, in this order:
 
@@ -680,6 +688,15 @@ reason of the route names the outcome. Without a fallback, the kind refuses as
 `decision_failed`, exit 3. The remedy names the outcome and the setting to
 change, such as `budgets.harnessRuns` or `timeoutMs`. No route is chosen in
 silence.
+
+When a menu route has its own `reason`, the route keeps it. The notice reports
+the outcome in every case.
+
+The harness entry of `ask` needs an adapter, and that adapter must write the
+route of `ask`. Otherwise the kind refuses as `route_unsupported`, exit 3,
+with or without a fallback. A harness route at the launch refuses in the same
+way. Such a refusal reports a mistake in the configuration, not an outcome of
+the run. Ravel checks it at step 3, after the budget and the time.
 
 The reserve leaves time for the teardown of a run that reaches its deadline. It
 also leaves one second for the answer, the check and the fallback. Work between

@@ -32,6 +32,10 @@ pub struct Choice {
     pub entry: ConfigEntry,
     /// The command `select` returned, exactly.
     pub command: Command,
+    /// The `decision` member of a Lua notice: the kind, the outcome and the
+    /// chosen name of a model-chosen route, or JSON `null`. A Rhai evaluation
+    /// has `None`, and its notice has no such member.
+    pub decision: Option<Value>,
     /// The file its program resolved to.
     pub executable: Executable,
     /// The context selection saw, when there was one: a loader's result, or
@@ -233,6 +237,7 @@ fn evaluate_and_resolve_rhai(
         inputs,
         entry,
         command,
+        decision: None,
         executable,
         // What `load_context` returned, or else the caller's own document.
         context: evaluation.delivered.or(context),
@@ -322,7 +327,7 @@ fn evaluate_and_resolve_lua(
     };
     let judged = selection::judge(&result, &inputs.kind, &source, &inputs.directory, &prompt)
         .map_err(refuse)?;
-    let command = judged.command;
+    let (command, decision) = (judged.command, judged.decision);
     cancellation::check(&source).map_err(refuse)?;
     let path = std::env::var_os("PATH");
     let executable = program::resolve(&command.program, &source, &inputs.cwd, path.as_deref())
@@ -334,6 +339,7 @@ fn evaluate_and_resolve_lua(
         inputs,
         entry,
         command,
+        decision: Some(decision),
         executable,
         context: evaluation.delivered.or(context),
         modules: evaluation.modules,
@@ -505,6 +511,22 @@ fn lua_refusal(failure: &ScriptFailure, source: &str, inputs: &Inputs) -> Refusa
                  the keys 1 to n, strings, finite numbers, booleans and ravel.null, nested at most \
                  100 levels; mark an empty table with ravel.array() or ravel.object()"
             ),
+        ),
+        // The worker writes the remedy of a decision, because it names the
+        // outcome and the setting to change, or the part an adapter cannot write.
+        "decision_failed" => (
+            "decision_failed",
+            Stage::Selection,
+            failure.remedy.clone().unwrap_or_else(|| {
+                format!("give the decision in {file} a fallback, or change the setting that the outcome names")
+            }),
+        ),
+        "route_unsupported" => (
+            "route_unsupported",
+            Stage::Selection,
+            failure.remedy.clone().unwrap_or_else(|| {
+                format!("route the deciding model in {file} to a harness entry with an adapter")
+            }),
         ),
         "script_limit" | "memory_limit" => return lua_limit_refusal(failure, file),
         _ => return script_refusal(failure, source, &inputs.limits, "the Lua worker"),

@@ -143,16 +143,20 @@ pub fn config(kit: &Kit, value: &Lua_) -> Result<Config, Problem> {
     })
 }
 
-/// Check a route value that the configuration table holds directly.
+/// Check a route value that the configuration table holds directly. A
+/// decision was checked when `ravel.decide` made it, and its snapshot cannot
+/// change, so a decision of this evaluation passes as it is.
 fn fixed(kit: &Kit, value: &Lua_, path: &str) -> Result<(), Problem> {
     match value {
         Lua_::Function(_) => Ok(()),
         Lua_::Table(_) if kit.is_refusal(value) => Ok(()),
+        Lua_::Table(_) if kit.decision(value).is_some() => Ok(()),
         Lua_::Table(table) => route(kit, table, path, "config_invalid").map(drop),
         other => Err(Problem::new(
             "config_invalid",
             format!(
-                "{path}: expected a route value (a route table, a function or a refusal), got {}",
+                "{path}: expected a route value (a route table, a function, a decision or a \
+                 refusal), got {}",
                 type_name(other)
             ),
         )),
@@ -197,7 +201,7 @@ fn string_fields(
 
 /// The refusal of an unknown field `name` at `prefix`, naming a known field one
 /// or two edits away.
-fn unknown_field(prefix: &str, name: &str, known: &[&str]) -> String {
+pub(super) fn unknown_field(prefix: &str, name: &str, known: &[&str]) -> String {
     let near = known
         .iter()
         .map(|candidate| (distance(name, candidate), *candidate))
@@ -236,7 +240,7 @@ fn shown(value: &Lua_) -> String {
     }
 }
 
-fn nonblank(value: &Lua_, path: &str) -> Result<String, Problem> {
+pub(super) fn nonblank(value: &Lua_, path: &str) -> Result<String, Problem> {
     match value {
         Lua_::String(text) => {
             let text = text.to_str().map_err(|_| {

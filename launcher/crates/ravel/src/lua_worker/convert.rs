@@ -25,6 +25,12 @@ pub struct Kit {
     pub joined: Table,
     /// The metatable of a refusal.
     pub refusal: Table,
+    /// The metatable of a decision, which only `ravel.decide` sets.
+    pub decision: Table,
+    /// The index of each decision's checked snapshot in the worker's state,
+    /// by decision, with weak keys. A script never reaches this table, so
+    /// `rawset` on a decision changes nothing that the run reads.
+    pub decisions: Table,
     /// The marks of `ravel.array` and `ravel.object`, by table, with weak keys.
     pub marks: Table,
 }
@@ -74,6 +80,19 @@ impl Kit {
 
     pub fn is_refusal(&self, value: &Lua_) -> bool {
         matches!(value, Lua_::Table(table) if Self::has_metatable(table, &self.refusal))
+    }
+
+    /// The index of the snapshot of a decision that this evaluation made.
+    pub fn decision(&self, value: &Lua_) -> Option<usize> {
+        match value {
+            Lua_::Table(table) if Self::has_metatable(table, &self.decision) => {
+                match self.decisions.raw_get::<Lua_>(table.clone()).ok()? {
+                    Lua_::Integer(index) => usize::try_from(index).ok(),
+                    _ => None,
+                }
+            }
+            _ => None,
+        }
     }
 }
 

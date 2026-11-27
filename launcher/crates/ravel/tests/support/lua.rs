@@ -77,6 +77,25 @@ impl Sandbox {
         fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
         Recorded { dir }
     }
+
+    /// A harness `name` for a harness run, on the private `PATH`. It records
+    /// each argument and its standard input as [`Sandbox::recording`] does, then
+    /// runs the shell `body`, such as one that prints a scripted answer or one
+    /// that never exits.
+    pub fn deciding(&self, name: &str, body: &str) -> Recorded {
+        let dir = self.tmp.join(format!("{name}.record"));
+        fs::create_dir_all(&dir).unwrap();
+        let script = self.bin.join(name);
+        write(
+            &script,
+            &format!(
+                "#!/bin/sh\n: > {dir:?}/started\ni=0\nfor arg in \"$@\"; do\n  printf '%s' \"$arg\" > \
+                 {dir:?}/$i\n  i=$((i + 1))\ndone\ncat > {dir:?}/stdin\n{body}\n"
+            ),
+        );
+        fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+        Recorded { dir }
+    }
 }
 
 /// A configuration table with the given `kinds` body and extra fields.

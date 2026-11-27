@@ -251,6 +251,13 @@ end"#,
         let refuse = lua.create_function(move |lua, args: MultiValue| refuse(lua, &state, args))?;
         ravel.raw_set("refuse", refuse)?;
     }
+    {
+        let state = Rc::clone(state);
+        let decide = lua.create_function(move |lua, args: MultiValue| {
+            super::decide::create(lua, &state, args)
+        })?;
+        ravel.raw_set("decide", decide)?;
+    }
     for (name, shape) in [("array", Shape::Array), ("object", Shape::Object)] {
         let state = Rc::clone(state);
         let mark = lua.create_function(move |lua, args: MultiValue| {
@@ -337,7 +344,7 @@ fn protocol<T>(state: &State, what: &str, why: &str) -> mlua::Result<T> {
 }
 
 /// Ask the front, or end the evaluation when there is no front.
-fn ask(state: &State, what: &str, frame: &Value) -> mlua::Result<Value> {
+pub(super) fn ask(state: &State, what: &str, frame: &Value) -> mlua::Result<Value> {
     match link::ask(frame) {
         Ok(answer) => Ok(answer),
         Err(why) => protocol(state, what, &why),
@@ -587,12 +594,9 @@ fn run_harness(lua: &Lua, state: &State, args: MultiValue) -> mlua::Result<Multi
             }
         }
     }
-    let mut frame = host_frame(lua, state, FUNCTION);
-    frame["harness"] = json!(harness);
-    frame["args"] = json!(words);
-    match fields.get("stdin") {
-        None => {}
-        Some(Value::String(stdin)) => frame["stdin"] = json!(stdin),
+    let stdin = match fields.get("stdin") {
+        None => None,
+        Some(Value::String(stdin)) => Some(stdin.as_str()),
         Some(_) => {
             return Err(invalid(
                 lua,
@@ -602,12 +606,10 @@ fn run_harness(lua: &Lua, state: &State, args: MultiValue) -> mlua::Result<Multi
                 "it must be a string",
             ));
         }
-    }
-    match fields.get("timeoutMs") {
-        None => {}
-        Some(Value::Number(ms)) if ms.as_i64().is_some_and(|ms| ms >= 1) => {
-            frame["timeoutMs"] = json!(ms)
-        }
+    };
+    let timeout_ms = match fields.get("timeoutMs") {
+        None => None,
+        Some(Value::Number(ms)) if ms.as_u64().is_some_and(|ms| ms >= 1) => ms.as_u64(),
         Some(_) => {
             return Err(invalid(
                 lua,
@@ -617,6 +619,34 @@ fn run_harness(lua: &Lua, state: &State, args: MultiValue) -> mlua::Result<Multi
                 "it must be a positive integer",
             ));
         }
+    };
+    let value = send_run(lua, state, harness, words, stdin, timeout_ms)?;
+    ok(
+        lua,
+        record(lua, &state.kit, "harness run", RUN_FIELDS, &value)?,
+    )
+}
+
+/// Send one harness run of checked arguments to the front, and return the
+/// result map. A frame over the message bound ends the evaluation. `ravel.decide`
+/// runs its deciding model through this too.
+pub(super) fn send_run(
+    lua: &Lua,
+    state: &State,
+    harness: &str,
+    args: &[Value],
+    stdin: Option<&str>,
+    timeout_ms: Option<u64>,
+) -> mlua::Result<Value> {
+    const FUNCTION: &str = "run_harness";
+    let mut frame = host_frame(lua, state, FUNCTION);
+    frame["harness"] = json!(harness);
+    frame["args"] = json!(args);
+    if let Some(stdin) = stdin {
+        frame["stdin"] = json!(stdin);
+    }
+    if let Some(ms) = timeout_ms {
+        frame["timeoutMs"] = json!(ms);
     }
     let size = serde_json::to_vec(&frame).map_or(u64::MAX, |bytes| bytes.len() as u64);
     if size > state.bounds.message_bytes {
@@ -633,10 +663,7 @@ fn run_harness(lua: &Lua, state: &State, args: MultiValue) -> mlua::Result<Multi
     }
     let answer = ask(state, FUNCTION, &frame)?;
     match (status(&answer), answer.get("value")) {
-        (Some("ok"), Some(value)) => ok(
-            lua,
-            record(lua, &state.kit, "harness run", RUN_FIELDS, value)?,
-        ),
+        (Some("ok"), Some(value)) => Ok(value.clone()),
         _ => protocol(state, FUNCTION, "a run reply has no value"),
     }
 }
@@ -665,20 +692,7 @@ fn headless_args(lua: &Lua, state: &State, args: MultiValue) -> mlua::Result<Mul
             "it is a command route, and only a harness route has an adapter",
         ));
     };
-    let mut frame = host_frame(lua, state, "harnesses");
-    frame["call"] = json!("harnesses");
-    let answer = ask(state, "harnesses", &frame)?;
-    let adapter = answer
-        .get("value")
-        .and_then(Value::as_array)
-        .and_then(|entries| {
-            entries
-                .iter()
-                .find(|entry| entry.get("name").and_then(Value::as_str) == Some(harness))
-        })
-        .and_then(|entry| entry.get("adapter").and_then(Value::as_str))
-        .and_then(Adapter::from_name);
-    let Some(adapter) = adapter else {
+    let Some(adapter) = adapter_of(lua, state, harness)? else {
         return Err(invalid(
             lua,
             state,
@@ -689,6 +703,37 @@ fn headless_args(lua: &Lua, state: &State, args: MultiValue) -> mlua::Result<Mul
             ),
         ));
     };
+    let built = headless_of(adapter, &selection)
+        .map_err(|unsupported| invalid(lua, state, FUNCTION, "route", &unsupported.message))?;
+    let list = lua.create_table()?;
+    for (index, word) in built.iter().enumerate() {
+        list.raw_set(index + 1, word.as_str())?;
+    }
+    state.kit.set_mark(&list, Shape::Array)?;
+    ok(lua, Lua_::Table(list))
+}
+
+/// The adapter of the harness entry `harness`, as discovery reports it, or
+/// `None` when settings hold no such entry or the entry names no adapter.
+pub(super) fn adapter_of(lua: &Lua, state: &State, harness: &str) -> mlua::Result<Option<Adapter>> {
+    let answer = ask(state, "harnesses", &host_frame(lua, state, "harnesses"))?;
+    Ok(answer
+        .get("value")
+        .and_then(Value::as_array)
+        .and_then(|entries| {
+            entries
+                .iter()
+                .find(|entry| entry.get("name").and_then(Value::as_str) == Some(harness))
+        })
+        .and_then(|entry| entry.get("adapter").and_then(Value::as_str))
+        .and_then(Adapter::from_name))
+}
+
+/// The headless arguments that `adapter` writes for a checked harness route.
+pub(super) fn headless_of(
+    adapter: Adapter,
+    selection: &Value,
+) -> Result<Vec<String>, adapters::Unsupported> {
     let strings = |field: &str| -> Vec<String> {
         selection
             .get(field)
@@ -703,7 +748,7 @@ fn headless_args(lua: &Lua, state: &State, args: MultiValue) -> mlua::Result<Mul
             .unwrap_or_default()
     };
     let (directories, route_args) = (strings("directories"), strings("args"));
-    let built = adapters::headless(
+    adapters::headless(
         adapter,
         &adapters::Route {
             model: selection["model"].as_str().unwrap_or_default(),
@@ -712,13 +757,6 @@ fn headless_args(lua: &Lua, state: &State, args: MultiValue) -> mlua::Result<Mul
             args: &route_args,
         },
     )
-    .map_err(|unsupported| invalid(lua, state, FUNCTION, "route", &unsupported.message))?;
-    let list = lua.create_table()?;
-    for (index, word) in built.iter().enumerate() {
-        list.raw_set(index + 1, word.as_str())?;
-    }
-    state.kit.set_mark(&list, Shape::Array)?;
-    ok(lua, Lua_::Table(list))
 }
 
 /// `ravel.refuse { code, message, remedy }`: a refusal, which is a route value.

@@ -15,3 +15,11 @@ threads-required = "num-test-threads"
 [[profile.default.overrides]]
 filter = "binary(rhai_request) & test(/frame/)"
 threads-required = "num-test-threads"
+
+# The deadline cases of `lua_decision` measure a run that times out against
+# the whole deadline of a decision, which keeps a reserve of six seconds. A
+# loaded run can delay the worker past that reserve, so these cases take the
+# whole run's slots in the same way.
+[[profile.default.overrides]]
+filter = "binary(lua_decision) & test(/deadline|timeout|time_to_spare|little_time/)"
+threads-required = "num-test-threads"

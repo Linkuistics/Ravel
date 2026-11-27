@@ -144,6 +144,13 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
             if let Some(shown) = &choice.command.shown {
                 notice["selection"]["args"] = json!(shown);
             }
+            // The kind, the outcome and the chosen name of a model-chosen
+            // route, never the model's answer or reason. Only a Lua notice has
+            // the member (`docs/specs/configuration-evaluation.md`,
+            // *Diagnostics, notices and results*).
+            if let Some(decision) = &choice.decision {
+                notice["decision"] = decision.clone();
+            }
             selection_notice = Some(notice);
         } else {
             eprint!("{}", choice.diagnostics.to_text());

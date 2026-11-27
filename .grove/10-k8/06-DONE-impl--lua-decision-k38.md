@@ -43,3 +43,34 @@ runs a harness.
 - The default `budgets.harnessRuns` is 0, so most tests raise it in settings.
 - The reserve is the kill-grace of the runner, `run::ESCALATION.kill_grace`,
   and one second.
+
+## Decisions (running log)
+
+- **A malformed argument to `ravel.decide` ends the evaluation as
+  `host_request_invalid`.** The spec's rule for every function of `ravel`
+  says so, and `ravel.refuse` already follows it. The report names
+  `ravel.decide`, the field path, such as `choose.quick.route.efort`, and the
+  line of the call. A fixed decision is called in the load phase, so its
+  mistake refuses every kind there.
+- **A decision is a sealed, empty table with a checked snapshot behind it.**
+  `ravel.decide` merges and checks `ask` and each menu route when it is called,
+  and it keeps the results as JSON in the worker. A later change to a shared
+  base table therefore cannot change a decision. The check of the
+  configuration table accepts a decision only when this evaluation made it.
+- **The `ask` route needs an entry with an adapter when the decision runs.**
+  A missing entry, an entry without an adapter or a route that the adapter
+  cannot write refuses as `route_unsupported`, with or without a fallback.
+  It is the owner's mistake, as it is for an ordinary harness route at the
+  launch, and not an outcome of the run. Ravel checks it only after the budget
+  and the time, because the steps of the spec run no adapter before step 3.
+- **A menu route keeps a reason that the owner wrote.** Ravel writes the reason
+  only when the route has none, as for every other route. The `decision`
+  member of the notice reports the outcome in every case.
+- **The notice gains `decision` for a Lua evaluation only.** It is the kind,
+  the outcome and the chosen name, or `null`. A Rhai notice stays as in 2.0.
+  The move of the Lua notice to schema version 3 belongs to
+  `lua-isolation-k40`, which owns the notices.
+- **A worker failure can carry its own remedy.** `decision_failed` and
+  `route_unsupported` need a remedy that depends on the outcome or on the
+  adapter. `ScriptFailure` gains an optional `remedy`, which the frame writes
+  only when it is set, so a Rhai frame does not change.
