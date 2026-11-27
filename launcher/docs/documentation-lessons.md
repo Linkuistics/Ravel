@@ -1970,6 +1970,54 @@ Those three Lua files name no Rhai file.
 **Check:** Run `task rhai:isolation`. In another project, search the shared
 files beside a removable module for the paths of that module.
 
+### L105. Back a claim of absence with a check that finds the thing where it exists
+
+The Lua specification said that a release needs no separate Lua installation.
+The release smoke ran a Lua evaluation on each target, but a Lua evaluation
+succeeds just as well with a Lua library from the system. The owner's Mac
+holds LuaJIT, and the Linux floor image holds Lua 5.1 for `rpm`. So the
+evaluation alone did not show the claim.
+
+When a document claims that a product needs no X, name the check that shows
+the absence on each target. The check must also find X in a subject that
+holds it, in the same environment. Otherwise a check that cannot see X at
+all reads the same as a product without X.
+
+**Source:** Session evidence, `configuration-parity-k21`, 2026-11-27.
+
+**Ravel application:** The release smoke lists the libraries that the dynamic
+loader loads for `bin/ravel`, and none may be a Lua library. On Linux, the
+same listing of the floor image's `rpm` must name `liblua-5.1`. The installed
+Lua case returns `_VERSION`, which must be `Lua 5.5`. The shared
+specification's *Installed layout and delivery* states the check.
+
+**Check:** Run `task release:smoke`. Each target prints the number of
+libraries and the control. In another project, find each "needs no" or
+"without" claim in a specification, and name the check and its control.
+
+### L106. State what each placement of a discovered file does to the owner's live setup
+
+The owner comparison needed a Lua translation of the owner's `config.rhai`.
+Ravel discovers `config.lua` and `config.rhai` in one directory and refuses
+when both exist. The question about the location of the translation named
+that effect: a copy beside `config.rhai` would stop each Grove session under
+the next Ravel release. The owner chose the subdirectory at once.
+
+A program can discover a file by its name or its place. When a question asks
+where to put such a file, state what each option does to the owner's live
+sessions. Say what happens now and what happens after the next release.
+
+**Source:** Owner evidence, a choice in `configuration-parity-k21` on
+2026-11-27. The owner chose `~/.config/ravel/lua/config.lua`, the recommended
+option.
+
+**Ravel application:** `task rhai:parity` reads the translation from that
+subdirectory by default. The shared specification's *Test seams* gives the
+reason.
+
+**Check:** Before a question about a file location, list the programs that
+discover files there. Give the rule of each program.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
