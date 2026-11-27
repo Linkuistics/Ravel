@@ -1854,6 +1854,31 @@ sample requires. The sample now copies the first line of that run.
 **Check:** Run the case of each sample of output once with the built program.
 Compare the printed line with the sample, character by character.
 
+### L100. Run a citation check over every citing file, not over one change
+
+A citation check that follows one change reads only what that change touched.
+It finds the citations of the moved sections, in the source that the change
+edited. A test comment cites the same sections, and the change did not edit
+it. A citation can also name a section that the cited specification does
+not hold at all.
+Run the check of L96 over every source and test file, and over every cited
+specification. Classify each finding by hand, because one parenthesis can
+cite two documents.
+
+**Source:** Session evidence, `lua-isolation-k40`, 2026-11-27.
+
+**Ravel application:** `lua-routing-k20` ran the check of L96 after the split.
+This leaf ran it again over `crates/ravel/src`, `crates/ravel/tests` and
+`build.rs`. It found six Rhai tests that still cited *The Rhai worker*,
+*Migration* or *The configuration module* in
+`launcher/docs/specs/configuration-evaluation.md`. It also found three
+comments in `inputs.rs`, `limits.rs` and `signal_state.rs` that cited
+*Command interface*, *Bounded context* and *Execution and authority* in
+`session-execution.md`. That specification has none of those sections.
+
+**Check:** Run the citation check over all tracked source and test files.
+Expect the false alarms of L96, and read each finding beside the headings.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
