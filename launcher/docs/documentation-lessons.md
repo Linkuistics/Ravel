@@ -1596,6 +1596,27 @@ These dispositions concern session analysis recorded in the task mandate. They a
 | Figure and link checks need failing controls, including checks of external addresses. | Accept from the absent-image and 404 observations. L35/L39. |
 | Browser snapshots belong outside the working copy. | Retain as a precaution from k79's candidate report. This session did not reproduce that browser write. L47. |
 
+### L96. Check code citations of a specification after its sections move
+
+A code comment cites a section of a specification by its title. When a
+section moves to another specification, the comment still reads well, and no
+build or test fails. Only a check of each citation against the headings finds
+the stale reference.
+List every cited title with its file, and compare it with the headings of that
+file. Give the check a positive control: a citation that you know is stale.
+
+**Source:** Session evidence, `lua-routing-k20`, 2026-11-27.
+
+**Ravel application:** The Rhai sections of
+`launcher/docs/specs/configuration-evaluation.md` moved to
+`rhai-configuration.md`. The check found code that still cited
+*The configuration module* and *Conversion at the boundary* in the shared
+specification. It also gave false alarms. A requirement heading carries the
+prefix "Requirement:", and one parenthesis can cite two specifications.
+
+**Check:** Run the citation check after a split. Find the known stale
+citation, and classify each other finding by hand.
+
 ## Owner-decision audit
 
 The audit baseline is `0f16c8e38f8d`, before this leaf's own running log and this document.
