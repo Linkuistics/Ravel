@@ -1810,6 +1810,50 @@ keeps the reason that the owner wrote.
 **Check:** For each fallback in a specification, list the failures that can
 reach it. The text must give each one the fallback or a refusal code.
 
+### L98. State how two ordered rules interact, and test each remedy by following it
+
+A specification can give rules in an order, such as "refuse a collision" and
+then "a field of the route replaces the field of a base". A reader expects the
+later rule to settle the case that the earlier rule refuses. The order alone
+does not tell the reader that the later rule never applies to that case.
+Where a later rule seems to rescue a case that an earlier rule refuses, say in
+one sentence whether it does. A remedy in a refusal message has the same
+risk. Follow each remedy once, and check that the refusal goes away.
+
+**Source:** Session evidence, `lua-bounds-k39`, 2026-11-27.
+
+**Ravel application:** *Base routes* in `launcher/docs/specs/lua-configuration.md`
+refuses two bases that set one field, and then lets the route's own field
+replace a base's field. The owner agreed that no order settles a collision.
+The code refused correctly, but its remedy said "set the field in the route
+itself", which still refuses. An engine test found it. The remedy now says to
+remove the field from one base, and the spec states the interaction.
+
+**Check:** Find each case that an earlier rule refuses and a later rule seems
+to allow. For each remedy text, write a test.
+The test applies the remedy and expects no refusal.
+
+### L99. Copy a sample refusal in a specification from a run of the built program
+
+A sample of output in a specification has no check behind it. When the code
+changes the format, the sample stays as it was, and every check still passes.
+L64 covers a book fragment that goes stale after its example changes. Here, a
+change to the code makes the sample stale, and the specification's own example
+does not change.
+Make a sample refusal from one run of the built program, and copy its line
+exactly. When a change touches a message, run the sample again.
+
+**Source:** Session evidence, `lua-bounds-k39`, 2026-11-27.
+
+**Ravel application:** The sample in *Misspelt and invalid fields* of
+`launcher/docs/specs/lua-configuration.md` was stale. It showed
+`config.lua: kinds.review: unknown field "efort"`. The built Ravel prints `kinds.review.efort: unknown
+field "efort"`, which names the field's whole path, as the rule above the
+sample requires. The sample now copies the first line of that run.
+
+**Check:** Run the case of each sample of output once with the built program.
+Compare the printed line with the sample, character by character.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
