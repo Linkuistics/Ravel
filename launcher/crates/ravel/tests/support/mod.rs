@@ -100,6 +100,40 @@ impl Run {
         serde_json::from_str(self.stderr.lines().last().expect("refusal")).unwrap()
     }
 }
+/// The pid of the worker whose `arg0` is `arg0` and whose parent is `front`,
+/// once it runs. `ps` shows the `arg0` of a role as its command.
+pub fn worker_named(front: u32, arg0: &str) -> i32 {
+    use std::time::{Duration, Instant};
+    let deadline = Instant::now() + Duration::from_secs(10);
+    loop {
+        let table = Command::new("ps")
+            .args(["-A", "-o", "pid=,ppid=,command="])
+            .output()
+            .expect("ps runs");
+        let table = String::from_utf8_lossy(&table.stdout).into_owned();
+        let found = table.lines().find_map(|line| {
+            let mut fields = line.split_whitespace();
+            let pid: i32 = fields.next()?.parse().ok()?;
+            let parent: u32 = fields.next()?.parse().ok()?;
+            (parent == front && fields.next() == Some(arg0)).then_some(pid)
+        });
+        if let Some(pid) = found {
+            return pid;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "no worker of {front} in\n{table}"
+        );
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+/// Whether no process has the id `pid`.
+pub fn gone(pid: i32) -> bool {
+    // SAFETY: signal zero only tests whether the process exists.
+    unsafe { libc::kill(pid, 0) == -1 }
+}
+
 pub fn text(path: &Path) -> String {
     path.to_str().unwrap().to_owned()
 }

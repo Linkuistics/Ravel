@@ -252,7 +252,10 @@ Ravel merges a route table by these rules:
 3. A field that the route table writes itself replaces the field of its bases.
 4. Ravel checks the merged table as one route table.
 
-The bases have no order, so no order settles a collision. Array fields, such as
+The bases have no order, so no order settles a collision. A field that the
+route table writes itself does not settle a collision either, because rule 2
+refuses before rule 3 applies. The remedy is to remove the field from one base.
+Array fields, such as
 `args`, follow the same rules: the route's own array replaces the array of its
 bases. A base nests at most 8 levels deep. A deeper nesting, or a base that
 contains itself, refuses as `route_conflict`.
@@ -535,7 +538,7 @@ message names it.
 **Example** (the refusal of a misspelt field)
 
 ```text
-ravel: refused (config_invalid, stage load): config.lua: kinds.review: unknown field "efort" (did you mean "effort"?)
+ravel: refused (config_invalid, stage load): kinds.review.efort: unknown field "efort" (did you mean "effort"?)
 ```
 
 Ravel checks the fields of a table in the order of their names, so the first
@@ -1168,7 +1171,16 @@ A fake deciding harness prints a scripted answer.
 The Lua engine tests supplement this seam. They cover the converter, the
 merge of base routes and the field checks. The hostile classes run the
 instruction, heap, coroutine, close-handler, finaliser and pattern cases, each
-with a firing control.
+with a firing control. Each test also runs the same script with a harmless
+amount, and that script launches its route.
+
+A firing control is a test that fails when a change removes its safeguard. The
+Taskfile task `test:lua-bounds:mutants` removes each safeguard in a scratch
+copy of the sources, such as the global hook replaced by a hook on one thread.
+Then it runs the test that names the class, and that test must fail. The safeguard of a
+finaliser that a script adds after `setmetatable` is Lua's own rule, so no
+source change removes it. Its test proves instead that the collector freed the
+table, so the finaliser had its chance and did not run.
 
 The comparison of the owner's configuration and the build without Rhai are
 the seams of the shared specification. The opt-in smoke tasks prove each

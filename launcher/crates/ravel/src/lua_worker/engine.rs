@@ -397,7 +397,7 @@ fn install_hook(lua: &Lua) -> mlua::Result<()> {
 }
 
 /// The values the converter recognises, each with a protected metatable.
-fn kit(lua: &Lua) -> mlua::Result<Kit> {
+pub(super) fn kit(lua: &Lua) -> mlua::Result<Kit> {
     let sealed = |name: &str| -> mlua::Result<Table> {
         let metatable = lua.create_table()?;
         metatable.raw_set("__metatable", false)?;

@@ -345,8 +345,8 @@ fn merge(
             if let Some(first) = origin.get(&name) {
                 return Err(conflict(format!(
                     "{path}: the bases {first} and {at} both set the field \"{name}\", and no order \
-                     settles which one applies; set \"{name}\" in the route itself, or remove it from \
-                     one base"
+                     settles which one applies; remove \"{name}\" from one of them, because a field \
+                     that the route sets itself does not settle a collision between its bases"
                 )));
             }
             origin.insert(name.clone(), at.clone());
@@ -395,6 +395,11 @@ fn check(
     let mut selection = serde_json::Map::new();
     selection.insert("status".into(), json!("selected"));
     for (name, value) in fields {
+        // Each route kind has its own fields, so a field of the other kind,
+        // such as `directories` in a command route, is unknown here.
+        if !known.contains(&name.as_str()) {
+            return Err(problem(unknown_field(&format!("{path}."), name, known)));
+        }
         let at = format!("{path}.{name}");
         let checked = match name.as_str() {
             "harness" | "program" | "provider" | "model" | "effort" | "reason" => {
@@ -520,9 +525,293 @@ pub fn too_deep(path: &str) -> Problem {
     )
 }
 
+/// The engine tests of the configuration table, the merge of base routes and
+/// the field checks (`docs/specs/lua-configuration.md`, *Test seams*).
 #[cfg(test)]
 mod tests {
+    use mlua::Lua;
+
     use super::*;
+
+    /// The value of the Lua expression `source`, with the kit of the worker.
+    fn value(source: &str) -> (Lua, Kit, Lua_) {
+        let lua = Lua::new();
+        let kit = super::super::engine::kit(&lua).unwrap();
+        let value = lua.load(format!("return {source}")).eval().unwrap();
+        (lua, kit, value)
+    }
+
+    /// The checked route of the route table `source` at `kinds.x`, or the code
+    /// and message of its refusal.
+    fn merged(source: &str) -> Result<Value, (&'static str, String)> {
+        merged_as(source, "config_invalid")
+    }
+
+    fn merged_as(source: &str, code: &'static str) -> Result<Value, (&'static str, String)> {
+        let (_lua, kit, value) = value(source);
+        let Lua_::Table(table) = value else {
+            panic!("{source} is no table")
+        };
+        route(&kit, &table, "kinds.x", code).map_err(|problem| (problem.code, problem.message))
+    }
+
+    /// `n` base routes, each the only base of the next, with `model` innermost.
+    fn chain(n: usize) -> String {
+        let mut route = "{ model = \"m\" }".to_owned();
+        for _ in 0..n {
+            route = format!("{{ {route} }}");
+        }
+        format!(
+            "(function() local inner = {route} return {{ inner, harness = \"h\", provider = \"p\" }} \
+             end)()"
+        )
+    }
+
+    #[test]
+    fn a_route_takes_the_fields_of_its_bases_and_its_own_field_replaces_theirs() {
+        let route = merged(
+            "(function() local opus = { harness = \"claude\", provider = \"anthropic\", model = \"opus\", \
+             args = { \"--a\" } } local high = { effort = \"high\" } return { opus, high, model = \"own\", \
+             args = { \"--b\" } } end)()",
+        )
+        .unwrap();
+        assert_eq!(
+            route,
+            json!({ "status": "selected", "harness": "claude", "provider": "anthropic",
+                    "model": "own", "effort": "high", "directories": [], "args": ["--b"] })
+        );
+    }
+
+    #[test]
+    fn a_base_is_merged_by_the_same_rules_first() {
+        let route = merged(
+            "(function() local root = { harness = \"h\", provider = \"p\", model = \"root\" } \
+             local mid = { root, model = \"mid\" } return { mid } end)()",
+        )
+        .unwrap();
+        assert_eq!(route["model"], "mid", "{route}");
+    }
+
+    #[test]
+    fn two_bases_that_set_one_field_conflict_and_the_refusal_names_both() {
+        let (code, message) =
+            merged("{ { harness = \"h\", provider = \"p\", model = \"a\" }, { model = \"b\" } }")
+                .unwrap_err();
+        assert_eq!(code, "route_conflict");
+        assert!(
+            message.starts_with(
+                "kinds.x: the bases kinds.x[1] and kinds.x[2] both set the field \"model\""
+            ),
+            "{message}"
+        );
+        // A field that the route sets itself does not settle the collision,
+        // as the owner agreed on 2026-11-27: no order settles it.
+        let (code, message) = merged(
+            "{ { harness = \"h\", provider = \"p\", model = \"a\" }, { model = \"b\" }, model = \"c\" }",
+        )
+        .unwrap_err();
+        assert_eq!(code, "route_conflict");
+        assert!(
+            message.ends_with("does not settle a collision between its bases"),
+            "{message}"
+        );
+    }
+
+    #[test]
+    fn bases_nest_8_levels_and_a_ninth_or_a_cycle_conflicts() {
+        assert_eq!(merged(&chain(7)).unwrap()["model"], "m");
+        let (code, message) = merged(&chain(8)).unwrap_err();
+        assert_eq!(code, "route_conflict");
+        assert!(
+            message.ends_with("the base routes nest deeper than 8 levels"),
+            "{message}"
+        );
+        let (code, message) = merged(
+            "(function() local base = { harness = \"h\" } base[1] = base \
+             return { base, provider = \"p\", model = \"m\" } end)()",
+        )
+        .unwrap_err();
+        assert_eq!(code, "route_conflict");
+        assert_eq!(message, "kinds.x[1][1]: a base route contains itself");
+    }
+
+    #[test]
+    fn a_malformed_list_of_bases_is_invalid() {
+        assert_eq!(
+            merged("{ [2] = { harness = \"h\" }, provider = \"p\", model = \"m\" }").unwrap_err(),
+            (
+                "config_invalid",
+                "kinds.x: the base routes must run from 1 without a hole, but base 1 is missing"
+                    .to_owned()
+            )
+        );
+        assert_eq!(
+            merged("{ \"claude\", provider = \"p\", model = \"m\" }").unwrap_err(),
+            (
+                "config_invalid",
+                "kinds.x[1]: a base route is a route table, got a string".to_owned()
+            )
+        );
+    }
+
+    #[test]
+    fn a_route_holds_exactly_one_of_harness_and_program() {
+        let (code, message) =
+            merged("{ harness = \"h\", program = \"p\", provider = \"p\", model = \"m\" }")
+                .unwrap_err();
+        assert_eq!(code, "config_invalid");
+        assert!(message.ends_with("this one holds both"), "{message}");
+        assert_eq!(
+            merged("{ harnes = \"h\", provider = \"p\", model = \"m\" }")
+                .unwrap_err()
+                .1,
+            "kinds.x.harnes: unknown field \"harnes\" (did you mean \"harness\"?)"
+        );
+        assert!(
+            merged("{ provider = \"p\", model = \"m\" }")
+                .unwrap_err()
+                .1
+                .ends_with("this one holds neither")
+        );
+    }
+
+    #[test]
+    fn each_field_is_checked_in_the_order_of_the_names_with_the_code_of_its_origin() {
+        // `effort` sorts before `model`, so its type is the first refusal.
+        assert_eq!(
+            merged("{ harness = \"h\", provider = \"p\", model = 1, effort = 2 }").unwrap_err(),
+            (
+                "config_invalid",
+                "kinds.x.effort: expected a string, got an integer".to_owned()
+            )
+        );
+        assert_eq!(
+            merged_as(
+                "{ harness = \"h\", provider = \" \", model = \"m\" }",
+                "selection_malformed"
+            )
+            .unwrap_err(),
+            (
+                "selection_malformed",
+                "kinds.x.provider: must not be blank".to_owned()
+            )
+        );
+        assert_eq!(
+            merged("{ harness = \"h\", provider = \"p\", model = \"m\\0\" }")
+                .unwrap_err()
+                .1,
+            "kinds.x.model: holds a NUL character at byte 1"
+        );
+        assert_eq!(
+            merged("{ harness = \"h\", provider = \"p\", model = \"m\", efort = \"high\" }")
+                .unwrap_err()
+                .1,
+            "kinds.x.efort: unknown field \"efort\" (did you mean \"effort\"?)"
+        );
+        assert_eq!(
+            merged("{ harness = \"h\", provider = \"p\" }")
+                .unwrap_err()
+                .1,
+            "kinds.x.model: the route has no model, which a harness route requires"
+        );
+    }
+
+    #[test]
+    fn the_arrays_of_a_route_hold_strings_and_a_directory_is_absolute() {
+        assert_eq!(
+            merged(
+                "{ harness = \"h\", provider = \"p\", model = \"m\", directories = { \"rel\" } }"
+            )
+            .unwrap_err()
+            .1,
+            "kinds.x.directories[1]: a directory is an absolute path, and \"rel\" is not"
+        );
+        assert_eq!(
+            merged("{ harness = \"h\", provider = \"p\", model = \"m\", args = { \"a\", 2 } }")
+                .unwrap_err()
+                .1,
+            "kinds.x.args[2]: expected a string, got an integer"
+        );
+        assert_eq!(
+            merged("{ harness = \"h\", provider = \"p\", model = \"m\", args = \"a\" }")
+                .unwrap_err()
+                .1,
+            "kinds.x.args: expected an array, got a string"
+        );
+        // An argument can be empty, and an empty array needs no mark here.
+        let route =
+            merged("{ harness = \"h\", provider = \"p\", model = \"m\", args = { \"\" }, directories = {} }")
+                .unwrap();
+        assert_eq!(route["args"], json!([""]));
+        assert_eq!(route["directories"], json!([]));
+    }
+
+    #[test]
+    fn a_command_route_requires_its_own_fields() {
+        assert_eq!(
+            merged("{ program = \"agent\", provider = \"p\", model = \"m\", effort = \"e\" }")
+                .unwrap_err()
+                .1,
+            "kinds.x.args: the route has no args, which a command route requires"
+        );
+        assert_eq!(
+            merged("{ program = \"agent\", args = {}, provider = \"p\", model = \"m\", effort = \"e\", directories = {} }")
+                .unwrap_err()
+                .1,
+            "kinds.x.directories: unknown field \"directories\""
+        );
+    }
+
+    /// The refusal of the configuration table `source`.
+    fn config_refusal(source: &str) -> (&'static str, String) {
+        let (_lua, kit, value) = value(source);
+        let problem = config(&kit, &value).err().expect(source);
+        (problem.code, problem.message)
+    }
+
+    #[test]
+    fn the_configuration_table_needs_its_fields_and_refuses_the_first_problem_by_name() {
+        let route = "{ harness = \"h\", provider = \"p\", model = \"m\" }";
+        assert_eq!(
+            config_refusal("{ contract = 1, version = \"v\" }"),
+            (
+                "config_invalid",
+                "kinds: the configuration table has no kinds, which is required".to_owned()
+            )
+        );
+        assert_eq!(
+            config_refusal("{ contract = 2, version = \"v\", kinds = {} }").0,
+            "unsupported_version"
+        );
+        assert_eq!(
+            config_refusal("{ contract = 1, version = \"v\", kinds = {}, zeta = 1, alpha = 2 }").1,
+            "alpha: unknown field \"alpha\""
+        );
+        assert_eq!(
+            config_refusal("{ contract = 1, version = \"v\", kinds = { [1] = 1 } }").1,
+            "kinds: kinds holds the key 1, and only string keys are allowed"
+        );
+        assert_eq!(
+            config_refusal(&format!(
+                "{{ contract = 1, version = \"v\", kinds = {{ [\"\"] = {route} }} }}"
+            ))
+            .1,
+            "kinds: a kind is an empty string"
+        );
+        // Every fixed route is checked, whatever kind the caller asks for.
+        assert_eq!(
+            config_refusal(&format!(
+                "{{ contract = 1, version = \"v\", kinds = {{ a = {route}, b = {{ harness = \"h\" }} }} }}"
+            ))
+            .1,
+            "kinds.b.provider: the route has no provider, which a harness route requires"
+        );
+        assert_eq!(
+            config_refusal("{ contract = 1, version = \"v\", kinds = {}, otherwise = 3 }").1,
+            "otherwise: expected a route value (a route table, a function, a decision or a \
+             refusal), got an integer"
+        );
+    }
 
     #[test]
     fn a_misspelt_field_names_the_field_one_or_two_edits_away() {

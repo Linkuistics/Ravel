@@ -98,6 +98,11 @@ impl Sandbox {
     }
 }
 
+/// The pid of the Lua worker of `front`, once it runs.
+pub fn worker_of(front: u32) -> i32 {
+    super::worker_named(front, "ravel-lua-config-worker")
+}
+
 /// A configuration table with the given `kinds` body and extra fields.
 pub fn config(kinds: &str, extra: &str) -> String {
     format!(

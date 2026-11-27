@@ -352,3 +352,222 @@ pub fn from_json(lua: &Lua, kit: &Kit, value: &Value) -> mlua::Result<Lua_> {
         }
     })
 }
+
+/// The engine tests of the converter (`docs/specs/lua-configuration.md`,
+/// *Conversion at the boundary*, and *Test seams*).
+#[cfg(test)]
+mod tests {
+    use mlua::{Lua, Value as Lua_};
+    use serde_json::{Value, json};
+
+    use super::{Kit, Place, Shape, from_json, to_json};
+
+    /// A Lua state with the kit of the worker, and `ravel` holding its values.
+    fn state() -> (Lua, Kit) {
+        let lua = Lua::new();
+        let kit = super::super::engine::kit(&lua).unwrap();
+        let ravel = lua.create_table().unwrap();
+        ravel.raw_set("null", kit.null.clone()).unwrap();
+        ravel.raw_set("prompt", kit.prompt.clone()).unwrap();
+        lua.globals().raw_set("ravel", ravel).unwrap();
+        (lua, kit)
+    }
+
+    fn eval(lua: &Lua, source: &str) -> Lua_ {
+        lua.load(source).eval().unwrap()
+    }
+
+    /// The JSON of the Lua expression `source`, at a place with no type.
+    fn convert(source: &str) -> Result<Value, String> {
+        let (lua, kit) = state();
+        let value = eval(&lua, &format!("return {source}"));
+        to_json(&kit, &value, "v", Place::default()).map_err(|refused| refused.to_string())
+    }
+
+    fn refusal(source: &str) -> String {
+        convert(source).expect_err(source)
+    }
+
+    #[test]
+    fn scalars_cross_as_their_json_values_and_a_float_stays_a_float() {
+        assert_eq!(convert("true"), Ok(json!(true)));
+        assert_eq!(convert("42"), Ok(json!(42)));
+        assert_eq!(convert("-7"), Ok(json!(-7)));
+        let float = convert("2.0").unwrap();
+        assert!(float.is_f64(), "{float}");
+        assert_eq!(float, json!(2.0));
+        assert_eq!(convert("\"text\""), Ok(json!("text")));
+        assert_eq!(convert("ravel.null"), Ok(Value::Null));
+    }
+
+    #[test]
+    fn a_value_with_no_json_form_refuses_with_its_location() {
+        assert_eq!(refusal("0/0").split(": ").next(), Some("v"));
+        assert!(refusal("0/0").contains("not finite"));
+        assert!(refusal("1/0").contains("not finite"));
+        assert!(refusal("-1/0").contains("not finite"));
+        assert_eq!(refusal("\"\\xff\""), "v: the string is not UTF-8");
+        assert_eq!(
+            refusal("{ 1, print }"),
+            "v[2]: a function cannot cross to JSON"
+        );
+        assert_eq!(
+            refusal("{ f = coroutine.create(print) }"),
+            "v.f: a thread cannot cross to JSON"
+        );
+        assert_eq!(
+            refusal("{ a = { b = { ravel.prompt } } }"),
+            "v.a.b[1]: ravel.prompt and a joined argument stand only in the args of a command route"
+        );
+    }
+
+    #[test]
+    fn a_table_with_keys_from_1_is_an_array_and_one_with_string_keys_an_ordered_object() {
+        assert_eq!(convert("{ \"a\", \"b\" }"), Ok(json!(["a", "b"])));
+        let object = convert("{ zeta = 1, alpha = 2, [\"é\"] = 3, B = 4 }").unwrap();
+        assert_eq!(
+            serde_json::to_string(&object).unwrap(),
+            r#"{"B":4,"alpha":2,"zeta":1,"é":3}"#
+        );
+        assert_eq!(
+            convert("{ { x = ravel.null }, {} }").map_err(|why| why.contains("v[2]")),
+            Err(true),
+            "an empty element has no type"
+        );
+    }
+
+    #[test]
+    fn each_malformed_table_refuses_with_its_location() {
+        assert_eq!(
+            refusal("{ 1, 2, x = 3 }"),
+            "v: its keys mix integers and strings"
+        );
+        assert_eq!(
+            refusal("{ 1, nil, 3 }"),
+            "v: its integer keys must run from 1 without a hole, but key 2 is missing"
+        );
+        assert_eq!(
+            refusal("{ [2] = \"x\" }"),
+            "v: its integer keys must run from 1 without a hole, but key 1 is missing"
+        );
+        assert_eq!(
+            refusal("{ [1.5] = 1 }"),
+            "v: the float key 1.5 is no JSON key"
+        );
+        assert_eq!(refusal("{ [true] = 1 }"), "v: a boolean is no JSON key");
+        assert_eq!(
+            refusal("{}"),
+            "v: an empty table needs a type: mark it with ravel.array() or ravel.object()"
+        );
+        assert_eq!(
+            refusal("(function() local t = {} t.self = t return t end)()"),
+            "v.self: the table contains itself"
+        );
+    }
+
+    #[test]
+    fn a_hole_refuses_on_every_run_although_the_length_operator_varies() {
+        // Lua 5.5 seeds `#` on a table with holes, so each state can see a
+        // different border. The converter never reads `#`.
+        for _ in 0..20 {
+            assert!(refusal("{ 1, 2, nil, 4, nil, 6 }").contains("key 3 is missing"));
+        }
+    }
+
+    #[test]
+    fn nesting_of_100_levels_crosses_and_101_refuses() {
+        let nested = |levels: usize| format!("{}1{}", "{ ".repeat(levels), " }".repeat(levels));
+        assert!(convert(&nested(100)).is_ok());
+        let refused = refusal(&nested(101));
+        assert!(
+            refused.ends_with("the value nests deeper than 100 levels"),
+            "{refused}"
+        );
+        assert!(
+            refused.starts_with(&format!("v{}", "[1]".repeat(100))),
+            "{refused}"
+        );
+    }
+
+    #[test]
+    fn an_empty_table_takes_its_mark_or_the_type_of_its_place_and_a_mark_must_agree() {
+        let (lua, kit) = state();
+        let empty = |shape: Option<Shape>| {
+            let table = lua.create_table().unwrap();
+            if let Some(shape) = shape {
+                kit.set_mark(&table, shape).unwrap();
+            }
+            Lua_::Table(table)
+        };
+        let plain = Place::default();
+        assert_eq!(
+            to_json(&kit, &empty(Some(Shape::Array)), "v", plain),
+            Ok(json!([]))
+        );
+        assert_eq!(
+            to_json(&kit, &empty(Some(Shape::Object)), "v", plain),
+            Ok(json!({}))
+        );
+        let typed = Place {
+            empty: Some(Shape::Array),
+            prompt: false,
+        };
+        assert_eq!(to_json(&kit, &empty(None), "v", typed), Ok(json!([])));
+        // A mark beats the type of the place.
+        assert_eq!(
+            to_json(&kit, &empty(Some(Shape::Object)), "v", typed),
+            Ok(json!({}))
+        );
+
+        let marked = eval(&lua, "return { 1 }");
+        let Lua_::Table(table) = &marked else {
+            unreachable!()
+        };
+        kit.set_mark(table, Shape::Object).unwrap();
+        assert_eq!(
+            to_json(&kit, &marked, "v", plain).map_err(|refused| refused.to_string()),
+            Err("v: the table is marked as an object but holds the keys of an array".to_owned())
+        );
+    }
+
+    #[test]
+    fn json_crosses_into_lua_and_back_unchanged_with_empty_containers_and_null() {
+        let (lua, kit) = state();
+        let value = json!({
+            "array": [],
+            "object": {},
+            "null": null,
+            "nested": [null, { "a": [1, 2.5, "x"] }],
+            "flag": false,
+        });
+        let crossed = from_json(&lua, &kit, &value).unwrap();
+        assert_eq!(to_json(&kit, &crossed, "v", Place::default()), Ok(value));
+    }
+
+    #[test]
+    fn a_number_from_json_is_an_integer_only_inside_the_signed_64_bit_range() {
+        let (lua, kit) = state();
+        let number =
+            |text: &str| from_json(&lua, &kit, &serde_json::from_str(text).unwrap()).unwrap();
+        assert!(matches!(
+            number("9223372036854775807"),
+            Lua_::Integer(i64::MAX)
+        ));
+        assert!(matches!(number("9223372036854775808"), Lua_::Number(_)));
+        assert!(matches!(number("1.0"), Lua_::Number(_)));
+        assert!(matches!(number("1e2"), Lua_::Number(_)));
+        assert!(matches!(number("-3"), Lua_::Integer(-3)));
+    }
+
+    #[test]
+    fn two_runs_of_equal_values_write_equal_bytes() {
+        let source = "{ b = { 3, 2, 1 }, a = { y = true, x = ravel.null }, c = \"z\" }";
+        let first = serde_json::to_string(&convert(source).unwrap()).unwrap();
+        for _ in 0..10 {
+            assert_eq!(
+                serde_json::to_string(&convert(source).unwrap()).unwrap(),
+                first
+            );
+        }
+    }
+}

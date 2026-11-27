@@ -23,3 +23,20 @@ threads-required = "num-test-threads"
 [[profile.default.overrides]]
 filter = "binary(lua_decision) & test(/deadline|timeout|time_to_spare|little_time/)"
 threads-required = "num-test-threads"
+
+# The wall-clock cases of `lua_bounds` measure a deadline of one second and the
+# teardown after it, or a stop within a few seconds of a signal. A loaded run
+# can delay the worker or the control past those bounds, so these cases take
+# the whole run's slots in the same way.
+[[profile.default.overrides]]
+filter = "binary(lua_bounds) & test(/deadline|signal|finaliser_added/)"
+threads-required = "num-test-threads"
+
+# The profile of `scripts/lua-bounds.mutants.sh`. A mutant can make a test
+# wait for a deadline that never comes, so nextest ends any test after two
+# minutes. That ending counts as the failure that the mutant must cause,
+# because a timeout fails the test unless `on-timeout` says otherwise.
+# Verified with nextest 0.9.152's `help repo-config` and:
+# https://nexte.st/docs/features/slow-tests/
+[profile.mutants]
+slow-timeout = { period = "30s", terminate-after = 4 }

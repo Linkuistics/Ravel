@@ -426,33 +426,6 @@ fn a_reserved_or_malformed_module_name_refuses() {
 }
 
 #[test]
-fn an_endless_loop_inside_pcall_breaches_the_instruction_bound() {
-    let sandbox = sandbox();
-    sandbox.personal_lua(&format!(
-        "pcall(function()\n  while true do end\nend)\n{}",
-        config("    impl = claude,", "")
-    ));
-    let error = refused(&start(&sandbox, "impl", "p"), "script_limit");
-    assert_eq!(error["bound"]["name"], "instructions", "{error}");
-    assert_eq!(error["location"], "2", "{error}");
-}
-
-#[test]
-fn a_finaliser_refuses_in_the_load_phase() {
-    let sandbox = sandbox();
-    sandbox.personal_lua(&format!(
-        "setmetatable({{}}, {{ __gc = function() while true do end end }})\n{}",
-        config("    impl = claude,", "")
-    ));
-    let error = refused(&start(&sandbox, "impl", "p"), "config_load_failed");
-    assert!(
-        error["message"].as_str().unwrap().contains("__gc"),
-        "{error}"
-    );
-    assert_eq!(error["location"], "1");
-}
-
-#[test]
 fn a_wrong_contract_refuses_as_unsupported() {
     let sandbox = sandbox();
     sandbox.personal_lua("return { contract = 2, version = \"v\", kinds = {} }\n");
@@ -613,35 +586,4 @@ fn an_explicit_lua_entry_is_evaluated_as_lua() {
         text(&fs::canonicalize(entry).unwrap())
     );
     assert!(claude.argv().is_some());
-}
-
-#[test]
-fn a_loop_in_a_coroutine_or_a_close_handler_breaches_the_instruction_bound() {
-    for (prelude, line) in [
-        (
-            "local co = coroutine.wrap(function()\n  while true do end\nend)\npcall(co)\n",
-            "2",
-        ),
-        (
-            "pcall(function()\n  local guard <close> = setmetatable({}, { __close = function()\n    while true do end\n  end })\n  error(\"boom\")\nend)\n",
-            "3",
-        ),
-    ] {
-        let sandbox = sandbox();
-        sandbox.personal_lua(&format!("{prelude}{}", config("    impl = claude,", "")));
-        let error = refused(&start(&sandbox, "impl", "p"), "script_limit");
-        assert_eq!(error["bound"]["name"], "instructions", "{error}");
-        assert_eq!(error["location"], line, "{error}");
-    }
-}
-
-#[test]
-fn memory_grown_inside_pcall_ends_at_the_heap_bound_and_the_cli_reports_it() {
-    let sandbox = sandbox();
-    sandbox.personal_lua(&format!(
-        "local text = \"x\"\npcall(function()\n  while true do text = text .. text end\nend)\n{}",
-        config("    impl = claude,", "")
-    ));
-    let error = refused(&start(&sandbox, "impl", "p"), "memory_limit");
-    assert_eq!(error["bound"]["name"], "heap", "{error}");
 }

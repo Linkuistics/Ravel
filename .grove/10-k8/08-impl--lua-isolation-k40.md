@@ -46,5 +46,8 @@ GNU/Linux link.
   outcome and the chosen name, or `null`. A Rhai notice has no such member.
   The Lua notice still says schema version 2, and the move to version 3 is
   this leaf's work.
+- `worker.rs` reports "the Rhai worker ended without a result" when the Lua
+  worker dies, as the heap mutant of `lua-bounds-k39` showed. The message must
+  name the worker of the evaluation's language.
 - The build without Rhai and its Lua tests belong to
   `configuration-parity-k21`, which follows this leaf.

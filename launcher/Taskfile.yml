@@ -253,6 +253,11 @@ tasks:
     cmds:
       - bash scripts/check.sh
 
+  test:lua-bounds:mutants:
+    desc: "Slow, opt-in: remove each safeguard of a Lua evaluation in a scratch copy of the sources and show the lua_bounds test that fails (each mutant rebuilds ravel)"
+    cmds:
+      - bash scripts/lua-bounds.mutants.sh
+
   rhai:upgrade-proof:
     desc: Prove a Rhai upgrade. Print the pin, run the rhai_* engine tests, then each hostile class in a fixed order, and fail on a missing or empty target
     cmds:
