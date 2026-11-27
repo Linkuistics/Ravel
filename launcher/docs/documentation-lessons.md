@@ -1902,7 +1902,7 @@ archives.
 describes. When the answer is one component, rewrite the sentence with that
 component as its subject.
 
-### L102. Run the book checks in a leaf that moves or deletes a tracked file
+### L102. Run the book checks in a leaf that moves or removes a tracked file
 
 An implementation leaf moved `harness-table.rhai` from the examples directory
 to the test fixtures. It changed the two tests that read the file, and
@@ -1911,7 +1911,7 @@ path, so the excerpt check failed. `task check` runs no book check, so the leaf
 saw no failure. The next leaf found it, because its own acceptance ran
 `docs:excerpts:test`.
 
-When a leaf moves or deletes a tracked file, run `task docs:excerpts` and
+When a leaf moves or removes a tracked file, run `task docs:excerpts` and
 `task docs:examples` before its commit, even when it changes no page. L23 says
 to correct a moved excerpt in the same increment, and this check finds the
 excerpt.
@@ -1923,7 +1923,7 @@ move was in `lua-packaging-k41`.
 `launcher/docs/book/src/04-write-a-configuration-script.md` now names
 `crates/ravel/tests/fixtures/harness-table.rhai`.
 
-**Check:** For each moved or deleted path, run the two book checks, or search
+**Check:** For each moved or removed path, run the two book checks, or search
 `docs/book/src` for the old path.
 
 ### L103. Explain code in a removable module's neighbour without the module
