@@ -1879,6 +1879,29 @@ comments in `inputs.rs`, `limits.rs` and `signal_state.rs` that cited
 **Check:** Run the citation check over all tracked source and test files.
 Expect the false alarms of L96, and read each finding beside the headings.
 
+### L101. Make the component the subject of a claim about what it adds
+
+A specification said that a release with the Lua runtime "needs no separate
+Lua installation, and the archives gain no file". The sentence meant the
+runtime. Its subject was the archives, so it claimed a fact about every file
+of the release. A later leaf added three Lua examples to the archives, and the
+sentence became false although the runtime still added no file.
+When a sentence states what one component adds or removes, make that component
+its subject. A claim about a shared artefact, such as an archive, a manifest or
+an installation, holds only until other work changes that artefact.
+
+**Source:** Session evidence, `lua-packaging-k41`, 2026-11-27.
+
+**Ravel application:** *Runtime and bindings* in
+`launcher/docs/specs/lua-configuration.md` now says that "the runtime adds no
+file to the archives". *Installed layout and delivery* in
+`launcher/docs/specs/configuration-evaluation.md` lists the files of the
+archives.
+
+**Check:** For each sentence about a shared artefact, ask which work it
+describes. When the answer is one component, rewrite the sentence with that
+component as its subject.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
