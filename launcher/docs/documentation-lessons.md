@@ -1789,6 +1789,27 @@ L61 and L62 preserve those general lessons, with the Ravel corrections as exampl
 The owner then said, “I would like you to apply all the lessons before I proceed to Part II.”
 That instruction replaces the earlier timing choice. L42 records the current sequence: correct chapters 1–6, then resume the Part II read.
 
+### L97. State the failures that a fallback does not cover
+
+A specification that gives a fallback often lists the outcomes that use it.
+A reader then assumes that every failure uses it. A failure outside the list,
+such as a mistake in the configuration, has no rule. The implementation must
+choose one in silence.
+For each fallback, name the failures that it covers and the failures that it
+does not cover. Give the code of each failure that does not use it.
+
+**Source:** Session evidence, `lua-decision-k38`, 2026-11-27.
+
+**Ravel application:** *A kind that a model routes* in
+`launcher/docs/specs/lua-configuration.md` listed six outcomes of the run.
+It did not say what happens when the harness entry of `ask` has no adapter.
+The implementation refused as `route_unsupported`, with or without a
+fallback, and the spec now states that rule. It also states that a menu route
+keeps the reason that the owner wrote.
+
+**Check:** For each fallback in a specification, list the failures that can
+reach it. The text must give each one the fallback or a refusal code.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
