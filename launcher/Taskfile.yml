@@ -256,6 +256,8 @@ tasks:
       # rhai-module: begin
       - task: rhai:isolation:test
       - bash scripts/rhai-isolation.sh --quiet
+      - task: rhai:parity:test
+      - task: rhai:absent
       # rhai-module: end
       - bash scripts/check.sh
 
@@ -279,6 +281,27 @@ tasks:
     desc: Test the isolation check of the Rhai module against scratch trees, with each control seen to fail (run by task check)
     cmds:
       - bash scripts/rhai-isolation.test.sh
+
+  rhai:absent:
+    desc: Build Ravel without the feature rhai, show at the command line that its registry names no Rhai, and run every ravel test outside the Rhai module with it (run by task check; optional nextest arguments)
+    cmds:
+      - bash scripts/rhai-absent.sh {{.CLI_ARGS}}
+
+  rhai:parity:
+    desc: "Owner's machine: run the real config.rhai (RHAI) and its Lua translation (LUA) through the command-line seam for every configured kind and an unknown kind, and compare the routes into OUT outside the repository (OUT must not exist)"
+    vars:
+      RHAI: '{{.RHAI | default (printf "%s/.config/ravel/config.rhai" .HOME)}}'
+      LUA: '{{.LUA | default (printf "%s/.config/ravel/lua/config.lua" .HOME)}}'
+    requires:
+      vars:
+        - name: OUT
+    cmds:
+      - bash scripts/rhai-parity.sh {{shellQuote .RHAI}} {{shellQuote .LUA}} {{shellQuote .OUT}}
+
+  rhai:parity:test:
+    desc: Test the owner comparison against an invented pair, with each compared field, a kind of one half and each control seen to fail (run by task check)
+    cmds:
+      - bash scripts/rhai-parity.test.sh
   # rhai-module: end
 
   harness:smoke:claude:

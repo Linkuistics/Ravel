@@ -206,6 +206,11 @@ each merged pack, and a release smoke without a separate Lua installation.
   the language.
 - **Fixtures.** Never publish the owner's configuration or secrets as test
   fixtures.
+- **The owner's Lua translation.** `lua-configuration-k8` wrote it to
+  `~/.config/ravel/lua/config.lua`, with the owner's agreement, and
+  `task rhai:parity` compares it with `config.rhai`. The owner switches to Lua
+  by moving it to `~/.config/ravel/config.lua` and removing `config.rhai`.
+  While both default entries exist, each launch refuses as `config_conflict`.
 - **Gemini CLI.** On 2026-11-26, the owner asked for Gemini CLI through mise.
   The machine bootstrap installs the Homebrew formula `gemini-cli`, and
   `launcher/mise.toml` pins a copy for the launcher's tasks. Its trials need

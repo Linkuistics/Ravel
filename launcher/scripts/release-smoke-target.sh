@@ -10,10 +10,10 @@
 # on Linux a glibc of exactly 2.17 that is seen to refuse a newer binary (the
 # probes release-smoke.sh builds into PROBES). Then it extracts ARCHIVE, named
 # ravel-v<version>-<target>.tar.xz, into a fresh prefix with this environment's
-# own tar, checks that ravel report that
-# version, and hands the prefix to ravel's installed-layout cases,
+# own tar, checks that ravel report that version and that the loader loads no
+# Lua library for it, and hands the prefix to ravel's installed-layout cases,
 # CASES (scripts/installed-smoke.sh). Like those cases,
-# it needs only bash 3.2, coreutils, grep and cmp, because macOS's /bin/bash
+# it needs only bash 3.2, coreutils, grep, sed and cmp, because macOS's /bin/bash
 # and CentOS 7's both run it.
 
 set -euo pipefail
@@ -58,6 +58,48 @@ assert_glibc_floor() {
   note "$libc; control: the glibc 2.25 probe was refused (exit $status): $output"
 }
 
+# The libraries that this environment's dynamic loader loads for EXECUTABLE,
+# one for each line. Each loader prints them itself, so no tool beyond the
+# loader is needed. dyld prints the executable itself first, so that line goes.
+# https://man7.org/linux/man-pages/man8/ld.so.8.html (LD_TRACE_LOADED_OBJECTS)
+# https://keith.github.io/xcode-man-pages/dyld.1.html (DYLD_PRINT_LIBRARIES)
+loaded_libraries() {
+  local executable="$1"
+  case "$TARGET" in
+    *-linux-gnu) LD_TRACE_LOADED_OBJECTS=1 "$executable" ;;
+    *-apple-darwin)
+      DYLD_PRINT_LIBRARIES=1 "$executable" --version 2>&1 >/dev/null |
+        sed -e 1d -e 's/^dyld\[[0-9]*\]: <[^>]*> //'
+      ;;
+  esac
+}
+
+# The release binary needs no separate Lua installation
+# (docs/specs/lua-configuration.md, "Runtime and bindings"): the loader loads
+# no Lua library for it. The list must name the C library, which shows that
+# the listing works. On Linux, the floor image's rpm loads the system's
+# liblua-5.1, and its list must name that library. So the same listing is seen
+# to find a Lua library that a binary loads.
+assert_no_lua_library() {
+  local front="$1" libraries libc control
+  libraries="$(loaded_libraries "$front")" || fail "the loader could not list the libraries of bin/ravel"
+  case "$TARGET" in
+    *-linux-gnu) libc='libc.so.6' ;;
+    *-apple-darwin) libc='/usr/lib/libSystem.B.dylib' ;;
+  esac
+  grep -Fq "$libc" <<<"$libraries" ||
+    fail "positive control: the libraries of bin/ravel do not name $libc: $libraries"
+  ! grep -iq 'lua' <<<"$libraries" || fail "bin/ravel loads a Lua library: $(grep -i 'lua' <<<"$libraries")"
+  case "$TARGET" in
+    *-linux-gnu)
+      control="$(loaded_libraries /usr/bin/rpm)" || fail "the loader could not list the libraries of /usr/bin/rpm"
+      grep -q 'liblua' <<<"$control" ||
+        fail "positive control: the libraries of /usr/bin/rpm do not name liblua: $control"
+      ;;
+  esac
+  note "bin/ravel loads $(wc -l <<<"$libraries" | tr -d ' ') libraries, $libc among them, and no Lua library$([[ -z "${control:-}" ]] || printf '; control: /usr/bin/rpm loads %s' "$(grep -o 'liblua[^ ]*' <<<"$control" | head -n 1)")"
+}
+
 main() {
   (($# == 3 || $# == 4)) || {
     echo "usage: release-smoke-target.sh TARGET ARCHIVE CASES [PROBES]" >&2
@@ -99,6 +141,7 @@ main() {
   reported="$("$scratch/prefix/$top/bin/ravel" --version)" || fail "bin/ravel --version exited $?"
   [[ "$reported" == "ravel $version" ]] || fail "bin/ravel reports '$reported', not 'ravel $version'"
   note "extracted with $(tar --version | head -n 1); ravel report $version"
+  assert_no_lua_library "$scratch/prefix/$top/bin/ravel"
   "$BASH" "$cases" "$scratch/prefix/$top" "$version"
 }
 

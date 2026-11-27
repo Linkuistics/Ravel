@@ -117,7 +117,9 @@ return {
       if #context.measured ~= 1 or context.facts.text ~= "measured" or request.params.mode ~= "exact" then
         error("inputs changed")
       end
-      return { program = request.params.fixture, args = { helper.SUFFIX .. "|" .. ravel.prompt },
+      -- _VERSION names the runtime that evaluates, which must be the
+      -- embedded Lua 5.5 wherever another Lua is installed.
+      return { program = request.params.fixture, args = { helper.SUFFIX .. "|" .. _VERSION .. "|" .. ravel.prompt },
         provider = "fixture", model = "fixture", effort = "high", reason = "installed Lua" }
     end,
   },
@@ -126,7 +128,7 @@ LUA
   (cd "$dir/cwd" && env -i HOME="$dir/home" TMPDIR="$dir/tmp" PATH="$tools" SMOKE_FRONT="$front" \
     "$front" start-session --kind check --config "$dir/policy/policy.lua" --param mode=exact --param "fixture=$dir/bin/my-agent-wrapper" --prompt caller) \
     >"$dir/result" 2>"$dir/diagnostics" || fail "$label Lua context failed: $(cat "$dir/diagnostics")"
-  printf 'relative|caller' | cmp -s - "$dir/result" || fail "$label installed Lua context result changed"
+  printf 'relative|Lua 5.5|caller' | cmp -s - "$dir/result" || fail "$label installed Lua context result changed"
   # Retired formats must refuse from the installation too, before any launch.
   printf 'retired input' >"$dir/policy/policy.ts"
   status=0

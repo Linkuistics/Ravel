@@ -395,6 +395,10 @@ above, with a sandbox home that holds `config.rhai`. The Rhai engine tests and
 the hostile classes supplement it, and each hostile class keeps its firing
 control. The build without Rhai runs none of these tests.
 
+The tasks `rhai:parity` and `rhai:absent` belong to this module. They run the
+comparison of the owner's configuration and the build without Rhai, as the
+shared specification's *Test seams* states.
+
 ## Out of scope
 
 - Any new feature, such as skill selection, harness routes or `ravel.decide`.

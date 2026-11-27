@@ -1207,6 +1207,12 @@ The Linux build uses Zig's glibc 2.17 target.
 
 `task release:smoke` rebuilds and checks the archives on their target userlands. The macOS target runs natively. Linux targets run in pinned glibc 2.17 userlands.
 
+The release smoke shows on each target that `bin/ravel` needs no separate Lua installation.
+The dynamic loader of the target lists the libraries that it loads for `bin/ravel`.
+The list must name the C library and no Lua library.
+On Linux, the same listing of the floor image's `rpm` must name its `liblua-5.1`, so the listing is seen to find a Lua library.
+The installed Lua case also returns `_VERSION`, which must be `Lua 5.5`, although the floor image holds Lua 5.1.
+
 Floor and above-floor symbol probes check the libc boundary. QEMU models Nehalem and Cortex-A53 for CPU checks. Above-floor instructions must fail with SIGILL at the floor and run under `-cpu max`.
 
 The same direct/symlink installation check runs on every target. Containers and QEMU do not measure a kernel floor.
@@ -1466,6 +1472,26 @@ Three more seams belong to the coexistence of the two languages:
   and it writes its results outside the repository.
 - **The build without Rhai.** A check builds Ravel without the feature `rhai`
   and runs the Lua tests at the command-line seam.
+
+Both tasks belong to the Rhai module. `task rhai:parity OUT=DIR` runs the
+comparison. It reads `~/.config/ravel/config.rhai` and the translation
+`~/.config/ravel/lua/config.lua` by default, and `RHAI` and `LUA` name other
+entries. The translation stays in a subdirectory, because a `config.lua`
+beside `config.rhai` refuses each launch as `config_conflict`.
+
+Each kind runs in four working directories: no `.jj`, a primary jj workspace,
+a secondary jj workspace and an empty `.jj/repo`. The comparison checks the
+exit status, the result, the program and the arguments that a fake harness
+saw. It also checks the provider, the model, the effort and each refusal. It
+fails unless the unknown kind refuses in both languages and at least one run
+launches a fake. `task check` runs its test with an invented pair, and each
+compared field has a mutant that fails.
+
+`task rhai:absent` runs the build without Rhai, and `task check` runs it. The
+default build must route a `config.rhai`, which is the control. The build
+without Rhai must refuse it as `config_missing`, and as `config_unreadable`
+when `--config` names it. Then every test of the `ravel` package outside the
+Rhai module runs with that build.
 - **The isolation check.** A check lists the files outside the Rhai module that
   name Rhai, as [the configuration languages](#the-configuration-languages)
   states.
