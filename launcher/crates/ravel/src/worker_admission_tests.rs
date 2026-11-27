@@ -185,7 +185,7 @@ pub(super) fn cases(scenarios: &[&str], faults: &[&str], routes: &[&str]) {
                             ] {
                                 assert!(log.contains(expected), "cancellation lost {expected}");
                             }
-                            crate::rhai_worker::fixtures::assert_owner_diagnostics(log);
+                            crate::languages::rhai_worker::fixtures::assert_owner_diagnostics(log);
                         }
                         "timeout" => {
                             assert!(log.contains("selection_timeout") && log.contains("1000 ms"));
@@ -193,7 +193,7 @@ pub(super) fn cases(scenarios: &[&str], faults: &[&str], routes: &[&str]) {
                                 log.contains("selection timeout ready"),
                                 "deadline expired before select: {log}"
                             );
-                            crate::rhai_worker::fixtures::assert_owner_diagnostics(log);
+                            crate::languages::rhai_worker::fixtures::assert_owner_diagnostics(log);
                         }
                         "timeout-overflow" => assert!(
                             log.contains("selection_timeout")
@@ -209,7 +209,7 @@ pub(super) fn cases(scenarios: &[&str], faults: &[&str], routes: &[&str]) {
                             assert!(log.contains("output_limit") && log.contains("262144"))
                         }
                         "teardown-cancel" => {
-                            crate::rhai_worker::fixtures::assert_owner_diagnostics(log)
+                            crate::languages::rhai_worker::fixtures::assert_owner_diagnostics(log)
                         }
                         _ => unreachable!(),
                     }
@@ -516,8 +516,8 @@ fn worker_reap_admission_fixture() {
     let script_path = root.join("policy.rhai");
     fs::write(&script_path, format!("export const SCHEMA_VERSION = 4; export const VERSION = \"fixture\"; print(\"owner stdout\"); debug(\"owner stderr\"); fn select(request, context) {{ {body} }}")).unwrap();
     let worker = root.join("bin/rhai-role");
-    crate::rhai_worker::fixtures::install_role(&worker, scenario == "native-reader");
-    crate::rhai_worker::fixtures::use_executable(worker.clone());
+    crate::languages::rhai_worker::fixtures::install_role(&worker, scenario == "native-reader");
+    crate::languages::rhai_worker::fixtures::use_executable(worker.clone());
     if [
         "protocol",
         "eof",
@@ -834,7 +834,7 @@ fn worker_reap_admission_fixture() {
             "operations contaminated configuration output"
         );
         if !["pre-ready-timeout", "eof", "protocol", "overflow"].contains(&scenario.as_str()) {
-            crate::rhai_worker::fixtures::assert_owner_diagnostics(&text);
+            crate::languages::rhai_worker::fixtures::assert_owner_diagnostics(&text);
         }
     }
     assert!(!root.join("started").exists());
@@ -868,10 +868,13 @@ fn worker_reap_admission_protocol_fixture() {
     if mode == "eof" {
         return;
     }
-    write_frame(&mut channel, &json!({"type":"hello", "protocol":crate::rhai_worker::PROTOCOL, "packageVersion":PACKAGE_VERSION, "buildId":crate::rhai_worker::BUILD_ID, "rhaiVersion":crate::rhai_worker::RHAI_VERSION})).unwrap();
+    write_frame(&mut channel, &json!({"type":"hello", "protocol":crate::languages::rhai_worker::PROTOCOL, "packageVersion":PACKAGE_VERSION, "buildId":crate::languages::rhai_worker::BUILD_ID, "rhaiVersion":crate::languages::rhai_worker::RHAI_VERSION})).unwrap();
     let evaluate = read_frame(&mut channel, 1_048_576).unwrap();
     assert_eq!(evaluate["type"], "evaluate");
-    assert_eq!(evaluate["protocol"], crate::rhai_worker::PROTOCOL);
+    assert_eq!(
+        evaluate["protocol"],
+        crate::languages::rhai_worker::PROTOCOL
+    );
     println!("owner stdout");
     eprintln!("owner stderr");
     write_frame(

@@ -4,7 +4,7 @@
 //!
 //! Discovery uses no network and runs no program. It reports configuration and
 //! availability, and it never recommends. Each function builds the `value` of an
-//! `ok` reply, a JSON document that the worker converts to Rhai values.
+//! `ok` reply, a JSON document that the worker converts to values of its language.
 
 use std::ffi::OsStr;
 use std::path::Path;
@@ -18,7 +18,7 @@ use crate::program;
 /// resolves as a selected program resolves, and nothing runs. This looks at the
 /// filesystem, so the reader thread calls it.
 /// With `adapters`, each map adds `adapter`, a string or null, as a Lua script
-/// reads it. A Rhai script never reads it, so its maps keep the 2.0.0 fields.
+/// reads it. Without `adapters`, the maps keep the 2.0.0 fields.
 pub(super) fn harnesses(
     harnesses: &Harnesses,
     cwd: &Path,

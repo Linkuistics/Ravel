@@ -25,6 +25,11 @@ pub struct Judged {
     /// outcome and the chosen name, or `null` for any other route
     /// (`docs/specs/lua-configuration.md`, *A kind that a model routes*).
     pub decision: Value,
+    /// The members that a version-3 notice adds to `selection`: the form of
+    /// the route, and for a harness route its entry and its adapter
+    /// (`docs/specs/configuration-evaluation.md`, *Diagnostics, notices and
+    /// results*).
+    pub form: Map<String, Value>,
 }
 
 /// Judge the selection document of a language whose specification has prompt
@@ -149,6 +154,11 @@ pub fn judge(
                     shown: Some(shown),
                 },
                 decision,
+                form: Map::from_iter([
+                    ("form".to_owned(), Value::from("harness")),
+                    ("harness".to_owned(), Value::from(name)),
+                    ("adapter".to_owned(), Value::from(adapter.name())),
+                ]),
             })
         }
         Some("selected") => {
@@ -214,6 +224,7 @@ pub fn judge(
                     shown: Some(shown),
                 },
                 decision,
+                form: Map::from_iter([("form".to_owned(), Value::from("command"))]),
             })
         }
         _ => Err(malformed(

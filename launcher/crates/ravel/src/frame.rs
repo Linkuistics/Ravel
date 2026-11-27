@@ -1,8 +1,8 @@
 //! The front's half of the private protocol channel: length-prefixed JSON.
 //!
 //! A frame is a four-byte big-endian length followed by that many bytes of
-//! UTF-8 JSON. Both the Ravel CLI and the internal Rhai worker use this module. The channel is
-//! a socket pair the front creates; the worker's end is its descriptor 3.
+//! UTF-8 JSON. Both the Ravel CLI and its internal configuration workers use this module. The
+//! channel is a socket pair the front creates; the worker's end is its descriptor 3.
 //!
 //! Each read names the largest frame it accepts. A context and a
 //! selection result are bounded by the fixed protocol message bound, and a
@@ -50,7 +50,7 @@ const HARNESS_REPLY_BYTES: u64 = 3 * ESCAPE * MESSAGE_BYTES + MESSAGE_BYTES;
 
 /// The frame bound: the largest frame the front sends and the worker reads. It
 /// is the larger of the evaluate frame and the reply to a harness run. The
-/// worker accepts the same bound in `rhai_worker::role`, and the front checks
+/// worker of each language accepts the same bound in its role, and the front checks
 /// its evaluate frame against it before it sends the frame.
 pub const FRONT_FRAME_BYTES: usize = {
     (if EVALUATE_BYTES > HARNESS_REPLY_BYTES {

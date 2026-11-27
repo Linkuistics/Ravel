@@ -1,6 +1,7 @@
 //! `ravel::run_harness` through the real `ravel start-session`
 //! (`docs/specs/configuration-evaluation.md`, *Harness runs*, *Re-entry and completion
-//! authority*, *Harness failures are data* and *Resource exhaustion*).
+//! authority* and *Harness failures are data*, and `docs/specs/rhai-configuration.md`,
+//! *Resource exhaustion*).
 //!
 //! Everything runs in a sandbox home with fake harness scripts on a private
 //! `PATH`. A configuration script runs a harness that the settings name, and then hands what

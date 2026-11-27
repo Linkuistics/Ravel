@@ -42,8 +42,8 @@ impl Problem {
 pub struct Harness {
     pub program: String,
     pub capabilities: Vec<String>,
-    /// The adapter that builds a Lua harness route on this entry. A Rhai script
-    /// never reads it.
+    /// The adapter that builds a harness route on this entry, for a language
+    /// whose discovery reports adapters.
     pub adapter: Option<Adapter>,
 }
 

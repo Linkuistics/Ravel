@@ -1,5 +1,5 @@
 //! Optional owner settings: selection bound, context budget, configuration script environment
-//! grants, and the harness entries and budget of a Rhai configuration script.
+//! grants, and the harness entries and budget of a configuration script.
 
 use std::ffi::OsStr;
 use std::fs;

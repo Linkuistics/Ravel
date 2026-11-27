@@ -593,12 +593,15 @@ pub(crate) fn e08_worker() -> ! {
     let mut channel = unsafe { UnixStream::from_raw_fd(CHANNEL_FD) };
     write_frame(
         &mut channel,
-        &json!({"type":"hello","protocol":crate::rhai_worker::PROTOCOL,"packageVersion":PACKAGE_VERSION,"buildId":crate::rhai_worker::BUILD_ID,"rhaiVersion":crate::rhai_worker::RHAI_VERSION}),
+        &json!({"type":"hello","protocol":crate::languages::rhai_worker::PROTOCOL,"packageVersion":PACKAGE_VERSION,"buildId":crate::languages::rhai_worker::BUILD_ID,"rhaiVersion":crate::languages::rhai_worker::RHAI_VERSION}),
     )
     .unwrap();
     let evaluate = read_frame(&mut channel, 1_048_576).unwrap();
     assert_eq!(evaluate["type"], "evaluate");
-    assert_eq!(evaluate["protocol"], crate::rhai_worker::PROTOCOL);
+    assert_eq!(
+        evaluate["protocol"],
+        crate::languages::rhai_worker::PROTOCOL
+    );
     println!("owner stdout");
     eprintln!("owner stderr");
     if let Some(socket) = std::env::var_os("K28_E08_HOLDER")

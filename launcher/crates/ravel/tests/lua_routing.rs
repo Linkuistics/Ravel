@@ -60,6 +60,13 @@ fn a_harness_route_on_claude_code_builds_its_command_line_with_no_harness_run() 
     );
     assert_eq!(notice["worker"]["language"], "lua");
     assert_eq!(notice["worker"]["luaVersion"], "5.5.1");
+    // A Lua notice is version 3: the language, and the form of a harness
+    // route with its entry and its adapter.
+    assert_eq!(notice["schemaVersion"], 3, "{notice}");
+    assert_eq!(notice["config"]["language"], "lua", "{notice}");
+    assert_eq!(notice["selection"]["form"], "harness", "{notice}");
+    assert_eq!(notice["selection"]["harness"], "claude", "{notice}");
+    assert_eq!(notice["selection"]["adapter"], "claude-code", "{notice}");
     assert!(
         !notice.to_string().contains("starts with a dash"),
         "{notice}"
@@ -128,6 +135,9 @@ fn a_command_route_receives_the_prompt_in_each_place_and_the_notice_shows_none()
         notice["selection"]["args"],
         json!(["--query=<prompt>", "x<prompt>y", "<prompt>"])
     );
+    assert_eq!(notice["schemaVersion"], 3, "{notice}");
+    assert_eq!(notice["selection"]["form"], "command", "{notice}");
+    assert_eq!(notice["selection"].get("harness"), None, "{notice}");
     assert!(!notice.to_string().contains("secret"), "{notice}");
 }
 

@@ -42,7 +42,7 @@ static BREACHED: AtomicBool = AtomicBool::new(false);
 
 /// Bound the live bytes of this process to `bytes` from now on. The role calls
 /// it once, before it runs any configuration script code. `worker` names the
-/// worker in the report, such as "the Rhai worker".
+/// worker in the report, such as "the Lua worker".
 pub fn arm(bytes: usize, worker: &str) {
     let frame = Box::leak(report(bytes, worker).into_boxed_slice());
     REPORT_LEN.store(frame.len(), Relaxed);
@@ -165,7 +165,7 @@ mod tests {
 
     #[test]
     fn the_prepared_report_is_a_frame_the_front_reads_as_a_memory_limit_failure() {
-        let frame = report(1 << 30, "the Rhai worker");
+        let frame = report(1 << 30, "the Lua worker");
         let value = read_frame(frame.as_slice(), frame.len()).unwrap();
         match Reply::from_frame(&value) {
             Some(Reply::Failure(failure)) => {

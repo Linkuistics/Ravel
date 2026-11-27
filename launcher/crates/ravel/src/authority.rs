@@ -185,13 +185,9 @@ fn admit(
 ) -> Result<ConfigEntry, Refusal> {
     let shown = candidate.to_string_lossy().into_owned();
     let remedy = match (authority, engine) {
-        (Authority::Personal, Engine::Rhai) => format!(
-            "write {shown} defining SCHEMA_VERSION, VERSION and `fn select(request, context)`, \
-             or name another entry with --config PATH"
-        ),
-        (Authority::Personal, Engine::Lua) => format!(
-            "write {shown} as a Lua chunk that returns the configuration table, with contract, \
-             version and kinds, or name another entry with --config PATH"
+        (Authority::Personal, engine) => format!(
+            "write {shown} {}, or name another entry with --config PATH",
+            engine.entry_shape
         ),
         (Authority::Explicit, _) => format!(
             "check the --config path; a relative path resolves against the current directory {}",

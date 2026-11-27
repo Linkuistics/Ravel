@@ -1,6 +1,7 @@
 //! A hostile or careless Rhai configuration script through the real `ravel start-session`
-//! (`docs/specs/configuration-evaluation.md`, *The Rhai worker*, *Evaluation budgets
-//! and their composition* and *Cancellation and deadlines*).
+//! (`docs/specs/rhai-configuration.md`, *The Rhai worker*, and
+//! `docs/specs/configuration-evaluation.md`, *Evaluation budgets and their
+//! composition* and *Cancellation and deadlines*).
 //!
 //! Every hostile class keeps a control in its own test: the same shape of configuration script
 //! with a harmless amount of the hostile step runs to a selection and starts the

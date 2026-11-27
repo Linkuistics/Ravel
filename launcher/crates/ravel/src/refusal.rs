@@ -34,7 +34,9 @@ pub enum Stage {
     /// Reading the caller's context document, or assembling, validating and
     /// measuring the context delivered to selection.
     Context,
-    /// The configuration script's exported shape.
+    /// The configuration script's exported shape. A Lua script reports its
+    /// shape at the load stage, so a build of Lua alone never constructs it.
+    #[allow(dead_code)]
     Validation,
     /// Calling a valid configuration script's `select` and judging what it returned.
     Selection,

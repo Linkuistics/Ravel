@@ -1050,9 +1050,10 @@ members of version 2, with these changes:
 - `config.language` is `lua`.
 - `worker` reports `language`, `luaVersion` and `mluaVersion` in place of
   `rhaiVersion`.
-- `selection` reports the form of the route. For a harness route it adds the
-  harness entry and its adapter. It reports the command line with the prompt as
-  the placeholder `<prompt>`. A joined argument shows `<prompt>` in each place
+- `selection` reports the form of the route in `form`, which is `harness` or
+  `command`. For a harness route it adds the harness entry in `harness` and its
+  adapter in `adapter`. It reports the command line in `args`, with the prompt
+  as the placeholder `<prompt>`. A joined argument shows `<prompt>` in each place
   of the prompt, such as `--query=<prompt>`.
 - `decision` reports the kind, the outcome and the chosen name of a
   model-chosen route, or `null`.

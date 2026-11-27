@@ -157,7 +157,7 @@ pub fn grantable(name: &str, named: &Named) -> Result<(), Refusal> {
             "excluded_grant",
             Stage::Cli,
             EXIT_MALFORMED,
-            format!("{label} {name} is never granted to the Rhai worker: {why}"),
+            format!("{label} {name} is never granted to the configuration worker: {why}"),
             "remove it; the worker's environment is HOME, PATH, TMPDIR, LANG and LC_* plus the \
              names you grant; LD_*, DYLD_*, RAVEL_* and HARNESS_DISPATCH_* are excluded from grants",
         )));

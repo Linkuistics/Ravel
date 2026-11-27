@@ -20,7 +20,7 @@ pub(crate) fn install_role(program: &Path, discard_diagnostics: bool) {
     fs::write(
         program,
         format!(
-            "#!/bin/sh\nexec '{}' --exact rhai_worker::role::tests::role_fixture --ignored --nocapture{redirect}\n",
+            "#!/bin/sh\nexec '{}' --exact languages::rhai_worker::role::tests::role_fixture --ignored --nocapture{redirect}\n",
             std::env::current_exe().unwrap().display()
         ),
     )

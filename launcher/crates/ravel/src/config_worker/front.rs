@@ -39,7 +39,7 @@ const HELLO_BYTES: usize = 4096;
 /// language.
 #[derive(Clone, Copy, Debug)]
 pub struct Language {
-    /// How a report names the worker, such as "the Rhai worker".
+    /// How a report names the worker, such as "the Lua worker".
     pub worker: &'static str,
     /// The `arg0` that marks the role.
     pub arg0: &'static str,
@@ -50,7 +50,8 @@ pub struct Language {
     /// The fields of the hello that name the language runtime: the field, the
     /// label a report gives it, and the value this front needs.
     pub runtime: &'static [(&'static str, &'static str, &'static str)],
-    /// How a report names a string of the language, such as "a Rhai string".
+    /// How a report names a string of the language, such as "a Lua string at
+    /// the boundary".
     pub string: &'static str,
     /// The extension a module path takes when its import names none.
     pub module_extension: &'static str,
@@ -166,6 +167,7 @@ pub fn launch<'a>(
         arg0: Some(OsStr::new(language.arg0)),
         environment,
         rebuild: language.rebuild,
+        worker: language.worker,
     }
 }
 
@@ -233,7 +235,14 @@ fn converse(
     session: Session<'_>,
 ) -> Result<(Identity, Served, Duration), Conversation> {
     let rebuild = language.rebuild;
-    let hello = receive_for(&mut channel, program, rebuild, false, HELLO_BYTES)?;
+    let hello = receive_for(
+        &mut channel,
+        language.worker,
+        program,
+        rebuild,
+        false,
+        HELLO_BYTES,
+    )?;
     let identity = verify_hello(language, &hello, program).map_err(Conversation::Broken)?;
 
     let (stream, deadline, overflow) = channel.parts();

@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::config_worker::front::{self as shared, Language};
-pub use crate::config_worker::front::{Admitted, Evaluated, Identity, Session};
+pub use crate::config_worker::front::{Admitted, Evaluated, Session};
 use crate::limits::Limits;
 use crate::refusal::{Failure, Refusal};
 use crate::worker::Launch;
@@ -86,7 +86,7 @@ mod tests {
         fs::write(
             &script,
             format!(
-                "#!/bin/sh\nexec '{}' --exact rhai_worker::role::tests::role_fixture --ignored --nocapture\n",
+                "#!/bin/sh\nexec '{}' --exact languages::rhai_worker::role::tests::role_fixture --ignored --nocapture\n",
                 std::env::current_exe().unwrap().display()
             ),
         )
@@ -287,7 +287,10 @@ fn select(request, context) {
         let program = executable().unwrap();
         let output = Command::new(&program)
             .arg0(ARG0)
-            .args(["--exact", "rhai_worker::front::tests::image_probe"])
+            .args([
+                "--exact",
+                "languages::rhai_worker::front::tests::image_probe",
+            ])
             .args(["--ignored", "--nocapture"])
             .output()
             .unwrap();

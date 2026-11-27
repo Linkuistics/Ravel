@@ -96,7 +96,7 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
         if args.json {
             let worker = choice.worker.to_json();
             // A Lua harness route without an effort has none, and its notice
-            // shows null; a Rhai selection always has one.
+            // shows null.
             let effort = Some(&choice.command.effort).filter(|effort| !effort.is_empty());
             let mut notice = json!({"schemaVersion": 2, "selection": {
             "provider": choice.command.provider, "model": choice.command.model,
@@ -111,7 +111,7 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
             crate::inputs::PromptSource::File(path) => path.display().to_string(),
         }, "diagnostics": choice.diagnostics.to_json()});
             // The entry and the modules it imported, and every measured read
-            // with the phase that made it. (rhai)
+            // with the phase that made it.
             notice["config"]["modules"] = choice
                 .modules
                 .iter()
@@ -144,12 +144,18 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
             if let Some(shown) = &choice.command.shown {
                 notice["selection"]["args"] = json!(shown);
             }
-            // The kind, the outcome and the chosen name of a model-chosen
-            // route, never the model's answer or reason. Only a Lua notice has
-            // the member (`docs/specs/configuration-evaluation.md`,
-            // *Diagnostics, notices and results*).
-            if let Some(decision) = &choice.decision {
-                notice["decision"] = decision.clone();
+            // Version 3 adds the language, the form of the route and the
+            // decision: the kind, the outcome and the chosen name of a
+            // model-chosen route, never the model's answer or reason
+            // (`docs/specs/configuration-evaluation.md`, *Diagnostics, notices
+            // and results*).
+            if let Some(version3) = &choice.notice {
+                notice["schemaVersion"] = json!(3);
+                notice["config"]["language"] = json!(version3.language);
+                for (name, value) in &version3.form {
+                    notice["selection"][name] = value.clone();
+                }
+                notice["decision"] = version3.decision.clone();
             }
             selection_notice = Some(notice);
         } else {

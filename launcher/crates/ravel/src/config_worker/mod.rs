@@ -13,7 +13,7 @@
 //!
 //! | Frame | From | Fields |
 //! |---|---|---|
-//! | `hello` | worker | `protocol`, `packageVersion`, `buildId`, and the fields of the language: `rhaiVersion`, or `language`, `luaVersion` and `mluaVersion` |
+//! | `hello` | worker | `protocol`, `packageVersion`, `buildId`, and the runtime fields that the language's `Language` names, such as `language`, `luaVersion` and `mluaVersion` |
 //! | `evaluate` | front | `protocol`, `entry`, `source`, `request`, `bounds`, and `selectContext` when the front has a context to hand the selection step |
 //! | `host` | worker | `call` (`read_text`, `read_json`, `import`, `env`, `harnesses`, `remaining`, or `run_harness`), `phase`, and where the call was made: `file`, `line`, `column`. A read or an import adds `path`, a read also `maxBytes`, an import `from`, and `env` adds `name`. A harness run adds `harness`, `args`, and when the script gave them `stdin` and `timeoutMs`. The two discovery calls add nothing. |
 //! | `reply` | front | The answer to one `host` frame: `status` `ok` with the value, or `error` with `code`, `message` and `name`. |
@@ -279,6 +279,9 @@ impl ScriptFailure {
         self
     }
 
+    /// Name the position of the failure. A language whose failures carry no
+    /// position never calls it, so a build of Lua alone leaves it unused.
+    #[allow(dead_code)]
     pub fn at(mut self, file: &str, line: Option<u64>, column: Option<u64>) -> Self {
         self.file = Some(file.to_owned());
         self.line = line;
@@ -402,7 +405,7 @@ mod tests {
         };
         assert_eq!(Reply::from_frame(&selection.to_frame()), Some(selection));
         let failure = Reply::Failure(
-            ScriptFailure::new("selection_threw", "selection", "boom").at("p.rhai", Some(3), None),
+            ScriptFailure::new("selection_threw", "selection", "boom").at("p.lua", Some(3), None),
         );
         assert_eq!(Reply::from_frame(&failure.to_frame()), Some(failure));
         let mut remedied = ScriptFailure::new("decision_failed", "selection", "no entry");

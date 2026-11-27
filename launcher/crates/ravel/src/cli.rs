@@ -18,14 +18,14 @@ pub struct Cli {
 }
 #[derive(Debug, Subcommand)]
 pub enum Command {
-    /// Route the prompt, with any skill directories, through an owner Rhai configuration script and supervise its selected process
+    /// Route the prompt, with any skill directories, through the owner's configuration script and supervise its selected process
     #[command(
-        after_help = "Only the exact result is written to stdout, without a newline. Session output and diagnostics go to stderr. A child ending without a result exits 1; cancellation returns its signal with no result. Malformed input exits 2, configuration refusal 3, worker/supervision failure 5, selection timeout 124, program failures 126/127. After end-session, Ravel waits 2 seconds, sends TERM, waits up to 5 seconds, then KILL and reaps the process group.\n\nExamples:\n  ravel start-session --kind feature --prompt-file ./prompt.txt\n  ravel start-session --kind check --config ./config.rhai --param profile=careful --prompt 'Check and end with a result'"
+        after_help = "Only the exact result is written to stdout, without a newline. Session output and diagnostics go to stderr. A child ending without a result exits 1; cancellation returns its signal with no result. Malformed input exits 2, configuration refusal 3, worker/supervision failure 5, selection timeout 124, program failures 126/127. After end-session, Ravel waits 2 seconds, sends TERM, waits up to 5 seconds, then KILL and reaps the process group.\n\nExamples:\n  ravel start-session --kind feature --prompt-file ./prompt.txt\n  ravel start-session --kind check --config ./config.lua --param profile=careful --prompt 'Check and end with a result'"
     )]
     StartSession(Box<RunArgs>),
     /// Send exactly one opaque result to Ravel and ask Ravel to end the enclosing session
     #[command(
-        after_help = "The command uses the RAVEL_EXIT_FILE that it inherits. It has no session ID argument and no target argument. Ravel keeps the first result that it receives. If the context is missing or stale, the command exits with status 1. The command reads no settings and no Rhai configuration script.\n\nExamples:\n  ravel end-session done\n  ravel end-session -- '--help'\n  ravel end-session ''"
+        after_help = "The command uses the RAVEL_EXIT_FILE that it inherits. It has no session ID argument and no target argument. Ravel keeps the first result that it receives. If the context is missing or stale, the command exits with status 1. The command reads no settings and no configuration script.\n\nExamples:\n  ravel end-session done\n  ravel end-session -- '--help'\n  ravel end-session ''"
     )]
     EndSession {
         #[arg(value_name = "RESULT")]
@@ -91,7 +91,7 @@ pub struct SelectionArgs {
     /// The task's stable identity: opaque UTF-8, at most 1024 bytes
     #[arg(long, value_name = "ID", allow_hyphen_values = true)]
     pub task_id: Option<OsString>,
-    /// Evaluate this Rhai configuration entry instead of ~/.config/ravel/config.rhai; relative to the current directory
+    /// Evaluate this configuration entry instead of the default entry in ~/.config/ravel; relative to the current directory
     #[arg(long, value_name = "PATH")]
     pub config: Option<PathBuf>,
     /// Caller data for the configuration script's select, by name; repeatable. The name is nonempty and holds no =, the value is any UTF-8 text, a repeated name refuses, and all names and values together are at most 65536 bytes

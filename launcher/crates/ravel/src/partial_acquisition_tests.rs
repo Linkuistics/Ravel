@@ -476,8 +476,8 @@ fn partial_acquisition_cleanup_fixture() {
     };
     fs::write(&config,format!("export const SCHEMA_VERSION = 4; export const VERSION = \"fixture\"; print(\"owner stdout\"); debug(\"owner stderr\"); fn select(request, context) {{ {body} }}")).unwrap();
     let worker = root.join("bin/rhai-role");
-    crate::rhai_worker::fixtures::install_role(&worker, false);
-    crate::rhai_worker::fixtures::use_executable(worker.clone());
+    crate::languages::rhai_worker::fixtures::install_role(&worker, false);
+    crate::languages::rhai_worker::fixtures::use_executable(worker.clone());
     if route.contains("protocol") || route.contains("nonzero") {
         use std::os::unix::fs::PermissionsExt as _;
         let mode = if route.contains("protocol") {
@@ -702,7 +702,7 @@ fn partial_acquisition_cleanup_fixture() {
                 && !route.contains("overflow")
                 && !route.contains("nonzero")
             {
-                crate::rhai_worker::fixtures::assert_owner_diagnostics(&error);
+                crate::languages::rhai_worker::fixtures::assert_owner_diagnostics(&error);
             }
         }
         CONTROL.with(|c| {

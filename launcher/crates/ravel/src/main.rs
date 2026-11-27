@@ -1,4 +1,4 @@
-//! Route and supervise a session through the generic Rhai worker.
+//! Route and supervise a session through the worker of its configuration language.
 mod adapters;
 mod authority;
 mod cancellation;
@@ -21,7 +21,6 @@ mod native_barrier;
 mod native_entry_tests;
 mod program;
 mod refusal;
-mod rhai_worker;
 mod run;
 mod schema;
 mod selection;
@@ -46,19 +45,13 @@ fn main() -> ExitCode {
         native_entry_tests::run_role();
         unreachable!("the private main-thread fixture must exit explicitly");
     }
-    // The internal role of the Rhai Rhai worker is chosen by `arg0` alone,
+    // The internal role of a configuration worker is chosen by `arg0` alone,
     // because it accepts no command-line input. It never parses a command.
-    if std::env::args_os()
+    if let Some(engine) = std::env::args_os()
         .next()
-        .is_some_and(|arg0| arg0 == rhai_worker::ARG0)
+        .and_then(|arg0| languages::role(&arg0))
     {
-        return rhai_worker::role::run();
-    }
-    if std::env::args_os()
-        .next()
-        .is_some_and(|arg0| arg0 == lua_worker::ARG0)
-    {
-        return lua_worker::role::run();
+        return (engine.role)();
     }
     let arguments: Vec<OsString> = std::env::args_os().collect();
     // Only a command line that did not parse, or whose words are never parsed,

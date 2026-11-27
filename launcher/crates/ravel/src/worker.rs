@@ -1,4 +1,5 @@
-//! Supervise the internal Rhai worker through a bounded private socket.
+//! Supervise the internal worker of a configuration language through a bounded
+//! private socket.
 
 use std::ffi::OsString;
 use std::fs;
@@ -65,6 +66,8 @@ pub(crate) struct Launch<'a> {
     pub environment: Vec<(OsString, OsString)>,
     /// The remedy for a worker that is missing, broken or not ready in time.
     pub rebuild: &'static str,
+    /// How a report names the worker, such as "the Lua worker".
+    pub worker: &'static str,
 }
 
 /// What a supervised worker left behind when its conversation succeeded and
@@ -97,6 +100,7 @@ pub(crate) fn supervise<T>(
         arg0,
         environment,
         rebuild,
+        worker: name,
     } = launch;
     let bound = limits.selection;
     let failed = |message: String| {
@@ -185,8 +189,8 @@ pub(crate) fn supervise<T>(
                 Stage::Worker,
                 EXIT_WORKER,
                 format!(
-                    "cannot list this process's open descriptors in {DESCRIPTORS}, so the Rhai \
-                 worker could inherit one it must not: {error}"
+                    "cannot list this process's open descriptors in {DESCRIPTORS}, so {name} \
+                 could inherit one it must not: {error}"
                 ),
                 format!("run ravel where {DESCRIPTORS} lists the process's descriptors"),
             )
@@ -256,16 +260,13 @@ pub(crate) fn supervise<T>(
                     "worker_missing",
                     Stage::Worker,
                     EXIT_WORKER,
-                    format!(
-                        "the Rhai worker {} cannot be started: {error}",
-                        worker.display()
-                    ),
+                    format!("{name} {} cannot be started: {error}", worker.display()),
                     rebuild,
                 )
                 .source(worker.to_string_lossy())
             } else {
                 failed(format!(
-                    "the Rhai worker {} cannot be started: {error}",
+                    "{name} {} cannot be started: {error}",
                     worker.display()
                 ))
             }
@@ -356,7 +357,7 @@ pub(crate) fn supervise<T>(
     #[cfg(test)]
     crate::directory_control::worker_reports(&mut teardown.status, &mut teardown.reports);
     let admitted = teardown.status.is_ok() && teardown.removed.is_ok() && !teardown.stop_failed;
-    let operational = teardown.describe(worker);
+    let operational = teardown.describe(name, worker);
     let primary = overflowed.then(|| output_limit(entry, limits));
     let (success, original) = match result {
         Ok(success) => (Some(success), None),
@@ -365,7 +366,7 @@ pub(crate) fn supervise<T>(
         }
         Err(Conversation::Expired { handed_over }) => (
             None,
-            Some(expired(worker, entry, bound, handed_over, rebuild)),
+            Some(expired(name, worker, entry, bound, handed_over, rebuild)),
         ),
         Err(Conversation::Ended(error)) => {
             let status = teardown.status.as_ref().map_or_else(
@@ -375,7 +376,7 @@ pub(crate) fn supervise<T>(
             (
                 None,
                 Some(failed(format!(
-                    "the Rhai worker ended without a result ({error}; {status})"
+                    "{name} ended without a result ({error}; {status})"
                 ))),
             )
         }
@@ -444,8 +445,10 @@ struct Teardown {
 const TEARDOWN_REMEDY: &str = "inspect the named worker/OS operation before retrying; do not signal a PID that may have been reused; if private-directory removal failed, verify the owned path and remove it manually before retrying";
 
 impl Teardown {
-    fn describe(&self, worker: &Path) -> Vec<String> {
-        let identity = format!("Rhai worker {} (pid {})", worker.display(), self.pid);
+    /// `name` is how a report names the worker, such as "the Lua worker".
+    fn describe(&self, name: &str, worker: &Path) -> Vec<String> {
+        let name = name.strip_prefix("the ").unwrap_or(name);
+        let identity = format!("{name} {} (pid {})", worker.display(), self.pid);
         let status = match &self.status {
             Ok(status) => format!("confirmed reap: {status}"),
             Err(error) => format!("wait: {error}; worker reap unconfirmed"),
@@ -490,8 +493,10 @@ impl Conversation {
     }
 }
 
+/// Receive one frame of the worker `name`, such as "the Lua worker".
 pub(crate) fn receive_for(
     channel: &mut Bounded<'_>,
+    name: &str,
     worker: &Path,
     rebuild: &str,
     handed_over: bool,
@@ -501,7 +506,7 @@ pub(crate) fn receive_for(
         Err(error @ (FrameError::TooLarge(..) | FrameError::NotJson(_))) => Err(broken_for(
             worker,
             rebuild,
-            format!("the Rhai worker sent a malformed frame: {error}"),
+            format!("{name} sent a malformed frame: {error}"),
         )),
         other => other.map_err(|error| Conversation::failed(error, handed_over)),
     }
@@ -540,7 +545,14 @@ fn output_limit(entry: &str, limits: &Limits) -> Refusal {
 
 /// The refusal when the deadline passes: after the entry was handed over, the
 /// configuration script held evaluation; before, the worker never became ready for it.
-fn expired(worker: &Path, entry: &str, bound: Bound, handed_over: bool, rebuild: &str) -> Refusal {
+fn expired(
+    name: &str,
+    worker: &Path,
+    entry: &str,
+    bound: Bound,
+    handed_over: bool,
+    rebuild: &str,
+) -> Refusal {
     let limit = bound.to_text();
     let raise = format!(
         "or allow more time with timeoutMs in the owner settings or --timeout-ms, up to \
@@ -567,7 +579,7 @@ fn expired(worker: &Path, entry: &str, bound: Bound, handed_over: bool, rebuild:
             Stage::Evaluation,
             EXIT_TIMEOUT,
             format!(
-                "the Rhai worker {} was not ready for the configuration script within the selection bound \
+                "{name} {} was not ready for the configuration script within the selection bound \
                  of {limit}, so worker teardown was attempted and nothing was launched",
                 worker.display()
             ),

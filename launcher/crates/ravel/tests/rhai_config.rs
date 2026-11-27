@@ -1,7 +1,7 @@
 //! A Rhai configuration script through the real `ravel start-session`
-//! (`docs/specs/configuration-evaluation.md`, *Configuration entry and discovery*, *The
-//! configuration module*, *Request, context and selection* and *Diagnostics, notices
-//! and results*).
+//! (`docs/specs/configuration-evaluation.md`, *Configuration entry and discovery*,
+//! *Request, context and selection* and *Diagnostics, notices and results*, and
+//! `docs/specs/rhai-configuration.md`, *The configuration module*).
 //!
 //! Everything runs in a sandbox home, with fake harness scripts on a private
 //! `PATH`. Hostile ambient inputs and diagnostics are covered in `hostile.rs`.

@@ -106,7 +106,7 @@ impl Watch<'_> {
 /// What the evaluation is of, and how to describe the worker if it breaks.
 pub(super) struct Setup<'a> {
     pub program: &'a Path,
-    /// How a report names the worker, such as "the Rhai worker".
+    /// How a report names the worker, such as "the Lua worker".
     pub worker: &'a str,
     pub rebuild: &'a str,
     /// The canonical path of the entry, which the reader thread reads.
@@ -434,7 +434,7 @@ mod tests {
     #[test]
     fn the_evaluate_frame_check_compares_the_encoded_frame_with_its_limit() {
         let evaluate = json!({
-            "type": "evaluate", "protocol": 1, "entry": "/home/o/config.rhai",
+            "type": "evaluate", "protocol": 1, "entry": "/home/o/config.lua",
             "source": "export const SCHEMA_VERSION = 4;",
             "request": {
                 "kind": "k".repeat(300), "originalPrompt": "\u{1}".repeat(40),
@@ -539,7 +539,7 @@ mod tests {
 
     /// The same for the other cause that reaches `until` with a read in
     /// progress. A signal takes the same arm, but it sets a latch that every test
-    /// of this binary shares, so the seam tests of `rhai_harness_run` cover it.
+    /// of this binary shares, so the seam tests of the harness runs cover it.
     #[test]
     fn the_output_bound_does_not_wait_for_the_call_the_reader_is_in() {
         let reader = Reader::start().unwrap();

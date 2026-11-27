@@ -87,7 +87,8 @@ pub(super) struct Surroundings {
     pub caller: Option<Measured>,
     /// How the CLI launches a harness run.
     pub setup: RunSetup,
-    /// How a report names a string of the language, such as "a Rhai string".
+    /// How a report names a string of the language, such as "a Lua string at
+    /// the boundary".
     pub string: &'static str,
     /// The extension a module path takes when its import names none.
     pub module_extension: &'static str,

@@ -1,5 +1,5 @@
-//! The internal role of the Rhai Rhai worker, driven as a real process
-//! (`docs/specs/configuration-evaluation.md`, *The Rhai worker*).
+//! The internal role of the Rhai worker, driven as a real process
+//! (`docs/specs/rhai-configuration.md`, *The Rhai worker*).
 //!
 //! The role is Ravel's own binary started with the `arg0` that marks it. These
 //! tests start the real binary that way, hold the front's end of the private

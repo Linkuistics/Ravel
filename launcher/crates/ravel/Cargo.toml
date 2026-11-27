@@ -20,7 +20,9 @@ getrandom = "0.4"
 keyed-launch = { path = "../keyed-launch" }
 libc = "0.2"
 tempfile = "3.10"
-rhai = { version = "=1.27.0", features = ["compact_str"] }
+# The engine of the Rhai module, behind the feature `rhai`
+# (`docs/specs/configuration-evaluation.md`, *The configuration languages*).
+rhai = { version = "=1.27.0", features = ["compact_str"], optional = true }
 # The Lua runtime of the Lua worker: PUC Lua 5.5.1, compiled into bin/ravel
 # (`docs/specs/lua-configuration.md`, *Runtime and bindings*).
 # https://docs.rs/crate/mlua/0.12.3/source/Cargo.toml.orig
@@ -38,8 +40,11 @@ sha2 = "0.10"
 # dependency across the graph, so this line pins the build of mlua-sys.
 lua-src = "=551.1.1"
 
-# Private fixture seam: forwards the runner's off-by-default fault feature.
 [features]
+# The Rhai module and its engine. A later major removes both.
+default = ["rhai"]
+rhai = ["dep:rhai"]
+# Private fixture seam: forwards the runner's off-by-default fault feature.
 native-faults = ["keyed-launch/native-faults"]
 
 [lints]

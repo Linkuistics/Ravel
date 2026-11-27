@@ -1,5 +1,6 @@
 //! The shipped example configuration scripts, checked against frozen TypeScript observations
-//! (`docs/specs/configuration-evaluation.md`, *Migration* and *Migration equivalence*).
+//! (`docs/specs/rhai-configuration.md`, *Migration from TypeScript* and *Requirement:
+//! Migration equivalence*).
 //!
 //! Every case goes through the real `ravel start-session` against a sandbox
 //! home. A fake agent on the private `PATH` records the argument vector that it

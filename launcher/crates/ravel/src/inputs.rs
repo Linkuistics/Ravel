@@ -1,5 +1,5 @@
 //! The caller's data inputs, read and checked once, before any configuration script runs
-//! (`docs/specs/session-execution.md`, *Command interface*).
+//! (`docs/specs/configuration-evaluation.md`, *Request, context and selection*).
 //!
 //! The kind, the task file, the task identity and the parameters are caller
 //! data: the task file supplies neither kind nor identity, nothing is recovered
@@ -54,7 +54,7 @@ pub struct Inputs {
     /// The names the owner settings and `--config-env` grant the worker
     /// beyond its base set.
     pub grants: Grants,
-    /// The owner's harness entries, which a Rhai configuration script discovers. (rhai)
+    /// The owner's harness entries, which a configuration script discovers.
     pub directory: Directory,
 }
 

@@ -337,7 +337,7 @@ pub(crate) fn run_role() {
     let config = directory.join("policy.rhai");
     fs::write(&config, format!("export const SCHEMA_VERSION = 4; export const VERSION = \"native-entry\"; fn select(request, context) {{ ravel::json_parse({}) }}", json!(selected.to_string()))).unwrap();
     if family() == "E08" {
-        crate::rhai_worker::fixtures::use_executable(directory.join("bin/e08-worker"));
+        crate::languages::rhai_worker::fixtures::use_executable(directory.join("bin/e08-worker"));
     }
     // Only the fake managed process receives this marker. Worker environment
     // scrubbing remains the product's real implementation.

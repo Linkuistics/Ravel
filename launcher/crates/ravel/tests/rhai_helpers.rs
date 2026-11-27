@@ -1,6 +1,7 @@
 //! The data helpers of a Rhai configuration script through the real `ravel start-session`
 //! (`docs/specs/configuration-evaluation.md`, *Data helpers*, and the capability list of
-//! *Migration*): JSON, the UUID, the path functions and the environment read.
+//! *Migration from TypeScript* in `docs/specs/rhai-configuration.md`): JSON, the UUID,
+//! the path functions and the environment read.
 //!
 //! The last part proves each capability that Grove's helpers need, with no Grove
 //! code. Everything runs in a sandbox home with fake harness scripts on a
@@ -702,7 +703,7 @@ fn a_malformed_argument_to_a_data_helper_ends_the_evaluation_and_names_the_funct
     }
 }
 
-// What Grove's helpers need (`docs/specs/configuration-evaluation.md`, *Migration*), each
+// What Grove's helpers need (`docs/specs/rhai-configuration.md`, *Migration from TypeScript*), each
 // proved with a configuration script of this file and no Grove code.
 
 fn sha256(bytes: &[u8]) -> String {

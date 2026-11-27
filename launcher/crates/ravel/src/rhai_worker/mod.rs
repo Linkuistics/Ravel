@@ -7,27 +7,37 @@
 //! accepts no command-line input. It reads one source from the evaluate frame,
 //! because it reads no file. It speaks the protocol of `config_worker`, and its
 //! hello reports `rhaiVersion`.
+//!
+//! The language registry (`languages`) declares this module behind the build
+//! feature `rhai`, and names its role and its evaluation (`choose`). The
+//! module also owns the judge of the Rhai result (`judge`).
 
 mod bridge;
 mod callbacks;
+pub mod choose;
 pub mod convert;
 pub mod engine;
 #[cfg(test)]
 pub(crate) mod fixtures;
 pub mod front;
 mod helpers;
+mod judge;
 mod locate;
 mod pointer_calls;
 mod resolver;
 pub mod role;
 
 pub use crate::config_worker::{
-    BUILD_ID, Bounds, EXIT_ROLE_REFUSED, Module, PROTOCOL, Phase, Read, Reply, ScriptFailure,
+    BUILD_ID, Bounds, EXIT_ROLE_REFUSED, PROTOCOL, Phase, Reply, ScriptFailure,
 };
 
 /// The `arg0` that marks the role. The front sets it, and `main` compares the
 /// whole of `argv[0]` to it, so a path that ends in this name is no role.
 pub const ARG0: &str = "ravel-rhai-config-worker";
+
+/// What a missing default entry must hold, as the remedy of `config_missing`
+/// completes "write PATH …".
+pub const ENTRY_SHAPE: &str = "defining SCHEMA_VERSION, VERSION and `fn select(request, context)`";
 
 /// The Rhai release the worker is built with, which `Cargo.toml` pins.
 pub const RHAI_VERSION: &str = "1.27.0";

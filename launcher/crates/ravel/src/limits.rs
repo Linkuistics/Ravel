@@ -1,5 +1,5 @@
 //! The resource bounds a selection runs within
-//! (`docs/specs/session-execution.md`, *Bounded context*).
+//! (`docs/specs/configuration-evaluation.md`, *Evaluation budgets and their composition*).
 //!
 //! Two bounds are adjustable within a hard range: the whole-selection time and
 //! the context budget. The owner sets each in the owner settings (`settings`),
@@ -181,7 +181,7 @@ pub struct Limits {
     pub sources: Bound,
     pub message: Bound,
     pub diagnostics: Bound,
-    /// Read by the Rhai path alone. (rhai)
+    /// The budgets of the harness runs that a configuration script makes.
     pub budgets: Budgets,
 }
 
