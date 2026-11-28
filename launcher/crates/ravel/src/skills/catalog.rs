@@ -103,6 +103,9 @@ pub struct Skill {
     pub bare: String,
     /// The skill file at its path in the source, as Ravel lists it.
     pub file: String,
+    /// The skill file relative to the source boundary, through the real path
+    /// of its root. A capture keeps this path in its snapshot tree.
+    pub relative: String,
     pub shape: Shape,
     pub facts: Facts,
 }
@@ -141,15 +144,29 @@ impl Catalog {
 /// `also` holds further protected paths, such as the directory of the
 /// configuration entry.
 pub fn list(home: &Path, settings: &LuaSkillSettings, also: &[&Path]) -> Catalog {
-    let mut catalog = Catalog::default();
-    let watch = Watch::start(&SkillSettings {
+    list_watched(home, settings, also, &watch(settings))
+}
+
+/// The watch of one resolution under `settings`, with its deadline from now.
+pub fn watch(settings: &LuaSkillSettings) -> Watch {
+    Watch::start(&SkillSettings {
         resolution_timeout_ms: settings.resolution_timeout_ms,
         resolution_timeout_set: settings.resolution_timeout_set,
         ..SkillSettings::default()
-    });
+    })
+}
+
+/// List as [`list`] does, under the deadline of `watch`.
+pub fn list_watched(
+    home: &Path,
+    settings: &LuaSkillSettings,
+    also: &[&Path],
+    watch: &Watch,
+) -> Catalog {
+    let mut catalog = Catalog::default();
     owner_namespaces(home, &mut catalog);
     if settings.defaults {
-        installed_namespaces(&watch, &mut catalog);
+        installed_namespaces(watch, &mut catalog);
     }
     for (index, source) in settings.sources.iter().enumerate() {
         catalog.namespaces.push(Namespace {
@@ -501,6 +518,7 @@ fn read_namespace(
             namespace: namespace.name.clone(),
             bare: candidate.bare.clone(),
             file: candidate.shown.clone(),
+            relative: candidate.relative.clone(),
             shape: candidate.shape,
             facts,
         });
@@ -565,25 +583,48 @@ fn entry(
     }
 }
 
+/// Read the skill file of `skill` again below `boundary`, such as the tree of
+/// its snapshot, and check its form there. The text is returned with the
+/// facts, so a delivery uses the bytes that it checked.
+pub fn read_again(boundary: &Path, skill: &Skill) -> (Facts, Option<String>) {
+    let candidate = Candidate {
+        bare: skill.bare.clone(),
+        shape: skill.shape,
+        relative: skill.relative.clone(),
+        shown: skill.file.clone(),
+    };
+    read_skill_text(boundary, &candidate)
+}
+
 /// Read the skill file of `candidate` and check its form.
 fn read_skill(boundary: &Path, candidate: &Candidate) -> Facts {
+    read_skill_text(boundary, candidate).0
+}
+
+/// Read the skill file of `candidate`, check its form and keep its text.
+fn read_skill_text(boundary: &Path, candidate: &Candidate) -> (Facts, Option<String>) {
     let problem = |what: String| Facts {
         problems: vec![what],
         ..Facts::default()
     };
     let real = match reach(boundary, &candidate.relative) {
         Ok(real) => boundary.join(real),
-        Err(Reach::Missing) => return problem("disappeared during the listing".to_owned()),
+        Err(Reach::Missing) => {
+            return (problem("disappeared during the listing".to_owned()), None);
+        }
         Err(Reach::Refused(why)) => {
-            return problem(format!("is reached through a link that {why}"));
+            return (
+                problem(format!("is reached through a link that {why}")),
+                None,
+            );
         }
     };
     let bytes = match read_bounded(&real, SKILL_FILE_BYTES) {
         Ok(bytes) => bytes,
-        Err(what) => return problem(what),
+        Err(what) => return (problem(what), None),
     };
     let Ok(text) = String::from_utf8(bytes) else {
-        return problem("is not UTF-8 text".to_owned());
+        return (problem("is not UTF-8 text".to_owned()), None);
     };
     let directory = match candidate.shape {
         Shape::File => None,
@@ -627,7 +668,8 @@ fn read_skill(boundary: &Path, candidate: &Candidate) -> Facts {
             }
         }
     };
-    form::read(&text, &candidate.bare, candidate.shape, &check)
+    let facts = form::read(&text, &candidate.bare, candidate.shape, &check);
+    (facts, Some(text))
 }
 
 /// Read at most `bound` bytes of the regular file `path`. A larger file is a

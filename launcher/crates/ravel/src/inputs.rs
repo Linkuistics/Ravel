@@ -16,6 +16,7 @@ use crate::environment::Grants;
 use crate::limits::Limits;
 use crate::refusal::{EXIT_MALFORMED, EXIT_REFUSED, Refusal, Stage};
 use crate::settings::{Directory, Settings};
+use crate::skills::settings::LuaSkillSettings;
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::fs;
@@ -56,6 +57,10 @@ pub struct Inputs {
     pub grants: Grants,
     /// The owner's harness entries, which a configuration script discovers.
     pub directory: Directory,
+    /// The `skills` settings of version 2, which a Lua launch reads after
+    /// the evaluation. A launch with the directory delivery has the default
+    /// and never reads it.
+    pub lua_skills: LuaSkillSettings,
 }
 
 #[derive(Debug)]
@@ -131,6 +136,7 @@ impl Inputs {
             limits,
             grants,
             directory: settings.directory(),
+            lua_skills: settings.lua_skills.clone().unwrap_or_default(),
         })
     }
 }

@@ -18,6 +18,7 @@ use crate::config_worker::harness::RunSetup;
 use crate::environment::{CONFIG_RUN, LAUNCH_CONTROLS};
 use crate::refusal::{EXIT_MALFORMED, EXIT_REFUSED, EXIT_WORKER, Failure, Refusal, Stage};
 use crate::signal_state;
+use crate::skills::delivery::SKILL_DELIVERY;
 use crate::skills::launch::SKILL_DIRECTORIES;
 
 /// The waits of the managed process and of each harness run.
@@ -129,12 +130,11 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
                 .collect();
             // Counts and digests of both prompts, never their text
             // (`docs/specs/skill-discovery.md`, *Diagnostics*).
-            notice["skills"] = choice
-                .skills
-                .as_ref()
-                .map_or(serde_json::Value::Null, |skills| {
-                    skills.notice(&choice.inputs.prompt.text)
-                });
+            notice["skills"] = match (&choice.skills, &choice.delivery) {
+                (Some(skills), _) => skills.notice(&choice.inputs.prompt.text),
+                (None, Some(delivered)) => delivered.notice(&choice.inputs.prompt.text),
+                (None, None) => serde_json::Value::Null,
+            };
             // The budgets join the bounds of the notice.
             for bound in choice.inputs.limits.budgets.bounds() {
                 notice["bounds"][bound.name] = bound.to_json();
@@ -194,12 +194,16 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
         )
         .with_arg0(OsString::from(&choice.executable.program));
         let directories = setup.skill_directories.as_ref();
-        let environment = skill_environment(directories);
+        let delivery = choice
+            .delivery
+            .as_ref()
+            .map(|delivered| OsString::from(&delivered.record_path));
+        let environment = skill_environment(directories, delivery.as_ref());
         let grant: Vec<_> = environment
             .iter()
             .map(|(name, value)| (name.as_os_str(), value.as_os_str()))
             .collect();
-        let scrub = scrubbed(directories);
+        let scrub = scrubbed(directories, delivery.as_ref());
         #[cfg(test)]
         crate::native_entry_tests::before_managed();
         let entry = signal_state::entry();
@@ -337,21 +341,33 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
     Ok(())
 }
 
-/// The descriptor path under `RAVEL_SKILL_DIRECTORIES`, which replaces a stale
-/// inherited value. With delivery disabled, nothing is granted.
-pub(crate) fn skill_environment(directories: Option<&OsString>) -> Vec<(OsString, OsString)> {
-    directories
-        .map(|path| (OsString::from(SKILL_DIRECTORIES), path.clone()))
-        .into_iter()
-        .collect()
+/// The descriptor path under `RAVEL_SKILL_DIRECTORIES`, and the path of the
+/// delivery record of a Lua launch under `RAVEL_SKILL_DELIVERY`. Each
+/// replaces a stale inherited value. Without a delivery, nothing is granted.
+pub(crate) fn skill_environment(
+    directories: Option<&OsString>,
+    delivery: Option<&OsString>,
+) -> Vec<(OsString, OsString)> {
+    let directories = directories.map(|path| (OsString::from(SKILL_DIRECTORIES), path.clone()));
+    let delivery = delivery.map(|path| (OsString::from(SKILL_DELIVERY), path.clone()));
+    directories.into_iter().chain(delivery).collect()
 }
 
 /// The names that a managed process or a harness run never inherits: the
-/// launch controls, and `RAVEL_SKILL_DIRECTORIES` with delivery disabled.
-pub(crate) fn scrubbed(directories: Option<&OsString>) -> Vec<&'static OsStr> {
+/// launch controls, `RAVEL_SKILL_DIRECTORIES` without a directory delivery,
+/// and `RAVEL_SKILL_DELIVERY` without a Lua delivery. A harness run never
+/// receives a delivery, because no skill selection exists during the
+/// evaluation (docs/specs/skill-discovery.md#ravel_skill_delivery).
+pub(crate) fn scrubbed(
+    directories: Option<&OsString>,
+    delivery: Option<&OsString>,
+) -> Vec<&'static OsStr> {
     let mut scrub: Vec<&OsStr> = LAUNCH_CONTROLS.map(OsStr::new).into();
     if directories.is_none() {
         scrub.push(OsStr::new(SKILL_DIRECTORIES));
+    }
+    if delivery.is_none() {
+        scrub.push(OsStr::new(SKILL_DELIVERY));
     }
     scrub
 }

@@ -9,8 +9,9 @@ use serde_json::json;
 
 use super::{Resolution, resolve};
 use crate::cancellation::{Handlers, Signal};
-use crate::refusal::{EXIT_WORKER, Failure, Refusal, Stage};
+use crate::refusal::{EXIT_MALFORMED, EXIT_WORKER, Failure, Refusal, Stage};
 use crate::settings::Settings;
+use crate::{authority, languages};
 
 /// Resolve the configured sources and write the result to standard output.
 ///
@@ -44,6 +45,31 @@ pub fn run(json: bool) -> Result<(), Failure> {
 }
 
 fn output(json: bool) -> Result<String, Failure> {
+    // `skills resolve` belongs to the directory delivery. Beside a default
+    // entry of a language that reads the skill form, it refuses with the
+    // commands of that language. Without such an entry, it keeps its 2.0.0
+    // behaviour, because it evaluates no configuration script
+    // (docs/specs/skill-discovery.md#ravel_skill_delivery).
+    let home_variable = std::env::var_os("HOME");
+    if let Ok(cwd) = std::env::current_dir()
+        && let Ok(entry) = authority::resolve(None, &cwd, home_variable.as_deref())
+        && entry.engine.reads_skill_form
+    {
+        return Err(Refusal::new(
+            "command_language_unsupported",
+            Stage::Cli,
+            EXIT_MALFORMED,
+            format!(
+                "skills resolve belongs to the directory delivery, and the configuration entry {} \
+                 is {}",
+                entry.path,
+                languages::name(entry.engine)
+            ),
+            "inspect the skills of a Lua configuration with `ravel inspect-config`",
+        )
+        .source(entry.path.clone())
+        .into());
+    }
     let home = std::env::var_os("HOME").map(PathBuf::from);
     let settings = Settings::read(home.as_deref().map(std::path::Path::as_os_str))?;
     Ok(match resolve(home.as_deref(), &settings)? {

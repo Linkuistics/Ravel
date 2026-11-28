@@ -21,6 +21,10 @@ pub struct Kit {
     pub null: Table,
     /// `ravel.prompt`.
     pub prompt: Table,
+    /// `ravel.original_prompt`.
+    pub original_prompt: Table,
+    /// `ravel.preamble`.
+    pub preamble: Table,
     /// The metatable of a joined argument.
     pub joined: Table,
     /// The metatable of a refusal.
@@ -70,8 +74,28 @@ impl Kit {
         matches!(value, Lua_::Table(table) if table.to_pointer() == self.null.to_pointer())
     }
 
+    /// Whether `value` is one of the three prompt markers.
     pub fn is_prompt(&self, value: &Lua_) -> bool {
-        matches!(value, Lua_::Table(table) if table.to_pointer() == self.prompt.to_pointer())
+        self.marker(value).is_some()
+    }
+
+    /// The selection document's form of a prompt marker
+    /// (`docs/specs/lua-configuration.md`, *Route tables*).
+    pub fn marker(&self, value: &Lua_) -> Option<Value> {
+        let Lua_::Table(table) = value else {
+            return None;
+        };
+        let pointer = table.to_pointer();
+        let name = if pointer == self.prompt.to_pointer() {
+            "ravelPrompt"
+        } else if pointer == self.original_prompt.to_pointer() {
+            "ravelOriginalPrompt"
+        } else if pointer == self.preamble.to_pointer() {
+            "ravelPreamble"
+        } else {
+            return None;
+        };
+        Some(serde_json::json!({ name: true }))
     }
 
     pub fn is_joined(&self, value: &Lua_) -> bool {
@@ -101,8 +125,8 @@ impl Kit {
 pub struct Place {
     /// The type an empty table takes here.
     pub empty: Option<Shape>,
-    /// Whether `ravel.prompt` and a joined argument may stand here: only in the
-    /// `args` of a command route.
+    /// Whether a prompt marker and a joined argument may stand here: only in
+    /// the `args` of a command route.
     pub prompt: bool,
 }
 
@@ -168,7 +192,7 @@ impl Walk<'_> {
                         return self.prompt_part(value);
                     }
                     return Err(self.refuse(
-                        "ravel.prompt and a joined argument stand only in the args of a command route",
+                        "a prompt marker and a joined argument stand only in the args of a command route",
                     ));
                 }
                 if self.kit.is_refusal(value) {
@@ -180,10 +204,11 @@ impl Walk<'_> {
         }
     }
 
-    /// `ravel.prompt` or a joined argument, as the selection document writes it.
+    /// A prompt marker or a joined argument, as the selection document writes
+    /// it.
     fn prompt_part(&self, value: &Lua_) -> Result<Value, Refused> {
-        if self.kit.is_prompt(value) {
-            return Ok(serde_json::json!({ "ravelPrompt": true }));
+        if let Some(marker) = self.kit.marker(value) {
+            return Ok(marker);
         }
         let Lua_::Table(table) = value else {
             return Err(self.refuse("a joined argument is a table"));
@@ -298,7 +323,7 @@ fn shape_name(shape: Shape) -> &'static str {
     }
 }
 
-/// The parts of a joined argument, in order: strings and `{"ravelPrompt": true}`.
+/// The parts of a joined argument, in order: strings and prompt markers.
 pub fn joined_parts(kit: &Kit, joined: &Table) -> Result<Vec<Value>, String> {
     let parts: Table = joined
         .raw_get("parts")
@@ -306,8 +331,8 @@ pub fn joined_parts(kit: &Kit, joined: &Table) -> Result<Vec<Value>, String> {
     let mut out = Vec::new();
     for index in 1..=parts.raw_len() {
         let part: Lua_ = parts.raw_get(index).map_err(|error| error.to_string())?;
-        if kit.is_prompt(&part) {
-            out.push(serde_json::json!({ "ravelPrompt": true }));
+        if let Some(marker) = kit.marker(&part) {
+            out.push(marker);
         } else if let Lua_::String(text) = part {
             let text = text
                 .to_str()
@@ -315,7 +340,7 @@ pub fn joined_parts(kit: &Kit, joined: &Table) -> Result<Vec<Value>, String> {
             out.push(Value::String(text.to_owned()));
         } else {
             return Err(
-                "a joined argument holds a part that is neither a string nor ravel.prompt"
+                "a joined argument holds a part that is neither a string nor a prompt marker"
                     .to_owned(),
             );
         }
@@ -417,7 +442,7 @@ mod tests {
         );
         assert_eq!(
             refusal("{ a = { b = { ravel.prompt } } }"),
-            "v.a.b[1]: ravel.prompt and a joined argument stand only in the args of a command route"
+            "v.a.b[1]: a prompt marker and a joined argument stand only in the args of a command route"
         );
     }
 

@@ -429,21 +429,32 @@ fn a_signal_during_a_harness_run_of_a_lua_evaluation_stops_the_run_and_its_child
     }
 }
 
-/// The sandbox settings with the skill sources `sources`.
+/// The sandbox settings with the configured skill sources `sources`, in
+/// `skills` version 2 and without the installed sources.
 fn skill_settings(sandbox: &Sandbox, sources: &[(&str, &Path)]) {
     let mut settings: Value = serde_json::from_str(SETTINGS).unwrap();
     let sources: Vec<Value> = sources
         .iter()
         .map(|(id, path)| json!({ "id": id, "type": "local", "path": path, "roots": ["."] }))
         .collect();
-    settings["skills"] = json!({ "schemaVersion": 1, "sources": sources, "mandatory": [] });
+    settings["skills"] = json!({ "schemaVersion": 2, "defaults": false, "sources": sources });
     sandbox.settings(&settings.to_string());
 }
 
-/// A skill source at `path` with one skill.
+/// A skill source at `path` with one skill, `x`.
 fn source_at(path: &Path) -> PathBuf {
-    write(&path.join("s/x/SKILL.md"), "x");
+    write(&path.join("x/SKILL.md"), "x");
     path.to_owned()
+}
+
+/// A configuration that routes `impl` to the Claude Code fake and offers
+/// every skill of `namespace`. A Lua launch captures only a source that its
+/// skill selection names, so the selection reaches the protected path.
+fn selecting(namespace: &str) -> String {
+    config(
+        "    impl = claude,",
+        &format!("  available = {{ \"{namespace}:*\" }},\n"),
+    )
 }
 
 /// `run` refused as `skill_access_unavailable` at the stage `skills`.
@@ -459,7 +470,7 @@ fn a_source_that_overlaps_the_directory_of_a_lua_entry_refuses() {
     let claude = sandbox.recording("claude");
     let configs = sandbox.root.join("configs");
     let entry = configs.join("config.lua");
-    write(&entry, &routed(""));
+    write(&entry, &selecting("a"));
     let inside = source_at(&configs.join("skills"));
     let entry = text(&entry);
     for (source, name) in [(&inside, "inside"), (&sandbox.root, "around")] {
@@ -469,10 +480,10 @@ fn a_source_that_overlaps_the_directory_of_a_lua_entry_refuses() {
     }
     // The control: the same source with the entry elsewhere launches.
     let elsewhere = sandbox.root.join("elsewhere/config.lua");
-    write(&elsewhere, &routed(""));
+    write(&elsewhere, &selecting("a"));
     skill_settings(&sandbox, &[("a", &inside)]);
     let notice = start(&sandbox, &["--config", &text(&elsewhere)]).report();
-    assert_eq!(notice["skills"]["sources"][0]["id"], "a", "{notice}");
+    assert_eq!(notice["skills"]["sources"][0]["namespace"], "a", "{notice}");
     assert!(claude.argv().is_some());
 }
 
@@ -480,7 +491,7 @@ fn a_source_that_overlaps_the_directory_of_a_lua_entry_refuses() {
 fn a_source_that_overlaps_the_default_configuration_or_the_cache_refuses_with_config_lua() {
     let sandbox = sandbox();
     let claude = sandbox.recording("claude");
-    sandbox.personal_lua(&routed(""));
+    sandbox.personal_lua(&selecting("pack"));
     let config = sandbox.home.join(".config/ravel");
     let alias = sandbox.root.join("alias");
     symlink(&config, &alias).unwrap();
@@ -506,7 +517,7 @@ fn a_source_that_overlaps_the_default_configuration_or_the_cache_refuses_with_co
 fn a_source_that_holds_the_inherited_result_channel_refuses_with_config_lua() {
     let sandbox = sandbox();
     let claude = sandbox.recording("claude");
-    sandbox.personal_lua(&routed(""));
+    sandbox.personal_lua(&selecting("pack"));
     let source = source_at(&sandbox.root.join("sources/pack"));
     write(&source.join("channel/result"), "outer result");
     skill_settings(&sandbox, &[("pack", &source)]);

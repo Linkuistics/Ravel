@@ -268,11 +268,12 @@ pub fn execute(plan: Plan, stop: &StopRequest, timed_out: &StopRequest) -> Execu
         args.iter().map(OsString::from).collect(),
     )
     .with_arg0(OsString::from(&resolved.program));
-    let scrub = crate::run::scrubbed(setup.skill_directories.as_ref());
+    let scrub = crate::run::scrubbed(setup.skill_directories.as_ref(), None);
     let mut granted: Vec<(OsString, OsString)> =
         vec![(OsString::from(CONFIG_RUN), OsString::from("1"))];
     granted.extend(crate::run::skill_environment(
         setup.skill_directories.as_ref(),
+        None,
     ));
     let grant: Vec<(&OsStr, &OsStr)> = granted
         .iter()

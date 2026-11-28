@@ -151,21 +151,25 @@ fn a_joined_prompt_argument_carries_the_prepared_prompt_with_skill_delivery() {
     );
     let mut settings: serde_json::Value = serde_json::from_str(SETTINGS).unwrap();
     settings["skills"] = json!({
-        "schemaVersion": 1,
+        "schemaVersion": 2,
+        "defaults": false,
         "sources": [{ "id": "pack", "type": "local", "path": source, "roots": ["s"] }],
-        "mandatory": [],
     });
     sandbox.settings(&settings.to_string());
     sandbox.personal_lua(&config(
         r#"    impl = { program = "plain-agent", provider = "p", model = "m", effort = "e",
              args = { "--query=" .. ravel.prompt, ravel.prompt } },"#,
-        "",
+        "  applied = { \"pack:alpha\" },\n",
     ));
     let notice = start(&sandbox, "impl", "original task").report();
     let argv = agent.argv().unwrap();
     assert_eq!(argv.len(), 2, "{argv:?}");
     let prepared = &argv[1];
     assert!(prepared.contains("BEGIN RAVEL CALLER TASK") && prepared.contains("original task"));
+    assert!(
+        prepared.contains("Applied skill 1: \"pack:alpha\""),
+        "{prepared}"
+    );
     assert_eq!(argv[0], format!("--query={prepared}"));
     assert_eq!(
         notice["selection"]["args"],

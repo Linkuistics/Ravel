@@ -24,6 +24,9 @@ const LINK_HOPS: usize = 40;
 pub const STAGING: &str = "staging";
 pub const SNAPSHOTS: &str = "snapshots";
 pub const DESCRIPTORS: &str = "descriptors";
+/// The delivery records of a Lua launch, each in a directory named by its
+/// digest (docs/specs/skill-discovery.md#the-delivery-record).
+pub const DELIVERIES: &str = "deliveries";
 
 /// The held cache root and its three directories.
 #[derive(Debug)]
@@ -35,10 +38,11 @@ pub struct Cache {
     identity: (u64, u64),
     /// The name and identity of each held directory, which the reported
     /// paths must reach.
-    children: [(&'static str, (u64, u64)); 3],
+    children: [(&'static str, (u64, u64)); 4],
     pub staging: Dir,
     pub snapshots: Dir,
     pub descriptors: Dir,
+    pub deliveries: Dir,
 }
 
 impl Cache {
@@ -75,6 +79,7 @@ impl Cache {
         let (staging, staging_identity) = open(STAGING)?;
         let (snapshots, snapshots_identity) = open(SNAPSHOTS)?;
         let (descriptors, descriptors_identity) = open(DESCRIPTORS)?;
+        let (deliveries, deliveries_identity) = open(DELIVERIES)?;
         Ok(Cache {
             lexical,
             path,
@@ -83,10 +88,12 @@ impl Cache {
                 (STAGING, staging_identity),
                 (SNAPSHOTS, snapshots_identity),
                 (DESCRIPTORS, descriptors_identity),
+                (DELIVERIES, deliveries_identity),
             ],
             staging,
             snapshots,
             descriptors,
+            deliveries,
         })
     }
 

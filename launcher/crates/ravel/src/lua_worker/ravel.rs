@@ -49,6 +49,8 @@ pub fn install(lua: &Lua, state: &Rc<State>) -> mlua::Result<()> {
     let kit = &state.kit;
     ravel.raw_set("null", kit.null.clone())?;
     ravel.raw_set("prompt", kit.prompt.clone())?;
+    ravel.raw_set("original_prompt", kit.original_prompt.clone())?;
+    ravel.raw_set("preamble", kit.preamble.clone())?;
     // Raising a data failure: a host function returns `false` and the error
     // table, and this wrapper raises it as the error value, so `pcall` catches
     // the table itself.
@@ -812,7 +814,8 @@ fn refuse(lua: &Lua, state: &State, args: MultiValue) -> mlua::Result<Table> {
     Ok(refusal)
 }
 
-/// `__concat` of `ravel.prompt` and of a joined argument: a new joined argument.
+/// `__concat` of a prompt marker and of a joined argument: a new joined
+/// argument.
 pub fn concat(lua: &Lua, kit: &Kit, (left, right): (Lua_, Lua_)) -> mlua::Result<Table> {
     let parts = lua.create_table()?;
     let mut count = 0;
@@ -831,7 +834,8 @@ pub fn concat(lua: &Lua, kit: &Kit, (left, right): (Lua_, Lua_)) -> mlua::Result
             }
         } else {
             return Err(mlua::Error::runtime(format!(
-                "ravel.prompt joins only with a string, ravel.prompt or a joined argument, not {}",
+                "a prompt marker joins only with a string, a prompt marker or a joined argument, \
+                 not {}",
                 type_name(operand)
             )));
         }

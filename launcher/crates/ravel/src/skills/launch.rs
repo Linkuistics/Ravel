@@ -117,7 +117,7 @@ pub fn prepare(
 
 /// 32 lowercase hexadecimal digits from the random source of the operating
 /// system.
-fn random_nonce() -> Result<String, Refusal> {
+pub(crate) fn random_nonce() -> Result<String, Refusal> {
     let mut bytes = [0u8; 16];
     // https://docs.rs/getrandom/0.4.2/getrandom/fn.fill.html
     getrandom::fill(&mut bytes).map_err(|error| {
@@ -132,12 +132,27 @@ fn random_nonce() -> Result<String, Refusal> {
     Ok(super::snapshot::hex(&bytes))
 }
 
+/// The remedy of a prepared prompt over its bound in the directory delivery.
+const DIRECTORIES_REMEDY: &str = "give a smaller task that refers to supporting files, or \
+                                  configure fewer skill directories; Ravel never truncates the \
+                                  task or omits guidance";
+
 /// The prepared prompt: the preamble, the label line and one delimited block
 /// that holds the caller's bytes once, unchanged.
 fn wrap(
     preamble: &str,
     original: &str,
     nonce: &mut dyn FnMut() -> Result<String, Refusal>,
+) -> Result<String, Refusal> {
+    wrap_with(preamble, original, nonce, DIRECTORIES_REMEDY)
+}
+
+/// Wrap as [`wrap`] does, with `remedy` for a prepared prompt over its bound.
+pub(crate) fn wrap_with(
+    preamble: &str,
+    original: &str,
+    nonce: &mut dyn FnMut() -> Result<String, Refusal>,
+    remedy: &str,
 ) -> Result<String, Refusal> {
     // A collision of 128 random bits is not a real event. The bound keeps a
     // broken random source from looping.
@@ -164,7 +179,7 @@ fn wrap(
         }
         check_range(&prompt, start, end, original);
         if prompt.len() > PROMPT_LIMIT {
-            return Err(too_large(original.len(), prompt.len()));
+            return Err(too_large(original.len(), prompt.len(), remedy));
         }
         return Ok(prompt);
     }
@@ -189,15 +204,14 @@ fn check_range(prompt: &str, start: usize, end: usize, original: &str) {
     );
 }
 
-fn too_large(original: usize, prepared: usize) -> Refusal {
+fn too_large(original: usize, prepared: usize, remedy: &str) -> Refusal {
     refuse(
         "skill_limit_exceeded",
         format!(
             "the prepared prompt is {prepared} bytes, over the bound of {PROMPT_LIMIT} bytes; \
              the caller's prompt is {original} bytes"
         ),
-        "give a smaller task that refers to supporting files, or configure fewer skill \
-         directories; Ravel never truncates the task or omits guidance",
+        remedy,
     )
     .location("prompt")
     .bound(Bound {

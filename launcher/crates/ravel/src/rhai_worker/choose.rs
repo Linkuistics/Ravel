@@ -126,6 +126,7 @@ pub fn evaluate_and_resolve(
         reads: evaluation.reads,
         runs: evaluation.runs,
         skills,
+        delivery: None,
         diagnostics,
         operational: evaluation.operational,
     })

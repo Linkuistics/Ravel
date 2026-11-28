@@ -55,7 +55,9 @@ const GLOBALS: &[&str] = &[
     "coroutine",
 ];
 
-/// The fields of the request record.
+/// The fields of the request record. It has no `skills`: Ravel lists the
+/// skills only after the evaluation
+/// (`docs/specs/skill-discovery.md`, *The request of a Lua configuration*).
 const REQUEST_FIELDS: &[&str] = &[
     "kind",
     "originalPrompt",
@@ -64,7 +66,6 @@ const REQUEST_FIELDS: &[&str] = &[
     "taskFile",
     "taskId",
     "context",
-    "skills",
     "limits",
 ];
 
@@ -302,7 +303,10 @@ fn run(
                     .expect("the kit indexes only decisions that the state holds");
                 let route = decide::run(&lua, &state, &decision, request, &reason)
                     .map_err(|failure| at_entry(*failure, &state))?;
-                return Ok(selection(&config.version, route));
+                return Ok(selection(
+                    &config.version,
+                    routes::with_skills(route, &config.skills),
+                ));
             }
             Lua_::Table(table) if state.kit.is_refusal(&Lua_::Table(table.clone())) => {
                 return Ok(selection(
@@ -330,7 +334,10 @@ fn run(
                 if route.get("reason").is_none() {
                     route["reason"] = json!(reason);
                 }
-                return Ok(selection(&config.version, route));
+                return Ok(selection(
+                    &config.version,
+                    routes::with_skills(route, &config.skills),
+                ));
             }
             other => {
                 return Err(at_entry(
@@ -423,8 +430,13 @@ pub(super) fn kit(lua: &Lua) -> mlua::Result<Kit> {
     )?;
     null.set_metatable(Some(null_meta))?;
     let joined = sealed("joined argument")?;
-    let prompt = lua.create_table()?;
-    let prompt_meta = sealed("ravel.prompt")?;
+    // The three prompt markers, each a sealed table that Ravel recognises by
+    // identity.
+    let markers = ["ravel.prompt", "ravel.original_prompt", "ravel.preamble"]
+        .map(|name| -> mlua::Result<(Table, Table)> { Ok((lua.create_table()?, sealed(name)?)) });
+    let [prompt, original_prompt, preamble] = markers;
+    let ((prompt, prompt_meta), (original_prompt, original_meta), (preamble, preamble_meta)) =
+        (prompt?, original_prompt?, preamble?);
     let weak = lua.create_table()?;
     weak.raw_set("__mode", "k")?;
     let marks = lua.create_table()?;
@@ -441,13 +453,15 @@ pub(super) fn kit(lua: &Lua) -> mlua::Result<Kit> {
     let kit = Kit {
         null,
         prompt: prompt.clone(),
+        original_prompt: original_prompt.clone(),
+        preamble: preamble.clone(),
         joined: joined.clone(),
         refusal: sealed("refusal")?,
         decision,
         decisions,
         marks,
     };
-    for metatable in [&prompt_meta, &joined] {
+    for metatable in [&prompt_meta, &original_meta, &preamble_meta, &joined] {
         let concat_kit = kit.clone();
         metatable.raw_set(
             "__concat",
@@ -457,6 +471,8 @@ pub(super) fn kit(lua: &Lua) -> mlua::Result<Kit> {
         )?;
     }
     prompt.set_metatable(Some(prompt_meta))?;
+    original_prompt.set_metatable(Some(original_meta))?;
+    preamble.set_metatable(Some(preamble_meta))?;
     Ok(kit)
 }
 

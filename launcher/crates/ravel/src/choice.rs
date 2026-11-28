@@ -17,8 +17,9 @@ use crate::inputs::Inputs;
 use crate::limits::{Bound, Limits, Origin};
 use crate::program::{self, Executable};
 use crate::refusal::{Diagnostics, EXIT_REFUSED, EXIT_WORKER, Failure, Refusal, Stage};
-use crate::selection;
+use crate::selection::{self, Texts};
 use crate::settings::Settings;
+use crate::skills::delivery::{self, Route, SkillDelivery};
 use crate::skills::launch::Delivery;
 
 #[derive(Debug)]
@@ -44,8 +45,13 @@ pub struct Choice {
     pub reads: Vec<Read>,
     /// Every harness run, in order.
     pub runs: Vec<RunRecord>,
-    /// The prepared skill delivery, or `None` with delivery disabled.
+    /// The prepared directory delivery of a launch whose language keeps it,
+    /// or `None` with
+    /// delivery disabled.
     pub skills: Option<Delivery>,
+    /// The skill delivery of a Lua launch, or `None` with an empty skill
+    /// selection.
+    pub delivery: Option<SkillDelivery>,
     pub diagnostics: Diagnostics,
     pub operational: Vec<String>,
 }
@@ -72,15 +78,38 @@ pub struct Prepared {
     pub skills: Option<Delivery>,
 }
 
-/// Read the settings, the caller inputs and the entry, then resolve the skill
-/// sources and prepare the prompt. A skill refusal comes before the worker
-/// and the result channel
-/// (docs/specs/skill-discovery.md, "Ownership and order").
+/// Read the settings, the caller inputs and the entry. For an entry whose
+/// language keeps the directory delivery, then resolve the skill sources and prepare the prompt, so that a skill refusal
+/// comes before the worker and the result channel
+/// (docs/specs/skill-discovery.md, "Ownership and order"). A Lua launch
+/// resolves its skills after the evaluation instead
+/// (docs/specs/skill-discovery.md, "The order of a Lua launch").
 pub fn prepare(args: &SelectionArgs) -> Result<Prepared, Failure> {
     let home = std::env::var_os("HOME");
-    let settings = Settings::read(home.as_deref())?;
+    // The language of the entry decides the version of `skills`, so the entry
+    // comes first. When the entry refuses, the settings and the inputs still
+    // refuse before it, in the order of Ravel 2.0.0.
+    let found = std::env::current_dir()
+        .ok()
+        .map(|cwd| authority::resolve(args.config.as_deref(), &cwd, home.as_deref()));
+    let lua = matches!(&found, Some(Ok(entry)) if entry.engine.reads_skill_form);
+    let settings = if lua {
+        Settings::read_lua(home.as_deref())?
+    } else {
+        Settings::read(home.as_deref())?
+    };
     let inputs = Inputs::read(args, &settings)?;
-    let entry = authority::resolve(args.config.as_deref(), &inputs.cwd, home.as_deref())?;
+    let entry = match found {
+        Some(found) => found?,
+        None => authority::resolve(args.config.as_deref(), &inputs.cwd, home.as_deref())?,
+    };
+    if lua {
+        return Ok(Prepared {
+            inputs,
+            entry,
+            skills: None,
+        });
+    }
     let config_dir = Path::new(&entry.path)
         .parent()
         .expect("a canonical configuration entry has a parent");
@@ -169,14 +198,16 @@ pub(crate) fn evaluate_and_resolve_lua(
         .transpose()?;
     let program = shared_front::executable(language)?;
     let launch = shared_front::launch(language, &program, Vec::new());
-    let prompt = skills
-        .as_ref()
-        .map_or(inputs.prompt.text.clone(), |skills| skills.prompt.clone());
+    // A Lua launch delivers its skills after the evaluation, so the worker
+    // and the first judgement see only the original prompt.
+    debug_assert!(skills.is_none(), "a Lua launch resolves no directories");
+    let original = inputs.prompt.text.clone();
+    let plain = Texts::plain(&original);
     let mut judge =
         |value: Value, sources: Vec<Measured>| lua_context(value, sources, &inputs, &source);
     let reply_judge = |reply: &Reply| match reply {
         Reply::Selection { result, .. } => {
-            selection::judge(result, &inputs.kind, &source, &inputs.directory, &prompt).map(|_| ())
+            selection::judge(result, &inputs.kind, &source, &inputs.directory, &plain).map(|_| ())
         }
         Reply::Failure(failure) => Err(lua_refusal(failure, &source, &inputs)),
     };
@@ -186,7 +217,7 @@ pub(crate) fn evaluate_and_resolve_lua(
             name: &entry.path,
             unreadable: &unreadable,
         },
-        &lua_request(&inputs, skills.as_ref()),
+        &lua_request(&inputs),
         context.as_ref().map(|delivered| &delivered.value),
         launch,
         &inputs.limits,
@@ -216,8 +247,46 @@ pub(crate) fn evaluate_and_resolve_lua(
         Reply::Selection { version, result } => (version, result),
         Reply::Failure(failure) => return Err(refuse(lua_refusal(&failure, &source, &inputs))),
     };
-    let judged = selection::judge(&result, &inputs.kind, &source, &inputs.directory, &prompt)
+    let judged = selection::judge(&result, &inputs.kind, &source, &inputs.directory, &plain)
         .map_err(refuse)?;
+    // After the evaluation: list the namespaces, check the skill selection,
+    // capture what it names and build the delivery. Then place the prepared
+    // prompt (docs/specs/skill-discovery.md, "The order of a Lua launch").
+    let route = match (
+        judged.form.get("harness").and_then(Value::as_str),
+        judged.form.get("adapter").and_then(Value::as_str),
+    ) {
+        (Some(entry), Some(adapter)) => Route::Harness { entry, adapter },
+        _ => Route::Command,
+    };
+    let home = std::env::var_os("HOME");
+    let config_dir = Path::new(&entry.path)
+        .parent()
+        .expect("a canonical configuration entry has a parent");
+    let delivered = delivery::deliver(
+        home.as_deref().map(Path::new),
+        &inputs.lua_skills,
+        config_dir,
+        &judged.skills,
+        route,
+        &original,
+    )
+    .map_err(refuse)?;
+    let judged = match &delivered {
+        None => judged,
+        Some(delivered) => selection::judge(
+            &result,
+            &inputs.kind,
+            &source,
+            &inputs.directory,
+            &Texts {
+                prompt: &delivered.prompt,
+                original: &original,
+                preamble: &delivered.preamble,
+            },
+        )
+        .map_err(refuse)?,
+    };
     let (command, decision, form) = (judged.command, judged.decision, judged.form);
     cancellation::check(&source).map_err(refuse)?;
     let path = std::env::var_os("PATH");
@@ -240,19 +309,22 @@ pub(crate) fn evaluate_and_resolve_lua(
         modules: evaluation.modules,
         reads: evaluation.reads,
         runs: evaluation.runs,
-        skills,
+        skills: None,
+        delivery: delivered,
         diagnostics,
         operational: evaluation.operational,
     })
 }
 
-/// The request of a Lua evaluation. It has no `prompt` and no `schemaVersion`:
-/// Ravel places the prompt, and the configuration table declares its contract.
-/// The worker adds `limits` from its own copy of the bounds.
-fn lua_request(inputs: &Inputs, skills: Option<&Delivery>) -> Value {
-    let mut request = caller_request(inputs, skills);
+/// The request of a Lua evaluation. It has no `prompt`, no `skills` and no
+/// `schemaVersion`: Ravel places the prompt and delivers the skills after the
+/// evaluation, and the configuration table declares its contract. The worker
+/// adds `limits` from its own copy of the bounds.
+fn lua_request(inputs: &Inputs) -> Value {
+    let mut request = caller_request(inputs, None);
     if let Some(fields) = request.as_object_mut() {
         fields.remove("prompt");
+        fields.remove("skills");
     }
     request
 }
@@ -669,6 +741,7 @@ mod tests {
             limits: Limits::read(None, None, &crate::settings::Settings::default()).unwrap(),
             grants: crate::environment::Grants::default(),
             directory: crate::settings::Directory::default(),
+            lua_skills: Default::default(),
         };
         let request = caller_request(&inputs, None);
         assert_eq!(

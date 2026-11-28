@@ -1,15 +1,19 @@
 //! The bounds, the resolution deadline and cancellation of skill resolution
-//! at the public `ravel skills resolve` and `start-session` seams.
+//! at the public `ravel skills resolve` seam.
 //! docs/specs/skill-discovery.md, "Bounds", "Failures" and the local parts of
 //! the acceptance rows "Bounds and frames", "Slow valid source" and
 //! "Cancellation".
 //!
 //! A controlled delay stops the resolver with SIGSTOP while its capture
 //! staging exists and before it writes a manifest, so the delay and a signal
-//! act during capture. The fixture confirms the stop before it examines the
-//! staging, and it tries again when the stop missed the capture. The descriptor and preamble bounds cannot be reached
-//! on macOS within the other bounds, so the unit tests in
-//! `skills::publication_tests` cross them with smaller limits.
+//! act during capture. `support::capture` holds that fixture. The descriptor
+//! and preamble bounds cannot be reached on macOS within the other bounds, so
+//! the unit tests in `skills::publication_tests` cross them with smaller
+//! limits.
+//!
+//! A launch that resolves before its worker belongs to the module of the
+//! language that delivers search directories. Its cancellation and its
+//! timeout during capture run there.
 
 mod support;
 
@@ -17,16 +21,15 @@ use std::fs::{self, File};
 use std::os::unix::fs::symlink;
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Output, Stdio};
+use std::process::{Command, Output};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use serde_json::{Value, json};
-use support::lua::{command, routed};
+use support::capture::{self, Stopped};
 use support::{Sandbox, write};
 
 const SETTINGS: &str = ".config/ravel/settings.json";
-const CACHE: &str = ".cache/ravel/skills/v1";
 const MIB: u64 = 1024 * 1024;
 
 /// A sandbox whose snapshots, which are read-only, are removed at the end.
@@ -96,16 +99,7 @@ impl Fixture {
     }
 
     fn names(&self, directory: &str) -> Vec<String> {
-        match fs::read_dir(self.home.join(CACHE).join(directory)) {
-            Err(_) => Vec::new(),
-            Ok(entries) => {
-                let mut names: Vec<String> = entries
-                    .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
-                    .collect();
-                names.sort();
-                names
-            }
-        }
+        capture::cache_names(&self.home, directory)
     }
 
     /// No staging stays, and no descriptor beyond `descriptors` exists.
@@ -118,202 +112,8 @@ impl Fixture {
         assert_eq!(self.names("descriptors").len(), descriptors);
     }
 
-    fn start_command(&self) -> Command {
-        self.personal_lua(&routed(&command("fake-agent", "{}")));
-        let mut command = self.command();
-        command.args([
-            "start-session",
-            "--kind",
-            "check",
-            "--json",
-            "--prompt",
-            "p",
-        ]);
-        command
-    }
-
-    /// Ravel's own files in the private `TMPDIR`: result channels.
-    fn left_in_tmp(&self) -> Vec<String> {
-        fs::read_dir(&self.tmp)
-            .unwrap()
-            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
-            .filter(|name| name.starts_with("ravel-"))
-            .collect()
-    }
-
-    /// Start the command that `command` builds, and stop it with SIGSTOP
-    /// while its capture staging exists and holds no manifest. Capture
-    /// writes its manifest only at its end.
-    ///
-    /// The staging is examined only after `waitpid` reports the stop, so the
-    /// resolver cannot write or rename while the fixture looks. A stop that
-    /// misses the capture, or a resolver that ends before the fixture sees
-    /// it, kills that resolver and resets the cache. Then the fixture tries
-    /// again, within a bound of attempts.
     fn stopped_in_capture(&self, command: impl Fn() -> Command) -> Stopped {
-        const ATTEMPTS: usize = 5;
-        let staging = self.home.join(CACHE).join("staging");
-        let started = Instant::now();
-        let mut missed = Vec::new();
-        for _ in 0..ATTEMPTS {
-            let mut child = Stopped::spawn(command());
-            let capture = loop {
-                let capturing = fs::read_dir(&staging).ok().and_then(|entries| {
-                    entries
-                        .filter_map(Result::ok)
-                        .find(|entry| entry.file_name().to_string_lossy().starts_with("capture-"))
-                });
-                if let Some(entry) = capturing {
-                    child.signal(libc::SIGSTOP);
-                    if child.confirm_stop() {
-                        break Some(entry.path());
-                    }
-                    missed.push("the resolver ended before its stop".to_owned());
-                    break None;
-                }
-                if let Some(status) = child.ended() {
-                    missed.push(format!("the resolver ended first: {status}"));
-                    break None;
-                }
-                assert!(
-                    started.elapsed() < Duration::from_secs(60),
-                    "no capture began; missed: {missed:?}"
-                );
-                thread::sleep(Duration::from_micros(200));
-            };
-            match capture {
-                Some(capture)
-                    if capture.is_dir()
-                        && !capture.join("manifest").exists()
-                        && self.names("snapshots").is_empty() =>
-                {
-                    return child;
-                }
-                Some(_) => missed.push("the stop came after the capture".to_owned()),
-                None => {}
-            }
-            drop(child);
-            self.reset_cache();
-        }
-        panic!("no stop came during a capture in {ATTEMPTS} attempts: {missed:?}");
-    }
-
-    /// Remove the cache, whose snapshots are read-only.
-    fn reset_cache(&self) {
-        let cache = self.home.join(".cache");
-        if cache.exists() {
-            let _ = Command::new("chmod")
-                .arg("-R")
-                .arg("u+w")
-                .arg(&cache)
-                .status();
-            fs::remove_dir_all(&cache).unwrap();
-        }
-    }
-}
-
-/// A resolver process that a fixture controls with signals. It is killed and
-/// reaped on every path that does not collect it, also when a test fails.
-struct Stopped {
-    child: Child,
-    /// The process was reaped, so its process ID can name another process.
-    reaped: bool,
-}
-
-impl Stopped {
-    fn spawn(mut command: Command) -> Self {
-        let child = command
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-            .unwrap();
-        Stopped {
-            child,
-            reaped: false,
-        }
-    }
-
-    fn pid(&self) -> libc::pid_t {
-        assert!(!self.reaped, "the resolver was reaped");
-        libc::pid_t::try_from(self.child.id()).unwrap()
-    }
-
-    fn signal(&self, number: libc::c_int) {
-        // SAFETY: the child is not reaped yet, so its process ID is still its own.
-        assert_eq!(unsafe { libc::kill(self.pid(), number) }, 0);
-    }
-
-    /// The status of a resolver that ended, which reaps it.
-    fn ended(&mut self) -> Option<std::process::ExitStatus> {
-        let status = self.child.try_wait().unwrap();
-        self.reaped |= status.is_some();
-        status
-    }
-
-    /// Wait until the process is stopped. False when it ended instead, which
-    /// reaps it.
-    fn confirm_stop(&mut self) -> bool {
-        let pid = self.pid();
-        let deadline = Instant::now() + Duration::from_secs(10);
-        loop {
-            let mut status = 0;
-            // SAFETY: `pid` is the unreaped child, and `status` is a valid
-            // destination.
-            let waited =
-                unsafe { libc::waitpid(pid, &mut status, libc::WUNTRACED | libc::WNOHANG) };
-            if waited == pid {
-                if libc::WIFSTOPPED(status) {
-                    return true;
-                }
-                self.reaped = true;
-                return false;
-            }
-            if waited < 0 {
-                let error = std::io::Error::last_os_error();
-                assert_eq!(error.kind(), std::io::ErrorKind::Interrupted, "{error}");
-            }
-            assert!(Instant::now() < deadline, "the resolver did not stop");
-            thread::sleep(Duration::from_millis(1));
-        }
-    }
-
-    /// Continue the process, and collect it and its output within 60 seconds.
-    fn finish(mut self) -> Output {
-        self.signal(libc::SIGCONT);
-        let mut stdout = self.child.stdout.take().unwrap();
-        let mut stderr = self.child.stderr.take().unwrap();
-        let out = thread::spawn(move || {
-            let mut bytes = Vec::new();
-            std::io::Read::read_to_end(&mut stdout, &mut bytes).map(|_| bytes)
-        });
-        let err = thread::spawn(move || {
-            let mut bytes = Vec::new();
-            std::io::Read::read_to_end(&mut stderr, &mut bytes).map(|_| bytes)
-        });
-        let deadline = Instant::now() + Duration::from_secs(60);
-        let status = loop {
-            if let Some(status) = self.ended() {
-                break status;
-            }
-            assert!(Instant::now() < deadline, "the resolver did not end");
-            thread::sleep(Duration::from_millis(5));
-        };
-        Output {
-            status,
-            stdout: out.join().unwrap().unwrap(),
-            stderr: err.join().unwrap().unwrap(),
-        }
-    }
-}
-
-impl Drop for Stopped {
-    fn drop(&mut self) {
-        if !self.reaped {
-            // SAFETY: the child is not reaped yet, so its process ID is still
-            // its own. KILL also ends a stopped process.
-            unsafe { libc::kill(self.pid(), libc::SIGKILL) };
-            let _ = self.child.wait();
-        }
+        capture::stopped_in_capture(&self.home, command)
     }
 }
 
@@ -697,45 +497,4 @@ fn int_term_and_hup_during_capture_cancel_remove_the_staging_and_are_raised_agai
         fixture.clean(0);
         assert!(fixture.names("snapshots").is_empty());
     }
-}
-
-#[test]
-fn a_launch_cancels_or_times_out_during_capture_before_the_worker_and_the_channel() {
-    let fixture = Fixture::new();
-    let source = fixture.dir("a");
-    wide(&source);
-    let mut settings = skills(vec![local("a", &source, &["."])], vec![]);
-    settings["resolutionTimeoutMs"] = json!(1_000);
-    fixture.skills(settings);
-
-    let child = fixture.stopped_in_capture(|| fixture.start_command());
-    child.signal(libc::SIGTERM);
-    let output = child.finish();
-    assert_eq!(
-        output.status.signal(),
-        Some(libc::SIGTERM),
-        "{}",
-        stderr(&output)
-    );
-    assert!(output.stdout.is_empty(), "the managed program ran");
-    let error = refusal(&output);
-    assert_eq!(error["code"], "skill_resolution_cancelled", "{error}");
-    assert_eq!(error["exit"], 143);
-    assert_eq!(error["signal"], "SIGTERM");
-    // One refusal and no routing notice: no worker evaluated the entry.
-    assert_eq!(stderr(&output).lines().count(), 1, "{}", stderr(&output));
-    assert!(fixture.left_in_tmp().is_empty());
-    fixture.clean(0);
-
-    let child = fixture.stopped_in_capture(|| fixture.start_command());
-    thread::sleep(Duration::from_millis(1_300));
-    let output = child.finish();
-    assert_eq!(output.status.code(), Some(124), "{}", stderr(&output));
-    assert!(output.stdout.is_empty());
-    let error = refusal(&output);
-    assert_eq!(error["code"], "skill_resolution_timeout", "{error}");
-    assert_eq!(error["bound"]["ms"], 1000);
-    assert_eq!(stderr(&output).lines().count(), 1, "{}", stderr(&output));
-    assert!(fixture.left_in_tmp().is_empty());
-    fixture.clean(0);
 }

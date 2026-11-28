@@ -2,10 +2,11 @@
 //! harness form (`docs/specs/configuration-evaluation.md`, *Request, context and
 //! selection*, and `docs/specs/lua-configuration.md`, *Harness adapters*).
 //!
-//! The Ravel CLI places the prompt itself: at each `{"ravelPrompt": true}` of a
-//! command route, or through the adapter of a harness route. A selection never
-//! carries a prompt body, so none reaches a notice or a log. The display form of
-//! the arguments writes `<prompt>` in each place.
+//! The Ravel CLI places the prompt itself: at each prompt marker of a command
+//! route, or through the adapter of a harness route. A selection never carries
+//! a prompt body, so none reaches a notice or a log. The display form of the
+//! arguments writes a placeholder, such as `<prompt>`, in each place
+//! (`docs/specs/skill-discovery.md`, *The routing notice and the logs*).
 
 use serde_json::{Map, Value};
 
@@ -13,9 +14,41 @@ use crate::adapters::{self, Adapter};
 use crate::config::Command;
 use crate::refusal::{EXIT_REFUSED, Refusal, Stage};
 use crate::settings::Directory;
+use crate::skills::delivery::Requested;
 
 /// What the display form writes in the place of the prompt.
 pub const PROMPT_PLACE: &str = "<prompt>";
+
+/// The three texts that a route can place, by its markers or through its
+/// adapter (`docs/specs/skill-discovery.md`, *The prepared prompt and the
+/// markers*).
+#[derive(Clone, Copy, Debug)]
+pub struct Texts<'a> {
+    /// The prepared prompt: `ravel.prompt`, and the prompt of a harness route.
+    pub prompt: &'a str,
+    /// `ravel.original_prompt`.
+    pub original: &'a str,
+    /// `ravel.preamble`.
+    pub preamble: &'a str,
+}
+
+impl<'a> Texts<'a> {
+    /// The texts of an empty skill selection.
+    pub fn plain(original: &'a str) -> Self {
+        Texts {
+            prompt: original,
+            original,
+            preamble: "",
+        }
+    }
+
+    /// The placeholders of the routing notice.
+    pub const SHOWN: Texts<'static> = Texts {
+        prompt: PROMPT_PLACE,
+        original: "<original-prompt>",
+        preamble: "<preamble>",
+    };
+}
 
 /// The command to launch, and the program to resolve for it.
 #[derive(Debug)]
@@ -30,6 +63,8 @@ pub struct Judged {
     /// (`docs/specs/configuration-evaluation.md`, *Diagnostics, notices and
     /// results*).
     pub form: Map<String, Value>,
+    /// The skill selection that the route carries, as the worker sent it.
+    pub skills: Requested,
 }
 
 /// Judge the selection document of a language whose specification has prompt
@@ -39,7 +74,7 @@ pub fn judge(
     kind: &str,
     source: &str,
     directory: &Directory,
-    prompt: &str,
+    texts: &Texts<'_>,
 ) -> Result<Judged, Refusal> {
     let malformed = |location: &str, message: String| {
         Refusal::new(
@@ -69,6 +104,11 @@ pub fn judge(
         }
     };
     let decision = decision(fields, &malformed)?;
+    let skills = match fields.get("skills") {
+        None => Requested::default(),
+        Some(value) => Requested::from_document(value)
+            .map_err(|message| malformed("result.skills", message))?,
+    };
     match fields.get("status").and_then(Value::as_str) {
         Some("refused") => {
             only(fields, &["status", "code", "message", "remedy"], &malformed)?;
@@ -97,6 +137,7 @@ pub fn judge(
                     "args",
                     "reason",
                     "decision",
+                    "skills",
                 ],
                 &malformed,
             )?;
@@ -139,7 +180,7 @@ pub fn judge(
                 directories: &directories,
                 args: &args,
             };
-            let built = adapters::interactive(adapter, &route, prompt)
+            let built = adapters::interactive(adapter, &route, texts.prompt)
                 .map_err(|refused| unsupported(refused.message, refused.remedy))?;
             let shown = adapters::interactive(adapter, &route, PROMPT_PLACE)
                 .map_err(|refused| unsupported(refused.message, refused.remedy))?;
@@ -159,6 +200,7 @@ pub fn judge(
                     ("harness".to_owned(), Value::from(name)),
                     ("adapter".to_owned(), Value::from(adapter.name())),
                 ]),
+                skills,
             })
         }
         Some("selected") => {
@@ -166,7 +208,7 @@ pub fn judge(
                 fields,
                 &[
                     "status", "program", "args", "provider", "model", "effort", "reason",
-                    "decision",
+                    "decision", "skills",
                 ],
                 &malformed,
             )?;
@@ -178,32 +220,32 @@ pub fn judge(
             let mut shown = Vec::with_capacity(items.len());
             for (index, item) in items.iter().enumerate() {
                 let location = format!("result.args[{}]", index + 1);
+                let not_argument = || {
+                    malformed(
+                        &location,
+                        "an argument is a string, a prompt marker or a joined argument".to_owned(),
+                    )
+                };
                 let parts = match item {
                     Value::String(text) => vec![Part::Text(text)],
-                    Value::Object(object) if is_prompt(object) => vec![Part::Prompt],
-                    Value::Object(object) => joined(object).ok_or_else(|| {
-                        malformed(
-                            &location,
-                            "an argument is a string, ravel.prompt or a joined argument".to_owned(),
-                        )
-                    })?,
-                    _ => {
-                        return Err(malformed(
-                            &location,
-                            "an argument is a string, ravel.prompt or a joined argument".to_owned(),
-                        ));
-                    }
+                    Value::Object(object) => match marker(object) {
+                        Some(marker) => vec![Part::Marker(marker)],
+                        None => joined(object).ok_or_else(not_argument)?,
+                    },
+                    _ => return Err(not_argument()),
                 };
-                let write = |place: &str| -> String {
+                let write = |texts: &Texts<'_>| -> String {
                     parts
                         .iter()
                         .map(|part| match part {
                             Part::Text(text) => *text,
-                            Part::Prompt => place,
+                            Part::Marker(Marker::Prompt) => texts.prompt,
+                            Part::Marker(Marker::Original) => texts.original,
+                            Part::Marker(Marker::Preamble) => texts.preamble,
                         })
                         .collect()
                 };
-                let argument = write(prompt);
+                let argument = write(texts);
                 if let Some(offset) = argument.find('\0') {
                     return Err(malformed(
                         &location,
@@ -211,7 +253,7 @@ pub fn judge(
                     ));
                 }
                 args.push(argument);
-                shown.push(write(PROMPT_PLACE));
+                shown.push(write(&Texts::SHOWN));
             }
             Ok(Judged {
                 command: Command {
@@ -225,6 +267,7 @@ pub fn judge(
                 },
                 decision,
                 form: Map::from_iter([("form".to_owned(), Value::from("command"))]),
+                skills,
             })
         }
         _ => Err(malformed(
@@ -262,15 +305,34 @@ fn decision(
 
 enum Part<'a> {
     Text(&'a str),
+    Marker(Marker),
+}
+
+/// The three prompt markers of a command route.
+#[derive(Clone, Copy)]
+enum Marker {
     Prompt,
+    Original,
+    Preamble,
 }
 
-fn is_prompt(object: &Map<String, Value>) -> bool {
-    object.len() == 1 && object.get("ravelPrompt") == Some(&Value::Bool(true))
+/// The marker that `object` writes: `{"ravelPrompt": true}`,
+/// `{"ravelOriginalPrompt": true}` or `{"ravelPreamble": true}`.
+fn marker(object: &Map<String, Value>) -> Option<Marker> {
+    let (name, value) = object.iter().next().filter(|_| object.len() == 1)?;
+    if value != &Value::Bool(true) {
+        return None;
+    }
+    match name.as_str() {
+        "ravelPrompt" => Some(Marker::Prompt),
+        "ravelOriginalPrompt" => Some(Marker::Original),
+        "ravelPreamble" => Some(Marker::Preamble),
+        _ => None,
+    }
 }
 
-/// The parts of `{"ravelJoin": PARTS}`: at least two, each a string or the
-/// prompt, and at least one the prompt.
+/// The parts of `{"ravelJoin": PARTS}`: at least two, each a string or a
+/// marker, and at least one a marker.
 fn joined(object: &Map<String, Value>) -> Option<Vec<Part<'_>>> {
     if object.len() != 1 {
         return None;
@@ -280,12 +342,12 @@ fn joined(object: &Map<String, Value>) -> Option<Vec<Part<'_>>> {
         .iter()
         .map(|part| match part {
             Value::String(text) => Some(Part::Text(text)),
-            Value::Object(object) if is_prompt(object) => Some(Part::Prompt),
+            Value::Object(object) => marker(object).map(Part::Marker),
             _ => None,
         })
         .collect();
     let parts = parts?;
-    (parts.len() >= 2 && parts.iter().any(|part| matches!(part, Part::Prompt))).then_some(parts)
+    (parts.len() >= 2 && parts.iter().any(|part| matches!(part, Part::Marker(_)))).then_some(parts)
 }
 
 fn only(
@@ -361,7 +423,7 @@ mod tests {
             "impl",
             "/c.lua",
             &directory(),
-            "the task",
+            &Texts::plain("the task"),
         )
         .unwrap();
         assert_eq!(judged.command.args, ["--x", "--query=the task", "the task"]);
@@ -369,6 +431,37 @@ mod tests {
             judged.command.shown.unwrap(),
             ["--x", "--query=<prompt>", "<prompt>"]
         );
+        assert_eq!(judged.skills, Requested::default());
+    }
+
+    #[test]
+    fn each_marker_places_its_own_text_and_shows_its_own_placeholder() {
+        let judged = judge(
+            &json!({
+                "status": "selected", "program": "agent", "provider": "p", "model": "m",
+                "effort": "e", "reason": "r",
+                "args": [
+                    {"ravelPreamble": true},
+                    {"ravelJoin": ["--q=", {"ravelOriginalPrompt": true}, "/", {"ravelPrompt": true}]},
+                ],
+                "skills": {"applied": ["a:x"], "available": [], "bareNames": []},
+            }),
+            "impl",
+            "/c.lua",
+            &directory(),
+            &Texts {
+                prompt: "PREPARED",
+                original: "TASK",
+                preamble: "PRE",
+            },
+        )
+        .unwrap();
+        assert_eq!(judged.command.args, ["PRE", "--q=TASK/PREPARED"]);
+        assert_eq!(
+            judged.command.shown.unwrap(),
+            ["<preamble>", "--q=<original-prompt>/<prompt>"]
+        );
+        assert_eq!(judged.skills.applied, ["a:x"]);
     }
 
     #[test]
@@ -379,11 +472,25 @@ mod tests {
                 "effort": null, "directories": [], "args": [], "reason": "r",
             })
         };
-        let judged = judge(&route("claude"), "impl", "/c.lua", &directory(), "-go").unwrap();
+        let judged = judge(
+            &route("claude"),
+            "impl",
+            "/c.lua",
+            &directory(),
+            &Texts::plain("-go"),
+        )
+        .unwrap();
         assert_eq!(judged.command.program, "claude");
         assert_eq!(judged.command.args, ["--model", "m", "--", "-go"]);
         for missing in ["bare", "absent"] {
-            let refusal = judge(&route(missing), "impl", "/c.lua", &directory(), "p").unwrap_err();
+            let refusal = judge(
+                &route(missing),
+                "impl",
+                "/c.lua",
+                &directory(),
+                &Texts::plain("p"),
+            )
+            .unwrap_err();
             assert_eq!(refusal.code, "route_unsupported");
         }
     }

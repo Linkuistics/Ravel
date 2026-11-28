@@ -33,6 +33,20 @@ This specification states two contracts.
   records. [The contract of a Rhai configuration](#the-contract-of-a-rhai-configuration)
   says which sections hold it.
 
+The development of the Lua contract proceeds in steps, and no release holds
+it yet. The present development state has these limits:
+
+- The skill selection, its checks, the capture and the delivery record work.
+- Every route receives the skills through the prompt, with the whole
+  preamble. That holds also for a harness route, because no adapter delivers
+  natively yet.
+- No route carries a hook handler yet. So an applied skill with a hook
+  refuses on every route as `skill_hook_unsupported`.
+- `ravel inspect-config` shows the skill sections only, and
+  `ravel preview-session` does not exist yet.
+
+Each adapter step adds the native channels and the hooks of its harness.
+
 Skill sources are local directories in both contracts. Ravel reads them, and it
 does not fetch, install or update them, as
 [skill sources are local directories](../adr/skill-sources-are-local-directories.md)
@@ -1133,6 +1147,17 @@ inspection and `preview-session` show each gap that applies to a kind.
 | Other harnesses | Compaction can remove the preamble | Place `ravel.preamble` in a system-level option of the harness |
 | Other harnesses | A delegate receives nothing | The obligation to forward the record. A trial measures obedience |
 | Other harnesses | An installed native skill can shadow a delivered skill of the same name | The catalogue names the file. The owner removes the native copy |
+
+The routing notice names each gap of a prompt delivery by a code in
+`skills.limitations`. A prompt delivery has three such gaps:
+
+| Code | Gap |
+|---|---|
+| `prompt_compaction` | Compaction can remove the preamble |
+| `prompt_delegates` | A delegate receives nothing from the prompt |
+| `native_skill_shadowing` | A native skill with the same bare name stays visible |
+
+Each adapter adds the codes of its own gaps when it lands.
 
 ### Delegates, compaction and continuations
 

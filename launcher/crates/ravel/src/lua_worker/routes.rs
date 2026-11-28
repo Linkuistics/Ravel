@@ -14,14 +14,27 @@ use serde_json::{Value, json};
 use super::convert::{self, Kit, Place, Shape, type_name};
 use super::{BASE_DEPTH, FUNCTION_DEPTH};
 use crate::config_worker::ScriptFailure;
+use crate::skills::settings::{ID_GRAMMAR, source_id};
 
 /// The fields of the configuration table.
-const CONFIG_FIELDS: [&str; 5] = ["contract", "kinds", "load_context", "otherwise", "version"];
+const CONFIG_FIELDS: [&str; 8] = [
+    "applied",
+    "available",
+    "bare_names",
+    "contract",
+    "kinds",
+    "load_context",
+    "otherwise",
+    "version",
+];
 /// The contract this Ravel reads.
 pub const CONTRACT: i64 = 1;
 /// The fields of a harness route.
-const HARNESS_FIELDS: [&str; 7] = [
+const HARNESS_FIELDS: [&str; 10] = [
+    "applied",
     "args",
+    "available",
+    "bare_names",
     "directories",
     "effort",
     "harness",
@@ -30,7 +43,25 @@ const HARNESS_FIELDS: [&str; 7] = [
     "reason",
 ];
 /// The fields of a command route.
-const COMMAND_FIELDS: [&str; 6] = ["args", "effort", "model", "program", "provider", "reason"];
+const COMMAND_FIELDS: [&str; 9] = [
+    "applied",
+    "args",
+    "available",
+    "bare_names",
+    "effort",
+    "model",
+    "program",
+    "provider",
+    "reason",
+];
+/// The fields of a skill selection, each with its member in the `skills`
+/// object of the selection document
+/// (`docs/specs/lua-configuration.md`, *Skill selection fields*).
+const SKILL_FIELDS: [(&str, &str); 3] = [
+    ("applied", "applied"),
+    ("available", "available"),
+    ("bare_names", "bareNames"),
+];
 
 /// A failure of a check, before the stage and the file are known.
 #[derive(Debug)]
@@ -58,6 +89,9 @@ pub struct Config {
     pub kinds: Table,
     pub otherwise: Option<Lua_>,
     pub load_context: Option<mlua::Function>,
+    /// The skill selection fields of the configuration table, checked: the
+    /// default of every route.
+    pub skills: serde_json::Map<String, Value>,
 }
 
 /// Check the value the entry returned, and every fixed route value in it.
@@ -75,8 +109,12 @@ pub fn config(kit: &Kit, value: &Lua_) -> Result<Config, Problem> {
     let mut kinds = None;
     let mut otherwise = None;
     let mut load_context = None;
+    let mut skills = serde_json::Map::new();
     for (name, field) in &fields {
         match name.as_str() {
+            "applied" | "available" | "bare_names" => {
+                skills.insert(name.clone(), skill_field(kit, field, name, name)?);
+            }
             "contract" => {
                 if !matches!(field, Lua_::Integer(CONTRACT)) {
                     return Err(Problem::new(
@@ -140,7 +178,73 @@ pub fn config(kit: &Kit, value: &Lua_) -> Result<Config, Problem> {
         kinds,
         otherwise,
         load_context,
+        skills,
     })
+}
+
+/// The selection document of a selected route with its skill selection: each
+/// field the route carries, or else the default of the configuration table,
+/// or else an empty array. The fields move into one member `skills`, so the
+/// Ravel CLI reads the selection beside the route. A refusal carries none.
+pub fn with_skills(mut route: Value, defaults: &serde_json::Map<String, Value>) -> Value {
+    let Some(fields) = route.as_object_mut() else {
+        return route;
+    };
+    if fields.get("status") != Some(&json!("selected")) {
+        return route;
+    }
+    let mut skills = serde_json::Map::new();
+    for (field, member) in SKILL_FIELDS {
+        let value = fields
+            .remove(field)
+            .or_else(|| defaults.get(field).cloned())
+            .unwrap_or_else(|| json!([]));
+        skills.insert(member.to_owned(), value);
+    }
+    fields.insert("skills".to_owned(), Value::Object(skills));
+    route
+}
+
+/// A skill selection field at `path`: an array of skill references, or of
+/// namespaces for `bare_names`, each in its grammar and none repeated
+/// (`docs/specs/skill-discovery.md`, *Order and overlap*).
+fn skill_field(kit: &Kit, value: &Lua_, path: &str, field: &str) -> Result<Value, Problem> {
+    let invalid = |message: String| Problem::new("config_invalid", message);
+    let items = array(kit, value, path, false)?;
+    let mut seen: BTreeMap<&str, usize> = BTreeMap::new();
+    for (index, item) in items.iter().enumerate() {
+        let at = format!("{path}[{}]", index + 1);
+        let text = item.as_str().unwrap_or_default();
+        if field == "bare_names" {
+            if !source_id(text) {
+                return Err(invalid(format!(
+                    "{at}: {text:?} is not a namespace: a namespace is {ID_GRAMMAR}"
+                )));
+            }
+        } else if !reference(text) {
+            return Err(invalid(format!(
+                "{at}: {text:?} is not a skill reference: a reference is NAMESPACE:NAME or \
+                 NAMESPACE:*, where each of NAMESPACE and NAME is {ID_GRAMMAR}"
+            )));
+        }
+        if let Some(first) = seen.insert(text, index + 1) {
+            return Err(invalid(format!(
+                "{at}: {text:?} repeats {path}[{first}]; a field names each {} once",
+                if field == "bare_names" {
+                    "namespace"
+                } else {
+                    "reference"
+                }
+            )));
+        }
+    }
+    Ok(Value::Array(items))
+}
+
+/// Whether `text` is a skill identifier or a namespace pattern `NAMESPACE:*`.
+fn reference(text: &str) -> bool {
+    text.split_once(':')
+        .is_some_and(|(namespace, name)| source_id(namespace) && (name == "*" || source_id(name)))
 }
 
 /// Check a route value that the configuration table holds directly. A
@@ -421,6 +525,9 @@ fn check(
             "args" => Value::Array(
                 array(kit, value, &at, program).map_err(|found| problem(found.message))?,
             ),
+            "applied" | "available" | "bare_names" => {
+                skill_field(kit, value, &at, name).map_err(|found| problem(found.message))?
+            }
             unknown => return Err(problem(unknown_field(&format!("{path}."), unknown, known))),
         };
         selection.insert(name.clone(), checked);

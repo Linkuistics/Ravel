@@ -14,6 +14,7 @@ pub mod catalog;
 pub mod command;
 #[cfg(test)]
 mod default_tests;
+pub mod delivery;
 mod dir;
 pub mod form;
 pub mod inspect;
@@ -499,6 +500,118 @@ fn watched(
         instructions,
         default_directory: set.default_directory.clone(),
     })
+}
+
+/// A source that a Lua launch captured and published: the digest of its
+/// manifest and the absolute path of its retained tree.
+#[derive(Debug)]
+pub struct Captured {
+    pub digest: String,
+    pub tree: String,
+}
+
+/// Capture the source of one namespace of a Lua launch and publish its
+/// snapshot, by every rule of capture
+/// (docs/specs/skill-discovery.md#sources-and-retained-resources). The
+/// listing reached the canonical boundary of the namespace already, with the
+/// checks of its place. A Lua launch has no mandatory file.
+pub(crate) fn capture_namespace(
+    namespace: &catalog::Namespace,
+    boundary: &Path,
+    cache: &Cache,
+    watch: &Watch,
+    budget: &mut Budget,
+) -> Result<Captured, Refusal> {
+    let place = match namespace.place {
+        catalog::Place::Configured(index) => Place::Setting(index),
+        catalog::Place::Owner | catalog::Place::Installed => Place::Entry(namespace.path.clone()),
+    };
+    let source = Source {
+        id: namespace.name.clone(),
+        path: namespace.path.clone(),
+        roots: namespace.roots.clone(),
+        place,
+    };
+    let origin = LocalOrigin {
+        canonical: boundary.to_path_buf(),
+        text: utf8(boundary)?,
+    };
+    let located = Located {
+        id: source.id.clone(),
+        location: source.place.location(""),
+    };
+    watch.enter("capture", Some(&located));
+    let mut capture = snapshot::capture(
+        &origin.canonical,
+        cache,
+        &located,
+        &BTreeSet::new(),
+        watch,
+        budget,
+    )?;
+    watch.enter("the check of the roots", Some(&located));
+    let checked = watch
+        .check()
+        .and_then(|()| check_roots(&capture.tree(), &source, &origin, &located));
+    if let Err(refusal) = checked {
+        return Err(snapshot::after_cleanup(refusal, &mut capture.staging));
+    }
+    let snapshot::Capture {
+        mut staging,
+        manifest,
+        digest,
+    } = capture;
+    watch.enter("the publication of the snapshot", Some(&located));
+    if let Err(error) = snapshot::write_new(&staging, MANIFEST_FILE, &manifest) {
+        let refusal = cache::unavailable(staging.path(), &error);
+        return Err(snapshot::after_cleanup(refusal, &mut staging));
+    }
+    let (object, _) = snapshot::publish(
+        staging,
+        cache,
+        &cache.snapshots,
+        &digest,
+        &Expected::Snapshot {
+            manifest: &manifest,
+        },
+        watch,
+    )?;
+    Ok(Captured {
+        digest,
+        tree: utf8(&object.join(TREE_DIR))?,
+    })
+}
+
+/// Publish the bytes of a delivery record as the file `name` in a directory
+/// of `deliveries` named by `digest`, and return the absolute path of the
+/// file (docs/specs/skill-discovery.md#the-delivery-record).
+pub(crate) fn publish_record(
+    cache: &Cache,
+    name: &str,
+    bytes: &[u8],
+    digest: &str,
+    watch: &Watch,
+) -> Result<String, Refusal> {
+    let mut staging = snapshot::Staging::new(cache, "delivery-")?;
+    if let Err(error) = snapshot::write_new(&staging, name, bytes) {
+        let refusal = cache::unavailable(staging.path(), &error);
+        return Err(snapshot::after_cleanup(refusal, &mut staging));
+    }
+    let (directory, _) = snapshot::publish(
+        staging,
+        cache,
+        &cache.deliveries,
+        digest,
+        &Expected::Descriptor { name, bytes },
+        watch,
+    )?;
+    cache.check()?;
+    utf8(&directory.join(name))
+}
+
+/// The absolute path that [`publish_record`] gives the record of `digest`.
+pub(crate) fn record_path(cache: &Cache, name: &str, digest: &str) -> Result<String, Refusal> {
+    utf8(&cache.deliveries.path().join(digest).join(name))
 }
 
 /// Refuse the bytes of the descriptor or the preamble over their bound.

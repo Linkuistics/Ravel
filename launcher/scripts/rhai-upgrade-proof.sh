@@ -28,7 +28,11 @@ engine_targets=(
   rhai_coexistence
   rhai_diagnostics
   rhai_hostile
+  rhai_inspect
   rhai_skills
+  rhai_skills_default
+  rhai_skills_lifetime
+  rhai_skills_bounds
 )
 
 # The hostile target and its classes, in order. The firing control of each class
