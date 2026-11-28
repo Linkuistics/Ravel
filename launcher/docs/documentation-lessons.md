@@ -2104,8 +2104,8 @@ description and file, never the body", state the limit in the same place.
 **Source:** Owner evidence, the reply in `skill-delivery-contract-k46` on
 2026-11-28.
 
-**Ravel application:** The section *The preamble* of the skill discovery
-specification states the rule. The views of delivery say "applied bodies" and
+**Ravel application:** The section *The preamble under Lua* of the skill
+discovery specification states the rule. The views of delivery say "applied bodies" and
 "available descriptions".
 
 **Check:** Search each agreement request and each view label for "everything",
@@ -2151,6 +2151,110 @@ names the option `--delivery`, as the specification states.
 
 **Check:** For each view in a design discussion, name the section that it
 draws. Compare each label with that section.
+
+### L113. Make a fragment a faithful case or a neutral one
+
+The hook fragment of the skill form described "Controlled-English writing
+rules" and gave `session-start` an `inject` handler. The writing rules log each
+new session and check an off switch, so that conversion would lose both. A
+session that converts the pack could copy the fragment as its template. The
+design review found the conflict, and the integration replaced the fragment
+with a neutral skill.
+
+When a fragment resembles a real artifact, make it the exact form of that
+artifact, or give it neutral content. A plausible example of a real case that
+is wrong teaches the wrong conversion.
+
+**Source:** Session evidence, finding F3 of `skill-delivery-contract-k47`,
+integrated by `skill-delivery-contract-k48` on 2026-11-28.
+
+**Ravel application:** The hook fragment of the skill discovery specification
+is now a skill for change notes. The section *Full skill support* states the
+real form of the writing rules.
+
+**Check:** For each fragment, ask whether it resembles a real artifact of the
+repository. If it does, compare the two.
+
+### L114. Give two equal headings a scope before a new one takes the anchor
+
+The delivery slice added a heading "The preamble" above the Rhai heading of the
+same text. The new heading took the anchor `#the-preamble`, and the Rhai
+heading moved to `#the-preamble-1`. A shared paragraph still linked the first
+anchor. Its link resolved and reached the wrong contract, so no link check
+could find the defect.
+
+Before you add a heading whose text the document already holds, give both
+headings a scope. Then check each caller of the old anchor by its meaning.
+
+**Source:** Session evidence, finding F8 of `skill-delivery-contract-k47`,
+integrated by `skill-delivery-contract-k48` on 2026-11-28.
+
+**Ravel application:** The skill discovery specification has the headings
+*The preamble under Lua* and *The preamble under Rhai*.
+
+**Check:** List the headings of a document that share a text. Each one
+carries a scope.
+
+### L115. State a computation of a vendor from its source, with a value that the vendor produced
+
+The specification said that Codex hashes "the compact, key-sorted JSON of the
+declaration". Codex hashes a normalised identity instead, with an event label,
+an effective matcher and an effective timeout. An implementation of the
+paraphrase would leave each hook untrusted on the pinned version.
+
+When a design depends on a value that a vendor computes, state the exact input
+from the vendor's source, and name the functions. Pin one expected value that
+the vendor itself produced.
+
+**Source:** Session evidence, finding F1 of `skill-delivery-contract-k47`,
+integrated by `skill-delivery-contract-k48` on 2026-11-28.
+
+**Ravel application:** The Codex section of the skill discovery specification
+states the identity and the key. The acceptance of `codex-adapter-k26` pins a
+hash that Codex reported.
+
+**Check:** For each value that a vendor computes, find its source function and
+a pinned value from the vendor.
+
+### L116. Say which level a path variable names, with one resolved path
+
+The design set `GEMINI_CLI_HOME` to the overlay of `~/.gemini`. Gemini CLI
+takes that variable as the home of the user and appends `.gemini`, so the
+overlay sat one level too high. The research had recorded the right level. The
+specification showed no resolved path, so nobody compared the two.
+
+When a variable names a directory, state the level that it names. Give one
+value with the paths that the program then reads.
+
+**Source:** Session evidence, finding F2 of `skill-delivery-contract-k47`,
+integrated by `skill-delivery-contract-k48` on 2026-11-28.
+
+**Ravel application:** The Gemini CLI section of the skill discovery
+specification resolves `GEMINI_CLI_HOME=/session/root`. The glossary entry
+**Session home** names the `.gemini` level.
+
+**Check:** For each variable that names a directory, the specification shows
+one resolved path.
+
+### L117. Scope each clause of a section that serves two contracts
+
+The section on the default skill directory serves Lua and Rhai. Its opening
+gave each language its rule. Later clauses and one remedy kept the Rhai rule
+alone, such as `"sources": []` to isolate a `HOME`. Under Lua, that remedy
+does nothing. The paragraph on read access had the same defect with
+`request.skills`.
+
+In a section that serves two contracts, give each clause its scope, also each
+example and each remedy. A scope in the opening does not reach a later clause.
+
+**Source:** Session evidence, finding F8 of `skill-delivery-contract-k47`, and
+a clause that `skill-delivery-contract-k48` found on 2026-11-28.
+
+**Ravel application:** The sections *Default skill directory* and *Read access
+and delegation* of the skill discovery specification scope each clause.
+
+**Check:** In each shared section, search for each key or field that only one
+contract has.
 
 ## On the horizon
 
