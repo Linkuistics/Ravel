@@ -3,17 +3,23 @@
 //! descriptor and the preamble. The skill discovery
 //! specification owns the contract (docs/specs/skill-discovery.md).
 //!
-//! Ravel reads no `SKILL.md`, frontmatter or skill name here. It copies and
-//! checks files, and it shows directories.
+//! For the directory delivery, Ravel reads no `SKILL.md`, frontmatter or skill
+//! name. It copies and checks files, and it shows directories. Under Lua, `catalog` lists the
+//! namespaces and reads each skill in the one form (`form`, `metadata`), and
+//! `inspect` shows them.
 
 mod bounds;
 mod cache;
+pub mod catalog;
 pub mod command;
 #[cfg(test)]
 mod default_tests;
 mod dir;
+pub mod form;
+pub mod inspect;
 mod installed;
 pub mod launch;
+mod metadata;
 mod preamble;
 #[cfg(test)]
 mod publication_tests;
@@ -535,6 +541,26 @@ impl Protected {
         }
         // A source that holds the result channel of an enclosing session
         // could capture what that channel holds.
+        if let Some(channel) = inherited_channel() {
+            paths.extend(prospective(&channel).ok());
+            paths.push(channel);
+        }
+        Protected { paths }
+    }
+
+    /// The protected paths of an owner namespace: the cache and the inherited
+    /// result channel. The owner skill directory lies inside the
+    /// configuration directory by design
+    /// (docs/specs/skill-discovery.md#protection-of-the-configuration-directory).
+    fn owner(home: &Path) -> Self {
+        let mut paths = Vec::new();
+        let cache = cache::projected(&home.join(CACHE_ROOT));
+        for path in [home.join(CACHE_ROOT), cache] {
+            if let Ok(canonical) = path.canonicalize() {
+                paths.push(canonical);
+            }
+            paths.push(path);
+        }
         if let Some(channel) = inherited_channel() {
             paths.extend(prospective(&channel).ok());
             paths.push(channel);

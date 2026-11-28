@@ -31,6 +31,26 @@ pub enum Command {
         #[arg(value_name = "RESULT")]
         result: String,
     },
+    /// Show the skills that a Lua configuration can select, read in place, without a function call, a harness run or a cache object
+    #[command(
+        after_help = "Static inspection of a Lua configuration. The command finds the configuration entry as start-session does, and it reads the settings with skills version 2. It lists the namespaces of the owner skill directory ~/.config/ravel/skills, of the default skill directory and of the configured sources. It reads each skill file in place and shows its identifier, its source, its description, its hooks and each key outside the form. It lists each invalid skill and each entry that is not a skill or a namespace, with the reason.
+
+It calls no function of the configuration, runs no harness, captures no source, writes no cache object and creates no result channel.
+
+Output: the report on stdout. With --json, one object with schemaVersion 1 and the members configuration, namespaces, skills and invalid. The status is 0 when the command reports, also with invalid skills. It is 2 for a command-line or settings problem, or beside an entry in a language without the skill form, and 3 when the configuration entry cannot be found or read.
+
+Examples:
+  ravel inspect-config
+  ravel inspect-config --config ./config.lua --json"
+    )]
+    InspectConfig {
+        /// Inspect this configuration entry instead of the default entry in ~/.config/ravel; relative to the current directory
+        #[arg(long, value_name = "PATH")]
+        config: Option<PathBuf>,
+        /// Print one JSON object, and render a failure as a JSON failure document on stderr
+        #[arg(long)]
+        json: bool,
+    },
     /// Resolve the skill sources of the owner settings or of the default skill directory, without a configuration script or a harness
     Skills {
         #[command(subcommand)]

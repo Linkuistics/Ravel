@@ -41,6 +41,10 @@ pub struct Engine {
     /// What a missing default entry must hold, as the remedy of
     /// `config_missing` completes "write PATH …".
     pub entry_shape: &'static str,
+    /// Whether the language reads the skill form and has the inspection
+    /// commands. A language without it keeps the directory delivery of
+    /// Ravel 2.0.0 (`docs/specs/skill-discovery.md`, *Status and ownership*).
+    pub reads_skill_form: bool,
 }
 
 impl PartialEq for Engine {
@@ -67,6 +71,7 @@ const LUA: Engine = Engine {
     choose: crate::choice::evaluate_and_resolve_lua,
     entry_shape: "as a Lua chunk that returns the configuration table, with contract, version \
                   and kinds",
+    reads_skill_form: true,
 };
 
 /// The Rhai engine, from the Rhai module.
@@ -76,6 +81,7 @@ const RHAI: Engine = Engine {
     role: rhai_worker::role::run,
     choose: rhai_worker::choose::evaluate_and_resolve,
     entry_shape: rhai_worker::ENTRY_SHAPE,
+    reads_skill_form: false,
 };
 
 /// Whether Ravel evaluates a format, or refuses it with a remedy.
@@ -177,6 +183,13 @@ pub fn role(arg0: &std::ffi::OsStr) -> Option<Engine> {
         Status::Evaluated(engine) if arg0 == engine.arg0 => Some(engine),
         _ => None,
     })
+}
+
+/// The name of the evaluated format whose engine is `engine`.
+pub fn name(engine: Engine) -> &'static str {
+    evaluated()
+        .find(|format| format.status == Status::Evaluated(engine))
+        .map_or("unknown", |format| format.name)
 }
 
 /// The primary language's default entry, which a refusal names first.

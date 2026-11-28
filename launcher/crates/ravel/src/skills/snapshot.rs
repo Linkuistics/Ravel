@@ -657,56 +657,10 @@ impl Walk<'_> {
     /// Follow the link at `relative` with `target` below `base`, through
     /// every link of its chain, on the filesystem that holds `base`.
     fn chain(&self, base: &Path, relative: &str, target: &str) -> Result<(), Chain> {
-        let mut current: Vec<String> = relative.split('/').map(str::to_owned).collect();
-        current.pop();
-        let mut pending: Vec<String> = segments(target);
-        let mut hops = 0;
-        while !pending.is_empty() {
-            let segment = pending.remove(0);
-            match segment.as_str() {
-                "" | "." => {}
-                ".." => {
-                    if current.pop().is_none() {
-                        return Err(Chain::Refused("leaves the source"));
-                    }
-                }
-                name => {
-                    if RESERVED.contains(&name) {
-                        return Err(Chain::Refused("reaches an entry that capture leaves out"));
-                    }
-                    current.push(name.to_owned());
-                    let reached = base.join(current.join("/"));
-                    let metadata = match std::fs::symlink_metadata(&reached) {
-                        Ok(metadata) => metadata,
-                        Err(error) if error.kind() == ErrorKind::NotFound => {
-                            return Err(Chain::Refused("is dangling"));
-                        }
-                        Err(error) => return Err(Chain::Unreadable(reached, error)),
-                    };
-                    if reserved_alias(&reached, name, &metadata)? {
-                        return Err(Chain::Refused("reaches an entry that capture leaves out"));
-                    }
-                    if metadata.file_type().is_symlink() {
-                        hops += 1;
-                        if hops > LINK_HOPS {
-                            return Err(Chain::Refused("is a cycle"));
-                        }
-                        let next = std::fs::read_link(&reached)
-                            .map_err(|error| Chain::Unreadable(reached.clone(), error))?;
-                        let next = self
-                            .link_text(&reached, next.as_os_str())
-                            .map_err(Chain::Invalid)?;
-                        current.pop();
-                        let mut chained = segments(&next);
-                        chained.extend(pending);
-                        pending = chained;
-                    } else if !pending.is_empty() && !metadata.is_dir() {
-                        return Err(Chain::Refused("is dangling"));
-                    }
-                }
-            }
-        }
-        Ok(())
+        follow(base, relative, target, &|origin, next| {
+            self.link_text(origin, next)
+        })
+        .map(|_| ())
     }
 
     fn link_text(&self, origin: &Path, target: &OsStr) -> Result<String, Refusal> {
@@ -814,9 +768,72 @@ impl Walk<'_> {
     }
 }
 
+/// Follow the link at `relative` with `target` below `base`, through every
+/// link of its chain, on the filesystem that holds `base`. `text` checks the
+/// target of each further link of the chain. The result is the path that the
+/// chain reaches, relative to `base`, with `/` separators.
+///
+/// A relative path inside `base` reaches its object in the same way, as the
+/// target of a link at the top of `base`: `follow(base, "", path, text)`.
+pub(super) fn follow(
+    base: &Path,
+    relative: &str,
+    target: &str,
+    text: &dyn Fn(&Path, &OsStr) -> Result<String, Refusal>,
+) -> Result<String, Chain> {
+    let mut current: Vec<String> = relative.split('/').map(str::to_owned).collect();
+    current.pop();
+    let mut pending: Vec<String> = segments(target);
+    let mut hops = 0;
+    while !pending.is_empty() {
+        let segment = pending.remove(0);
+        match segment.as_str() {
+            "" | "." => {}
+            ".." => {
+                if current.pop().is_none() {
+                    return Err(Chain::Refused("leaves the source"));
+                }
+            }
+            name => {
+                if RESERVED.contains(&name) {
+                    return Err(Chain::Refused("reaches an entry that capture leaves out"));
+                }
+                current.push(name.to_owned());
+                let reached = base.join(current.join("/"));
+                let metadata = match std::fs::symlink_metadata(&reached) {
+                    Ok(metadata) => metadata,
+                    Err(error) if error.kind() == ErrorKind::NotFound => {
+                        return Err(Chain::Refused("is dangling"));
+                    }
+                    Err(error) => return Err(Chain::Unreadable(reached, error)),
+                };
+                if reserved_alias(&reached, name, &metadata)? {
+                    return Err(Chain::Refused("reaches an entry that capture leaves out"));
+                }
+                if metadata.file_type().is_symlink() {
+                    hops += 1;
+                    if hops > LINK_HOPS {
+                        return Err(Chain::Refused("is a cycle"));
+                    }
+                    let next = std::fs::read_link(&reached)
+                        .map_err(|error| Chain::Unreadable(reached.clone(), error))?;
+                    let next = text(&reached, next.as_os_str()).map_err(Chain::Invalid)?;
+                    current.pop();
+                    let mut chained = segments(&next);
+                    chained.extend(pending);
+                    pending = chained;
+                } else if !pending.is_empty() && !metadata.is_dir() {
+                    return Err(Chain::Refused("is dangling"));
+                }
+            }
+        }
+    }
+    Ok(current.join("/"))
+}
+
 /// Why a link chain stops: a rule of the source boundary, an entry that
 /// cannot be read, or a link target that capture refuses.
-enum Chain {
+pub(super) enum Chain {
     Refused(&'static str),
     Unreadable(PathBuf, io::Error),
     Invalid(Refusal),

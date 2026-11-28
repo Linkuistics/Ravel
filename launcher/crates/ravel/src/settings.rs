@@ -9,7 +9,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::skills::settings::{self as skill_settings, SkillSettings};
+use crate::skills::settings::{self as skill_settings, LuaSkillSettings, SkillSettings};
 use crate::strict_json;
 
 use crate::environment;
@@ -32,8 +32,21 @@ pub struct Settings {
     pub config_env: Vec<String>,
     pub harnesses: Harnesses,
     pub budgets: BudgetSettings,
-    /// The `skills` object, when the file holds one.
+    /// The `skills` object of version 1, when the file holds one and the
+    /// reader is [`Settings::read`].
     pub skills: Option<SkillSettings>,
+    /// The `skills` object of version 2, when the file holds one and the
+    /// reader is [`Settings::read_lua`].
+    pub lua_skills: Option<LuaSkillSettings>,
+}
+
+/// Which version of the `skills` key a reader accepts. Each configuration
+/// language reads one version (docs/specs/skill-discovery.md,
+/// "Installed and configured sources").
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SkillsVersion {
+    One,
+    Two,
 }
 
 /// The owner's choices for the budgets, each within the range of the spec table.
@@ -51,8 +64,19 @@ pub struct Directory {
 }
 
 impl Settings {
-    /// The owner's settings, checked whole. A missing file sets nothing.
+    /// The owner's settings, checked whole, with `skills` version 1. A
+    /// missing file sets nothing.
     pub fn read(home: Option<&OsStr>) -> Result<Settings, Refusal> {
+        Settings::read_with(home, SkillsVersion::One)
+    }
+
+    /// The owner's settings, checked whole, with `skills` version 2, which a
+    /// Lua configuration reads. A missing file sets nothing.
+    pub fn read_lua(home: Option<&OsStr>) -> Result<Settings, Refusal> {
+        Settings::read_with(home, SkillsVersion::Two)
+    }
+
+    fn read_with(home: Option<&OsStr>, version: SkillsVersion) -> Result<Settings, Refusal> {
         let Some(home) = home.map(Path::new).filter(|home| home.is_absolute()) else {
             return Ok(Settings::default());
         };
@@ -118,7 +142,7 @@ impl Settings {
                 }
                 "budgets" => settings.budgets = budgets(&file, value)?,
                 "skills" => {
-                    settings.skills = Some(skill_settings::parse(value).map_err(|problem| {
+                    let refused = |problem: skill_settings::Problem| {
                         let what =
                             format!("is invalid at {}: it {}", problem.location, problem.what);
                         match problem.remedy {
@@ -126,7 +150,16 @@ impl Settings {
                             Some(remedy) => invalid_with(&file, what, remedy),
                         }
                         .location(problem.location)
-                    })?);
+                    };
+                    match version {
+                        SkillsVersion::One => {
+                            settings.skills = Some(skill_settings::parse(value).map_err(refused)?);
+                        }
+                        SkillsVersion::Two => {
+                            settings.lua_skills =
+                                Some(skill_settings::parse_lua(value).map_err(refused)?);
+                        }
+                    }
                 }
                 _ => {
                     return Err(

@@ -42,3 +42,14 @@ end-to-end path of the skill work.
 - Rhai scripts keep their 2.0 behaviour and get no selection.
 - If the work is larger than one session, finish selection with prompt
   delivery first. The preview can follow in a sibling.
+- `skill-sources-k23` left `start-session` and `skills resolve` unchanged.
+  A Lua launch still reads `skills` version 1 and still delivers the Rhai
+  directories before the worker. This leaf switches a Lua launch to
+  `Settings::read_lua`, which reads version 2, and to the order of a Lua
+  launch. It also makes `skills resolve` refuse beside a `config.lua` entry,
+  as `command_language_unsupported`. The tests `skills_launch.rs` and
+  `lua_bounds.rs` that use Lua with version 1 then move to Rhai or to
+  version 2.
+- `crates/ravel/src/skills/catalog.rs` lists the namespaces and reads each
+  skill in place. Selection checks its references against that listing,
+  and capture takes the sources of the named namespaces from it.

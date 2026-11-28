@@ -108,21 +108,7 @@ pub fn parse(value: &Value) -> Result<SkillSettings, Problem> {
             format!("is {version}, not the integer 1"),
         ));
     }
-    let resolution_timeout_ms = match fields.get("resolutionTimeoutMs") {
-        None => RESOLUTION_DEFAULT_MS,
-        Some(value) => value
-            .as_u64()
-            .filter(|ms| (RESOLUTION_MIN_MS..=RESOLUTION_MAX_MS).contains(ms))
-            .ok_or_else(|| {
-                problem(
-                    "skills.resolutionTimeoutMs",
-                    format!(
-                        "is {value}, not a whole number of milliseconds from \
-                         {RESOLUTION_MIN_MS} to {RESOLUTION_MAX_MS}"
-                    ),
-                )
-            })?,
-    };
+    let resolution_timeout_ms = timeout(fields)?;
 
     let sources = match fields.get("sources") {
         None => None,
@@ -200,6 +186,128 @@ pub fn parse(value: &Value) -> Result<SkillSettings, Problem> {
         resolution_timeout_ms,
         resolution_timeout_set: fields.contains_key("resolutionTimeoutMs"),
     })
+}
+
+/// The checked `skills` object of version 2, which a Lua configuration reads
+/// (docs/specs/skill-discovery.md#installed-and-configured-sources).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LuaSkillSettings {
+    /// Whether Ravel reads the default skill directory.
+    pub defaults: bool,
+    /// The configured sources, which add to the installed sources.
+    pub sources: Vec<SourceSetting>,
+    pub resolution_timeout_ms: u64,
+    /// Whether the settings file sets `resolutionTimeoutMs`.
+    pub resolution_timeout_set: bool,
+}
+
+/// The value of an absent `skills` key: the installed sources, no configured
+/// source and the default deadline.
+impl Default for LuaSkillSettings {
+    fn default() -> Self {
+        LuaSkillSettings {
+            defaults: true,
+            sources: Vec::new(),
+            resolution_timeout_ms: RESOLUTION_DEFAULT_MS,
+            resolution_timeout_set: false,
+        }
+    }
+}
+
+/// The remedy of a version that the language does not read. It names the
+/// changes between the versions.
+pub const LUA_VERSION_REMEDY: &str = "a Lua configuration reads skills version 2: set \
+     schemaVersion to 2, or remove the skills key; move each mandatory file to applied in \
+     config.lua, by its skill identifier; note that sources then add to the installed sources, \
+     and set defaults to false to keep exactly the configured sources";
+
+/// The remedy of `mandatory` in version 2.
+pub const MANDATORY_REMEDY: &str = "remove mandatory; name each skill that every session \
+     follows in applied in config.lua, by its skill identifier, such as \
+     superpowers:using-superpowers";
+
+/// Check the value of the `skills` key for a Lua configuration.
+pub fn parse_lua(value: &Value) -> Result<LuaSkillSettings, Problem> {
+    let at = "skills";
+    let fields = object(value, at)?;
+    let version = required(fields, at, "schemaVersion")?;
+    if version.as_u64() != Some(2) {
+        return Err(Problem {
+            remedy: Some(LUA_VERSION_REMEDY),
+            ..problem(
+                "skills.schemaVersion",
+                format!("is {version}, not the integer 2"),
+            )
+        });
+    }
+    if fields.contains_key("mandatory") {
+        return Err(Problem {
+            remedy: Some(MANDATORY_REMEDY),
+            ..problem(
+                "skills.mandatory",
+                "is not a key of skills version 2, which a Lua configuration reads",
+            )
+        });
+    }
+    only(
+        fields,
+        at,
+        &[
+            "schemaVersion",
+            "defaults",
+            "sources",
+            "resolutionTimeoutMs",
+        ],
+    )?;
+    let defaults = match fields.get("defaults") {
+        None => true,
+        Some(Value::Bool(defaults)) => *defaults,
+        Some(value) => {
+            return Err(problem(
+                "skills.defaults",
+                format!("is {value}, not true or false"),
+            ));
+        }
+    };
+    let resolution_timeout_ms = timeout(fields)?;
+    let mut sources: Vec<SourceSetting> = Vec::new();
+    if let Some(value) = fields.get("sources") {
+        for (index, record) in array(value, "skills.sources")?.iter().enumerate() {
+            let source = source(record, &format!("skills.sources[{index}]"))?;
+            if sources.iter().any(|known| known.id == source.id) {
+                return Err(problem(
+                    format!("skills.sources[{index}].id"),
+                    format!("repeats the source ID {:?}", source.id),
+                ));
+            }
+            sources.push(source);
+        }
+    }
+    Ok(LuaSkillSettings {
+        defaults,
+        sources,
+        resolution_timeout_ms,
+        resolution_timeout_set: fields.contains_key("resolutionTimeoutMs"),
+    })
+}
+
+/// The `resolutionTimeoutMs` of `fields`, or its default.
+fn timeout(fields: &Map<String, Value>) -> Result<u64, Problem> {
+    match fields.get("resolutionTimeoutMs") {
+        None => Ok(RESOLUTION_DEFAULT_MS),
+        Some(value) => value
+            .as_u64()
+            .filter(|ms| (RESOLUTION_MIN_MS..=RESOLUTION_MAX_MS).contains(ms))
+            .ok_or_else(|| {
+                problem(
+                    "skills.resolutionTimeoutMs",
+                    format!(
+                        "is {value}, not a whole number of milliseconds from \
+                         {RESOLUTION_MIN_MS} to {RESOLUTION_MAX_MS}"
+                    ),
+                )
+            }),
+    }
 }
 
 fn source(value: &Value, at: &str) -> Result<SourceSetting, Problem> {
@@ -640,5 +748,65 @@ mod tests {
         ] {
             assert_eq!(parse(&value).unwrap_err().remedy, None, "{value}");
         }
+    }
+
+    #[test]
+    fn version_two_reads_defaults_and_sources_that_add_to_the_installed_ones() {
+        assert_eq!(
+            parse_lua(&json!({"schemaVersion": 2})).unwrap(),
+            LuaSkillSettings::default()
+        );
+        let settings = parse_lua(&json!({
+            "schemaVersion": 2, "defaults": false, "resolutionTimeoutMs": 1000,
+            "sources": [local("team", json!(["skills", "craft"]))],
+        }))
+        .unwrap();
+        assert!(!settings.defaults);
+        assert_eq!(settings.sources[0].id, "team");
+        assert_eq!(settings.sources[0].roots, ["skills", "craft"]);
+        assert_eq!(settings.resolution_timeout_ms, 1000);
+        assert!(settings.resolution_timeout_set);
+        let empty = parse_lua(&json!({"schemaVersion": 2, "sources": []})).unwrap();
+        assert!(empty.defaults && empty.sources.is_empty());
+    }
+
+    #[test]
+    fn version_two_refuses_version_one_mandatory_and_unknown_keys() {
+        let found = parse_lua(&json!({"schemaVersion": 1, "sources": []})).unwrap_err();
+        assert_eq!(found.location, "skills.schemaVersion");
+        assert_eq!(found.remedy, Some(LUA_VERSION_REMEDY));
+        for text in ["version 2", "applied", "defaults to false"] {
+            assert!(LUA_VERSION_REMEDY.contains(text), "{text}");
+        }
+        let found = parse_lua(&json!({"schemaVersion": 2, "mandatory": []})).unwrap_err();
+        assert_eq!(found.location, "skills.mandatory");
+        assert_eq!(found.remedy, Some(MANDATORY_REMEDY));
+        assert!(MANDATORY_REMEDY.contains("applied"));
+        for (value, location) in [
+            (json!({"schemaVersion": 2, "x": 1}), "skills.x"),
+            (
+                json!({"schemaVersion": 2, "defaults": "no"}),
+                "skills.defaults",
+            ),
+            (json!({"defaults": true}), "skills.schemaVersion"),
+            (
+                json!({"schemaVersion": 2, "resolutionTimeoutMs": 999}),
+                "skills.resolutionTimeoutMs",
+            ),
+            (
+                json!({"schemaVersion": 2, "sources": [local("a", json!(["."])),
+                    local("a", json!(["."]))]}),
+                "skills.sources[1].id",
+            ),
+            (
+                json!({"schemaVersion": 2, "sources": [{"id": "a", "type": "git"}]}),
+                "skills.sources[0].type",
+            ),
+        ] {
+            assert_eq!(parse_lua(&value).unwrap_err().location, location, "{value}");
+        }
+        // Version 1 still refuses version 2, at the same location.
+        let found = parse(&json!({"schemaVersion": 2})).unwrap_err();
+        assert_eq!(found.location, "skills.schemaVersion");
     }
 }

@@ -91,6 +91,12 @@ fn main() -> ExitCode {
             Ok(()) => ExitCode::SUCCESS,
             Err(failure) => report_failure(&failure, args.json),
         },
+        Command::InspectConfig { config, json } => {
+            match skills::inspect::run(config.as_deref(), *json) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(failure) => report_failure(&failure, *json),
+            }
+        }
         Command::Skills {
             command: SkillsCommand::Resolve { json },
         } => match skills::command::run(*json) {
@@ -208,7 +214,12 @@ fn command_path(arguments: &[OsString]) -> String {
         .map_while(|word| word.to_str())
         .collect();
     match words.as_slice() {
-        [command @ ("start-session" | "end-session"), ..] => format!("ravel {command}"),
+        [
+            command @ ("start-session" | "end-session" | "inspect-config"),
+            ..,
+        ] => {
+            format!("ravel {command}")
+        }
         ["skills", "resolve", ..] => "ravel skills resolve".to_owned(),
         ["skills", ..] => "ravel skills".to_owned(),
         _ => "ravel".to_owned(),

@@ -180,6 +180,31 @@ fn absolute(path: &str) -> bool {
 /// An absent directory supplies no source. Each entry that is not a source
 /// refuses, and so does a directory that exists and cannot be listed.
 pub fn list(directory: &str, watch: &Watch) -> Result<Vec<Entry>, Refusal> {
+    listed(directory, watch)?
+        .into_iter()
+        .map(|listed| listed.source)
+        .collect()
+}
+
+/// One entry of the default skill directory, with its source or the refusal
+/// of the entry table.
+#[derive(Debug)]
+pub struct Listed {
+    /// The entry name, which a source takes as its ID.
+    pub name: String,
+    /// The path of the entry.
+    pub path: String,
+    pub source: Result<Entry, Refusal>,
+}
+
+/// List each entry of the default skill directory in byte order of its name,
+/// with its own result. A Lua configuration refuses an entry only for a
+/// session that names its namespace
+/// (docs/specs/skill-discovery.md#installed-and-configured-sources).
+///
+/// An absent directory has no entry. A directory that exists and cannot be
+/// listed refuses.
+pub fn listed(directory: &str, watch: &Watch) -> Result<Vec<Listed>, Refusal> {
     let path = Path::new(directory);
     let unlisted = |what: String| {
         refuse(
@@ -211,12 +236,16 @@ pub fn list(directory: &str, watch: &Watch) -> Result<Vec<Entry>, Refusal> {
     }
     // The first refusing entry is the same on every run.
     names.sort_by(|a, b| a.as_bytes().cmp(b.as_bytes()));
-    let mut sources = Vec::with_capacity(names.len());
+    let mut entries = Vec::with_capacity(names.len());
     for name in names {
         watch.check()?;
-        sources.push(entry(path, &name)?);
+        entries.push(Listed {
+            name: name.to_string_lossy().into_owned(),
+            path: path.join(&name).to_string_lossy().into_owned(),
+            source: entry(path, &name),
+        });
     }
-    Ok(sources)
+    Ok(entries)
 }
 
 /// The source that the entry `name` of `directory` holds, or its refusal.

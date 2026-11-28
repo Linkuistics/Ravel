@@ -31,6 +31,11 @@ rhai = { version = "=1.27.0", features = ["compact_str"], optional = true }
 mlua = { version = "=0.12.3", features = ["lua55", "vendored"] }
 # The C interface under mlua, pinned with it.
 mlua-sys = { version = "=0.14.0", default-features = false }
+# The YAML 1.2 events of skill front matter. Ravel builds the value itself, so
+# it can refuse an anchor, an alias, a tag and a repeated key
+# (`docs/specs/skill-discovery.md`, *The metadata form*). An anchor id of 0 is
+# no anchor: https://docs.rs/saphyr-parser/0.4.1/saphyr_parser/enum.Event.html
+saphyr-parser = "=0.4.1"
 # The evaluation phase serves the worker from a current-thread runtime, and the
 # reader thread has one of its own.
 # https://docs.rs/tokio/1/tokio/runtime/struct.Builder.html#method.new_current_thread
