@@ -2927,6 +2927,30 @@ profile writes nothing. The task writes its report outside the repository
 and exits 1 when a check fails. `task harness:trial:codex:test` tests the
 task against a fake Codex in `task check`.
 
+`task harness:trial:gemini` runs the trial of the Gemini CLI adapter. It
+launches the real `ravel start-session` three times in a sandbox home with the
+owner's sign-in. The first launch takes the task in the headless mode. The
+task asks for the canaries, the code word of an available skill, a file write
+and a delegate of the user agent `trial-auditor`. The second launch resumes
+that session with a compression threshold of 0.001, so a compaction precedes
+its question. The third launch runs in a folder that the sandbox's
+`trustedFolders.json` marks `DO_NOT_TRUST`.
+
+Gemini CLI 0.71.1 has two modes without a terminal. The headless mode fires
+`SessionStart` and `AfterTool`, but it refuses an untrusted folder. The ACP
+mode reaches an untrusted folder, but it fires neither event. So the harness
+entry of the trial names a wrapper. The wrapper replaces
+`--prompt-interactive` with the headless prompt, or with `--acp` and a client
+that sends Ravel's prompt.
+
+Probe hooks in the sandbox's settings record the native payloads. The probe
+of `BeforeModel` shows whether a model request holds the reply that a
+compaction leaves. The sandbox `.gemini` also holds an owner extension and the
+user agent, so the trial sees whether the overlay loads them. The task writes
+its report outside the repository and exits 1 when a check fails.
+`task harness:trial:gemini:test` tests the task against a fake Gemini CLI in
+`task check`.
+
 A route through an API service stays outside these trials until the owner
 names the service and the account for it.
 

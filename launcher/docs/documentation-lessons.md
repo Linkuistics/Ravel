@@ -2488,6 +2488,32 @@ sections of Claude Code and Codex state whole seconds.
 **Check:** List each numeric field in a comparison across systems. For each
 system, find its unit or a sentence that says the unit is unknown.
 
+### L128. Write down a predicted failure before the measurement runs
+
+The trial of the Gemini CLI adapter checks that the agent reads an available
+skill outside the working directory. The bundle of Gemini CLI 0.71.1 showed
+that its file tools read only inside the workspace. The adapter adds no
+workspace directory for the snapshots. So the real trial will probably fail
+that check. A later session runs the trial, and it would otherwise meet the
+failure without its cause.
+
+Sometimes the source predicts the result of a later measurement. Then record
+the prediction and its evidence in the handoff. The measuring session reads
+the handoff first. A prediction is not a result. Keep the measurement, and
+let it settle the prediction.
+
+**Source:** Session evidence, `gemini-cli-trial-task-k53`, on 2026-11-28.
+`Config.validatePathAccess` in the bundle refuses a read outside the
+workspace directories and their read-only paths.
+
+**Ravel application:** The running log of `gemini-cli-trial-task-k53`
+predicts the failure of `available-skill-read`. The check keeps each read
+attempt and its error in the report.
+
+**Check:** For each check of a later measurement, ask whether the source
+already predicts its result. Where it does, find the prediction in the
+handoff and the evidence that the check records.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

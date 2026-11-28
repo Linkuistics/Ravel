@@ -339,6 +339,16 @@ tasks:
     cmds:
       - bash scripts/codex-trial.test.sh
 
+  harness:trial:gemini:
+    desc: "Opt-in, spends subscription usage: run the trial set of the Gemini CLI adapter on the real Gemini CLI with the owner's sign-in, and write its report outside the repository (GEMINI_TRIAL_MODEL, GEMINI_TRIAL_REPORT)"
+    cmds:
+      - bash scripts/gemini-cli-trial.sh
+
+  harness:trial:gemini:test:
+    desc: Test the Gemini CLI trial script against a fake Gemini CLI (no real call, run by task check)
+    cmds:
+      - bash scripts/gemini-cli-trial.test.sh
+
   install:
     desc: Install and verify Ravel, the configuration examples and Rust notices under PREFIX (default ~/.local)
     silent: true
