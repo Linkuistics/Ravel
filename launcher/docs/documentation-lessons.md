@@ -2409,6 +2409,34 @@ preamble under Lua*.
 readers. Then read each claim as each reader. A real trial, not a fake
 harness, shows whether a model obeys the text.
 
+### L125. Name a serialised field by its name on the wire
+
+The specification gave the recipe of the Codex trust hash from the source of
+Codex. It named the timeout member of the hashed identity `timeout_sec`. That
+is the name of the field in the Rust struct. A serde attribute renames it to
+`timeout`, and the hash covers the renamed form. An adapter that followed the
+text would compute a hash that Codex never trusts. Codex then skips each hook
+without a message.
+
+When a document states a format that a program serialises, name each member
+as the serialised output names it. A declaration in the source can differ
+from its output through a rename, a flattened member or a skipped value.
+Check the recipe against an output of the program itself, not only against
+its source.
+
+**Source:** Session evidence, `codex-adapter-k26`, on 2026-11-28. The
+app-server request `hooks/list` of Codex 0.172.0 reported a hash. Only the
+member name `timeout` gave that hash.
+
+**Ravel application:** The section *Codex* of the skill discovery
+specification names the member `timeout`, and it says why the struct name
+differs. A unit case of the adapter pins two hashes that Codex reported.
+
+**Check:** For each serialised format in a document, find one output of the
+program. Compare each member name with that output. A hash or a signature over the
+format is the strictest comparison, because one wrong name changes the whole
+value.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

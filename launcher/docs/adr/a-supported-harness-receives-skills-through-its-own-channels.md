@@ -40,9 +40,11 @@ names each delegate path that a channel misses.
 Ravel now knows more options of each supported harness. It knows four delivery
 options on Claude Code, two configuration keys on Codex and the layout of a
 Gemini CLI home. A harness release that changes one of them needs a Ravel release, and
-the opt-in smoke tasks find such a change. The Codex trust hash follows the
+the opt-in smoke and trial tasks find such a change. The Codex trust hash follows the
 internals of Codex, so a Codex release can make Codex skip the hooks without a
-message.
+message. Codex also runs each hook command through the owner's login shell,
+where Claude Code runs the program with no shell. A login profile that writes
+to standard output therefore corrupts the output of a Codex hook.
 
 The delivery also differs in its details on each harness. Claude Code keeps
 namespaces in plugin names, so it lists the available skills natively. Codex

@@ -10,10 +10,10 @@
 //! never captured, so a broken source refuses only a session that names it.
 //!
 //! A command route, and a harness route whose adapter delivers through the
-//! prompt, receive the whole preamble, then the caller block. The adapter
-//! `claude-code` sends the parts of the record through its native channels,
-//! and the prompt holds the short preamble and the caller block
-//! (`native.rs`).
+//! prompt, receive the whole preamble, then the caller block. The adapters
+//! `claude-code` and `codex` send the parts of the record through their
+//! native channels, and the prompt holds the short preamble and the caller
+//! block (`native.rs`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -93,6 +93,12 @@ const RECORD: Subject = Subject {
     unit: "bytes",
     remedy: "select fewer skills, or give them shorter descriptions and bodies; Ravel never \
              leaves out a selected skill",
+};
+const DEVELOPER_MESSAGE: Subject = Subject {
+    name: "argumentBytes",
+    unit: "bytes",
+    remedy: "apply fewer skills, or make their bodies smaller, so that the developer message of \
+             Codex fits one argument of the platform; Ravel never leaves out a selected skill",
 };
 const PREAMBLE: Subject = Subject {
     name: "preambleBytes",
@@ -195,6 +201,9 @@ pub struct SkillDelivery {
     /// The delivery options that the adapter adds after the directory
     /// options. Empty on a prompt channel.
     pub options: Vec<String>,
+    /// The delivery options as the routing notice shows them, with
+    /// `<skill-text>` in place of the skill text that an option holds.
+    pub shown_options: Vec<String>,
     /// Each file that the route reads from the directory of the record, with
     /// what it holds.
     pub generated: Vec<(String, &'static str)>,
@@ -521,9 +530,27 @@ fn watched(
                 })
                 .collect();
             (
-                Some(native::short_preamble(&record_path)),
+                Some(native::short_preamble(channel, &record_path)),
                 options,
                 generated,
+            )
+        }
+        Channel::Codex => {
+            let ravel = native::ravel_executable()?;
+            let options = native::codex_options(&ravel, &record_path, &preamble, &hooks);
+            // The developer message is one argument, with its terminating
+            // byte (docs/specs/skill-discovery.md#bounds).
+            let message = native::codex_developer_option(&preamble);
+            bounded(
+                DEVELOPER_MESSAGE,
+                native::argument_limit(),
+                message.len() + 1,
+                "the argument of the developer message of Codex, with its terminating byte",
+            )?;
+            (
+                Some(native::short_preamble(channel, &record_path)),
+                options,
+                Vec::new(),
             )
         }
     };
@@ -542,6 +569,7 @@ fn watched(
         preamble,
         prompt,
         channel,
+        shown_options: native::shown_options(&options),
         options,
         generated,
         gaps: native::gaps(channel, shape),
@@ -736,8 +764,8 @@ fn select<'c>(catalog: &'c Catalog, requested: &Requested) -> Result<Selection<'
 }
 
 /// Refuse an applied skill whose hooks the route cannot carry. A command
-/// route carries no handler, and the adapter `claude-code` carries every
-/// handler. Static inspection cannot know a route that a function computes,
+/// route carries no handler, and the adapters `claude-code` and `codex`
+/// carry every handler. Static inspection cannot know a route that a function computes,
 /// so it refuses nothing there
 /// (docs/specs/skill-discovery.md#hooks-on-each-harness).
 fn check_hooks(identifier: &str, facts: &Facts, route: Route<'_>) -> Result<(), Refusal> {
@@ -763,8 +791,8 @@ fn check_hooks(identifier: &str, facts: &Facts, route: Route<'_>) -> Result<(), 
             hook.event
         ),
         "route the kind to a harness route whose adapter carries the handler, such as a route \
-         to a harness entry with the adapter claude-code, which carries every handler, as full \
-         skill support states. Ravel never drops a handler",
+         to a harness entry with the adapter claude-code or codex, which carry every handler, as \
+         full skill support states. Ravel never drops a handler",
     )
     .location(format!("hooks.{}", hook.event)))
 }

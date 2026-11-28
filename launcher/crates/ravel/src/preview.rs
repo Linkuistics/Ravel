@@ -218,6 +218,7 @@ impl<'a> Preview<'a> {
                 original,
                 preamble: &delivered.preamble,
                 options: &delivered.options,
+                shown_options: &delivered.shown_options,
             },
             None => Texts::plain(original),
         };
@@ -541,6 +542,7 @@ impl<'a> Preview<'a> {
                     native::Channel::ClaudeCode => {
                         "native, through the channels of Claude Code".to_owned()
                     }
+                    native::Channel::Codex => "native, through the channels of Codex".to_owned(),
                 };
                 let _ = writeln!(text, "  mode: {mode}");
                 let _ = writeln!(

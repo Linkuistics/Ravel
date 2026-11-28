@@ -56,6 +56,7 @@ pub fn run(delivery: &Path, adapter: &str, event: &str) {
 fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option<String> {
     let channel = match adapter {
         "claude-code" => Channel::ClaudeCode,
+        "codex" => Channel::Codex,
         _ => return None,
     };
     let &(event, adds_context) = EVENTS.iter().find(|(name, _)| *name == event)?;
@@ -130,9 +131,9 @@ fn read_record(path: &Path) -> Option<Value> {
     (record["schemaVersion"] == 1).then_some(record)
 }
 
-/// The hook object of the form from the native payload of Claude Code,
-/// without `skill` and `skillDirectory`, which each handler adds. A field
-/// that the payload lacks is `null`, or empty for `paths`
+/// The hook object of the form from the native payload of Claude Code or
+/// Codex, without `skill` and `skillDirectory`, which each handler adds. A
+/// field that the payload lacks is `null`, or empty for `paths`
 /// (docs/specs/skill-discovery.md, "Hooks" and "Hooks on each harness").
 fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, Value>) -> Value {
     let text = |name: &str| -> Value {
@@ -161,9 +162,19 @@ fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, 
     } else {
         Value::Null
     };
-    let paths: Vec<String> = if event == "after-write" {
-        let input = payload.get("tool_input");
-        ["file_path", "notebook_path"]
+    let input = payload.get("tool_input");
+    let paths: Vec<String> = match (event, channel) {
+        // Codex passes the patch text of `apply_patch` as `command`
+        // (codex-rs/core/src/tools/handlers/apply_patch.rs at rust-v0.172.0).
+        ("after-write", Channel::Codex) => input
+            .and_then(|input| input.get("command"))
+            .and_then(Value::as_str)
+            .map(patch_paths)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|path| absolute(&cwd, &path))
+            .collect(),
+        ("after-write", _) => ["file_path", "notebook_path"]
             .iter()
             .filter_map(|name| {
                 input
@@ -172,9 +183,8 @@ fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, 
             })
             .take(1)
             .map(|path| absolute(&cwd, path))
-            .collect()
-    } else {
-        Vec::new()
+            .collect(),
+        _ => Vec::new(),
     };
     let reply = if matches!(event, "reply" | "delegate-reply") {
         text("last_assistant_message")
@@ -195,6 +205,29 @@ fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, 
         "reply": reply,
         "model": text("model"),
     })
+}
+
+/// The paths of the files that a patch of `apply_patch` adds or updates, in
+/// the order of the patch. A moved file gives its new path. A deleted file
+/// gives nothing, because it holds no text to check.
+fn patch_paths(patch: &str) -> Vec<String> {
+    let mut paths: Vec<String> = Vec::new();
+    for line in patch.lines() {
+        let line = line.trim_end_matches('\r');
+        if let Some(path) = line
+            .strip_prefix("*** Add File: ")
+            .or_else(|| line.strip_prefix("*** Update File: "))
+        {
+            paths.push(path.trim().to_owned());
+        } else if let Some(path) = line.strip_prefix("*** Move to: ") {
+            // The new path of the file that the last header updates.
+            if let Some(last) = paths.last_mut() {
+                path.trim().clone_into(last);
+            }
+        }
+    }
+    paths.dedup();
+    paths
 }
 
 fn absolute(cwd: &str, path: &str) -> String {
@@ -350,5 +383,58 @@ mod tests {
             &payload(json!({"last_assistant_message": "done"})),
         );
         assert_eq!(reply["reply"], "done");
+    }
+
+    #[test]
+    fn the_object_maps_the_native_payload_of_codex() {
+        let patch = "*** Begin Patch\n*** Add File: notes/new.md\n+x\n*** Update File: src/a.rs\n\
+                     @@\n-a\n+b\n*** Update File: old.md\n*** Move to: moved/new.md\n@@\n-c\n+d\n\
+                     *** Delete File: gone.md\n*** Update File: /abs/z.md\n@@\n-e\n+f\n\
+                     *** End Patch\n";
+        let write = hook_object(
+            Channel::Codex,
+            "after-write",
+            &payload(json!({"session_id": "s1", "cwd": "/w", "agent_id": "d1",
+                            "tool_name": "apply_patch", "tool_input": {"command": patch},
+                            "model": "gpt"})),
+        );
+        assert_eq!(
+            write["paths"],
+            json!([
+                "/w/notes/new.md",
+                "/w/src/a.rs",
+                "/w/moved/new.md",
+                "/abs/z.md"
+            ])
+        );
+        assert_eq!(write["harness"], "codex");
+        assert_eq!(write["delegateId"], "d1");
+        assert_eq!(write["model"], "gpt");
+        // A Claude Code payload names no patch, so Codex reads no file_path.
+        let claude_style = hook_object(
+            Channel::Codex,
+            "after-write",
+            &payload(json!({"cwd": "/w", "tool_input": {"file_path": "a.md"}})),
+        );
+        assert_eq!(claude_style["paths"], json!([]));
+        let start = hook_object(
+            Channel::Codex,
+            "session-start",
+            &payload(json!({"session_id": "s1", "cwd": "/w", "source": "clear"})),
+        );
+        assert_eq!(start["source"], "clear");
+        let fork = hook_object(
+            Channel::Codex,
+            "session-start",
+            &payload(json!({"source": "fork"})),
+        );
+        assert_eq!(fork["source"], "resume");
+        let reply = hook_object(
+            Channel::Codex,
+            "delegate-reply",
+            &payload(json!({"agent_id": "d2", "last_assistant_message": "ok"})),
+        );
+        assert_eq!(reply["reply"], "ok");
+        assert_eq!(reply["delegateId"], "d2");
     }
 }

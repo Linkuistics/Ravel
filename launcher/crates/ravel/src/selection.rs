@@ -33,6 +33,9 @@ pub struct Texts<'a> {
     /// The delivery options that the adapter of a harness route adds after
     /// the directory options. Empty without a native delivery.
     pub options: &'a [String],
+    /// The delivery options as the routing notice shows them, with
+    /// `<skill-text>` in place of the skill text that an option holds.
+    pub shown_options: &'a [String],
 }
 
 impl<'a> Texts<'a> {
@@ -43,6 +46,7 @@ impl<'a> Texts<'a> {
             original,
             preamble: "",
             options: &[],
+            shown_options: &[],
         }
     }
 
@@ -52,6 +56,7 @@ impl<'a> Texts<'a> {
         original: "<original-prompt>",
         preamble: "<preamble>",
         options: &[],
+        shown_options: &[],
     };
 }
 
@@ -188,7 +193,11 @@ pub fn judge(
             };
             let built = adapters::interactive(adapter, &route, texts.prompt)
                 .map_err(|refused| unsupported(refused.message, refused.remedy))?;
-            let shown = adapters::interactive(adapter, &route, PROMPT_PLACE)
+            let shown_route = adapters::Route {
+                delivery: texts.shown_options,
+                ..route.clone()
+            };
+            let shown = adapters::interactive(adapter, &shown_route, PROMPT_PLACE)
                 .map_err(|refused| unsupported(refused.message, refused.remedy))?;
             Ok(Judged {
                 command: Command {
@@ -489,6 +498,7 @@ mod tests {
                 original: "TASK",
                 preamble: "PRE",
                 options: &[],
+                shown_options: &[],
             },
         )
         .unwrap();

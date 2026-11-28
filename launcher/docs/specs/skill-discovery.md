@@ -39,12 +39,14 @@ it yet. The present development state has these limits:
 - The skill selection, its checks, the capture and the delivery record work.
 - The adapter `claude-code` delivers natively and carries every handler, as
   [Claude Code](#claude-code) states. `ravel skills hook` runs the handlers
-  of its hooks. The leaf `claude-code-trial` runs the real trial of the
+  of its hooks. The leaf `claude-code-trial` ran the real trial of the
   adapter.
-- The adapters `codex` and `gemini-cli` still deliver through the prompt,
-  with the whole preamble, and carry no handler. An applied skill with a
-  hook refuses on their routes and on a command route, as
-  `skill_hook_unsupported`.
+- The adapter `codex` delivers natively and carries every handler, as
+  [Codex](#codex) states. The leaf `codex-trial` runs the real trial of the
+  adapter.
+- The adapter `gemini-cli` still delivers through the prompt, with the whole
+  preamble, and carries no handler. An applied skill with a hook refuses on
+  its routes and on a command route, as `skill_hook_unsupported`.
 - `ravel preview-session` shows the decision of a kind by its outcome and
   its chosen name. It does not yet show the model's reason, because the Lua
   worker does not send that reason to the Ravel CLI.
@@ -743,9 +745,11 @@ preamble stays subject to harness instructions of higher priority, and it
 gives configured content no system authority of its own.
 
 A **short preamble** names the delivery record and says that the skills reached
-the session through the channels of the harness. It tells the agent to read
-the record when it cannot see them. A harness route puts the short preamble in
-the prompt, because its adapter sends the whole preamble natively.
+the session through the channels of the harness. It names the channels of its
+own harness: the system prompt and the native skills on Claude Code, and the
+developer message on Codex. It tells the agent to read the record when it
+cannot see them. A harness route puts the short preamble in the prompt,
+because its adapter sends the whole preamble natively.
 
 A **delegate preamble** names the delivery record and says that the skills of
 the session bind the delegate too. It tells the delegate to read the record
@@ -870,6 +874,10 @@ therefore run only after that acceptance.
 `-c developer_instructions` holds the whole preamble as a TOML string. Codex
 sends that developer message again after compaction and copies it to each
 delegate. A resume of the Codex session keeps the first developer message.
+The routing notice and the preview show the option as
+`developer_instructions=<skill-text>`. The option is one argument, so the
+[argument limit of the platform](#bounds) bounds it. A larger developer
+message refuses as `skill_limit_exceeded` before the launch.
 
 `-c hooks.EVENT` declares one hook for each form event that an applied skill
 declares, with absolute paths. It also declares Ravel's own `SubagentStart`
@@ -878,22 +886,44 @@ declares `delegate-start`. A role of Codex or the setting
 `multi_agent_v2.subagent_developer_instructions` can replace the developer
 message of a delegate. That hook then still names the record.
 
-Each native event receives one matcher group with one command handler. Codex
-runs a declared hook only when a trust record holds its hash. The adapter
-therefore passes `-c hooks.state` with one entry for each hook that it
-declares. Codex 0.172.0 does not hash the declaration as written. It hashes a
-normalised identity of the handler, and the adapter builds the same identity:
+Each native event receives one matcher group with one command handler. Only
+`PostToolUse` has a matcher. The handler has `type`, `command` and
+`timeout`, and its `timeout` is in whole seconds, rounded up.
+
+Codex takes `command` as one string, and it runs that string with `-lc`
+through the owner's `SHELL`, or through `/bin/sh` without one. The command
+holds the canonical path of `ravel` and the arguments of `ravel skills hook`.
+A word of the characters `A-Z`, `a-z`, `0-9`, `_`, `.`, `/`, `:`, `@`, `+`
+and `-` stays as it is. Every other word goes in single quotes, with each
+`'` and `\` outside them behind a backslash. That form means the same word
+in sh, bash, zsh and fish.
+
+**Fragment** (one hook option and the trust record, for a record at
+`/r/delivery.json`, with the hash shortened here)
+
+```text
+-c hooks.PostToolUse=[{matcher="apply_patch",hooks=[{type="command",command="/bin/ravel skills hook --delivery /r/delivery.json --adapter codex --event after-write",timeout=7}]}]
+-c hooks.state={"/<session-flags>/config.toml:post_tool_use:0:0"={trusted_hash="sha256:…"}}
+```
+
+Codex runs a declared hook only when a trust record holds its hash. The
+adapter therefore passes `-c hooks.state` with one entry for each hook that
+it declares. Codex 0.172.0 does not hash the declaration as written. It
+hashes a normalised identity of the handler, and the adapter builds the same
+identity:
 
 | Member | Value |
 |---|---|
 | `event_name` | The snake-case label of the native event, such as `session_start` or `post_tool_use` |
 | `matcher` | The matcher that Codex applies to that event. It is absent for an event that takes no matcher |
-| `hooks` | An array with the one handler: `type` with the value `command`, `command`, `timeout_sec` and `async` |
+| `hooks` | An array with the one handler: `type` with the value `command`, `command`, `timeout` and `async` |
 
-`timeout_sec` is the timeout of the declaration in whole seconds, at least 1.
-Without one, Codex uses 600, but the adapter always declares a timeout.
-`async` is `false`. Ravel's declarations set no status message and no limit
-of added context, so the identity holds neither.
+`timeout` is the timeout of the declaration in whole seconds, at least 1.
+The handler of Codex stores it as `timeout_sec`, but its serde name is
+`timeout`, and the identity uses that name. Without a timeout, Codex uses 600,
+but the adapter always declares one. `async` is `false`. Ravel's declarations
+set no status message and no limit of added context, so the identity holds
+neither.
 
 Codex converts the identity to a TOML value and then to JSON. It sorts the
 members of each object by key and hashes the compact JSON with SHA-256. The
@@ -910,11 +940,11 @@ therefore ends in `:0:0`, such as
 [design evidence](../skill-discovery-design-evidence.md#delivery-review-integration)
 records.
 
-A unit case of the adapter pins one hash that Codex 0.172.0 reports for the
-same declaration, through its app-server request `hooks/list`. The opt-in
-Codex smoke task proves the hash after each Codex upgrade. A Codex
-release that changes the hash makes Codex skip the hooks without a message,
-and only that task finds it. The adapter never passes
+A unit case of the adapter pins two hashes that Codex 0.172.0 reported for
+the same declarations, through its app-server request `hooks/list`. One of
+the commands holds a space and a quote. The opt-in Codex trial task proves
+the hash after each Codex upgrade. A Codex release that changes the hash
+makes Codex skip the hooks without a message, and only that task finds it. The adapter never passes
 `--dangerously-bypass-hook-trust`, because that flag also runs untrusted hooks
 of the owner and of the project.
 
@@ -1169,7 +1199,8 @@ inspection and `preview-session` show each gap that applies to a kind.
 | Claude Code | Over the budget of the skill listing, a delivered skill can lose its description there | The system file sends the agent to the catalogue of the record. The owner can raise `skillListingBudgetFraction`. Inspection shows the characters of the delivered descriptions |
 | Claude Code | A resume outside Ravel lacks the delivery options | A new session through Ravel |
 | Claude Code | A native plugin that also applies a delivered skill runs its hooks twice | The owner disables the native plugin |
-| Codex | A Codex release that changes the trust hash skips the hooks in silence | The opt-in Codex smoke task finds it. A Ravel release then changes the adapter |
+| Codex | A Codex release that changes the trust hash skips the hooks in silence | The opt-in Codex trial task finds it. A Ravel release then changes the adapter |
+| Codex | Codex runs each hook command through the owner's login shell, so a login profile that writes to standard output corrupts the hook output | The owner keeps the login profile silent on standard output, or gives the harness a `SHELL` whose login profile writes nothing |
 | Codex | A resume keeps the first developer message | A new session through Ravel |
 | Codex | A role or `multi_agent_v2.subagent_developer_instructions` replaces the developer message of a delegate | Ravel's own `SubagentStart` hook gives that delegate the delegate preamble, and the delegate reads the record |
 | Codex | The developer message is one argument, which the platform bounds | `skill_limit_exceeded` before the launch, with fewer applied skills as the remedy |
@@ -1209,8 +1240,26 @@ codes:
 | `native_plugin_hooks_twice` | A native plugin that also applies a delivered skill runs its hooks twice | An applied skill has a hook |
 
 The message of `skill_listing_budget` states the characters of the delivered
-descriptions. Each later adapter adds the codes of its own gaps when it
-lands.
+descriptions.
+
+A route to Codex has no prompt gap either. The notice names its gaps by these
+codes:
+
+| Code | Gap | When it applies |
+|---|---|---|
+| `hooks_turned_off` | The setting `features.hooks` of Codex can turn hooks off | Always |
+| `after_write_shell` | `after-write` sees no write through a shell command | An applied skill has an `after-write` handler |
+| `native_skill_shadowing` | A native skill with the same bare name stays visible | Always |
+| `hook_trust_hash` | A Codex release that changes the trust hash skips the hooks in silence | Always |
+| `login_shell_output` | A login profile that writes to standard output corrupts the hook output | Always |
+| `resume_outside_ravel` | A resume keeps the first developer message, and a resume outside Ravel lacks the hooks | Always |
+| `delegate_developer_message` | A role or `multi_agent_v2.subagent_developer_instructions` replaces the developer message of a delegate | Always |
+| `developer_message_argument` | The developer message is one argument, which the platform bounds | Always |
+| `native_skills_only` | Codex lists its own native skills only | An available skill exists |
+
+Ravel's own `SubagentStart` hook exists on every route to Codex, so each code
+of a hook applies also without a hook of a skill. The adapter of Gemini CLI
+adds the codes of its own gaps when it lands.
 
 ### Delegates, compaction and continuations
 
@@ -1341,7 +1390,8 @@ form.
 The `skills` member of a route gives the references, the skills that
 the route `delivers` and the `channels` of each part. A route to Claude Code
 gives `appended system-prompt file` for the applied skills and the bare-name
-map, and `session plugins` for the available skills. Every other route
+map, and `session plugins` for the available skills. A route to Codex gives
+`developer message` for each part. Every other route
 gives `prompt` for each part.
 
 A route that a function computes gives no channel and no limitation, because
@@ -2738,8 +2788,8 @@ the sandbox mode of the harness and the order of reads and actions. It records n
 text that the harness added already. It records the inherited ending context of
 each real delegate and whether the delegate obeyed the instruction not to end.
 
-The trials of the Lua delivery run on Claude Code and Codex in their adapter
-leaves, and on Gemini CLI in `gemini-cli-trial`. Each observes that the agent
+The trials of the Lua delivery run on Claude Code in `claude-code-trial`, on
+Codex in `codex-trial` and on Gemini CLI in `gemini-cli-trial`. Each observes that the agent
 follows an applied skill after a compaction and in a delegate. It observes
 that a native hook runs `ravel skills hook` and that the context reaches the
 model. It records the native sources of `session-start` that the harness

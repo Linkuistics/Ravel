@@ -92,7 +92,7 @@ pub enum SkillsCommand {
     },
     /// Run the handlers of one hook event from a delivery record; the native hooks of an adapter run it, and an owner never writes it
     #[command(
-        after_help = "Each native hook that an adapter declares runs this command, with the delivery record, the adapter and the event of the form. The command reads the native payload of the harness on stdin, up to 8 MiB. It builds the hook object of the form and runs each handler of the event in the order of applied. It joins the contexts with one blank line between them and writes them in the native output of the adapter. A missing record, a malformed payload and a failing handler add nothing. The exit status is always 0, also for a command line that does not parse, because a hook never blocks the harness.\n\nThe adapters of this release: claude-code. The events: session-start, delegate-start, prompt, after-write, reply and delegate-reply."
+        after_help = "Each native hook that an adapter declares runs this command, with the delivery record, the adapter and the event of the form. The command reads the native payload of the harness on stdin, up to 8 MiB. It builds the hook object of the form and runs each handler of the event in the order of applied. It joins the contexts with one blank line between them and writes them in the native output of the adapter. A missing record, a malformed payload and a failing handler add nothing. The exit status is always 0, also for a command line that does not parse, because a hook never blocks the harness.\n\nThe adapters of this release: claude-code and codex. The events: session-start, delegate-start, prompt, after-write, reply and delegate-reply."
     )]
     Hook {
         /// The absolute path of the delivery record

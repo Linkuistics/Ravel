@@ -155,7 +155,7 @@ fn common(adapter: Adapter, route: &Route<'_>) -> Result<Vec<String>, Unsupporte
 
 /// `text` as a TOML basic string, for the value of a Codex `-c` option.
 /// https://toml.io/en/v1.0.0#string
-fn toml_string(text: &str) -> String {
+pub(crate) fn toml_string(text: &str) -> String {
     let mut quoted = String::with_capacity(text.len() + 2);
     quoted.push('"');
     for character in text.chars() {

@@ -7,9 +7,12 @@
 //! prompt, carry the whole preamble in the prompt and no hook. The adapter
 //! `claude-code` sends the preamble in an appended system-prompt file, the
 //! available skills as session plugins and the hooks through `--settings`.
-//! The prompt then holds the short preamble and the caller block.
+//! The adapter `codex` sends the whole preamble as the developer message and
+//! the hooks with their trust record, each through `-c`. On both, the prompt
+//! holds the short preamble and the caller block.
 
 use serde_json::{Map, Value, json};
+use sha2::{Digest as _, Sha256};
 
 use super::delivery::Route;
 use super::form::{Facts, Handler, Hook};
@@ -22,6 +25,8 @@ pub enum Channel {
     Prompt,
     /// The native channels of Claude Code.
     ClaudeCode,
+    /// The native channels of Codex.
+    Codex,
 }
 
 impl Channel {
@@ -33,6 +38,9 @@ impl Channel {
                 adapter: "claude-code",
                 ..
             } => Some(Channel::ClaudeCode),
+            Route::Harness {
+                adapter: "codex", ..
+            } => Some(Channel::Codex),
             Route::Harness { .. } | Route::Command => Some(Channel::Prompt),
             Route::Computed => None,
         }
@@ -43,15 +51,16 @@ impl Channel {
         match self {
             Channel::Prompt => "prompt",
             Channel::ClaudeCode => "claude-code",
+            Channel::Codex => "codex",
         }
     }
 
-    /// Whether the route carries the handler of `hook`. Claude Code carries
-    /// every handler of the six events.
+    /// Whether the route carries the handler of `hook`. Claude Code and
+    /// Codex carry every handler of the six events.
     pub fn carries(self, _hook: &Hook) -> bool {
         match self {
             Channel::Prompt => false,
-            Channel::ClaudeCode => true,
+            Channel::ClaudeCode | Channel::Codex => true,
         }
     }
 
@@ -69,6 +78,11 @@ impl Channel {
                 ("available", PLUGINS_CHANNEL),
                 ("bareNames", SYSTEM_FILE_CHANNEL),
             ],
+            Channel::Codex => [
+                ("applied", DEVELOPER_MESSAGE_CHANNEL),
+                ("available", DEVELOPER_MESSAGE_CHANNEL),
+                ("bareNames", DEVELOPER_MESSAGE_CHANNEL),
+            ],
         }
     }
 
@@ -85,6 +99,17 @@ impl Channel {
                 "delegate-reply" => ("SubagentStop", None),
                 _ => return None,
             }),
+            // Codex names its file tool `apply_patch` in a hook payload
+            // (codex-rs/core/src/tools/hook_names.rs at rust-v0.172.0).
+            Channel::Codex => Some(match event {
+                "session-start" => ("SessionStart", None),
+                "delegate-start" => ("SubagentStart", None),
+                "prompt" => ("UserPromptSubmit", None),
+                "after-write" => ("PostToolUse", Some("apply_patch")),
+                "reply" => ("Stop", None),
+                "delegate-reply" => ("SubagentStop", None),
+                _ => return None,
+            }),
         }
     }
 }
@@ -93,6 +118,8 @@ impl Channel {
 pub const SYSTEM_FILE_CHANNEL: &str = "appended system-prompt file";
 /// The channel of the available skills on Claude Code.
 pub const PLUGINS_CHANNEL: &str = "session plugins";
+/// The channel of every part on Codex.
+pub const DEVELOPER_MESSAGE_CHANNEL: &str = "developer message";
 
 /// The native hook of one form event that a route declares: the event, its
 /// native event, the applied skills whose handlers run there, and the native
@@ -111,9 +138,9 @@ pub struct NativeHook {
 const HOOK_SLACK_MS: i64 = 5_000;
 
 /// The native hooks that `channel` declares for the applied skills, in the
-/// order of the events of the form. Claude Code also declares Ravel's own
-/// `SubagentStart` hook, which gives each delegate the delegate preamble, also
-/// when no applied skill declares `delegate-start`.
+/// order of the events of the form. Claude Code and Codex also declare
+/// Ravel's own `SubagentStart` hook, which gives each delegate the delegate
+/// preamble, also when no applied skill declares `delegate-start`.
 pub fn hooks(channel: Channel, applied: &[(&str, &Facts)]) -> Vec<NativeHook> {
     if channel == Channel::Prompt {
         return Vec::new();
@@ -175,6 +202,14 @@ impl Gap {
             alternative,
         }
     }
+}
+
+fn after_write_shell() -> Gap {
+    Gap::new(
+        "after_write_shell",
+        "after-write sees no write through a shell command",
+        "the skill checks such files itself",
+    )
 }
 
 fn shadowing() -> Gap {
@@ -251,11 +286,7 @@ pub fn gaps(channel: Channel, shape: Shape) -> Vec<Gap> {
                  entry whose hooks run",
             )];
             if shape.after_write {
-                gaps.push(Gap::new(
-                    "after_write_shell",
-                    "after-write sees no write through a shell command",
-                    "the skill checks such files itself",
-                ));
+                gaps.push(after_write_shell());
             }
             gaps.push(shadowing());
             if shape.available > 0 {
@@ -301,7 +332,65 @@ pub fn gaps(channel: Channel, shape: Shape) -> Vec<Gap> {
             }
             gaps
         }
+        Channel::Codex => codex_gaps(shape),
     }
+}
+
+/// The gaps of a delivery on Codex, in the order of the gap table.
+fn codex_gaps(shape: Shape) -> Vec<Gap> {
+    let mut gaps = vec![Gap::new(
+        "hooks_turned_off",
+        "the setting features.hooks of Codex can turn hooks off; the text of each skill then \
+         arrives, and no hook runs",
+        "turn hooks on in the settings of Codex, or route the kind to a harness entry whose \
+         hooks run",
+    )];
+    if shape.after_write {
+        gaps.push(after_write_shell());
+    }
+    gaps.push(shadowing());
+    gaps.push(Gap::new(
+        "hook_trust_hash",
+        "Codex runs a hook only when the trust record holds its hash, and a Codex release that \
+         changes the hash skips the hooks of the session in silence",
+        "run the opt-in Codex trial task after each Codex upgrade; a Ravel release then changes \
+         the adapter",
+    ));
+    gaps.push(Gap::new(
+        "login_shell_output",
+        "Codex runs each hook command through the login shell of the owner, so a login profile \
+         that writes to standard output corrupts the output of the hook",
+        "keep the login profile silent on standard output, or give the harness a SHELL whose \
+         login profile writes nothing",
+    ));
+    gaps.push(Gap::new(
+        "resume_outside_ravel",
+        "a resume of the session keeps its first developer message, and a resume outside Ravel \
+         lacks the hooks of the session",
+        "start a new session through Ravel",
+    ));
+    gaps.push(Gap::new(
+        "delegate_developer_message",
+        "a role of Codex or the setting multi_agent_v2.subagent_developer_instructions replaces \
+         the developer message of a delegate",
+        "Ravel's own SubagentStart hook gives that delegate the delegate preamble, and the \
+         delegate reads the delivery record",
+    ));
+    gaps.push(Gap::new(
+        "developer_message_argument",
+        "the developer message is one argument of the command line, which the platform bounds",
+        "a larger developer message refuses as skill_limit_exceeded before the launch; apply \
+         fewer skills",
+    ));
+    if shape.available > 0 {
+        gaps.push(Gap::new(
+            "native_skills_only",
+            "the skill list of Codex holds its own native skills only, because no launch option \
+             of Codex adds a skill directory",
+            "the catalogue in the developer message names each delivered skill and its file",
+        ));
+    }
+    gaps
 }
 
 /// The line about full skill support, for a route whose applied skills
@@ -318,6 +407,13 @@ pub fn full_support(channel: Channel, handlers: bool) -> Option<Value> {
             "condition": "Claude Code runs hooks: the settings of Claude Code do not turn them off, \
                           and the interactive mode runs them after the owner accepts the workspace \
                           trust dialog",
+        }),
+        Channel::Codex => json!({
+            "given": true,
+            "message": "the adapter codex carries every handler of the applied skills",
+            "condition": "Codex runs hooks: the setting features.hooks does not turn them off, \
+                          and the Codex release computes the trust hash as this Ravel release \
+                          does",
         }),
         Channel::Prompt => json!({
             "given": false,
@@ -416,24 +512,228 @@ pub fn claude_options(
     options
 }
 
+/// The label of a native event of Codex in a trust key and in the identity
+/// that Codex hashes (codex-rs/hooks/src/lib.rs, `hook_event_key_label`, at
+/// rust-v0.172.0).
+fn codex_label(native: &str) -> &'static str {
+    match native {
+        "SessionStart" => "session_start",
+        "SubagentStart" => "subagent_start",
+        "UserPromptSubmit" => "user_prompt_submit",
+        "PostToolUse" => "post_tool_use",
+        "Stop" => "stop",
+        "SubagentStop" => "subagent_stop",
+        _ => unreachable!("the adapter codex declares only the events of the form"),
+    }
+}
+
+/// The key source of the session-flags layer of Codex on Unix
+/// (codex-rs/hooks/src/engine/discovery.rs, `synthetic_layer_path`).
+const CODEX_SESSION_FLAGS: &str = "/<session-flags>/config.toml";
+
+/// The trusted hash of one command hook of Codex 0.172.0: `sha256:` and the
+/// lowercase hexadecimal SHA-256 of the compact, key-sorted JSON of its
+/// normalised identity (docs/specs/skill-discovery.md#codex). The member of
+/// the timeout is `timeout`, as the handler declares it. Codex 0.172.0
+/// reported the hash of the unit case through its request `hooks/list`.
+pub fn codex_trust_hash(
+    native: &str,
+    matcher: Option<&str>,
+    command: &str,
+    seconds: i64,
+) -> String {
+    let mut identity = json!({
+        "event_name": codex_label(native),
+        "hooks": [{
+            "type": "command",
+            "command": command,
+            "timeout": seconds,
+            "async": false,
+        }],
+    });
+    if let Some(matcher) = matcher {
+        identity["matcher"] = json!(matcher);
+    }
+    // A serde_json object without `preserve_order` sorts its keys, and
+    // `to_string` writes compact JSON.
+    format!(
+        "sha256:{}",
+        super::snapshot::hex(&Sha256::digest(identity.to_string().as_bytes()))
+    )
+}
+
+/// `words` as one command line for the shell of the owner, which Codex runs
+/// with `-lc` (codex-rs/hooks/src/engine/command_runner.rs, `build_command`).
+/// A word of safe characters stays as it is. Every other word goes in single
+/// quotes, with each `'` and `\` outside them behind a backslash. That form
+/// means the same word in sh, bash, zsh and fish.
+pub fn shell_words(words: &[&str]) -> String {
+    let safe = |character: char| {
+        character.is_ascii_alphanumeric()
+            || matches!(character, '_' | '.' | '/' | ':' | '@' | '+' | '-')
+    };
+    let mut line = String::new();
+    for word in words {
+        if !line.is_empty() {
+            line.push(' ');
+        }
+        if !word.is_empty() && word.chars().all(safe) {
+            line.push_str(word);
+            continue;
+        }
+        let mut open = false;
+        for character in word.chars() {
+            if matches!(character, '\'' | '\\') {
+                if open {
+                    line.push('\'');
+                    open = false;
+                }
+                line.push('\\');
+                line.push(character);
+            } else {
+                if !open {
+                    line.push('\'');
+                    open = true;
+                }
+                line.push(character);
+            }
+        }
+        if open {
+            line.push('\'');
+        } else if word.is_empty() {
+            line.push_str("''");
+        }
+    }
+    line
+}
+
+/// The option of the developer message of Codex: the whole preamble as a
+/// TOML string.
+pub fn codex_developer_option(preamble: &str) -> String {
+    format!(
+        "developer_instructions={}",
+        crate::adapters::toml_string(preamble)
+    )
+}
+
+/// What the routing notice shows for the option of the developer message
+/// (docs/specs/skill-discovery.md#the-routing-notice-and-the-logs).
+pub const CODEX_DEVELOPER_SHOWN: &str = "developer_instructions=<skill-text>";
+
+/// The delivery options of Codex, in their fixed order: the developer
+/// message, one `-c hooks.EVENT` for each native hook, and the trust record
+/// of those hooks. Each hook runs `ravel skills hook` through the shell of
+/// the owner. The timeout of Codex is in whole seconds, at least 1
+/// (docs/specs/skill-discovery.md#codex).
+pub fn codex_options(
+    ravel: &str,
+    record: &str,
+    preamble: &str,
+    hooks: &[NativeHook],
+) -> Vec<String> {
+    let mut options = vec!["-c".to_owned(), codex_developer_option(preamble)];
+    let mut trusted = Vec::new();
+    for hook in hooks {
+        let seconds = ((hook.timeout_ms + 999) / 1_000).max(1);
+        let command = shell_words(&[
+            ravel,
+            "skills",
+            "hook",
+            "--delivery",
+            record,
+            "--adapter",
+            "codex",
+            "--event",
+            hook.event,
+        ]);
+        let matcher = hook
+            .matcher
+            .map(|matcher| format!("matcher={},", crate::adapters::toml_string(matcher)))
+            .unwrap_or_default();
+        options.extend([
+            "-c".to_owned(),
+            format!(
+                "hooks.{}=[{{{matcher}hooks=[{{type=\"command\",command={},timeout={seconds}}}]}}]",
+                hook.native,
+                crate::adapters::toml_string(&command)
+            ),
+        ]);
+        let key = format!("{CODEX_SESSION_FLAGS}:{}:0:0", codex_label(hook.native));
+        trusted.push(format!(
+            "{}={{trusted_hash=\"{}\"}}",
+            crate::adapters::toml_string(&key),
+            codex_trust_hash(hook.native, hook.matcher, &command, seconds)
+        ));
+    }
+    if !trusted.is_empty() {
+        options.extend([
+            "-c".to_owned(),
+            format!("hooks.state={{{}}}", trusted.join(",")),
+        ]);
+    }
+    options
+}
+
+/// The delivery options as the routing notice shows them: the developer
+/// message of Codex becomes `<skill-text>`.
+pub fn shown_options(options: &[String]) -> Vec<String> {
+    options
+        .iter()
+        .map(|option| {
+            if option.starts_with("developer_instructions=") {
+                CODEX_DEVELOPER_SHOWN.to_owned()
+            } else {
+                option.clone()
+            }
+        })
+        .collect()
+}
+
+/// The largest argument that the platform passes to a program, with its
+/// terminating byte (docs/specs/skill-discovery.md#bounds). Linux bounds one
+/// argument at 32 pages of 4,096 bytes (`MAX_ARG_STRLEN`). Other systems bound
+/// the arguments and the environment together at `ARG_MAX`, so the bound is
+/// what the environment of Ravel leaves of it.
+pub fn argument_limit() -> u64 {
+    if cfg!(target_os = "linux") {
+        return 131_072;
+    }
+    // SAFETY: sysconf takes a plain integer and has no memory effect.
+    let total = unsafe { libc::sysconf(libc::_SC_ARG_MAX) };
+    let total = u64::try_from(total).unwrap_or(1 << 20);
+    let environment: u64 = std::env::vars_os()
+        .map(|(name, value)| (name.len() + value.len() + 2 + size_of::<usize>()) as u64)
+        .sum();
+    total.saturating_sub(environment)
+}
+
 /// The short preamble: the text of the prompt of a route whose adapter sends
-/// the whole preamble natively
+/// the whole preamble natively. It names the channels of its own harness
 /// (docs/specs/skill-discovery.md#the-preamble-under-lua).
-pub fn short_preamble(record: &str) -> String {
+pub fn short_preamble(channel: Channel, record: &str) -> String {
     let quoted = serde_json::to_string(record).expect("a JSON string encodes");
+    let channels = match channel {
+        Channel::Codex => {
+            "The developer message holds the applied skills, the catalogue of the available \
+             skills, the bare-name map and the obligations."
+        }
+        _ => {
+            "The system prompt holds the applied skills, the bare-name map and the obligations. \
+             The available skills are native skills of the harness."
+        }
+    };
     format!(
         "Ravel skill delivery\n\nThe owner's configuration selected skills for this session. \
-         They reached the session through the channels of the harness. The system prompt holds \
-         the applied skills, the bare-name map and the obligations. The available skills are \
-         native skills of the harness.\n\nThe delivery record is the file {quoted}, a JSON \
-         string literal. When you cannot see the skills, read that record. Then follow its \
-         instructions before work continues."
+         They reached the session through the channels of the harness. {channels}\n\nThe \
+         delivery record is the file {quoted}, a JSON string literal. When you cannot see the \
+         skills, read that record. Then follow its instructions before work continues."
     )
 }
 
 /// The delegate preamble: the text that Ravel's own `SubagentStart` hook gives
 /// each delegate (docs/specs/skill-discovery.md#the-preamble-under-lua).
-/// Claude Code gives a delegate no appended system prompt, so the text never
+/// Claude Code gives a delegate no appended system prompt, and a role of
+/// Codex can replace the developer message of a delegate, so the text never
 /// says that the delegate can already see the skills. The real trial of
 /// `claude-code-trial-k51` saw a delegate that took the short preamble at its
 /// word and never read the record.
@@ -565,5 +865,158 @@ mod tests {
         .find(|gap| gap.code == "skill_listing_budget")
         .unwrap();
         assert!(budget.gap.contains("2 available skills hold 40 characters"));
+    }
+
+    /// Codex 0.172.0 reported each hash through its app-server request
+    /// `hooks/list` on 2026-11-28, for the same declaration as a session flag,
+    /// with the trust status `trusted` for the second one. A Codex release
+    /// that changes its recipe passes this case. Only the opt-in Codex trial
+    /// task, which runs the real binary, finds it.
+    #[test]
+    fn the_trust_hash_is_the_hash_that_codex_reported() {
+        assert_eq!(
+            codex_trust_hash(
+                "PostToolUse",
+                Some("apply_patch"),
+                "/bin/ravel skills hook",
+                8
+            ),
+            "sha256:d00e9d332dfb8f9fe51ab25c8d53e5f0950831b848461cc9bb49689d4c70acd7"
+        );
+        let command = shell_words(&[
+            "/bin/ra vel",
+            "skills",
+            "hook",
+            "--delivery",
+            "/r/it's.json",
+        ]);
+        assert_eq!(
+            command,
+            "'/bin/ra vel' skills hook --delivery '/r/it'\\''s.json'"
+        );
+        assert_eq!(
+            codex_trust_hash("SessionStart", None, &command, 6),
+            "sha256:123e1554ff80d61728cac0240bcd2470f766f4e7020fc0885befd390abc7490d"
+        );
+    }
+
+    #[test]
+    fn a_shell_word_keeps_its_bytes_in_every_supported_shell() {
+        assert_eq!(shell_words(&["a", ""]), "a ''");
+        assert_eq!(shell_words(&["a\\b"]), "'a'\\\\'b'");
+        assert_eq!(shell_words(&["'"]), "\\'");
+        assert_eq!(
+            shell_words(&["$HOME", "~", "=x", "a b"]),
+            "'$HOME' '~' '=x' 'a b'"
+        );
+        // The control: sh reads each line back as the same words.
+        let words = ["/p a/ravel", "it's", "a\\b", "", "$x", "\\'"];
+        let line = shell_words(&words);
+        let output = std::process::Command::new("/bin/sh")
+            .args([
+                "-c",
+                &format!("for w in {line}; do printf '%s\\n' \"[$w]\"; done"),
+            ])
+            .output()
+            .unwrap();
+        let expected: String = words.iter().map(|word| format!("[{word}]\n")).collect();
+        assert_eq!(String::from_utf8(output.stdout).unwrap(), expected);
+    }
+
+    #[test]
+    fn codex_receives_the_developer_message_the_hooks_and_their_trust_record() {
+        let hooks = [
+            NativeHook {
+                event: "delegate-start",
+                native: "SubagentStart",
+                matcher: None,
+                skills: Vec::new(),
+                timeout_ms: 5_000,
+            },
+            NativeHook {
+                event: "after-write",
+                native: "PostToolUse",
+                matcher: Some("apply_patch"),
+                skills: vec!["a:one".to_owned()],
+                timeout_ms: 7_500,
+            },
+        ];
+        let options = codex_options("/bin/ravel", "/r/delivery.json", "P \"1\"\n", &hooks);
+        let start = "/bin/ravel skills hook --delivery /r/delivery.json --adapter codex --event \
+                     delegate-start";
+        let write = "/bin/ravel skills hook --delivery /r/delivery.json --adapter codex --event \
+                     after-write";
+        assert_eq!(
+            options,
+            [
+                "-c".to_owned(),
+                "developer_instructions=\"P \\\"1\\\"\\n\"".to_owned(),
+                "-c".to_owned(),
+                format!(
+                    "hooks.SubagentStart=[{{hooks=[{{type=\"command\",command=\"{start}\",timeout=5}}]}}]"
+                ),
+                "-c".to_owned(),
+                format!(
+                    "hooks.PostToolUse=[{{matcher=\"apply_patch\",hooks=[{{type=\"command\",\
+                     command=\"{write}\",timeout=8}}]}}]"
+                ),
+                "-c".to_owned(),
+                format!(
+                    "hooks.state={{\"/<session-flags>/config.toml:subagent_start:0:0\"=\
+                     {{trusted_hash=\"{}\"}},\"/<session-flags>/config.toml:post_tool_use:0:0\"=\
+                     {{trusted_hash=\"{}\"}}}}",
+                    codex_trust_hash("SubagentStart", None, start, 5),
+                    codex_trust_hash("PostToolUse", Some("apply_patch"), write, 8)
+                ),
+            ]
+        );
+        assert_eq!(
+            shown_options(&options)[1],
+            "developer_instructions=<skill-text>"
+        );
+        assert_eq!(shown_options(&options)[3], options[3]);
+    }
+
+    #[test]
+    fn the_gaps_of_codex_follow_the_delivery() {
+        let codes = |shape: Shape| -> Vec<&str> {
+            gaps(Channel::Codex, shape)
+                .into_iter()
+                .map(|gap| gap.code)
+                .collect()
+        };
+        assert_eq!(
+            codes(Shape::default()),
+            [
+                "hooks_turned_off",
+                "native_skill_shadowing",
+                "hook_trust_hash",
+                "login_shell_output",
+                "resume_outside_ravel",
+                "delegate_developer_message",
+                "developer_message_argument"
+            ]
+        );
+        let full = codes(Shape {
+            available: 1,
+            description_chars: 4,
+            handlers: true,
+            after_write: true,
+        });
+        assert_eq!(full[1], "after_write_shell");
+        assert_eq!(full.last(), Some(&"native_skills_only"));
+        assert_eq!(full.len(), 9, "{full:?}");
+        assert_eq!(full_support(Channel::Codex, true).unwrap()["given"], true);
+        assert!(full_support(Channel::Codex, false).is_none());
+    }
+
+    #[test]
+    fn the_short_preamble_names_the_channels_of_its_own_harness() {
+        let codex = short_preamble(Channel::Codex, "/r/delivery.json");
+        assert!(codex.contains("The developer message holds"), "{codex}");
+        assert!(!codex.contains("system prompt"), "{codex}");
+        assert!(!codex.contains("native skills"), "{codex}");
+        let claude = short_preamble(Channel::ClaudeCode, "/r/delivery.json");
+        assert!(claude.contains("The system prompt holds"), "{claude}");
     }
 }

@@ -524,7 +524,7 @@ fn refusal(run: &Run) -> (Option<i32>, Value) {
 fn each_refusal_of_start_session_is_the_refusal_of_the_preview() {
     let sandbox = sandbox();
     let claude = sandbox.recording("claude");
-    let codex = sandbox.recording("codex");
+    let gemini = sandbox.recording("gemini");
     let missing = sandbox.root.join("missing");
     let logged = sandbox.home.join(".config/ravel/skills/mine/logged");
     write(
@@ -548,7 +548,7 @@ fn each_refusal_of_start_session_is_the_refusal_of_the_preview() {
         (
             "skill_hook_unsupported",
             routing(
-                "{ harness = \"codex\", provider = \"openai\", model = \"m\" }",
+                "{ harness = \"gemini\", provider = \"google\", model = \"m\" }",
                 "  applied = { \"mine:logged\" },\n",
             ),
             "impl",
@@ -585,7 +585,7 @@ fn each_refusal_of_start_session_is_the_refusal_of_the_preview() {
         assert_eq!(preview.1, start.1, "{code}");
     }
     assert_eq!(claude.argv(), None);
-    assert_eq!(codex.argv(), None);
+    assert_eq!(gemini.argv(), None);
 }
 
 #[test]

@@ -405,8 +405,9 @@ fn a_kind_that_a_launch_would_refuse_shows_the_code_of_that_refusal() {
         "    missing = { claude, applied = { \"antony:absent\" } },\n\
          \x20   broken = { claude, available = { \"antony:broken\" } },\n\
          \x20   conflict = { claude, available = { \"dup:one\" } },\n\
-         \x20   hooked = { harness = \"codex\", provider = \"openai\", model = \"m\", applied = { \"antony:hooked\" } },\n\
+         \x20   hooked = { program = \"plain-agent\", args = { ravel.prompt }, provider = \"p\", model = \"m\", effort = \"e\", reason = \"r\", applied = { \"antony:hooked\" } },\n\
          \x20   carried = { claude, applied = { \"antony:hooked\" } },\n\
+         \x20   carried_codex = { harness = \"codex\", provider = \"openai\", model = \"m\", applied = { \"antony:hooked\" } },\n\
          \x20   unadapted = { harness = \"plain\", provider = \"p\", model = \"m\" },",
         "",
     ));
@@ -425,11 +426,18 @@ fn a_kind_that_a_launch_would_refuse_shows_the_code_of_that_refusal() {
         // The control: a launch of the same kind refuses with the same code.
         assert_eq!(launch(&sandbox, name)["code"], code, "{name}");
     }
-    // The adapter claude-code carries the handler, so that route gives full
-    // skill support, on a condition. The refused route says that it does not.
-    let carried = kind(&report, Some("carried"));
-    assert_eq!(carried["refusal"], Value::Null, "{carried:#}");
-    assert_eq!(carried["fullSkillSupport"]["given"], true, "{carried:#}");
+    // The adapters claude-code and codex carry the handler, so those routes
+    // give full skill support, on a condition. The refused command route
+    // says that it does not.
+    for name in ["carried", "carried_codex"] {
+        let carried = kind(&report, Some(name));
+        assert_eq!(carried["refusal"], Value::Null, "{carried:#}");
+        assert_eq!(carried["fullSkillSupport"]["given"], true, "{carried:#}");
+    }
+    assert_eq!(
+        kind(&report, Some("carried_codex"))["skills"]["channels"]["available"],
+        "developer message"
+    );
     assert_eq!(
         kind(&report, Some("hooked"))["fullSkillSupport"]["given"],
         false
