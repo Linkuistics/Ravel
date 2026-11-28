@@ -57,6 +57,7 @@ fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option
     let channel = match adapter {
         "claude-code" => Channel::ClaudeCode,
         "codex" => Channel::Codex,
+        "gemini-cli" => Channel::GeminiCli,
         _ => return None,
     };
     let &(event, adds_context) = EVENTS.iter().find(|(name, _)| *name == event)?;
@@ -131,10 +132,13 @@ fn read_record(path: &Path) -> Option<Value> {
     (record["schemaVersion"] == 1).then_some(record)
 }
 
-/// The hook object of the form from the native payload of Claude Code or
-/// Codex, without `skill` and `skillDirectory`, which each handler adds. A
-/// field that the payload lacks is `null`, or empty for `paths`
+/// The hook object of the form from the native payload of Claude Code, Codex
+/// or Gemini CLI, without `skill` and `skillDirectory`, which each handler
+/// adds. A field that the payload lacks is `null`, or empty for `paths`
 /// (docs/specs/skill-discovery.md, "Hooks" and "Hooks on each harness").
+/// Gemini CLI 0.71.1 reports the reply of `AfterAgent` as `prompt_response`,
+/// and the input of `write_file` and `replace` holds `file_path`
+/// (docs/hooks/reference.md of its bundle).
 fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, Value>) -> Value {
     let text = |name: &str| -> Value {
         payload
@@ -186,10 +190,10 @@ fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, 
             .collect(),
         _ => Vec::new(),
     };
-    let reply = if matches!(event, "reply" | "delegate-reply") {
-        text("last_assistant_message")
-    } else {
-        Value::Null
+    let reply = match (event, channel) {
+        ("reply", Channel::GeminiCli) => text("prompt_response"),
+        ("reply" | "delegate-reply", _) => text("last_assistant_message"),
+        _ => Value::Null,
     };
     json!({
         "schemaVersion": 1,
@@ -436,5 +440,40 @@ mod tests {
         );
         assert_eq!(reply["reply"], "ok");
         assert_eq!(reply["delegateId"], "d2");
+    }
+
+    #[test]
+    fn the_object_maps_the_native_payload_of_gemini_cli() {
+        let write = hook_object(
+            Channel::GeminiCli,
+            "after-write",
+            &payload(
+                json!({"session_id": "s1", "transcript_path": "/t.json", "cwd": "/w",
+                            "hook_event_name": "AfterTool", "timestamp": "2026-11-28T00:00:00Z",
+                            "tool_name": "replace",
+                            "tool_input": {"file_path": "notes/a.md", "old_string": "a",
+                                           "new_string": "b"},
+                            "tool_response": {"llmContent": "ok"}}),
+            ),
+        );
+        assert_eq!(write["paths"], json!(["/w/notes/a.md"]));
+        assert_eq!(write["harness"], "gemini-cli");
+        assert_eq!(write["sessionId"], "s1");
+        assert_eq!(write["delegateId"], Value::Null);
+        assert_eq!(write["model"], Value::Null);
+        let reply = hook_object(
+            Channel::GeminiCli,
+            "reply",
+            &payload(json!({"session_id": "s1", "cwd": "/w", "prompt": "hi",
+                            "prompt_response": "Done.", "stop_hook_active": false})),
+        );
+        assert_eq!(reply["reply"], "Done.");
+        // A Claude Code name is not a field of Gemini CLI.
+        let other = hook_object(
+            Channel::GeminiCli,
+            "reply",
+            &payload(json!({"last_assistant_message": "no"})),
+        );
+        assert_eq!(other["reply"], Value::Null);
     }
 }

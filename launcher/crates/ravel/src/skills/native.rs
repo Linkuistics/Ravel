@@ -3,13 +3,16 @@
 //! (docs/specs/skill-discovery.md, "Native delivery on a supported harness",
 //! "Hooks on each harness" and "Gaps of each harness").
 //!
-//! A command route, and a harness route whose adapter delivers through the
-//! prompt, carry the whole preamble in the prompt and no hook. The adapter
+//! A command route carries the whole preamble in the prompt and no hook. The
+//! adapter
 //! `claude-code` sends the preamble in an appended system-prompt file, the
 //! available skills as session plugins and the hooks through `--settings`.
 //! The adapter `codex` sends the whole preamble as the developer message and
-//! the hooks with their trust record, each through `-c`. On both, the prompt
-//! holds the short preamble and the caller block.
+//! the hooks with their trust record, each through `-c`. The adapter
+//! `gemini-cli` sends the whole preamble as the context file of a generated
+//! extension and the hooks in that extension, inside a session home
+//! (`gemini_home.rs`). On each, the prompt holds the short preamble and the
+//! caller block.
 
 use serde_json::{Map, Value, json};
 use sha2::{Digest as _, Sha256};
@@ -27,6 +30,9 @@ pub enum Channel {
     ClaudeCode,
     /// The native channels of Codex.
     Codex,
+    /// The native channels of Gemini CLI: the extension `ravel-skills` in a
+    /// session home.
+    GeminiCli,
 }
 
 impl Channel {
@@ -41,6 +47,10 @@ impl Channel {
             Route::Harness {
                 adapter: "codex", ..
             } => Some(Channel::Codex),
+            Route::Harness {
+                adapter: "gemini-cli",
+                ..
+            } => Some(Channel::GeminiCli),
             Route::Harness { .. } | Route::Command => Some(Channel::Prompt),
             Route::Computed => None,
         }
@@ -52,15 +62,25 @@ impl Channel {
             Channel::Prompt => "prompt",
             Channel::ClaudeCode => "claude-code",
             Channel::Codex => "codex",
+            Channel::GeminiCli => "gemini-cli",
         }
     }
 
     /// Whether the route carries the handler of `hook`. Claude Code and
-    /// Codex carry every handler of the six events.
-    pub fn carries(self, _hook: &Hook) -> bool {
+    /// Codex carry every handler of the six events. Gemini CLI has no
+    /// compaction source of `SessionStart` and no delegate event, so it
+    /// carries `inject` on `session-start` and `delegate-start` through the
+    /// context file, and every handler of `prompt`, `after-write` and `reply`
+    /// (docs/specs/skill-discovery.md#hooks-on-each-harness).
+    pub fn carries(self, hook: &Hook) -> bool {
         match self {
             Channel::Prompt => false,
             Channel::ClaudeCode | Channel::Codex => true,
+            Channel::GeminiCli => match hook.event {
+                "session-start" | "delegate-start" => matches!(hook.handler, Handler::Inject(_)),
+                "prompt" | "after-write" | "reply" => true,
+                _ => false,
+            },
         }
     }
 
@@ -82,6 +102,11 @@ impl Channel {
                 ("applied", DEVELOPER_MESSAGE_CHANNEL),
                 ("available", DEVELOPER_MESSAGE_CHANNEL),
                 ("bareNames", DEVELOPER_MESSAGE_CHANNEL),
+            ],
+            Channel::GeminiCli => [
+                ("applied", CONTEXT_FILE_CHANNEL),
+                ("available", CONTEXT_FILE_CHANNEL),
+                ("bareNames", CONTEXT_FILE_CHANNEL),
             ],
         }
     }
@@ -110,7 +135,24 @@ impl Channel {
                 "delegate-reply" => ("SubagentStop", None),
                 _ => return None,
             }),
+            // Gemini CLI names its file tools `write_file` and `replace`
+            // (`WRITE_FILE_TOOL_NAME` and `EDIT_TOOL_NAME` in the bundle of
+            // 0.71.1). `session-start` and `delegate-start` have no native
+            // hook: their `inject` text goes into the context file.
+            Channel::GeminiCli => Some(match event {
+                "prompt" => ("BeforeAgent", None),
+                "after-write" => ("AfterTool", Some("write_file|replace")),
+                "reply" => ("AfterAgent", None),
+                _ => return None,
+            }),
         }
+    }
+
+    /// Whether Ravel declares its own `SubagentStart` hook on this channel,
+    /// which gives each delegate the delegate preamble. Gemini CLI has no
+    /// delegate event, and it sends the context file to each delegate.
+    fn own_delegate_hook(self) -> bool {
+        matches!(self, Channel::ClaudeCode | Channel::Codex)
     }
 }
 
@@ -120,6 +162,8 @@ pub const SYSTEM_FILE_CHANNEL: &str = "appended system-prompt file";
 pub const PLUGINS_CHANNEL: &str = "session plugins";
 /// The channel of every part on Codex.
 pub const DEVELOPER_MESSAGE_CHANNEL: &str = "developer message";
+/// The channel of every part on Gemini CLI.
+pub const CONTEXT_FILE_CHANNEL: &str = "extension context file";
 
 /// The native hook of one form event that a route declares: the event, its
 /// native event, the applied skills whose handlers run there, and the native
@@ -140,7 +184,9 @@ const HOOK_SLACK_MS: i64 = 5_000;
 /// The native hooks that `channel` declares for the applied skills, in the
 /// order of the events of the form. Claude Code and Codex also declare
 /// Ravel's own `SubagentStart` hook, which gives each delegate the delegate
-/// preamble, also when no applied skill declares `delegate-start`.
+/// preamble, also when no applied skill declares `delegate-start`. Gemini CLI
+/// declares no hook for an event without a native event: the check of hooks
+/// refuses a handler there, except an `inject` that the context file holds.
 pub fn hooks(channel: Channel, applied: &[(&str, &Facts)]) -> Vec<NativeHook> {
     if channel == Channel::Prompt {
         return Vec::new();
@@ -162,12 +208,12 @@ pub fn hooks(channel: Channel, applied: &[(&str, &Facts)]) -> Vec<NativeHook> {
                 }
             }
         }
-        if skills.is_empty() && event != "delegate-start" {
+        if skills.is_empty() && !(event == "delegate-start" && channel.own_delegate_hook()) {
             continue;
         }
-        let (native, matcher) = channel
-            .native_event(event)
-            .expect("an adapter maps each event of the form");
+        let Some((native, matcher)) = channel.native_event(event) else {
+            continue;
+        };
         hooks.push(NativeHook {
             event,
             native,
@@ -249,6 +295,13 @@ pub struct Shape {
     pub handlers: bool,
     /// Whether an applied skill declares a handler of `after-write`.
     pub after_write: bool,
+    /// Whether an applied skill declares a handler of `prompt`,
+    /// `after-write` or `reply`, which Gemini CLI runs as a native hook.
+    pub turn_handlers: bool,
+    /// Whether an applied skill declares an `inject` handler of
+    /// `session-start` or `delegate-start`, whose text the context file of
+    /// Gemini CLI holds.
+    pub context_injects: bool,
 }
 
 impl Shape {
@@ -268,6 +321,18 @@ impl Shape {
             after_write: applied
                 .iter()
                 .any(|(_, facts)| facts.hooks.iter().any(|hook| hook.event == "after-write")),
+            turn_handlers: applied.iter().any(|(_, facts)| {
+                facts
+                    .hooks
+                    .iter()
+                    .any(|hook| matches!(hook.event, "prompt" | "after-write" | "reply"))
+            }),
+            context_injects: applied.iter().any(|(_, facts)| {
+                facts.hooks.iter().any(|hook| {
+                    matches!(hook.event, "session-start" | "delegate-start")
+                        && matches!(hook.handler, Handler::Inject(_))
+                })
+            }),
         }
     }
 }
@@ -333,6 +398,7 @@ pub fn gaps(channel: Channel, shape: Shape) -> Vec<Gap> {
             gaps
         }
         Channel::Codex => codex_gaps(shape),
+        Channel::GeminiCli => gemini_gaps(shape),
     }
 }
 
@@ -393,6 +459,73 @@ fn codex_gaps(shape: Shape) -> Vec<Gap> {
     gaps
 }
 
+/// The gaps of a delivery on Gemini CLI, in the order of the gap table.
+fn gemini_gaps(shape: Shape) -> Vec<Gap> {
+    let mut gaps = Vec::new();
+    if shape.turn_handlers {
+        gaps.push(Gap::new(
+            "hooks_turned_off",
+            "the setting hooksConfig.enabled of Gemini CLI, or a hook name in hooksConfig.disabled, \
+             can turn hooks off; the text of each skill then arrives, and no hook runs",
+            "turn hooks on in the settings of Gemini CLI, or route the kind to a harness entry \
+             whose hooks run",
+        ));
+    }
+    if shape.after_write {
+        gaps.push(after_write_shell());
+    }
+    gaps.push(shadowing());
+    gaps.push(Gap::new(
+        "extension_not_loaded",
+        "an option -e or --extensions in the arguments of the route, or the setting \
+         admin.extensions.enabled or security.allowedExtensions of Gemini CLI, can keep the \
+         extension ravel-skills from loading; then no skill and no hook reaches the session",
+        "leave the extensions of the kind unrestricted, or name ravel-skills in the option -e",
+    ));
+    gaps.push(Gap::new(
+        "extension_context_omitted",
+        "an agent whose definition omits extension context, such as the extraction agent of the \
+         experimental auto memory, receives no skill, and Gemini CLI has no delegate hook",
+        "leave the experimental auto memory off for a kind that needs its skills there",
+    ));
+    gaps.push(Gap::new(
+        "agents_skills_unloaded",
+        "the skills in ~/.agents/skills do not load, because the session home replaces the home \
+         of Gemini CLI",
+        "deliver such a skill through a skill source and the skill selection",
+    ));
+    gaps.push(Gap::new(
+        "session_home_replaced_file",
+        "a file that Gemini CLI replaces whole, such as a refreshed sign-in or its list of \
+         trusted folders, changes only in the session home, which Ravel removes after the session",
+        "repeat that change in Gemini CLI alone",
+    ));
+    if shape.turn_handlers {
+        gaps.push(Gap::new(
+            "hook_context_data",
+            "Gemini CLI frames hook context as data inside <hook_context> and escapes its angle \
+             brackets, so the model gives a rule there less weight",
+            "put a lasting rule in an inject handler of session-start, which goes into the context \
+             file",
+        ));
+    }
+    if shape.context_injects {
+        gaps.push(Gap::new(
+            "inject_every_agent",
+            "the context file holds the inject text of session-start and of delegate-start, so \
+             each text reaches the session and every delegate alike",
+            "write such a text so that it holds for the session and for each delegate",
+        ));
+    }
+    gaps.push(Gap::new(
+        "resume_outside_ravel",
+        "a resume of the session outside Ravel lacks the extension ravel-skills, because Ravel \
+         removes the session home after the session",
+        "start a new session through Ravel",
+    ));
+    gaps
+}
+
 /// The line about full skill support, for a route whose applied skills
 /// declare a hook. `None` when no applied skill declares one
 /// (docs/specs/skill-discovery.md#full-skill-support).
@@ -415,6 +548,13 @@ pub fn full_support(channel: Channel, handlers: bool) -> Option<Value> {
                           and the Codex release computes the trust hash as this Ravel release \
                           does",
         }),
+        Channel::GeminiCli => json!({
+            "given": true,
+            "message": "the adapter gemini-cli carries every handler of the applied skills",
+            "condition": "Gemini CLI loads the extension ravel-skills and runs its hooks: no \
+                          extension selection or setting keeps the extension out, and \
+                          hooksConfig.enabled and hooksConfig.disabled do not turn its hooks off",
+        }),
         Channel::Prompt => json!({
             "given": false,
             "message": "the route carries no handler",
@@ -428,6 +568,74 @@ pub fn full_support(channel: Channel, handlers: bool) -> Option<Value> {
 pub const CLAUDE_DIR: &str = "claude-code";
 pub const CLAUDE_SYSTEM_FILE: &str = "claude-code/system.md";
 pub const CLAUDE_PLUGINS_DIR: &str = "claude-code/plugins";
+
+/// The extension that the adapter `gemini-cli` generates in the session
+/// home, and its files relative to the session home
+/// (docs/specs/skill-discovery.md#gemini-cli).
+pub const GEMINI_EXTENSION: &str = "ravel-skills";
+pub const GEMINI_MANIFEST_FILE: &str = ".gemini/extensions/ravel-skills/gemini-extension.json";
+pub const GEMINI_CONTEXT_FILE: &str = ".gemini/extensions/ravel-skills/GEMINI.md";
+pub const GEMINI_HOOKS_FILE: &str = ".gemini/extensions/ravel-skills/hooks/hooks.json";
+/// The variable that names the home of Gemini CLI.
+pub const GEMINI_CLI_HOME: &str = "GEMINI_CLI_HOME";
+/// What the preview shows in place of the path of the session home.
+pub const SESSION_HOME_SHOWN: &str = "<session home>";
+
+/// The manifest of the extension `ravel-skills`. Gemini CLI 0.71.1 needs
+/// `name` and `version`, and it reads the context file `GEMINI.md` of the
+/// extension by default (`loadExtensionConfig` and `getContextFileNames` in
+/// its bundle).
+pub fn gemini_manifest() -> String {
+    format!(
+        "{}\n",
+        json!({
+            "name": GEMINI_EXTENSION,
+            "version": env!("CARGO_PKG_VERSION"),
+            "description": "The skills that Ravel delivered for one session.",
+        })
+    )
+}
+
+/// The command of a native hook of Gemini CLI. Gemini CLI 0.71.1 runs it
+/// with `bash -c` and no login profile (`getShellConfiguration` in its
+/// bundle), so the quoting of `shell_words` holds.
+pub fn gemini_command(ravel: &str, record: &str, event: &str) -> String {
+    shell_words(&[
+        ravel,
+        "skills",
+        "hook",
+        "--delivery",
+        record,
+        "--adapter",
+        "gemini-cli",
+        "--event",
+        event,
+    ])
+}
+
+/// `hooks/hooks.json` of the extension: one command hook for each native
+/// hook, which runs `ravel skills hook`. The timeout of Gemini CLI is in
+/// milliseconds (docs/hooks/reference.md of the bundle of 0.71.1, "Hook
+/// configuration"). Each hook has a name, so the owner can turn it off by
+/// name in `hooksConfig.disabled`.
+pub fn gemini_hooks(ravel: &str, record: &str, hooks: &[NativeHook]) -> String {
+    let mut events = Map::new();
+    for hook in hooks {
+        let mut group = json!({
+            "hooks": [{
+                "type": "command",
+                "name": format!("{GEMINI_EXTENSION}:{}", hook.event),
+                "command": gemini_command(ravel, record, hook.event),
+                "timeout": hook.timeout_ms,
+            }],
+        });
+        if let Some(matcher) = hook.matcher {
+            group["matcher"] = json!(matcher);
+        }
+        events.insert(hook.native.to_owned(), json!([group]));
+    }
+    format!("{}\n", json!({ "hooks": events }))
+}
 
 /// The canonical path of the running `ravel`, which each native hook runs
 /// (docs/specs/skill-discovery.md#ravel-skills-hook). A hook runs in a
@@ -717,6 +925,10 @@ pub fn short_preamble(channel: Channel, record: &str) -> String {
             "The developer message holds the applied skills, the catalogue of the available \
              skills, the bare-name map and the obligations."
         }
+        Channel::GeminiCli => {
+            "The context file of the extension ravel-skills holds the applied skills, the \
+             catalogue of the available skills, the bare-name map and the obligations."
+        }
         _ => {
             "The system prompt holds the applied skills, the bare-name map and the obligations. \
              The available skills are native skills of the harness."
@@ -851,6 +1063,7 @@ mod tests {
             description_chars: 40,
             handlers: true,
             after_write: true,
+            ..Shape::default()
         });
         assert_eq!(full.len(), 8, "{full:?}");
         let budget = gaps(
@@ -1002,12 +1215,144 @@ mod tests {
             description_chars: 4,
             handlers: true,
             after_write: true,
+            ..Shape::default()
         });
         assert_eq!(full[1], "after_write_shell");
         assert_eq!(full.last(), Some(&"native_skills_only"));
         assert_eq!(full.len(), 9, "{full:?}");
         assert_eq!(full_support(Channel::Codex, true).unwrap()["given"], true);
         assert!(full_support(Channel::Codex, false).is_none());
+    }
+
+    #[test]
+    fn gemini_cli_carries_inject_at_the_start_and_every_handler_of_a_turn() {
+        let inject = |event| Hook {
+            event,
+            handler: Handler::Inject("a.md".to_owned()),
+        };
+        let run = |event| Hook {
+            event,
+            handler: Handler::Run {
+                argv: vec!["x".to_owned()],
+                timeout_ms: 1_000,
+            },
+        };
+        let gemini = Channel::GeminiCli;
+        for event in ["session-start", "delegate-start"] {
+            assert!(gemini.carries(&inject(event)), "{event}");
+            assert!(!gemini.carries(&run(event)), "{event}");
+        }
+        for event in ["prompt", "after-write", "reply"] {
+            assert!(gemini.carries(&run(event)), "{event}");
+        }
+        assert!(!gemini.carries(&run("delegate-reply")));
+        let route = Route::Harness {
+            entry: "g",
+            adapter: "gemini-cli",
+        };
+        assert_eq!(Channel::of(route), Some(Channel::GeminiCli));
+        assert_eq!(gemini.parts()[1], ("available", CONTEXT_FILE_CHANNEL));
+    }
+
+    #[test]
+    fn gemini_cli_declares_a_hook_for_each_turn_event_and_none_of_its_own() {
+        let one = facts(vec![
+            Hook {
+                event: "session-start",
+                handler: Handler::Inject("start.md".to_owned()),
+            },
+            Hook {
+                event: "after-write",
+                handler: Handler::Run {
+                    argv: vec!["x".to_owned()],
+                    timeout_ms: 2_500,
+                },
+            },
+            Hook {
+                event: "reply",
+                handler: Handler::Inject("unused.md".to_owned()),
+            },
+        ]);
+        let hooks = hooks(Channel::GeminiCli, &[("a:one", &one)]);
+        let shown: Vec<(&str, &str, Option<&str>, i64)> = hooks
+            .iter()
+            .map(|hook| (hook.event, hook.native, hook.matcher, hook.timeout_ms))
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                (
+                    "after-write",
+                    "AfterTool",
+                    Some("write_file|replace"),
+                    7_500
+                ),
+                ("reply", "AfterAgent", None, 5_000),
+            ]
+        );
+        // No applied hook gives no native hook, because Ravel has no
+        // delegate hook of its own there.
+        assert!(super::hooks(Channel::GeminiCli, &[("a:one", &facts(Vec::new()))]).is_empty());
+
+        let json: Value =
+            serde_json::from_str(&gemini_hooks("/bin/ravel", "/r/delivery.json", &hooks)).unwrap();
+        assert_eq!(
+            json["hooks"]["AfterTool"],
+            json!([{
+                "matcher": "write_file|replace",
+                "hooks": [{
+                    "type": "command",
+                    "name": "ravel-skills:after-write",
+                    "command": "/bin/ravel skills hook --delivery /r/delivery.json --adapter \
+                                gemini-cli --event after-write",
+                    "timeout": 7_500,
+                }],
+            }])
+        );
+        assert_eq!(json["hooks"]["AfterAgent"][0].get("matcher"), None);
+        let manifest: Value = serde_json::from_str(&gemini_manifest()).unwrap();
+        assert_eq!(manifest["name"], "ravel-skills");
+        assert!(manifest["version"].is_string());
+    }
+
+    #[test]
+    fn the_gaps_of_gemini_cli_follow_the_delivery() {
+        let codes = |shape: Shape| -> Vec<&str> {
+            gaps(Channel::GeminiCli, shape)
+                .into_iter()
+                .map(|gap| gap.code)
+                .collect()
+        };
+        assert_eq!(
+            codes(Shape::default()),
+            [
+                "native_skill_shadowing",
+                "extension_not_loaded",
+                "extension_context_omitted",
+                "agents_skills_unloaded",
+                "session_home_replaced_file",
+                "resume_outside_ravel"
+            ]
+        );
+        let full = codes(Shape {
+            handlers: true,
+            after_write: true,
+            turn_handlers: true,
+            context_injects: true,
+            ..Shape::default()
+        });
+        assert_eq!(full[..2], ["hooks_turned_off", "after_write_shell"]);
+        assert!(full.contains(&"hook_context_data"), "{full:?}");
+        assert!(full.contains(&"inject_every_agent"), "{full:?}");
+        assert_eq!(full.len(), 10, "{full:?}");
+        let support = full_support(Channel::GeminiCli, true).unwrap();
+        assert_eq!(support["given"], true);
+        assert!(
+            support["condition"]
+                .as_str()
+                .unwrap()
+                .contains("hooksConfig.enabled")
+        );
     }
 
     #[test]
@@ -1018,5 +1363,11 @@ mod tests {
         assert!(!codex.contains("native skills"), "{codex}");
         let claude = short_preamble(Channel::ClaudeCode, "/r/delivery.json");
         assert!(claude.contains("The system prompt holds"), "{claude}");
+        let gemini = short_preamble(Channel::GeminiCli, "/r/delivery.json");
+        assert!(
+            gemini.contains("The context file of the extension ravel-skills"),
+            "{gemini}"
+        );
+        assert!(!gemini.contains("system prompt"), "{gemini}");
     }
 }

@@ -9,11 +9,11 @@
 //! them afterwards. A source that the selection does not name is listed but
 //! never captured, so a broken source refuses only a session that names it.
 //!
-//! A command route, and a harness route whose adapter delivers through the
-//! prompt, receive the whole preamble, then the caller block. The adapters
-//! `claude-code` and `codex` send the parts of the record through their
-//! native channels, and the prompt holds the short preamble and the caller
-//! block (`native.rs`).
+//! A command route receives the whole preamble, then the caller block. The
+//! adapters `claude-code`, `codex` and `gemini-cli` send the parts of the
+//! record through their native channels, and the prompt holds the short
+//! preamble and the caller block (`native.rs`). The adapter `gemini-cli`
+//! also plans a session home, which a launch creates (`gemini_home.rs`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -25,7 +25,8 @@ use sha2::{Digest as _, Sha256};
 use super::bounds::{self, Actual, Limits, Subject};
 use super::cache::Cache;
 use super::catalog::{self, Catalog, Namespace, Skill};
-use super::form::{Facts, Handler, Hook, Shape};
+use super::form::{Facts, Handler, Hook, INJECT_CHARS, Shape};
+use super::gemini_home;
 use super::launch::{random_nonce, wrap_with};
 use super::native::{self, Channel, Gap, NativeHook};
 use super::settings::LuaSkillSettings;
@@ -213,6 +214,9 @@ pub struct SkillDelivery {
     pub gaps: Vec<Gap>,
     /// Whether an applied skill declares a hook.
     pub handlers: bool,
+    /// The session home that a launch on Gemini CLI creates, with the
+    /// generated extension `ravel-skills`. `None` on every other channel.
+    pub session_home: Option<gemini_home::Plan>,
     pub resolution_ms: u128,
     pub sources: Vec<Source>,
     pub applied: Vec<String>,
@@ -509,6 +513,7 @@ fn watched(
     let shape = native::Shape::of(&applied_facts, &available_facts);
     let directory = record_directory(&cache, &files)?;
     let record_path = format!("{directory}/{RECORD_FILE}");
+    let mut session_home = None;
     let (short, options, generated) = match channel {
         Channel::Prompt => (None, Vec::new(), Vec::new()),
         Channel::ClaudeCode => {
@@ -553,6 +558,48 @@ fn watched(
                 Vec::new(),
             )
         }
+        Channel::GeminiCli => {
+            let ravel = native::ravel_executable()?;
+            for path in [&ravel, &record_path] {
+                substitution_free(path)?;
+            }
+            let extension = vec![
+                (
+                    native::GEMINI_MANIFEST_FILE,
+                    native::gemini_manifest().into_bytes(),
+                ),
+                (
+                    native::GEMINI_CONTEXT_FILE,
+                    gemini_context(&preamble, &applied)?.into_bytes(),
+                ),
+                (
+                    native::GEMINI_HOOKS_FILE,
+                    native::gemini_hooks(&ravel, &record_path, &hooks).into_bytes(),
+                ),
+            ];
+            let plan = gemini_home::plan(&gemini_home::owner_directory(home), extension)?;
+            let generated = plan
+                .files
+                .iter()
+                .map(|(path, _)| {
+                    let holds = if *path == native::GEMINI_CONTEXT_FILE {
+                        "the context file: the applied skills, the catalogue, the bare-name map, \
+                         the obligations and the inject text of session-start and delegate-start"
+                    } else if *path == native::GEMINI_HOOKS_FILE {
+                        "the hooks of the extension ravel-skills"
+                    } else {
+                        "the manifest of the extension ravel-skills"
+                    };
+                    (format!("{}/{path}", native::SESSION_HOME_SHOWN), holds)
+                })
+                .collect();
+            session_home = Some(plan);
+            (
+                Some(native::short_preamble(channel, &record_path)),
+                Vec::new(),
+                generated,
+            )
+        }
     };
     let prompt = wrap_with(
         short.as_deref().unwrap_or(&preamble),
@@ -575,6 +622,7 @@ fn watched(
         gaps: native::gaps(channel, shape),
         handlers: shape.handlers,
         hooks,
+        session_home,
         resolution_ms: 0,
         sources,
         applied: selection
@@ -764,10 +812,10 @@ fn select<'c>(catalog: &'c Catalog, requested: &Requested) -> Result<Selection<'
 }
 
 /// Refuse an applied skill whose hooks the route cannot carry. A command
-/// route carries no handler, and the adapters `claude-code` and `codex`
-/// carry every handler. Static inspection cannot know a route that a function computes,
-/// so it refuses nothing there
-/// (docs/specs/skill-discovery.md#hooks-on-each-harness).
+/// route carries no handler, the adapters `claude-code` and `codex` carry
+/// every handler, and the adapter `gemini-cli` carries some. Static
+/// inspection cannot know a route that a function computes, so it refuses
+/// nothing there (docs/specs/skill-discovery.md#hooks-on-each-harness).
 fn check_hooks(identifier: &str, facts: &Facts, route: Route<'_>) -> Result<(), Refusal> {
     let Some(channel) = Channel::of(route) else {
         return Ok(());
@@ -776,10 +824,15 @@ fn check_hooks(identifier: &str, facts: &Facts, route: Route<'_>) -> Result<(), 
         return Ok(());
     };
     let handler = handler_text(hook);
-    let carrier = match route {
-        Route::Harness { entry, adapter } => format!(
-            "the harness entry {entry:?} has the adapter {adapter}, which in this Ravel release \
-             delivers skills through the prompt and carries no handler"
+    let carrier = match (route, channel) {
+        (Route::Harness { entry, .. }, Channel::GeminiCli) => format!(
+            "the harness entry {entry:?} has the adapter gemini-cli, which carries inject on \
+             session-start and delegate-start and every handler of prompt, after-write and \
+             reply, but no other handler, because Gemini CLI has no compaction source of \
+             SessionStart and no delegate event"
+        ),
+        (Route::Harness { entry, adapter }, _) => format!(
+            "the harness entry {entry:?} has the adapter {adapter}, which carries no handler"
         ),
         _ => "a command route carries no handler".to_owned(),
     };
@@ -791,10 +844,79 @@ fn check_hooks(identifier: &str, facts: &Facts, route: Route<'_>) -> Result<(), 
             hook.event
         ),
         "route the kind to a harness route whose adapter carries the handler, such as a route \
-         to a harness entry with the adapter claude-code or codex, which carry every handler, as \
-         full skill support states. Ravel never drops a handler",
+         to a harness entry with the adapter claude-code for Claude Code or codex for Codex, \
+         which carry every handler, as full skill support states. Ravel never drops a handler",
     )
     .location(format!("hooks.{}", hook.event)))
+}
+
+/// Refuse a path that Gemini CLI would change inside a hook command. Gemini
+/// CLI 0.71.1 replaces `${NAME}` in the hooks of an extension
+/// (`recursivelyHydrateStrings`) and `$GEMINI_CWD` and its siblings in each
+/// command (`expandCommand`), even inside quotes.
+fn substitution_free(path: &str) -> Result<(), Refusal> {
+    if !path.contains('$') {
+        return Ok(());
+    }
+    Err(refuse(
+        "skill_delivery_unavailable",
+        format!(
+            "the path {path:?} holds a $, and Gemini CLI substitutes variables in the command of \
+             a hook, even inside quotes"
+        ),
+        "install ravel and keep the home directory at paths without a $, or route the kind to \
+         Claude Code or Codex",
+    )
+    .source(path.to_owned()))
+}
+
+/// The context file of the extension `ravel-skills`: the whole preamble,
+/// then the text of each `inject` handler of `session-start` and
+/// `delegate-start`, in the order of `applied`. Gemini CLI sends the file to
+/// the session and to each delegate, and it builds it again after a
+/// compaction, so the text stays in the context
+/// (docs/specs/skill-discovery.md#hooks-on-each-harness).
+fn gemini_context(preamble: &str, applied: &[Entry]) -> Result<String, Refusal> {
+    let quoted = |text: &str| serde_json::to_string(text).expect("a JSON string encodes");
+    let mut text = preamble.to_owned();
+    let mut index = 0;
+    for entry in applied {
+        let directory = entry.directory.as_deref().unwrap_or_default();
+        for hook in &entry.facts.hooks {
+            let Handler::Inject(path) = &hook.handler else {
+                continue;
+            };
+            if !matches!(hook.event, "session-start" | "delegate-start") {
+                continue;
+            }
+            let file = format!("{directory}/{path}");
+            let injected = std::fs::read_to_string(&file)
+                .ok()
+                .filter(|injected| injected.chars().count() <= INJECT_CHARS)
+                .ok_or_else(|| {
+                    refuse(
+                        "skill_invalid",
+                        format!(
+                            "the inject file {file} of the applied skill {} is not a UTF-8 file \
+                             of at most {INJECT_CHARS} characters in its captured snapshot",
+                            entry.id
+                        ),
+                        "repair the skill, or leave it out of the skill selection; keep the \
+                         source quiet during a launch",
+                    )
+                    .source(file.clone())
+                })?;
+            index += 1;
+            text.push_str(&format!(
+                "\n\nThe applied skill {} injects this text at {}, up to the line \"End of injected \
+                 text {index}.\"\n\n{}\n\nEnd of injected text {index}.",
+                quoted(&entry.id),
+                hook.event,
+                injected.trim_end_matches('\n')
+            ));
+        }
+    }
+    Ok(text)
 }
 
 fn handler_text(hook: &Hook) -> String {

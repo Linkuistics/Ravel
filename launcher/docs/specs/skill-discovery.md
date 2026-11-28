@@ -44,15 +44,14 @@ it yet. The present development state has these limits:
 - The adapter `codex` delivers natively and carries every handler, as
   [Codex](#codex) states. The leaf `codex-trial` runs the real trial of the
   adapter.
-- The adapter `gemini-cli` still delivers through the prompt, with the whole
-  preamble, and carries no handler. An applied skill with a hook refuses on
-  its routes and on a command route, as `skill_hook_unsupported`.
+- The adapter `gemini-cli` delivers natively in a session home, as
+  [Gemini CLI](#gemini-cli) states. It carries the handlers of
+  [full skill support](#full-skill-support) and refuses the others. The
+  leaf `gemini-cli-trial` runs the real trial of the adapter, after the owner
+  signs in to Gemini CLI.
 - `ravel preview-session` shows the decision of a kind by its outcome and
   its chosen name. It does not yet show the model's reason, because the Lua
   worker does not send that reason to the Ravel CLI.
-
-Each later adapter step adds the native channels and the hooks of its
-harness.
 
 Skill sources are local directories in both contracts. Ravel reads them, and it
 does not fetch, install or update them, as
@@ -746,9 +745,12 @@ gives configured content no system authority of its own.
 
 A **short preamble** names the delivery record and says that the skills reached
 the session through the channels of the harness. It names the channels of its
-own harness: the system prompt and the native skills on Claude Code, and the
-developer message on Codex. It tells the agent to read the record when it
-cannot see them. A harness route puts the short preamble in the prompt,
+own harness. On Claude Code, they are the system prompt and the native skills.
+On Codex, it is the developer message. On Gemini CLI, it is the context file
+of the extension `ravel-skills`.
+
+The short preamble tells the agent to read the record when it cannot see the
+skills. A harness route puts the short preamble in the prompt,
 because its adapter sends the whole preamble natively.
 
 A **delegate preamble** names the delivery record and says that the skills of
@@ -976,14 +978,60 @@ The `.gemini` directory of the session home is an overlay of the owner's
 The session home holds nothing else. Gemini CLI also reads `.agents` from its
 home, so the owner's `~/.agents/skills` does not load in the session.
 
+The extension `ravel-skills` holds three files:
+
+| File, relative to the session home | What it holds |
+|---|---|
+| `.gemini/extensions/ravel-skills/gemini-extension.json` | The manifest, with `name` and `version`. Gemini CLI 0.71.1 needs both |
+| `.gemini/extensions/ravel-skills/GEMINI.md` | The context file: the whole preamble, then the text of each `inject` handler of `session-start` and `delegate-start` |
+| `.gemini/extensions/ravel-skills/hooks/hooks.json` | One hook for each native event that an applied skill needs |
+
+The context file holds each `inject` text in the order of `applied`, after
+the preamble. A line names the skill and the event before each text, and a
+numbered end line follows it. Gemini CLI reads the file of an extension
+under the default name `GEMINI.md`, so the manifest sets no
+`contextFileName`.
+
+Each hook in `hooks.json` is one matcher group with one command handler.
+Only `AfterTool` has a matcher. The handler has `type`, `name`, `command` and
+`timeout`. Its `name` is `ravel-skills:EVENT`, so the owner can turn it off
+by name in `hooksConfig.disabled`. Its `timeout` is in milliseconds, because
+Gemini CLI reads it in milliseconds.
+
+Gemini CLI runs `command` with `bash -c` and no login profile. The command
+holds the canonical path of `ravel` and
+the arguments of `ravel skills hook`, quoted as for [Codex](#codex).
+
+Gemini CLI replaces `${NAME}` in the hooks of an extension. It also replaces
+`$GEMINI_CWD` and its siblings in each command, even inside quotes. A path of
+`ravel` or of the record that holds a `$` therefore refuses as
+`skill_delivery_unavailable`.
+
+Gemini CLI has no delegate event, so Ravel declares no hook of its own there.
+An applied skill without a handler of `prompt`, `after-write` or `reply`
+gives a `hooks.json` with no hook.
+
+**Fragment** (`hooks.json` for one `after-write` handler with `timeoutMs`
+2000, for a record at `/r/delivery.json`)
+
+```json
+{"hooks":{"AfterTool":[{"hooks":[{"command":"/bin/ravel skills hook --delivery /r/delivery.json --adapter gemini-cli --event after-write","name":"ravel-skills:after-write","timeout":7000,"type":"command"}],"matcher":"write_file|replace"}]}}
+```
+
+The owner's `.gemini` is `$GEMINI_CLI_HOME/.gemini` when Ravel's own
+environment sets `GEMINI_CLI_HOME`, because Gemini CLI reads its state from
+there. Otherwise it is `$HOME/.gemini`. The managed process then receives the
+session home in `GEMINI_CLI_HOME` in place of the inherited value.
+
 Ravel reads only the names of the entries in `~/.gemini`, and it writes
 nothing there. The owner's settings, sign-in, `GEMINI.md`, history, skills and
 extensions therefore load. Writes into a linked directory reach the owner's
 home. A file that Gemini CLI replaces whole, such as a refreshed sign-in or
 its list of trusted folders, becomes a file of the `.gemini` overlay.
 
-Ravel creates the session home in a private directory before the launch, and
-it removes it after the reap. A change in a replaced file goes with it, and
+Ravel creates the session home in a private directory before the launch,
+beside the result channel, and it removes it after the reap. The removal
+takes each link and never what the link names. A change in a replaced file goes with it, and
 the owner's file keeps its earlier bytes. An absent `~/.gemini` gives a session
 home with the Ravel extension only. A sign-in in such a session lands in the
 session home, so the owner signs in with Gemini CLI alone first.
@@ -994,7 +1042,16 @@ extension to each delegate, except to an agent whose definition omits
 extension context. The extraction agent of its experimental auto memory is
 such an agent. An entry `ravel-skills` in `~/.gemini/extensions`
 refuses as `skill_delivery_unavailable`, and so does a `~/.gemini` that Ravel
-cannot list.
+cannot list. The delivery plans the session home, so the preview refuses
+alike. A failure to create the session home stops the launch as
+`session_home_unavailable`, stage `exec`, exit 5, as the failure to allocate
+the result channel does.
+
+Gemini CLI loads an extension only when nothing selects the extensions
+against it. The option `-e` of the route's `args`, the setting
+`admin.extensions.enabled` and the setting `security.allowedExtensions` can
+keep `ravel-skills` out. The gap `extension_not_loaded` names that
+condition.
 
 ### Delivery through the prompt
 
@@ -1209,7 +1266,10 @@ inspection and `preview-session` show each gap that applies to a kind.
 | Gemini CLI | An agent whose definition omits extension context receives no skill, and no delegate hook exists | Inspection shows the limit. The owner leaves the experimental auto memory off for a kind that needs its skills there |
 | Gemini CLI | `~/.agents/skills` does not load, because the session home replaces the home of Gemini CLI | Deliver such a skill through a skill source and the skill selection |
 | Gemini CLI | A file that Gemini CLI replaces whole changes only in the session home | The owner repeats that change in Gemini CLI alone |
-| Gemini CLI | Hook context counts as data | Put a lasting rule in an `inject` handler of `session-start`, which goes into the context file |
+| Gemini CLI | Hook context counts as data, and Gemini CLI escapes its angle brackets | Put a lasting rule in an `inject` handler of `session-start`, which goes into the context file |
+| Gemini CLI | An option `-e` of the route, `admin.extensions.enabled` or `security.allowedExtensions` keeps `ravel-skills` out, and then no skill and no hook arrives | The owner leaves the extensions of the kind unrestricted, or names `ravel-skills` in `-e`. Inspection shows the condition |
+| Gemini CLI | The context file sends the `inject` text of `session-start` and of `delegate-start` to the session and to every delegate alike | The skill writes such a text so that it holds for both |
+| Gemini CLI | A resume outside Ravel lacks the extension, because Ravel removes the session home | A new session through Ravel |
 | Gemini CLI | A route with an effort | `route_unsupported`, as the Lua specification states |
 | Other harnesses | No hook | `skill_hook_unsupported` for every handler of an applied skill. Route the kind to a supported harness, which can also use an API service |
 | Other harnesses | Compaction can remove the preamble | Place `ravel.preamble` in a system-level option of the harness |
@@ -1258,8 +1318,27 @@ codes:
 | `native_skills_only` | Codex lists its own native skills only | An available skill exists |
 
 Ravel's own `SubagentStart` hook exists on every route to Codex, so each code
-of a hook applies also without a hook of a skill. The adapter of Gemini CLI
-adds the codes of its own gaps when it lands.
+of a hook applies also without a hook of a skill.
+
+A route to Gemini CLI has no prompt gap either. The notice names its gaps by
+these codes:
+
+| Code | Gap | When it applies |
+|---|---|---|
+| `hooks_turned_off` | The setting `hooksConfig.enabled`, or a hook name in `hooksConfig.disabled`, can turn hooks off | An applied skill has a handler of `prompt`, `after-write` or `reply` |
+| `after_write_shell` | `after-write` sees no write through a shell command | An applied skill has an `after-write` handler |
+| `native_skill_shadowing` | A native skill with the same bare name stays visible | Always |
+| `extension_not_loaded` | An option `-e`, `admin.extensions.enabled` or `security.allowedExtensions` can keep `ravel-skills` from loading | Always |
+| `extension_context_omitted` | An agent whose definition omits extension context receives no skill, and no delegate hook exists | Always |
+| `agents_skills_unloaded` | `~/.agents/skills` does not load | Always |
+| `session_home_replaced_file` | A file that Gemini CLI replaces whole changes only in the session home | Always |
+| `hook_context_data` | Hook context counts as data, and Gemini CLI escapes its angle brackets | An applied skill has a handler of `prompt`, `after-write` or `reply` |
+| `inject_every_agent` | The `inject` text of `session-start` and of `delegate-start` reaches the session and every delegate alike | An applied skill has an `inject` handler of either event |
+| `resume_outside_ravel` | A resume outside Ravel lacks the extension | Always |
+
+Gemini CLI has no delegate event, so Ravel declares no hook of its own there.
+A code of a hook therefore applies only when an applied skill declares a
+handler that Gemini CLI runs as a native hook.
 
 ### Delegates, compaction and continuations
 
@@ -1391,7 +1470,8 @@ The `skills` member of a route gives the references, the skills that
 the route `delivers` and the `channels` of each part. A route to Claude Code
 gives `appended system-prompt file` for the applied skills and the bare-name
 map, and `session plugins` for the available skills. A route to Codex gives
-`developer message` for each part. Every other route
+`developer message` for each part. A route to Gemini CLI gives
+`extension context file` for each part. Every other route
 gives `prompt` for each part.
 
 A route that a function computes gives no channel and no limitation, because
@@ -2392,7 +2472,7 @@ the script-result bound or the argument limit of the platform.
 | `skill_invalid` | `skills` | 3 | Lua only. A selected skill is invalid. The refusal names the skill and the reason. Repair the skill, or leave it out of the skill selection |
 | `skill_bare_name_conflict` | `skills` | 3 | Lua only. Two delivered skills of the bare-name namespaces share a bare name. Remove one namespace from `bare_names`, or leave one skill out |
 | `skill_hook_unsupported` | `skills` | 3 | Lua only. An applied skill declares a handler that the route cannot carry. Route the kind to a harness that carries the event, as [full skill support](#full-skill-support) states |
-| `skill_delivery_unavailable` | `skills` | 3 | Lua only. Ravel cannot build the session home of a `gemini-cli` route: `~/.gemini` cannot be listed, or `~/.gemini/extensions` holds an entry `ravel-skills`. Repair or rename that entry |
+| `skill_delivery_unavailable` | `skills` | 3 | Lua only. Ravel cannot build the session home of a `gemini-cli` route: `~/.gemini` cannot be listed, `~/.gemini/extensions` holds an entry `ravel-skills`, or the path of `ravel` or of the record holds a `$`. Repair or rename that entry or path |
 | `command_language_unsupported` | `cli` | 2 | `inspect-config` or `preview-session` beside a `config.rhai` entry, or `skills resolve` beside a `config.lua` entry. Use the command of that language |
 | `skill_source_missing` | `skills` | 3 | A local source directory or a configured root does not exist. Or a mandatory reference names a source that the default skill directory does not hold. Restore or install the source, or change the settings deliberately |
 | `skill_directory_invalid` | `skills` | 3 | The installation record is invalid, or an entry of the default skill directory is not a source. Remove or repair the entry, or reinstall the package that installed it |

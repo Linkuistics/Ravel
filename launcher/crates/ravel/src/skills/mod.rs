@@ -17,6 +17,7 @@ mod default_tests;
 pub mod delivery;
 mod dir;
 pub mod form;
+pub mod gemini_home;
 pub mod hook;
 pub mod inspect;
 mod inspect_kinds;

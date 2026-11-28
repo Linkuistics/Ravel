@@ -20,6 +20,7 @@ use crate::refusal::{EXIT_MALFORMED, EXIT_REFUSED, EXIT_WORKER, Failure, Refusal
 use crate::signal_state;
 use crate::skills::delivery::SKILL_DELIVERY;
 use crate::skills::launch::SKILL_DIRECTORIES;
+use crate::skills::{gemini_home, native};
 
 /// The waits of the managed process and of each harness run.
 pub(crate) const ESCALATION: Escalation = Escalation {
@@ -45,6 +46,7 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
     let mut handlers = crate::cancellation::Handlers::new();
     let mut source = "selection".to_owned();
     let mut channel = None;
+    let mut session_home = None;
     let mut output = None;
     let mut ended = None;
     let mut runner_signal = None;
@@ -81,6 +83,18 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
             SessionChannel::allocate(exit_dir.as_deref().unwrap_or(&temporary))
                 .map_err(|error| failed("session_channel_unavailable", error))?,
         );
+        // A delivery on Gemini CLI runs in a session home beside the result
+        // channel, which the cleanup below removes after the reap
+        // (docs/specs/skill-discovery.md#gemini-cli).
+        if let Some(plan) = choice
+            .delivery
+            .as_ref()
+            .and_then(|delivered| delivered.session_home.as_ref())
+        {
+            let created = gemini_home::create(plan, exit_dir.as_deref().unwrap_or(&temporary))
+                .map_err(|error| failed("session_home_unavailable", error))?;
+            session_home = Some(created);
+        }
         if args.json {
             let worker = choice.worker.to_json();
             // A Lua harness route without an effort has none, and its notice
@@ -185,7 +199,13 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
             .delivery
             .as_ref()
             .map(|delivered| OsString::from(&delivered.record_path));
-        let environment = skill_environment(directories, delivery.as_ref());
+        let mut environment = skill_environment(directories, delivery.as_ref());
+        if let Some(home) = &session_home {
+            environment.push((
+                OsString::from(native::GEMINI_CLI_HOME),
+                home.path().as_os_str().to_owned(),
+            ));
+        }
         let grant: Vec<_> = environment
             .iter()
             .map(|(name, value)| (name.as_os_str(), value.as_os_str()))
@@ -294,6 +314,10 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
             .close()
             .map_err(|error| failed("session_cleanup_failed", error))
     });
+    let home_cleanup = session_home.map_or(Ok(()), |mut home| {
+        home.cleanup()
+            .map_err(|error| failed("session_cleanup_failed", error))
+    });
     let restore = output.as_ref().map_or(Ok(()), |output| {
         output
             .restore()
@@ -307,7 +331,7 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
         crate::native_entry_tests::barrier("no-ending-error-before-finalise");
     }
     let (signal, signal_reports) = handlers.finalise(runner_signal);
-    let mut cleanups = vec![mask, channel_cleanup, restore];
+    let mut cleanups = vec![mask, channel_cleanup, home_cleanup, restore];
     cleanups.extend(
         signal_reports
             .into_iter()

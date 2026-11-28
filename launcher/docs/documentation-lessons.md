@@ -2464,6 +2464,30 @@ the run cannot tell which channel led the delegate to the record.
 evidence. If more than one input was present in the run, the record says so
 next to the pass.
 
+### L127. Give the unit of a shared field for each system
+
+The spec described the hook declaration of three harnesses. Each declaration
+has a member named `timeout`. The spec gave whole seconds for Claude Code and
+Codex. For Gemini CLI it gave no unit, and a reader would carry the seconds
+over. Gemini CLI reads the same member in milliseconds. A hook declared in
+seconds there would time out a thousand times too early.
+
+When a document compares one field across several systems, state its unit
+for each system. A shared field name says nothing about a shared unit. Where
+the source does not state the unit, say so beside the field.
+
+**Source:** Session evidence, `gemini-cli-adapter-k27`, on 2026-11-28. The
+hook reference in the bundle of Gemini CLI 0.71.1 gives "Execution timeout in
+milliseconds (default: 60000)". A deliberate mutation that wrote seconds
+failed the adapter test.
+
+**Ravel application:** The section "Gemini CLI" of the skill discovery spec
+states that the `timeout` of a Gemini CLI hook is in milliseconds. The
+sections of Claude Code and Codex state whole seconds.
+
+**Check:** List each numeric field in a comparison across systems. For each
+system, find its unit or a sentence that says the unit is unknown.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

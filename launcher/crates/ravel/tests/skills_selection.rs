@@ -7,9 +7,9 @@
 //! prompt, the two skill variables of its environment and the delivery
 //! record that `RAVEL_SKILL_DELIVERY` names. A command route delivers through
 //! the prompt, so the fake stands for any harness without an adapter. The
-//! adapter `gemini-cli` still delivers through the prompt in this release.
-//! The native deliveries of `claude-code` and `codex` have their own cases in
-//! `claude_code_adapter.rs` and `codex_adapter.rs`.
+//! native deliveries of `claude-code`, `codex` and `gemini-cli` have their
+//! own cases in `claude_code_adapter.rs`, `codex_adapter.rs` and
+//! `gemini_cli_adapter.rs`.
 
 mod support;
 
@@ -375,8 +375,8 @@ fn each_marker_places_its_text_and_a_route_without_a_marker_gets_none() {
     assert_eq!(empty.argv().unwrap(), ["", TASK, TASK]);
 }
 
-/// A route to the harness entry `gemini`, whose adapter delivers through the
-/// prompt in this release.
+/// A route to the harness entry `gemini`, whose adapter carries no
+/// `delegate-reply` handler.
 const GEMINI: &str = "{ harness = \"gemini\", provider = \"google\", model = \"m\" }";
 
 #[test]
@@ -395,9 +395,14 @@ fn a_harness_route_receives_the_prepared_prompt_through_its_adapter() {
     let prompt = argv[2]
         .strip_prefix("--prompt-interactive=")
         .expect("the prompt is the value of its option");
+    // The short preamble: the context file carries the skill text.
     assert!(prompt.starts_with("Ravel skill delivery\n"), "{argv:?}");
+    assert!(
+        prompt.contains("The context file of the extension ravel-skills"),
+        "{prompt}"
+    );
     caller_block(prompt, TASK);
-    assert_eq!(notice["skills"]["channel"], "prompt");
+    assert_eq!(notice["skills"]["channel"], "gemini-cli");
 }
 
 #[test]
