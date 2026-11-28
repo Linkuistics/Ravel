@@ -747,6 +747,19 @@ the session through the channels of the harness. It tells the agent to read
 the record when it cannot see them. A harness route puts the short preamble in
 the prompt, because its adapter sends the whole preamble natively.
 
+A **delegate preamble** names the delivery record and says that the skills of
+the session bind the delegate too. It tells the delegate to read the record
+before it acts and to follow each applied skill. It also forbids the delegate
+to end the session or to send its result. Ravel's own `SubagentStart` hook
+gives it to each delegate on Claude Code and Codex. It never says that the
+delegate can already see the skills.
+
+A Claude Code delegate receives no appended system prompt. In the real trial of
+`claude-code-trial-k51`, Ravel's hook gave a delegate the short preamble. That
+text said that the system prompt held the skills, so the delegate never read
+the record, and it broke the applied skill. The delegate preamble replaced the
+short preamble on that hook.
+
 ### The prepared prompt and the markers
 
 The prepared prompt is a preamble, then the label line `Caller task`, then the
@@ -787,7 +800,7 @@ channel of each part:
 | Bodies of the applied skills, bare-name map and obligations | `--append-system-prompt-file` with a generated file | `-c developer_instructions` with the whole preamble | The context file of the Ravel extension in the session home |
 | Available skills, as identifiers, descriptions and files | One session plugin for each namespace, through `--plugin-dir` | The catalogue, in the same developer message | The catalogue, in the same context file |
 | Hooks | `--settings` with generated JSON | `-c hooks.EVENT` and `-c hooks.state` | The hooks of the Ravel extension |
-| Delegates | Ravel's own `SubagentStart` hook | Codex copies the developer message, and Ravel's own `SubagentStart` hook adds the short preamble | Gemini CLI sends the context file, except to an agent that omits extension context |
+| Delegates | Ravel's own `SubagentStart` hook | Codex copies the developer message, and Ravel's own `SubagentStart` hook adds the delegate preamble | Gemini CLI sends the context file, except to an agent that omits extension context |
 | Prompt | The short preamble and the caller block | The short preamble and the caller block | The short preamble and the caller block |
 
 Each channel in the first row outlasts compaction on its harness. The
@@ -842,7 +855,7 @@ visible. The bare-name map tells the agent which skill Ravel delivered.
 `--settings` receives JSON in the argument itself, so it can name the delivery
 record. The JSON holds one hook for each form event that an applied skill
 declares. It also holds Ravel's own `SubagentStart` hook, which gives each
-delegate the short preamble. That hook exists also when no applied skill
+delegate the delegate preamble. That hook exists also when no applied skill
 declares `delegate-start`.
 
 Each hook is one matcher group with one command handler in the exec form.
@@ -860,7 +873,7 @@ delegate. A resume of the Codex session keeps the first developer message.
 
 `-c hooks.EVENT` declares one hook for each form event that an applied skill
 declares, with absolute paths. It also declares Ravel's own `SubagentStart`
-hook, which gives each delegate the short preamble, also when no applied skill
+hook, which gives each delegate the delegate preamble, also when no applied skill
 declares `delegate-start`. A role of Codex or the setting
 `multi_agent_v2.subagent_developer_instructions` can replace the developer
 message of a delegate. That hook then still names the record.
@@ -1050,7 +1063,7 @@ running session holds its declarations.
 The command reads the native payload on standard input, up to 8 MiB. It builds
 the hook object, runs each handler of that event in the order of `applied`, and
 joins their contexts with one blank line between them. For `delegate-start` on
-Claude Code and Codex, the short preamble comes first, before the contexts of
+Claude Code and Codex, the delegate preamble comes first, before the contexts of
 the handlers. The command writes the joined context in the native output of
 the adapter, or nothing. For a reply event it
 writes nothing, because Codex refuses an output of `Stop` that it does not
@@ -1158,7 +1171,7 @@ inspection and `preview-session` show each gap that applies to a kind.
 | Claude Code | A native plugin that also applies a delivered skill runs its hooks twice | The owner disables the native plugin |
 | Codex | A Codex release that changes the trust hash skips the hooks in silence | The opt-in Codex smoke task finds it. A Ravel release then changes the adapter |
 | Codex | A resume keeps the first developer message | A new session through Ravel |
-| Codex | A role or `multi_agent_v2.subagent_developer_instructions` replaces the developer message of a delegate | Ravel's own `SubagentStart` hook gives that delegate the short preamble, and the delegate reads the record |
+| Codex | A role or `multi_agent_v2.subagent_developer_instructions` replaces the developer message of a delegate | Ravel's own `SubagentStart` hook gives that delegate the delegate preamble, and the delegate reads the record |
 | Codex | The developer message is one argument, which the platform bounds | `skill_limit_exceeded` before the launch, with fewer applied skills as the remedy |
 | Codex | Codex lists its own native skills only | The catalogue in the developer message names each delivered skill |
 | Gemini CLI | `run` on `session-start` or `delegate-start`, and any `delegate-reply` handler | `skill_hook_unsupported`. Route the kind to Claude Code or Codex |
@@ -2676,7 +2689,7 @@ cases of a real model and a real harness belong to the
 | Codex | The fake receives `-c developer_instructions` with the whole preamble, and one `-c hooks.EVENT` for each declared form event. `SubagentStart` is declared also without a `delegate-start` handler. Each entry of `-c hooks.state` has a key such as `/<session-flags>/config.toml:post_tool_use:0:0` and the hash of the normalised identity. A unit case matches one hash that Codex 0.172.0 reported for the same declaration |
 | Gemini CLI | `GEMINI_CLI_HOME` names a session home that holds only `.gemini`. That directory holds a link to each entry of a fixture `~/.gemini`, and `.gemini/extensions` holds the extension `ravel-skills`. The fake reads its settings at `$GEMINI_CLI_HOME/.gemini/settings.json` and finds the fixture settings. No file in the fixture changes. The session home is gone after the reap |
 | Hook refusal | An applied skill with `run` on `delegate-reply` refuses on a `gemini-cli` route and on a command route, as `skill_hook_unsupported`, before any launch. The remedy names a harness route that carries the handler, and it does not offer `available`. A fixture of the converted writing rules launches on `claude-code` and `codex` routes and refuses on a `gemini-cli` route. The same skill as available launches |
-| Hook command | `ravel skills hook` gives each handler the hook object of the form from a recorded native payload of each adapter. Contexts join in the order of `applied`. A failing, slow or noisy handler adds nothing, and the exit status stays 0. A native source `fork` gives `resume`, `clear` stays `clear`, and an unknown source gives `null`. On Claude Code and Codex, `delegate-start` writes the short preamble before the contexts |
+| Hook command | `ravel skills hook` gives each handler the hook object of the form from a recorded native payload of each adapter. Contexts join in the order of `applied`. A failing, slow or noisy handler adds nothing, and the exit status stays 0. A native source `fork` gives `resume`, `clear` stays `clear`, and an unknown source gives `null`. On Claude Code and Codex, `delegate-start` writes the delegate preamble before the contexts |
 | Full skill support | `inspect-config` and `preview-session` show the harness entry and the provider apart. A route that carries every handler shows full skill support, with the condition that the harness runs hooks. A route that lacks a handler shows the refusal and its remedy |
 | Argument bound | A developer message over the argument limit of the platform refuses as `skill_limit_exceeded` before the launch, and names the subject |
 | Environment | The managed process sees `RAVEL_SKILL_DELIVERY` and no `RAVEL_SKILL_DIRECTORIES`. A harness run of the evaluation sees neither |
@@ -2737,9 +2750,25 @@ On Claude Code, the trial records whether the session plugins appear in the
 skill listing, and when the settings hooks first run. A selection over the
 documented listing budget shows which descriptions the listing keeps. On
 Codex, it records whether the hooks run with the computed trust record. A
-delegate with a configured role shows whether it receives the short preamble.
+delegate with a configured role shows whether it receives the delegate preamble.
 On Gemini CLI, it records whether the session home loads the owner's settings
 and extensions from its `.gemini` overlay, and whether `AfterAgent` fires.
+
+`task harness:trial:claude` runs the trial of the Claude Code adapter. It
+launches the real `ravel start-session` four times in a sandbox home with the
+owner's sign-in. The first session takes five turns: the task, `/compact`, a
+question, `/clear` and a question. The other launches resume that session,
+fork it and select the bulk skills over the listing budget.
+
+Each session runs
+`claude -p` with stream-json input and output, because the interactive mode
+holds back the settings hooks until the owner accepts the workspace trust
+dialog. Claude Code ignores a positional prompt beside stream-json input. So
+the harness entry of the trial names a wrapper, which sends Ravel's prompt as
+the first message and passes the other arguments unchanged. The task writes
+its report outside the repository and exits 1 when a check fails.
+`task harness:trial:claude:test` tests the task against a fake Claude Code in
+`task check`.
 
 A route through an API service stays outside these trials until the owner
 names the service and the account for it.

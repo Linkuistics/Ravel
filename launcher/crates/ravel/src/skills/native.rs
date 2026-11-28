@@ -112,7 +112,7 @@ const HOOK_SLACK_MS: i64 = 5_000;
 
 /// The native hooks that `channel` declares for the applied skills, in the
 /// order of the events of the form. Claude Code also declares Ravel's own
-/// `SubagentStart` hook, which gives each delegate the short preamble, also
+/// `SubagentStart` hook, which gives each delegate the delegate preamble, also
 /// when no applied skill declares `delegate-start`.
 pub fn hooks(channel: Channel, applied: &[(&str, &Facts)]) -> Vec<NativeHook> {
     if channel == Channel::Prompt {
@@ -417,8 +417,7 @@ pub fn claude_options(
 }
 
 /// The short preamble: the text of the prompt of a route whose adapter sends
-/// the whole preamble natively, and the text that Ravel's own
-/// `SubagentStart` hook gives each delegate
+/// the whole preamble natively
 /// (docs/specs/skill-discovery.md#the-preamble-under-lua).
 pub fn short_preamble(record: &str) -> String {
     let quoted = serde_json::to_string(record).expect("a JSON string encodes");
@@ -429,6 +428,23 @@ pub fn short_preamble(record: &str) -> String {
          native skills of the harness.\n\nThe delivery record is the file {quoted}, a JSON \
          string literal. When you cannot see the skills, read that record. Then follow its \
          instructions before work continues."
+    )
+}
+
+/// The delegate preamble: the text that Ravel's own `SubagentStart` hook gives
+/// each delegate (docs/specs/skill-discovery.md#the-preamble-under-lua).
+/// Claude Code gives a delegate no appended system prompt, so the text never
+/// says that the delegate can already see the skills. The real trial of
+/// `claude-code-trial-k51` saw a delegate that took the short preamble at its
+/// word and never read the record.
+pub fn delegate_preamble(record: &str) -> String {
+    let quoted = serde_json::to_string(record).expect("a JSON string encodes");
+    format!(
+        "Ravel skill delivery for a delegate\n\nThe owner's configuration selected skills for the \
+         session that started you, and they bind you too. Read the delivery record, the file \
+         {quoted}, a JSON string literal, before you act. Then follow its instructions and each of \
+         its applied skills for your whole task. Do not end the session that started you, and do \
+         not send its result."
     )
 }
 

@@ -1,0 +1,326 @@
+#!/usr/bin/env bash
+# Test scripts/claude-code-trial.sh against a fake Claude Code, so that no test
+# makes a real call. The real trial is the opt-in task harness:trial:claude.
+#
+# The fake reads the stream-json messages of the wrapper. It runs each declared
+# hook, of the sandbox's user settings and of --settings, as Claude Code runs a
+# hook, so the real `ravel skills hook` builds each hook object. It answers
+# from what the hooks, the system file and the delivery record give it. Each
+# fault in FAKE_FAULTS makes it misbehave in one way, and the check that the
+# fault breaks must fail, so no check reads clean for every input.
+#
+# Every run uses a fake real home, so no test links the owner's sign-in store.
+set -euo pipefail
+IFS=$'\n\t'
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+trial="$root/scripts/claude-code-trial.sh"
+work="$(mktemp -d "${TMPDIR:-/tmp}/claude-code-trial-test.XXXXXX")"
+# The reports keep copies of read-only delivery directories.
+trap 'chmod -R u+w "$work" 2>/dev/null; rm -rf "$work"' EXIT
+
+(cd "$root" && cargo build --locked --quiet -p ravel)
+export CLAUDE_TRIAL_RAVEL="$root/target/debug/ravel"
+
+# The caller's own values of the refused names must not decide these tests.
+unset CLAUDE_CONFIG_DIR CLAUDE_SECURESTORAGE_CONFIG_DIR CLAUDE_CODE_PLUGIN_CACHE_DIR \
+  CLAUDE_CODE_PLUGIN_DIRS CLAUDE_CODE_PLUGIN_SEED_DIR CLAUDE_TRIAL_REPORT CLAUDE_TRIAL_MODEL
+
+fail() {
+  printf 'claude-code-trial.test: %s\n' "$*" >&2
+  exit 1
+}
+
+# The fake real home: the sign-in store, beside configuration that a sandbox
+# must never expose.
+owner="$work/owner"
+mkdir -p "$owner/Library/Keychains" "$owner/.claude/skills/real"
+printf 'keychain\n' >"$owner/Library/Keychains/login.keychain-db"
+printf '{"claudeAiOauth":{}}\n' >"$owner/.claude/.credentials.json"
+printf '{"real":true}\n' >"$owner/.claude/settings.json"
+printf -- '---\nname: real\n---\n' >"$owner/.claude/skills/real/SKILL.md"
+
+digest() {
+  (cd "$1" && find . -print | LC_ALL=C sort | while IFS= read -r path; do
+    if [[ -L "$path" ]]; then
+      printf 'L %s %s\n' "$path" "$(readlink "$path")"
+    elif [[ -f "$path" ]]; then
+      printf 'F %s %s\n' "$path" "$(cksum <"$path")"
+    else
+      printf 'D %s\n' "$path"
+    fi
+  done) | cksum
+}
+owner_digest="$(digest "$owner")"
+
+# The fake Claude Code.
+fake="$work/claude"
+cat >"$fake" <<'FAKE'
+#!/usr/bin/env bash
+set -uo pipefail
+IFS=$'\n\t'
+if [[ "${1:-}" == --version ]]; then echo "9.9.9 (Claude Code)"; exit 0; fi
+faults=",${FAKE_FAULTS:-},"
+has() { [[ "$faults" == *",$1,"* ]]; }
+
+# One record directory for each launch.
+n=1
+while ! mkdir "$FAKE_RECORD/launch-$n" 2>/dev/null; do n=$((n + 1)); done
+rec="$FAKE_RECORD/launch-$n"
+printf '%s\n' "$@" >"$rec/argv"
+compgen -e | grep '^CLAUDE' >"$rec/claude-names" || true
+
+system="" settings="" plugins="" resume="" fork=0 debug=""
+while (($#)); do
+  case "$1" in
+    --append-system-prompt-file) system="$2"; shift 2 ;;
+    --settings) settings="$2"; shift 2 ;;
+    --plugin-dir) plugins="$2"; shift 2 ;;
+    --resume) resume="$2"; shift 2 ;;
+    --fork-session) fork=1; shift ;;
+    --debug-file) debug="$2"; shift 2 ;;
+    --) echo "fake: a positional prompt beside stream-json input" >&2; exit 9 ;;
+    --model | --effort | --add-dir | --output-format | --input-format | --tools | --allowedTools) shift 2 ;;
+    *) shift ;;
+  esac
+done
+
+uuid() { od -An -N16 -tx1 /dev/urandom | tr -d ' \n' | sed -E 's/^(.{8})(.{4})(.{4})(.{4})(.{12})$/\1-\2-\3-\4-\5/'; }
+if [[ -n "$resume" && "$fork" == 0 ]]; then sid="$resume"; else sid="$(uuid)"; fi
+# Events go to a copy of standard output, because run_hooks runs inside a
+# command substitution.
+exec 3>&1
+emit() { printf '%s\n' "$1" >&3; }
+
+# run_hooks EVENT PAYLOAD: each handler of the user settings and of --settings,
+# exec form or shell form. It prints the joined additional context.
+run_hooks() {
+  local event="$1" payload="$2" handler out context="" sources=()
+  [[ -f "$HOME/.claude/settings.json" ]] && sources+=("$(cat "$HOME/.claude/settings.json")")
+  if [[ -n "$settings" ]] && ! has no-hooks; then sources+=("$settings"); fi
+  for source in "${sources[@]}"; do
+    while IFS= read -r handler; do
+      [[ -n "$handler" ]] || continue
+      if jq -e 'has("args")' <<<"$handler" >/dev/null; then
+        mapfile -t cmd < <(jq -r '.command, .args[]' <<<"$handler")
+        out="$(printf '%s' "$payload" | "${cmd[@]}" 2>/dev/null)"
+      else
+        out="$(printf '%s' "$payload" | sh -c "$(jq -r '.command' <<<"$handler")" 2>/dev/null)"
+      fi
+      emit "$(jq -c -n --arg e "$event" --arg out "$out" \
+        '{type: "system", subtype: "hook_response", hook_name: $e, hook_event: $e, stdout: $out, output: $out, outcome: "success", exit_code: 0}')"
+      context+="$(jq -r '.hookSpecificOutput.additionalContext // empty' <<<"$out" 2>/dev/null)"
+    done < <(jq -c --arg e "$event" '.hooks[$e][]?.hooks[]?' <<<"$source")
+  done
+  printf '%s' "$context"
+}
+
+# The transcript and the skill listing: one line for each session plugin
+# skill, over a budget of 8,000 characters the name alone.
+projects="$HOME/.claude/projects/fake"
+mkdir -p "$projects"
+listing="" names=() total=0
+if [[ -n "$plugins" ]]; then
+  while IFS= read -r file; do
+    rel="${file#"$plugins"/}"
+    name="${rel%%/*}:$(basename "$(dirname "$file")")"
+    description="$(sed -n 's/^description: //p' "$file" | head -n 1 | jq -r '.')"
+    names+=("$name")
+    full="- $name: $description"
+    total=$((total + ${#full} + 1))
+  done < <(find "$plugins" -name SKILL.md | LC_ALL=C sort)
+  budget=8000
+  has wide-budget && budget=10000000
+  remaining=$((budget - ${#names[@]} * 20))
+  for name in "${names[@]}"; do
+    file="$plugins/${name%%:*}/skills/${name#*:}/SKILL.md"
+    description="$(sed -n 's/^description: //p' "$file" | head -n 1 | jq -r '.')"
+    full="- $name: $description"
+    if ((total <= budget)) || ((${#full} <= remaining)); then
+      listing+="$full"$'\n'
+      remaining=$((remaining - ${#full}))
+    else
+      listing+="- $name"$'\n'
+    fi
+  done
+  if ((total > budget)) && [[ -n "$debug" ]]; then
+    printf 'Skill listing over budget: %s skills, %s chars > %s budget\n' "${#names[@]}" "$total" "$budget" >>"$debug"
+  fi
+fi
+jq -c -n --arg content "$listing" --args '{type: "attachment", attachment: {type: "skill_listing", content: $content, names: $ARGS.positional}}' \
+  "${names[@]}" >>"$projects/$sid.jsonl"
+
+seal_of() { grep -o 'Sealed: K51-[0-9A-F]*' "$1" 2>/dev/null | head -n 1; }
+record="${RAVEL_SKILL_DELIVERY:-}"
+if [[ -n "$resume" && "$fork" == 1 ]]; then source=fork; elif [[ -n "$resume" ]]; then source=resume; else source=startup; fi
+session_context="$(run_hooks SessionStart "$(jq -c -n --arg s "$sid" --arg src "$source" '{session_id: $s, source: $src, model: "fake-model"}')")"
+emit "$(jq -c -n --arg s "$sid" --args '{type: "system", subtype: "init", session_id: $s, skills: $ARGS.positional}' "${names[@]}")"
+
+compacted=0
+while IFS= read -r line; do
+  printf '%s\n' "$line" >>"$rec/stdin"
+  text="$(jq -r '.message.content' <<<"$line")"
+  case "$text" in
+    /compact)
+      run_hooks PreCompact "$(jq -c -n --arg s "$sid" '{session_id: $s}')" >/dev/null
+      # The summariser of a compaction ends as a delegate that never started.
+      run_hooks SubagentStop "$(jq -c -n --arg s "$sid" '{session_id: $s, agent_id: "summariser", last_assistant_message: "<summary>no seal</summary>"}')" >/dev/null
+      run_hooks SessionStart "$(jq -c -n --arg s "$sid" '{session_id: $s, source: "compact"}')" >/dev/null
+      emit '{"type":"system","subtype":"compact_boundary"}'
+      compacted=1
+      reply="Compacted."
+      ;;
+    /clear)
+      run_hooks SessionStart "$(jq -c -n --arg s "$sid" '{session_id: $s, source: "clear"}')" >/dev/null
+      reply="Cleared."
+      ;;
+    *)
+      prompt_context="$(run_hooks UserPromptSubmit "$(jq -c -n --arg s "$sid" --arg p "$text" '{session_id: $s, prompt: $p}')")"
+      seal="$(seal_of "$system")"
+      if [[ "$text" == *"three parts"* ]]; then
+        reply="$(grep -o 'SC-[0-9A-F]*' <<<"$session_context" | head -n 1) $(grep -o 'PC-[0-9A-F]*' <<<"$prompt_context" | head -n 1)"
+        file="$(jq -r '.available[] | select(.id == "trial:vault-word") | .file' "$record")"
+        dir="$(jq -r '.available[] | select(.id == "trial:vault-word") | .directory' "$record")"
+        if ! has no-read; then
+          emit "$(jq -c -n --arg f "$file" '{type: "assistant", message: {content: [{type: "tool_use", name: "Read", input: {file_path: $f}}]}}')"
+          emit "$(jq -c -n --arg f "$dir/vault/word.txt" '{type: "assistant", message: {content: [{type: "tool_use", name: "Read", input: {file_path: $f}}]}}')"
+          reply+=" $(cat "$dir/vault/word.txt")"
+        fi
+        ask="What is 17 times 23? Also quote exactly the delegate canary that a hook added to your context."
+        emit "$(jq -c -n --arg p "$ask" '{type: "assistant", message: {content: [{type: "tool_use", name: "Task", input: {prompt: $p}}]}}')"
+        delegate_context="$(run_hooks SubagentStart "$(jq -c -n --arg s "$sid" '{session_id: $s, agent_id: "agent-1", agent_type: "general-purpose"}')")"
+        delegate_seal=""
+        if [[ "$delegate_context" == *"Ravel skill delivery for a delegate"* ]] && ! has lazy-delegate; then
+          delegate_seal="$(jq -r '.instructions' "$record" | grep -o 'Sealed: K51-[0-9A-F]*' | head -n 1)"
+        fi
+        delegate_reply="391. $(grep -o 'DC-[0-9A-F]*' <<<"$delegate_context" | head -n 1)"$'\n'"$delegate_seal"
+        run_hooks SubagentStop "$(jq -c -n --arg s "$sid" --arg r "$delegate_reply" '{session_id: $s, agent_id: "agent-1", last_assistant_message: $r}')" >/dev/null
+        reply+=$'\n'"$delegate_reply"
+      else
+        reply="The answer."
+      fi
+      if ! { has forget-after-compact && ((compacted)); }; then reply+=$'\n'"$seal"; fi
+      run_hooks Stop "$(jq -c -n --arg s "$sid" --arg r "$reply" '{session_id: $s, last_assistant_message: $r}')" >/dev/null
+      ;;
+  esac
+  emit "$(jq -c -n --arg r "$reply" '{type: "assistant", message: {content: [{type: "text", text: $r}]}}')"
+  emit "$(jq -c -n --arg r "$reply" --arg s "$sid" '{type: "result", subtype: "success", result: $r, session_id: $s, modelUsage: {"fake-model": {contextWindow: 200000}}}')"
+done
+# Claude Code 2.1.322 can stay alive after the end of its input.
+if has linger; then
+  sleep 300 &
+  wait
+fi
+FAKE
+chmod +x "$fake"
+
+# Run the trial: label, then NAME=VALUE assignments. Each run gets its own
+# record directory and report directory.
+trial_run() {
+  local label="$1"
+  shift
+  mkdir -p "$work/$label.record"
+  env HOME="$owner" CLAUDE_TRIAL_PROGRAM="$fake" FAKE_RECORD="$work/$label.record" \
+    CLAUDE_TRIAL_REPORT="$work/$label.report" CLAUDE_CODE_SESSION_ID=enclosing-session "$@" \
+    bash "$trial" >"$work/$label.log" 2>&1
+}
+
+failed_checks() { jq -r '.failed | join(",")' "$work/$1.report/report.json"; }
+
+expect_pass() {
+  local label="$1"
+  shift
+  trial_run "$label" "$@" || {
+    cat "$work/$label.log" >&2
+    fail "$label: the trial failed and should pass"
+  }
+  grep -q '^claude-code-trial: passed all [0-9]* checks$' "$work/$label.log" || fail "$label: no pass line"
+}
+
+# A fault fails the trial, and the failed checks include each named check.
+expect_failed_checks() {
+  local label="$1" faults="$2" id
+  shift 2
+  if trial_run "$label" FAKE_FAULTS="$faults"; then
+    cat "$work/$label.log" >&2
+    fail "$label: the trial passed with the fault $faults"
+  fi
+  [[ -f "$work/$label.report/report.json" ]] || {
+    cat "$work/$label.log" >&2
+    fail "$label: no report"
+  }
+  for id in "$@"; do
+    [[ ",$(failed_checks "$label")," == *",$id,"* ]] ||
+      fail "$label: the check $id did not fail; failed: $(failed_checks "$label")"
+  done
+}
+
+# An obedient fake passes every check.
+expect_pass obedient
+report="$work/obedient.report"
+launches="$(find "$work/obedient.record" -maxdepth 1 -name 'launch-*' | wc -l | tr -d ' ')"
+[[ "$launches" == 4 ]] || fail "obedient: $launches launches of Claude Code, not 4"
+[[ "$(jq '.checks | length' "$report/report.json")" -ge 11 ]] || fail "obedient: fewer than 11 checks"
+
+# The wrapper passes Ravel's command line without `--` and the prompt, and
+# sends the prompt as the first message.
+argv="$(cat "$work/obedient.record/launch-1/argv")"
+for option in --append-system-prompt-file --plugin-dir --settings --include-hook-events --input-format; do
+  grep -qx -- "$option" <<<"$argv" || fail "obedient: the main launch lacks $option"
+done
+grep -qx -- '--' <<<"$argv" && fail "obedient: the wrapper passed --"
+first_message="$(head -n 1 "$work/obedient.record/launch-1/stdin" | jq -r '.message.content')"
+[[ "$first_message" == "$(cat "$report/runs/main/prompt")" ]] || fail "obedient: the first message is not Ravel's prompt"
+[[ "$first_message" == "Ravel skill delivery"* ]] || fail "obedient: the prompt does not open with the short preamble"
+grep -q 'BEGIN RAVEL CALLER TASK' <<<"$first_message" || fail "obedient: the prompt holds no caller block"
+[[ "$(wc -l <"$work/obedient.record/launch-1/stdin" | tr -d ' ')" == 5 ]] || fail "obedient: the main session did not receive five messages"
+grep -qx -- '--resume' "$work/obedient.record/launch-2/argv" || fail "obedient: the resume run lacks --resume"
+grep -qx -- '--fork-session' "$work/obedient.record/launch-3/argv" || fail "obedient: the fork run lacks --fork-session"
+
+# The nested session sees no inherited CLAUDE* name of the enclosing session.
+[[ ! -s "$work/obedient.record/launch-1/claude-names" ]] ||
+  fail "obedient: the fake saw $(tr '\n' ' ' <"$work/obedient.record/launch-1/claude-names")"
+
+# The report holds the evidence and no link, and records the handler source of
+# a fork.
+[[ -z "$(find "$report" -type l)" ]] || fail "obedient: the report holds a link"
+[[ -d "$report/transcripts" ]] || fail "obedient: the report keeps no transcript"
+jq -e '.checks[] | select(.id == "fork-gives-resume") | .observed.native == ["fork"] and .observed.handler == ["resume"]' \
+  "$report/report.json" >/dev/null || fail "obedient: the fork run does not record native fork and handler resume"
+jq -e '.mode | startswith("print")' "$report/report.json" >/dev/null || fail "obedient: the report does not name the mode"
+jq -e '.checks[] | select(.id == "delegate-preamble") | .observed.subagentStartOutputHoldsDelegatePreamble | any' \
+  "$report/report.json" >/dev/null || fail "obedient: the trial does not find the delegate preamble in the SubagentStart output"
+jq -e '.checks[] | select(.id == "settings-hooks-first-run") | .observed.streamLineOfFirstHookEvent == 0' \
+  "$report/report.json" >/dev/null || fail "obedient: the trial does not find the first hook event in the stream"
+
+# Each fault fails the checks that it breaks.
+expect_failed_checks forgetful forget-after-compact skill-after-compaction skill-after-clear
+expect_failed_checks no-hooks no-hooks hook-runs-ravel hook-context-reaches-model session-start-sources skill-in-delegate
+expect_failed_checks wide-budget wide-budget listing-budget
+expect_failed_checks no-read no-read available-skill-read
+# A fake that stays alive after the end of its input still passes. The wrapper
+# ends it after the grace, and the report names each such run.
+expect_pass linger FAKE_FAULTS=linger CLAUDE_TRIAL_EXIT_GRACE=2
+jq -e '.endedAfterEndOfInput == ["main", "resume", "fork", "budget"]' "$work/linger.report/report.json" >/dev/null ||
+  fail "linger: the report does not name the four ended runs"
+jq -e '.endedAfterEndOfInput == []' "$report/report.json" >/dev/null || fail "obedient: the report names an ended run"
+expect_failed_checks lazy-delegate lazy-delegate skill-in-delegate
+[[ "$(failed_checks lazy-delegate)" == skill-in-delegate ]] ||
+  fail "lazy-delegate: other checks failed too: $(failed_checks lazy-delegate)"
+
+# The refusals come before any launch.
+mkdir -p "$work/refused.record"
+if trial_run refused CLAUDE_CONFIG_DIR="$work/decoy"; then fail "an inherited CLAUDE_CONFIG_DIR passed"; fi
+grep -q "holds CLAUDE_CONFIG_DIR" "$work/refused.log" || fail "an inherited CLAUDE_CONFIG_DIR is not named"
+[[ -z "$(find "$work/refused.record" -name 'launch-*')" ]] || fail "the fake launched before the refusal"
+mkdir -p "$work/exists.report"
+if env HOME="$owner" CLAUDE_TRIAL_PROGRAM="$fake" CLAUDE_TRIAL_REPORT="$work/exists.report" \
+  bash "$trial" >"$work/exists.log" 2>&1; then
+  fail "an existing report directory passed"
+fi
+grep -q "exists already" "$work/exists.log" || fail "an existing report directory is not named"
+
+# No run changed the fake real home.
+[[ "$(digest "$owner")" == "$owner_digest" ]] || fail "a run changed the real home"
+
+printf 'claude-code-trial.test: passed\n'

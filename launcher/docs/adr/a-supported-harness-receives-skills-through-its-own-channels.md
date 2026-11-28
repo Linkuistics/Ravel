@@ -7,8 +7,8 @@ through the channels of its harness that outlast compaction:
 - **Claude Code** receives an appended system-prompt file, one session plugin
   for each namespace and hooks through `--settings`.
 - **Codex** receives a developer message and hooks with a trust record that
-  Ravel computes. Its delegates also receive the short preamble through a
-  hook of Ravel's own.
+  Ravel computes. Its delegates also receive the delegate preamble through
+  a hook of Ravel's own.
 - **Gemini CLI** runs in a session home whose `.gemini` directory overlays the
   owner's `~/.gemini`. A generated extension there holds the context file and
   the hooks.

@@ -67,7 +67,7 @@ fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option
     let mut contexts = Vec::new();
     if event == "delegate-start" {
         let path = delivery.to_str()?;
-        contexts.push(native::short_preamble(path));
+        contexts.push(native::delegate_preamble(path));
     }
     let applied = record["applied"].as_array()?;
     for handler in record["hooks"].as_array()? {

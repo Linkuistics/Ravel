@@ -387,12 +387,21 @@ fn a_claude_code_route_delivers_natively_and_runs_the_hooks_of_its_applied_skill
         context("session-start"),
         json!({"hookEventName": "SessionStart", "additionalContext": "ctx-session-start"})
     );
-    let short = &prompt[..prompt.find("\n\nCaller task\n").unwrap()];
-    assert_eq!(
-        context("delegate-start"),
-        json!({"hookEventName": "SubagentStart",
-               "additionalContext": format!("{short}\n\nctx-delegate-start")})
+    // The delegate preamble, which names the record, comes before the
+    // context of the handler. It is not the short preamble of the prompt,
+    // which says that the system prompt holds the skills.
+    let delegate = context("delegate-start");
+    assert_eq!(delegate["hookEventName"], "SubagentStart");
+    let delegate = delegate["additionalContext"].as_str().unwrap();
+    let (preamble, handler) = delegate.split_once("\n\nctx-").unwrap();
+    assert_eq!(handler, "delegate-start");
+    assert!(
+        preamble.starts_with("Ravel skill delivery for a delegate\n\n"),
+        "{preamble}"
     );
+    assert!(preamble.contains(&serde_json::to_string(&record).unwrap()));
+    let short = &prompt[..prompt.find("\n\nCaller task\n").unwrap()];
+    assert_ne!(preamble, short);
     assert_eq!(
         context("prompt"),
         json!({"hookEventName": "UserPromptSubmit", "additionalContext": "Remember the rules."})
@@ -661,13 +670,16 @@ fn the_hook_command_joins_contexts_in_applied_order_and_never_blocks() {
     assert_eq!(context(&reply), None);
     assert!(log.join("reply.json").exists());
 
-    // delegate-start on Claude Code writes the short preamble, also with no
-    // handler of its own.
+    // delegate-start on Claude Code writes the delegate preamble, also with
+    // no handler of its own. It tells the delegate to read the record before
+    // it acts, and it never says that the delegate can see the skills.
     let delegate = context(&call("delegate-start", "{\"agent_id\": \"a\"}")).unwrap();
     assert!(
-        delegate.starts_with("Ravel skill delivery\n\n"),
+        delegate.starts_with("Ravel skill delivery for a delegate\n\n"),
         "{delegate}"
     );
+    assert!(delegate.contains("before you act"), "{delegate}");
+    assert!(!delegate.contains("system prompt"), "{delegate}");
     assert!(delegate.contains(&serde_json::to_string(&record).unwrap()));
 
     // A missing record, a malformed payload, an unknown adapter and a command

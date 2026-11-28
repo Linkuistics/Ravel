@@ -2378,6 +2378,37 @@ names the nested member.
 **Check:** For each new member of a report, find the list of members in the
 specification. A new top-level member needs the owner's agreement.
 
+### L124. Write a text for each reader that receives it
+
+Ravel gave one short preamble to two readers. The main agent read it in its
+prompt, and each delegate read it through a hook. The text said that the
+system prompt held the applied skills. It told the reader to read the record
+only when it could not see them. That was true for the main agent.
+
+A Claude Code delegate has no such system prompt. In the real trial, a
+delegate took the text at its word, never read the record and broke the
+applied skill.
+
+When one text reaches readers in different situations, check each claim
+against each reader. A claim about what the reader can see, or already
+holds, is true only for some readers. Write a separate text for a reader
+whose situation differs, or remove the claim. A condition can ask the
+reader to judge its own context. Then tell the reader what to do without
+the condition.
+
+**Source:** Session evidence, `claude-code-trial-k51`, on 2026-11-28. The
+first real trial of the Claude Code adapter showed the failure.
+
+**Ravel application:** Ravel's own SubagentStart hook gives the delegate
+preamble. It says that the skills bind the delegate too, and it tells the
+delegate to read the record before it acts. The short preamble stays in the
+prompt of the main agent. The specification defines both texts in *The
+preamble under Lua*.
+
+**Check:** For each text that more than one channel delivers, list its
+readers. Then read each claim as each reader. A real trial, not a fake
+harness, shows whether a model obeys the text.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

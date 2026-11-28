@@ -319,6 +319,16 @@ tasks:
     cmds:
       - bash scripts/harness-smoke.test.sh
 
+  harness:trial:claude:
+    desc: "Opt-in, spends subscription usage: run the trial set of the Claude Code adapter on the real Claude Code with the owner's sign-in, and write its report outside the repository (CLAUDE_TRIAL_MODEL, CLAUDE_TRIAL_REPORT)"
+    cmds:
+      - bash scripts/claude-code-trial.sh
+
+  harness:trial:claude:test:
+    desc: Test the Claude Code trial script against a fake Claude Code (no real call, run by task check)
+    cmds:
+      - bash scripts/claude-code-trial.test.sh
+
   install:
     desc: Install and verify Ravel, the configuration examples and Rust notices under PREFIX (default ~/.local)
     silent: true
