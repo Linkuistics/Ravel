@@ -197,7 +197,7 @@ A **command route** names a program, as a Rhai selection does:
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `program` | String | Yes | An absolute path, a `PATH` name or a relative path with a separator |
-| `args` | Array | Yes | The whole argument vector. Each element is a string, `ravel.prompt` or a joined argument |
+| `args` | Array | Yes | The whole argument vector. Each element is a string, a prompt marker or a joined argument |
 | `provider` | String | Yes | The owner's label for the origin of the model |
 | `model` | String | Yes | The owner's label for the model |
 | `effort` | String | Yes | The owner's label for the effort |
@@ -207,24 +207,34 @@ Strings are nonblank, except that an argument can be empty. No string holds a
 NUL. A directory is absolute, and Ravel does not resolve it. Ravel performs no
 shell expansion or word splitting.
 
-`ravel.prompt` marks a place of the prompt in a command route. As an element
-of `args`, it stands for one whole argument. Lua's `..` joins it with a string
-into one argument, such as `"--query=" .. ravel.prompt`. The result is a
-**joined argument**. The `..` operator joins a joined argument again with a
-string, with `ravel.prompt` or with another joined argument. When one operand
-is the marker or a joined argument, an operand of any other type raises an
-error that names the type.
+A **prompt marker** marks a place of a prompt text in a command route. Three
+exist:
 
-The marker can occur in several arguments, and more than once in one argument.
+| Marker | The text at the launch |
+|---|---|
+| `ravel.prompt` | The prepared prompt. It equals the original prompt with an empty skill selection |
+| `ravel.original_prompt` | The original prompt, exactly |
+| `ravel.preamble` | The preamble of the skill delivery alone. It is the empty string with an empty skill selection |
+
+The [skill discovery specification](skill-discovery.md#the-prepared-prompt-and-the-markers)
+owns the content of each text. As an element of `args`, a marker stands for one
+whole argument. Lua's `..` joins it with a string into one argument, such as
+`"--query=" .. ravel.prompt`. The result is a **joined argument**. The `..`
+operator joins a joined argument again with a string, with a marker or with
+another joined argument. When one operand is a marker or a joined argument, an
+operand of any other type raises an error that names the type.
+
+A marker can occur in several arguments, and more than once in one argument.
 A Rhai selection can build an argument from `request.prompt` or repeat it, so a
 command route can do both.
 
-At the launch, the Ravel CLI puts the prompt in each place of the marker. The
-prompt is the prepared prompt when skill delivery is enabled, and the original
-prompt otherwise. A command route without `ravel.prompt` delivers no prompt. No
-prompt body therefore enters a selection, a notice or a log. The marker and a
-joined argument stand only in the `args` of a command route. Anywhere else, the
-converter refuses them with their path.
+At the launch, the Ravel CLI puts the text of each marker in each of its
+places. A command route without a marker delivers no prompt and no skill text.
+No prompt body therefore enters a selection, a notice or a log through Ravel.
+A script that copies `request.originalPrompt` into an argument puts those
+bytes in the notice, so a route uses `ravel.original_prompt` instead. A marker
+and a joined argument stand only in the `args` of a command route. Anywhere
+else, the converter refuses them with their path.
 
 When a route has no `reason`, Ravel writes one from where the route came from,
 such as `kinds.review` or `otherwise`. A route from a function adds the line
@@ -291,8 +301,11 @@ line in this order:
 2. The model option.
 3. The effort option, when the route has an effort.
 4. One directory option for each directory, in the order of `directories`.
-5. The route's `args`, unchanged.
-6. The prompt, where the prompt can never be read as an option.
+5. The options of skill delivery, as the
+   [skill discovery specification](skill-discovery.md#native-delivery-on-a-supported-harness)
+   states. A session without skills adds none.
+6. The route's `args`, unchanged.
+7. The prompt, where the prompt can never be read as an option.
 
 A managed process runs in the interactive mode. A decision runs the deciding
 model in the headless mode, with the prompt on standard input. The table holds
@@ -350,8 +363,8 @@ route functions each receive their own copy of the request. A change that
 | `limits` | Record | The effective bounds, for reading |
 
 The Lua request has no `prompt`, `skills` or `schemaVersion` field. Ravel
-places the prompt itself: through the adapter of a harness route, or at
-`ravel.prompt` in a command route. The configuration table declares its own
+places the prompt itself: through the adapter of a harness route, or at the
+prompt markers of a command route. The configuration table declares its own
 contract version in `contract`.
 
 A **record** is a table that Ravel builds with a fixed set of fields. The
@@ -451,7 +464,7 @@ argument uses the JSON names of the shared specification, such as `timeoutMs`.
 | `ravel.decide { … }` | A decision |
 | `ravel.null` | The marker for JSON `null` |
 | `ravel.array([table])`, `ravel.object([table])` | The table, marked as an array or as an object |
-| `ravel.prompt` | The marker for the prompt in a command route |
+| `ravel.prompt`, `ravel.original_prompt`, `ravel.preamble` | The prompt markers of a command route |
 
 The host capabilities keep the behaviour, the bounds and the codes of the
 shared specification. A data failure raises an error whose value is a table
@@ -735,11 +748,12 @@ adds no host capability.
 
 ### Inspection of a Lua configuration
 
-The [skill discovery specification](skill-discovery.md) proposes the inspection
-commands and their whole output. This section states the routing facts that
-each inspection reports for a Lua configuration.
+The [skill discovery specification](skill-discovery.md#inspection-under-lua)
+states the two inspection commands, `ravel inspect-config` and
+`ravel preview-session`, and their whole output. This section states the
+routing facts that each inspection reports for a Lua configuration.
 
-**Static inspection** reads the settings and runs the load phase. It calls no
+**Static inspection**, `ravel inspect-config`, reads the settings and runs the load phase. It calls no
 function of the configuration table and runs no harness. It reports:
 
 - The entry, its language and its modules, with their digests.
@@ -762,9 +776,9 @@ For a decision, static inspection warns when `budgets.harnessRuns` is 0. It
 also warns when the deadline that remains after the reserve is under
 `timeoutMs`.
 
-**The evaluated preview** evaluates one request and launches nothing. It runs
-every phase with real host calls, harness runs included. Each harness run
-spends the owner's subscription usage.
+**The evaluated preview**, `ravel preview-session`, evaluates one request and
+launches nothing. It runs every phase with real host calls, harness runs
+included. Each harness run spends the owner's subscription usage.
 
 The preview reports the reads, the runs
 and the route. For a decision, it adds the outcome, the chosen name and the
@@ -1214,8 +1228,8 @@ adapter against the real harness.
 
 ## Out of scope
 
-- The inspection commands and their layout. The skill discovery specification
-  proposes them.
+- The layout of the inspection commands. The skill discovery specification
+  states it.
 - A sandbox inside the Lua runtime. The process boundary is the only boundary.
 - Named option tables for a harness. A route passes options in `args`.
 - An adapter for a harness outside the supported harnesses. Such a program

@@ -7,8 +7,10 @@ keys and `name`, which must equal NAME. Any other key has no effect on any
 harness.
 
 A hook maps one of six portable events to `inject` or `run`. Ravel
-maps each event to each supported harness. A `run` program receives the same
-JSON fields on every harness, and no hook of the form blocks. The
+maps each event to each supported harness, and each native hook runs
+`ravel skills hook`. A `run` program receives the same JSON fields on every
+harness, and no hook of the form blocks. A handler that the harness of the
+route cannot carry refuses the session. The
 [skill discovery specification](../specs/skill-discovery.md#the-skill-form)
 owns the form.
 
@@ -41,6 +43,13 @@ that adds it. Ravel stands in the path of every hook call. In return, one
 handler serves every harness, where the writing rules carry a code path for
 each harness today.
 
+A handler that a harness cannot carry refuses each session that applies its
+skill there. The owner chose that on 2026-11-28, so no hook goes missing in
+silence. A skill with a `delegate-reply` handler therefore cannot be applied on
+Gemini CLI, which has no delegate event. Nor can any skill with hooks be
+applied on a harness without an adapter. The owner offers such a skill as
+available there, where its hooks never run.
+
 ## Considered options
 
 - **Refuse a skill with a key outside the form.** The owner rejected it on
@@ -53,6 +62,10 @@ each harness today.
 - **Native hook declarations for each harness.** The owner rejected them on
   2026-11-27. Each author would write and test each harness, which is the work
   that one form removes.
+- **A launch that shows a hook that cannot run.** The owner rejected it on
+  2026-11-28. Inspection and the notice would name the gap, and the skill
+  would work on every harness without that hook. But a session could then lose
+  a hook that its owner relies on, such as a check after each write.
 - **A `name` key as the identifier.** The configuration mock-ups rejected it,
   and the owner accepted that on 2026-11-26. The path gives the identifier, so
   a file cannot claim a name that collides with another skill.

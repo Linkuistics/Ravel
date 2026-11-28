@@ -8,11 +8,20 @@ remain editable beside the viewer.
 
 The [skill discovery specification](../../specs/skill-discovery.md) is the
 authority for these views. The topics "The skill form", "Identifiers and
-sources" and "Selection under Lua" show the contract of a Lua configuration,
-which no release implements yet. The later topics show the directory delivery
+sources" and "Selection under Lua" show the contract of a Lua configuration
+that the owner agreed on 2026-11-27. The owner agreed the topics "Delivery
+under Lua" and "Inspection" on 2026-11-28. No release implements the Lua
+contract yet. The later topics show the directory delivery
 of Ravel 2.0.0, which a Rhai configuration keeps unchanged. The
 [design evidence](../../skill-discovery-design-evidence.md) separates the
 source observations of Ravel 2.0.0 from its acceptance cases.
+
+- [Delivery under Lua → Build the delivery of a skill selection](index.html#diagram-delivery-parts) — Added the delivery record. Each route form places its parts differently. Only an applied skill reaches the agent whole.
+- [Delivery under Lua → Place each part on each harness](index.html#diagram-harness-channels) — Added the native channel of each part on each supported harness. Other harnesses use the prompt.
+- [Delivery under Lua → Run a skill hook through Ravel](index.html#diagram-hook-run) — Added how a native event reaches the handlers of the applied skills.
+- [Inspection → Inspect a configuration before a launch](index.html#diagram-inspection) — Added what `inspect-config` and `preview-session` read, cost and show.
+
+The six views below came with the agreed first slice:
 
 - [The skill form → Read one root entry as a skill](index.html#diagram-skill-form) — Added how Ravel tells a file skill, a directory skill and no skill apart. It also shows where the description comes from.
 - [The skill form → Declare a hook in the metadata](index.html#diagram-hooks) — Added the six portable events and the handlers `inject` and `run`.

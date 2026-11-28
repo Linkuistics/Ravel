@@ -1,7 +1,8 @@
 # Skill resources outlive sessions
 
-Ravel retains captured skill sources and directory descriptors as immutable
-content objects, beyond any session. It has no automatic collection and no
+Ravel retains captured skill sources, directory descriptors and the delivery
+records of a Lua configuration as immutable content objects, beyond any
+session. It has no automatic collection and no
 prune command. The
 [skill discovery specification](../specs/skill-discovery.md#publication-concurrency-and-cleanup)
 owns their format, publication, integrity and manual removal.

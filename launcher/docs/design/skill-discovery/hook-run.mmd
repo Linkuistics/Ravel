@@ -1,0 +1,14 @@
+sequenceDiagram
+  participant H as Harness
+  participant S as ravel skills hook
+  participant D as Delivery record
+  participant P as Handlers of the applied skills
+  H->>S: A native event with its native payload, for example PostToolUse
+  S->>D: Read the record that the option --delivery names
+  D-->>S: The handlers of the form event after-write, in the order of applied
+  S->>S: Build the one JSON object of the form from the native payload
+  loop each handler, in the order of applied
+    S->>P: inject: read the file. run: start the program with the object on standard input
+    P-->>S: Context, or nothing. A failure or a timeout adds nothing
+  end
+  S-->>H: The joined context in the native output shape, or no output. The exit status is always 0

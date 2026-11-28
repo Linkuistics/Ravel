@@ -1,0 +1,16 @@
+flowchart TD
+  start["Start here: a checked<br/>skill selection that<br/>is not empty"]:::start
+  record["Delivery record, immutable in the cache:<br/>applied skill bodies in order, the<br/>description and file of each available<br/>skill (no body), bare-name marks,<br/>hooks and the obligations"]
+  form{"What does the<br/>route name?"}
+  native["Harness adapter: native channels<br/>(see Place each part on each harness)"]
+  pointer["Prepared prompt: a short preamble<br/>that names the delivery record,<br/>then the caller task block"]
+  markers["The owner's arguments place the parts:<br/>ravel.prompt is the whole preamble and the task,<br/>ravel.original_prompt is the caller's bytes,<br/>ravel.preamble is the whole preamble only"]
+  env["RAVEL_SKILL_DELIVERY names the record<br/>in the environment of the managed process"]
+  start -->|"1. build"| record
+  record -->|2| form
+  form -->|"3. a harness route"| native
+  native -->|4| pointer
+  form -->|"3. a command route"| markers
+  pointer -->|5| env
+  markers -->|5| env
+  classDef start fill:#173451,color:#fff,stroke:#102a43,font-weight:bold

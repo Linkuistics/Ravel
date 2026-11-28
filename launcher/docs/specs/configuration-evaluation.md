@@ -1069,14 +1069,18 @@ members of version 2, with these changes:
   `rhaiVersion`.
 - `selection` reports the form of the route in `form`, which is `harness` or
   `command`. For a harness route it adds the harness entry in `harness` and its
-  adapter in `adapter`. It reports the command line in `args`, with the prompt
-  as the placeholder `<prompt>`. A joined argument shows `<prompt>` in each place
-  of the prompt, such as `--query=<prompt>`.
+  adapter in `adapter`. It reports the command line in `args`. Each text that
+  Ravel places shows as a placeholder, such as `<prompt>` or
+  `<original-prompt>`, also inside a joined argument. The
+  [skill discovery specification](skill-discovery.md#the-routing-notice-and-the-logs)
+  lists the placeholders.
+- `skills` reports the skill delivery of a Lua launch, or `null` with an empty
+  skill selection. The skill discovery specification defines its members.
 - `decision` reports the kind, the outcome and the chosen name of a
   model-chosen route, or `null`.
 
-Neither notice holds a prompt body, the answer of a model or the reason of a
-model.
+Neither notice holds a prompt body, a skill body, the answer of a model or the
+reason of a model.
 
 ### Errors and refusals
 

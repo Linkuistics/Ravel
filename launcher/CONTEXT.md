@@ -253,11 +253,33 @@ task actions. They are file references, not skill names.
 **Prepared prompt**: The text that the **Harness** receives when a
 **Session** delivers skills. It holds the **Original prompt**, intact, in a
 block of its own. Under Rhai, it is the request's `prompt`, with the **Skill
-directories** first. Under Lua, Ravel builds it after the **Skill selection**.
-It gives configured content no system authority.
+directories** first. Under Lua, Ravel builds it after the **Skill selection**,
+with a **Preamble** first. It gives configured content no system authority.
 
-**Delegate**: An agent that a **Harness** creates for delegated work. It reuses
-the **Skill directories** and the **Directory descriptor** of its parent. Ravel
+**Delivery record**: The immutable record of one Lua **Skill selection**, in
+the skill cache. It holds the applied skill files, the catalogue of the
+available skills, the bare-name map, the hooks and the **Preamble**. Ravel
+names it in `RAVEL_SKILL_DELIVERY`, and a **Harness adapter** sends its parts
+through the channels of its harness.
+
+**Preamble**: Ravel's text for the agent before the caller's block. Under Lua,
+the whole preamble holds the bodies of the **Applied skills**, the catalogue,
+the bare-name map and the obligations. The catalogue gives each **Available
+skill** as its identifier, description and file, never its body. A harness
+route puts a short preamble in the prompt,
+which names the **Delivery record**, because its adapter sends the whole
+preamble natively.
+_Avoid_: skill prompt
+
+**Session home**: The private home directory that Ravel builds for one Gemini
+CLI **Session** with skills. It links each entry of the **Owner**'s
+`~/.gemini` and adds Ravel's extension, which carries the hooks. Ravel removes
+it after the reap.
+
+**Delegate**: An agent that a **Harness** creates for delegated work. Under
+Rhai, it reuses the **Skill directories** and the **Directory descriptor** of
+its parent. Under Lua, it receives the skills through the channel of its
+harness, or the **Delivery record** that its parent forwards. Ravel
 does not intercept its creation, so it can inherit the **Session-result
 context** of its parent. The instructions in the prompt forbid it to use that
 context. A nested **Session** is not a delegate.

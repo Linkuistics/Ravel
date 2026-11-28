@@ -1,0 +1,19 @@
+flowchart TD
+  start["Start here: the owner asks<br/>what a session would receive"]:::start
+  which{"Evaluate one<br/>request?"}
+  static["ravel inspect-config: settings, load phase,<br/>harness entries, every kind, every<br/>namespace and skill, read in place"]
+  snot["Calls no function, runs no harness,<br/>writes no cache object"]
+  sout["Shows each route, skill selection,<br/>delivery mode and limitation, and<br/>each invalid skill with its reason"]
+  preview["ravel preview-session: the options<br/>of start-session, then every step<br/>before the result channel"]
+  pcost["Runs real harness runs and<br/>writes cache objects"]
+  pout["Shows the route, the command line,<br/>the generated files, the limitations<br/>and the exact prompt"]
+  logs["start-session notice: identifiers,<br/>sizes and digests only,<br/>never a prompt body"]
+  start -->|1| which
+  which -->|"2. no"| static
+  static --- snot
+  static -->|3| sout
+  which -->|"2. yes"| preview
+  preview --- pcost
+  preview -->|3| pout
+  start -.->|"a real launch"| logs
+  classDef start fill:#173451,color:#fff,stroke:#102a43,font-weight:bold

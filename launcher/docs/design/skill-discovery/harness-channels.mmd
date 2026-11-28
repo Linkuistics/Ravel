@@ -1,0 +1,28 @@
+flowchart TB
+  start["Start here: the parts of one delivery record"]:::start
+  subgraph cc["Claude Code"]
+    cc1["Applied bodies, obligations:<br/>--append-system-prompt-file"]
+    cc2["Available skill descriptions:<br/>a session plugin per namespace"]
+    cc3["Hooks: --settings,<br/>calling ravel skills hook"]
+    cc4["Delegates: Ravel's own<br/>SubagentStart hook"]
+  end
+  subgraph cx["Codex"]
+    cx1["Applied bodies, available<br/>descriptions, obligations:<br/>-c developer_instructions"]
+    cx2["Hooks: -c hooks, with a<br/>trust record from Ravel"]
+    cx3["Delegates: Codex copies<br/>the developer message"]
+  end
+  subgraph gm["Gemini CLI"]
+    gm1["Applied bodies, available<br/>descriptions, obligations:<br/>GEMINI.md of an extension"]
+    gm2["Hooks: that extension, in a<br/>session home over ~/.gemini"]
+    gm3["Delegates: GEMINI.md<br/>reaches them"]
+  end
+  subgraph pr["Other harnesses: a command route"]
+    pr1["The whole preamble in the prompt,<br/>or ravel.preamble in a system option"]
+    pr2["Hooks: none. An applied<br/>skill with hooks refuses"]
+    pr3["Delegates: the obligation<br/>to forward the record"]
+  end
+  start --> cc
+  cc ~~~ cx
+  cx ~~~ gm
+  gm ~~~ pr
+  classDef start fill:#173451,color:#fff,stroke:#102a43,font-weight:bold

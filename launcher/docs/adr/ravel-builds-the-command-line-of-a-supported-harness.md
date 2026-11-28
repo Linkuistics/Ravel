@@ -19,9 +19,13 @@ The trade-off is abstraction over harnesses against a release of Ravel for each
 renamed option. Ravel's purpose is an abstraction over harnesses that a
 subscription bills. A route that names a model and an effort reads the same
 on each harness. Its labels in the notice are the values that the harness
-receives, so the two cannot drift apart. The skill adapters of issue 6 add
-their own flags, such as `--plugin-dir` and `--add-dir`. With one adapter per
-harness, one place knows the command line of that harness.
+receives, so the two cannot drift apart.
+
+The skill adapters of issue 6 add their own options, such as `--plugin-dir` and `-c developer_instructions`, and
+the Gemini CLI adapter adds a session home. With one adapter per harness, one
+place knows the command line of that harness. The
+[skill discovery specification](../specs/skill-discovery.md#native-delivery-on-a-supported-harness)
+states those options.
 
 The price is that Ravel now knows four options of each supported harness. A
 harness release that renames the model, effort, directory or prompt option

@@ -73,8 +73,8 @@ The other options that Ravel 2.0.0 rejected still bind a Rhai configuration:
   name rules that directory delivery leaves with the agent. Under Lua, applied
   skill identifiers take the place of mandatory files.
 - **Inline paths without a descriptor.** A reader must recover the same source
-  view after it loses the prompt. The delivery design states the Lua
-  counterpart.
+  view after it loses the prompt. Under Lua, the delivery record and
+  `RAVEL_SKILL_DELIVERY` serve that recovery.
 - **A separate settings file for skills.** It adds a second settings document
   and a second check boundary to every launch. Both versions of the `skills`
   object stay in `settings.json`. Ravel 1.1 refuses the `skills` key, so use of
