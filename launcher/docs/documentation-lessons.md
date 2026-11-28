@@ -2295,6 +2295,26 @@ gives "an integer", "a string" and "a null value".
 
 **Check:** Search the messages for an article in front of an interpolation.
 
+### L120. Name each part that varies in a promise of exact bytes
+
+The specification promised that the preview shows the exact bytes of the
+prompt. The caller block of that prompt holds a nonce, and each run draws a
+new nonce. A test compared a preview with a later run and failed on the
+nonce alone.
+
+When a document promises exact bytes, it names each part that changes
+between runs. It also says which bytes of a frame belong to the delimiter.
+
+**Source:** Session evidence, `preview-session-k50`, on 2026-11-28. A test
+of the leaf found the gap.
+
+**Ravel application:** The section *`ravel preview-session`* of the skill
+discovery specification, and the help of the command, name the nonce. They
+also say that the newline before each END line belongs to the delimiter.
+
+**Check:** For each promise of exact or equal output, list each random or
+time-based input of that output.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

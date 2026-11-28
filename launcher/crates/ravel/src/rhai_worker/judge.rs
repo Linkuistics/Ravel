@@ -162,6 +162,7 @@ pub fn judge_result(result: Value, kind: &str, source: &str) -> Result<Command, 
         effort: nonblank("effort")?,
         reason: nonblank("reason")?,
         shown: None,
+        markers: Vec::new(),
     })
 }
 

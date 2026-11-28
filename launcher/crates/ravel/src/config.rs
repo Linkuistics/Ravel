@@ -3,6 +3,7 @@
 
 use crate::limits::Limits;
 use crate::refusal::{EXIT_REFUSED, Refusal, Stage};
+use crate::selection::Marker;
 
 /// The selected command: what `select` returned when it did not refuse. The
 /// program and arguments are run as they are, each argument one whole word,
@@ -20,6 +21,10 @@ pub struct Command {
     /// The arguments with `<prompt>` in each place of the prompt, for the
     /// notice. Only a selection whose prompt Ravel places has them.
     pub shown: Option<Vec<String>>,
+    /// The prompt markers that the arguments of a command route hold, each
+    /// once, in the order of [`Marker`]. A harness route places its prompt
+    /// through its adapter and holds none.
+    pub markers: Vec<Marker>,
 }
 
 /// A result that exceeds the fixed protocol message bound is never truncated.

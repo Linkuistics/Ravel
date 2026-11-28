@@ -65,7 +65,8 @@ fn output(json: bool) -> Result<String, Failure> {
                 entry.path,
                 languages::name(entry.engine)
             ),
-            "inspect the skills of a Lua configuration with `ravel inspect-config`",
+            "inspect the skills of a Lua configuration with `ravel inspect-config`, and \
+             preview the launch of a kind with `ravel preview-session`",
         )
         .source(entry.path.clone())
         .into());

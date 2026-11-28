@@ -40,20 +40,7 @@ fn failed(code: &'static str, message: impl std::fmt::Display) -> Refusal {
 pub fn run(args: &RunArgs) -> Result<(), Failure> {
     // Before settings or a configuration script: a harness run executes its harness directly,
     // so a `start-session` inside one has no selection to make.
-    if std::env::var_os(CONFIG_RUN).is_some() {
-        return Err(Refusal::new(
-            "config_reentry_refused",
-            Stage::Authority,
-            EXIT_REFUSED,
-            format!(
-                "start-session runs inside a harness run of a configuration script ({CONFIG_RUN} is in its \
-                 environment), where it cannot select"
-            ),
-            "have the configuration script call its own route function for another question, and run the \
-             harness directly; a nested start-session is not supported",
-        )
-        .into());
-    }
+    reentry("start-session")?;
     signal_state::recorded()?;
     let mut handlers = crate::cancellation::Handlers::new();
     let mut source = "selection".to_owned();
@@ -341,6 +328,29 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
     Ok(())
 }
 
+/// Refuse `command` inside a harness run of a configuration script, before
+/// the settings or the script: a harness run executes its harness directly,
+/// so it has no selection to make
+/// (docs/specs/configuration-evaluation.md#re-entry-and-completion-authority).
+pub(crate) fn reentry(command: &str) -> Result<(), Refusal> {
+    if std::env::var_os(CONFIG_RUN).is_none() {
+        return Ok(());
+    }
+    Err(Refusal::new(
+        "config_reentry_refused",
+        Stage::Authority,
+        EXIT_REFUSED,
+        format!(
+            "{command} runs inside a harness run of a configuration script ({CONFIG_RUN} is in its \
+             environment), where it cannot select"
+        ),
+        format!(
+            "have the configuration script call its own route function for another question, and \
+             run the harness directly; a nested {command} is not supported"
+        ),
+    ))
+}
+
 /// The descriptor path under `RAVEL_SKILL_DIRECTORIES`, and the path of the
 /// delivery record of a Lua launch under `RAVEL_SKILL_DELIVERY`. Each
 /// replaces a stale inherited value. Without a delivery, nothing is granted.
@@ -468,7 +478,7 @@ fn settle(
     Ok(result)
 }
 
-fn exit_dir(path: &Path) -> Result<PathBuf, Refusal> {
+pub(crate) fn exit_dir(path: &Path) -> Result<PathBuf, Refusal> {
     let refuse = |error: String| {
         Refusal::new(
             "exit_dir_unusable",

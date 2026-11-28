@@ -42,8 +42,10 @@ it yet. The present development state has these limits:
   natively yet.
 - No route carries a hook handler yet. So an applied skill with a hook
   refuses on every route as `skill_hook_unsupported`.
-- `ravel inspect-config` shows the skill sections only, and
-  `ravel preview-session` does not exist yet.
+- `ravel inspect-config` shows the skill sections only.
+- `ravel preview-session` shows the decision of a kind by its outcome and
+  its chosen name. It does not yet show the model's reason, because the Lua
+  worker does not send that reason to the Ravel CLI.
 
 Each adapter step adds the native channels and the hooks of its harness.
 
@@ -1279,24 +1281,33 @@ The text output has these sections, in this order:
    decision, the outcome, the chosen name and the model's reason.
 2. **Command line.** The program and each argument. A text that Ravel places
    shows as its placeholder from
-   [the routing notice](#the-routing-notice-and-the-logs). The changes of the environment follow, with the session home shown
-   as `<session home>`.
+   [the routing notice](#the-routing-notice-and-the-logs). The changes of the
+   environment follow. The session home shows as `<session home>`, and the
+   result channel shows as `<result channel>`.
 3. **Delivery.** The path of the delivery record and the channel of each
    part. Each generated file with its path, and each hook with its native
    event.
-4. **Limitations.** Each gap that applies to this route, and each warning, such
-   as an argument that holds the whole original prompt. For an applied skill
-   with hooks, whether the route gives full skill support. The condition that
-   the harness runs hooks.
+4. **Limitations.** Each gap that applies to this route, with its code and
+   its alternative. Each warning follows. The warning
+   `original_prompt_argument` names an argument that holds the whole
+   original prompt outside a marker. For an applied skill with hooks, the
+   section says whether the route gives full skill support. It also states
+   the condition that the harness runs hooks.
 5. **Prompt.** The exact bytes of each place of the prompt, between delimiter
    lines. For a harness route, that is the prepared prompt. For a command
    route, it is the value of each marker that the route holds, once.
 
 The prompt section holds the unmodified caller task. The preview is the one
-output that shows a prompt body, because the owner asks for it. `--json` writes
-one object with `schemaVersion` 1, the members `evaluation`, `commandLine`,
-`environment`, `delivery`, `limitations` and `prompt`, and the prompt texts as
-strings.
+output that shows a prompt body, because the owner asks for it.
+
+Each place opens with a line that names the place and its byte count. A line
+that names the place closes it, and the newline before that line belongs to
+the delimiter. The nonce of the caller block is new in each run. A launch
+therefore draws its own nonce, and its other bytes equal the preview.
+
+`--json` writes one object with `schemaVersion` 1, the members `evaluation`,
+`commandLine`, `environment`, `delivery`, `limitations` and `prompt`, and the
+prompt texts as strings.
 
 The status is 0 when `start-session` would launch. Otherwise the preview gives
 the refusal of `start-session`, with its code, its document and its exit

@@ -104,12 +104,37 @@ const PROMPT_REMEDY: &str = "give a smaller task that refers to supporting files
                              or smaller skills; Ravel never truncates the task or leaves out a \
                              selected skill";
 
-/// The codes of the gaps of the prompt delivery, which apply to every route
-/// in this release (docs/specs/skill-discovery.md#gaps-of-each-harness).
-pub const PROMPT_LIMITATIONS: [&str; 3] = [
-    "prompt_compaction",
-    "prompt_delegates",
-    "native_skill_shadowing",
+/// A gap of a delivery: its code in the routing notice, what is missing, and
+/// the explicit alternative (docs/specs/skill-discovery.md#gaps-of-each-harness).
+#[derive(Clone, Copy, Debug)]
+pub struct Gap {
+    pub code: &'static str,
+    pub gap: &'static str,
+    pub alternative: &'static str,
+}
+
+/// The gaps of the prompt delivery, which apply to every route in this
+/// release. Each adapter adds the gaps of its own channels when it lands.
+pub const PROMPT_GAPS: [Gap; 3] = [
+    Gap {
+        code: "prompt_compaction",
+        gap: "compaction can remove the preamble",
+        alternative: "the agent reads the delivery record again from RAVEL_SKILL_DELIVERY; a \
+                      command route can also place ravel.preamble in a system-level option of \
+                      the harness",
+    },
+    Gap {
+        code: "prompt_delegates",
+        gap: "a delegate receives nothing from the prompt",
+        alternative: "the preamble obliges the agent to give each delegate the path of the \
+                      delivery record",
+    },
+    Gap {
+        code: "native_skill_shadowing",
+        gap: "a native skill with the same bare name stays visible",
+        alternative: "the bare-name map names the delivered skill; remove the native copy to \
+                      avoid the choice",
+    },
 ];
 
 /// The skill selection of a route, as the worker sent it: the references of
@@ -219,7 +244,7 @@ impl SkillDelivery {
             })).collect::<Vec<_>>(),
             "channel": "prompt",
             "hooks": [],
-            "limitations": PROMPT_LIMITATIONS,
+            "limitations": PROMPT_GAPS.iter().map(|gap| gap.code).collect::<Vec<_>>(),
             "originalPrompt": measure(original),
             "prompt": measure(&self.prompt),
         })

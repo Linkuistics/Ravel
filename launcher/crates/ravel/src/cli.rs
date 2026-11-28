@@ -31,6 +31,21 @@ pub enum Command {
         #[arg(value_name = "RESULT")]
         result: String,
     },
+    /// Evaluate a Lua launch as start-session would, and show its route, command line, skill delivery, limitations and exact prompt, without launching it
+    #[command(
+        after_help = "The evaluated preview of a Lua launch. The command accepts exactly the options of start-session. It evaluates the configuration, lists the namespaces, captures the selected sources, checks the skill selection and publishes the delivery record, as a launch does. It allocates no result channel, creates no session home, writes no routing notice and launches nothing.
+
+The preview has real effects. Each harness run of the evaluation runs and spends the owner's subscription usage. The capture publishes snapshots and the delivery record under ~/.cache/ravel/skills/v1.
+
+Output: the report on stdout, in the sections Evaluation, Command line, Delivery, Limitations and Prompt. The Prompt section holds the exact bytes of each place of the prompt, with the unmodified caller task, between delimiter lines. The BEGIN line gives the byte count, and the newline before each END line belongs to the delimiter. The nonce of the caller block is new in each run, so a launch draws its own. With --json, one object with schemaVersion 1 and the members evaluation, commandLine, environment, delivery, limitations and prompt. What the configuration script prints goes to stderr.
+
+The status is 0 when start-session would launch. Otherwise the command refuses with the code, the document and the exit status of start-session. Beside an entry in a language without the skill form, it refuses as command_language_unsupported, exit 2.
+
+Examples:
+  ravel preview-session --kind impl --prompt 'Implement the parser'
+  ravel preview-session --kind check --config ./config.lua --prompt-file ./prompt.txt --json"
+    )]
+    PreviewSession(Box<RunArgs>),
     /// Show the skills that a Lua configuration can select, read in place, without a function call, a harness run or a cache object
     #[command(
         after_help = "Static inspection of a Lua configuration. The command finds the configuration entry as start-session does, and it reads the settings with skills version 2. It lists the namespaces of the owner skill directory ~/.config/ravel/skills, of the default skill directory and of the configured sources. It reads each skill file in place and shows its identifier, its source, its description, its hooks and each key outside the form. It lists each invalid skill and each entry that is not a skill or a namespace, with the reason.
@@ -133,14 +148,14 @@ pub struct SelectionArgs {
 }
 
 /// The withdrawn confinement flag that comes first on a parsed `start-session`
-/// command line, refused as `confinement_withdrawn`
+/// or `preview-session` command line, refused as `confinement_withdrawn`
 /// (docs/specs/session-execution.md, "No confinement"). A word that clap took
 /// as the value of another flag, such as the text of `--prompt --confine`, is
 /// caller data and has no index here.
 pub fn withdrawn(matches: &ArgMatches) -> Option<Refusal> {
     let (_, start) = matches
         .subcommand()
-        .filter(|(name, _)| *name == "start-session")?;
+        .filter(|(name, _)| ["start-session", "preview-session"].contains(name))?;
     let flag = [("confine", "--confine"), ("runtime_read", "--runtime-read")]
         .into_iter()
         .filter_map(|(id, flag)| start.index_of(id).map(|at| (at, flag)))

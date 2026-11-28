@@ -19,6 +19,7 @@ mod lua_worker;
 mod native_barrier;
 #[cfg(test)]
 mod native_entry_tests;
+mod preview;
 mod program;
 mod refusal;
 mod run;
@@ -88,6 +89,14 @@ fn main() -> ExitCode {
             report_failure(&refusal.into(), args.json)
         }
         Command::StartSession(args) => match run::run(args) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(failure) => report_failure(&failure, args.json),
+        },
+        // The preview refuses a withdrawn flag first, as start-session does.
+        Command::PreviewSession(args) if let Some(refusal) = cli::withdrawn(&matches) => {
+            report_failure(&refusal.into(), args.json)
+        }
+        Command::PreviewSession(args) => match preview::run(args) {
             Ok(()) => ExitCode::SUCCESS,
             Err(failure) => report_failure(&failure, args.json),
         },
@@ -215,7 +224,7 @@ fn command_path(arguments: &[OsString]) -> String {
         .collect();
     match words.as_slice() {
         [
-            command @ ("start-session" | "end-session" | "inspect-config"),
+            command @ ("start-session" | "preview-session" | "end-session" | "inspect-config"),
             ..,
         ] => {
             format!("ravel {command}")

@@ -751,11 +751,13 @@ fn version_1_settings_refuse_a_lua_launch_and_skills_resolve_refuses_beside_conf
         "{}",
         refused.stderr
     );
-    assert!(
-        refused.stderr.contains("inspect-config"),
-        "{}",
-        refused.stderr
-    );
+    for command in ["inspect-config", "preview-session"] {
+        assert!(
+            refused.stderr.contains(command),
+            "{command} in {}",
+            refused.stderr
+        );
+    }
     // The control: without a configuration entry, the command resolves.
     fs::remove_file(sandbox.personal_lua_path()).unwrap();
     sandbox.settings(SETTINGS);

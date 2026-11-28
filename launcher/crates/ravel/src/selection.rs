@@ -193,6 +193,7 @@ pub fn judge(
                     effort: effort.unwrap_or_default(),
                     reason: text("reason")?,
                     shown: Some(shown),
+                    markers: Vec::new(),
                 },
                 decision,
                 form: Map::from_iter([
@@ -218,6 +219,7 @@ pub fn judge(
                 .ok_or_else(|| malformed("result.args", "`args` must be an array".to_owned()))?;
             let mut args = Vec::with_capacity(items.len());
             let mut shown = Vec::with_capacity(items.len());
+            let mut markers = Vec::new();
             for (index, item) in items.iter().enumerate() {
                 let location = format!("result.args[{}]", index + 1);
                 let not_argument = || {
@@ -234,14 +236,16 @@ pub fn judge(
                     },
                     _ => return Err(not_argument()),
                 };
+                markers.extend(parts.iter().filter_map(|part| match part {
+                    Part::Marker(marker) => Some(*marker),
+                    Part::Text(_) => None,
+                }));
                 let write = |texts: &Texts<'_>| -> String {
                     parts
                         .iter()
                         .map(|part| match part {
                             Part::Text(text) => *text,
-                            Part::Marker(Marker::Prompt) => texts.prompt,
-                            Part::Marker(Marker::Original) => texts.original,
-                            Part::Marker(Marker::Preamble) => texts.preamble,
+                            Part::Marker(marker) => marker.text(texts),
                         })
                         .collect()
                 };
@@ -264,6 +268,11 @@ pub fn judge(
                     effort: text("effort")?,
                     reason: text("reason")?,
                     shown: Some(shown),
+                    markers: {
+                        markers.sort_unstable();
+                        markers.dedup();
+                        markers
+                    },
                 },
                 decision,
                 form: Map::from_iter([("form".to_owned(), Value::from("command"))]),
@@ -309,11 +318,31 @@ enum Part<'a> {
 }
 
 /// The three prompt markers of a command route.
-#[derive(Clone, Copy)]
-enum Marker {
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Marker {
     Prompt,
     Original,
     Preamble,
+}
+
+impl Marker {
+    /// The name of the marker in a configuration script.
+    pub fn name(self) -> &'static str {
+        match self {
+            Marker::Prompt => "ravel.prompt",
+            Marker::Original => "ravel.original_prompt",
+            Marker::Preamble => "ravel.preamble",
+        }
+    }
+
+    /// The text that the marker places, from `texts`.
+    pub fn text<'a>(self, texts: &Texts<'a>) -> &'a str {
+        match self {
+            Marker::Prompt => texts.prompt,
+            Marker::Original => texts.original,
+            Marker::Preamble => texts.preamble,
+        }
+    }
 }
 
 /// The marker that `object` writes: `{"ravelPrompt": true}`,
