@@ -81,3 +81,37 @@ evidence for it.
   trials belong to the adapter leaves and to `gemini-cli-trial`.
 - Never publish the owner's configuration or secrets. The translated
   mock-ups of `configuration-experience-k7` stay outside the repository.
+
+## Decisions (running log)
+
+- The review uses the committed artifact before the producers' running logs.
+  It reads the sources of Codex `rust-v0.172.0` and Gemini CLI `v0.71.1`, the
+  recorded Claude Code 2.1.322 observations and current vendor documentation.
+  It runs no test, build, lint, format or authenticated harness command, and
+  changes no harness home.
+- Graph indexing refused because an unverified CBM generation is active.
+  Direct source inspection supplies the evidence instead. No graph coverage
+  or exhaustive graph result is claimed.
+- Eight findings meet the material-risk threshold. They are recorded in
+  `launcher/docs/skill-delivery-design-review.md`, with an answer to every
+  question of this task. The integration must reconcile the writing-hook
+  requirement with the agreed refusal on Gemini CLI; this review changes
+  neither requirement nor design.
+- Static inspection cannot know the result of an arbitrary route function.
+  The specified conditional defaults are an explicit trade-off, and the
+  evaluated preview owns the actual route. Crossing an argument bound after
+  passing a file or record bound is also explicitly refused, not a missing
+  refusal in the design.
+- The owner added a required outcome during the review: “I see that our
+  generic harness support doesn't handle hooks at all, which makes e.g. the
+  writing skills, which are unconditional, unusable. Alternatively the generic
+  harness is unusable. We need a solution to this.” The owner then proposed
+  using API services through harnesses that provide hooks. Asked whether full
+  support should require a hook-capable harness while arbitrary-command
+  launches retain explicit limits, the owner answered “Yes—narrow the
+  full-support promise”. The durable review records this settled boundary.
+  A generic hook bridge is not required. The integration must align the
+  design with this direction without demoting the unconditional writing skill.
+- The eight material findings earn one integration leaf immediately before
+  `skill-sources-k23`, so implementation does not move the reviewed artifact
+  before triage. The new leaf also carries the owner's settled support boundary.
