@@ -2820,6 +2820,33 @@ its report outside the repository and exits 1 when a check fails.
 `task harness:trial:claude:test` tests the task against a fake Claude Code in
 `task check`.
 
+`task harness:trial:codex` runs the trial of the Codex adapter. It launches
+the real `ravel start-session` three times in a sandbox home with the
+owner's sign-in. The first session takes the task, a compaction, a question,
+a clear and a question. The task asks for a delegate without a role and for
+a delegate of the role `auditor`, which the sandbox's `config.toml` declares
+with its own developer message. The other launches resume the first thread
+and fork it.
+
+The interactive Codex is a client of its own app-server and needs a
+terminal. So the harness entry of the trial names a wrapper. The wrapper
+passes each `-c` option of Ravel's command line to `codex app-server`
+unchanged, and turns `--model` into `-c model`. Its client sends Ravel's
+prompt as the first turn and follows the plan of the launch over the
+app-server protocol. The interactive `/clear` is a `thread/start` with the
+source `clear`, so the plan reaches each source of `SessionStart`.
+
+Before the first launch, the trial asks `hooks/list` for the hash of each
+probe hook in the sandbox's `config.toml` and trusts it there. The probes
+record the native payloads, such as the source `fork`. Ravel's hooks receive
+no trust from the trial. The trial checks that `hooks/list` reports each of
+them `trusted` with the hash of Ravel's trust record, and that each one ran.
+
+The sandbox sets `SHELL` to `/bin/sh`, and the trial checks that its login
+profile writes nothing. The task writes its report outside the repository
+and exits 1 when a check fails. `task harness:trial:codex:test` tests the
+task against a fake Codex in `task check`.
+
 A route through an API service stays outside these trials until the owner
 names the service and the account for it.
 

@@ -7,8 +7,8 @@
 #   fail() { ...; exit 1; }       # the caller's failure
 #   source "$root/scripts/harness-sandbox.sh"
 #
-# harness-smoke.sh and claude-code-trial.sh share it, so the two opt-in tasks
-# isolate a real harness in one way. Ravel reads its settings from
+# harness-smoke.sh, claude-code-trial.sh and codex-trial.sh share it, so the
+# opt-in tasks isolate a real harness in one way. Ravel reads its settings from
 # $HOME/.config/ravel and has no override, and a harness run receives the
 # caller's HOME. The sandbox home therefore holds the settings and the
 # configuration script. It reuses exactly one path from the real home: the

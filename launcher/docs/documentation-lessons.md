@@ -2437,6 +2437,33 @@ program. Compare each member name with that output. A hash or a signature over t
 format is the strictest comparison, because one wrong name changes the whole
 value.
 
+### L126. Say what a passing check isolates
+
+The Codex trial passed its check that a delegate of a configured role follows
+the applied skill. Ravel's own hook gave that delegate the delegate preamble.
+The parent also forwarded the delivery record in its spawn message. Either
+channel alone could give the same pass. A reader who sees only the name of
+the check takes it as proof of the hook channel.
+
+When a report records a passing check, state what the evidence isolates. Name
+each other channel that could give the same result. If the run cannot tell
+the channels apart, say so beside the result. A pass then claims no more
+than the run observed.
+
+**Source:** Session evidence, `codex-trial-k52`, on 2026-11-28. The parent's
+reply said that both subagents received the question "along with the
+required Ravel delivery instructions". Codex stored the spawn message
+encrypted, so the record could not show its text. The trial of
+`claude-code-trial-k51` met the same confound.
+
+**Ravel application:** The running log of `codex-trial-k52` states that the
+role delegate received the preamble through the hook. It also states that
+the run cannot tell which channel led the delegate to the record.
+
+**Check:** For each passing check, list the inputs that could produce its
+evidence. If more than one input was present in the run, the record says so
+next to the pass.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

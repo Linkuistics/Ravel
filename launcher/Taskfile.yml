@@ -329,6 +329,16 @@ tasks:
     cmds:
       - bash scripts/claude-code-trial.test.sh
 
+  harness:trial:codex:
+    desc: "Opt-in, spends subscription usage: run the trial set of the Codex adapter on the real Codex with the owner's sign-in, and write its report outside the repository (CODEX_TRIAL_MODEL, CODEX_TRIAL_EFFORT, CODEX_TRIAL_REPORT)"
+    cmds:
+      - bash scripts/codex-trial.sh
+
+  harness:trial:codex:test:
+    desc: Test the Codex trial script against a fake Codex (no real call, run by task check)
+    cmds:
+      - bash scripts/codex-trial.test.sh
+
   install:
     desc: Install and verify Ravel, the configuration examples and Rust notices under PREFIX (default ~/.local)
     silent: true
