@@ -2084,6 +2084,74 @@ and lists the eight rules of the summary.
 **Check:** For each recorded agreement, find the owner's exact words and the
 summary that they answered.
 
+### L110. Name the parts that a channel carries, not "everything"
+
+The agreement request of the delivery design said that Codex and Gemini CLI
+receive "everything" in one channel. Two views labelled the same part "texts".
+The owner read those words as every skill body, and wrote:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> We shouldn't force the agent to read all the skills - only unconditional skills and skill triggers should be in that file.
+<!-- tc: on -->
+
+The design already held that rule. The summary hid it behind a word that names
+no set.
+
+In a summary for a decision, replace "everything", "all" and "the texts" with
+the list of parts that they stand for. Where a part has a limit, such as "the
+description and file, never the body", state the limit in the same place.
+
+**Source:** Owner evidence, the reply in `skill-delivery-contract-k46` on
+2026-11-28.
+
+**Ravel application:** The section *The preamble* of the skill discovery
+specification states the rule. The views of delivery say "applied bodies" and
+"available descriptions".
+
+**Check:** Search each agreement request and each view label for "everything",
+"all" and "texts". Name the parts each time.
+
+### L111. Say which rules a restatement covers
+
+The owner agreed the delivery design and restated one rule of it: "unconditional
+skills in full, everything else as triggers only". The running log quotes the
+answer. It also states that the restatement covers the content rule, and not
+the channels, the hooks or the inspection commands. A partial restatement
+recorded as a restatement of the whole decision would claim an understanding
+that the owner did not show.
+
+When a restatement covers part of a decision, quote it exactly. Name the
+rules that it covers and the rules that it leaves out.
+
+**Source:** Owner evidence, the reply in `skill-delivery-contract-k46` on
+2026-11-28. [L109](#l109-quote-an-agreement-exactly-and-say-when-no-restatement-came)
+covers an agreement with no restatement.
+
+**Ravel application:** The running log of `skill-delivery-contract-k46`
+records the restatement and its scope.
+
+**Check:** For each recorded restatement, compare its content with the list of
+rules that the agreement request summarised.
+
+### L112. Compare each view with its specification before an agreement request
+
+The session changed how a hook finds the delivery record: an option replaced
+an environment value. The specification followed the change. The view of a
+hook run and its caption kept the earlier rule, and the owner agreed the slice
+with that view in place. The session found the drift only when it marked the
+views as agreed.
+
+Before you ask for agreement, read each changed view and caption beside the
+section of the specification that it draws. Correct each difference first.
+
+**Source:** Session evidence, `skill-delivery-contract-k46`, 2026-11-28.
+
+**Ravel application:** The view `hook-run` of the skill discovery views now
+names the option `--delivery`, as the specification states.
+
+**Check:** For each view in a design discussion, name the section that it
+draws. Compare each label with that section.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
