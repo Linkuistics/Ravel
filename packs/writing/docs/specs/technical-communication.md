@@ -1,5 +1,7 @@
 # technical-communication
 
+<!-- tc: pending because the conversion has not reached this part of the document -->
+
 ## Problem
 
 The human wants every piece of natural language that a model writes to be in
@@ -37,6 +39,8 @@ hedge or a caveat, or add a fact. (3) This skill's rules for words and
 sentences. (4) House style, for everything the rules leave alone. Spelling is British, with
 the -ise forms. Lazy conversion applies: an edit to an existing prose document
 converts the whole document first, as its own change.
+
+<!-- tc: on -->
 
 ## Decisions
 
@@ -143,6 +147,8 @@ the human, instead of using it. The reminder is one sentence that qualifies the
 human's message. Codex places it after the prompt, and a model can take a bare
 directive there as the task.
 
+<!-- tc: pending because the conversion has not reached this part of the document -->
+
 ### The switch
 
 The switch is the off file, `technical-communication/off` in
@@ -164,6 +170,8 @@ not an absolute path counts as unset.
 | Text already in a running session | Stays until that session ends. Nothing retracts it. When the human turns the switch off in a session, `SKILL.md` tells the model to stop applying the rules there too, because the human's request is precedence 1 |
 | The skill | Stays installed. Its description loads it only on the instruction or an explicit request |
 | A line the human pastes into a global `AGENTS.md` | Obeys the switch only because the offered line names the off file |
+
+<!-- tc: on -->
 
 ### The reply log
 
@@ -225,12 +233,15 @@ only holds code and an `exempt` marker has no prose words.
 file, counts the earlier records, appends one line and releases the lock. It
 waits two seconds at most for the lock. When it cannot write, for any reason, it
 writes nothing and exits 0. A lost record shifts `seq` for later replies, and
-the design accepts that. The same holds for a bad argument: the two log modes
-parse their own arguments and exit 0 on a usage error too. They skip a line of
-the file that is not JSON when they count, and they start a new line first when
-a crashed writer left the last one without its newline. They read the reply
-as UTF-8 and replace bytes that are not, so a bad byte does not lose the score.
-The file mode is 0600.
+the design accepts that. The file mode is 0600.
+
+A bad argument also writes nothing: the two log modes parse their own arguments
+and exit 0 on a usage error too. They skip a line of the file that is not JSON
+when they count. A crashed writer can leave the last line without its newline,
+and then they start a new line first. They read the reply as UTF-8 and replace
+bytes that are not, so a bad byte does not lose the score.
+
+<!-- tc: pending because the conversion has not reached this part of the document -->
 
 ### The checker's contract
 
@@ -425,6 +436,8 @@ own. In such a session, the model converts the document and stops. It asks the
 human to land the conversion, or to allow it, before it makes the edit. In a grove session the conversion is a
 preparatory commit before the task's own commit.
 
+<!-- tc: on -->
+
 ### Precedence in grove's own text
 
 `grove-communication-reword-k15` edits grove's "Human-facing communication"
@@ -549,6 +562,8 @@ govern the words inside them, and nothing in that plugin changes.
   earlier provisioned carry the hook scripts as supporting files, and nothing
   reads them there.
 
+<!-- tc: pending because the conversion has not reached this part of the document -->
+
 ### Restatement discipline
 
 These rules bind every leaf that writes the skill's text or its examples.
@@ -603,6 +618,8 @@ results go into its running log, with no text from the standard.
 6. **Decide on a fresh read.** If a leaf that wrote the text asked for a
    fresh-context read in its commit message, run it here, within the session's
    reviewer allowance.
+
+<!-- tc: on -->
 
 ## Verification
 
