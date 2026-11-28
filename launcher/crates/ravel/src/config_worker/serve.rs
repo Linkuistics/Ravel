@@ -116,6 +116,8 @@ pub(super) struct Setup<'a> {
     pub request: &'a Value,
     pub select_context: Option<&'a Value>,
     pub bounds: &'a Bounds,
+    /// Ask for static inspection: the load phase only.
+    pub inspect: bool,
 }
 
 /// Read the entry, hand it to the worker with the request, and serve the worker
@@ -136,6 +138,7 @@ pub(super) async fn serve(
         request,
         select_context,
         bounds,
+        inspect,
     } = setup;
     let mut stream = UnixStream::from_std(stream).map_err(|error| {
         Conversation::Ended(FrameError::Io(io::Error::other(format!(
@@ -162,6 +165,9 @@ pub(super) async fn serve(
     });
     if let Some(context) = select_context {
         evaluate["selectContext"] = context.clone();
+    }
+    if inspect {
+        evaluate["mode"] = json!("inspect");
     }
     let body = serde_json::to_vec(&evaluate).expect("a JSON value always encodes");
     // A frame over the bound is the caller's input, not a broken conversation.

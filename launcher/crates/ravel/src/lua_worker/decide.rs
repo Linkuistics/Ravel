@@ -42,7 +42,7 @@ const MENU: std::ops::RangeInclusive<usize> = 1..=16;
 
 /// The shortest deadline of a run, in milliseconds. `timeoutMs` is at least
 /// this, and a deadline under it is the outcome `no_time`.
-const SHORTEST_MS: u64 = 1_000;
+pub const SHORTEST_MS: u64 = 1_000;
 
 /// The question when the decision sets none.
 pub const DEFAULT_QUESTION: &str = "Choose the route that fits the caller's task best.";
@@ -408,6 +408,33 @@ fn sees(state: &State, value: &Lua_) -> Result<Vec<String>, String> {
 pub fn of(state: &State, value: &Lua_) -> Option<Rc<Decision>> {
     let index = state.kit.decision(value)?;
     state.decisions.borrow().get(index).cloned()
+}
+
+/// What static inspection shows of `decision`: the deciding model, each menu
+/// entry with its description and its route, `sees`, the question, the
+/// fallback and `timeoutMs`. Each menu route carries its skill selection, or
+/// the default of the configuration table, `defaults`
+/// (`docs/specs/lua-configuration.md`, *Inspection of a Lua configuration*).
+pub fn describe(decision: &Decision, defaults: &Map<String, Value>) -> Value {
+    let menu: Vec<Value> = decision
+        .menu
+        .iter()
+        .map(|(name, entry)| {
+            json!({
+                "name": name,
+                "when": entry.when,
+                "route": routes::with_skills(entry.route.clone(), defaults),
+            })
+        })
+        .collect();
+    json!({
+        "ask": decision.ask,
+        "menu": menu,
+        "question": decision.question,
+        "sees": decision.sees,
+        "fallback": decision.fallback,
+        "timeoutMs": decision.timeout_ms,
+    })
 }
 
 /// The text that the deciding model reads on standard input, in the order of

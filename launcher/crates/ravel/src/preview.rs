@@ -24,6 +24,9 @@ use crate::selection::Texts;
 use crate::signal_state;
 use crate::skills::delivery::{PROMPT_GAPS, SkillDelivery};
 
+/// The command, as a remedy names it.
+const COMMAND: &str = "preview-session";
+
 /// The value that the preview shows for the result channel, which it never
 /// allocates.
 const RESULT_CHANNEL: &str = "<result channel>";
@@ -39,22 +42,25 @@ const ORIGINAL_PROMPT_ARGUMENT: &str = "original_prompt_argument";
 /// and the capture, as they do for `start-session`, so that a signal stops
 /// the worker or the capture and the preview refuses with the same code.
 pub fn run(args: &RunArgs) -> Result<(), Failure> {
-    run::reentry("preview-session")?;
+    run::reentry(COMMAND)?;
     signal_state::recorded()?;
     let mut handlers = Handlers::new();
     let mut source = "selection".to_owned();
     let report = handlers
         .begin()
-        .map_err(|error| unavailable("cancellation_unavailable", &error.to_string()).into())
+        .map_err(|error| {
+            unavailable(COMMAND, "cancellation_unavailable", &error.to_string()).into()
+        })
         .and_then(|()| preview(args, &mut source));
     let (signal, reports) = handlers.finalise(None);
-    let report = settle(report, signal, &reports, &source)?;
+    let report = settle(COMMAND, report, signal, &reports, &source)?;
     let mut stdout = io::stdout().lock();
     stdout
         .write_all(report.as_bytes())
         .and_then(|()| stdout.flush())
         .map_err(|error| {
             unavailable(
+                COMMAND,
                 "output_unavailable",
                 &format!("Ravel cannot write the preview to standard output: {error}"),
             )
@@ -115,8 +121,10 @@ fn preview(args: &RunArgs, source: &mut String) -> Result<String, Failure> {
 
 /// A signal that arrived after the last look of the evaluation wins over the
 /// report, and over a refusal, which the cancellation keeps. A report of the
-/// signal state joins a refusal, or replaces the report.
-fn settle(
+/// signal state joins a refusal, or replaces the report. `command` names the
+/// command to run again.
+pub(crate) fn settle(
+    command: &str,
     report: Result<String, Failure>,
     signal: Option<Signal>,
     reports: &[io::Error],
@@ -139,7 +147,7 @@ fn settle(
             None => Ok(report),
             Some(first) => Err(reports
                 .fold(
-                    unavailable("signal_state_unavailable", &first),
+                    unavailable(command, "signal_state_unavailable", &first),
                     |refusal, report| {
                         refusal.report(&report, "inspect the signal state of the process")
                     },
@@ -157,13 +165,14 @@ fn settle(
     }
 }
 
-fn unavailable(code: &'static str, message: &str) -> Refusal {
+/// A process or output error of `command`, which runs it again in the remedy.
+pub(crate) fn unavailable(command: &str, code: &'static str, message: &str) -> Refusal {
     Refusal::new(
         code,
         Stage::Exec,
         EXIT_WORKER,
         message,
-        "correct the named process or output error and run preview-session again",
+        format!("correct the named process or output error and run {command} again"),
     )
 }
 
@@ -581,8 +590,14 @@ mod tests {
     #[test]
     fn a_late_signal_overrules_the_report_and_keeps_a_refusal() {
         let signal = Signal::of(libc::SIGTERM).unwrap();
-        let cancelled =
-            settle(Ok("report".to_owned()), Some(signal), &[], "config.lua").unwrap_err();
+        let cancelled = settle(
+            COMMAND,
+            Ok("report".to_owned()),
+            Some(signal),
+            &[],
+            "config.lua",
+        )
+        .unwrap_err();
         assert_eq!(cancelled.refusal.code, "selection_cancelled");
         assert_eq!(cancelled.refusal.signal, Some(signal));
 
@@ -594,7 +609,7 @@ mod tests {
             "name a skill that exists",
         )
         .into();
-        let cancelled = settle(Err(refused), Some(signal), &[], "config.lua").unwrap_err();
+        let cancelled = settle(COMMAND, Err(refused), Some(signal), &[], "config.lua").unwrap_err();
         assert_eq!(cancelled.refusal.code, "selection_cancelled");
         let text = cancelled.to_text();
         assert!(text.contains("skill_not_found"), "{text}");
@@ -603,7 +618,14 @@ mod tests {
     #[test]
     fn a_report_of_the_signal_state_replaces_the_report() {
         let reports = [io::Error::other("final mask release: failed")];
-        let failure = settle(Ok("report".to_owned()), None, &reports, "config.lua").unwrap_err();
+        let failure = settle(
+            COMMAND,
+            Ok("report".to_owned()),
+            None,
+            &reports,
+            "config.lua",
+        )
+        .unwrap_err();
         assert_eq!(failure.refusal.code, "signal_state_unavailable");
         assert!(failure.refusal.message.contains("final mask release"));
     }

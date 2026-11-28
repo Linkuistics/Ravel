@@ -42,7 +42,8 @@ it yet. The present development state has these limits:
   natively yet.
 - No route carries a hook handler yet. So an applied skill with a hook
   refuses on every route as `skill_hook_unsupported`.
-- `ravel inspect-config` shows the skill sections only.
+- `ravel inspect-config` and `ravel preview-session` show no line about
+  full skill support yet, because no route carries a handler.
 - `ravel preview-session` shows the decision of a kind by its outcome and
   its chosen name. It does not yet show the model's reason, because the Lua
   worker does not send that reason to the Ravel CLI.
@@ -1252,10 +1253,42 @@ skill selection is the default of the configuration table, marked "unless the
 function returns its own fields". A refusal that a launch would give names its
 code, such as `skill_hook_unsupported` or `skill_not_found`.
 
-`--kind KIND` limits the kinds to that kind, and the skills to those that its
-skill selection names. `--json` writes one object with `schemaVersion` 1 and
-the members `configuration`, `harnesses`, `budgets`, `kinds`, `namespaces`,
-`skills` and `invalid`. Each member holds the facts of its text section.
+Static inspection finds a refusal with the checks of a launch. It runs the
+judge of the route on each route table, and the
+[checks before the launch](#checks-before-the-launch) on each skill
+selection. It captures nothing, so a refusal that only the capture finds
+does not show. An example is a skill that becomes invalid during the
+capture. The judge refuses first in a launch, so a route that the judge
+refuses shows no check of its skills. A refusal of the default of a function
+shows "unless the function returns its own fields".
+
+A decision shows each menu entry with the facts of a route table. A launch
+writes the reason of a menu route without its own reason from the outcome of
+the run. Inspection shows "FROM, the menu entry NAME, as the decision
+chooses it" in its place. The refusal of a menu entry reads "if chosen".
+
+A decision refuses for certain as `decision_failed` when no harness run can
+happen and it has no fallback. No run can happen when `budgets.harnessRuns`
+is 0, or when the whole deadline leaves under 1,000 ms after the reserve.
+When a run can happen, a deciding model whose adapter cannot write its route
+refuses as `route_unsupported`. The two warnings of a decision have the
+codes `decision_no_budget` and `decision_short_deadline`.
+
+`--kind KIND` shows the route that a launch of that kind takes. That is the
+route of `kinds.KIND`, else the route of `otherwise`, marked "from
+otherwise", else the refusal `kind_not_routed`. It limits the skills to those
+that the shown skill selections name, also through a menu or the default of a
+function. The namespaces and the invalid entries stay whole, because a
+problem there can stop any kind.
+
+`--json` writes one object with `schemaVersion` 1 and the members
+`configuration`, `harnesses`, `budgets`, `kinds`, `namespaces`, `skills` and
+`invalid`. Each member holds the facts of its text section. Each element of
+`kinds` holds `kind`, which is `null` for `otherwise`, and `from`, which says
+where the route value stands. It also holds `form` and the facts of that
+form. The `skills` member of a route gives the references, the skills that
+the route `delivers` and the `channels` of each part. Every part has the
+channel `prompt` in this release.
 
 The status is 0 when the command reports, also with invalid skills and
 refusals to come. It is 2 for a command-line or settings problem, and 3 when

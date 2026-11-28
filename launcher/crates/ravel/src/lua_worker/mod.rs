@@ -27,6 +27,10 @@ mod routes;
 #[cfg(all(target_os = "linux", target_env = "gnu"))]
 mod seed;
 
+/// What static inspection states of a decision: its default question, its
+/// shortest deadline and the reserve of the whole deadline.
+pub use decide::{DEFAULT_QUESTION, SHORTEST_MS, reserve_ms};
+
 /// The `arg0` that marks the role. `main` compares the whole of `argv[0]` to
 /// it, so a path that ends in this name is no role.
 pub const ARG0: &str = "ravel-lua-config-worker";

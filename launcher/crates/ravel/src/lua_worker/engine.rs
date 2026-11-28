@@ -150,13 +150,18 @@ pub fn caller(lua: &Lua) -> (Option<String>, Option<u64>) {
 /// Evaluate `entry` for `request`, and report the selection or the failure.
 /// A failure that must end the evaluation whatever the script does never
 /// returns here: it leaves through [`link::end`].
+///
+/// With `inspect`, the worker runs the load phase only and describes the
+/// configuration table for static inspection
+/// (`docs/specs/lua-configuration.md`, *Inspection of a Lua configuration*).
 pub fn evaluate(
     entry: &Entry<'_>,
     request: &Value,
     select_context: Option<&Value>,
     bounds: &Bounds,
+    inspect: bool,
 ) -> Reply {
-    match run(entry, request, select_context, bounds) {
+    match run(entry, request, select_context, bounds, inspect) {
         Ok(reply) => reply,
         Err(failure) => Reply::Failure(*failure),
     }
@@ -167,6 +172,7 @@ fn run(
     request: &Value,
     select_context: Option<&Value>,
     bounds: &Bounds,
+    inspect: bool,
 ) -> Result<Reply, Box<ScriptFailure>> {
     let internal = |error: mlua::Error| {
         ScriptFailure::new(
@@ -210,6 +216,11 @@ fn run(
     let value = returned.into_iter().next().unwrap_or(Lua_::Nil);
     let config = routes::config(&state.kit, &value)
         .map_err(|problem| at_entry(problem.failure("load"), &state))?;
+    if inspect {
+        let inspection =
+            inspection(&state, &config).map_err(|failure| at_entry(*failure, &state))?;
+        return Ok(selection(&config.version, inspection));
+    }
 
     // The context of the selection, then the request record of the route
     // functions. `load_context` receives its own copy of the request, so a
@@ -261,14 +272,7 @@ fn run(
                         &state,
                     ));
                 }
-                let info = function.info();
-                let defined = format!(
-                    "{}:{}",
-                    info.source
-                        .as_deref()
-                        .map_or("?", |source| source.trim_start_matches('=')),
-                    info.line_defined.unwrap_or(0)
-                );
+                let defined = defined(&function);
                 reason = format!("{origin}, from the function at {defined}");
                 let arguments = MultiValue::from_iter([
                     request_record.clone(),
@@ -359,6 +363,83 @@ fn run(
         routes::too_deep(&origin).failure("selection"),
         &state,
     ))
+}
+
+/// Where `function` is defined, as `FILE:LINE`.
+fn defined(function: &Function) -> String {
+    let info = function.info();
+    format!(
+        "{}:{}",
+        info.source
+            .as_deref()
+            .map_or("?", |source| source.trim_start_matches('=')),
+        info.line_defined.unwrap_or(0)
+    )
+}
+
+/// The inspection document of a checked configuration table: each kind of
+/// `kinds` in the byte order of its name, then `otherwise`, each with what its
+/// route value is. It calls no function of the table, so a route from a
+/// function shows only where the function is defined. The skill selection of
+/// the configuration table is the default of every route
+/// (`docs/specs/lua-configuration.md`, *Inspection of a Lua configuration*).
+fn inspection(state: &State, config: &routes::Config) -> Result<Value, Box<ScriptFailure>> {
+    let mut kinds = Vec::new();
+    for (kind, value) in
+        routes::kinds(config).map_err(|problem| Box::new(problem.failure("load")))?
+    {
+        let origin = format!("kinds.{kind}");
+        kinds.push(json!({
+            "kind": kind,
+            "value": route_value(state, config, &value, &origin)?,
+        }));
+    }
+    let otherwise = match &config.otherwise {
+        Some(value) => route_value(state, config, value, "otherwise")?,
+        None => Value::Null,
+    };
+    Ok(json!({
+        "status": "inspected",
+        "kinds": kinds,
+        "otherwise": otherwise,
+        "skills": routes::with_skills(json!({"status": "selected"}), &config.skills)["skills"],
+    }))
+}
+
+/// What one fixed route value is, for static inspection.
+fn route_value(
+    state: &State,
+    config: &routes::Config,
+    value: &Lua_,
+    origin: &str,
+) -> Result<Value, Box<ScriptFailure>> {
+    Ok(match value {
+        Lua_::Function(function) => json!({"form": "function", "defined": defined(function)}),
+        Lua_::Table(_) if state.kit.decision(value).is_some() => {
+            let decision = decide::of(state, value)
+                .expect("the kit indexes only decisions that the state holds");
+            json!({"form": "decision", "decision": decide::describe(&decision, &config.skills)})
+        }
+        Lua_::Table(table) if state.kit.is_refusal(value) => {
+            json!({"form": "refusal", "refusal": routes::refused(&state.kit, table)})
+        }
+        Lua_::Table(table) => {
+            let mut route = routes::route(&state.kit, table, origin, "config_invalid")
+                .map_err(|problem| Box::new(problem.failure("load")))?;
+            if route.get("reason").is_none() {
+                route["reason"] = json!(origin);
+            }
+            json!({"form": "route", "route": routes::with_skills(route, &config.skills)})
+        }
+        // The check of the configuration table admits no other value.
+        other => {
+            return Err(Box::new(ScriptFailure::new(
+                "config_invalid",
+                "load",
+                format!("{origin}: expected a route value, got {}", type_name(other)),
+            )));
+        }
+    })
 }
 
 fn selection(version: &str, result: Value) -> Reply {

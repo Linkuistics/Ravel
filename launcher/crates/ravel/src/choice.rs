@@ -209,7 +209,7 @@ pub(crate) fn evaluate_and_resolve_lua(
         Reply::Selection { result, .. } => {
             selection::judge(result, &inputs.kind, &source, &inputs.directory, &plain).map(|_| ())
         }
-        Reply::Failure(failure) => Err(lua_refusal(failure, &source, &inputs)),
+        Reply::Failure(failure) => Err(lua_refusal(failure, &source, &inputs.kind, &inputs.limits)),
     };
     let evaluation = shared_front::evaluate(
         language,
@@ -245,7 +245,14 @@ pub(crate) fn evaluate_and_resolve_lua(
     };
     let (version, result) = match evaluation.reply {
         Reply::Selection { version, result } => (version, result),
-        Reply::Failure(failure) => return Err(refuse(lua_refusal(&failure, &source, &inputs))),
+        Reply::Failure(failure) => {
+            return Err(refuse(lua_refusal(
+                &failure,
+                &source,
+                &inputs.kind,
+                &inputs.limits,
+            )));
+        }
     };
     let judged = selection::judge(&result, &inputs.kind, &source, &inputs.directory, &plain)
         .map_err(refuse)?;
@@ -368,8 +375,14 @@ fn lua_context(
 
 /// The refusal for a failure the Lua worker reported. The codes of the shared
 /// specification keep their refusals. The codes of the Lua contract take Lua
-/// remedies, and a position becomes `LINE`.
-fn lua_refusal(failure: &ScriptFailure, source: &str, inputs: &Inputs) -> Refusal {
+/// remedies, and a position becomes `LINE`. `kind` is the kind of the
+/// request, which only `kind_not_routed` names.
+pub(crate) fn lua_refusal(
+    failure: &ScriptFailure,
+    source: &str,
+    kind: &str,
+    limits: &Limits,
+) -> Refusal {
     let file = failure.file.as_deref().unwrap_or(source);
     let stage_of = |stage: &str| match stage {
         "load" => Stage::Load,
@@ -431,8 +444,7 @@ fn lua_refusal(failure: &ScriptFailure, source: &str, inputs: &Inputs) -> Refusa
             "kind_not_routed",
             Stage::Selection,
             format!(
-                "add the kind {:?} to kinds in {file}, or give the configuration table an otherwise",
-                inputs.kind
+                "add the kind {kind:?} to kinds in {file}, or give the configuration table an otherwise"
             ),
         ),
         "selection_abstained" => (
@@ -496,7 +508,7 @@ fn lua_refusal(failure: &ScriptFailure, source: &str, inputs: &Inputs) -> Refusa
             }),
         ),
         "script_limit" | "memory_limit" => return lua_limit_refusal(failure, file),
-        _ => return shared_refusal(failure, source, &inputs.limits, "the Lua worker"),
+        _ => return shared_refusal(failure, source, limits, "the Lua worker"),
     };
     let refusal =
         Refusal::new(code, stage, EXIT_REFUSED, failure.message.clone(), remedy).source(file);

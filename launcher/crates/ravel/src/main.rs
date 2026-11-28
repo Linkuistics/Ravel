@@ -100,8 +100,8 @@ fn main() -> ExitCode {
             Ok(()) => ExitCode::SUCCESS,
             Err(failure) => report_failure(&failure, args.json),
         },
-        Command::InspectConfig { config, json } => {
-            match skills::inspect::run(config.as_deref(), *json) {
+        Command::InspectConfig { config, kind, json } => {
+            match skills::inspect::run(config.as_deref(), kind.as_deref(), *json) {
                 Ok(()) => ExitCode::SUCCESS,
                 Err(failure) => report_failure(&failure, *json),
             }

@@ -193,7 +193,13 @@ impl Requested {
 #[derive(Clone, Copy, Debug)]
 pub enum Route<'a> {
     Command,
-    Harness { entry: &'a str, adapter: &'a str },
+    Harness {
+        entry: &'a str,
+        adapter: &'a str,
+    },
+    /// A route that a function computes, which static inspection cannot
+    /// know.
+    Computed,
 }
 
 /// A source that the delivery captured, as the notice names it.
@@ -292,21 +298,43 @@ pub fn deliver(
 }
 
 /// The selected skills in their delivered order.
-struct Selection<'c> {
-    applied: Vec<&'c Skill>,
-    available: Vec<&'c Skill>,
-    bare_names: Vec<(String, String)>,
+#[derive(Debug)]
+pub struct Selection<'c> {
+    pub applied: Vec<&'c Skill>,
+    pub available: Vec<&'c Skill>,
+    /// Each bare name of the map and the identifier that it names, in byte
+    /// order of the names.
+    pub bare_names: Vec<(String, String)>,
 }
 
-fn watched(
-    home: Option<&Path>,
-    settings: &LuaSkillSettings,
-    config_dir: &Path,
+/// Why a skill selection refuses before any capture: a refusal of the
+/// check, or the refusal that the listing holds for a source that the
+/// selection names.
+#[derive(Debug)]
+pub enum Blocked<'c> {
+    Refused(Refusal),
+    Source(&'c Namespace),
+}
+
+impl From<Refusal> for Blocked<'_> {
+    fn from(refusal: Refusal) -> Self {
+        Blocked::Refused(refusal)
+    }
+}
+
+/// Check `requested` against `catalog`, before any capture: the bounds, the
+/// namespaces that it names, the expansion of its references, the hooks of
+/// the applied skills and the number of sources. A launch runs this check
+/// on its listing, and static inspection runs it too, so both refuse with
+/// the same code (docs/specs/skill-discovery.md, "Checks before the
+/// launch").
+///
+/// `None` means that the selection delivers no skill.
+pub fn check<'c>(
+    catalog: &'c Catalog,
     requested: &Requested,
     route: Route<'_>,
-    original: &str,
-    watch: &Watch,
-) -> Result<Option<SkillDelivery>, Refusal> {
+) -> Result<Option<Selection<'c>>, Blocked<'c>> {
     bounds::count(
         BARE_NAME_NAMESPACES,
         BARE_NAMES_LIMIT,
@@ -314,22 +342,12 @@ fn watched(
         "the namespaces of bare_names",
     )
     .map_err(|refusal| refusal.location("bare_names"))?;
-    let home = home.filter(|home| home.is_absolute());
-    watch.enter("the listing of the namespaces", None);
-    let mut catalog = match home {
-        Some(home) => catalog::list_watched(home, settings, &[config_dir], watch),
-        None => Catalog::default(),
-    };
-    watch.check()?;
     bounds::count(
         LISTED_NAMESPACES,
         NAMESPACES_LIMIT,
         catalog.namespaces.len(),
         "the namespaces of the three places",
     )?;
-    // A source refusal of a named namespace refuses the session with its own
-    // code, so take each one out of the listing before the selection borrows
-    // it.
     for name in requested
         .applied
         .iter()
@@ -337,20 +355,15 @@ fn watched(
         .filter_map(|reference| reference.split_once(':').map(|(namespace, _)| namespace))
         .chain(requested.bare_names.iter().map(String::as_str))
     {
-        namespace_of(&mut catalog, name)?;
+        namespace_of(catalog, name)?;
     }
-    let selection = select(&catalog, requested)?;
+    let selection = select(catalog, requested)?;
     if selection.applied.is_empty() && selection.available.is_empty() {
         return Ok(None);
     }
     for skill in &selection.applied {
         check_hooks(&skill.identifier, &skill.facts, route)?;
     }
-    let Some(home) = home else {
-        unreachable!("an empty listing selects no skill");
-    };
-
-    // Capture each namespace of a delivered skill, once, in byte order.
     let namespaces: BTreeSet<&str> = selection
         .applied
         .iter()
@@ -363,6 +376,52 @@ fn watched(
         namespaces.len(),
         "the sources of the selected namespaces",
     )?;
+    Ok(Some(selection))
+}
+
+fn watched(
+    home: Option<&Path>,
+    settings: &LuaSkillSettings,
+    config_dir: &Path,
+    requested: &Requested,
+    route: Route<'_>,
+    original: &str,
+    watch: &Watch,
+) -> Result<Option<SkillDelivery>, Refusal> {
+    let home = home.filter(|home| home.is_absolute());
+    watch.enter("the listing of the namespaces", None);
+    let mut catalog = match home {
+        Some(home) => catalog::list_watched(home, settings, &[config_dir], watch),
+        None => Catalog::default(),
+    };
+    watch.check()?;
+    // A source refusal of a named namespace refuses the session with its own
+    // code, so the refusal leaves the listing.
+    let selection = match check(&catalog, requested, route) {
+        Ok(Some(selection)) => selection,
+        Ok(None) => return Ok(None),
+        Err(Blocked::Refused(refusal)) => return Err(refusal),
+        Err(Blocked::Source(namespace)) => {
+            let name = namespace.name.clone();
+            return Err(catalog
+                .namespaces
+                .iter_mut()
+                .find(|namespace| namespace.name == name)
+                .and_then(|namespace| namespace.refusal.take())
+                .expect("the check names a namespace whose source refused"));
+        }
+    };
+    let Some(home) = home else {
+        unreachable!("an empty listing selects no skill");
+    };
+
+    // Capture each namespace of a delivered skill, once, in byte order.
+    let namespaces: BTreeSet<&str> = selection
+        .applied
+        .iter()
+        .chain(&selection.available)
+        .map(|skill| skill.namespace.as_str())
+        .collect();
     watch.enter("the opening of the cache", None);
     watch.check()?;
     let cache = Cache::open(home)?;
@@ -460,8 +519,8 @@ fn watched(
 
 /// Refuse a session that names the namespace `name` when the listing gives
 /// it no source: no place gives it, two places give it, or its source
-/// refused. A source refusal leaves the listing with its own code.
-fn namespace_of(catalog: &mut Catalog, name: &str) -> Result<(), Refusal> {
+/// refused. A source refusal stays in the listing, with its own code.
+fn namespace_of<'c>(catalog: &'c Catalog, name: &str) -> Result<(), Blocked<'c>> {
     let places: Vec<&Namespace> = catalog
         .namespaces
         .iter()
@@ -474,18 +533,12 @@ fn namespace_of(catalog: &mut Catalog, name: &str) -> Result<(), Refusal> {
             "run `ravel inspect-config` to list the namespaces and the skills, then correct the \
              skill selection or add the namespace",
         )
-        .location(name.to_owned())),
-        [_] => {
-            let namespace = catalog
-                .namespaces
-                .iter_mut()
-                .find(|namespace| namespace.name == name)
-                .expect("one place gives it");
-            match namespace.refusal.take() {
-                Some(refusal) => Err(refusal),
-                None => Ok(()),
-            }
-        }
+        .location(name.to_owned())
+        .into()),
+        [namespace] => match namespace.refusal {
+            Some(_) => Err(Blocked::Source(namespace)),
+            None => Ok(()),
+        },
         [..] => {
             let shown: Vec<String> = places
                 .iter()
@@ -501,7 +554,8 @@ fn namespace_of(catalog: &mut Catalog, name: &str) -> Result<(), Refusal> {
                 "rename the owner directory or the configured source, or set skills.defaults to \
                  false",
             )
-            .location(name.to_owned()))
+            .location(name.to_owned())
+            .into())
         }
     }
 }
@@ -647,6 +701,14 @@ fn check_hooks(identifier: &str, facts: &Facts, route: Route<'_>) -> Result<(), 
     let (carrier, remedy) = match route {
         Route::Command => (
             "a command route carries no handler".to_owned(),
+            "route the kind to a harness route whose adapter carries the handler, as full skill \
+             support states; no adapter of this Ravel release carries a handler yet, so until \
+             one does, leave the skill out of applied. Ravel never drops a handler",
+        ),
+        Route::Computed => (
+            "the route comes from a function, and no route of this Ravel release carries a \
+             handler"
+                .to_owned(),
             "route the kind to a harness route whose adapter carries the handler, as full skill \
              support states; no adapter of this Ravel release carries a handler yet, so until \
              one does, leave the skill out of applied. Ravel never drops a handler",

@@ -19,7 +19,7 @@ use crate::program;
 /// filesystem, so the reader thread calls it.
 /// With `adapters`, each map adds `adapter`, a string or null, as a Lua script
 /// reads it. Without `adapters`, the maps keep the 2.0.0 fields.
-pub(super) fn harnesses(
+pub(crate) fn harnesses(
     harnesses: &Harnesses,
     cwd: &Path,
     path: Option<&OsStr>,

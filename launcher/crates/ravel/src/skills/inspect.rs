@@ -1,14 +1,15 @@
 //! `ravel inspect-config`: static inspection of a Lua configuration
 //! (docs/specs/skill-discovery.md#ravel-inspect-config).
 //!
-//! The command reads the settings and the skills in place. It calls no
-//! function of the configuration, runs no harness, captures no source, writes
-//! no cache object and creates no result channel.
+//! The command reads the settings, runs the load phase of the configuration
+//! in the Lua worker with its measured reads, and reads the skills in place.
+//! It calls no function of the configuration, runs no harness, captures no
+//! source, writes no cache object and creates no result channel.
 //!
-//! The command shows the configuration entry and the sections Namespaces,
-//! Skills and Invalid entries. The spec's sections of the harness entries, the
-//! budgets and the kinds need the load phase of the configuration, which the
-//! command does not run yet.
+//! The report has seven sections: Configuration, Harness entries, Budgets
+//! and Kinds, from the load phase and the settings, then Namespaces, Skills
+//! and Invalid entries, from the listing of the skills. `inspect_kinds`
+//! builds the Kinds section.
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -18,14 +19,79 @@ use serde_json::{Value, json};
 
 use super::catalog::{self, Catalog, Namespace, Skill};
 use super::form::{Handler, Hook};
-use crate::authority;
+use super::inspect_kinds::{self, Context};
+use crate::authority::{self, ConfigEntry};
+use crate::cancellation::Handlers;
+use crate::choice::lua_refusal;
+use crate::config_worker::Reply;
+use crate::config_worker::discovery;
+use crate::config_worker::front::{self as shared_front, Admitted, Evaluated, Session};
+use crate::config_worker::harness::RunSetup;
+use crate::context;
+use crate::environment::Grants;
 use crate::languages;
+use crate::limits::Limits;
+use crate::preview::{settle, unavailable};
 use crate::refusal::{EXIT_MALFORMED, EXIT_WORKER, Failure, Refusal, Stage};
-use crate::settings::Settings;
+use crate::settings::{Directory, Settings};
+use crate::signal_state;
+
+/// The command, as a remedy names it.
+const COMMAND: &str = "inspect-config";
 
 /// Inspect the configuration entry that `config` names, or the default entry,
-/// and write the report to standard output.
-pub fn run(config: Option<&Path>, json: bool) -> Result<(), Failure> {
+/// and write the report to standard output. With `kind`, the Kinds section
+/// shows the route of that kind only, and the Skills section the skills that
+/// its skill selection names.
+///
+/// The handlers of INT, TERM and HUP stay installed through the load phase,
+/// as they do for `start-session`, so that a signal stops the worker and the
+/// command refuses with the code of a cancellation.
+pub fn run(config: Option<&Path>, kind: Option<&str>, json: bool) -> Result<(), Failure> {
+    if kind.is_some_and(str::is_empty) {
+        return Err(Refusal::new(
+            "malformed_input",
+            Stage::Cli,
+            EXIT_MALFORMED,
+            "--kind must not be empty",
+            "pass the kind to inspect, such as --kind impl, or omit --kind to inspect every kind",
+        )
+        .input("--kind")
+        .into());
+    }
+    signal_state::recorded()?;
+    let mut handlers = Handlers::new();
+    let mut source = "the configuration".to_owned();
+    let report = handlers
+        .begin()
+        .map_err(|error| {
+            unavailable(COMMAND, "cancellation_unavailable", &error.to_string()).into()
+        })
+        .and_then(|()| inspect(config, kind, json, &mut source));
+    let (signal, reports) = handlers.finalise(None);
+    let report = settle(COMMAND, report, signal, &reports, &source)?;
+    let mut stdout = std::io::stdout().lock();
+    stdout
+        .write_all(report.as_bytes())
+        .and_then(|()| stdout.flush())
+        .map_err(|error| {
+            Refusal::new(
+                "output_unavailable",
+                Stage::Cli,
+                EXIT_WORKER,
+                format!("Ravel cannot write the inspection to standard output: {error}"),
+                "give the command a writable standard output, then inspect again",
+            )
+            .into()
+        })
+}
+
+fn inspect(
+    config: Option<&Path>,
+    kind: Option<&str>,
+    json: bool,
+    source: &mut String,
+) -> Result<String, Failure> {
     let home = std::env::var_os("HOME");
     let cwd = std::env::current_dir().map_err(|error| {
         Refusal::new(
@@ -58,6 +124,37 @@ pub fn run(config: Option<&Path>, json: bool) -> Result<(), Failure> {
         .into());
     }
     let settings = Settings::read_lua(home.as_deref())?;
+    // The owner's bounds and grants, with no caller input over them.
+    let limits = Limits::read(None, None, &settings)?;
+    let grants = Grants::read(&settings.config_env, &[])?;
+    let directory = settings.directory();
+    *source = entry.display();
+    let evaluated = load(&entry, &cwd, &limits, &grants, &directory)?;
+    // What the script printed, and the reports of the worker, go to standard
+    // error, as they do for `start-session`. Standard output holds only the
+    // report.
+    eprint!("{}", evaluated.diagnostics.to_text());
+    for report in &evaluated.operational {
+        eprintln!("ravel: {report}");
+    }
+    let (version, inspection) = match &evaluated.reply {
+        Reply::Selection { version, result }
+            if result.get("status") == Some(&json!("inspected")) =>
+        {
+            (version.clone(), result.clone())
+        }
+        _ => {
+            return Err(Refusal::new(
+                "worker_failed",
+                Stage::Worker,
+                EXIT_WORKER,
+                "the Lua worker answered static inspection without an inspection document",
+                "reinstall ravel; the Lua worker is the ravel binary itself",
+            )
+            .into());
+        }
+    };
+
     let config_dir = Path::new(&entry.path)
         .parent()
         .expect("a canonical configuration entry has a parent");
@@ -70,26 +167,225 @@ pub fn run(config: Option<&Path>, json: bool) -> Result<(), Failure> {
         ),
         None => Catalog::default(),
     };
-    let language = languages::name(entry.engine);
-    let report = if json {
-        format!("{}\n", to_json(&entry.path, language, &catalog))
-    } else {
-        to_text(&entry.path, language, home.is_some(), &catalog)
+    let path = std::env::var_os("PATH");
+    let report = Report {
+        configuration: configuration(&entry, &version, &evaluated),
+        harnesses: discovery::harnesses(&directory.harnesses, &cwd, path.as_deref(), true),
+        budgets: json!({
+            "harnessRuns": limits.budgets.bounds()[0].to_json(),
+            "deadline": limits.selection.to_json(),
+        }),
+        kinds: inspect_kinds::facts(
+            &Context {
+                catalog: &catalog,
+                directory: &directory,
+                source,
+                limits: &limits,
+            },
+            &inspection,
+            kind,
+        ),
+        home: home.is_some(),
+        catalog: &catalog,
     };
-    let mut stdout = std::io::stdout().lock();
-    stdout
-        .write_all(report.as_bytes())
-        .and_then(|()| stdout.flush())
-        .map_err(|error| {
-            Refusal::new(
-                "output_unavailable",
-                Stage::Cli,
-                EXIT_WORKER,
-                format!("Ravel cannot write the inspection to standard output: {error}"),
-                "give the command a writable standard output, then inspect again",
-            )
-            .into()
+    let only = kind.map(|_| inspect_kinds::references(&report.kinds));
+    Ok(if json {
+        format!("{}\n", report.to_json(only.as_deref()))
+    } else {
+        report.to_text(only.as_deref())
+    })
+}
+
+/// Run the load phase of `entry` in the Lua worker, which describes the
+/// configuration table. A failure of the load phase refuses as a launch
+/// refuses it.
+fn load(
+    entry: &ConfigEntry,
+    cwd: &Path,
+    limits: &Limits,
+    grants: &Grants,
+    directory: &Directory,
+) -> Result<Evaluated, Failure> {
+    let source = entry.display();
+    let unreadable = |what: &str| entry.admitted.unreadable(what);
+    let language = &crate::lua_worker::front::LANGUAGE;
+    let program = shared_front::executable(language)?;
+    let launch = shared_front::launch(language, &program, Vec::new());
+    // The load phase reaches neither load_context nor a harness run: the
+    // worker refuses a harness run in the load phase itself.
+    let setup = RunSetup {
+        entry: signal_state::entry(),
+        exit_dir: None,
+        skill_directories: None,
+    };
+    let mut judge = |value: Value, sources| context::deliver(value, sources, true, limits, &source);
+    let reply_judge = |reply: &Reply| match reply {
+        Reply::Selection { .. } => Ok(()),
+        Reply::Failure(failure) => Err(lua_refusal(failure, &source, "", limits)),
+    };
+    shared_front::inspect(
+        language,
+        &Admitted {
+            name: &entry.path,
+            unreadable: &unreadable,
+        },
+        launch,
+        limits,
+        Session {
+            cwd,
+            grants,
+            directory,
+            caller: None,
+            setup: &setup,
+            judge: &mut judge,
+            reply_judge: &reply_judge,
+        },
+    )
+}
+
+/// The Configuration member: the entry, its language and version, each
+/// module with its digest, and the reads of the load phase.
+fn configuration(entry: &ConfigEntry, version: &str, evaluated: &Evaluated) -> Value {
+    json!({
+        "entry": entry.path,
+        "language": languages::name(entry.engine),
+        "version": version,
+        "modules": evaluated.modules.iter().map(crate::config_worker::Module::to_json).collect::<Vec<_>>(),
+        "reads": evaluated.reads.iter().map(crate::config_worker::Read::to_json).collect::<Vec<_>>(),
+    })
+}
+
+/// Everything that the report shows.
+struct Report<'a> {
+    configuration: Value,
+    harnesses: Value,
+    budgets: Value,
+    kinds: Vec<Value>,
+    /// Whether HOME is an absolute path, so that Ravel lists the skills.
+    home: bool,
+    catalog: &'a Catalog,
+}
+
+impl Report<'_> {
+    /// The plain report. With `only`, the Skills section shows the skills
+    /// that those references name.
+    fn to_text(&self, only: Option<&[String]>) -> String {
+        let mut text = String::new();
+        let configuration = &self.configuration;
+        let _ = writeln!(text, "Configuration");
+        let _ = writeln!(
+            text,
+            "  entry: {} ({})",
+            plain(&configuration["entry"]),
+            plain(&configuration["language"])
+        );
+        let _ = writeln!(text, "  version: {}", plain(&configuration["version"]));
+        for module in configuration["modules"].as_array().into_iter().flatten() {
+            let _ = writeln!(
+                text,
+                "  module: {} ({} bytes, sha256 {})",
+                plain(&module["name"]),
+                module["bytes"],
+                plain(&module["sha256"])
+            );
+        }
+        let reads = configuration["reads"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        if reads.is_empty() {
+            let _ = writeln!(text, "  reads: none");
+        }
+        for read in &reads {
+            let _ = writeln!(
+                text,
+                "  read: {} {} ({} bytes, sha256 {})",
+                plain(&read["via"]),
+                plain(&read["name"]),
+                read["bytes"],
+                plain(&read["sha256"])
+            );
+        }
+        if !self.home {
+            let _ = writeln!(
+                text,
+                "  HOME is not an absolute path, so Ravel lists no namespace and no skill"
+            );
+        }
+
+        let _ = writeln!(text, "\nHarness entries");
+        let harnesses = self.harnesses.as_array().cloned().unwrap_or_default();
+        if harnesses.is_empty() {
+            let _ = writeln!(text, "  none");
+        }
+        for harness in &harnesses {
+            let adapter = harness["adapter"]
+                .as_str()
+                .map_or_else(|| "no adapter".to_owned(), |name| format!("adapter {name}"));
+            let found = match harness["resolved"].as_str() {
+                Some(path) => format!("resolves to {path}"),
+                None => format!("does not resolve ({})", plain(&harness["reason"])),
+            };
+            let _ = writeln!(
+                text,
+                "  {}: program {}, {adapter}, {found}",
+                plain(&harness["name"]),
+                plain(&harness["program"])
+            );
+        }
+
+        let _ = writeln!(text, "\nBudgets");
+        let bound = |value: &Value, unit: &str| -> String {
+            let from = match value["from"].as_str() {
+                Some("default") => "the default".to_owned(),
+                Some(other) => other.to_owned(),
+                None => String::new(),
+            };
+            format!("{} {unit} ({from})", value[unit])
+        };
+        let _ = writeln!(
+            text,
+            "  harnessRuns: {}",
+            bound(&self.budgets["harnessRuns"], "runs")
+        );
+        let _ = writeln!(
+            text,
+            "  whole deadline: {}",
+            bound(&self.budgets["deadline"], "ms")
+        );
+
+        text.push_str(&inspect_kinds::text(&self.kinds));
+        text.push_str(&skills_text(self.catalog, only));
+        text
+    }
+
+    /// The `--json` report.
+    fn to_json(&self, only: Option<&[String]>) -> Value {
+        let mut report = skills_json(self.catalog, only);
+        report["configuration"] = self.configuration.clone();
+        report["harnesses"] = self.harnesses.clone();
+        report["budgets"] = self.budgets.clone();
+        report["kinds"] = json!(self.kinds);
+        report
+    }
+}
+
+/// Whether `skill` is one that a reference of `only` names.
+fn named(skill: &Skill, only: Option<&[String]>) -> bool {
+    only.is_none_or(|references| {
+        references.iter().any(|reference| {
+            *reference == skill.identifier
+                || reference
+                    .strip_suffix(":*")
+                    .is_some_and(|namespace| namespace == skill.namespace)
         })
+    })
+}
+
+fn plain(value: &Value) -> String {
+    value
+        .as_str()
+        .map_or_else(|| value.to_string(), str::to_owned)
 }
 
 /// The source of a namespace as a report shows it: its place and its path,
@@ -119,18 +415,9 @@ fn hook_text(hook: &Hook) -> String {
     }
 }
 
-/// The plain report.
-fn to_text(entry: &str, language: &str, home: bool, catalog: &Catalog) -> String {
+/// The sections Namespaces, Skills and Invalid entries of the plain report.
+fn skills_text(catalog: &Catalog, only: Option<&[String]>) -> String {
     let mut text = String::new();
-    let _ = writeln!(text, "Configuration");
-    let _ = writeln!(text, "  entry: {entry} ({language})");
-    if !home {
-        let _ = writeln!(
-            text,
-            "  HOME is not an absolute path, so Ravel lists no namespace and no skill"
-        );
-    }
-
     let _ = writeln!(text, "\nNamespaces");
     if catalog.namespaces.is_empty() {
         let _ = writeln!(text, "  none");
@@ -167,7 +454,7 @@ fn to_text(entry: &str, language: &str, home: bool, catalog: &Catalog) -> String
     let valid: Vec<&Skill> = catalog
         .skills
         .iter()
-        .filter(|skill| skill.valid())
+        .filter(|skill| skill.valid() && named(skill, only))
         .collect();
     if valid.is_empty() {
         let _ = writeln!(text, "  none");
@@ -234,8 +521,9 @@ fn namespace_of<'a>(catalog: &'a Catalog, skill: &Skill) -> Option<&'a Namespace
         .find(|namespace| namespace.name == skill.namespace)
 }
 
-/// The `--json` report.
-fn to_json(entry: &str, language: &str, catalog: &Catalog) -> Value {
+/// The members `namespaces`, `skills` and `invalid` of the `--json` report,
+/// with `schemaVersion`.
+fn skills_json(catalog: &Catalog, only: Option<&[String]>) -> Value {
     let namespaces: Vec<Value> = catalog
         .namespaces
         .iter()
@@ -261,7 +549,7 @@ fn to_json(entry: &str, language: &str, catalog: &Catalog) -> Value {
     let skills: Vec<Value> = catalog
         .skills
         .iter()
-        .filter(|skill| skill.valid())
+        .filter(|skill| skill.valid() && named(skill, only))
         .map(|skill| {
             let (description, origin) = skill
                 .facts
@@ -316,7 +604,6 @@ fn to_json(entry: &str, language: &str, catalog: &Catalog) -> Value {
     }
     json!({
         "schemaVersion": 1,
-        "configuration": {"entry": entry, "language": language},
         "namespaces": namespaces,
         "skills": skills,
         "invalid": invalid,

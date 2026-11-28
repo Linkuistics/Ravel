@@ -200,6 +200,48 @@ pub fn evaluate(
     limits: &Limits,
     session: Session<'_>,
 ) -> Result<Evaluated, Failure> {
+    run(
+        language,
+        entry,
+        (request, select_context, false),
+        launch,
+        limits,
+        session,
+    )
+}
+
+/// Start the role, have it run the load phase of `entry` only, and tear it
+/// down. The worker checks the configuration table and describes each route
+/// value in an inspection document, which arrives as the result of the reply.
+/// It calls no function of the table, so it receives no request and
+/// no context (`docs/specs/lua-configuration.md`, *Inspection of a Lua
+/// configuration*).
+pub fn inspect(
+    language: &Language,
+    entry: &Admitted<'_>,
+    launch: Launch<'_>,
+    limits: &Limits,
+    session: Session<'_>,
+) -> Result<Evaluated, Failure> {
+    let request = Value::Object(serde_json::Map::new());
+    run(
+        language,
+        entry,
+        (&request, None, true),
+        launch,
+        limits,
+        session,
+    )
+}
+
+fn run(
+    language: &Language,
+    entry: &Admitted<'_>,
+    (request, select_context, inspect): (&Value, Option<&Value>, bool),
+    launch: Launch<'_>,
+    limits: &Limits,
+    session: Session<'_>,
+) -> Result<Evaluated, Failure> {
     let program = launch.program.to_owned();
     let bounds = Bounds::from_limits(limits);
     let supervised = supervise(launch, entry.name, limits, |channel, started| {
@@ -207,7 +249,7 @@ pub fn evaluate(
             (language, &program),
             channel,
             entry,
-            (request, select_context),
+            (request, select_context, inspect),
             &bounds,
             started,
             session,
@@ -231,7 +273,7 @@ fn converse(
     (language, program): (&Language, &Path),
     mut channel: Bounded<'_>,
     entry: &Admitted<'_>,
-    (request, select_context): (&Value, Option<&Value>),
+    (request, select_context, inspect): (&Value, Option<&Value>, bool),
     bounds: &Bounds,
     started: Instant,
     session: Session<'_>,
@@ -303,6 +345,7 @@ fn converse(
             request,
             select_context,
             bounds,
+            inspect,
         },
         host,
         judge,

@@ -91,6 +91,7 @@ fn serve() -> Result<(), String> {
                 &evaluate.request,
                 evaluate.select_context.as_ref(),
                 &evaluate.bounds,
+                evaluate.inspect,
             )
         })
         .map_err(|error| format!("the evaluation thread did not start: {error}"))?
@@ -164,6 +165,9 @@ struct Evaluate {
     request: Value,
     select_context: Option<Value>,
     bounds: Bounds,
+    /// The member `mode` is `inspect`: run the load phase only, and describe
+    /// the configuration table for static inspection.
+    inspect: bool,
 }
 
 impl Evaluate {
@@ -172,6 +176,11 @@ impl Evaluate {
         if text("type")? != "evaluate" || frame.get("protocol")?.as_u64()? != PROTOCOL {
             return None;
         }
+        let inspect = match frame.get("mode") {
+            None => false,
+            Some(mode) if mode == "inspect" => true,
+            Some(_) => return None,
+        };
         Some(Evaluate {
             entry: text("entry")?,
             source: text("source")?,
@@ -181,6 +190,7 @@ impl Evaluate {
                 .filter(|value| !value.is_null())
                 .cloned(),
             bounds: Bounds::from_json(frame.get("bounds")?).ok()?,
+            inspect,
         })
     }
 }

@@ -2315,6 +2315,47 @@ also say that the newline before each END line belongs to the delimiter.
 **Check:** For each promise of exact or equal output, list each random or
 time-based input of that output.
 
+### L121. Mark a stand-in where the real value comes only from a run
+
+Static inspection shows each menu route of a decision. A launch writes the
+reason of a menu route without its own reason from the outcome of the run.
+Inspection runs nothing. Its first draft left the reason empty, and the judge
+of the route then reported a false `selection_malformed`.
+
+When a report shows a value that only a later run can give, show a stand-in
+that says so. Never leave the field empty, and never show a value that looks
+like the real one.
+
+**Source:** Session evidence, `inspect-config-routes-k49`, on 2026-11-28. A
+trial run of the command showed the false refusal.
+
+**Ravel application:** `ravel inspect-config` shows "FROM, the menu entry
+NAME, as the decision chooses it". The section *`ravel inspect-config`* of
+the skill discovery specification states that stand-in.
+
+**Check:** For each field of a static report, ask which step gives its value.
+Each field that a later run gives holds a marked stand-in.
+
+### L122. Build the facts of a report once, and render each format from them
+
+`ravel inspect-config` writes the same report as text and as JSON. Its
+specification says that each JSON member holds the facts of its text
+section. Two separate renderers can drift, and no reader of one output
+notices a fact that only the other output holds.
+
+When one command writes two formats of one report, build the facts once as
+data. Then render each format from that data.
+
+**Source:** Session evidence, `inspect-config-routes-k49`, on 2026-11-28.
+
+**Ravel application:** `crates/ravel/src/skills/inspect.rs` and
+`inspect_kinds.rs` build the sections Configuration, Harness entries, Budgets
+and Kinds as JSON facts, and the text renders those facts. The three skill
+sections of `skill-sources-k23` still have two renderers.
+
+**Check:** Search each text renderer for a value that it reads from a source
+other than the shared facts.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

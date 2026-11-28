@@ -14,12 +14,12 @@
 //! | Frame | From | Fields |
 //! |---|---|---|
 //! | `hello` | worker | `protocol`, `packageVersion`, `buildId`, and the runtime fields that the language's `Language` names, such as `language`, `luaVersion` and `mluaVersion` |
-//! | `evaluate` | front | `protocol`, `entry`, `source`, `request`, `bounds`, and `selectContext` when the front has a context to hand the selection step |
+//! | `evaluate` | front | `protocol`, `entry`, `source`, `request`, `bounds`, and `selectContext` when the front has a context to hand the selection step. Static inspection adds `mode` `inspect`, which only the Lua worker reads: it runs the load phase only |
 //! | `host` | worker | `call` (`read_text`, `read_json`, `import`, `env`, `harnesses`, `remaining`, or `run_harness`), `phase`, and where the call was made: `file`, `line`, `column`. A read or an import adds `path`, a read also `maxBytes`, an import `from`, and `env` adds `name`. A harness run adds `harness`, `args`, and when the script gave them `stdin` and `timeoutMs`. The two discovery calls add nothing. |
 //! | `reply` | front | The answer to one `host` frame: `status` `ok` with the value, or `error` with `code`, `message` and `name`. |
 //! | `context` | worker | `value`: what `load_context` returned, or `oversize`: its encoded size when that passes the context budget |
 //! | `delivered` | front | `context`: the context the selection step receives, with its measured sources |
-//! | `selection` | worker | `version`: the configuration script's version. `result`: the JSON form of the selection |
+//! | `selection` | worker | `version`: the configuration script's version. `result`: the JSON form of the selection, or under `mode` `inspect` the inspection document, whose `status` is `inspected` |
 //! | `failure` | worker | `failure`: a [`ScriptFailure`] |
 //!
 //! A host function is a blocking call in the worker. The worker sends one `host`

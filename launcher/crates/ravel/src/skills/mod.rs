@@ -18,6 +18,7 @@ pub mod delivery;
 mod dir;
 pub mod form;
 pub mod inspect;
+mod inspect_kinds;
 mod installed;
 pub mod launch;
 mod metadata;

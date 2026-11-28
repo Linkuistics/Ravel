@@ -182,6 +182,14 @@ pub fn config(kit: &Kit, value: &Lua_) -> Result<Config, Problem> {
     })
 }
 
+/// Each kind of `kinds` with its route value, in the byte order of the
+/// names. The check of the configuration table admitted each one.
+pub fn kinds(config: &Config) -> Result<Vec<(String, Lua_)>, Problem> {
+    Ok(string_fields(&config.kinds, "kinds", "kinds.")?
+        .into_iter()
+        .collect())
+}
+
 /// The selection document of a selected route with its skill selection: each
 /// field the route carries, or else the default of the configuration table,
 /// or else an empty array. The fields move into one member `skills`, so the

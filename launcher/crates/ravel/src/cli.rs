@@ -46,22 +46,28 @@ Examples:
   ravel preview-session --kind check --config ./config.lua --prompt-file ./prompt.txt --json"
     )]
     PreviewSession(Box<RunArgs>),
-    /// Show the skills that a Lua configuration can select, read in place, without a function call, a harness run or a cache object
+    /// Show the routes and the skills of a Lua configuration from its load phase, without a function call, a harness run or a cache object
     #[command(
-        after_help = "Static inspection of a Lua configuration. The command finds the configuration entry as start-session does, and it reads the settings with skills version 2. It lists the namespaces of the owner skill directory ~/.config/ravel/skills, of the default skill directory and of the configured sources. It reads each skill file in place and shows its identifier, its source, its description, its hooks and each key outside the form. It lists each invalid skill and each entry that is not a skill or a namespace, with the reason.
+        after_help = "Static inspection of a Lua configuration. The command finds the configuration entry as start-session does, and it reads the settings with skills version 2. It runs the load phase of the configuration in the Lua worker, with its measured reads. It lists the namespaces of the owner skill directory ~/.config/ravel/skills, of the default skill directory and of the configured sources, and it reads each skill file in place.
 
 It calls no function of the configuration, runs no harness, captures no source, writes no cache object and creates no result channel.
 
-Output: the report on stdout. With --json, one object with schemaVersion 1 and the members configuration, namespaces, skills and invalid. The status is 0 when the command reports, also with invalid skills. It is 2 for a command-line or settings problem, or beside an entry in a language without the skill form, and 3 when the configuration entry cannot be found or read.
+Output: the report on stdout, in the sections Configuration, Harness entries, Budgets, Kinds, Namespaces, Skills and Invalid entries. Configuration shows the entry, its language, its version, its modules with their digests and the reads of the load phase. Harness entries shows each entry with its program, its adapter and whether the program resolves. Budgets shows the harness-run budget and the whole deadline. Kinds shows each kind in name order, then otherwise, with its route value: a route table with its skill selection, its limitations and any refusal that a launch would give, \"computed by the function at FILE:LINE\", a decision with its menu, or a refusal. Skills shows each skill with its identifier, its source, its description, its hooks and each key outside the form. Invalid entries shows each invalid skill and each entry that is not a skill or a namespace, with the reason. With --kind, Kinds shows the route of that kind only, and Skills the skills that its skill selection names. With --json, one object with schemaVersion 1 and the members configuration, harnesses, budgets, kinds, namespaces, skills and invalid. What the configuration script prints goes to stderr.
+
+The status is 0 when the command reports, also with invalid skills and refusals to come. It is 2 for a command-line or settings problem, or beside an entry in a language without the skill form, and 3 when the configuration entry cannot be found or read or its load phase fails.
 
 Examples:
   ravel inspect-config
+  ravel inspect-config --kind impl
   ravel inspect-config --config ./config.lua --json"
     )]
     InspectConfig {
         /// Inspect this configuration entry instead of the default entry in ~/.config/ravel; relative to the current directory
         #[arg(long, value_name = "PATH")]
         config: Option<PathBuf>,
+        /// Show the route that a launch of this kind would take, and only the skills that its skill selection names
+        #[arg(long, value_name = "TEXT")]
+        kind: Option<String>,
         /// Print one JSON object, and render a failure as a JSON failure document on stderr
         #[arg(long)]
         json: bool,

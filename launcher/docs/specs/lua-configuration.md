@@ -772,9 +772,20 @@ The table gives what static inspection shows for each route value:
 | Decision | The deciding model, the menu with names, descriptions and routes, `sees`, the fallback or "none: refuses", and the cost of one harness run |
 | Refusal | The code and the message |
 
-For a decision, static inspection warns when `budgets.harnessRuns` is 0. It
-also warns when the deadline that remains after the reserve is under
-`timeoutMs`.
+For a decision, static inspection warns when `budgets.harnessRuns` is 0,
+with the code `decision_no_budget`. It also warns when the deadline that
+remains after the reserve is under `timeoutMs`, with the code
+`decision_short_deadline`.
+
+Static inspection asks the Lua worker for the load phase only. Its evaluate
+frame then carries the member `mode` with the value `inspect`. The worker
+runs the load phase and checks the configuration table, as a launch does.
+Then it describes each route value and stops. It calls no function of the
+table, so it receives no request and no context.
+
+Its result frame holds the
+inspection document, whose `status` is `inspected`. A launch refuses that
+status, because a selection is `selected` or `refused`.
 
 **The evaluated preview**, `ravel preview-session`, evaluates one request and
 launches nothing. It runs every phase with real host calls, harness runs
