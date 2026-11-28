@@ -18,10 +18,10 @@ give the order of the steps. The sequence view starts at its first message.
 
 | View | What it shows |
 |---|---|
-| [Layers and where they live](http://127.0.0.1:8770/#diagram-layers) | One skill directory, thin entries for each harness, the hook core, the checker and the state directory |
+| [Layers and where they live](http://127.0.0.1:8770/#diagram-layers) | One skill directory with its hooks, Ravel's hook command, the hook core, the checker and the state directory |
 | [The four events](http://127.0.0.1:8770/#diagram-events) | What each event sends back to the harness, and why a reply's hook prints nothing |
 | [Precedence and its markers](http://127.0.0.1:8770/#diagram-precedence) | The order, and the marker that records each departure from it |
 | [Lazy conversion](http://127.0.0.1:8770/#diagram-conversion) | The never-convert classes, the large-document fallback and the `jj split` step |
 | [What the off file reaches](http://127.0.0.1:8770/#diagram-switch) | The layers that stop at their next event, and the text that no hook can reach |
 | [Reply log records](http://127.0.0.1:8770/#diagram-log) | One file for each session, with start and reply records and no reply text |
-| [Layers per harness](http://127.0.0.1:8770/#diagram-harness-map) | The layers that Claude Code, Codex and Pi get, and Gemini CLI's skill-only scope |
+| [Layers per harness](http://127.0.0.1:8770/#diagram-harness-map) | The layers that Ravel runs on Claude Code and Codex, and the routes that refuse the skill |

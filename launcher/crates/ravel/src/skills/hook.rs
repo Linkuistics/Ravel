@@ -8,7 +8,7 @@
 //! missing record, a malformed payload and a failing handler add nothing, and
 //! the exit status is always 0.
 
-use std::io::{Read as _, Write as _};
+use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
 use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -26,6 +26,9 @@ const PAYLOAD_BYTES: u64 = 8 * 1024 * 1024;
 const RECORD_BYTES: u64 = super::delivery::RECORD_BYTES;
 /// The bound of the context that one handler adds, in characters.
 const CONTEXT_CHARS: usize = 10_000;
+/// The bytes at the end of a Claude Code transcript that the command reads to
+/// find the model of a reply.
+const TRANSCRIPT_TAIL_BYTES: u64 = 1024 * 1024;
 /// The bytes of standard output that the command reads from one handler.
 /// More output is no context, so it adds nothing.
 const OUTPUT_BYTES: u64 = 256 * 1024;
@@ -138,7 +141,8 @@ fn read_record(path: &Path) -> Option<Value> {
 /// (docs/specs/skill-discovery.md, "Hooks" and "Hooks on each harness").
 /// Gemini CLI 0.71.1 reports the reply of `AfterAgent` as `prompt_response`,
 /// and the input of `write_file` and `replace` holds `file_path`
-/// (docs/hooks/reference.md of its bundle).
+/// (docs/hooks/reference.md of its bundle). Claude Code names the model only
+/// on `SessionStart`, so a reply event takes the model from its transcript.
 fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, Value>) -> Value {
     let text = |name: &str| -> Value {
         payload
@@ -195,6 +199,12 @@ fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, 
         ("reply" | "delegate-reply", _) => text("last_assistant_message"),
         _ => Value::Null,
     };
+    let model = match (event, channel, text("model")) {
+        ("reply" | "delegate-reply", Channel::ClaudeCode, Value::Null) => {
+            transcript_model(payload).map_or(Value::Null, |model| json!(model))
+        }
+        (_, _, model) => model,
+    };
     json!({
         "schemaVersion": 1,
         "event": event,
@@ -207,8 +217,43 @@ fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, 
         "cwd": cwd,
         "paths": paths,
         "reply": reply,
-        "model": text("model"),
+        "model": model,
     })
+}
+
+/// The model of the last assistant entry in the tail of the transcript of a
+/// Claude Code reply event, or `None`. `SubagentStop` names the transcript of
+/// the delegate in `agent_transcript_path`, and `Stop` names the transcript of
+/// the session in `transcript_path`. Only `SessionStart` can carry `model`
+/// (https://code.claude.com/docs/en/hooks, "Common input fields",
+/// "SubagentStop input"). Each line of a transcript is one JSON entry, and an
+/// assistant entry holds the model in `message.model`. A synthetic entry names
+/// no real model.
+fn transcript_model(payload: &serde_json::Map<String, Value>) -> Option<String> {
+    let path = ["agent_transcript_path", "transcript_path"]
+        .iter()
+        .find_map(|name| payload.get(*name).and_then(Value::as_str))?;
+    let mut file = std::fs::File::open(path).ok()?;
+    let length = file.metadata().ok()?.len();
+    file.seek(SeekFrom::Start(
+        length.saturating_sub(TRANSCRIPT_TAIL_BYTES),
+    ))
+    .ok()?;
+    let mut bytes = Vec::new();
+    file.take(TRANSCRIPT_TAIL_BYTES)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    // The tail can begin in the middle of a line, which then does not parse.
+    String::from_utf8_lossy(&bytes)
+        .lines()
+        .rev()
+        .filter(|line| line.contains("\"assistant\""))
+        .filter_map(|line| serde_json::from_str::<Value>(line).ok())
+        .find_map(|entry| {
+            let model = entry["message"]["model"].as_str()?;
+            (entry["type"] == "assistant" && !model.is_empty() && model != "<synthetic>")
+                .then(|| model.to_owned())
+        })
 }
 
 /// The paths of the files that a patch of `apply_patch` adds or updates, in
@@ -387,6 +432,71 @@ mod tests {
             &payload(json!({"last_assistant_message": "done"})),
         );
         assert_eq!(reply["reply"], "done");
+        assert_eq!(reply["model"], Value::Null);
+    }
+
+    #[test]
+    fn a_claude_code_reply_takes_the_model_from_its_transcript() {
+        let dir = tempfile::tempdir().unwrap();
+        let session = dir.path().join("session.jsonl");
+        let delegate = dir.path().join("agent.jsonl");
+        let entry = |kind: &str, model: &str| {
+            json!({"type": kind, "message": {"role": kind, "model": model}}).to_string()
+        };
+        std::fs::write(
+            &session,
+            [
+                entry("assistant", "claude-old"),
+                entry("assistant", "claude-opus-5-5"),
+                entry("user", "not-a-model"),
+                entry("assistant", "<synthetic>"),
+                "{\"type\": \"assistant\", broken".to_owned(),
+            ]
+            .join("\n"),
+        )
+        .unwrap();
+        std::fs::write(&delegate, entry("assistant", "claude-haiku-5-5")).unwrap();
+        let session = session.to_str().unwrap();
+        let delegate = delegate.to_str().unwrap();
+
+        let reply = hook_object(
+            Channel::ClaudeCode,
+            "reply",
+            &payload(json!({"transcript_path": session})),
+        );
+        assert_eq!(reply["model"], "claude-opus-5-5");
+        let delegate_reply = hook_object(
+            Channel::ClaudeCode,
+            "delegate-reply",
+            &payload(json!({"transcript_path": session, "agent_transcript_path": delegate})),
+        );
+        assert_eq!(delegate_reply["model"], "claude-haiku-5-5");
+        // A model in the payload comes first, and only a reply event reads
+        // the transcript.
+        let named = hook_object(
+            Channel::ClaudeCode,
+            "reply",
+            &payload(json!({"transcript_path": session, "model": "m"})),
+        );
+        assert_eq!(named["model"], "m");
+        let prompt = hook_object(
+            Channel::ClaudeCode,
+            "prompt",
+            &payload(json!({"transcript_path": session})),
+        );
+        assert_eq!(prompt["model"], Value::Null);
+        let codex = hook_object(
+            Channel::Codex,
+            "reply",
+            &payload(json!({"transcript_path": session})),
+        );
+        assert_eq!(codex["model"], Value::Null);
+        let missing = hook_object(
+            Channel::ClaudeCode,
+            "reply",
+            &payload(json!({"transcript_path": dir.path().join("absent").to_str().unwrap()})),
+        );
+        assert_eq!(missing["model"], Value::Null);
     }
 
     #[test]

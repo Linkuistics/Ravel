@@ -1125,7 +1125,7 @@ harness:
 | `source` | `source`, with `fork` as `resume` | `source`, with `fork` as `resume` | `source`: `startup`, `resume` or `clear` |
 | `paths` | `tool_input.file_path` or `tool_input.notebook_path` | The file headers of the patch text, for an added, updated or moved file | The path in the input of the write tool |
 | `reply` | `last_assistant_message` | `last_assistant_message` | The response that `AfterAgent` reports |
-| `model` | `model` on `SessionStart`, when Claude Code reports it | `model` | `null` |
+| `model` | `model` on `SessionStart`, when Claude Code reports it. For a reply event, the model of the last assistant entry in the tail of `agent_transcript_path` or `transcript_path` | `model` | `null` |
 
 Each adapter reads the payload names of the harness version that its smoke
 task names. The trial of `gemini-cli-trial` checks the names of the

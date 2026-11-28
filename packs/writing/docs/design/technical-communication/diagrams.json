@@ -46,7 +46,7 @@
       "renderer": "svg",
       "source": "layers.d2",
       "rendered": "layers.svg",
-      "caption": "Everything ships in one skill directory, except each harness's own entry file (Claude Code requires hooks.json at the plugin root). Entries are thin and never change shape, because Codex trust is a hash of the entry. The hook core reads the off file first on every event, then injects the always-on text or calls the checker. The checker alone writes the reply log."
+      "caption": "Everything ships in one skill directory. The skill declares its hooks in the front matter of SKILL.md, and Ravel runs ravel skills hook for each native event of Claude Code or Codex. That command gives the hook core one hook object on every harness. The hook core reads the off file first on every event, then injects the always-on text or calls the checker. The checker alone writes the reply log."
     },
     {
       "id": "events",
@@ -100,7 +100,7 @@
       "renderer": "svg",
       "source": "harness-map.d2",
       "rendered": "harness-map.svg",
-      "caption": "Green: a layer the harness gets. Grey: the fallback, where the model runs the checker itself. Codex layers run only after the human trusts its hooks plugin once; until then Codex is skill only."
+      "caption": "Green: a layer that Ravel runs in a session on that harness. Grey: Ravel refuses a session there that applies the skill, because the harness cannot carry each handler. A kind on such a route can still offer the skill as available, and then the model runs the checker itself."
     }
   ]
 }

@@ -17,5 +17,14 @@ tasks:
       - mise exec -C packs/engineering -- task check
       - mise exec -C packs/research -- task check
       - mise exec -C packs/writing -- task check
+      - task: check:pack-form
       - mise exec -C universal-grammar/core -- task check
       - mise exec -C universal-grammar/visualiser -- task check
+
+  check:pack-form:
+    desc: Check that the four skill packs use Ravel's one skill form through a development build of Ravel, then run the controls that must fail
+    cmds:
+      # The check reads the packs through Ravel, so it spans two components.
+      # Each command still runs in its own component's tool environment.
+      - mise exec -C launcher -- cargo build --locked -p ravel
+      - mise exec -C packs -- python3 -I scripts/pack-form.py ../launcher/target/debug/ravel --controls

@@ -26,7 +26,7 @@ the model uses it.
 The skill leaves code, commands, tool output, quotations, file names and
 identifiers alone. Licences and released history stay as they are.
 
-Four layers run on a harness that allows hooks.
+Four layers run in each session that Ravel starts with the skill applied.
 
 | Layer | What it does |
 |---|---|
@@ -43,13 +43,19 @@ The log scores replies instead.
 
 | Harness | What you get |
 |---|---|
-| Claude Code | The skill and all four layers |
-| Codex | The skill. All four layers once you trust the hooks plugin |
-| Pi | The skill and all four layers, through an extension |
-| Gemini CLI | The skill only, when its user points Gemini CLI to the skill directory |
+| Claude Code | The skill and all four layers, in a session that Ravel starts |
+| Codex | The skill and all four layers, in a session that Ravel starts |
+| Gemini CLI and every other harness | No layer. Ravel refuses a session there that applies the skill |
+| A session that you start without Ravel | No layer |
 
 Where no layer runs, the model checks a document itself. The skill tells it to
 run the checker before it sends a document.
+
+The skill declares its layers as hooks in its own front matter. Ravel runs
+those hooks on Claude Code and Codex. Gemini CLI cannot run the instruction,
+and it cannot log the replies of a subagent. Other harnesses run no hook. So
+Ravel refuses there rather than drop a layer. A kind on such a route can still
+offer the skill as available, without a layer.
 
 ## Install
 
@@ -68,54 +74,32 @@ before the first install. Ravel 2 delivers the skill, and Ravel 1.x delivers
 none.
 
 `brew upgrade` keeps the skill current. The [README](../README.md#install) of
-this repository states the details. The layers are in hook adapters, which
-you register in each harness yourself, as follows.
+this repository states the details.
 
-**Claude Code.** Run these commands once:
+**The layers.** Apply the skill in your Lua configuration, and route each kind
+that applies it to Claude Code or Codex. You register nothing in a harness.
 
-```sh
-claude plugin marketplace add "$(brew --prefix)/opt/grove"
-claude plugin install technical-communication-hooks@writing-hooks
+```lua
+applied = { "writing:technical-communication" },
 ```
 
-The hooks plugin holds no skill. Start a new session. The layers are on. The
-plugin runs from Grove's keg through the stable `opt` path, so an upgrade of
-Grove needs no new command.
+Claude Code runs the hooks of an interactive session only after you accept
+the workspace trust dialog. Codex needs no trust step, because Ravel declares
+the trust of its own hooks.
 
-**Codex.** Nothing in this repository writes trust into your configuration.
-Run these commands after each installation or upgrade of Grove:
-
-```sh
-# 1. Add the marketplace of Grove's keg.
-codex plugin marketplace add "$(brew --prefix)/opt/grove"
-
-# 2. Install the plugin. This copies the skill directory into Codex's cache.
-codex plugin add technical-communication@writing-hooks
-```
-
-Then start `codex`. Codex shows a "Hooks need review" prompt. Choose "Trust
-all and continue". You can also run `/hooks` and trust each
-`technical-communication` entry. Do not choose "Continue without trusting".
-
-Before you trust the plugin, Codex has the skill and no layer runs.
-`codex exec` skips an untrusted entry and says nothing.
-
-Codex stores the path of the versioned keg, and its trust covers the bytes of
-the plugin. After an upgrade of Grove, run both commands and the review again.
-
-**Pi.** Run this command once:
+**An earlier registration.** An earlier Grove asked you to register a hooks
+plugin in each harness. Uninstall it, or a session that Ravel starts runs each
+hook twice:
 
 ```sh
-ln -s "$(brew --prefix)/share/ravel/skills/writing/craft/technical-communication/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/
+claude plugin uninstall technical-communication-hooks@writing-hooks
+claude plugin marketplace remove writing-hooks
+codex plugin remove technical-communication@writing-hooks
+codex plugin marketplace remove writing-hooks
+rm ~/.pi/agent/extensions/technical-communication.ts
 ```
 
-The link resolves through Homebrew's shared directory each time Pi loads the
-extension. Restart Pi once after the link first exists. Pi asks for no trust.
-To start Pi without any extension for one run, use `pi -ne`.
-
-**Gemini CLI.** No layer runs there. Ravel starts no Gemini CLI session, so
-Gemini CLI finds no skill by itself. Its user can point it to the skill
-directory that `ravel skills resolve` lists.
+Skip each command for a harness where you made no registration.
 
 ## Turn it off and on
 

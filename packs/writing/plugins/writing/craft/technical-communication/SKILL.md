@@ -2,6 +2,21 @@
 name: technical-communication
 description: Controlled-English writing rules, modelled on ASD-STE100, for all natural language a model writes. Use when the always-on technical-communication instruction is in context, or when the human asks for controlled English.
 harnesses: [any]
+hooks:
+  session-start:
+    run: [scripts/tc-hook]
+  delegate-start:
+    run: [scripts/tc-hook]
+  prompt:
+    run: [scripts/tc-hook]
+    timeoutMs: 5000
+  after-write:
+    run: [scripts/tc-hook]
+    timeoutMs: 15000
+  reply:
+    run: [scripts/tc-hook]
+  delegate-reply:
+    run: [scripts/tc-hook]
 ---
 
 # technical-communication

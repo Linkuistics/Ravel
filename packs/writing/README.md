@@ -35,68 +35,37 @@ these parts:
 - `always-on/`: the instruction and the reminder that the hooks send.
 - `scripts/`: the checker `ste-lint.py`, the hook core `tc_hook.py` and the
   hook guard `tc-hook`.
-- `harnesses/`: the Codex hooks file and the Pi extension.
-- `.claude-plugin/plugin.json` and `hooks/hooks.json`: the manifest and the
-  hooks of the Claude Code hooks plugin.
-- `.codex-plugin/plugin.json`: the manifest of the Codex hooks plugin.
 - `LICENSES/`: the licence of the vendored checker.
 
-## Hooks plugins
+Its `SKILL.md` also declares the hooks of the always-on layers in its front
+matter.
+
+## Hooks
 
 The always-on layers of `technical-communication` run as hooks. A hook is a
-command that the harness runs at an event, such as the start of a session. Two
-hooks plugins deliver them. Both plugins have the skill directory
-`plugins/writing/craft/technical-communication` as their root, so each hook
-runs `scripts/tc-hook` of that directory.
+command that runs at an event of the session, such as its start. The skill
+declares one handler for each of the six events of Ravel's skill form, in the
+front matter of its `SKILL.md`. Each handler is `run: [scripts/tc-hook]`.
 
-| Harness | Plugin | Manifest | Hooks file |
-| --- | --- | --- | --- |
-| Claude Code | `technical-communication-hooks` | `.claude-plugin/plugin.json` | `hooks/hooks.json`, which Claude Code reads by default |
-| Codex | `technical-communication` | `.codex-plugin/plugin.json` | `harnesses/codex/hooks.json`, which the manifest names |
-
-Neither plugin holds a skill. Ravel delivers the skill itself.
-
-The Claude Code manifest lists `"skills": []`. Claude Code loads a plugin root
-that holds `SKILL.md`, with no `skills/` directory and no `skills` key, as one
-skill. The empty list stops that, so the hooks plugin adds no second
-`technical-communication` skill. A Ravel user enables this plugin alone and
-receives the hooks without a native copy of the skill.
-
-The Codex manifest names its hooks file. Codex reads the default
-`hooks/hooks.json` only when the manifest has no `hooks` field. The field
-therefore keeps Codex away from the Claude Code hooks file in the same root.
-
-The writing plugin lists `technical-communication-hooks` in its
-`dependencies` and declares no hook. No route installs the writing plugin, so
-its manifest is layout metadata. `task check:hooks` still checks that each
-hook runs once in each combination of the two plugins.
-
-Each harness adds a hooks plugin only from a marketplace. Grove's Homebrew keg
-holds the marketplace files at its root, with the name `writing-hooks` for
-both harnesses. Codex resolves a `local` source only inside its marketplace
-root, so the file must lie above the skill directory in the keg. This
-repository therefore holds no marketplace file. [Install](#install) gives the
-commands that register the files.
+Ravel runs those hooks in each session that applies the skill, on Claude Code
+or Codex. Ravel refuses such a session on Gemini CLI and on a command route,
+because those routes cannot carry each handler. The pack holds no manifest and
+no hook file for any harness. The
+[user guide](docs/TECHNICAL-COMMUNICATION.md) states the layers on each harness.
 
 ## Layout
 
-The source directory is `plugins/writing`. It is the Claude Code plugin root
-and the Ravel source directory. It has two roots:
+The source directory is `plugins/writing`. It is the Ravel source directory,
+and it has two roots:
 
 - `skills` holds the four kind skills and the family skill.
 - `craft` holds the two craft skills.
 
-The directory `craft/technical-communication` is also the root of the two
-hooks plugins in [Hooks plugins](#hooks-plugins).
+Ravel reads both roots. `plugins/writing/PROVENANCE.md` holds the sources of
+the craft skills.
 
-The plugin manifest lists `"skills": ["./craft/"]`. Claude Code scans `skills/`
-by default and adds `craft/`. `plugins/writing/PROVENANCE.md` holds the sources
-of the craft skills.
-
-The repository root holds the files that the pack does not deliver. They are
-this README, the licence, the Taskfile and the documents in `docs/`. The
-scripts in `scripts/` are also there. They are the Pi load check and the hook
-count.
+The pack directory holds the files that the pack does not deliver. They are
+this README, the licence, the Taskfile and the documents in `docs/`.
 
 Grove's external pack contract, `docs/specs/external-pack-contract.md` in the
 Grove repository, states the layout, the references between skills and the
@@ -123,8 +92,9 @@ from Grove with the skills, at the same paths.
 The finished evaluation records keep their bytes. Four scripts in the
 evaluation directory read the skill, and they now name its path in this pack:
 the three `harness.sh` files under `enabled/` and
-`refinement-regression/template-test.sh`. The template test also reads the
-plugin manifest of this pack.
+`refinement-regression/template-test.sh`. The template test also read the
+plugin manifest of this pack. The skill form removed that manifest, so the last
+assertion of the template test no longer holds.
 
 ## Install
 
@@ -161,38 +131,14 @@ Ravel 1.x, use the keg-only `ravel@2` for each Grove invocation.
 [Skills](https://github.com/Linkuistics/grove#skills) in Grove's README gives
 the commands and the upgrade order.
 
-### Hook adapters
+### Hooks
 
-Ravel installs no hook. Register the hook adapters of Grove's keg once in each
-harness. These are the documented commands, which the formula's caveats also
-print.
-
-Claude Code, once:
-
-```sh
-claude plugin marketplace add "$(brew --prefix)/opt/grove"
-claude plugin install technical-communication-hooks@writing-hooks
-```
-
-The installation enables the plugin. No option installs a plugin disabled, so
-a user who wants the plugin off runs `claude plugin disable` next.
-
-Codex, after each installation or upgrade of Grove:
-
-```sh
-codex plugin marketplace add "$(brew --prefix)/opt/grove"
-codex plugin add technical-communication@writing-hooks
-```
-
-Then start `codex` once and choose "Trust all and continue" at its hook
-review. Codex stores the path of the versioned keg and copies the plugin into
-its cache. An upgrade therefore needs both commands and the review again.
-
-Pi, once:
-
-```sh
-ln -s "$(brew --prefix)/share/ravel/skills/writing/craft/technical-communication/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/
-```
+Ravel runs the hooks, and you register nothing in a harness. Apply
+`writing:technical-communication` in the Lua configuration, and route each
+kind that applies it to Claude Code or Codex. An earlier Grove asked you to
+register a hooks plugin in each harness. The
+[user guide](docs/TECHNICAL-COMMUNICATION.md#install) gives the commands that
+uninstall it, because a session would otherwise run each hook twice.
 
 ### Development
 
@@ -215,33 +161,21 @@ of Grove, under `.cache/grove/`. The `Taskfile.yml` variable `GROVE_COMMIT`
 names that Grove commit. The variable `GROVE_REPOSITORY` names the public Grove
 repository.
 
-- `task check:plugin` checks both Claude Code plugins with
-  `claude plugin validate`: the writing plugin, with the craft skills of
-  `craft/`, and the hooks plugin.
-- `task check:hooks` runs `scripts/hook-count.py`. The script counts the hook
-  declarations of three installations: the writing plugin alone, the hooks
-  plugin alone, and both. For each plugin, it reads the default
-  `hooks/hooks.json`, the manifest's `hooks` field and the dependencies, as
-  Claude Code does. Each installation must give one declaration for each of
-  the six hooks. The script also checks the empty `skills` list and the hooks
-  field of the Codex manifest. Its controls then mutate scratch copies of the
-  pack, for example with a second declaration, and each control must fail.
-  The `grove` plugin is a dependency of the writing plugin, and the task reads
-  it from the Grove checkout.
 - `task check:tc-checker` runs the self-test of the checker `ste-lint.py`.
-- `task check:tc-hook-lint` runs ShellCheck on the hook guard `tc-hook` and on
-  the Pi load check.
-- `task check:tc-pi` loads the Pi extension in a real Pi, with no model
-  request. It checks that the extension writes a start record. Its controls
-  check that the off file stops that record and that Pi reports an extension
-  that cannot load. The script skips when Pi is not installed, but
-  `packs/mise.toml` supplies Pi.
+- `task check:tc-hook-lint` runs ShellCheck on the hook guard `tc-hook`.
 - `task check:conformance` checks the pack alone, then the aggregate of
   Grove's core and this pack. Conformance covers only the kind skills in
   `skills/`. It does not read `craft/`.
 
-The three `check:tc-*` tasks are the checks of `technical-communication`. They
+The two `check:tc-*` tasks are the checks of `technical-communication`. They
 came from Grove's `scripts/check.sh` and need no Grove checkout.
+
+The root task `check:pack-form` of the Ravel repository checks the hooks. It
+reads the four packs through a development build of Ravel. It requires the six
+`run` handlers, and it runs each handler against a read-only and a writable
+copy of the skill. A session on a fake Claude Code then runs the hooks that
+Ravel declares. Its controls mutate copies of the packs, and each control must
+fail.
 
 `GROVE_COMMIT` names Grove commit `ca7f6c685209da7d0d86a4f8b51fad06114115ef`.
 That commit adds the document contract, the figure contract and the house
@@ -256,8 +190,8 @@ each editorial skill and each moved rule once.
 | --- | --- |
 | `technical-communication` | `python3`, version 3.9 or later, for the checker and the hook core. A POSIX `/bin/sh` for the hook guard `tc-hook` |
 | `writing-code-walkthroughs` | None |
-| The hooks plugins | `python3` and `/bin/sh`, as for `technical-communication`. Each hook runs `/bin/sh scripts/tc-hook` |
-| `task check` | Bash, Git, Task, Python 3 and ShellCheck. Claude Code for `check:plugin`, and Pi for `check:tc-pi`. Each of those two skips when its tool is not installed |
+| The hooks | `python3` and `/bin/sh`, as for `technical-communication`. Ravel runs `scripts/tc-hook` as a program |
+| `task check` | Bash, Git, Task, Python 3 and ShellCheck |
 | `task design:technical-communication:render` | D2 |
 
 The scripts of the evaluation records name further tools, such as Codex, Ruby
@@ -351,6 +285,12 @@ that name. The commit also made these changes:
   routes from Grove's keg.
 - The descriptions of the two hooks plugin manifests and a comment of the Pi
   extension name Ravel and the keg in place of Grove's installer.
+
+The conversion to Ravel's one skill form removed both hooks plugins, with
+their manifests and hooks files, and the Pi extension. It also removed the
+writing plugin's manifest, `scripts/hook-count.py`, `scripts/hook-writes.py`
+and `scripts/pi-extension-load.test.sh`. The front matter of the skill now
+declares the hooks, and the hook core reads Ravel's hook object.
 
 The dated records keep their bytes. They are the publication review, the
 harness survey and the evaluation records.

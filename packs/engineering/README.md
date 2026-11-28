@@ -51,14 +51,14 @@ that section with Grove's text.
 
 ## Layout
 
-The source directory is `plugins/engineering`. It is the Claude Code plugin
-root and the Ravel source directory. It has two roots:
+The source directory is `plugins/engineering`. It is the Ravel source
+directory, in Ravel's one skill form, with no harness manifest. It has two
+roots:
 
 - `skills` holds the six kind skills.
 - `craft` holds the nine craft skills.
 
-The plugin manifest lists `"skills": ["./craft/"]`. Claude Code scans `skills/`
-by default and adds `craft/`. `plugins/engineering/PROVENANCE.md` holds the
+Ravel reads both roots. `plugins/engineering/PROVENANCE.md` holds the
 sources of the craft skills. The repository root holds the files that the pack
 does not deliver: this README, the licence, the Taskfile and the doubt check in
 `scripts/`.
@@ -122,9 +122,6 @@ checkout of Grove, under `.cache/grove/`. The `Taskfile.yml` variable
 `GROVE_COMMIT` names that Grove commit. The variable `GROVE_REPOSITORY` names
 the public Grove repository.
 
-- `task check:plugin` checks the Claude Code plugin with
-  `claude plugin validate`, which covers the manifest and the craft skills of
-  `craft/`.
 - `task check:doubt` checks the composition of `doubt-driven-development` with
   Grove. `scripts/doubt-composition.sh` holds the skill's half of seven
   assertions that Grove's tests moved to this pack. Each assertion also reads
@@ -136,7 +133,9 @@ the public Grove repository.
   Grove's core and this pack. Conformance covers only the kind skills in
   `skills/`. It does not read `craft/`.
 
-`check:plugin` and `check:doubt` are the checks of the craft skills.
+`check:doubt` is the check of the craft skills. The root task
+`check:pack-form` of the Ravel repository checks that every skill of the pack
+uses Ravel's one skill form, through a development build of Ravel.
 
 `GROVE_COMMIT` names Grove commit `f45c5a53796f2a5bf634fec340cb0d7aef63e184`,
 which removed Grove's own copies of these skills. The pack passes alone, and
@@ -161,8 +160,7 @@ it uses.
 | `coding-style-typescript` | TypeScript, Biome and vitest. Node.js, pnpm or Bun as the project configures |
 | `using-codebase-memory` | `codebase-memory-mcp`. The skill names the version that its behaviour notes describe |
 
-The checks of this repository need Bash, Git, Task and, for `check:plugin`,
-Claude Code.
+The checks of this pack need Bash, Git and Task.
 
 ## Provenance
 

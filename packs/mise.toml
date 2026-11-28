@@ -12,15 +12,10 @@ task = "3.54.0"
 # Grove's conformance runner and the pack scripts run under bash. macOS ships
 # only bash 3.2 in /bin.
 "conda:bash" = "5.3"
-# claude checks the manifests of the Claude Code plugins.
-claude = "2.1.322"
-# python3 runs the hook checks, the technical-communication checker and its
-# hook, and the server of the design views.
+# python3 runs the pack form check, the technical-communication checker and
+# its hook, and the server of the design views.
 python = "3.15.2"
-# shellcheck lints the technical-communication hook guard and the Pi load check.
+# shellcheck lints the technical-communication hook guard.
 shellcheck = "0.11.0"
-# pi loads the technical-communication Pi extension in check:tc-pi and
-# check:hook-writes.
-pi = "0.84.2"
 # d2 renders the technical-communication design views.
 d2 = "0.9.0"

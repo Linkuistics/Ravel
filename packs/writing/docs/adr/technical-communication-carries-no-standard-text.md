@@ -7,8 +7,9 @@ Its name and its description never use the standard's full trademarked title.
 The skill describes itself only as modelled on ASD-STE100.
 
 This binds because publication is a one-way door. The skill ships from a public
-Apache-2.0 repository. Grove's Homebrew keg carries it, Ravel delivers it,
-and the keg's marketplace files list its hooks plugins. Grove published it
+Apache-2.0 repository. Grove's Homebrew keg carries it, and Ravel delivers it.
+The kegs of Grove so far also list its hooks plugins in their marketplace
+files. Grove published it
 earlier from its own public repository, through its Claude Code marketplace
 and its manual installer. The plugin snapshot in each Grove binary up to 22.8
 still holds it.

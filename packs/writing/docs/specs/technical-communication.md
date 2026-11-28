@@ -47,13 +47,13 @@ converts the whole document first, as its own change.
 ### Layers and layout
 
 Everything lives in one skill directory, in the `craft/` root of the writing
-plugin. That directory is also the root of the two hooks plugins. The
-marketplace files that list the hooks plugins are in Grove's Homebrew keg.
+pack. The skill declares its hooks in its own front matter, in Ravel's one
+skill form. The pack holds no manifest and no hook file for any harness.
 
 ```text
 plugins/writing/
 └── craft/technical-communication/
-    ├── SKILL.md                     the skill
+    ├── SKILL.md                     the skill, with its hooks in the front matter
     ├── references/                  one file for each section of the standard's Part 1
     ├── always-on/
     │   ├── instruction.md           sent at session and subagent start
@@ -62,40 +62,21 @@ plugins/writing/
     │   ├── ste-lint.py              the checker (vendored, then extended)
     │   ├── tc-hook                  POSIX sh guard: finds python3, always exits 0
     │   └── tc_hook.py               the hook core
-    ├── .claude-plugin/plugin.json   Claude Code hooks plugin manifest, with "skills": []
-    ├── hooks/hooks.json             Claude Code entry (the plugin root is required)
-    ├── .codex-plugin/plugin.json    Codex manifest; the skill directory is its root
-    ├── harnesses/
-    │   ├── codex/hooks.json         Codex entries
-    │   └── pi/technical-communication.ts   Pi extension
     └── LICENSES/                    the vendored checker's MIT notice
 ```
 
-- **Claude Code's entry is at the root of the hooks plugin**
-  `technical-communication-hooks`, because Claude Code loads always-on plugin
-  hooks only from `hooks/hooks.json` there or from `plugin.json`. A skill's
-  frontmatter hook lasts only while that skill is active. The root of the hooks
-  plugin is the skill directory. Its manifest lists `"skills": []`, so the
-  plugin adds no second copy of the skill. The writing plugin declares the hooks
-  plugin as a dependency and declares no hook. No route installs the writing
-  plugin, and `task check:hooks` checks that each hook still runs once in each
-  combination of the two plugins.
-- **The Codex plugin's root is the skill directory itself.** Its entries then
-  reach the scripts through `${PLUGIN_ROOT}/scripts/`, and they work from
-  Codex's cache, which holds a copy of the whole directory. The directory has no
-  `skills/` subdirectory, so the plugin adds no second copy of the skill.
-- **Each harness adds a plugin only from a marketplace.** Grove's keg holds
-  both marketplace files at its root, with the name `writing-hooks`. Each file
-  lists one plugin, with the skill directory in the keg's `writing` source as
-  its source. Codex resolves a `local` source only inside its marketplace root,
-  so this repository holds no marketplace file. Codex stores the path of the
-  versioned keg, and its cache copy is a snapshot. After an upgrade of Grove,
-  the human adds the marketplace and the plugin again and repeats the hook
-  review. Until then the cached scripts run, and a cached script that lacks a
-  newer harness name does nothing.
-- **The Pi extension finds the skill directory through its own real path.**
-  The documented command links it into `~/.pi/agent/extensions/` from
-  Homebrew's shared skill directory, so its loaded path is the link.
+- **The front matter declares one handler for each of the six events of the
+  form.** Each handler is `run: [scripts/tc-hook]`. The handler of `prompt`
+  has a timeout of 5 seconds, and the handler of `after-write` has 15 seconds.
+  The other handlers keep the default of 10 seconds. Ravel's
+  [skill discovery specification](../../../../launcher/docs/specs/skill-discovery.md#hooks)
+  owns the form.
+- **Each handler is `run`, never `inject`.** Each event checks the off file,
+  and the start and reply events also write the log. An `inject` handler only
+  adds the text of a file, so it would lose the switch and the log.
+- **The hooks run only for an applied skill.** Ravel never runs the hooks of
+  an available skill. The owner's configuration applies the skill to each
+  kind that writes by it.
 - **The rules are laid out for progressive disclosure.** `SKILL.md` holds what
   the model needs for most text. That is the scope and the exclusions, the
   precedence order, spelling, and the text types with their limits. It also
@@ -183,17 +164,16 @@ parent's session identifier, and its records carry its own `agent`. To read the
 whole log: `cat sessions/*.jsonl | jq …`.
 
 Each record is one line. Every record has `v` (1), `kind`, `ts` (UTC, ISO 8601,
-to the second), `harness` (`claude-code`, `codex` or `pi`), `session` and
-`agent` (null for the main thread). The record keeps the session identifier as
-the harness gave it. Only the file name is cleaned. A missing `harness` or
+to the second), `harness`, `session` and `agent` (null for the main thread).
+`harness` is `claude-code` or `codex`, and records from before the skill form
+can also hold `pi`. The record keeps the session identifier as the harness
+gave it. Only the file name is cleaned. A missing `harness` or
 `session` is `unknown`, in the record and in the file name.
 
 - **A start record** (`kind: "start"`) is written each time the instruction is
-  sent. It adds `source`: the harness's own value (`startup`, `resume`,
-  `clear`, `compact` or `fork`), or `subagent`. Pi sends the instruction with
-  every prompt, so it writes a start record only when a session starts, with the
-  source `startup`, `resume` or `fork`. Pi's compaction keeps the system prompt,
-  so on Pi it does not reset `since_start`.
+  sent. It adds `source`: `startup`, `resume`, `clear` or `compact` from the
+  hook object, or `subagent` for a delegate. Ravel gives a forked session the
+  source `resume`, and an unknown native source `null`.
 - **A reply record** (`kind: "reply"`) adds `model` (null when the harness does
   not give it), `seq`, `since_start`, `words`, `hard`, `advisory`, `per_100`,
   `rules`, `exempt` and `checker`.
@@ -218,11 +198,12 @@ and compound tenses) are counted in `rules` and `advisory` but not in
 `per_100`, because they match word shapes, not grammar. A faulty `exempt` marker
 in a reply is a hard `marker` finding, like any other hard finding.
 
-**Where `model` comes from.** Codex's hook payloads carry the model. Claude
-Code's hook payloads do not, so its adapter reads the model of the latest
-assistant entry at the end of the transcript. A subagent has its own transcript.
-When the read fails, the record holds null. The transcript can lag the reply, so
-the first reply after a model change may carry the old name.
+**Where `model` comes from.** The core takes the `model` field of the hook
+object, and Codex's hook payloads carry the model. Claude Code's reply payloads
+do not, so Ravel reads the model of the latest assistant entry at the end of the
+transcript. A subagent has its own transcript. When the read fails, the record
+holds null. The transcript can lag the reply, so the first reply after a model
+change may carry the old name.
 
 **The log stores no reply text and no matched fragment**, and not the reason in
 an exemption marker. To judge a false alarm, the human runs the checker on the
@@ -473,94 +454,57 @@ govern the words inside them, and nothing in that plugin changes.
 
 ### Harness mapping
 
-| Layer | Claude Code | Codex | Pi | Gemini CLI |
-|---|---|---|---|---|
-| Instruction | `SessionStart`, and `SubagentStart` for subagents | `SessionStart` and `SubagentStart`, once trusted | `before_agent_start`, added to the system prompt on each run | None: the skill only |
-| Reminder | `UserPromptSubmit` | `UserPromptSubmit`, once trusted | `before_agent_start`, as a hidden message that Pi saves | None |
-| Document gate | `PostToolUse` on `Write`, `Edit` and `NotebookEdit` | `PostToolUse` on `apply_patch`, with the paths read from the patch's headers | `tool_result` on `write` and `edit` | The model runs the checker |
-| Reply log | `Stop` and `SubagentStop`, from `last_assistant_message` | `Stop` and `SubagentStop`, from `last_assistant_message`, once trusted | `agent_end`, from the run's last assistant message | None |
-| Delivered by | The hooks plugin `technical-communication-hooks` from Grove's keg, which the human registers once | The hooks plugin from Grove's keg, which the human adds and trusts after each upgrade of Grove | A link that the human makes once through Homebrew's shared skill directory | Nothing. The human can point Gemini CLI to the skill directory |
+Ravel maps each form event to a native event of each harness. Each native
+hook runs `ravel skills hook`, which runs the handler of the skill. The table
+names the native events on the two routes that carry every handler.
 
-- **Every entry fails open and quietly.** The core prints at most one complete
-  JSON object, written once, and only when it adds context. For a reply it
-  prints nothing, because any output from a stop hook continues the turn. It
-  exits 0 on every path: when `python3`, the checker or the state directory is
-  missing, and on any error. On Pi, every handler catches every error, and the
-  extension's factory only registers handlers. It imports only Node's built-in
-  modules, because a broken extension stops Pi from starting in every mode.
-- **No entry writes inside the source.** The hooks run in place from an
-  installed source, such as Grove's Homebrew keg, and Ravel digests every file
-  of it. A file written there changes the source's `resourceDigest`. The core
+| Layer | Form event | Claude Code | Codex |
+|---|---|---|---|
+| Instruction | `session-start`, `delegate-start` | `SessionStart`, `SubagentStart` | `SessionStart`, `SubagentStart` |
+| Reminder | `prompt` | `UserPromptSubmit` | `UserPromptSubmit` |
+| Document gate | `after-write` | `PostToolUse` on `Write`, `Edit` and `NotebookEdit` | `PostToolUse` on `apply_patch` |
+| Reply log | `reply`, `delegate-reply` | `Stop`, `SubagentStop` | `Stop`, `SubagentStop` |
+
+- **A session that applies the skill runs on Claude Code or Codex.** Gemini
+  CLI carries no `run` handler on `session-start` or `delegate-start`, and no
+  `delegate-reply` handler. A command route carries no handler. Ravel
+  therefore refuses such a session as `skill_hook_unsupported`, and the remedy
+  names a route to Claude Code or Codex. The owner narrowed full skill support
+  to this boundary on 2026-11-28. Ravel's specification states it in the
+  section "Full skill support".
+- **The core reads one object on every harness.** Ravel gives each handler
+  the hook object of the form on standard input. The core serves the event
+  that the object names. It answers with `{"context": TEXT}` or nothing, and
+  Ravel places the text in the native output of the harness. The core reads
+  no native payload.
+- **Ravel fills the fields of the object.** On Codex, Ravel reads the paths of
+  the gate from the headers of the patch. On Claude Code, a reply event takes
+  the model from the transcript. A forked session reaches the core with the
+  source `resume`.
+- **Every handler fails open and quietly.** The core prints at most one
+  complete JSON object, written once, and only when it adds context. For a
+  reply event it prints nothing. It exits 0 on every path: when `python3`, the
+  checker or the state directory is missing, and on any error. Ravel also
+  treats a failed handler as no context, so no hook blocks.
+- **No handler writes inside the source.** Ravel digests every file of a
+  source, and it runs each handler from a snapshot of the source. The core
   writes only in the state directory. `tc-hook` runs Python with `-I -B`, and
-  the core sets `sys.dont_write_bytecode` before it loads the checker, so the
-  import writes no bytecode into `scripts/__pycache__`. `scripts/hook-writes.py`
-  runs each declared entry against a read-only and a writable copy of the
-  source, and the writable copy's tree must not change.
-- **Entries never change shape.** Codex trusts a hash of each entry's command,
-  matcher and timeout, so a changed entry loses its trust, and `codex exec` then
-  skips it without a word. Behaviour changes go into the scripts.
-- **A Codex entry is a shell command string**, because Codex has no `args`
-  field: `/bin/sh "${PLUGIN_ROOT}/scripts/tc-hook" codex EVENT || true`. Codex
-  hashes the command before it fills in `${PLUGIN_ROOT}`, so the trust holds
-  wherever the cache is. `|| true` covers a missing guard file, which would
-  otherwise give a failed hook row on every event. The timeouts are 10 seconds
-  for `SessionStart`, `SubagentStart`, `Stop` and `SubagentStop`, 5 for
-  `UserPromptSubmit` and 15 for `PostToolUse`, whose matcher is `apply_patch`.
-- **The Codex adapter needs no transcript.** Codex puts `model` in every
-  payload. For the gate it reads the paths from the patch text in
-  `tool_input.command`: the files of its `*** Add File:`, `*** Update File:`
-  and `*** Move to:` headers, taken relative to `cwd`. A deleted file is not
-  checked, and a content line of an added file cannot pass for a header.
-- **The core takes the harness's own payload** as
-  `tc-hook <harness> <event>`. The events are `session-start`,
-  `subagent-start`, `prompt`, `write` and `reply`. Pi also uses `instruction`,
-  which returns the instruction and writes no start record. The thin adapter for each
-  harness lives in `tc_hook.py`: it reads that harness's payload and writes that
-  harness's output. The Pi extension calls the same core or the checker as a
-  child process, and it repeats no rule logic in TypeScript.
-- **Codex runs no layer until the human trusts the plugin.** Until then, Codex
-  has the skill, and the model runs the checker itself. `codex exec` skips an
-  untrusted entry without a word. Codex's hooks run outside its sandbox, so the
-  log write is not blocked there, even when the state directory is outside the
-  session's writable folders.
-- **The Pi extension sends one event for each Pi event, and holds no rule.** It
-  runs `/bin/sh scripts/tc-hook pi EVENT` as a child process and writes a small
-  JSON payload to its standard input. It kills the child at a timeout: 5 seconds
-  for `instruction` and `prompt`, 10 for `session-start` and `reply`, and 15 for
-  `write`. It uses `spawn` and never `spawnSync`, which would block Pi's
-  rendering. The core answers with `{"additionalContext": TEXT}` or nothing.
-  - `session_start` sends `session-start` and drops the answer. It writes the
-    start record. A reload writes none, because the session stays the same.
-  - `before_agent_start` sends `instruction` and `prompt` at the same time. It
-    returns the system prompt with the instruction added, and the reminder as a
-    hidden message. Pi clears the system prompt after each run, so every prompt
-    sends the instruction again. Pi saves the reminder after the prompt, as the
-    other harnesses do. The history then stays the same between requests, and
-    the provider's prompt cache keeps working. A reminder added to the end of
-    each request would move the cache breakpoint every time.
-  - `tool_result` for `write` and `edit` sends `write` with the path of the call
-    and adds the gate message to the result. `isError` stays as it is.
-  - `agent_end` sends `reply` with the text and the model of the last assistant
-    message. A run that ends in an error or an abort writes no record.
-  - A file that the model writes through `bash` is not gated, and the model runs
-    the checker on it. A run that Pi starts with `sendMessage` while it is idle
-    skips `before_agent_start` in Pi 0.84.2, so it has no instruction.
-- **Gemini CLI gets the skill only.** It is not installed here, and for
-  unpaid-tier users Antigravity CLI replaced it. The extension layout in the
-  [harness survey](../research/harness-hooks-a.md) remains for a later grove.
-- **This repository never writes the human's global instruction files**, and it
-  never grants Codex trust. The priming sections in `~/.codex/AGENTS.md` and
-  `~/.pi/agent/AGENTS.md` are maintained outside this repository. Text there is
-  outside every hook, and a trust grant written by a machine would bypass the
-  boundary that trust exists to be. The user document offers one optional line
-  that the human can paste. That line names the skill and says that it applies
-  unless the off file exists.
-- **No installer writes a hook registration.** Homebrew cannot write a
-  harness's configuration. The human runs the documented commands, which the
-  `grove` formula's caveats print: the Claude Code and Codex registrations and
-  the Pi link. Grove's startup writes no skill or hook links. Snapshots that Grove 22.8 and
-  earlier provisioned carry the hook scripts as supporting files, and nothing
-  reads them there.
+  the core sets `sys.dont_write_bytecode` before it loads the checker. The
+  import therefore writes no bytecode into `scripts/__pycache__`. The root task
+  `check:pack-form` runs each handler against a read-only and a writable copy
+  of the skill, and the writable copy's tree must not change.
+- **`tc-hook` has an execute bit.** The form runs the program of a `run`
+  handler directly, with no shell.
+- **This repository never writes the human's global instruction files.** The
+  priming sections in `~/.codex/AGENTS.md` and `~/.pi/agent/AGENTS.md` are
+  maintained outside this repository. Text there is outside every hook. The
+  user document offers one optional line that the human can paste. That line
+  names the skill and says that it applies unless the off file exists.
+- **No installer writes a hook registration.** Ravel declares the hooks in
+  each session that it starts, and it writes nothing into the configuration
+  of a harness. A session that the human starts without Ravel runs no layer.
+  Ravel's specification names the gaps of each harness, such as a Codex
+  release that changes the trust hash.
 
 <!-- tc: pending because the conversion has not reached this part of the document -->
 
@@ -629,19 +573,21 @@ behaviour by running it. The checker leaves run it on real documents and
 replies. Each always-on leaf runs a real session and shows each layer and the
 switch working.
 
-`scripts/pi-extension-load.test.sh` is a Pi load check that uses no model
-quota, and `task check:tc-pi` runs it. It starts Pi in RPC mode and reads the
-start record that the extension writes. So it fails when the extension does not
-load, or when it registers no working handler. It also fails when the off file
-does not stop the record, or when Pi stops reporting a broken extension. It
-checks that the extension loads, not how well the skill works.
+The root task `check:pack-form` checks the skill form through Ravel, with no
+model quota. It reads each skill of the four packs through `ravel
+inspect-config`, and it requires the six `run` handlers. It runs each handler
+against a read-only and a writable copy, also with the off file present. A
+session on a fake Claude Code runs the hooks that Ravel declares, and Ravel's
+hook command runs with Codex payloads too. Six mutation controls must each fail
+the check. It checks that the hooks run, not how well the skill works.
 
 ## Out of scope
 
 - **A reply gate.** See [Documents are gated, and replies are
   measured](../adr/documents-are-gated-replies-are-measured.md).
-- **Gemini CLI hooks and an Antigravity CLI survey.** Gemini gets the skill
-  only. A later grove can use the survey's extension layout.
+- **The layers on Gemini CLI, Pi and other harnesses.** Ravel refuses a
+  session there that applies the skill, as *Harness mapping* states. A kind on
+  such a route can still offer the skill as available, without any layer.
 - **Checking code comments and commit messages automatically.** No hook sees a
   commit message, and comment syntax differs by language. The skill tells the
   model to check a commit message, a pull request or an issue text with the
@@ -652,5 +598,5 @@ checks that the extension loads, not how well the skill works.
 - **A dictionary, or vocabulary control beyond principles.** See
   [technical-communication carries no text from the
   standard](../adr/technical-communication-carries-no-standard-text.md).
-- **Any write to the human's global instruction files, or any trust grant.**
-  See *Harness mapping*.
+- **Any write to the human's global instruction files.** See *Harness
+  mapping*.

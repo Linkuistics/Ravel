@@ -6,17 +6,12 @@ classes: {
   text: {shape: page}
 }
 
-harness: "Start here:\na session on a harness" {class: start}
+harness: "Start here:\na session that Ravel starts\non Claude Code or Codex" {class: start}
 
-entries: "Harness entries\n(thin and stable)" {
-  cc: "Claude Code:\nplugin hooks.json"
-  codex: "Codex:\nhooks plugin\n(trusted once by you)"
-  pi: "Pi:\nextension file"
-  gemini: "Gemini CLI:\nnone (skill only)" {style.stroke-dash: 3}
-}
+ravel: "Ravel:\nravel skills hook\n(one native hook for each event)"
 
 skill: "technical-communication/ skill directory" {
-  skillmd: "SKILL.md\nscope, precedence, core rules,\nconversion, checker, switch" {class: text}
+  skillmd: "SKILL.md\nscope, precedence, core rules,\nconversion, checker, switch;\nhooks in the front matter" {class: text}
   refs: "references/\none file per section of Part 1" {class: text}
   always: "always-on/\ninstruction.md, reminder.md" {class: text}
   core: "scripts/tc-hook\nhook core: switch, events"
@@ -29,8 +24,9 @@ state: "~/.local/state/technical-communication/" {
   log: "sessions/*.jsonl\n(the reply log)" {shape: cylinder}
 }
 
-harness -> entries: "1. hook event"
-entries -> skill.core: "2. tc-hook <harness> <event>"
+harness -> ravel: "1. hook event"
+skill.skillmd -> ravel: "declares: run scripts/tc-hook" {style.stroke-dash: 3}
+ravel -> skill.core: "2. tc-hook, with the hook object"
 skill.core -> state.off: "3. present? stop quietly"
 skill.core -> skill.always: "4a. start, prompt: inject text"
 skill.core -> skill.checker: "4b. write, reply: check or score"

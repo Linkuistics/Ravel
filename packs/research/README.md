@@ -19,8 +19,8 @@ skill.
 
 ## Layout
 
-The source directory is `plugins/research`. It is the Claude Code plugin root
-and the Ravel source directory. Its only root is `skills`, which holds the
+The source directory is `plugins/research`. It is the Ravel source directory,
+in Ravel's one skill form, with no harness manifest. Its only root is `skills`, which holds the
 three kind skills and the family skill. The repository root holds the files
 that the pack does not deliver: this README, the licence and the Taskfile.
 
@@ -85,8 +85,9 @@ repository.
 
 - `task check:conformance` checks the pack alone, then the aggregate of
   Grove's core and this pack.
-- `task check:plugin` checks the Claude Code plugin with
-  `claude plugin validate`.
+
+The root task `check:pack-form` of the Ravel repository checks that the pack
+uses Ravel's one skill form, through a development build of Ravel.
 
 ## Provenance
 

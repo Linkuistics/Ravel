@@ -58,13 +58,7 @@ tasks:
       - bash '{{.GROVE_DIR}}/plugins/grove/conformance.sh' --pack '{{.PACK}}' --alone
       - bash '{{.GROVE_DIR}}/plugins/grove/conformance.sh' --pack '{{.PACK}}'
 
-  check:plugin:
-    desc: Validate the Claude Code plugin manifest
-    cmds:
-      - claude plugin validate '{{.PACK}}'
-
   check:
     desc: Run every check of the pack
     cmds:
-      - task: check:plugin
       - task: check:conformance
