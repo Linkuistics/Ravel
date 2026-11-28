@@ -14,8 +14,11 @@ those of the writing rules, move into the metadata form.
 
 - Each skill of the four packs uses the one authoring form and, where it needs
   one, the metadata form. No harness-specific manifest remains in a pack.
-- The hooks of the writing rules come from the metadata form, and they run on
-  each supported harness through Ravel's adapters.
+- The hooks of the writing rules come from the metadata form. The conversion
+  keeps all six events, the off switch and the logs, so each handler is
+  `run`. The hooks run on Claude Code and Codex through Ravel's adapters. A
+  Gemini CLI route and a command route refuse a session that applies them,
+  as the spec section "Full skill support" states.
 - Each converted skill keeps its text and meaning. Readability edits belong to
   the corpus review.
 - The checks of each pack pass in Ravel.
@@ -29,5 +32,9 @@ those of the writing rules, move into the metadata form.
 - DesignSkills converts in `design-skills-merge`, after its merge. Grove's own
   skills stay in their current form in this grove.
 - PersonalSkills keeps its own repository, so this leaf leaves it unchanged.
-- For Gemini CLI, the command-line seam shows that the hooks run. The root leaf
-  `gemini-cli-trial` owns the real trial, and it does not gate this leaf.
+- For Gemini CLI, the command-line seam shows the refusal and its remedy.
+  The root leaf `gemini-cli-trial` owns the real trial, and it does not gate
+  this leaf.
+- `tc_hook.py` reads the native payload of each harness today. A `run`
+  handler of the form receives the hook object of the form, so the writing
+  pack needs a reader for that object.

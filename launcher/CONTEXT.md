@@ -100,6 +100,11 @@ _Avoid_: API call, completion request, LLM endpoint
 runs, such as `anthropic`. Ravel reports it unchanged and never connects to it.
 _Avoid_: vendor
 
+**Model service**: The service that runs the model of a **Session** and bills
+its use, through a subscription sign-in or an API account. The **Harness**
+connects to it with its own sign-in or key, and the **Provider** labels it.
+The service decides nothing about **Skill hooks**.
+
 **Evaluation budget**: A limit that the **Owner** sets for one **Session** on
 **Host capabilities**, such as the number of **Harness runs**. The
 **Configuration script** cannot raise it or catch its exhaustion.
@@ -138,8 +143,14 @@ _Avoid_: nested session, sub-session
 **Supported harness**: A **Harness** on which Ravel makes skills behave as
 identically as possible. Ravel adapts skill delivery to it, tries it in real
 trials and documents each gap that remains. Any other harness receives skills
-through the prompt only.
+through the prompt only, with no **Skill hook**.
 _Avoid_: first-class harness
+
+**Full skill support**: What a **Route** gives a **Skill selection** in two
+conditions. Its **Harness adapter** carries every hook of every **Applied
+skill**, and the harness runs hooks. Only a route to a **Supported harness** can give it, with
+any **Model service** that the harness can use. Claude Code and Codex carry
+the **Owner**'s writing rules whole, and Gemini CLI does not.
 
 **Session-result context**: The inherited `RAVEL_EXIT_FILE` path that
 identifies the ephemeral completion channel of the enclosing session. A nested
@@ -271,10 +282,11 @@ which names the **Delivery record**, because its adapter sends the whole
 preamble natively.
 _Avoid_: skill prompt
 
-**Session home**: The private home directory that Ravel builds for one Gemini
-CLI **Session** with skills. It links each entry of the **Owner**'s
-`~/.gemini` and adds Ravel's extension, which carries the hooks. Ravel removes
-it after the reap.
+**Session home**: The private directory that Ravel names in
+`GEMINI_CLI_HOME` for one Gemini CLI **Session** with skills. Gemini CLI reads
+its state from the directory `.gemini` inside it. That `.gemini` links each
+entry of the **Owner**'s `~/.gemini` and adds Ravel's extension, which carries
+the hooks. Ravel removes the session home after the reap.
 
 **Delegate**: An agent that a **Harness** creates for delegated work. Under
 Rhai, it reuses the **Skill directories** and the **Directory descriptor** of

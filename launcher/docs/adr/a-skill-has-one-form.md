@@ -47,8 +47,11 @@ A handler that a harness cannot carry refuses each session that applies its
 skill there. The owner chose that on 2026-11-28, so no hook goes missing in
 silence. A skill with a `delegate-reply` handler therefore cannot be applied on
 Gemini CLI, which has no delegate event. Nor can any skill with hooks be
-applied on a harness without an adapter. The owner offers such a skill as
-available there, where its hooks never run.
+applied on a harness without an adapter. The remedy is a route whose harness
+carries the handler, as
+[a supported harness receives skills through its own channels](a-supported-harness-receives-skills-through-its-own-channels.md#full-skill-support-needs-a-capable-harness-route)
+records. An offer of the skill as available is no remedy, because it changes
+the meaning of the skill.
 
 ## Considered options
 

@@ -7,9 +7,11 @@ through the channels of its harness that outlast compaction:
 - **Claude Code** receives an appended system-prompt file, one session plugin
   for each namespace and hooks through `--settings`.
 - **Codex** receives a developer message and hooks with a trust record that
-  Ravel computes.
-- **Gemini CLI** runs in a session home that overlays the owner's `~/.gemini`.
-  A generated extension there holds the context file and the hooks.
+  Ravel computes. Its delegates also receive the short preamble through a
+  hook of Ravel's own.
+- **Gemini CLI** runs in a session home whose `.gemini` directory overlays the
+  owner's `~/.gemini`. A generated extension there holds the context file and
+  the hooks.
 
 The prompt keeps the caller's task and a short text that names the record.
 Every other harness receives the whole delivery in the prompt, and the owner's
@@ -27,8 +29,11 @@ found six ways in which a prompt alone fails. Compaction summarises or drops
 the first message on every harness. A fresh delegate never receives it. The
 platform limits the size of an argument, and no hook can travel in a prompt.
 An applied skill must hold for the whole session, so it belongs in a channel
-that compaction keeps. Each native channel above also reaches the delegates of
-its harness, directly or through a hook of Ravel's own.
+that compaction keeps.
+
+Each native channel above also reaches the delegates of
+its harness, directly or through a hook of Ravel's own. The specification
+names each delegate path that a channel misses.
 
 ## The trade-off
 
@@ -58,6 +63,37 @@ The owner settled three details on 2026-11-28:
 - A handler that the harness of the route cannot carry refuses the session, as
   [a skill has one form](a-skill-has-one-form.md) records.
 
+## Full skill support needs a capable harness route
+
+A route gives **full skill support** when its adapter carries every hook of
+every applied skill, and the harness runs hooks. Claude Code and Codex carry
+all six events of the form. Gemini CLI carries no `run` handler on
+`session-start` or `delegate-start`, and no `delegate-reply` handler. A command route carries no
+hook. A route that cannot carry a handler refuses the session, and the remedy
+is a route that carries it.
+
+The model service is a separate choice. An API-billed service receives full
+skill support through a supported harness that can use that service. A
+harness entry can name a wrapper program that sets the credential of the
+service.
+
+The owner settled this boundary on 2026-11-28, during the review of the whole
+skill design. The writing rules are an applied skill with a hook on each
+event, so the refusal made every generic route unusable for them. The owner
+proposed API services through a harness that has hooks, with less emphasis on
+"any harness". Asked whether full support should need such a harness, the
+owner answered:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> Yes—narrow the full-support promise
+<!-- tc: on -->
+
+Ravel therefore no longer promises every skill on every harness. A kind that
+applies the writing rules runs on Claude Code or Codex, also through an API
+service. It refuses on Gemini CLI and on a command route. In return, an
+applied skill keeps its meaning on every route that launches. Ravel also
+needs no hook runtime of its own for an arbitrary command.
+
 ## Considered options
 
 - **The prompt alone, on every harness.** The research rejected it for the six
@@ -70,7 +106,16 @@ The owner settled three details on 2026-11-28:
   a write into a home that the owner owns.
 - **`--dangerously-bypass-hook-trust` on Codex.** It would also run untrusted
   hooks of the owner and of the project.
+- **A generic hook bridge for a command route.** Ravel would run the handlers
+  around an arbitrary command. The owner did not require it, and each harness
+  would need an event source, which issue 4 owns.
+- **An applied skill with hooks moved to `available` on a limited route.** The
+  owner rejected it as no equivalent. The agent would read the skill only on
+  demand, and no hook would run.
+- **`inject` in place of a `run` handler of `session-start` on Gemini CLI.**
+  The writing rules would lose their log and their off switch.
 
 Reopen a channel when its harness offers a launch option that outlasts
 compaction with less coupling. Reopen the prompt route of a generic harness
-when issue 4 adds executable plugins.
+when issue 4 adds executable plugins. Reopen full skill support on Gemini CLI
+when it gains a delegate event and a compaction source of `SessionStart`.

@@ -23,7 +23,13 @@ Code, Codex and Gemini CLI.
 - Every harness receives skills through the prompt. Each gap has a documented
   explicit alternative or an actionable refusal.
 - Adapters that Ravel owns deliver skills natively on Claude Code, Codex and
-  Gemini CLI. They apply launch-time hooks, such as those of the writing rules.
+  Gemini CLI. Each applies the launch-time hooks that its harness carries.
+- Full skill support needs a harness route that carries every hook of the
+  applied skills. Claude Code and Codex carry the hooks of the writing rules
+  whole. A Gemini CLI route and a command route refuse a session that applies
+  them, and the remedy names a capable harness route. An API service reaches
+  full support through a supported harness that can use it. The owner
+  narrowed this promise during `skill-delivery-contract-k47`.
 - Static inspection and an evaluated preview show the route, the selected
   skills, the delivery mode, the limitations and the exact prompt. That prompt
   includes the unmodified caller task. Ordinary logs show no prompt body by

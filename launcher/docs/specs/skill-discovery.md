@@ -23,7 +23,10 @@ This specification states two contracts.
 - **The Lua contract** is a design that no release implements yet. The owner
   agreed its skill form, identifiers, sources and skill selection on
   2026-11-27. The owner agreed its [delivery](#delivery-under-lua) and its
-  [inspection commands](#inspection-under-lua) on 2026-11-28.
+  [inspection commands](#inspection-under-lua) on 2026-11-28. An adversarial
+  review of the whole skill design followed on the same day, and its
+  integration repaired eight points. The owner also narrowed the promise of
+  [full skill support](#full-skill-support) then.
 - **The Rhai contract** is the directory-delivery contract of Ravel 2.0.0,
   which Ravel 2.0.0 implements whole. A 2.x release keeps it unchanged, as
   [the configuration script uses Lua](../adr/the-configuration-script-uses-lua.md)
@@ -75,7 +78,7 @@ Eight decision records bind this feature:
   records the namespaces, the conflict rule and the bare names.
 - [A supported harness receives skills through its own channels](../adr/a-supported-harness-receives-skills-through-its-own-channels.md)
   records the native delivery of each adapter, and the prompt delivery of
-  every other harness.
+  every other harness. It also records the boundary of full skill support.
 - [The configuration script selects skills](../adr/the-configuration-script-selects-skills.md)
   records the order of a Lua launch, and why a Rhai configuration keeps the
   2.0.0 order.
@@ -286,18 +289,23 @@ Two applied skills can declare one event. Their handlers run in the order of
 
 ```yaml
 ---
-description: Controlled-English writing rules for all prose that a model writes.
+description: House rules for change notes in my repositories.
 hooks:
   session-start:
-    inject: always-on/instruction.md
+    inject: rules/summary.md
   prompt:
-    inject: always-on/reminder.md
+    inject: rules/reminder.md
   after-write:
-    run: [scripts/tc-hook, write]
+    run: [scripts/check-notes, write]
   reply:
-    run: [scripts/tc-hook, reply]
+    run: [scripts/log-reply]
 ---
 ```
+
+A handler that only adds the text of a file can be `inject`. A handler that decides
+something at the event, such as whether a switch is off, is `run`.
+[Full skill support](#full-skill-support) shows why that difference matters
+for the writing rules.
 
 [Hooks on each harness](#hooks-on-each-harness) maps each event to the native
 events of each harness. It also states which fields of the object each harness
@@ -534,7 +542,7 @@ unique, or the session refuses as `skill_bare_name_conflict`. The refusal names
 both identifiers. No namespace wins, because the order of `bare_names` chooses
 nothing. A bare name outside the map names no skill of the session.
 
-The [preamble](#the-preamble) tells the agent which identifier each bare name
+The [preamble](#the-preamble-under-lua) tells the agent which identifier each bare name
 of the map means. Grove needs no change, because its prompts already tell the
 agent not to assume a namespace.
 
@@ -651,7 +659,7 @@ same record at the same path.
 | `available` | One object for each available skill, in identifier order. It holds `id`, `description`, `file` and `directory` |
 | `bareNames` | One object for each bare name of the bare-name map, in byte order. It holds `name` and the `id` that the name means |
 | `hooks` | One object for each handler of an applied skill. It holds `event`, `skill`, and `inject` with an absolute file path, or `run` with an argument vector whose program is absolute, and `timeoutMs` |
-| `instructions` | The whole preamble, as [the preamble](#the-preamble) states |
+| `instructions` | The whole preamble, as [the preamble under Lua](#the-preamble-under-lua) states |
 
 The record never holds its own path, a caller byte, a credential or an
 environment value. Its directory also holds the files that an adapter
@@ -660,7 +668,7 @@ record outlives the session, as
 [skill resources outlive sessions](../adr/skill-resources-outlive-sessions.md)
 records.
 
-### The preamble
+### The preamble under Lua
 
 The **preamble** is the text that Ravel writes for the agent from the delivery
 record. It holds these parts, in this order:
@@ -751,7 +759,7 @@ channel of each part:
 | Bodies of the applied skills, bare-name map and obligations | `--append-system-prompt-file` with a generated file | `-c developer_instructions` with the whole preamble | The context file of the Ravel extension in the session home |
 | Available skills, as identifiers, descriptions and files | One session plugin for each namespace, through `--plugin-dir` | The catalogue, in the same developer message | The catalogue, in the same context file |
 | Hooks | `--settings` with generated JSON | `-c hooks.EVENT` and `-c hooks.state` | The hooks of the Ravel extension |
-| Delegates | Ravel's own `SubagentStart` hook | Codex copies the developer message | Gemini CLI sends the context file |
+| Delegates | Ravel's own `SubagentStart` hook | Codex copies the developer message, and Ravel's own `SubagentStart` hook adds the short preamble | Gemini CLI sends the context file, except to an agent that omits extension context |
 | Prompt | The short preamble and the caller block | The short preamble and the caller block | The short preamble and the caller block |
 
 Each channel in the first row outlasts compaction on its harness. The
@@ -763,7 +771,19 @@ hook runs twice.
 
 The generated system file holds the preamble without the catalogue. It names
 the record through `RAVEL_SKILL_DELIVERY` and the prompt, because a file of
-the record's directory never holds the record's path.
+the record's directory never holds the record's path. In place of the
+catalogue, it holds one more instruction. The catalogue of the delivery record
+holds the description of each available skill. When the native skill listing
+shows a delivered skill without its description, the agent reads that
+catalogue before it chooses a skill.
+
+The documentation of Claude Code gives the skill listing a budget of 1% of
+the context window of the model. Over that budget, the listing keeps each name
+and drops descriptions, first those of the skills that the owner invokes
+least. The setting `skillListingBudgetFraction` changes the budget. Nobody
+measured the budget on 2.1.322, as the
+[harness research](../research/harness-delivery.md#prompt-size-and-how-each-harness-fails)
+records, and the trial of the adapter measures it.
 
 `--plugin-dir` names one generated directory of session plugins. Each
 namespace with an available skill gives one plugin, named by the namespace.
@@ -783,7 +803,8 @@ visible. The bare-name map tells the agent which skill Ravel delivered.
 `--settings` receives JSON in the argument itself, so it can name the delivery
 record. The JSON holds one hook for each form event that an applied skill
 declares. It also holds Ravel's own `SubagentStart` hook, which gives each
-delegate the short preamble. The interactive mode holds back settings hooks
+delegate the short preamble. That hook exists also when no applied skill
+declares `delegate-start`. The interactive mode holds back settings hooks
 until the owner accepts the workspace trust dialog. The hooks of the session
 therefore run only after that acceptance.
 
@@ -794,12 +815,47 @@ sends that developer message again after compaction and copies it to each
 delegate. A resume of the Codex session keeps the first developer message.
 
 `-c hooks.EVENT` declares one hook for each form event that an applied skill
-declares, with absolute paths. Codex runs a declared hook only when a trust
-record holds its hash. The adapter therefore passes `-c hooks.state` with the
-hash of each declaration that it writes. The hash is the SHA-256 of the
-compact, key-sorted JSON of the declaration, as Codex 0.172.0 computes it.
+declares, with absolute paths. It also declares Ravel's own `SubagentStart`
+hook, which gives each delegate the short preamble, also when no applied skill
+declares `delegate-start`. A role of Codex or the setting
+`multi_agent_v2.subagent_developer_instructions` can replace the developer
+message of a delegate. That hook then still names the record.
 
-The opt-in Codex smoke task proves the hash after each Codex upgrade. A Codex
+Each native event receives one matcher group with one command handler. Codex
+runs a declared hook only when a trust record holds its hash. The adapter
+therefore passes `-c hooks.state` with one entry for each hook that it
+declares. Codex 0.172.0 does not hash the declaration as written. It hashes a
+normalised identity of the handler, and the adapter builds the same identity:
+
+| Member | Value |
+|---|---|
+| `event_name` | The snake-case label of the native event, such as `session_start` or `post_tool_use` |
+| `matcher` | The matcher that Codex applies to that event. It is absent for an event that takes no matcher |
+| `hooks` | An array with the one handler: `type` with the value `command`, `command`, `timeout_sec` and `async` |
+
+`timeout_sec` is the timeout of the declaration in whole seconds, at least 1.
+Without one, Codex uses 600, but the adapter always declares a timeout.
+`async` is `false`. Ravel's declarations set no status message and no limit
+of added context, so the identity holds neither.
+
+Codex converts the identity to a TOML value and then to JSON. It sorts the
+members of each object by key and hashes the compact JSON with SHA-256. The
+trusted hash is `sha256:` and the digest in lowercase hexadecimal.
+
+Each entry of `hooks.state` maps a key to a table with `trusted_hash`. The key
+joins four parts with colons. They are the key source, the event label, the
+index of the matcher group and the index of the handler. For a session flag on
+Unix, the key source is `/<session-flags>/config.toml`. Each key of the adapter
+therefore ends in `:0:0`, such as
+`/<session-flags>/config.toml:post_tool_use:0:0`. The sources
+`discovery.rs`, `fingerprint.rs` and the `hooks/list` test of Codex
+`rust-v0.172.0` state this recipe, as the
+[design evidence](../skill-discovery-design-evidence.md#delivery-review-integration)
+records.
+
+A unit case of the adapter pins one hash that Codex 0.172.0 reports for the
+same declaration, through its app-server request `hooks/list`. The opt-in
+Codex smoke task proves the hash after each Codex upgrade. A Codex
 release that changes the hash makes Codex skip the hooks without a message,
 and only that task finds it. The adapter never passes
 `--dangerously-bypass-hook-trust`, because that flag also runs untrusted hooks
@@ -814,22 +870,30 @@ native skills only, and those can share a bare name with a delivered skill.
 
 Gemini CLI loads hooks only from its home, so each Gemini CLI session with a
 skill selection runs in a **session home**. The adapter sets
-`GEMINI_CLI_HOME` to it. The session home is an overlay of the owner's
+`GEMINI_CLI_HOME` to the session home. Gemini CLI takes that value as the
+home of the user, and it reads its own state from the directory `.gemini`
+inside it. For `GEMINI_CLI_HOME=/session/root`, it reads
+`/session/root/.gemini/settings.json` and `/session/root/.gemini/extensions`.
+
+The `.gemini` directory of the session home is an overlay of the owner's
 `~/.gemini`, which the owner chose on 2026-11-28:
 
-- Each entry of `~/.gemini`, except `extensions`, appears as a link to that
-  entry.
-- `extensions` is a real directory. It holds a link to each entry of
+- Each entry of `~/.gemini`, except `extensions`, appears in `.gemini` as a
+  link to that entry.
+- `.gemini/extensions` is a real directory. It holds a link to each entry of
   `~/.gemini/extensions`, and the generated extension `ravel-skills`.
 - `ravel-skills` holds `gemini-extension.json`, the context file with the whole
   preamble, and `hooks/hooks.json`. Its hooks name the record by its absolute
   path.
 
+The session home holds nothing else. Gemini CLI also reads `.agents` from its
+home, so the owner's `~/.agents/skills` does not load in the session.
+
 Ravel reads only the names of the entries in `~/.gemini`, and it writes
 nothing there. The owner's settings, sign-in, `GEMINI.md`, history, skills and
 extensions therefore load. Writes into a linked directory reach the owner's
 home. A file that Gemini CLI replaces whole, such as a refreshed sign-in or
-its list of trusted folders, becomes a file of the session home.
+its list of trusted folders, becomes a file of the `.gemini` overlay.
 
 Ravel creates the session home in a private directory before the launch, and
 it removes it after the reap. A change in a replaced file goes with it, and
@@ -839,7 +903,9 @@ session home, so the owner signs in with Gemini CLI alone first.
 
 Gemini CLI does not gate the hooks of an extension on folder trust, so the
 hooks run in an untrusted folder too. It sends the context file of an
-extension to each delegate. An entry `ravel-skills` in `~/.gemini/extensions`
+extension to each delegate, except to an agent whose definition omits
+extension context. The extraction agent of its experimental auto memory is
+such an agent. An entry `ravel-skills` in `~/.gemini/extensions`
 refuses as `skill_delivery_unavailable`, and so does a `~/.gemini` that Ravel
 cannot list.
 
@@ -852,7 +918,8 @@ the route's arguments.
 
 The prompt route has three limits. Compaction on most harnesses summarises the
 first message, so the preamble can disappear. A delegate receives nothing from
-the first message. No hook can travel in a prompt. The obligations ask the
+the first message. No hook can travel in a prompt, so a command route never
+gives [full skill support](#full-skill-support). The obligations ask the
 agent to read the record again and to forward it, and
 [gaps of each harness](#gaps-of-each-harness) states the alternatives.
 
@@ -869,12 +936,19 @@ carried" has no native counterpart.
 
 | Form event | `claude-code` | `codex` | `gemini-cli` |
 |---|---|---|---|
-| `session-start` | `SessionStart`, with the sources `startup`, `resume`, `clear` and `compact` | `SessionStart`, with the sources `startup`, `resume` and `compact` | `inject`: the context file of `ravel-skills`. `run`: not carried |
+| `session-start` | `SessionStart`, with the sources `startup`, `resume`, `clear`, `compact` and `fork` | `SessionStart`, with the sources `startup`, `resume`, `clear`, `compact` and `fork` | `inject`: the context file of `ravel-skills`. `run`: not carried |
 | `delegate-start` | `SubagentStart` | `SubagentStart` | `inject`: the context file of `ravel-skills`. `run`: not carried |
 | `prompt` | `UserPromptSubmit` | `UserPromptSubmit` | `BeforeAgent` |
 | `after-write` | `PostToolUse`, matcher `Write\|Edit\|NotebookEdit` | `PostToolUse`, matcher `apply_patch` | `AfterTool`, matcher `write_file\|replace` |
 | `reply` | `Stop` | `Stop` | `AfterAgent` |
 | `delegate-reply` | `SubagentStop` | `SubagentStop` | Not carried |
+
+**The source of `session-start`.** Claude Code and Codex report five native
+sources. Ravel passes `startup`, `resume`, `clear` and `compact` to the
+handler unchanged. A `fork` opens a new session with the history of another
+session, so Ravel gives the handler the source `resume`. Ravel gives any other
+native value `null`, and the event still runs. Codex reports a new delegate as
+`SubagentStart`, not as a fork, so a delegate reaches `delegate-start`.
 
 On Gemini CLI, `SessionStart` has no compaction source, and no delegate event
 exists. The context file of an extension reaches the session and each
@@ -889,9 +963,13 @@ carry refuses as `skill_hook_unsupported`, stage `skills`, exit 3. The refusal
 names the skill, the event, the handler and the harness. The owner chose this
 on 2026-11-28, rather than a launch that shows the gap.
 
-The remedy names two ways. Route the kind to a harness that carries the event.
-Or move the skill from `applied` to `available` for that kind, where its hooks
-never run. An available skill never refuses for its hooks.
+The remedy is a route whose harness carries the handler, as
+[full skill support](#full-skill-support) states. The remedy does not offer
+`available`. An available skill never runs its hooks, and the agent reads it
+only when the task needs it. The owner said on 2026-11-28 that this is no
+equivalent for an applied skill. Ravel never drops a handler or replaces `run`
+with `inject` to make a launch fit, because each change changes the meaning of
+the skill. An available skill never refuses for its hooks.
 
 The next table states the source of each field of the hook object on each
 harness:
@@ -900,7 +978,7 @@ harness:
 |---|---|---|---|
 | `sessionId` | `session_id` | `session_id`. A delegate shares the identity of its parent | `session_id` |
 | `delegateId` | `agent_id` inside a delegate | `agent_id` inside a delegate | `null` |
-| `source` | `source` | `source` | `source`: `startup`, `resume` or `clear` |
+| `source` | `source`, with `fork` as `resume` | `source`, with `fork` as `resume` | `source`: `startup`, `resume` or `clear` |
 | `paths` | `tool_input.file_path` or `tool_input.notebook_path` | The file headers of the patch text, for an added, updated or moved file | The path in the input of the write tool |
 | `reply` | `last_assistant_message` | `last_assistant_message` | The response that `AfterAgent` reports |
 | `model` | `null` | `model` | `null` |
@@ -927,8 +1005,10 @@ running session holds its declarations.
 
 The command reads the native payload on standard input, up to 8 MiB. It builds
 the hook object, runs each handler of that event in the order of `applied`, and
-joins their contexts with one blank line between them. It writes the joined
-context in the native output of the adapter, or nothing. For a reply event it
+joins their contexts with one blank line between them. For `delegate-start` on
+Claude Code and Codex, the short preamble comes first, before the contexts of
+the handlers. The command writes the joined context in the native output of
+the adapter, or nothing. For a reply event it
 writes nothing, because Codex refuses an output of `Stop` that it does not
 know. Its exit status is always 0.
 
@@ -942,6 +1022,80 @@ The native declaration names the canonical path of the running `ravel`, as
 `end-session` does. A removal of that executable during a session therefore
 stops the hooks of that session.
 
+### Full skill support
+
+A route gives **full skill support** to a skill selection when two conditions
+hold. Its harness adapter carries every handler of every applied skill. And
+its harness runs hooks, because the owner has not turned them off. Only a
+harness route can give full skill support. A command route delivers the skill
+text through the prompt, and it carries no handler.
+
+The owner narrowed the promise of Ravel to this boundary on 2026-11-28, during
+the review of the whole skill design. Ravel no longer promises every skill on
+every harness. The question was whether full support should need a harness
+that carries the hooks, while an arbitrary command keeps explicit limits. The
+owner answered:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> Yes—narrow the full-support promise
+<!-- tc: on -->
+
+| Route | Handlers that it carries | The writing rules |
+|---|---|---|
+| `claude-code` | Every handler of the six events | Carried whole |
+| `codex` | Every handler of the six events | Carried whole |
+| `gemini-cli` | `inject` on `session-start` and `delegate-start`, and every handler of `prompt`, `after-write` and `reply` | Refused: `run` on `session-start` and `delegate-start`, and the `delegate-reply` handler |
+| A command route | None | Refused: every handler |
+
+The writing rules check an off switch at each event. They also log each new
+session, each new delegate and each reply. Their form therefore has a `run`
+handler on each of the six events. A conversion that replaced the handler of
+`session-start` with `inject` would lose the log and the switch. A session
+that applies the writing rules therefore routes to Claude Code or Codex.
+
+**The harness and the model service are separate choices.** The harness entry
+names the program and its adapter, and the adapter decides which handlers can
+run. The **model service** runs the model and bills its use, through a
+subscription sign-in or an API account. The harness connects to it with its
+own sign-in or key, and the route's `provider` only labels it. Ravel holds no
+credential, as [credentials](configuration-evaluation.md#credentials) states.
+An API-billed service therefore receives full skill support through a
+supported harness that can use that service.
+
+A harness entry selects the service through its program. Ravel never chooses
+an adapter from the name of a program, as
+[Ravel builds the command line of a supported harness](../adr/ravel-builds-the-command-line-of-a-supported-harness.md)
+records. A wrapper program of the owner can therefore set the credential and
+run the harness.
+
+**Fragment** (the `harnesses` key of `settings.json`, with a second Claude Code
+entry for the Anthropic API)
+
+```json
+{
+  "harnesses": {
+    "claude": { "program": "claude", "adapter": "claude-code" },
+    "claude-api": { "program": "/usr/local/libexec/claude-api", "adapter": "claude-code" }
+  }
+}
+```
+
+The program `claude-api` is a wrapper of the owner. It sets
+`ANTHROPIC_API_KEY` from the owner's secret store and runs `claude` with its
+own arguments. A route `{ harness = "claude-api", provider = "anthropic-api",
+model = "claude-opus-5-5" }` then bills the API account, once the owner
+approves the key. The adapter delivers the skills and their hooks exactly as
+for the entry `claude`.
+
+The documentation of Claude Code states that an approved `ANTHROPIC_API_KEY`
+comes before a subscription sign-in. In the interactive mode, Claude Code asks
+once whether to use the key, and it remembers the answer.
+
+Nobody tried this route on the pinned harness. The owner has not named the API
+service that they intend. For that service, two questions stay open. Can a
+supported harness use it? And does that harness then run the hooks of the
+skills? Only a trial on the real harness answers them.
+
 ### Gaps of each harness
 
 Each gap below has an explicit alternative or an actionable refusal. Static
@@ -949,22 +1103,27 @@ inspection and `preview-session` show each gap that applies to a kind.
 
 | Harness | Gap | Alternative or refusal |
 |---|---|---|
-| All | A handler that the harness cannot carry | `skill_hook_unsupported`. Route the kind elsewhere, or move the skill to `available` |
+| All | A handler that the harness cannot carry | `skill_hook_unsupported`. Route the kind to a harness that carries the handler, as [full skill support](#full-skill-support) states |
+| Claude Code, Codex and Gemini CLI | The owner's settings of the harness turn hooks off: `disableAllHooks` or the managed `allowManagedHooksOnly` on Claude Code, `features.hooks` on Codex, `hooksConfig.enabled` or a disabled hook name on Gemini CLI | The text of each applied skill arrives, and no hook runs. Ravel reads no settings of a harness, so nothing refuses, and Ravel never overrides the setting. Inspection shows this condition of full support. The owner turns hooks on, or routes the kind to an entry whose hooks run |
 | All | `after-write` sees no write through a shell command | The skill checks such files itself. Inspection shows the limit |
 | All | A native skill with the same bare name stays visible | The bare-name map names the delivered skill. The owner removes the native copy to avoid the choice |
 | Claude Code | A native plugin with the name of a delivered namespace does not load | Inspection lists it. The owner renames the namespace or the native plugin |
 | Claude Code | Hooks run only after the owner accepts the workspace trust dialog | The owner accepts the dialog. Inspection shows the limit |
+| Claude Code | Over the budget of the skill listing, a delivered skill can lose its description there | The system file sends the agent to the catalogue of the record. The owner can raise `skillListingBudgetFraction`. Inspection shows the characters of the delivered descriptions |
 | Claude Code | A resume outside Ravel lacks the delivery options | A new session through Ravel |
 | Claude Code | A native plugin that also applies a delivered skill runs its hooks twice | The owner disables the native plugin |
 | Codex | A Codex release that changes the trust hash skips the hooks in silence | The opt-in Codex smoke task finds it. A Ravel release then changes the adapter |
 | Codex | A resume keeps the first developer message | A new session through Ravel |
+| Codex | A role or `multi_agent_v2.subagent_developer_instructions` replaces the developer message of a delegate | Ravel's own `SubagentStart` hook gives that delegate the short preamble, and the delegate reads the record |
 | Codex | The developer message is one argument, which the platform bounds | `skill_limit_exceeded` before the launch, with fewer applied skills as the remedy |
 | Codex | Codex lists its own native skills only | The catalogue in the developer message names each delivered skill |
-| Gemini CLI | `run` on `session-start` or `delegate-start`, and any `delegate-reply` handler | `skill_hook_unsupported` |
+| Gemini CLI | `run` on `session-start` or `delegate-start`, and any `delegate-reply` handler | `skill_hook_unsupported`. Route the kind to Claude Code or Codex |
+| Gemini CLI | An agent whose definition omits extension context receives no skill, and no delegate hook exists | Inspection shows the limit. The owner leaves the experimental auto memory off for a kind that needs its skills there |
+| Gemini CLI | `~/.agents/skills` does not load, because the session home replaces the home of Gemini CLI | Deliver such a skill through a skill source and the skill selection |
 | Gemini CLI | A file that Gemini CLI replaces whole changes only in the session home | The owner repeats that change in Gemini CLI alone |
 | Gemini CLI | Hook context counts as data | Put a lasting rule in an `inject` handler of `session-start`, which goes into the context file |
 | Gemini CLI | A route with an effort | `route_unsupported`, as the Lua specification states |
-| Other harnesses | No hook | `skill_hook_unsupported` for every handler of an applied skill |
+| Other harnesses | No hook | `skill_hook_unsupported` for every handler of an applied skill. Route the kind to a supported harness, which can also use an API service |
 | Other harnesses | Compaction can remove the preamble | Place `ravel.preamble` in a system-level option of the harness |
 | Other harnesses | A delegate receives nothing | The obligation to forward the record. A trial measures obedience |
 | Other harnesses | An installed native skill can shadow a delivered skill of the same name | The catalogue names the file. The owner removes the native copy |
@@ -972,7 +1131,8 @@ inspection and `preview-session` show each gap that applies to a kind.
 ### Delegates, compaction and continuations
 
 A delegate receives the skills through the channel of its harness, as the
-table of native delivery states. Ravel does not intercept the creation of a
+table of native delivery states. The gaps name each delegate that a channel
+misses, with its alternative. Ravel does not intercept the creation of a
 delegate. An ordinary delegate can therefore inherit `RAVEL_EXIT_FILE`, and the
 obligations forbid it to use it, as
 [read access and delegation](#read-access-and-delegation) states.
@@ -1043,6 +1203,9 @@ The text output has these sections, in this order:
    [inspection of a Lua configuration](lua-configuration.md#inspection-of-a-lua-configuration).
    A route table adds its skill selection and the channel of each part.
    It also adds its limitations and any refusal that a launch would give.
+   It shows the harness entry and the provider apart. For an applied skill
+   with hooks, it says whether the route gives full skill support. It also
+   states the condition that the harness runs hooks.
 5. **Namespaces.** Each namespace, the place that gives it and each conflict.
 6. **Skills.** Each skill with its identifier, file and form. Its
    description, and the source of that description. Its hooks, by event and
@@ -1090,7 +1253,9 @@ The text output has these sections, in this order:
    part. Each generated file with its path, and each hook with its native
    event.
 4. **Limitations.** Each gap that applies to this route, and each warning, such
-   as an argument that holds the whole original prompt.
+   as an argument that holds the whole original prompt. For an applied skill
+   with hooks, whether the route gives full skill support. The condition that
+   the harness runs hooks.
 5. **Prompt.** The exact bytes of each place of the prompt, between delimiter
    lines. For a harness route, that is the prepared prompt. For a command
    route, it is the value of each marker that the route holds, once.
@@ -1350,8 +1515,8 @@ table refuses refuses only a session that names its namespace.
 A package manager can be unable to write into `HOME`. Homebrew is the case,
 because its sandbox denies those writes. A package can still install skill
 sources beside Ravel. The **default skill directory** is the one directory
-where such packages expose their sources. Ravel reads it when the settings name
-no `sources`.
+where such packages expose their sources. Each language reads it as the
+paragraph above states.
 [Installed skill sources are the default](../adr/installed-skill-sources-are-the-default.md)
 records why.
 
@@ -1383,11 +1548,13 @@ inside Homebrew's repository changes nothing.
 The release archives hold no record, because only the installation knows its
 prefix. `scripts/install.sh` writes no record either. An installation without a
 record has no default skill directory. A build that runs from `target`, a
-copied executable and an extracted archive are such installations. Their
-settings name the source set, or delivery is disabled.
+copied executable and an extracted archive are such installations. Under Rhai,
+their settings name the source set, or delivery is disabled. Under Lua, they
+still read the owner skill directory and the configured sources.
 
-Ravel reads the record only when the settings name no `sources`. An absent
-record is valid. A record that is unreadable, not a regular file, not UTF-8 or
+Under Rhai, Ravel reads the record only when the settings name no `sources`.
+Under Lua, it reads the record unless `defaults` is `false`, also beside
+configured sources and an empty `sources` array. An absent record is valid. A record that is unreadable, not a regular file, not UTF-8 or
 not such an object refuses as `skill_directory_invalid`. A repeated member
 refuses the same way.
 
@@ -1487,8 +1654,12 @@ the earlier keg of a formula before it installs the new keg. It links the new
 keg after the installation. During that interval, the sources of that formula
 are absent from the directory.
 
-- A resolution in that interval delivers the other sources and refuses nothing.
-- A mandatory reference to an absent source refuses as `skill_source_missing`.
+- Under Rhai, a resolution in that interval delivers the other sources and
+  refuses nothing. A mandatory reference to an absent source refuses as
+  `skill_source_missing`.
+- Under Lua, a launch whose skill selection names an absent namespace refuses
+  as `skill_not_found`. A launch that names only other namespaces refuses
+  nothing.
 - A source that disappears after the listing and before its capture refuses as
   `skill_source_missing`.
 - A rerun after the upgrade captures the new keg.
@@ -1498,16 +1669,17 @@ A change of the directory changes no existing snapshot, as
 
 The default skill directory belongs to the installation of Ravel, not to a
 `HOME`. A separate `HOME` gives separate settings and a separate cache, but the
-same default sources. A `HOME` that must not receive them sets
-`"sources": []`, or it names its own sources. A test can also run a copied
-executable without a record.
+same default sources. Under Rhai, a `HOME` that must not receive them sets
+`"sources": []`, or it names its own sources. Under Lua, it sets
+`"defaults": false`, because configured sources add to the default ones. A
+test can also run a copied executable without a record.
 [Configuration readers](#configuration-readers) states the effect on a `HOME`
 that Ravel 1.1 also reads.
 
 ## Agent discovery and native installations
 
 This section states agent discovery for a Rhai configuration. Under Lua, the
-third obligation of [the preamble](#the-preamble) applies its rules for a name
+third obligation of [the preamble](#the-preamble-under-lua) applies its rules for a name
 request, with the delivery in place of the supplied directories. Its rule about
 `disable-model-invocation` does not apply under Lua, because that key has no
 effect there.
@@ -1740,7 +1912,7 @@ accidents. They do not prevent deliberate changes by the same user.
 
 The directory descriptor, the preamble, `RAVEL_SKILL_DIRECTORIES` and
 `ravel skills resolve` belong to the Rhai contract. Under Lua, the
-[delivery record](#the-delivery-record), [the preamble](#the-preamble),
+[delivery record](#the-delivery-record), [the preamble under Lua](#the-preamble-under-lua),
 [`RAVEL_SKILL_DELIVERY`](#ravel_skill_delivery) and
 [`ravel preview-session`](#ravel-preview-session) take their places.
 
@@ -1776,7 +1948,7 @@ catalogue. Ravel generates no `entry.md`, no trigger list and no name index.
 The manifest format and the cache layout stay internal. The public contract is
 the schema and stable readable absolute paths.
 
-### The preamble
+### The preamble under Rhai
 
 The preamble holds the search directories, the ordered mandatory file paths,
 the descriptor path and the obligations below. Each path is a JSON-quoted UTF-8
@@ -2031,7 +2203,7 @@ the script-result bound or the argument limit of the platform.
 | `skill_namespace_conflict` | `skills` | 3 | Lua only. The skill selection names a namespace that two places give. Rename the owner directory or the configured source, or set `defaults` to `false` |
 | `skill_invalid` | `skills` | 3 | Lua only. A selected skill is invalid. The refusal names the skill and the reason. Repair the skill, or leave it out of the skill selection |
 | `skill_bare_name_conflict` | `skills` | 3 | Lua only. Two delivered skills of the bare-name namespaces share a bare name. Remove one namespace from `bare_names`, or leave one skill out |
-| `skill_hook_unsupported` | `skills` | 3 | Lua only. An applied skill declares a handler that the route cannot carry. Route the kind to a harness that carries the event, or move the skill to `available` for that kind |
+| `skill_hook_unsupported` | `skills` | 3 | Lua only. An applied skill declares a handler that the route cannot carry. Route the kind to a harness that carries the event, as [full skill support](#full-skill-support) states |
 | `skill_delivery_unavailable` | `skills` | 3 | Lua only. Ravel cannot build the session home of a `gemini-cli` route: `~/.gemini` cannot be listed, or `~/.gemini/extensions` holds an entry `ravel-skills`. Repair or rename that entry |
 | `command_language_unsupported` | `cli` | 2 | `inspect-config` or `preview-session` beside a `config.rhai` entry, or `skills resolve` beside a `config.lua` entry. Use the command of that language |
 | `skill_source_missing` | `skills` | 3 | A local source directory or a configured root does not exist. Or a mandatory reference names a source that the default skill directory does not hold. Restore or install the source, or change the settings deliberately |
@@ -2080,13 +2252,23 @@ read-only by its file modes. Ravel applies no operating-system confinement, as
 [Ravel does not confine a session](../adr/ravel-does-not-confine-a-session.md)
 records. The harness sandbox decides what the agent can read and write.
 
-A harness sandbox that limits reads must admit the descriptor directory and the
-snapshot roots. The configuration script builds that access from
-`request.skills`, for example one `--add-dir` argument of Claude Code for each
-`snapshotRoot`. Codex in `--sandbox workspace-write` reads every path, so it
-needs no addition. Ravel does not inspect the arguments of a harness, and it
-cannot detect a sandbox that denies the reads. The agent then reports an
-unreadable resource, as the [preamble](#the-preamble) requires.
+Under Rhai, a harness sandbox that limits reads must admit the descriptor
+directory and the snapshot roots. The configuration script builds that access
+from `request.skills`, for example one `--add-dir` argument of Claude Code for
+each `snapshotRoot`. Codex in `--sandbox workspace-write` reads every path, so
+it needs no addition. Ravel does not inspect the arguments of a harness, and
+it cannot detect a sandbox that denies the reads. The agent then reports an
+unreadable resource, as the [preamble under Rhai](#the-preamble-under-rhai)
+requires.
+
+Under Lua, the request holds no `skills`, because capture follows the
+evaluation. The configuration script therefore cannot name the record
+directory or the snapshot roots. This contract does not yet state how a
+harness that limits reads admits them. The trial of each adapter reads an
+available skill file and a supporting resource outside the working directory.
+A failure there becomes a repair of the adapter or a named gap. Until then,
+the agent reports an unreadable resource, as the
+[preamble under Lua](#the-preamble-under-lua) requires.
 
 Ravel refuses a source boundary that overlaps the configuration directory, the
 settings file or a known session-result channel. That includes an overlap
@@ -2252,7 +2434,7 @@ settings.
 
 ### From Rhai to Lua
 
-An owner who moves from a Rhai configuration to a Lua configuration makes four
+An owner who moves from a Rhai configuration to a Lua configuration makes five
 changes:
 
 1. In the settings, change `skills.schemaVersion` to 2, or remove the `skills`
@@ -2266,6 +2448,10 @@ changes:
 4. Select the skills of each kind. A Lua configuration that names no skills
    delivers none. Add `available` for the namespaces that the sessions use, and
    `bare_names` for the namespaces whose bare names the callers use.
+5. Check the route of each kind that applies a skill with hooks. A command
+   route carries no handler, and Gemini CLI carries only some handlers. Such a
+   kind needs a route with [full skill support](#full-skill-support). An API
+   service reaches that support through a supported harness that can use it.
 
 For Grove, `bare_names` lists the namespaces of Grove's sources, such as
 `grove-core` and `design`. Without the skill selection, a Grove session reports
@@ -2279,7 +2465,7 @@ with a `name` equal to the directory name, and a `description`. Their key
 configuration offers a skill that the agent reads only on request to the kinds
 that need it, and to no other kind.
 
-Ravel has external users, so the release notes carry these four changes as
+Ravel has external users, so the release notes carry these five changes as
 migration notes.
 
 ## Test seams and acceptance
@@ -2361,11 +2547,12 @@ cases of a real model and a real harness belong to the
 | Empty skill selection | No delivery record, no delivery option, no `RAVEL_SKILL_DELIVERY` and no session home. The prompt equals the original prompt byte for byte |
 | Delivery record | Two launches with the same skill selection over the same sources give the same record path. The record holds no caller byte, and its order of `applied` and `available` follows the selection |
 | Command route | `ravel.prompt` receives the whole preamble and the caller block. `ravel.original_prompt` receives the original bytes, and `ravel.preamble` the preamble alone. A route without a marker receives no skill text |
-| Claude Code | The fake receives `--append-system-prompt-file`, `--plugin-dir` and `--settings` after the directory options. Each session plugin carries its namespace as its name, and each native skill file holds only `name`, `description` and the pointer |
-| Codex | The fake receives `-c developer_instructions` with the whole preamble, and one `-c hooks.EVENT` for each declared form event. The `-c hooks.state` value holds the hash of each declaration |
-| Gemini CLI | `GEMINI_CLI_HOME` names a session home with a link to each entry of a fixture `~/.gemini` and the extension `ravel-skills`. No file in the fixture changes. The session home is gone after the reap |
-| Hook refusal | An applied skill with `run` on `delegate-reply` refuses on a `gemini-cli` route and on a command route, as `skill_hook_unsupported`, before any launch. The same skill as available launches |
-| Hook command | `ravel skills hook` gives each handler the hook object of the form from a recorded native payload of each adapter. Contexts join in the order of `applied`. A failing, slow or noisy handler adds nothing, and the exit status stays 0 |
+| Claude Code | The fake receives `--append-system-prompt-file`, `--plugin-dir` and `--settings` after the directory options. Each session plugin carries its namespace as its name, and each native skill file holds only `name`, `description` and the pointer. The system file sends the agent to the catalogue of the record for a missing description. The settings declare `SubagentStart` also without a `delegate-start` handler |
+| Codex | The fake receives `-c developer_instructions` with the whole preamble, and one `-c hooks.EVENT` for each declared form event. `SubagentStart` is declared also without a `delegate-start` handler. Each entry of `-c hooks.state` has a key such as `/<session-flags>/config.toml:post_tool_use:0:0` and the hash of the normalised identity. A unit case matches one hash that Codex 0.172.0 reported for the same declaration |
+| Gemini CLI | `GEMINI_CLI_HOME` names a session home that holds only `.gemini`. That directory holds a link to each entry of a fixture `~/.gemini`, and `.gemini/extensions` holds the extension `ravel-skills`. The fake reads its settings at `$GEMINI_CLI_HOME/.gemini/settings.json` and finds the fixture settings. No file in the fixture changes. The session home is gone after the reap |
+| Hook refusal | An applied skill with `run` on `delegate-reply` refuses on a `gemini-cli` route and on a command route, as `skill_hook_unsupported`, before any launch. The remedy names a harness route that carries the handler, and it does not offer `available`. A fixture of the converted writing rules launches on `claude-code` and `codex` routes and refuses on a `gemini-cli` route. The same skill as available launches |
+| Hook command | `ravel skills hook` gives each handler the hook object of the form from a recorded native payload of each adapter. Contexts join in the order of `applied`. A failing, slow or noisy handler adds nothing, and the exit status stays 0. A native source `fork` gives `resume`, `clear` stays `clear`, and an unknown source gives `null`. On Claude Code and Codex, `delegate-start` writes the short preamble before the contexts |
+| Full skill support | `inspect-config` and `preview-session` show the harness entry and the provider apart. A route that carries every handler shows full skill support, with the condition that the harness runs hooks. A route that lacks a handler shows the refusal and its remedy |
 | Argument bound | A developer message over the argument limit of the platform refuses as `skill_limit_exceeded` before the launch, and names the subject |
 | Environment | The managed process sees `RAVEL_SKILL_DELIVERY` and no `RAVEL_SKILL_DIRECTORIES`. A harness run of the evaluation sees neither |
 | Static inspection | `inspect-config` shows each section with no function call, no harness run and no cache object. A spy harness sees no call. A kind that would refuse shows the code |
@@ -2417,11 +2604,20 @@ The trials of the Lua delivery run on Claude Code and Codex in their adapter
 leaves, and on Gemini CLI in `gemini-cli-trial`. Each observes that the agent
 follows an applied skill after a compaction and in a delegate. It observes
 that a native hook runs `ravel skills hook` and that the context reaches the
-model. On Claude Code, it records whether the session plugins appear in the
-skill listing, and when the settings hooks first run. On Codex, it records whether
-the hooks run with the computed trust record. On Gemini CLI, it records whether
-the session home loads the owner's settings and extensions, and whether
-`AfterAgent` fires.
+model. It records the native sources of `session-start` that the harness
+reports. It reads an available skill file and a supporting resource outside
+the working directory.
+
+On Claude Code, the trial records whether the session plugins appear in the
+skill listing, and when the settings hooks first run. A selection over the
+documented listing budget shows which descriptions the listing keeps. On
+Codex, it records whether the hooks run with the computed trust record. A
+delegate with a configured role shows whether it receives the short preamble.
+On Gemini CLI, it records whether the session home loads the owner's settings
+and extensions from its `.gemini` overlay, and whether `AfterAgent` fires.
+
+A route through an API service stays outside these trials until the owner
+names the service and the account for it.
 
 Result attempts belong only in disposable trials. A fixture program cannot
 prove LLM compliance. A prompt transcript cannot prove permissions. An unavailable
@@ -2439,6 +2635,11 @@ trials.
 - A hook that blocks, denies or changes a tool call or a reply.
 - Hooks on a harness without an adapter, and the executable plugins of issue
   4. Issue 4 stays open for them.
+- A generic bridge that runs the hooks of a skill for a command route. The
+  owner narrowed [full skill support](#full-skill-support) instead, on
+  2026-11-28.
+- A change of the meaning of an applied skill to fit a route, such as a move
+  to `available`, a dropped handler or `inject` in place of `run`.
 - Native skill registration on Codex and Gemini CLI. Their catalogue carries
   the available skills, because a native plugin or skill needs a write into the
   harness home.

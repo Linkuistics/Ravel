@@ -55,8 +55,8 @@
   ],
   "discussion": {
     "title": "Deliver a skill selection, and inspect it",
-    "status": "Agreed in skill-delivery-contract-k46 on 2026-11-28. The owner answered its four questions, and then agreed the whole slice",
-    "summary": "Ravel builds one immutable delivery record from the skill selection. Only an applied skill reaches the agent whole, and each available skill reaches it as its description and file. A harness route sends the parts through native channels with a short preamble in the prompt, and a command route places them with three markers. Every skill hook runs through ravel skills hook, which gives each handler the same JSON object. The owner named the commands ravel inspect-config and ravel preview-session, which show a delivery before a launch. The owner also chose plugins named by namespace, a Gemini CLI home over ~/.gemini and a refusal for a hook that the harness cannot carry.",
+    "status": "Agreed in skill-delivery-contract-k46 on 2026-11-28. The owner answered its four questions, and then agreed the whole slice. The integration skill-delivery-contract-k48 repaired it after the design review",
+    "summary": "Ravel builds one immutable delivery record from the skill selection. Only an applied skill reaches the agent whole, and each available skill reaches it as its description and file. A harness route sends the parts through native channels with a short preamble in the prompt, and a command route places them with three markers. Every skill hook runs through ravel skills hook, which gives each handler the same JSON object. The owner named the commands ravel inspect-config and ravel preview-session, which show a delivery before a launch. The owner also chose plugins named by namespace, an overlay of ~/.gemini and a refusal for a hook that the harness cannot carry.",
     "diagramIds": [
       "delivery-parts",
       "harness-channels",
@@ -72,7 +72,7 @@
       },
       {
         "id": "harness-channels",
-        "summary": "New: the native channel of each part on each supported harness. The Gemini CLI row now uses a session home over ~/.gemini, and a harness without hooks refuses an applied skill with hooks."
+        "summary": "Changed after the design review: the overlay of ~/.gemini is the .gemini directory of the Gemini CLI session home. Codex delegates receive Ravel's own SubagentStart hook, and the Claude Code catalogue in the record stands in for a dropped description. The remedy for a refused hook is a supported harness route."
       },
       {
         "id": "hook-run",
@@ -139,7 +139,7 @@
       "group": "delivery",
       "title": "Place each part on each harness",
       "source": "harness-channels.mmd",
-      "caption": "Agreed. Each channel outlasts compaction on its harness, and each harness reaches its delegates in its own way. Claude Code keeps namespaces natively, so its available skills become session plugins named by their namespace. Codex and Gemini CLI receive a catalogue of descriptions and absolute paths, and no harness receives the body of an available skill. The Gemini CLI session home links each entry of ~/.gemini and adds Ravel's extension. A handler that the harness of the route cannot carry refuses the session."
+      "caption": "Agreed, then repaired after the design review. Each channel outlasts compaction on its harness, and each harness reaches its delegates in its own way. Claude Code keeps namespaces natively, so its available skills become session plugins named by their namespace. Codex and Gemini CLI receive a catalogue of descriptions and absolute paths, and no harness receives the body of an available skill. Gemini CLI reads the .gemini directory of its session home, which links each entry of ~/.gemini and adds Ravel's extension. A handler that the harness of the route cannot carry refuses the session, and the remedy is a route whose harness carries it."
     },
     {
       "id": "hook-run",

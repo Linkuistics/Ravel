@@ -12,6 +12,8 @@ end-to-end path of the skill work.
   that the spec adds to the Lua contract.
 - The combined survey `launcher/docs/research/harness-delivery.md`, section on the
   prompt-only delivery for other harnesses.
+- The spec section "Full skill support", which `skill-delivery-contract-k48`
+  added. It holds the boundary, the remedy and an API-service route.
 
 ## Done when
 
@@ -31,6 +33,9 @@ end-to-end path of the skill work.
   stability, the preview, the diagnostics and the prompt-only delivery.
 - The documentation lists each gap on a harness without an adapter, with its
   explicit alternative or actionable refusal.
+- A command route that applies a skill with hooks refuses as
+  `skill_hook_unsupported`. The remedy names a harness route that carries the
+  hooks, and it does not offer `available`.
 
 ## Notes
 

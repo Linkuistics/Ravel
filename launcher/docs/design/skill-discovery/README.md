@@ -17,7 +17,7 @@ of Ravel 2.0.0, which a Rhai configuration keeps unchanged. The
 source observations of Ravel 2.0.0 from its acceptance cases.
 
 - [Delivery under Lua → Build the delivery of a skill selection](index.html#diagram-delivery-parts) — Added the delivery record. Each route form places its parts differently. Only an applied skill reaches the agent whole.
-- [Delivery under Lua → Place each part on each harness](index.html#diagram-harness-channels) — Added the native channel of each part on each supported harness. Other harnesses use the prompt.
+- [Delivery under Lua → Place each part on each harness](index.html#diagram-harness-channels) — Added the native channel of each part on each supported harness. Other harnesses use the prompt. Changed after the design review: the `.gemini` directory of the session home is the overlay. Codex delegates receive Ravel's own hook. A refused hook names a supported harness route as its remedy.
 - [Delivery under Lua → Run a skill hook through Ravel](index.html#diagram-hook-run) — Added how a native event reaches the handlers of the applied skills.
 - [Inspection → Inspect a configuration before a launch](index.html#diagram-inspection) — Added what `inspect-config` and `preview-session` read, cost and show.
 

@@ -22,12 +22,19 @@ states.
 - A fake Claude Code at the command-line seam records the arguments, the
   environment, the input and the readable files. Tests show the delivery and
   the hooks through the launch boundary in an isolated home.
+- Ravel's own `SubagentStart` hook gives each delegate the short preamble.
+  The system file sends the agent to the catalogue of the record when the
+  listing drops a description. `session-start` receives a native `fork` as
+  `resume`.
 - The preview names the native delivery mode and each remaining limitation.
 - An opt-in Taskfile task runs the trial set on the real Claude Code in a
   sandbox home with the owner's sign-in. Its report stays separate from the
   simulated tests.
 - This session ran that task. The running log records the Claude Code
-  version, the result and each failure.
+  version, the result and each failure. The trial also records the native
+  sources of `session-start`, and the listing with a selection over the
+  documented budget. It reads an available skill outside the working
+  directory.
 
 ## Notes
 

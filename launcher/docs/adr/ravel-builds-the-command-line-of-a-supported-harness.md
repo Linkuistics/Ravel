@@ -17,9 +17,10 @@ harness route. It still holds for a Rhai selection and for a command route.
 
 The trade-off is abstraction over harnesses against a release of Ravel for each
 renamed option. Ravel's purpose is an abstraction over harnesses that a
-subscription bills. A route that names a model and an effort reads the same
-on each harness. Its labels in the notice are the values that the harness
-receives, so the two cannot drift apart.
+subscription bills. A harness entry whose program is a wrapper can also reach
+an API-billed model service, with the same adapter. A route that names a model
+and an effort reads the same on each harness. Its labels in the notice are the
+values that the harness receives, so the two cannot drift apart.
 
 The skill adapters of issue 6 add their own options, such as `--plugin-dir` and `-c developer_instructions`, and
 the Gemini CLI adapter adds a session home. With one adapter per harness, one

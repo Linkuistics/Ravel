@@ -1148,6 +1148,46 @@ sweep script did not change during the runs.
 | `task test:native-entry` | 35 front, 22 runner and 2 `start_check` tests passed |
 | Book | `docs:book:build` passed with no warning. `docs:excerpts` passed 12 excerpts |
 
+## Delivery review integration
+
+Grove's `skill-delivery-contract-k47` reviewed the whole skill design under Lua.
+It reported eight findings in [the design review](skill-delivery-design-review.md).
+Grove's `skill-delivery-contract-k48` integrated them on 2026-11-28. Its task
+record holds the triage, and the specification holds each repair.
+
+The integration read the cited vendor sources again, from the release tags. It
+fetched each file from `raw.githubusercontent.com`, read it as data and ran no
+vendor code.
+
+| Observation | Source at the tag | Consequence for the design |
+| --- | --- | --- |
+| Codex hashes a normalised identity: the snake-case event label, the effective matcher and one handler with its effective timeout. The identity passes through TOML, and Codex hashes key-sorted compact JSON with the prefix `sha256:` | Codex `rust-v0.172.0`: `codex-rs/hooks/src/engine/discovery.rs`, `hook_hash` and `normalize_command_hook`. `codex-rs/config/src/fingerprint.rs`, `version_for_toml`. `codex-rs/app-server/tests/suite/v2/hooks_list.rs`, `command_hook_hash` | The Codex adapter builds that identity, and a unit case pins a hash that Codex reports |
+| A trust key joins the key source, the event label, the group index and the handler index. The session-flag layer has the key source `/<session-flags>/config.toml` on Unix | `codex-rs/hooks/src/lib.rs`, `hook_key`. `discovery.rs`, `synthetic_layer_path` | Each key of the adapter ends in `:0:0` |
+| A delegate takes `multi_agent_v2.subagent_developer_instructions` when that setting exists. A role can replace `developer_instructions` | `codex-rs/core/src/agent/child_config.rs`, `inherited_developer_instructions`. `codex-rs/core/src/agent/role.rs`, `build_next_config` | Codex delegates receive Ravel's own `SubagentStart` hook |
+| A role adds a session layer and keeps the earlier session flags | `codex-rs/config/src/state.rs`, `with_session_config` | The hooks of the session probably reach the delegate of a role. Only a trial shows it |
+| The hooks feature has the key `hooks`. It is stable and on by default | `codex-rs/features/src/lib.rs`. `codex-rs/core/src/session/mod.rs`, `build_hooks_config` | An owner's `features.hooks = false` is a named gap |
+| `SessionStartSource` has `Startup`, `Resume`, `Clear`, `Compact` and `Fork`. A thread forked from a parent reports `fork`, and a cleared one reports `clear` | `codex-rs/hooks/src/events/session_start.rs`. `codex-rs/core/src/session/session.rs` | `clear` maps to `session-start`, and `fork` gives `resume` |
+| `homedir` returns `GEMINI_CLI_HOME`, and `getGlobalGeminiDir` appends `.gemini`. `getGlobalAgentsDir` appends `.agents` | Gemini CLI `v0.71.1`: `packages/core/src/utils/paths.ts`. `packages/core/src/config/storage.ts` | The overlay is the `.gemini` of the session home, and `~/.agents` does not load |
+| The hook system exists only when `enableHooks` holds, which is true by default. A list of disabled hooks exists too | `packages/core/src/config/config.ts` | An owner's disabled hooks are a named gap |
+| An agent with `includeExtensionContext: false` receives no extension context. The extraction agent of the experimental auto memory sets it | `packages/core/src/agents/local-executor.ts`. `packages/core/src/agents/skill-extraction-agent.ts` | That agent is a named gap |
+| The writing pack sends six events through `tc-hook`, which checks the off file. Its handlers of `SessionStart` and `SubagentStart` call `log_start`, and its reply handlers call `log_reply` | The Claude Code and Codex hook files of `packs/writing/plugins/writing/craft/technical-communication`, and its `scripts/tc_hook.py` | The writing rules need `run` on every event. Claude Code and Codex carry them whole |
+
+A documentation helper read the current documentation of Claude Code for four
+facts. An approved `ANTHROPIC_API_KEY` comes before a subscription sign-in, and
+the interactive mode asks once. The skill listing has a budget of 1% of the
+context window, and `skillListingBudgetFraction` changes it. `SessionStart`
+documents the source `fork`, which `--fork-session` reports. `disableAllHooks`
+and the managed `allowManagedHooksOnly` stop hooks.
+
+Those pages carry no version, so they measure nothing on 2.1.322. The helper
+read them through a tool that summarises pages. The integration did not
+compare its quotations byte for byte.
+
+These are source and document checks only. No test, build or simulated
+acceptance case ran, because no Lua delivery code exists yet. No harness ran,
+nobody signed in, and no harness home changed. The adapter leaves own the
+simulated cases and the real trials that the specification lists.
+
 ## Checks of these documents
 
 The technical-communication checker reports no hard finding in the new and
@@ -1181,6 +1221,16 @@ still names confinement, and the removal changes it with the code.
 These checks cover the documents only. No product test, installed check or
 real harness trial ran. The design claims no acquisition, confinement,
 compatibility or harness behaviour in advance.
+
+The [delivery review integration](#delivery-review-integration) ran the
+technical-communication checker on each changed document, with no hard
+finding. Ravel's `scripts/ste.sh --strict` reports one problem in
+`CONTEXT.md`, the term "Deciding model", which the committed glossary already
+held. The new entries add none. A check of 185 local links and anchors in the
+changed documents found none broken, and a planted broken anchor failed it.
+The view manifest parses, and the changed channel view renders in a browser
+within the page width. A sweep for the replaced wording found it only in Rhai
+sections, the released book and the task record.
 
 The [confinement removal record](#confinement-removal-record) ran the
 technical-communication checker on this document, with no hard finding. Its

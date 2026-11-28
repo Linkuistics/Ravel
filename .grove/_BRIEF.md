@@ -34,9 +34,14 @@ Each condition traces to a decision in the running log of `plan-k1`.
   description.
 - **Supported harnesses.** Adapters that Ravel owns make skills behave as
   identically as possible on Claude Code, Codex and Gemini CLI. That includes
-  launch-time hooks, such as those of the writing rules.
+  each launch-time hook that the harness carries. Full skill support needs a
+  harness route that carries every hook of the applied skills. Claude Code
+  and Codex carry the writing rules whole. The owner narrowed this promise
+  during `skill-delivery-contract-k47`.
 - **Other harnesses.** Every other harness receives skills through the prompt.
-  Each gap has a documented explicit alternative or an actionable refusal.
+  Each gap has a documented explicit alternative or an actionable refusal. An
+  applied skill with hooks refuses there, and the remedy is a supported
+  harness route. That route can also use an API service.
 - **Inspection.** Static inspection and an evaluated preview show the route,
   the selected skills, the delivery mode, the limitations and the exact prompt.
   That prompt includes the unmodified caller task. Ordinary logs show no prompt
@@ -167,6 +172,8 @@ each merged pack, and a release smoke without a separate Lua installation.
   Linkuistics/Ravel#7.
 - The merge of Grove and Ravel-Strategies, after their workstreams finish.
 - Hooks on generic harnesses such as Pi, beyond what prompt delivery gives.
+  A generic hook bridge is out of scope too, because the owner narrowed full
+  skill support instead.
   Also the executable plugins for interface features that #4 names. Issue 4
   stays open for those.
 - An override of an installed skill. No requirement for one exists. If one
