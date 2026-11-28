@@ -17,11 +17,13 @@ mod default_tests;
 pub mod delivery;
 mod dir;
 pub mod form;
+pub mod hook;
 pub mod inspect;
 mod inspect_kinds;
 mod installed;
 pub mod launch;
 mod metadata;
+pub mod native;
 mod preamble;
 #[cfg(test)]
 mod publication_tests;
@@ -583,18 +585,18 @@ pub(crate) fn capture_namespace(
     })
 }
 
-/// Publish the bytes of a delivery record as the file `name` in a directory
-/// of `deliveries` named by `digest`, and return the absolute path of the
-/// file (docs/specs/skill-discovery.md#the-delivery-record).
+/// Publish the files of a delivery record, the record and the files that
+/// the adapters generate for it, in a directory of `deliveries` named by the
+/// digest of those files. Return the absolute path of that directory
+/// (docs/specs/skill-discovery.md#the-delivery-record).
 pub(crate) fn publish_record(
     cache: &Cache,
-    name: &str,
-    bytes: &[u8],
-    digest: &str,
+    files: &[snapshot::Generated],
     watch: &Watch,
 ) -> Result<String, Refusal> {
+    let digest = snapshot::files_digest(files);
     let mut staging = snapshot::Staging::new(cache, "delivery-")?;
-    if let Err(error) = snapshot::write_new(&staging, name, bytes) {
+    if let Err(error) = snapshot::write_files(&staging, files) {
         let refusal = cache::unavailable(staging.path(), &error);
         return Err(snapshot::after_cleanup(refusal, &mut staging));
     }
@@ -602,17 +604,20 @@ pub(crate) fn publish_record(
         staging,
         cache,
         &cache.deliveries,
-        digest,
-        &Expected::Descriptor { name, bytes },
+        &digest,
+        &Expected::Files { files },
         watch,
     )?;
     cache.check()?;
-    utf8(&directory.join(name))
+    utf8(&directory)
 }
 
-/// The absolute path that [`publish_record`] gives the record of `digest`.
-pub(crate) fn record_path(cache: &Cache, name: &str, digest: &str) -> Result<String, Refusal> {
-    utf8(&cache.deliveries.path().join(digest).join(name))
+/// The absolute directory that [`publish_record`] gives `files`.
+pub(crate) fn record_directory(
+    cache: &Cache,
+    files: &[snapshot::Generated],
+) -> Result<String, Refusal> {
+    utf8(&cache.deliveries.path().join(snapshot::files_digest(files)))
 }
 
 /// Refuse the bytes of the descriptor or the preamble over their bound.

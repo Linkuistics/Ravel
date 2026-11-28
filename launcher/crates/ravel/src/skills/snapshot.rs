@@ -1002,11 +1002,97 @@ pub enum Published {
     Existing,
 }
 
-/// What an object must hold: a snapshot with its manifest and tree, or a
-/// descriptor directory with its one file.
+/// One file of a generated object: its relative path, with `/` between its
+/// components, and its bytes.
+pub type Generated = (String, Vec<u8>);
+
+/// What an object must hold: a snapshot with its manifest and tree, a
+/// descriptor directory with its one file, or a tree of generated files.
 pub enum Expected<'a> {
     Snapshot { manifest: &'a [u8] },
     Descriptor { name: &'a str, bytes: &'a [u8] },
+    Files { files: &'a [Generated] },
+}
+
+/// The digest of a tree of generated files. It covers each path and each
+/// content, in byte order of the paths, with a length before each part, so
+/// two different trees never give the same encoding.
+pub fn files_digest(files: &[Generated]) -> String {
+    let mut sorted: Vec<&Generated> = files.iter().collect();
+    sorted.sort_by(|a, b| a.0.as_bytes().cmp(b.0.as_bytes()));
+    let mut hasher = Sha256::new();
+    hasher.update(b"ravel-generated-files\n1\n");
+    for (path, bytes) in sorted {
+        hasher.update((path.len() as u64).to_be_bytes());
+        hasher.update(path.as_bytes());
+        hasher.update((bytes.len() as u64).to_be_bytes());
+        hasher.update(bytes);
+    }
+    hex(&hasher.finalize())
+}
+
+/// Write each generated file into `staging`, with each directory on its
+/// path. Ravel generates the paths, so each is relative and has no empty,
+/// `.` or `..` component.
+pub fn write_files(staging: &Staging, files: &[Generated]) -> io::Result<()> {
+    for (path, bytes) in files {
+        let mut components: Vec<&str> = path.split('/').collect();
+        let name = components.pop().expect("a split gives one part");
+        debug_assert!(
+            components
+                .iter()
+                .chain([&name])
+                .all(|part| !part.is_empty() && *part != "." && *part != ".."),
+            "{path}"
+        );
+        let mut dir = staging.dir.try_clone()?;
+        for component in components {
+            match dir.mkdir(OsStr::new(component), 0o700) {
+                Ok(()) => {}
+                Err(error) if error.kind() == ErrorKind::AlreadyExists => {}
+                Err(error) => return Err(error),
+            }
+            dir = dir.open_dir(OsStr::new(component))?;
+        }
+        let mut file: File = dir.create(OsStr::new(name), 0o600)?;
+        file.write_all(bytes)?;
+        dir::flush_file(&file)?;
+    }
+    Ok(())
+}
+
+/// The regular files under `dir`, by their relative paths, with their bytes.
+/// `false` when the tree holds anything other than directories and regular
+/// files, or an empty directory, which no generated file gives.
+fn read_files(dir: &Dir, prefix: &str, files: &mut Vec<Generated>) -> io::Result<bool> {
+    let names = dir.list()?;
+    if names.is_empty() && !prefix.is_empty() {
+        return Ok(false);
+    }
+    for raw in names {
+        let Some(name) = raw.to_str() else {
+            return Ok(false);
+        };
+        let path = if prefix.is_empty() {
+            name.to_owned()
+        } else {
+            format!("{prefix}/{name}")
+        };
+        match dir.stat_at(&raw)?.kind() {
+            Type::Directory => {
+                if !read_files(&dir.open_dir(&raw)?, &path, files)? {
+                    return Ok(false);
+                }
+            }
+            Type::File => {
+                let mut bytes = Vec::new();
+                dir.open_file(&raw)?.read_to_end(&mut bytes)?;
+                files.push((path, bytes));
+            }
+            Type::Link | Type::Other => return Ok(false),
+        }
+    }
+    Ok(true)
 }
 
 impl Expected<'_> {
@@ -1039,6 +1125,20 @@ impl Expected<'_> {
             }
             Expected::Descriptor { name, bytes } => {
                 Ok(names == [OsStr::new(name)] && read(name)? == *bytes)
+            }
+            Expected::Files { files: expected } => {
+                let mut held = Vec::new();
+                if !read_files(dir, "", &mut held)? {
+                    return Ok(false);
+                }
+                held.sort_by(|a, b| a.0.as_bytes().cmp(b.0.as_bytes()));
+                let mut expected: Vec<&Generated> = expected.iter().collect();
+                expected.sort_by(|a, b| a.0.as_bytes().cmp(b.0.as_bytes()));
+                Ok(held.len() == expected.len()
+                    && held
+                        .iter()
+                        .zip(expected)
+                        .all(|(held, expected)| held == expected))
             }
         }
     }
@@ -1245,6 +1345,7 @@ pub fn write_new(staging: &Staging, name: &str, bytes: &[u8]) -> io::Result<()> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     #[test]
     fn the_manifest_is_versioned_sorted_and_length_delimited() {
@@ -1270,6 +1371,107 @@ mod tests {
         assert_eq!(
             String::from_utf8(manifest(&entries)).unwrap(),
             "ravel-skill-manifest\n1\nd 0 1:a 0:\nf 1 5:a/x y 2:ab\nl 0 1:l 5:a/x y\n"
+        );
+    }
+
+    #[test]
+    fn a_tree_of_generated_files_publishes_once_and_a_changed_tree_is_corrupt() {
+        let home = tempfile::tempdir().unwrap();
+        let home = home.path().canonicalize().unwrap();
+        let cache = Cache::open(&home).unwrap();
+        let watch = Watch::unbounded();
+        let files: Vec<Generated> = vec![
+            ("delivery.json".to_owned(), b"{}".to_vec()),
+            ("a/b/SKILL.md".to_owned(), b"x".to_vec()),
+            ("a/c.json".to_owned(), b"y".to_vec()),
+        ];
+        let stage = |files: &[Generated]| {
+            let staging = Staging::new(&cache, "s-").unwrap();
+            write_files(&staging, files).unwrap();
+            staging
+        };
+        let digest = files_digest(&files);
+        let mut reordered = files.clone();
+        reordered.reverse();
+        assert_eq!(
+            files_digest(&reordered),
+            digest,
+            "the digest sorts the paths"
+        );
+        let (object, how) = publish(
+            stage(&files),
+            &cache,
+            &cache.deliveries,
+            &digest,
+            &Expected::Files { files: &files },
+            &watch,
+        )
+        .unwrap();
+        assert_eq!(how, Published::New);
+        assert_eq!(fs::read(object.join("a/b/SKILL.md")).unwrap(), b"x");
+        let (again, how) = publish(
+            stage(&files),
+            &cache,
+            &cache.deliveries,
+            &digest,
+            &Expected::Files { files: &files },
+            &watch,
+        )
+        .unwrap();
+        assert_eq!((again, how), (object.clone(), Published::Existing));
+
+        // A winner whose tree differs by one byte, by one file or by an empty
+        // directory is corrupt.
+        for changed in [
+            vec![("delivery.json".to_owned(), b"{}".to_vec())],
+            vec![
+                ("delivery.json".to_owned(), b"{}".to_vec()),
+                ("a/b/SKILL.md".to_owned(), b"z".to_vec()),
+                ("a/c.json".to_owned(), b"y".to_vec()),
+            ],
+        ] {
+            let refusal = publish(
+                stage(&changed),
+                &cache,
+                &cache.deliveries,
+                &digest,
+                &Expected::Files { files: &changed },
+                &watch,
+            )
+            .unwrap_err();
+            assert_eq!(refusal.code, "skill_cache_corrupt");
+        }
+        let mut extra = files.clone();
+        extra.push(("d/e".to_owned(), Vec::new()));
+        let staging = stage(&extra);
+        staging
+            .dir
+            .open_dir(OsStr::new("d"))
+            .unwrap()
+            .unlink(OsStr::new("e"), false)
+            .unwrap();
+        let other = files_digest(&extra);
+        publish(
+            staging,
+            &cache,
+            &cache.deliveries,
+            &other,
+            &Expected::Files { files: &files },
+            &watch,
+        )
+        .unwrap();
+        let refusal = publish(
+            stage(&files),
+            &cache,
+            &cache.deliveries,
+            &other,
+            &Expected::Files { files: &files },
+            &watch,
+        )
+        .unwrap_err();
+        assert_eq!(
+            refusal.code, "skill_cache_corrupt",
+            "an empty directory is no file"
         );
     }
 

@@ -2356,6 +2356,28 @@ sections of `skill-sources-k23` still have two renderers.
 **Check:** Search each text renderer for a value that it reads from a source
 other than the shared facts.
 
+### L123. Put a new fact of an agreed report inside the member that it describes
+
+The owner agreed the six top-level members of the JSON output of
+`ravel preview-session`. A later adapter added the line about full skill
+support. A seventh top-level member would change the agreed shape without
+the owner. A reader who checks the members against the specification would
+then find a member that the specification does not list.
+
+When a specification lists the agreed members of a report, put a new fact
+inside the member that it describes. Then name the nested member in the
+specification.
+
+**Source:** Session evidence, `claude-code-adapter-k25`, on 2026-11-28.
+
+**Ravel application:** The JSON of `ravel preview-session` holds
+`fullSkillSupport` inside `delivery`. The text shows it in the Limitations
+section, as the specification states. The section *`ravel preview-session`*
+names the nested member.
+
+**Check:** For each new member of a report, find the list of members in the
+specification. A new top-level member needs the owner's agreement.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

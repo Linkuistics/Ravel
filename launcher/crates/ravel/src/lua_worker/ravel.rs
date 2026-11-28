@@ -756,6 +756,7 @@ pub(super) fn headless_of(
             model: selection["model"].as_str().unwrap_or_default(),
             effort: selection["effort"].as_str(),
             directories: &directories,
+            delivery: &[],
             args: &route_args,
         },
     )

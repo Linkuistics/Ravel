@@ -3,8 +3,8 @@
 //!
 //! An adapter is a pure function. It writes the command line of a harness route
 //! in a fixed order: the options of the mode, the model, the effort, one option
-//! per directory, the route's own `args` unchanged, and the prompt where the
-//! prompt can never be read as an option. The Ravel CLI calls it for the launch,
+//! per directory, the delivery options of the skills, the route's own `args`
+//! unchanged, and the prompt where the prompt can never be read as an option. The Ravel CLI calls it for the launch,
 //! and the worker calls it for `ravel.headless_args`. An adapter knows no
 //! configuration language.
 //!
@@ -45,6 +45,9 @@ pub struct Route<'a> {
     pub model: &'a str,
     pub effort: Option<&'a str>,
     pub directories: &'a [String],
+    /// The delivery options of the skills, which the skill delivery builds
+    /// for this adapter (docs/specs/skill-discovery.md#native-delivery-on-a-supported-harness).
+    pub delivery: &'a [String],
     pub args: &'a [String],
 }
 
@@ -145,6 +148,7 @@ fn common(adapter: Adapter, route: &Route<'_>) -> Result<Vec<String>, Unsupporte
             }
         }
     }
+    args.extend(route.delivery.iter().cloned());
     args.extend(route.args.iter().cloned());
     Ok(args)
 }
@@ -184,6 +188,7 @@ mod tests {
             model: "m",
             effort,
             directories,
+            delivery: &[],
             args,
         }
     }

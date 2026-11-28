@@ -22,7 +22,8 @@ use crate::refusal::{EXIT_MALFORMED, EXIT_WORKER, Failure, Refusal, Stage};
 use crate::run;
 use crate::selection::Texts;
 use crate::signal_state;
-use crate::skills::delivery::{PROMPT_GAPS, SkillDelivery};
+use crate::skills::delivery::SkillDelivery;
+use crate::skills::native;
 
 /// The command, as a remedy names it.
 const COMMAND: &str = "preview-session";
@@ -216,6 +217,7 @@ impl<'a> Preview<'a> {
                 prompt: &delivered.prompt,
                 original,
                 preamble: &delivered.preamble,
+                options: &delivered.options,
             },
             None => Texts::plain(original),
         };
@@ -245,12 +247,13 @@ impl<'a> Preview<'a> {
 
         let mut limitations: Vec<Limitation> = match delivery {
             None => Vec::new(),
-            Some(_) => PROMPT_GAPS
+            Some(delivered) => delivered
+                .gaps
                 .iter()
                 .map(|gap| Limitation {
                     code: gap.code,
                     warning: false,
-                    message: gap.gap.to_owned(),
+                    message: gap.gap.clone(),
                     alternative: gap.alternative.to_owned(),
                 })
                 .collect(),
@@ -310,6 +313,14 @@ impl<'a> Preview<'a> {
         }
     }
 
+    /// The line about full skill support, for a delivery whose applied
+    /// skills declare a hook.
+    fn full_support(&self) -> Value {
+        self.delivery
+            .and_then(|delivered| native::full_support(delivered.channel, delivered.handlers))
+            .unwrap_or(Value::Null)
+    }
+
     fn form(&self) -> serde_json::Map<String, Value> {
         self.choice
             .notice
@@ -362,24 +373,36 @@ impl<'a> Preview<'a> {
                 "set": self.set.iter().map(|(name, value)| json!({"name": name, "value": value})).collect::<Vec<_>>(),
                 "removed": self.removed,
             },
-            "delivery": self.delivery.map(|delivered| json!({
-                "recordPath": delivered.record_path,
-                "sources": delivered.sources.iter().map(|source| json!({
-                    "namespace": source.namespace,
-                    "place": source.place,
-                    "resourceDigest": source.digest,
-                })).collect::<Vec<_>>(),
-                "parts": [
-                    {"part": "applied", "skills": delivered.applied, "channel": "prompt"},
-                    {"part": "available", "skills": delivered.available, "channel": "prompt"},
-                    {"part": "bareNames", "names": delivered.bare_names.iter().map(|(name, id)| json!({
-                        "name": name,
-                        "id": id,
-                    })).collect::<Vec<_>>(), "channel": "prompt"},
-                ],
-                "generatedFiles": [],
-                "hooks": [],
-            })),
+            "delivery": self.delivery.map(|delivered| {
+                let [applied, available, bare_names] = delivered.channel.parts();
+                json!({
+                    "recordPath": delivered.record_path,
+                    "mode": delivered.channel.name(),
+                    "sources": delivered.sources.iter().map(|source| json!({
+                        "namespace": source.namespace,
+                        "place": source.place,
+                        "resourceDigest": source.digest,
+                    })).collect::<Vec<_>>(),
+                    "parts": [
+                        {"part": "applied", "skills": delivered.applied, "channel": applied.1},
+                        {"part": "available", "skills": delivered.available, "channel": available.1},
+                        {"part": "bareNames", "names": delivered.bare_names.iter().map(|(name, id)| json!({
+                            "name": name,
+                            "id": id,
+                        })).collect::<Vec<_>>(), "channel": bare_names.1},
+                    ],
+                    "generatedFiles": delivered.generated.iter().map(|(path, holds)| json!({
+                        "path": path,
+                        "holds": holds,
+                    })).collect::<Vec<_>>(),
+                    "hooks": delivered.hooks.iter().map(|hook| json!({
+                        "event": hook.event,
+                        "native": hook.native,
+                        "skills": hook.skills,
+                    })).collect::<Vec<_>>(),
+                    "fullSkillSupport": self.full_support(),
+                })
+            }),
             "limitations": self.limitations.iter().map(|limitation| json!({
                 "code": limitation.code,
                 "kind": if limitation.warning { "warning" } else { "gap" },
@@ -512,14 +535,24 @@ impl<'a> Preview<'a> {
                         items.join(", ")
                     }
                 };
+                let [applied, available, bare_names] = delivered.channel.parts();
+                let mode = match delivered.channel {
+                    native::Channel::Prompt => "through the prompt".to_owned(),
+                    native::Channel::ClaudeCode => {
+                        "native, through the channels of Claude Code".to_owned()
+                    }
+                };
+                let _ = writeln!(text, "  mode: {mode}");
                 let _ = writeln!(
                     text,
-                    "  applied skills, through the prompt: {}",
+                    "  applied skills, through the {}: {}",
+                    applied.1,
                     list(&delivered.applied)
                 );
                 let _ = writeln!(
                     text,
-                    "  available skills, through the prompt: {}",
+                    "  available skills, through the {}: {}",
+                    available.1,
                     list(&delivered.available)
                 );
                 let names: Vec<String> = delivered
@@ -527,15 +560,55 @@ impl<'a> Preview<'a> {
                     .iter()
                     .map(|(name, id)| format!("{name} names {id}"))
                     .collect();
-                let _ = writeln!(text, "  bare names, through the prompt: {}", list(&names));
-                let _ = writeln!(text, "  generated files: none");
-                let _ = writeln!(text, "  hooks: none");
+                let _ = writeln!(
+                    text,
+                    "  bare names, through the {}: {}",
+                    bare_names.1,
+                    list(&names)
+                );
+                if delivered.generated.is_empty() {
+                    let _ = writeln!(text, "  generated files: none");
+                }
+                for (path, holds) in &delivered.generated {
+                    let _ = writeln!(text, "  generated file: {path}, {holds}");
+                }
+                if delivered.hooks.is_empty() {
+                    let _ = writeln!(text, "  hooks: none");
+                }
+                for hook in &delivered.hooks {
+                    let skills = if hook.skills.is_empty() {
+                        "Ravel's own hook alone".to_owned()
+                    } else {
+                        hook.skills.join(", ")
+                    };
+                    let _ = writeln!(
+                        text,
+                        "  hook: {} as the native event {}, for {skills}",
+                        hook.event, hook.native
+                    );
+                }
             }
         }
 
         let _ = writeln!(text, "\nLimitations");
         if self.limitations.is_empty() {
             let _ = writeln!(text, "  none");
+        }
+        let support = self.full_support();
+        if !support.is_null() {
+            let line = if support["given"] == true {
+                format!(
+                    "  full skill support: yes, because {}, on the condition that {}",
+                    support["message"].as_str().unwrap_or_default(),
+                    support["condition"].as_str().unwrap_or_default()
+                )
+            } else {
+                format!(
+                    "  full skill support: no, because {}",
+                    support["message"].as_str().unwrap_or_default()
+                )
+            };
+            let _ = writeln!(text, "{line}");
         }
         for limitation in &self.limitations {
             let kind = if limitation.warning { "warning" } else { "gap" };

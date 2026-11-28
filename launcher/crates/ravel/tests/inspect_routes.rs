@@ -223,7 +223,8 @@ fn each_route_value_shows_the_facts_of_its_form() {
     let report = report(&sandbox, &[], &[]);
 
     // A route table: the merged route, the skill selection with the channel
-    // of each part, and the limitations of the prompt delivery.
+    // of each part, and the limitations of the native delivery of Claude
+    // Code.
     let implementation = kind(&report, Some("impl"));
     assert_eq!(implementation["form"], "route");
     assert_eq!(implementation["from"], "kinds.impl");
@@ -249,17 +250,25 @@ fn each_route_value_shows_the_facts_of_its_form() {
                     {"name": "release-check", "id": "antony:release-check"},
                 ],
             },
-            "channels": {"applied": "prompt", "available": "prompt", "bareNames": "prompt"},
+            "channels": {
+                "applied": "appended system-prompt file",
+                "available": "session plugins",
+                "bareNames": "appended system-prompt file",
+            },
         })
     );
     assert_eq!(
         implementation["limitations"],
         json!([
-            "prompt_compaction",
-            "prompt_delegates",
-            "native_skill_shadowing"
+            "hooks_turned_off",
+            "native_skill_shadowing",
+            "native_plugin_replaced",
+            "workspace_trust_hooks",
+            "skill_listing_budget",
+            "resume_outside_ravel"
         ])
     );
+    assert_eq!(implementation["fullSkillSupport"], Value::Null);
     assert_eq!(implementation["refusal"], Value::Null);
 
     // A command route shows the place of the prompt, and its own empty
@@ -348,8 +357,9 @@ fn each_route_value_shows_the_facts_of_its_form() {
         "    route: a decision by the model m on the harness entry claude (adapter claude-code), \
          provider anthropic\n",
         "    cost: one harness run of budgets.harnessRuns 1\n",
-        "      delivers antony:release-check, through the prompt\n",
-        "    limitations: prompt_compaction, prompt_delegates, native_skill_shadowing\n",
+        "      delivers antony:release-check, through the session plugins\n",
+        "    limitations: hooks_turned_off, native_skill_shadowing, native_plugin_replaced, \
+         workspace_trust_hooks, skill_listing_budget, resume_outside_ravel\n",
         "\n  otherwise\n",
         "\nBudgets\n  harnessRuns: 1 runs (settings.json)\n  whole deadline: 30000 ms (the default)\n",
     ] {
@@ -370,6 +380,7 @@ fn a_kind_that_a_launch_would_refuse_shows_the_code_of_that_refusal() {
     let sandbox = sandbox();
     let spies = [
         sandbox.recording("claude"),
+        sandbox.recording("codex"),
         sandbox.recording("plain-agent"),
     ];
     let skills = sandbox.home.join(".config/ravel/skills");
@@ -394,7 +405,8 @@ fn a_kind_that_a_launch_would_refuse_shows_the_code_of_that_refusal() {
         "    missing = { claude, applied = { \"antony:absent\" } },\n\
          \x20   broken = { claude, available = { \"antony:broken\" } },\n\
          \x20   conflict = { claude, available = { \"dup:one\" } },\n\
-         \x20   hooked = { claude, applied = { \"antony:hooked\" } },\n\
+         \x20   hooked = { harness = \"codex\", provider = \"openai\", model = \"m\", applied = { \"antony:hooked\" } },\n\
+         \x20   carried = { claude, applied = { \"antony:hooked\" } },\n\
          \x20   unadapted = { harness = \"plain\", provider = \"p\", model = \"m\" },",
         "",
     ));
@@ -413,11 +425,27 @@ fn a_kind_that_a_launch_would_refuse_shows_the_code_of_that_refusal() {
         // The control: a launch of the same kind refuses with the same code.
         assert_eq!(launch(&sandbox, name)["code"], code, "{name}");
     }
+    // The adapter claude-code carries the handler, so that route gives full
+    // skill support, on a condition. The refused route says that it does not.
+    let carried = kind(&report, Some("carried"));
+    assert_eq!(carried["refusal"], Value::Null, "{carried:#}");
+    assert_eq!(carried["fullSkillSupport"]["given"], true, "{carried:#}");
+    assert_eq!(
+        kind(&report, Some("hooked"))["fullSkillSupport"]["given"],
+        false
+    );
     unstarted(&sandbox, &spies);
     let text = inspect(&sandbox, &[]).stdout;
     assert!(
         text.contains(
             "    refuses as skill_not_found: the skill selection names the skill \"antony:absent\""
+        ),
+        "{text}"
+    );
+    assert!(
+        text.contains(
+            "    full skill support: yes, because the adapter claude-code carries every handler \
+             of the applied skills, on the condition that Claude Code runs hooks"
         ),
         "{text}"
     );

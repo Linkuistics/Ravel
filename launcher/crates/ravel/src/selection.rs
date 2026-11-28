@@ -30,6 +30,9 @@ pub struct Texts<'a> {
     pub original: &'a str,
     /// `ravel.preamble`.
     pub preamble: &'a str,
+    /// The delivery options that the adapter of a harness route adds after
+    /// the directory options. Empty without a native delivery.
+    pub options: &'a [String],
 }
 
 impl<'a> Texts<'a> {
@@ -39,6 +42,7 @@ impl<'a> Texts<'a> {
             prompt: original,
             original,
             preamble: "",
+            options: &[],
         }
     }
 
@@ -47,6 +51,7 @@ impl<'a> Texts<'a> {
         prompt: PROMPT_PLACE,
         original: "<original-prompt>",
         preamble: "<preamble>",
+        options: &[],
     };
 }
 
@@ -178,6 +183,7 @@ pub fn judge(
                 model: &model,
                 effort: effort.as_deref(),
                 directories: &directories,
+                delivery: texts.options,
                 args: &args,
             };
             let built = adapters::interactive(adapter, &route, texts.prompt)
@@ -482,6 +488,7 @@ mod tests {
                 prompt: "PREPARED",
                 original: "TASK",
                 preamble: "PRE",
+                options: &[],
             },
         )
         .unwrap();

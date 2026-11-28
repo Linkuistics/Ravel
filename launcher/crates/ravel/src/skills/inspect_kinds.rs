@@ -17,7 +17,8 @@ use std::fmt::Write as _;
 use serde_json::{Map, Value, json};
 
 use super::catalog::{Catalog, Skill};
-use super::delivery::{self, Blocked, PROMPT_GAPS, Requested, Route};
+use super::delivery::{self, Blocked, Requested, Route};
+use super::native::{self, Channel};
 use crate::adapters::{self, Adapter};
 use crate::limits::Limits;
 use crate::lua_worker::{DEFAULT_QUESTION, SHORTEST_MS, reserve_ms};
@@ -113,9 +114,11 @@ fn value(
         "function" => {
             facts.insert("defined".into(), value["defined"].clone());
             let requested = requested(defaults);
-            let (skills, limitations, refusal) = skills(context, &requested, Route::Computed);
+            let (skills, limitations, refusal, support) =
+                skills(context, &requested, Route::Computed);
             facts.insert("skills".into(), skills);
             facts.insert("limitations".into(), limitations);
+            facts.insert("fullSkillSupport".into(), support);
             // The function can return its own fields, so the refusal of the
             // default is conditional.
             facts.insert("defaultRefusal".into(), refusal);
@@ -174,8 +177,12 @@ fn route(context: &Context<'_>, kind: &str, document: &Value) -> Map<String, Val
     let requested = requested(&document["skills"]);
     match judged {
         Err(refusal) => {
-            facts.insert("skills".into(), requested_json(&requested, Value::Null));
+            facts.insert(
+                "skills".into(),
+                requested_json(&requested, Value::Null, None),
+            );
             facts.insert("limitations".into(), json!([]));
+            facts.insert("fullSkillSupport".into(), Value::Null);
             facts.insert("refusal".into(), refusal_json(&refusal));
         }
         Ok(judged) => {
@@ -186,9 +193,10 @@ fn route(context: &Context<'_>, kind: &str, document: &Value) -> Map<String, Val
                 (Some(entry), Some(adapter)) => Route::Harness { entry, adapter },
                 _ => Route::Command,
             };
-            let (skills, limitations, refusal) = skills(context, &requested, route);
+            let (skills, limitations, refusal, support) = skills(context, &requested, route);
             facts.insert("skills".into(), skills);
             facts.insert("limitations".into(), limitations);
+            facts.insert("fullSkillSupport".into(), support);
             facts.insert("refusal".into(), refusal);
         }
     }
@@ -196,21 +204,28 @@ fn route(context: &Context<'_>, kind: &str, document: &Value) -> Map<String, Val
 }
 
 /// The skill selection of a route, checked against the listing: the
-/// selection, the limitations and the refusal or `null`.
-fn skills(context: &Context<'_>, requested: &Requested, route: Route<'_>) -> (Value, Value, Value) {
-    if requested.names_no_skill() {
-        return (
-            requested_json(requested, Value::Null),
+/// selection, the codes of its limitations, the refusal or `null`, and the
+/// line about full skill support or `null`. A route that a function
+/// computes has no known channel, so it shows no channel and no limitation.
+fn skills(
+    context: &Context<'_>,
+    requested: &Requested,
+    route: Route<'_>,
+) -> (Value, Value, Value, Value) {
+    let channel = Channel::of(route);
+    let nothing = |refusal: Value| {
+        (
+            requested_json(requested, Value::Null, None),
             json!([]),
+            refusal,
             Value::Null,
-        );
+        )
+    };
+    if requested.names_no_skill() {
+        return nothing(Value::Null);
     }
     match delivery::check(context.catalog, requested, route) {
-        Ok(None) => (
-            requested_json(requested, Value::Null),
-            json!([]),
-            Value::Null,
-        ),
+        Ok(None) => nothing(Value::Null),
         Ok(Some(selection)) => {
             let identifiers = |skills: &[&Skill]| -> Vec<String> {
                 skills
@@ -226,33 +241,64 @@ fn skills(context: &Context<'_>, requested: &Requested, route: Route<'_>) -> (Va
                     "id": id,
                 })).collect::<Vec<_>>(),
             });
+            let applied: Vec<(&str, &super::form::Facts)> = selection
+                .applied
+                .iter()
+                .map(|skill| (skill.identifier.as_str(), &skill.facts))
+                .collect();
+            let available: Vec<&super::form::Facts> = selection
+                .available
+                .iter()
+                .map(|skill| &skill.facts)
+                .collect();
+            let shape = native::Shape::of(&applied, &available);
+            let (limitations, support) = match channel {
+                Some(channel) => (
+                    json!(
+                        native::gaps(channel, shape)
+                            .iter()
+                            .map(|gap| gap.code)
+                            .collect::<Vec<_>>()
+                    ),
+                    native::full_support(channel, shape.handlers).unwrap_or(Value::Null),
+                ),
+                None => (json!([]), Value::Null),
+            };
             (
-                requested_json(requested, delivers),
-                json!(PROMPT_GAPS.iter().map(|gap| gap.code).collect::<Vec<_>>()),
+                requested_json(requested, delivers, channel),
+                limitations,
                 Value::Null,
+                support,
             )
         }
-        Err(Blocked::Refused(refusal)) => (
-            requested_json(requested, Value::Null),
-            json!([]),
-            refusal_json(&refusal),
-        ),
-        Err(Blocked::Source(namespace)) => (
-            requested_json(requested, Value::Null),
-            json!([]),
-            namespace.refusal.as_ref().map_or(Value::Null, refusal_json),
-        ),
+        Err(Blocked::Refused(refusal)) => {
+            let support = if refusal.code == "skill_hook_unsupported" {
+                json!({"given": false, "message": refusal.message, "condition": Value::Null})
+            } else {
+                Value::Null
+            };
+            let (skills, limitations, refusal, _) = nothing(refusal_json(&refusal));
+            (skills, limitations, refusal, support)
+        }
+        Err(Blocked::Source(namespace)) => {
+            nothing(namespace.refusal.as_ref().map_or(Value::Null, refusal_json))
+        }
     }
 }
 
 /// The `skills` member of a route: the references as the route gives them,
 /// and with a delivery the skills that it delivers and the channel of each
-/// part. Every part reaches the agent through the prompt in this release.
-fn requested_json(requested: &Requested, delivers: Value) -> Value {
-    let channels = if delivers.is_null() {
-        Value::Null
-    } else {
-        json!({"applied": "prompt", "available": "prompt", "bareNames": "prompt"})
+/// part, when the route is known.
+fn requested_json(requested: &Requested, delivers: Value, channel: Option<Channel>) -> Value {
+    let channels = match channel {
+        Some(channel) if !delivers.is_null() => Value::Object(
+            channel
+                .parts()
+                .iter()
+                .map(|(part, channel)| ((*part).to_owned(), json!(channel)))
+                .collect(),
+        ),
+        _ => Value::Null,
     };
     json!({
         "applied": requested.applied,
@@ -391,6 +437,7 @@ fn ask_refusal(ask: &Value, harness: &str, adapter: Option<Adapter>) -> Value {
         model: ask["model"].as_str().unwrap_or_default(),
         effort: ask["effort"].as_str(),
         directories: &directories,
+        delivery: &[],
         args: &args,
     };
     match adapters::headless(adapter, &route) {
@@ -526,11 +573,34 @@ fn route_text(text: &mut String, facts: &Value, indent: &str, refuses: &str) {
     }
     let _ = writeln!(text, "{indent}reason: {}", plain(&route["reason"]));
     skills_text(text, &facts["skills"], &facts["limitations"], indent, "");
+    support_text(text, &facts["fullSkillSupport"], indent);
     if let Some(code) = facts["refusal"]["code"].as_str() {
         let _ = writeln!(
             text,
             "{indent}{refuses} {code}: {}",
             plain(&facts["refusal"]["message"])
+        );
+    }
+}
+
+/// The line about full skill support, for a route whose applied skills
+/// declare a hook (docs/specs/skill-discovery.md#full-skill-support).
+fn support_text(text: &mut String, support: &Value, indent: &str) {
+    if support.is_null() {
+        return;
+    }
+    if support["given"] == true {
+        let _ = writeln!(
+            text,
+            "{indent}full skill support: yes, because {}, on the condition that {}",
+            plain(&support["message"]),
+            plain(&support["condition"])
+        );
+    } else {
+        let _ = writeln!(
+            text,
+            "{indent}full skill support: no, because {}",
+            plain(&support["message"])
         );
     }
 }

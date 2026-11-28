@@ -137,14 +137,22 @@ fn a_harness_route_shows_each_section_and_launches_nothing() {
     for line in [
         "  route: the harness entry claude through the adapter claude-code\n",
         "  provider anthropic, model m, effort high\n",
-        "  argument 6: \"<prompt>\"\n",
+        "  argument 5: \"--append-system-prompt-file\"\n",
+        "  argument 7: \"--plugin-dir\"\n",
+        "  argument 9: \"--settings\"\n",
+        "  argument 12: \"<prompt>\"\n",
         "  environment: set RAVEL_EXIT_FILE to <result channel>\n",
         "  environment: remove RAVEL_SKILL_DIRECTORIES\n",
-        "  applied skills, through the prompt: antony:commit-style\n",
-        "  available skills, through the prompt: antony:release-check\n",
-        "  gap prompt_compaction: ",
-        "  gap prompt_delegates: ",
+        "  mode: native, through the channels of Claude Code\n",
+        "  applied skills, through the appended system-prompt file: antony:commit-style\n",
+        "  available skills, through the session plugins: antony:release-check\n",
+        "  hook: delegate-start as the native event SubagentStart, for Ravel's own hook alone\n",
+        "  gap hooks_turned_off: ",
         "  gap native_skill_shadowing: ",
+        "  gap native_plugin_replaced: ",
+        "  gap workspace_trust_hooks: ",
+        "  gap skill_listing_budget: ",
+        "  gap resume_outside_ravel: ",
     ] {
         assert!(out.contains(line), "{line:?} in {out}");
     }
@@ -158,8 +166,11 @@ fn a_harness_route_shows_each_section_and_launches_nothing() {
         .unwrap();
     let prompt = &out[header_end..header_end + bytes];
     assert_eq!(&out[header_end + bytes..], "\n----- END prompt -----\n");
+    // A native delivery puts the short preamble in the prompt. The system file
+    // holds the body of the applied skill.
     assert!(prompt.starts_with("Ravel skill delivery\n"), "{prompt}");
-    assert!(prompt.contains("Use the imperative mood in the subject line."));
+    assert!(!prompt.contains("Use the imperative mood in the subject line."));
+    assert!(out.contains("  generated file: "), "{out}");
     caller_block(prompt, TASK);
 
     let json = report(&ravel(
@@ -191,10 +202,20 @@ fn a_harness_route_shows_each_section_and_launches_nothing() {
     assert_eq!(json["evaluation"]["route"]["harness"], "claude");
     assert_eq!(json["evaluation"]["route"]["adapter"], "claude-code");
     assert_eq!(json["evaluation"]["decision"], Value::Null);
+    let args = json["commandLine"]["args"].as_array().unwrap();
     assert_eq!(
-        json["commandLine"]["args"],
-        json!(["--model", "m", "--effort", "high", "--", "<prompt>"])
+        args[..5],
+        json!([
+            "--model",
+            "m",
+            "--effort",
+            "high",
+            "--append-system-prompt-file"
+        ])
+        .as_array()
+        .unwrap()[..]
     );
+    assert_eq!(args[args.len() - 2..], [json!("--"), json!("<prompt>")]);
     assert_eq!(json["prompt"].as_array().unwrap().len(), 1);
     assert_eq!(json["prompt"][0]["place"], "prompt");
     // Each run draws its own nonce for the caller block.
@@ -207,15 +228,41 @@ fn a_harness_route_shows_each_section_and_launches_nothing() {
     // environment names it.
     let record = json["delivery"]["recordPath"].as_str().unwrap();
     let published: Value = serde_json::from_str(&fs::read_to_string(record).unwrap()).unwrap();
-    assert!(prompt.starts_with(published["instructions"].as_str().unwrap()));
+    assert!(
+        published["instructions"]
+            .as_str()
+            .unwrap()
+            .contains("Use the imperative mood in the subject line.")
+    );
+    assert!(
+        prompt.contains(&serde_json::to_string(record).unwrap()),
+        "{prompt}"
+    );
     assert!(
         json["environment"]["set"]
             .as_array()
             .unwrap()
             .contains(&json!({"name": "RAVEL_SKILL_DELIVERY", "value": record}))
     );
-    assert_eq!(json["delivery"]["parts"][0]["channel"], "prompt");
-    assert_eq!(json["delivery"]["hooks"], json!([]));
+    assert_eq!(json["delivery"]["mode"], "claude-code");
+    assert_eq!(
+        json["delivery"]["parts"][0]["channel"],
+        "appended system-prompt file"
+    );
+    assert_eq!(json["delivery"]["parts"][1]["channel"], "session plugins");
+    assert_eq!(
+        json["delivery"]["hooks"],
+        json!([{"event": "delegate-start", "native": "SubagentStart", "skills": []}])
+    );
+    assert_eq!(json["delivery"]["fullSkillSupport"], Value::Null);
+    let generated = json["delivery"]["generatedFiles"].as_array().unwrap();
+    assert_eq!(generated.len(), 3, "{generated:?}");
+    for file in generated {
+        assert!(
+            Path::new(file["path"].as_str().unwrap()).is_file(),
+            "{file}"
+        );
+    }
     let codes: Vec<&str> = json["limitations"]
         .as_array()
         .unwrap()
@@ -225,9 +272,12 @@ fn a_harness_route_shows_each_section_and_launches_nothing() {
     assert_eq!(
         codes,
         [
-            "prompt_compaction",
-            "prompt_delegates",
-            "native_skill_shadowing"
+            "hooks_turned_off",
+            "native_skill_shadowing",
+            "native_plugin_replaced",
+            "workspace_trust_hooks",
+            "skill_listing_budget",
+            "resume_outside_ravel"
         ]
     );
 
@@ -247,7 +297,7 @@ fn a_harness_route_shows_each_section_and_launches_nothing() {
     assert_eq!(launched.code, Some(0), "{}", launched.stderr);
     let argv = claude.argv().expect("start-session launched the harness");
     // Each prompt has its own nonce, and the rest of its bytes match.
-    assert_eq!(without_nonce(&argv[5]), without_nonce(prompt));
+    assert_eq!(without_nonce(&argv[11]), without_nonce(prompt));
 }
 
 /// `prompt` with the nonce of its caller block replaced by `NONCE`.
@@ -474,6 +524,7 @@ fn refusal(run: &Run) -> (Option<i32>, Value) {
 fn each_refusal_of_start_session_is_the_refusal_of_the_preview() {
     let sandbox = sandbox();
     let claude = sandbox.recording("claude");
+    let codex = sandbox.recording("codex");
     let missing = sandbox.root.join("missing");
     let logged = sandbox.home.join(".config/ravel/skills/mine/logged");
     write(
@@ -496,7 +547,10 @@ fn each_refusal_of_start_session_is_the_refusal_of_the_preview() {
         ),
         (
             "skill_hook_unsupported",
-            routing("claude", "  applied = { \"mine:logged\" },\n"),
+            routing(
+                "{ harness = \"codex\", provider = \"openai\", model = \"m\" }",
+                "  applied = { \"mine:logged\" },\n",
+            ),
             "impl",
             vec![],
         ),
@@ -531,6 +585,7 @@ fn each_refusal_of_start_session_is_the_refusal_of_the_preview() {
         assert_eq!(preview.1, start.1, "{code}");
     }
     assert_eq!(claude.argv(), None);
+    assert_eq!(codex.argv(), None);
 }
 
 #[test]

@@ -37,18 +37,20 @@ The development of the Lua contract proceeds in steps, and no release holds
 it yet. The present development state has these limits:
 
 - The skill selection, its checks, the capture and the delivery record work.
-- Every route receives the skills through the prompt, with the whole
-  preamble. That holds also for a harness route, because no adapter delivers
-  natively yet.
-- No route carries a hook handler yet. So an applied skill with a hook
-  refuses on every route as `skill_hook_unsupported`.
-- `ravel inspect-config` and `ravel preview-session` show no line about
-  full skill support yet, because no route carries a handler.
+- The adapter `claude-code` delivers natively and carries every handler, as
+  [Claude Code](#claude-code) states. `ravel skills hook` runs the handlers
+  of its hooks. The leaf `claude-code-trial` runs the real trial of the
+  adapter.
+- The adapters `codex` and `gemini-cli` still deliver through the prompt,
+  with the whole preamble, and carry no handler. An applied skill with a
+  hook refuses on their routes and on a command route, as
+  `skill_hook_unsupported`.
 - `ravel preview-session` shows the decision of a kind by its outcome and
   its chosen name. It does not yet show the model's reason, because the Lua
   worker does not send that reason to the Ravel CLI.
 
-Each adapter step adds the native channels and the hooks of its harness.
+Each later adapter step adds the native channels and the hooks of its
+harness.
 
 Skill sources are local directories in both contracts. Ravel reads them, and it
 does not fetch, install or update them, as
@@ -686,8 +688,11 @@ same record at the same path.
 
 The record never holds its own path, a caller byte, a credential or an
 environment value. Its directory also holds the files that an adapter
-generates for the record, when those files need no path of the record. The
-record outlives the session, as
+generates for the record, when those files need no path of the record. Ravel
+generates them for every delivery, whatever the route, because they depend on
+the record alone. The directory takes its name from the digest of all its
+files. One skill selection over the same snapshots therefore gives one
+directory on every route. The record outlives the session, as
 [skill resources outlive sessions](../adr/skill-resources-outlive-sessions.md)
 records.
 
@@ -813,9 +818,20 @@ namespace with an available skill gives one plugin, named by the namespace.
 Each available skill gives one native skill, named by its bare name, so its
 native name equals its skill identifier. The native skill file holds only
 `name`, `description` and a body that names the skill file and its directory.
+The description is a JSON string, which is a YAML 1.2 double-quoted scalar.
+
 The agent then reads the skill file in its snapshot, so keys outside the form
 never reach Claude Code. The folder form of `--plugin-dir` needs Claude Code
-2.1.265 or later.
+2.1.265 or later. Without an available skill, the adapter adds no
+`--plugin-dir`.
+
+The directory of the record holds the generated files of Claude Code:
+
+| File | What it holds |
+|---|---|
+| `claude-code/system.md` | The system file |
+| `claude-code/plugins/NAMESPACE/.claude-plugin/plugin.json` | The manifest of the session plugin of NAMESPACE, with its `name` |
+| `claude-code/plugins/NAMESPACE/skills/BARE/SKILL.md` | The native skill of the available skill `NAMESPACE:BARE` |
 
 A session plugin replaces a native plugin of the same name for that session.
 The owner chose that name on 2026-11-28, because a skill identifier then names
@@ -827,7 +843,12 @@ visible. The bare-name map tells the agent which skill Ravel delivered.
 record. The JSON holds one hook for each form event that an applied skill
 declares. It also holds Ravel's own `SubagentStart` hook, which gives each
 delegate the short preamble. That hook exists also when no applied skill
-declares `delegate-start`. The interactive mode holds back settings hooks
+declares `delegate-start`.
+
+Each hook is one matcher group with one command handler in the exec form.
+`command` is the path of `ravel`, and `args` holds the arguments of
+`ravel skills hook`, so no shell runs. Its `timeout` is in whole seconds,
+rounded up. Only `PostToolUse` has a matcher. The interactive mode holds back settings hooks
 until the owner accepts the workspace trust dialog. The hooks of the session
 therefore run only after that acceptance.
 
@@ -1004,7 +1025,7 @@ harness:
 | `source` | `source`, with `fork` as `resume` | `source`, with `fork` as `resume` | `source`: `startup`, `resume` or `clear` |
 | `paths` | `tool_input.file_path` or `tool_input.notebook_path` | The file headers of the patch text, for an added, updated or moved file | The path in the input of the write tool |
 | `reply` | `last_assistant_message` | `last_assistant_message` | The response that `AfterAgent` reports |
-| `model` | `null` | `model` | `null` |
+| `model` | `model` on `SessionStart`, when Claude Code reports it | `model` | `null` |
 
 Each adapter reads the payload names of the harness version that its smoke
 task names. The trial of `gemini-cli-trial` checks the names of the
@@ -1160,7 +1181,23 @@ The routing notice names each gap of a prompt delivery by a code in
 | `prompt_delegates` | A delegate receives nothing from the prompt |
 | `native_skill_shadowing` | A native skill with the same bare name stays visible |
 
-Each adapter adds the codes of its own gaps when it lands.
+A route to Claude Code has no prompt gap. The notice names its gaps by these
+codes:
+
+| Code | Gap | When it applies |
+|---|---|---|
+| `hooks_turned_off` | The settings of Claude Code can turn hooks off | Always |
+| `after_write_shell` | `after-write` sees no write through a shell command | An applied skill has an `after-write` handler |
+| `native_skill_shadowing` | A native skill with the same bare name stays visible | Always |
+| `native_plugin_replaced` | A native plugin with the name of a delivered namespace does not load | An available skill exists |
+| `workspace_trust_hooks` | Hooks run only after the owner accepts the workspace trust dialog | Always |
+| `skill_listing_budget` | Over the listing budget, a delivered skill can lose its description there | An available skill exists |
+| `resume_outside_ravel` | A resume outside Ravel lacks the delivery options | Always |
+| `native_plugin_hooks_twice` | A native plugin that also applies a delivered skill runs its hooks twice | An applied skill has a hook |
+
+The message of `skill_listing_budget` states the characters of the delivered
+descriptions. Each later adapter adds the codes of its own gaps when it
+lands.
 
 ### Delegates, compaction and continuations
 
@@ -1286,9 +1323,19 @@ problem there can stop any kind.
 `invalid`. Each member holds the facts of its text section. Each element of
 `kinds` holds `kind`, which is `null` for `otherwise`, and `from`, which says
 where the route value stands. It also holds `form` and the facts of that
-form. The `skills` member of a route gives the references, the skills that
-the route `delivers` and the `channels` of each part. Every part has the
-channel `prompt` in this release.
+form.
+
+The `skills` member of a route gives the references, the skills that
+the route `delivers` and the `channels` of each part. A route to Claude Code
+gives `appended system-prompt file` for the applied skills and the bare-name
+map, and `session plugins` for the available skills. Every other route
+gives `prompt` for each part.
+
+A route that a function computes gives no channel and no limitation, because
+inspection cannot know it. It refuses no hook either, because the function
+can return a route that carries every handler. Each route also holds
+`fullSkillSupport`: `null` without an applied hook, or an object with
+`given`, `message` and `condition`.
 
 The status is 0 when the command reports, also with invalid skills and
 refusals to come. It is 2 for a command-line or settings problem, and 3 when
@@ -1340,7 +1387,9 @@ therefore draws its own nonce, and its other bytes equal the preview.
 
 `--json` writes one object with `schemaVersion` 1, the members `evaluation`,
 `commandLine`, `environment`, `delivery`, `limitations` and `prompt`, and the
-prompt texts as strings.
+prompt texts as strings. The member `delivery` holds the `mode`, which is the
+channel of the route, the `parts`, the `generatedFiles` and the `hooks`. It
+also holds `fullSkillSupport`, with the same form as in `inspect-config`.
 
 The status is 0 when `start-session` would launch. Otherwise the preview gives
 the refusal of `start-session`, with its code, its document and its exit

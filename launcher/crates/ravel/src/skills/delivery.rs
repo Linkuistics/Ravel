@@ -9,10 +9,11 @@
 //! them afterwards. A source that the selection does not name is listed but
 //! never captured, so a broken source refuses only a session that names it.
 //!
-//! Every route receives the skills through the prompt in this release: the
-//! whole preamble, then the caller block. The adapters of the supported
-//! harnesses add their native channels later, and no route carries a hook
-//! handler yet.
+//! A command route, and a harness route whose adapter delivers through the
+//! prompt, receive the whole preamble, then the caller block. The adapter
+//! `claude-code` sends the parts of the record through its native channels,
+//! and the prompt holds the short preamble and the caller block
+//! (`native.rs`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -26,10 +27,11 @@ use super::cache::Cache;
 use super::catalog::{self, Catalog, Namespace, Skill};
 use super::form::{Facts, Handler, Hook, Shape};
 use super::launch::{random_nonce, wrap_with};
+use super::native::{self, Channel, Gap, NativeHook};
 use super::settings::LuaSkillSettings;
-use super::snapshot::{self, Budget};
+use super::snapshot::{self, Budget, Generated};
 use super::watch::Watch;
-use super::{Captured, capture_namespace, metadata, publish_record, record_path, refuse};
+use super::{Captured, capture_namespace, metadata, publish_record, record_directory, refuse};
 use crate::refusal::Refusal;
 
 /// The environment variable that holds the path of the delivery record in
@@ -103,39 +105,6 @@ const PREAMBLE: Subject = Subject {
 const PROMPT_REMEDY: &str = "give a smaller task that refers to supporting files, or apply fewer \
                              or smaller skills; Ravel never truncates the task or leaves out a \
                              selected skill";
-
-/// A gap of a delivery: its code in the routing notice, what is missing, and
-/// the explicit alternative (docs/specs/skill-discovery.md#gaps-of-each-harness).
-#[derive(Clone, Copy, Debug)]
-pub struct Gap {
-    pub code: &'static str,
-    pub gap: &'static str,
-    pub alternative: &'static str,
-}
-
-/// The gaps of the prompt delivery, which apply to every route in this
-/// release. Each adapter adds the gaps of its own channels when it lands.
-pub const PROMPT_GAPS: [Gap; 3] = [
-    Gap {
-        code: "prompt_compaction",
-        gap: "compaction can remove the preamble",
-        alternative: "the agent reads the delivery record again from RAVEL_SKILL_DELIVERY; a \
-                      command route can also place ravel.preamble in a system-level option of \
-                      the harness",
-    },
-    Gap {
-        code: "prompt_delegates",
-        gap: "a delegate receives nothing from the prompt",
-        alternative: "the preamble obliges the agent to give each delegate the path of the \
-                      delivery record",
-    },
-    Gap {
-        code: "native_skill_shadowing",
-        gap: "a native skill with the same bare name stays visible",
-        alternative: "the bare-name map names the delivered skill; remove the native copy to \
-                      avoid the choice",
-    },
-];
 
 /// The skill selection of a route, as the worker sent it: the references of
 /// `applied` and `available`, and the namespaces of `bare_names`.
@@ -217,8 +186,24 @@ pub struct SkillDelivery {
     pub record_path: String,
     /// The whole preamble, without a final newline.
     pub preamble: String,
-    /// The whole preamble, the label line and the caller block.
+    /// The prepared prompt: the whole preamble on a prompt channel, or the
+    /// short preamble on a native channel, then the label line and the
+    /// caller block.
     pub prompt: String,
+    /// The channel of the route.
+    pub channel: Channel,
+    /// The delivery options that the adapter adds after the directory
+    /// options. Empty on a prompt channel.
+    pub options: Vec<String>,
+    /// Each file that the route reads from the directory of the record, with
+    /// what it holds.
+    pub generated: Vec<(String, &'static str)>,
+    /// The native hooks that the route declares.
+    pub hooks: Vec<NativeHook>,
+    /// The gaps of the delivery on its route.
+    pub gaps: Vec<Gap>,
+    /// Whether an applied skill declares a hook.
+    pub handlers: bool,
     pub resolution_ms: u128,
     pub sources: Vec<Source>,
     pub applied: Vec<String>,
@@ -248,9 +233,13 @@ impl SkillDelivery {
                 "name": name,
                 "id": id,
             })).collect::<Vec<_>>(),
-            "channel": "prompt",
-            "hooks": [],
-            "limitations": PROMPT_GAPS.iter().map(|gap| gap.code).collect::<Vec<_>>(),
+            "channel": self.channel.name(),
+            "hooks": self.hooks.iter().map(|hook| json!({
+                "event": hook.event,
+                "native": hook.native,
+                "skills": hook.skills,
+            })).collect::<Vec<_>>(),
+            "limitations": self.gaps.iter().map(|gap| gap.code).collect::<Vec<_>>(),
             "originalPrompt": measure(original),
             "prompt": measure(&self.prompt),
         })
@@ -485,22 +474,79 @@ fn watched(
         available.push(Entry::new(skill, tree, facts, String::new()));
     }
 
-    let preamble = render(&applied, &available, &selection.bare_names);
+    let preamble = render(
+        &applied,
+        &available,
+        &selection.bare_names,
+        Catalogue::Whole,
+    );
     bounded(PREAMBLE, PREAMBLE_BYTES, preamble.len(), "the preamble")?;
     let record = record(&applied, &available, &selection.bare_names, &preamble);
     let bytes = serde_json::to_vec(&record).expect("a JSON value encodes");
     bounded(RECORD, RECORD_BYTES, bytes.len(), "the delivery record")?;
-    let prompt = wrap_with(&preamble, original, &mut random_nonce, PROMPT_REMEDY)?;
-    let digest = snapshot::hex(&Sha256::digest(&bytes));
+    // The directory of the record also holds the files that the adapters
+    // generate for it. They depend on the record alone, so one skill
+    // selection over the same snapshots gives one directory on every route.
+    let mut files: Vec<Generated> = vec![(RECORD_FILE.to_owned(), bytes)];
+    files.extend(claude_files(&applied, &available, &selection.bare_names));
+
+    let channel = Channel::of(route).expect("a launch knows its route");
+    let applied_facts: Vec<(&str, &Facts)> = applied
+        .iter()
+        .map(|entry| (entry.id.as_str(), &entry.facts))
+        .collect();
+    let available_facts: Vec<&Facts> = available.iter().map(|entry| &entry.facts).collect();
+    let hooks = native::hooks(channel, &applied_facts);
+    let shape = native::Shape::of(&applied_facts, &available_facts);
+    let directory = record_directory(&cache, &files)?;
+    let record_path = format!("{directory}/{RECORD_FILE}");
+    let (short, options, generated) = match channel {
+        Channel::Prompt => (None, Vec::new(), Vec::new()),
+        Channel::ClaudeCode => {
+            let ravel = native::ravel_executable()?;
+            let options =
+                native::claude_options(&directory, available.len(), &ravel, &record_path, &hooks);
+            let generated = files
+                .iter()
+                .filter(|(path, _)| path.starts_with(native::CLAUDE_DIR))
+                .map(|(path, _)| {
+                    let holds = if path == native::CLAUDE_SYSTEM_FILE {
+                        "the system file: the applied skills, the bare-name map and the obligations"
+                    } else if path.ends_with("/plugin.json") {
+                        "the manifest of a session plugin"
+                    } else {
+                        "the native skill of an available skill"
+                    };
+                    (format!("{directory}/{path}"), holds)
+                })
+                .collect();
+            (
+                Some(native::short_preamble(&record_path)),
+                options,
+                generated,
+            )
+        }
+    };
+    let prompt = wrap_with(
+        short.as_deref().unwrap_or(&preamble),
+        original,
+        &mut random_nonce,
+        PROMPT_REMEDY,
+    )?;
     watch.enter("the publication of the delivery record", None);
     watch.check()?;
-    let expected = record_path(&cache, RECORD_FILE, &digest)?;
-    let published = publish_record(&cache, RECORD_FILE, &bytes, &digest, watch)?;
-    debug_assert_eq!(published, expected);
+    let published = publish_record(&cache, &files, watch)?;
+    debug_assert_eq!(published, directory);
     Ok(Some(SkillDelivery {
-        record_path: published,
+        record_path,
         preamble,
         prompt,
+        channel,
+        options,
+        generated,
+        gaps: native::gaps(channel, shape),
+        handlers: shape.handlers,
+        hooks,
         resolution_ms: 0,
         sources,
         applied: selection
@@ -690,38 +736,24 @@ fn select<'c>(catalog: &'c Catalog, requested: &Requested) -> Result<Selection<'
 }
 
 /// Refuse an applied skill whose hooks the route cannot carry. A command
-/// route carries no handler. In this release every route delivers through
-/// the prompt, so no route carries a handler yet
+/// route carries no handler, and the adapter `claude-code` carries every
+/// handler. Static inspection cannot know a route that a function computes,
+/// so it refuses nothing there
 /// (docs/specs/skill-discovery.md#hooks-on-each-harness).
 fn check_hooks(identifier: &str, facts: &Facts, route: Route<'_>) -> Result<(), Refusal> {
-    let Some(hook) = facts.hooks.first() else {
+    let Some(channel) = Channel::of(route) else {
+        return Ok(());
+    };
+    let Some(hook) = facts.hooks.iter().find(|hook| !channel.carries(hook)) else {
         return Ok(());
     };
     let handler = handler_text(hook);
-    let (carrier, remedy) = match route {
-        Route::Command => (
-            "a command route carries no handler".to_owned(),
-            "route the kind to a harness route whose adapter carries the handler, as full skill \
-             support states; no adapter of this Ravel release carries a handler yet, so until \
-             one does, leave the skill out of applied. Ravel never drops a handler",
+    let carrier = match route {
+        Route::Harness { entry, adapter } => format!(
+            "the harness entry {entry:?} has the adapter {adapter}, which in this Ravel release \
+             delivers skills through the prompt and carries no handler"
         ),
-        Route::Computed => (
-            "the route comes from a function, and no route of this Ravel release carries a \
-             handler"
-                .to_owned(),
-            "route the kind to a harness route whose adapter carries the handler, as full skill \
-             support states; no adapter of this Ravel release carries a handler yet, so until \
-             one does, leave the skill out of applied. Ravel never drops a handler",
-        ),
-        Route::Harness { entry, adapter } => (
-            format!(
-                "the harness entry {entry:?} has the adapter {adapter}, which in this Ravel \
-                 release delivers skills through the prompt and carries no handler"
-            ),
-            "route the kind to a harness route whose adapter carries the handler, as full skill \
-             support states; no adapter of this Ravel release carries a handler yet, so until \
-             one does, leave the skill out of applied. Ravel never drops a handler",
-        ),
+        _ => "a command route carries no handler".to_owned(),
     };
     Err(refuse(
         "skill_hook_unsupported",
@@ -730,7 +762,9 @@ fn check_hooks(identifier: &str, facts: &Facts, route: Route<'_>) -> Result<(), 
              {carrier}",
             hook.event
         ),
-        remedy,
+        "route the kind to a harness route whose adapter carries the handler, such as a route \
+         to a harness entry with the adapter claude-code, which carries every handler, as full \
+         skill support states. Ravel never drops a handler",
     )
     .location(format!("hooks.{}", hook.event)))
 }
@@ -873,10 +907,34 @@ Obligations:
 9. After a compaction or in a fresh context, read the delivery record again. Then follow its instructions before work continues. The environment variable RAVEL_SKILL_DELIVERY holds the path of the record. Do not use another record. When the variable is not set, report that the delivery context is missing. Do not guess a path.
 10. Give each delegate the path of the delivery record and these obligations. Do not give a delegate your ending instructions, and forbid it to send your result.";
 
-/// The whole preamble, without a final newline. Each path and identifier is
-/// a JSON string literal, so it cannot become prompt structure. The text
-/// holds no path of the record, because the record holds this text.
-fn render(applied: &[Entry], available: &[Entry], bare_names: &[(String, String)]) -> String {
+/// Where the preamble puts the available skills.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Catalogue {
+    /// The whole catalogue: each identifier, description and file.
+    Whole,
+    /// The system file of Claude Code, whose session plugins list the
+    /// available skills. It sends the agent to the catalogue of the record.
+    Native,
+}
+
+/// The instruction that stands in place of the catalogue in the system file
+/// of Claude Code (docs/specs/skill-discovery.md#claude-code).
+const NATIVE_CATALOGUE: &str = "\
+Available skills reach this session as native skills of the harness. Each native skill has the name of its skill identifier, and its body names the skill file.
+The catalogue of the delivery record holds the description and the file of each available skill. When the native skill listing shows a delivered skill without its description, read that catalogue before you choose a skill.
+The environment variable RAVEL_SKILL_DELIVERY and the prompt give the path of the delivery record.
+";
+
+/// The preamble, without a final newline. Each path and identifier is a
+/// JSON string literal, so it cannot become prompt structure. The text holds
+/// no path of the record, because the record and its directory hold this
+/// text.
+fn render(
+    applied: &[Entry],
+    available: &[Entry],
+    bare_names: &[(String, String)],
+    catalogue: Catalogue,
+) -> String {
     let quoted = |text: &str| serde_json::to_string(text).expect("a JSON string encodes");
     let mut text = String::from(
         "Ravel skill delivery\n\nThe owner's configuration selected these skills for this \
@@ -905,6 +963,9 @@ fn render(applied: &[Entry], available: &[Entry], bare_names: &[(String, String)
     }
     if available.is_empty() {
         text.push_str("\nAvailable skills: none.\n");
+    } else if catalogue == Catalogue::Native {
+        text.push('\n');
+        text.push_str(NATIVE_CATALOGUE);
     } else {
         text.push_str("\nAvailable skills. Read the file of one when the task needs it:\n");
         for entry in available {
@@ -930,6 +991,66 @@ fn render(applied: &[Entry], available: &[Entry], bare_names: &[(String, String)
     text.push('\n');
     text.push_str(OBLIGATIONS);
     text
+}
+
+/// The files that the adapter `claude-code` reads from the directory of the
+/// record (docs/specs/skill-discovery.md#claude-code). They name no path of
+/// the record, because the record's directory takes its name from them:
+///
+/// - The system file: the preamble with the native catalogue instruction.
+/// - One session plugin for each namespace of an available skill, named by
+///   the namespace. Each available skill is one native skill, named by its
+///   bare name, so its native name equals its skill identifier. Its file
+///   holds only `name`, `description` and a body that names the skill file.
+fn claude_files(
+    applied: &[Entry],
+    available: &[Entry],
+    bare_names: &[(String, String)],
+) -> Vec<Generated> {
+    let quoted = |text: &str| serde_json::to_string(text).expect("a JSON string encodes");
+    let system = render(applied, available, bare_names, Catalogue::Native);
+    let mut files = vec![(native::CLAUDE_SYSTEM_FILE.to_owned(), system.into_bytes())];
+    let mut namespaces: BTreeSet<&str> = BTreeSet::new();
+    for entry in available {
+        let (namespace, bare) = entry
+            .id
+            .split_once(':')
+            .expect("a skill identifier has a namespace");
+        let plugin = format!("{}/{namespace}", native::CLAUDE_PLUGINS_DIR);
+        if namespaces.insert(namespace) {
+            let manifest = json!({
+                "name": namespace,
+                "description": format!(
+                    "The skills of the namespace {namespace} that Ravel delivered for one session."
+                ),
+            });
+            files.push((
+                format!("{plugin}/.claude-plugin/plugin.json"),
+                format!("{manifest}\n").into_bytes(),
+            ));
+        }
+        // A JSON string is a YAML 1.2 double-quoted scalar.
+        let mut skill = format!(
+            "---\nname: {bare}\ndescription: {}\n---\n\nThis native skill stands for the skill {}, \
+             which Ravel delivered for this session. Each path below is a JSON string literal.\n\n\
+             Read the skill file {} before the work that the skill governs.\n",
+            quoted(entry.description()),
+            quoted(&entry.id),
+            quoted(&entry.file)
+        );
+        match &entry.directory {
+            Some(directory) => skill.push_str(&format!(
+                "Read its supporting files relative to its directory {}.\n",
+                quoted(directory)
+            )),
+            None => skill.push_str("The skill is one file, so it has no supporting files.\n"),
+        }
+        files.push((
+            format!("{plugin}/skills/{bare}/SKILL.md"),
+            skill.into_bytes(),
+        ));
+    }
+    files
 }
 
 #[cfg(test)]
@@ -960,7 +1081,7 @@ mod tests {
         let applied = [entry("a:one", true, "One.", "Do one.\n")];
         let available = [entry("b:two", false, "Two \"quoted\".", "unused")];
         let names = [("two".to_owned(), "b:two".to_owned())];
-        let text = render(&applied, &available, &names);
+        let text = render(&applied, &available, &names, Catalogue::Whole);
         let order = [
             "Ravel skill delivery",
             "Applied skill 1: \"a:one\"\nFile: \"/t/a:one/SKILL.md\"\nDirectory: \"/t/a:one\"\n",

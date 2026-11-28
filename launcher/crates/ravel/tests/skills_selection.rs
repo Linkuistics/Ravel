@@ -5,9 +5,11 @@
 //!
 //! A fake harness that accepts only a prompt records its argument count, its
 //! prompt, the two skill variables of its environment and the delivery
-//! record that `RAVEL_SKILL_DELIVERY` names. Every route delivers through the
-//! prompt in this release, so the fake stands for any harness without an
-//! adapter.
+//! record that `RAVEL_SKILL_DELIVERY` names. A command route delivers through
+//! the prompt, so the fake stands for any harness without an adapter. The
+//! adapter `codex` still delivers through the prompt in this release. The
+//! native delivery of `claude-code` has its own cases in
+//! `claude_code_adapter.rs`.
 
 mod support;
 
@@ -373,17 +375,21 @@ fn each_marker_places_its_text_and_a_route_without_a_marker_gets_none() {
     assert_eq!(empty.argv().unwrap(), ["", TASK, TASK]);
 }
 
+/// A route to the harness entry `codex`, whose adapter delivers through the
+/// prompt in this release.
+const CODEX: &str = "{ harness = \"codex\", provider = \"openai\", model = \"m\" }";
+
 #[test]
 fn a_harness_route_receives_the_prepared_prompt_through_its_adapter() {
     let sandbox = sandbox();
     antony(&sandbox);
-    let claude = sandbox.recording("claude");
+    let codex = sandbox.recording("codex");
     sandbox.personal_lua(&routing(
-        "claude",
+        CODEX,
         "  applied = { \"antony:commit-style\" },\n",
     ));
     let notice = launch(&sandbox, "impl", TASK).report();
-    let argv = claude.argv().unwrap();
+    let argv = codex.argv().unwrap();
     assert_eq!(argv[..3], ["--model", "m", "--"]);
     assert!(argv[3].starts_with("Ravel skill delivery\n"), "{argv:?}");
     caller_block(&argv[3], TASK);
@@ -663,9 +669,10 @@ fn a_count_over_its_bound_refuses_and_the_bound_itself_passes() {
 }
 
 #[test]
-fn an_applied_skill_with_a_hook_refuses_on_every_route_and_launches_as_available() {
+fn an_applied_skill_with_a_hook_refuses_on_a_route_without_handlers_and_launches_as_available() {
     let sandbox = sandbox();
     let agent = agent(&sandbox);
+    let codex = sandbox.recording("codex");
     let claude = sandbox.recording("claude");
     owner(
         &sandbox,
@@ -675,7 +682,7 @@ fn an_applied_skill_with_a_hook_refuses_on_every_route_and_launches_as_available
     );
     let program = owner(&sandbox, "mine/logged/bin/log", "#!/bin/sh\nexit 0\n");
     fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
-    for route in [prompt_route(), "claude".to_owned()] {
+    for route in [prompt_route(), CODEX.to_owned()] {
         sandbox.personal_lua(&routing(&route, "  applied = { \"mine:logged\" },\n"));
         let error = refused(&launch(&sandbox, "impl", "t"), "skill_hook_unsupported");
         let message = error["message"].as_str().unwrap();
@@ -688,7 +695,12 @@ fn an_applied_skill_with_a_hook_refuses_on_every_route_and_launches_as_available
         assert!(!remedy.contains("available"), "{error}");
         assert!(remedy.contains("harness route"), "{error}");
     }
-    assert!(!agent.started() && claude.argv().is_none());
+    assert!(!agent.started() && codex.argv().is_none());
+    // The control: the adapter claude-code carries the handler, so the same
+    // selection launches there.
+    sandbox.personal_lua(&routing("claude", "  applied = { \"mine:logged\" },\n"));
+    launch(&sandbox, "impl", "t").report();
+    assert!(claude.argv().is_some());
     sandbox.personal_lua(&routing(
         &prompt_route(),
         "  available = { \"mine:logged\" },\n",

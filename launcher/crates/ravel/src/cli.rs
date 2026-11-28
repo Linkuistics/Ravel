@@ -52,7 +52,7 @@ Examples:
 
 It calls no function of the configuration, runs no harness, captures no source, writes no cache object and creates no result channel.
 
-Output: the report on stdout, in the sections Configuration, Harness entries, Budgets, Kinds, Namespaces, Skills and Invalid entries. Configuration shows the entry, its language, its version, its modules with their digests and the reads of the load phase. Harness entries shows each entry with its program, its adapter and whether the program resolves. Budgets shows the harness-run budget and the whole deadline. Kinds shows each kind in name order, then otherwise, with its route value: a route table with its skill selection, its limitations and any refusal that a launch would give, \"computed by the function at FILE:LINE\", a decision with its menu, or a refusal. Skills shows each skill with its identifier, its source, its description, its hooks and each key outside the form. Invalid entries shows each invalid skill and each entry that is not a skill or a namespace, with the reason. With --kind, Kinds shows the route of that kind only, and Skills the skills that its skill selection names. With --json, one object with schemaVersion 1 and the members configuration, harnesses, budgets, kinds, namespaces, skills and invalid. What the configuration script prints goes to stderr.
+Output: the report on stdout, in the sections Configuration, Harness entries, Budgets, Kinds, Namespaces, Skills and Invalid entries. Configuration shows the entry, its language, its version, its modules with their digests and the reads of the load phase. Harness entries shows each entry with its program, its adapter and whether the program resolves. Budgets shows the harness-run budget and the whole deadline. Kinds shows each kind in name order, then otherwise, with its route value: a route table with its skill selection, its limitations, whether it gives full skill support and any refusal that a launch would give, \"computed by the function at FILE:LINE\", a decision with its menu, or a refusal. Skills shows each skill with its identifier, its source, its description, its hooks and each key outside the form. Invalid entries shows each invalid skill and each entry that is not a skill or a namespace, with the reason. With --kind, Kinds shows the route of that kind only, and Skills the skills that its skill selection names. With --json, one object with schemaVersion 1 and the members configuration, harnesses, budgets, kinds, namespaces, skills and invalid. What the configuration script prints goes to stderr.
 
 The status is 0 when the command reports, also with invalid skills and refusals to come. It is 2 for a command-line or settings problem, or beside an entry in a language without the skill form, and 3 when the configuration entry cannot be found or read or its load phase fails.
 
@@ -89,6 +89,21 @@ pub enum SkillsCommand {
         /// Print one JSON object, and render a failure as a JSON failure document on stderr
         #[arg(long)]
         json: bool,
+    },
+    /// Run the handlers of one hook event from a delivery record; the native hooks of an adapter run it, and an owner never writes it
+    #[command(
+        after_help = "Each native hook that an adapter declares runs this command, with the delivery record, the adapter and the event of the form. The command reads the native payload of the harness on stdin, up to 8 MiB. It builds the hook object of the form and runs each handler of the event in the order of applied. It joins the contexts with one blank line between them and writes them in the native output of the adapter. A missing record, a malformed payload and a failing handler add nothing. The exit status is always 0, also for a command line that does not parse, because a hook never blocks the harness.\n\nThe adapters of this release: claude-code. The events: session-start, delegate-start, prompt, after-write, reply and delegate-reply."
+    )]
+    Hook {
+        /// The absolute path of the delivery record
+        #[arg(long, value_name = "PATH")]
+        delivery: PathBuf,
+        /// The adapter whose native payload and output the command uses
+        #[arg(long, value_name = "ADAPTER")]
+        adapter: String,
+        /// The event of the form
+        #[arg(long, value_name = "EVENT")]
+        event: String,
     },
 }
 #[derive(Debug, Args)]

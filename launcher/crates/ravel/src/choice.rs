@@ -290,6 +290,7 @@ pub(crate) fn evaluate_and_resolve_lua(
                 prompt: &delivered.prompt,
                 original: &original,
                 preamble: &delivered.preamble,
+                options: &delivered.options,
             },
         )
         .map_err(refuse)?,

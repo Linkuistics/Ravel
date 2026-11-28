@@ -66,6 +66,19 @@ fn main() -> ExitCode {
 
     let matches = match Cli::command().try_get_matches_from(&arguments) {
         Ok(matches) => matches,
+        // A hook never blocks the harness, so a hook command line that does
+        // not parse ends with status 0 and no output
+        // (docs/specs/skill-discovery.md#ravel-skills-hook).
+        Err(error)
+            if !matches!(
+                error.kind(),
+                ErrorKind::DisplayHelp | ErrorKind::DisplayHelpOnMissingArgumentOrSubcommand
+            ) && arguments
+                .get(1..3)
+                .is_some_and(|words| words == ["skills", "hook"]) =>
+        {
+            return ExitCode::SUCCESS;
+        }
         Err(error) => return parse_failure(&error, &arguments, scanned),
     };
     let cli = match Cli::from_arg_matches(&matches) {
@@ -105,6 +118,17 @@ fn main() -> ExitCode {
                 Ok(()) => ExitCode::SUCCESS,
                 Err(failure) => report_failure(&failure, *json),
             }
+        }
+        Command::Skills {
+            command:
+                SkillsCommand::Hook {
+                    delivery,
+                    adapter,
+                    event,
+                },
+        } => {
+            skills::hook::run(delivery, adapter, event);
+            ExitCode::SUCCESS
         }
         Command::Skills {
             command: SkillsCommand::Resolve { json },

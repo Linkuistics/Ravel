@@ -1,0 +1,354 @@
+//! `ravel skills hook`: the command that each native hook of an adapter runs
+//! (docs/specs/skill-discovery.md#ravel-skills-hook).
+//!
+//! It reads the native payload of the harness on standard input, builds the
+//! hook object of the form, and runs each handler of the event in the order
+//! of `applied`. It joins the contexts with one blank line between them and
+//! writes them in the native output of the adapter. A hook never blocks: a
+//! missing record, a malformed payload and a failing handler add nothing, and
+//! the exit status is always 0.
+
+use std::io::{Read as _, Write as _};
+use std::os::unix::process::CommandExt as _;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use serde_json::{Value, json};
+
+use super::form::{EVENTS, INJECT_CHARS};
+use super::native::{self, Channel};
+
+/// The bound of the native payload on standard input.
+const PAYLOAD_BYTES: u64 = 8 * 1024 * 1024;
+/// The bound of the delivery record that the command reads.
+const RECORD_BYTES: u64 = super::delivery::RECORD_BYTES;
+/// The bound of the context that one handler adds, in characters.
+const CONTEXT_CHARS: usize = 10_000;
+/// The bytes of standard output that the command reads from one handler.
+/// More output is no context, so it adds nothing.
+const OUTPUT_BYTES: u64 = 256 * 1024;
+
+/// Run the handlers of `event` from the record at `delivery`, for the
+/// adapter `adapter`, and write the native output. It never fails.
+pub fn run(delivery: &Path, adapter: &str, event: &str) {
+    let mut payload = Vec::new();
+    let read = std::io::stdin()
+        .lock()
+        .take(PAYLOAD_BYTES + 1)
+        .read_to_end(&mut payload);
+    let output = match read {
+        Ok(_) if payload.len() as u64 <= PAYLOAD_BYTES => {
+            output(delivery, adapter, event, &payload)
+        }
+        _ => None,
+    };
+    if let Some(output) = output {
+        let mut stdout = std::io::stdout().lock();
+        let _ = stdout
+            .write_all(output.as_bytes())
+            .and_then(|()| stdout.flush());
+    }
+}
+
+/// The native output of the event, or `None` when the hook adds nothing.
+fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option<String> {
+    let channel = match adapter {
+        "claude-code" => Channel::ClaudeCode,
+        _ => return None,
+    };
+    let &(event, adds_context) = EVENTS.iter().find(|(name, _)| *name == event)?;
+    let payload: Value = serde_json::from_slice(payload).ok()?;
+    let payload = payload.as_object()?;
+    let record = read_record(delivery)?;
+    let base = hook_object(channel, event, payload);
+
+    let mut contexts = Vec::new();
+    if event == "delegate-start" {
+        let path = delivery.to_str()?;
+        contexts.push(native::short_preamble(path));
+    }
+    let applied = record["applied"].as_array()?;
+    for handler in record["hooks"].as_array()? {
+        if handler["event"].as_str() != Some(event) {
+            continue;
+        }
+        let Some(skill) = handler["skill"].as_str() else {
+            continue;
+        };
+        let directory = applied
+            .iter()
+            .find(|entry| entry["id"].as_str() == Some(skill))
+            .map_or(Value::Null, |entry| entry["directory"].clone());
+        let mut object = base.clone();
+        object["skill"] = json!(skill);
+        object["skillDirectory"] = directory;
+        let added = if let Some(file) = handler["inject"].as_str() {
+            inject(Path::new(file))
+        } else if let Some(argv) = handler["run"].as_array() {
+            let argv: Option<Vec<&str>> = argv.iter().map(Value::as_str).collect();
+            let timeout = handler["timeoutMs"]
+                .as_u64()
+                .unwrap_or(super::form::TIMEOUT_DEFAULT_MS as u64);
+            argv.and_then(|argv| {
+                run_handler(&argv, &object, Duration::from_millis(timeout), adds_context)
+            })
+        } else {
+            None
+        };
+        if adds_context && let Some(text) = added {
+            contexts.push(text);
+        }
+    }
+    if !adds_context || contexts.is_empty() {
+        return None;
+    }
+    let (native, _) = channel.native_event(event)?;
+    Some(format!(
+        "{}\n",
+        json!({
+            "hookSpecificOutput": {
+                "hookEventName": native,
+                "additionalContext": contexts.join("\n\n"),
+            }
+        })
+    ))
+}
+
+fn read_record(path: &Path) -> Option<Value> {
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+        .ok()?
+        .take(RECORD_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    if bytes.len() as u64 > RECORD_BYTES {
+        return None;
+    }
+    let record: Value = serde_json::from_slice(&bytes).ok()?;
+    (record["schemaVersion"] == 1).then_some(record)
+}
+
+/// The hook object of the form from the native payload of Claude Code,
+/// without `skill` and `skillDirectory`, which each handler adds. A field
+/// that the payload lacks is `null`, or empty for `paths`
+/// (docs/specs/skill-discovery.md, "Hooks" and "Hooks on each harness").
+fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, Value>) -> Value {
+    let text = |name: &str| -> Value {
+        payload
+            .get(name)
+            .and_then(Value::as_str)
+            .map_or(Value::Null, |text| json!(text))
+    };
+    let cwd = payload
+        .get("cwd")
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+        .or_else(|| {
+            std::env::current_dir()
+                .ok()
+                .and_then(|cwd| cwd.into_os_string().into_string().ok())
+        })
+        .unwrap_or_default();
+    let source = if event == "session-start" {
+        match payload.get("source").and_then(Value::as_str) {
+            Some(source @ ("startup" | "resume" | "clear" | "compact")) => json!(source),
+            // A fork opens a new session with the history of another one.
+            Some("fork") => json!("resume"),
+            _ => Value::Null,
+        }
+    } else {
+        Value::Null
+    };
+    let paths: Vec<String> = if event == "after-write" {
+        let input = payload.get("tool_input");
+        ["file_path", "notebook_path"]
+            .iter()
+            .filter_map(|name| {
+                input
+                    .and_then(|input| input.get(*name))
+                    .and_then(Value::as_str)
+            })
+            .take(1)
+            .map(|path| absolute(&cwd, path))
+            .collect()
+    } else {
+        Vec::new()
+    };
+    let reply = if matches!(event, "reply" | "delegate-reply") {
+        text("last_assistant_message")
+    } else {
+        Value::Null
+    };
+    json!({
+        "schemaVersion": 1,
+        "event": event,
+        "skill": Value::Null,
+        "skillDirectory": Value::Null,
+        "harness": channel.name(),
+        "sessionId": text("session_id"),
+        "delegateId": text("agent_id"),
+        "source": source,
+        "cwd": cwd,
+        "paths": paths,
+        "reply": reply,
+        "model": text("model"),
+    })
+}
+
+fn absolute(cwd: &str, path: &str) -> String {
+    if Path::new(path).is_absolute() || cwd.is_empty() {
+        path.to_owned()
+    } else {
+        PathBuf::from(cwd).join(path).to_string_lossy().into_owned()
+    }
+}
+
+/// The text of an `inject` file: a regular UTF-8 file of at most 10,000
+/// characters.
+fn inject(path: &Path) -> Option<String> {
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+        .ok()?
+        .take((INJECT_CHARS * 4 + 1) as u64)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    let text = String::from_utf8(bytes).ok()?;
+    (text.chars().count() <= INJECT_CHARS).then_some(text)
+}
+
+/// Run one `run` handler with the hook object on standard input, in the
+/// working directory of the event, in a process group of its own. It adds
+/// the member `context` of its output, or nothing: a status other than 0,
+/// a timeout or any other output adds nothing.
+fn run_handler(
+    argv: &[&str],
+    object: &Value,
+    timeout: Duration,
+    adds_context: bool,
+) -> Option<String> {
+    let (program, args) = argv.split_first()?;
+    let cwd = object["cwd"].as_str().unwrap_or_default();
+    let mut command = Command::new(program);
+    command
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .process_group(0);
+    if !cwd.is_empty() {
+        command.current_dir(cwd);
+    }
+    let mut child = command.spawn().ok()?;
+    let input = format!("{object}\n");
+    let mut stdin = child.stdin.take()?;
+    // A handler that never reads its input must not stop the command.
+    let writer = thread::spawn(move || {
+        let _ = stdin.write_all(input.as_bytes());
+    });
+    let mut stdout = child.stdout.take()?;
+    let (sender, receiver) = std::sync::mpsc::channel();
+    thread::spawn(move || {
+        let mut bytes = Vec::new();
+        let _ = (&mut stdout).take(OUTPUT_BYTES + 1).read_to_end(&mut bytes);
+        let _ = sender.send(bytes);
+    });
+    let started = Instant::now();
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break Some(status),
+            Ok(None) if started.elapsed() < timeout => thread::sleep(Duration::from_millis(10)),
+            _ => break None,
+        }
+    };
+    // A descendant can keep the pipe open after the handler exits, so the
+    // output must also arrive within the timeout.
+    let output = status.and_then(|_| {
+        receiver
+            .recv_timeout(timeout.saturating_sub(started.elapsed()))
+            .ok()
+    });
+    if output.is_none() {
+        // The group holds the handler and every descendant that it started.
+        if let Ok(group) = i32::try_from(child.id()) {
+            // SAFETY: kill takes plain integers and has no memory effect.
+            unsafe {
+                libc::kill(-group, libc::SIGKILL);
+            }
+        }
+    }
+    let _ = child.wait();
+    let _ = writer.join();
+    let (status, output) = (status?, output?);
+    if !status.success() || !adds_context || output.len() as u64 > OUTPUT_BYTES {
+        return None;
+    }
+    if output.iter().all(u8::is_ascii_whitespace) {
+        return None;
+    }
+    let value: Value = serde_json::from_slice(&output).ok()?;
+    let object = value.as_object()?;
+    if object.len() != 1 {
+        return None;
+    }
+    let context = object.get("context")?.as_str()?;
+    (context.chars().count() <= CONTEXT_CHARS).then(|| context.to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn payload(value: Value) -> serde_json::Map<String, Value> {
+        value.as_object().unwrap().clone()
+    }
+
+    #[test]
+    fn the_object_maps_the_native_payload_of_claude_code() {
+        let object = hook_object(
+            Channel::ClaudeCode,
+            "session-start",
+            &payload(json!({"session_id": "s1", "cwd": "/w", "source": "fork", "model": "m"})),
+        );
+        assert_eq!(object["source"], "resume");
+        assert_eq!(object["sessionId"], "s1");
+        assert_eq!(object["model"], "m");
+        assert_eq!(object["delegateId"], Value::Null);
+        assert_eq!(object["paths"], json!([]));
+        for (native, form) in [
+            ("startup", json!("startup")),
+            ("clear", json!("clear")),
+            ("compact", json!("compact")),
+            ("later", Value::Null),
+        ] {
+            let object = hook_object(
+                Channel::ClaudeCode,
+                "session-start",
+                &payload(json!({"source": native})),
+            );
+            assert_eq!(object["source"], form, "{native}");
+        }
+        let write = hook_object(
+            Channel::ClaudeCode,
+            "after-write",
+            &payload(json!({"cwd": "/w", "agent_id": "d1",
+                            "tool_input": {"file_path": "notes/a.md"}})),
+        );
+        assert_eq!(write["paths"], json!(["/w/notes/a.md"]));
+        assert_eq!(write["delegateId"], "d1");
+        assert_eq!(write["source"], Value::Null);
+        let notebook = hook_object(
+            Channel::ClaudeCode,
+            "after-write",
+            &payload(json!({"cwd": "/w", "tool_input": {"notebook_path": "/n.ipynb"}})),
+        );
+        assert_eq!(notebook["paths"], json!(["/n.ipynb"]));
+        let reply = hook_object(
+            Channel::ClaudeCode,
+            "reply",
+            &payload(json!({"last_assistant_message": "done"})),
+        );
+        assert_eq!(reply["reply"], "done");
+    }
+}
