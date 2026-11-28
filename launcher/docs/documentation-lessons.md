@@ -2256,6 +2256,45 @@ and delegation* of the skill discovery specification scope each clause.
 **Check:** In each shared section, search for each key or field that only one
 contract has.
 
+### L118. Move each reading of an open rule into the specification
+
+The implementation of the skill form met five rules that the specification
+left open. An example is whether the collapse of white space applies to a
+description from metadata. The session chose the narrower reading of each and
+recorded it in the running log of its task. That log disappears when the
+grove finishes, so the next reader of the specification would meet the same
+open rules.
+
+When code settles a rule that the specification leaves open, state that
+reading in the specification in the same leaf.
+
+**Source:** Session evidence, `skill-sources-k23`, on 2026-11-28.
+
+**Ravel application:** The sections *The metadata form*, *Descriptions*,
+*Where a namespace comes from* and *`ravel inspect-config`* of the skill
+discovery specification state the five readings.
+
+**Check:** Before you retire an implementation leaf, compare its running log
+with the specification. Each reading in the log is in the specification.
+
+### L119. Let the function that names a type give its article
+
+A refusal said "a description that is a integer". The message put "a" before
+a type name that a function supplied. That function returned "integer",
+"array" and "null" as well as "string".
+
+When a message puts a generated noun after an article, the function that names
+the noun supplies the article too. A test asserts one message with each
+article.
+
+**Source:** Session evidence, `skill-sources-k23`, on 2026-11-28. A unit test
+found the fault.
+
+**Ravel application:** `Node::kind` in `crates/ravel/src/skills/metadata.rs`
+gives "an integer", "a string" and "a null value".
+
+**Check:** Search the messages for an article in front of an interpolation.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

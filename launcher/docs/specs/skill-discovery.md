@@ -160,7 +160,8 @@ whose first line is not `---` has no metadata.
 
 Ravel reads the front matter as one YAML 1.2 document whose top level is a
 mapping. An anchor, an alias, a tag or a repeated key makes the metadata
-invalid. The front matter has at most 65,536 bytes.
+invalid. Empty front matter is no mapping, so its metadata is invalid too. The
+front matter has at most 65,536 bytes, counted between its two marker lines.
 
 Ravel reads three keys:
 
@@ -180,8 +181,9 @@ A misspelt key, such as `descripton`, is a key outside the form. Static
 inspection shows it, and the description then comes from the first paragraph.
 
 A value of the wrong type for a key that Ravel reads makes the metadata
-invalid. An example is a list for `description`. A `name` that differs from the
-bare name makes the metadata invalid too.
+invalid. An example is a list for `description`. The first paragraph then does
+not stand in for the description. A `name` that differs from the bare name
+makes the metadata invalid too.
 
 ### Descriptions
 
@@ -199,7 +201,8 @@ an HTML tag is no paragraph. A body whose first run is not a
 paragraph gives no description.
 
 Ravel collapses each run of white space, line breaks included, to one space,
-and it removes the white space at both ends. Inline Markdown stays as written.
+and it removes the white space at both ends. This holds for a description from
+either source, so a folded YAML block gives one line. Inline Markdown stays as written.
 A description has at least 1 character and at most 1,536 characters. Claude
 Code lists 1,536 characters of a description in full. A skill without a
 description, or with a longer one, is invalid.
@@ -337,6 +340,9 @@ wins. The conflict refuses a session whose skill selection names that
 namespace, as `skill_namespace_conflict`. The refusal names both places. The
 remedy is to rename the owner directory or the configured source, or to set
 `defaults` to `false`.
+
+Static inspection shows both places of a conflict and no skill of that
+namespace.
 
 ### The owner skill directory
 
@@ -1181,8 +1187,9 @@ compares the two commands.
 ### `ravel inspect-config`
 
 `ravel inspect-config` is **static inspection**. It accepts `--config PATH`,
-`--kind KIND` and `--json`. It reads the settings and finds the entry as
-`start-session` does. It runs the load phase of the configuration in the Lua
+`--kind KIND` and `--json`. It finds the entry and reads the settings as
+`start-session` does. It finds the entry first, because the language of the
+entry decides the version of `skills`. It runs the load phase of the configuration in the Lua
 worker, with its measured reads. It lists the namespaces and reads each skill
 file in place.
 
