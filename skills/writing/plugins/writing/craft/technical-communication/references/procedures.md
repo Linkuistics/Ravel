@@ -47,7 +47,7 @@ its inputs", not "You might want to read the failing test".
 ## one-action-per-step
 
 A sentence in a procedure gives one instruction. Use as many steps as the task
-needs. Number or letter the steps, so the order is clear.
+needs. Give the steps numbers or letters, so the order is clear.
 
 ```text
 Before: Stop the worker and delete its lock file.
@@ -101,11 +101,11 @@ Note: The export keeps the original row order.
 Note: A second sync does not need a new token.
 ```
 
-Hide the notes, and follow the steps exactly. Whatever then fails or comes out wrong
-is a fact that a note holds and a step needs. Move it into a step, and test again.
+Hide the notes, and follow the steps exactly. Each failure or wrong result then shows
+a fact that a note holds and a step needs. Move that fact into a step, and test again.
 
 Notes belong to procedures. A description needs one only beside a figure or a table
-that it cannot explain alone.
+that the description cannot explain alone.
 
 ## condition-first
 
