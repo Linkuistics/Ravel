@@ -35,21 +35,103 @@ harness mechanics Ravel now owns, so the review can remove them from the text.
 1. `review-method`: the owner settled the method. Its running log holds every
    decision in the owner's words.
 2. `grove-move`, a requirements leaf at the grove root, settled the corpus.
-   Grove's six core skills join it, and `decomposition-design` stays out. The
-   second merge stage then brings Grove and DesignSkills in, before the
-   planning.
-3. `review-plan`: a planning session cuts the review leaves from the method.
+   The second merge stage then brought Grove and DesignSkills in.
+3. `review-plan`: a planning session cut the entries below. Its running log
+   gives the reasons for the order and the sizes. An adversarial review of the
+   cut follows it.
+4. `clarity-reviewer` writes the shared instructions of the clarity reviewer.
+   An adversarial review challenges them before the first cleanup.
+5. `screen-fixtures` writes the screen's eight tasks, fixtures and binary
+   criteria, and freezes them.
+6. `screen-harness` builds the opt-in task that runs the screen and scores it.
+7. The node `writing-review` reviews the writing folder.
+8. The node `hook-checks` changes the skill form for the two hook checks of
+   Linkuistics/Ravel#8, and then builds the checks.
+9. The nodes `requirements-review`, `research-review` and
+   `engineering-review` review those folders, in that order.
+10. `screen-run` runs the regression screen on the final text of the four
+    screened skills, and reports.
+11. The node `looper-review` reviews Grove's core skills. Its design leaf
+    moves four rules out of them.
+12. The node `design-review` reviews the design folder.
+13. `skill-findings` records the findings on TestAnyware, superpowers and
+    Quint, and edits none of them.
+14. `clarity-kind` turns the clarity reviewer into a purpose-built kind.
 
-The method decides the shape of the review: the comparisons, the kinds and the
-order of the packs. The writing pack comes first. The review leaves wait for
-the method and for the second merge stage, and this node holds that context
-for them. The review has six sittings, one for each skill folder: `looper`,
-`requirements`, `engineering`, `research`, `writing` and `design`.
+The six folder nodes are the working increments. Each folder's leaves share
+its snapshot commit, its conformance manifest and its sitting. The screen's
+leaves stay flat, because they sit at three points of the order.
+
+## The cleanup protocol
+
+Every folder node holds cleanup leaves, then one sitting, then one
+application. These rules bind each of them.
+
+**A cleanup leaf (`impl`)** makes its skills clear and easy for a person to
+read and understand. Passing the sentence rules is not enough.
+
+1. Read the shared instructions of the clarity reviewer before any edit.
+2. Convert each file whole, by the writing rules, as its own change before
+   any other edit. The checker passes, or a marked departure accepts each
+   finding. A skill that several leaves share is whole when its last leaf
+   ends.
+3. Keep the words of a quotation of a person and of a licence text. Convert
+   upstream prose too, and change its provenance comment to "adapted".
+4. When a reworded statement is pinned, change its row in the folder's
+   conformance manifest in the same change. Add the retired wording to the
+   folder's list of removed paraphrases.
+5. Write the record of intended semantics of each skill, in
+   `skills/<folder>/docs/semantics/<skill>.md`. The record states what the
+   skill makes an agent do, not do and be free to do. It names the snapshot
+   commit with the original path. It also names the Grove commit that the
+   skill came from, and any upstream that it adapts.
+6. Make the edits that are not substantive. Question 9 of
+   `review-method-k29` defines a substantive change.
+7. List each substantive change as a proposal, and do not apply it. Write it
+   in `skills/<folder>/docs/semantics/proposals.md`. A proposal gives the
+   original text, the proposed text, the reason and the axis that it serves.
+8. As the last act of the work, cut the review with `leaf-insert` on the next
+   sibling entry. The review then runs before the sitting. Its kind is
+   `review-impl`, and its slug is the cleanup's slug.
+
+Meaning wins over a rule. Meaning includes the behaviour that the skill
+produces. Where a rule would weaken that behaviour, keep the wording and mark
+a departure.
+
+**The review body** names the cleanup's handle under `**Reviews:**`. It gives
+the original text (the snapshot commit and path), the cleaned-up text, the
+record of intended semantics as the contract, and the proposals. It states
+the specific doubt. It gives no conclusion of the producer: no claim that the
+meaning survived, and no list of the changes that the producer judged not
+substantive.
+
+**The review (`review-impl`)** judges the three axes: clear for a person,
+effective for the LLM and good for the skill's purpose. It looks for changed
+behaviour and for intended semantics that the new text no longer carries. It
+also looks for a record that misstates the original, new ambiguity, and broken
+references, resources, provenance or licences.
+
+A fresh subagent receives only
+the cleaned-up skill and the shared instructions. It explains the skill in its
+own words and marks each passage that a person could misread. The reviewer
+compares that explanation with the record. An unflagged substantive change
+joins the proposals. Its report labels axis 1 as judged by a model that reads
+for a person, by lesson L41.
+
+**The sitting (`requirements`)** puts every proposal of the folder to the
+owner in one sitting, after every review of the folder. Its running log
+records each decision in the owner's words.
+
+**The application (`impl`)** applies the approved changes, and nothing else.
+It brings each record of intended semantics into line with them, and the
+folder's checks pass. An approved proposal needs no second review unless the
+owner changed its text.
 
 ## Pointers
 
 - Issue 6, step 7 and its acceptance criterion on representative skills.
 - The running log of `review-method-k29` holds the method.
+- The running log of `review-plan-k30` holds the reasons for this cut.
 - The clarity reviewer draws on `launcher/docs/documentation-lessons.md`,
   Linkuistics/Ravel#8, Grove's teaching and exchange rules and the writing
   rules.

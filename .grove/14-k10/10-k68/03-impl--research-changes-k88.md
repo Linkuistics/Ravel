@@ -1,0 +1,21 @@
+# research-changes-k88
+
+## Goal
+
+Apply the changes that the owner approved in the research sitting. Follow the
+cleanup protocol in the corpus-review brief.
+
+## Context
+
+- The running log of the research sitting.
+- `skills/research/docs/semantics/proposals.md` and the records beside it.
+
+## Done when
+
+- Each approved change is applied, in the owner's text where the owner
+  changed it.
+- No rejected proposal is applied.
+- Each record of intended semantics describes the new text.
+- Each reworded pinned statement has its new row in the conformance manifest,
+  and its retired wording is in the list of removed paraphrases.
+- The folder's checks and the root `check` pass.
