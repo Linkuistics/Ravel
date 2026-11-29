@@ -120,6 +120,11 @@ with its crates, documents and release tools. It is one peer of the
 product's components and has no privilege over the others.
 _Avoid_: Ravel, for the component
 
+**Looper**: The component of the Ravel product that holds Grove's programs,
+`grove` and `grove-llm`, with their crates, documents and release tools, in
+`looper/`. It is one peer of the product's components, like the **Launcher**.
+_Avoid_: Grove, for the component
+
 **Runner**: The Rust library code in the Ravel CLI that launches and supervises
 the managed job. It is not a separate service process. It is not the
 undelivered **Persistent runner**.
@@ -302,6 +307,10 @@ context. A nested **Session** is not a delegate.
   components. The other entries of this glossary describe the launcher, so
   "Ravel" in them means the launcher. **Launcher CLI** means a role of the
   launcher's program, not the component.
+- **"Grove"** names the method and its programs `grove` and `grove-llm`. The
+  **Looper** is the component that holds those programs. The skill source
+  `looper`, in `skills/looper/`, holds the core skills of the method. Say
+  "the `looper` skill source" for it.
 - **"Session"** alone means a Ravel **Session**. It never means a POSIX session
   (`setsid`), a login session or the LLM session in a **Harness**. Say "LLM
   session" for that. A **Managed process** stays in the **Caller**'s POSIX

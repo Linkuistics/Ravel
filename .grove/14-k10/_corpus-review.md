@@ -3,10 +3,11 @@
 ## Goal
 
 Review every skill of the corpus for readability, so that the skillset is
-consistent. The corpus is the 29 skills of the four merged packs and the skills
-of DesignSkills. Grove's core joins it if the Grove move adds it. Record the
-intended semantics of each skill, simplify its language and remove redundant
-machinery. The owner decides each substantive change of policy.
+consistent. The corpus is every skill under `skills/` except
+`decomposition-design`. That is the four merged packs, DesignSkills and
+Grove's six core skills. Record the intended semantics of each skill, simplify
+its language and remove redundant machinery. The owner decides each
+substantive change of policy.
 
 ## Done when
 
@@ -33,14 +34,17 @@ harness mechanics Ravel now owns, so the review can remove them from the text.
 
 1. `review-method`: the owner settled the method. Its running log holds every
    decision in the owner's words.
-2. `grove-move`, a requirements leaf at the grove root, runs before this node's
-   next leaf. It settles whether Grove's core joins the corpus, and it moves
-   the DesignSkills merge ahead of the planning.
+2. `grove-move`, a requirements leaf at the grove root, settled the corpus.
+   Grove's six core skills join it, and `decomposition-design` stays out. The
+   second merge stage then brings Grove and DesignSkills in, before the
+   planning.
 3. `review-plan`: a planning session cuts the review leaves from the method.
 
 The method decides the shape of the review: the comparisons, the kinds and the
 order of the packs. The writing pack comes first. The review leaves wait for
-the method and for the Grove move, and this node holds that context for them.
+the method and for the second merge stage, and this node holds that context
+for them. The review has six sittings, one for each skill folder: `looper`,
+`requirements`, `engineering`, `research`, `writing` and `design`.
 
 ## Pointers
 
@@ -49,6 +53,8 @@ the method and for the Grove move, and this node holds that context for them.
 - The clarity reviewer draws on `launcher/docs/documentation-lessons.md`,
   Linkuistics/Ravel#8, Grove's teaching and exchange rules and the writing
   rules.
-- Linkuistics/Ravel#7 holds the language review of Grove's core, unless the
-  Grove move adds it here. DesignSkills joins this review.
+- This review covers the language review of Linkuistics/Ravel#7, for Grove's
+  core and for DesignSkills. Issue 7 can close when the review finishes.
+- `decomposition-design` stays out of the review. Linkuistics/Ravel#9 applies
+  the review's rules when it revises the skill.
 - PersonalSkills keeps its own repository, and this node does not review it.

@@ -9,9 +9,11 @@ form, and Ravel makes it work as identically as possible on every supported
 harness. The owner's statement is Linkuistics/Ravel#6, which coordinates #4 and
 #5.
 
-This grove also runs the first stage of one Ravel product. It merges four skill
-packs, UniversalGrammar and UniversalGrammar-Visualiser into the Ravel
-repository, beside the launcher. DesignSkills follows when it is free.
+This grove also runs the first two stages of one Ravel product. The first
+merged four skill packs, UniversalGrammar and UniversalGrammar-Visualiser into
+the Ravel repository, beside the launcher. The second brings Grove into
+`looper/` and DesignSkills into `skills/design/`, and `packs/` becomes
+`skills/`.
 
 ## Done when
 
@@ -54,25 +56,29 @@ Each condition traces to a decision in the running log of `plan-k1` or
   WritingSkills, UniversalGrammar and UniversalGrammar-Visualiser are in the
   Ravel repository, each as one snapshot of its trunk. Their checks pass there
   through the root `check`. The stage is on `main`, and their source
-  repositories are archived. DesignSkills joins after Grove's leaf
-  `relocate-decomposition-design-k1028` lands.
-- **Corpus review.** The review covers every skill of the merged packs,
-  DesignSkills included, and Grove's core if the Grove move adds it. It
-  records their intended semantics, and the owner decides each substantive
+  repositories are archived.
+- **Second merge stage.** Grove's `main` is in `looper/`, and DesignSkills is
+  in `skills/design/`, each as one snapshot. `skills/` holds every skill of
+  the product, Grove's six core skills included, with each pack's tooling in
+  its folder. The stage is on `main`, and Grove and DesignSkills are archived.
+  The running log of `grove-move-k54` holds its terms.
+- **Corpus review.** The review covers every skill under `skills/`, Grove's
+  six core skills and DesignSkills included, except `decomposition-design`.
+  It records their intended semantics, and the owner decides each substantive
   change of policy. It judges each skill on three axes: clear for a person,
   effective for the LLM and good for its purpose. Every cleanup gets an
   adversarial review, and a regression screen runs on four skills. The
   original material and its provenance stay available.
 - **Issue 8.** The review takes on Linkuistics/Ravel#8. Its rules for
-  exchanges, figures and charters move out of Grove's core into Ravel. The
-  skill form gains the tool event and the blocking that its two hook checks
-  need.
+  exchanges, figures and charters move out of Grove's core skills, into a
+  skill that a design leaf chooses. The skill form gains the tool event and
+  the blocking that its two hook checks need.
 - **Clarity reviewer.** After the review, a purpose-built kind carries the
   reviewer that judges clarity for a person.
 - **Tests.** The acceptance tests run at the four agreed seams below. Reports
   of real harness trials stay separate from simulated tests.
-- **Releases.** Each Ravel or Grove release that this work causes ships with
-  migration notes for installed users.
+- **Releases.** Each Ravel release that this work causes ships with migration
+  notes for installed users. Grove v22.15.0 is the last Grove release.
 - **Documentation.** The book, specs, decision records, examples, packaging and
   third-party notices match the delivered contract. A record states how the
   outcome relates to #4, #5 and #7.
@@ -100,17 +106,17 @@ this order, and each increment leaves the product working.
 5. **Skill delivery** (node `skill-delivery`). The skill design comes first.
    Then come the skill sources and the selection with prompt delivery. One
    adapter per supported harness and the conversion of the packs follow.
-6. **Grove move** (`grove-move`). The owner settles how the work of the Grove
-   workstream, Grove's core and DesignSkills move into Ravel. It runs before
-   the corpus review is cut, because the move can change the corpus.
-7. **Corpus review** (node `corpus-review`). The owner settled the method, and
+6. **Grove move** (`grove-move`). The owner settled how Grove, its open work
+   and DesignSkills move into Ravel.
+7. **Second merge stage** (node `second-merge-stage`). Grove arrives in
+   `looper/` and DesignSkills in `skills/design/`, and `packs/` becomes
+   `skills/`. It comes before the review's planning, because it changes the
+   corpus.
+8. **Corpus review** (node `corpus-review`). The owner settled the method, and
    a planning leaf then cuts the review leaves.
-8. **DesignSkills** (`design-skills-merge`). It still sits after the review in
-   the tree. DesignSkills joins the corpus, so the Grove move leaf moves its
-   merge ahead of the review's planning.
-9. **Pack shipping** (`pack-shipping`). The owner decides the formula move and
-   the releases. The owner's direction is one Ravel package that ships every
-   component.
+9. **Pack shipping** (`pack-shipping`). The owner decides how Ravel ships
+   Grove's programs and every skill, and the releases. The owner's direction
+   is one Ravel package that ships every component.
 10. **Gemini CLI trial** (`gemini-cli-trial`). The real trial waits for the
     owner to sign in to Gemini CLI. It sits after the work that does
     not use its result, and before the book and the release, which do.
@@ -121,7 +127,7 @@ A node holds an increment whose leaves share a subgoal, a joint completion
 condition and context that the other leaves do not need. The research pair,
 the prototype and the tail leaves serve several increments, so they stay flat
 at the root. The design leaves cut their own review chains. The corpus review
-waits for its method and for the Grove move before its leaves exist.
+waits for its method and for the second merge stage before its leaves exist.
 
 The owner chose this grove for every increment above. So they stay in one
 grove, although each could form a separate grove. A split needs the owner's
@@ -154,10 +160,12 @@ confirmation.
 - Skill terms in play: **Skill source**, **Default skill directory**, **Skill
   identifier**, **Applied skill**, **Available skill** and **Supported
   harness**.
-- Product term in play: **Launcher**.
-- Related issues: Linkuistics/Ravel#7 holds the review of Grove's core and
-  DesignSkills. Linkuistics/grove#28 holds the whole merge, and
-  Linkuistics/grove#25 separated the skill repositories.
+- Product terms in play: **Launcher** and **Looper**.
+- Related issues: Linkuistics/Ravel#7 holds the language review of Grove's
+  core and DesignSkills, which the corpus review now covers.
+  Linkuistics/Ravel#9 continues the closed Grove workstream, and
+  Linkuistics/Ravel#10 holds the later unification. Linkuistics/grove#28 holds
+  the whole merge, and Linkuistics/grove#25 separated the skill repositories.
 
 ## Test seams
 
@@ -178,16 +186,20 @@ The owner agreed these four seams in `plan-k1`.
   runs the Lua tests at the command-line seam.
 
 Three existing checks continue. They are the engine unit tests, the checks of
-each merged pack, and a release smoke without a separate Lua installation.
+each merged component, and a release smoke without a separate Lua
+installation.
 
 ## Out of scope
 
-- The removal of Rhai. A later major removes it, together with a Grove release
-  that accepts that major.
-- The language review of Grove's core, in Linkuistics/Ravel#7, unless the
-  Grove move adds Grove's core to the corpus. DesignSkills joins this review.
-- The merge of Ravel-Strategies, after its workstream finishes. The Grove move
-  leaf settles how Grove moves into Ravel.
+- The removal of Rhai. A later major removes it, together with the
+  unification of Linkuistics/Ravel#10.
+- The unification of the launcher and Grove into one `ravel` program, with
+  `.ravel` task trees, in Linkuistics/Ravel#10.
+- The remaining work of the closed Grove workstream, after its first task. Its
+  own grove continues it from Linkuistics/Ravel#9.
+- Skill coordination through grammars, in the manner of UniversalGrammar. The
+  owner named it as a later step on 2026-11-29.
+- The merge of Ravel-Strategies, after its workstream finishes.
 - Hooks on generic harnesses such as Pi, beyond what prompt delivery gives.
   A generic hook bridge is out of scope too, because the owner narrowed full
   skill support instead.
@@ -203,20 +215,18 @@ each merged pack, and a release smoke without a separate Lua installation.
 
 - **Open workstreams.** No merge goes into or from a repository with an open
   workstream until that workstream finishes. Today that covers
-  Ravel-Strategies. The Grove workstream, which also writes into DesignSkills,
-  is closing as of 2026-11-29. It ends with a continuation issue in Ravel, and
-  the owner wants its work moved into Ravel. Meanwhile, the owner accepts that
-  it rebases onto this grove's changes.
-- **Product layout.** Ravel names the product, and the launcher is one of its
-  components, with no privilege over the others. The launcher lives in
-  `launcher/` and the packs in `packs/<name>/`. The UniversalGrammar
-  repositories live in `universal-grammar/core/` and
-  `universal-grammar/visualiser/`. The leaf `product-layout` writes the
-  decision record.
+  Ravel-Strategies. The Grove workstream closed on 2026-11-29, and
+  Linkuistics/Ravel#9 continues it in Ravel.
+- **Product layout.** Ravel names the product, and no component has privilege
+  over the others. The launcher lives in `launcher/`, and Grove's programs in
+  `looper/`. `skills/` holds every skill, with one folder for each skill
+  source. The UniversalGrammar repositories live in `universal-grammar/core/`
+  and `universal-grammar/visualiser/`. The layout is an intermediate stage,
+  and the record `the-product-components-are-peers` states it.
 - **Tools.** Every tool comes from mise, and no task relies on a globally
   installed program. Each component declares its tools in its own
-  `mise.toml`, and the packs share `packs/mise.toml`. The root `check` runs the
-  check of each component in that component's directory.
+  `mise.toml`, and the skill folders share `skills/mise.toml`. The root
+  `check` runs the check of each component in that component's directory.
 - **The Visualiser.** Its work is abandoned. On 2026-11-26 one operation
   forgot its `gh-issue-1` workspace, and four operations abandoned its
   unmerged changes. Its snapshot brings today's files only, so its private
@@ -225,10 +235,12 @@ each merged pack, and a release smoke without a separate Lua installation.
 - **The archived sources.** The six repositories of the first merge stage
   are archived, and each README points to its place in Ravel. The pack
   conversion removed the five plugin manifests that named a source repository.
-  The writing pack sends failure reports to Ravel's issues.
-- **The DesignSkills archive.** Once `main` holds DesignSkills, its source
-  repository gets a README pointer to `packs/design/`. Then the leaf that
-  lands it archives the repository on GitHub.
+  The writing pack sends failure reports to Ravel's issues. The second merge
+  stage points the four pack READMEs to `skills/<name>/`.
+- **The Grove and DesignSkills archives.** Once `main` holds the second merge
+  stage, Grove and DesignSkills each get a README pointer to their place in
+  Ravel. Then `second-merge-landing-k60` archives both on GitHub. The local
+  Grove checkout stays, because it holds the closed workstream's evidence.
 - **Modular configuration.** The later removal of Rhai removes the Rhai module
   and its tests. Apart from that, it changes only the one place that registers
   the language.
@@ -257,7 +269,6 @@ each merged pack, and a release smoke without a separate Lua installation.
   session, with prompt size, compaction, delegation and stable content for
   continuations. Its spec proposes the inspection commands, and the owner
   agrees them there.
-- **Owner decisions still open.** The Grove move leaf settles what of Grove
-  moves into Ravel, and when. The owner also decides when the shipping of the
-  packs moves from Grove's formula to Ravel's formula. That decision covers
-  how the Grove release relates to the Grove workstream.
+- **Owner decisions still open.** The owner decides how Ravel ships Grove's
+  programs and every skill, in `pack-shipping-k12`. Grove v22.15.0 is the last
+  Grove release.
