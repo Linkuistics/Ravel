@@ -38,7 +38,7 @@ Do not use these forms:
 Verbs keep their ordinary forms, and irregular verbs keep their irregular forms.
 
 "Can", "must" and "will" take the base form of the verb. A second auxiliary starts
-a chain. "Can be run" is a passive in disguise, so write "you can run" (see
+a chain. "Can be run" is a passive that is easy to miss, so write "you can run" (see
 `passive-voice`).
 
 ```text
@@ -87,10 +87,10 @@ Passive: The branch was merged by the release bot.
 Active: The release bot merged the branch.
 ```
 
-Use a participle that readers know as an adjective. A made-up one is a coined word
+Use a participle that readers know as an adjective. An invented one is a coined word
 (see `no-coined-words` in `words.md`). The checker flags "is closed" by word shape
-even when it is a condition. Accept that false alarm when you judge the sentence to
-be a condition.
+even when it is a condition. When you judge the sentence to be a condition, accept
+that false alarm.
 
 ## ing-forms
 
@@ -132,7 +132,7 @@ the sentence. Three rewrites cover most cases:
 2. **Use "you" or "I".** When the reader is the actor, write "you". In a report of
    your own work, the model is the actor, so write "I".
 3. **Move the actor to the front.** "A reviewer approves the change." A frame such as
-   "is applied by X to do Y" then shrinks to "X does Y".
+   "is applied by X to do Y" then becomes "X does Y".
 
 ```text
 Before: The migration is run by the deploy job.
@@ -203,8 +203,8 @@ After: Start a worker. Then report the numbers.
 The checker finds a short list of soft phrasal verbs and reports `phrasal-verb` at
 the hard level. Some phrasal verbs are not soft. A field can name an action with
 one, such as "roll back" or "log in", and no single verb is as clear. Such a verb
-passes the tests of `domain-verbs` in `words.md`. Replace the others with one
-verb when the verb says the same thing.
+passes the tests of `domain-verbs` in `words.md`. When one verb says the same
+thing as one of the other phrasal verbs, use that verb.
 
 ## Coverage
 
