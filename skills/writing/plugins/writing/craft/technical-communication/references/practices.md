@@ -2,7 +2,7 @@
 
 This file restates section 9 of Part 1: four rules (9.1 to 9.4) and eight
 recommendations. These are habits of a careful writer. They help most when a rule
-alone does not give the right sentence. Two of the four rules live in other files, so
+alone does not give the right sentence. Two of the four rules are in other files, so
 each rule has one owner:
 
 - Rule 9.2 is split. `one-meaning` and `word-class` in `words.md` cover the sense
@@ -11,7 +11,7 @@ each rule has one owner:
 
 The last eight identifiers are advice, not rules. Meaning comes first, so a
 recommendation yields when it would cost meaning (see the precedence order in
-`SKILL.md`). The checker enforces none of this file. Read your own text for each
+`SKILL.md`). The checker enforces nothing in this file. Read your own text for each
 identifier.
 
 | Identifier | Level | Idea |
@@ -29,7 +29,7 @@ identifier.
 
 ## rewrite-not-swap
 
-A rule often says that a word is wrong. Do not replace the word and move on. First
+A rule often says that a word is wrong. Do not replace the word and continue. First
 test the result with three questions:
 
 - Does the sentence still mean the same?
@@ -58,8 +58,8 @@ Before: The script is brittle.
 After: The script fails when a file name has a space.
 ```
 
-To rebuild, ask what the reader must know or do, and write that. Start with the fact
-that you left out, if one is missing. Read the code, or ask the human, because a vague
+To rebuild, ask what the reader must know or do, and write that. If a fact is missing,
+start with that fact. Read the code, or ask the human, because a vague
 word does not fill the gap. Then cut the detail that the reader does not need, and
 split what remains into short sentences.
 
@@ -69,8 +69,8 @@ sentence still uses.
 ## literal-sense
 
 A word of position, motion, sight or the body keeps its physical sense. Do not stretch
-it to say something abstract. The reader meets the picture first, and then has to
-work out what you mean. This also costs the reader who knows only the plain sense.
+it to say something abstract. The reader meets the picture first, and must then
+find the meaning. This also costs the reader who knows only the plain sense.
 For a state, a limit or a result, name the state, the limit or the result.
 
 ```text
@@ -91,14 +91,14 @@ ordinary word that a writer stretches.
 
 ## consistent-wording
 
-When the same job comes up again, use the same words. A reader of a procedure learns
+When the same job occurs again, use the same words. A reader of a procedure learns
 the wording of the first step and then reads the later steps fast. A new wording
 makes the reader stop and ask if the job is a new one.
 
 This extends two rules. `synonym-rotation` fixes one word for one action, and
 `repeat-key-terms` fixes one word for one thing in adjacent sentences. This rule fixes
 the whole sentence. Choose one sentence pattern for each kind of step, and use it
-every time the step comes back.
+every time the step occurs again.
 
 ```text
 Before:
@@ -123,8 +123,8 @@ difference.
 
 ## clear-pronoun
 
-A pronoun stands for a noun that came before. "This", "it", "those" and "they" are
-common ones. When a pronoun can stand for more than one noun, the sentence has two
+A pronoun refers to a noun that came before. "This", "it", "those" and "they" are
+common ones. When a pronoun can refer to more than one noun, the sentence has two
 readings. Name the noun again.
 
 1. Find the pronoun.
@@ -137,7 +137,7 @@ Before: The importer reads the queue and the cache, and then it logs the delay.
 After: The importer reads the queue and the cache, and then the importer logs the delay.
 ```
 
-The word "this" needs more care. Used alone, it can point to a thing, an action or a
+The word "this" needs more care. Alone, it can point to a thing, an action or a
 whole fact. Put a noun after it: "this restore", "this change", "this limit". When no
 noun is clear, rewrite the sentence.
 
@@ -188,7 +188,7 @@ sentence. A weak verb such as "use" or "perform" must not carry the action (see
 ## no-latin-abbreviation
 
 Do not use a Latin abbreviation in prose: "e.g.", "i.e.", "etc.", "cf.", "vs.",
-"viz." or "N.B.". A reader may not know it, and a reader may mix up "e.g." and
+"viz." or "N.B.". A reader may not know it, and a reader may confuse "e.g." and
 "i.e.". Write the English: "for example", "that is", "and so on", "compare",
 "against", "namely" or "note".
 
@@ -200,16 +200,16 @@ Before: The cache is per-user, i.e. not shared.
 After: The cache belongs to one user. Other users cannot read it.
 ```
 
-A list that ends with "etc." hides the last items. Choose one of two fixes. Give the
-whole list when the reader needs every item. Otherwise write "for example" before the
-items and leave the "etc." out. Code and quoted text keep their own form. The checker
+A list that ends with "etc." hides the last items. Choose one of two fixes. When the
+reader needs every item, give the whole list. Otherwise, write "for example" before
+the items and leave the "etc." out. Code and quoted text keep their own form. The checker
 does not enforce this rule.
 
 ## false-friend
 
 A false friend is a word that looks like a word in the reader's first language and
-means something else in English. A reader whose first language is not English can be
-caught by it, and a model has many such readers. When you choose a word that resembles
+means something else in English. A false friend can mislead a reader whose first
+language is not English, and a model has many such readers. When you choose a word that resembles
 a word from another language, check its English sense. When you are not sure,
 choose a plain word.
 
@@ -232,8 +232,8 @@ After: The job may fail when the disk is full.
 
 The possessive ("the maintainer's review", "the user's files") is standard English,
 and it is clear in short phrases. A reader whose first language marks ownership in a
-different way may find it hard. When the sentence is in doubt, write "of" or a plain
-phrase.
+different way may find it hard. When you doubt that a possessive is clear, write "of" or
+a plain phrase.
 
 - A chain of two possessives is hard to read. Write it with "of" or "in".
 - A long or technical owner reads better with "of" or "in".
@@ -286,5 +286,5 @@ group. Describe a person by what matters for the task, and not by a trait that d
 | `neutral-people` | GR-7 |
 | `possessive-care` | GR-8 |
 
-Rule 9.2 is also covered by `one-meaning` and `word-class` in `words.md`. Rule 9.3 is
-covered by `phrasal-verb` in `verbs.md`.
+`one-meaning` and `word-class` in `words.md` also cover rule 9.2. `phrasal-verb` in
+`verbs.md` covers rule 9.3.
