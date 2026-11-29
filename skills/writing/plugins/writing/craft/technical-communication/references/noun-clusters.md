@@ -15,7 +15,8 @@ hook". The last word is the head noun. The words before it describe the head nou
 A cluster has three words at most. The reader must guess how the words connect, and
 each added word adds readings. Is a "build cache invalidation hook" a hook that
 invalidates the cache of a build, or a hook of the build that clears the cache? Many
-languages put the head noun first, so those readers must reverse the whole group.
+languages put the head noun first, so readers of those languages must reverse the
+whole group.
 
 Count the words of each cluster. A hyphenated unit counts as one word (see
 `hyphen-unit`). When a cluster has more than three words, unpack it with a
@@ -41,8 +42,8 @@ words.
 
 An official name can be longer than three words. A product, a setting, a document
 or a tool can have one. Keep the name as it is, and write it in full at its first
-use. At that point, give a short form of three words or fewer. Say what the name
-means when the reader cannot see it. After that, use only the short form (see
+use. At that point, give a short form of three words or fewer. When the reader
+cannot tell what the name means, say what it means. After that, use only the short form (see
 `synonym-rotation` in `words.md`).
 
 ```text
@@ -51,8 +52,8 @@ on-call engineer. The lag rule fires after five minutes of delay.
 ```
 
 An abbreviation can be the short form. It comes from the documents of the project
-or of the field, and the first use gives the full name. Do not make up an
-abbreviation without defining it where it first appears. A name of three words or
+or of the field, and the first use gives the full name. Do not invent an
+abbreviation unless you define it where it first appears. A name of three words or
 fewer stays as it is. An abbreviation saves few words, and a reader who meets many
 of them in one text slows down.
 
