@@ -268,6 +268,16 @@ receiver would read it. Apply all the checks above to it.
 - A question to a person first defines each term that the choice depends on,
   or asks about the term. It states the problem and its cost before any
   option.
+- A question need not define a term that the conversation already explained.
+  It also need not define a term that the person showed they know. The person
+  shows that by stating the term, by reasoning with it correctly, or by
+  agreeing to the conversation's statement of it. That evidence can come from
+  the conversation, or from the person's own writing that the agent read. A
+  use of the term, a quotation of it or a question about it is no such
+  evidence. A doubt that the person voices about a meaning outweighs any
+  earlier explanation or evidence. Mark an instruction that skips a
+  definition without this evidence. Do not mark one that skips it with this
+  evidence.
 - A decision request has a clear order. It opens with the decision in one
   sentence. Then it says where the decision sits in what the person knows,
   what blocks and what that costs. Each option then gives its consequences in
@@ -276,7 +286,11 @@ receiver would read it. Apply all the checks above to it.
 - A question names the trade-off, recommends an answer and gives the evidence.
   Each option says what it changes for the person, now and later.
 - At an agreement point, the text asks the person to restate the decision in
-  their own words.
+  their own words. It asks for the restatement together with the choice. An
+  example is "Choose, and say in a sentence what you expect it to change."
+  The person's words then show at once whether they understood the choice or
+  chose on trust. Mark an instruction that asks for the choice first and for
+  the restatement in a later step.
 - A rule that the agent must apply while it writes is short enough to hold at
   a glance. Mark a rule statement that a writer cannot apply without rereading
   it.
@@ -289,6 +303,14 @@ receiver would read it. Apply all the checks above to it.
 - A person's words stay apart from the text's reading of them. A quotation
   carries its source and its own marks. A causal claim is as strong as its
   evidence, and no stronger.
+- A record of an agreement claims no more understanding than the person's
+  words show. When the person agreed without a restatement, the record says
+  that no restatement came. It keeps the summary that the person accepted
+  beside their reply. When a restatement covers part of a decision, the
+  record names the rules that it covers and the rules that it leaves out.
+  Mark an instruction or a template that lets a record claim a restatement
+  that never came. Also mark one that lets a record claim a wider
+  restatement than the person gave.
 
 ### Examples, figures, tables, links and layout support the text
 
@@ -545,9 +567,9 @@ are these:
 | L106. State what each placement of a discovered file does to the owner's live setup | Adapted: each option says what it changes for the person, now and later |
 | L107. Measure the material before you adopt a limit from a standard | Does not apply. It governs how an author chooses a limit |
 | L108. Settle a mock-up that contradicts itself by an agreed rule, and say so | Adapted: the contradiction item, which reports both passages and chooses no reading |
-| L109. Quote an agreement exactly, and say when no restatement came | Does not apply. It governs how a session records an agreement. L43 covers the separation of a person's words |
+| L109. Quote an agreement exactly, and say when no restatement came | The item on a record of an agreement, in "Text that the agent passes on works for its receiver". It checks the instructions for such a record. L43 covers the separation of a person's words |
 | L110. Name the parts that a channel carries, not "everything" | The item on "everything", "all" and "the texts" |
-| L111. Say which rules a restatement covers | Does not apply. It governs how a session records a restatement |
+| L111. Say which rules a restatement covers | The item on a record of an agreement, in "Text that the agent passes on works for its receiver". It checks the instructions for such a record |
 | L112. Compare each view with its specification before an agreement request | Adapted: the item that a table or a figure says what the text says |
 | L113. Make a fragment a faithful case or a neutral one | The item on a faithful or neutral example |
 | L114. Give two equal headings a scope before a new one takes the anchor | The heading item |
@@ -591,7 +613,7 @@ are these:
 | Suggestion: rehearse before asking | The method of this file: a fresh reader explains the text in its own words |
 | Suggestion: plain diagrams | The item on diagram boxes |
 | Suggestion: a short checklist for the exchange rules | The question items give them as short checks |
-| Suggestion: ask for the restatement with the choice | The item on an agreement point |
+| Suggestion: ask for the restatement with the choice | The item on an agreement point, which asks for the restatement together with the choice |
 
 ### Grove's teaching rules, exchange rules and house style
 
@@ -606,7 +628,7 @@ are these:
 | Teaching: normative text traces to its rule | Does not apply as a trace. No source. The item on the force of a rule keeps each restriction recoverable |
 | Teaching: invent no observation | Adapted: part 2 of "The report" forbids filling a gap, and its last paragraph forbids an invented cause |
 | Teaching: state the subject positively, and keep every restriction recoverable | The heading item, and the item on the force of a rule |
-| Exchange: define or ask about a term before a trade-off that depends on it | The question items |
+| Exchange: define or ask about a term before a trade-off that depends on it | The question items. The item on a term that needs no definition carries the rule's exception and its test of evidence |
 | Exchange: state the problem and its cost before any option | The question items |
 | Exchange: ask for a restatement at an agreement point | The item on an agreement point |
 | Exchange: follow the house style | The register item, and the layout items |
