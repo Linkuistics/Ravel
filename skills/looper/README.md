@@ -278,8 +278,8 @@ Three assertions hold in each run:
 
 1. **Each behavioural rule is on the composed loaded path of each kind that
    binds it.** The first file of the path is the kind's own `SKILL.md`. The
-   path follows each directed load, "Load the `<name>` skill", and each
-   skill-relative path. The spine is on a kind's path only because the kind
+   path follows each directed load, "Load the `<name>` skill", each
+   skill-relative path and each sibling path. The spine is on a kind's path only because the kind
    loads it.
 2. **No rule has two owners.** A phrase sweep covers each file of the run. It
    sweeps the spine's `SKILL.md` from the other direction, because a condition
@@ -289,7 +289,8 @@ Three assertions hold in each run:
 3. **Each skill-relative path resolves, and each directed load names a shipped
    skill.** The runner extracts each backticked `.md` token and then classifies
    it. A token that it cannot classify fails, because a pattern list is
-   complete only as far as the list.
+   complete only as far as the list. A sibling path, `../<skill>/<path>.md`,
+   must resolve in a skill of its own pack.
 
 A pack alone has no core. A directed load or a path that reaches a skill of
 another pack is then an external edge or an external resource. The runner

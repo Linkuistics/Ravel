@@ -201,6 +201,9 @@ expect_clean "${root}" "node-file references: the fixture reads clean"
 printf '\nRead `_BRIEF.md` and `_extract.md`; their shape is in `BRIEF-FORMAT.md`.\n' \
   >>"${root}/grove/SKILL.md"
 expect_clean "${root}" "root and titled node files are working-tree references"
+run_core "${root}" --verbose
+assert_output 'ref tree grove/BRIEF-FORMAT.md -> .grove/_BRIEF.md' \
+  "a path under .grove/ is a working-tree reference"
 
 root="$(new_skill_set leaf-position-reference)"
 expect_clean "${root}" "leaf positions: the fixture reads clean"
@@ -836,6 +839,57 @@ assert_dirty 'unshipped owner: fixture-core-owner names the owner `grove/referen
 run_aggregate "${fixture}"
 assert_dirty 'unshipped owner: fixture-core-owner names the owner `grove/references/execute.md`' \
   "in the aggregate, a row whose owner is in another pack is caught"
+
+# -- Assertion 3: a sibling path into another skill of the pack --------------
+#
+# `visual-design-discussion` in the design pack reads `grove-design`'s guide
+# through `../grove-design/...`. A pack is one skill source, and a `../` path
+# that stays inside the source works. With `grove-design` beside it, the path
+# resolves.
+#
+# Without it, the token must fail. It must not fall into the grammar class,
+# whose case for a leading `.` once took every `../` token, and so read clean
+# over any sibling path. These controls come from Grove's `2482666b456`.
+
+design_pack="$(cd "${script_dir}/../design/plugins/design" && pwd)"
+
+# new_sibling_pack <name>: an empty fixture pack with a manifest of no rows.
+# Prints the pack directory.
+new_sibling_pack() {
+  local pack="${scratch}/$1/pack"
+  mkdir -p "${pack}/skills" "${pack}/conformance"
+  printf '# A fixture pack of the sibling controls, with no rows.\n' >"${pack}/conformance/rules.tsv"
+  printf '%s\n' "${pack}"
+}
+
+pack="${scratch}/sibling-resolves/pack"
+mkdir -p "${pack%/pack}"
+cp -R "${design_pack}" "${pack}"
+run --pack "${pack}" --alone --verbose
+assert_clean "the design pack alone reads clean"
+assert_output 'ref ok   visual-design-discussion/SKILL.md -> grove-design/references/visual-design-discussion.md' \
+  "a non-kind skill's sibling path that resolves in its own pack is an edge"
+
+pack="$(new_sibling_pack sibling-dangling)"
+cp -R "${design_pack}/skills/visual-design-discussion" "${pack}/skills/visual-design-discussion"
+run --pack "${pack}" --alone
+assert_dirty 'sibling path `../grove-design/references/visual-design-discussion.md`' \
+  "a sibling path that does not resolve is caught"
+
+pack="$(new_sibling_pack sibling-escapes-source)"
+mkdir -p "${pack}/skills/entry"
+printf -- '---\nname: entry\n---\n\nRead `../../PROVENANCE.md`.\n' >"${pack}/skills/entry/SKILL.md"
+run --pack "${pack}" --alone
+assert_dirty "cannot classify" \
+  "a path that climbs out of the skills directory is not a sibling"
+
+pack="$(new_sibling_pack sibling-other-pack)"
+root="$(new_skill_set sibling-other-pack)"
+mkdir -p "${pack}/skills/entry"
+printf -- '---\nname: entry\n---\n\nRead `../grove/references/execute.md`.\n' >"${pack}/skills/entry/SKILL.md"
+run_core "${root}" --pack "${pack}"
+assert_dirty 'sibling path `../grove/references/execute.md`' \
+  "a sibling path into a skill of another pack is caught where that skill exists"
 
 # -- Usage --------------------------------------------------------------------
 

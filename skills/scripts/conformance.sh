@@ -21,11 +21,13 @@
 #
 #   1. Each behavioural rule is on the composed loaded path of each kind that
 #      binds it. The path starts at the kind's own `SKILL.md`. It follows
-#      directed loads ("Load the `<name>` skill") and skill-relative paths.
+#      directed loads ("Load the `<name>` skill"), skill-relative paths and
+#      sibling paths.
 #   2. No rule has two owners. Each row names an owner that its own pack ships.
 #      No two packs ship one skill name, and no two rows have one rule ID.
 #   3. Each skill-relative path resolves, and each directed load names a
-#      shipped skill.
+#      shipped skill. Each sibling path, `../<skill>/<path>.md`, resolves in a
+#      skill of its own pack, because a pack is one skill source.
 #
 # The runner asserts nothing about how many kinds there are. A kind exists
 # exactly when a `grove-<kind>` skill exists.

@@ -251,7 +251,11 @@ These rules bind the text of every pack:
    `SKILL.md`, after its own. A session reads such a file only after that
    `SKILL.md`, so those loads are in force.
 4. The path of a supporting resource stays inside the skill that it resolves
-   in. It never climbs out with `../`.
+   in. It never climbs out with `../`, except in one form. A sibling path,
+   `../<skill>/<path>.md`, names a file of another skill of the same pack. A
+   pack is one skill source, and Ravel keeps a `../` reference inside a source
+   working. The path resolves only in a skill of its own pack. Any other path
+   with a leading `../` fails, in both modes.
 5. A directed load that crosses a pack boundary has one more sentence. It sends
    the session to the launch prompt's rule for a missing kind skill.
 
@@ -473,6 +477,8 @@ A run with `--alone` checks only what the pack's own files decide:
   it binds. The path follows directed loads inside the pack only.
 - Each skill-relative path in the pack resolves among the pack's skills, or the
   runner lists it as an external resource, as below.
+- Each sibling path resolves in a skill of the pack. A sibling path is never an
+  external resource, because rule 4 confines it to its own pack.
 - Each directed load names a skill of the pack, or the runner lists it as an
   external edge. An external edge is not a failure in this mode.
 
@@ -500,8 +506,8 @@ The aggregate is the union of the skills of core and of each supplied pack:
   missing file.
 - A loaded path holds skill-qualified files, such as `grove/SKILL.md` and
   `research-family/SKILL.md`. Its first file is the kind's own `SKILL.md`.
-  It follows directed loads and skill-relative paths across packs. The spine is on
-  a kind's path only because the kind loads it.
+  It follows directed loads, skill-relative paths and sibling paths across
+  packs. The spine is on a kind's path only because the kind loads it.
 - Each row of each manifest names an owner in its own pack, and the owner file
   exists. No two manifests hold a row with one rule ID.
 - Each pinned phrase has its owner as its only site among the files of all

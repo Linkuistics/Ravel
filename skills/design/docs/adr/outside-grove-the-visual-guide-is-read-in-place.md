@@ -37,10 +37,12 @@ the source works
 ([skill discovery](../../../../launcher/docs/specs/skill-discovery.md#supporting-resources),
 "Supporting resources").
 
-A path into another skill source stays forbidden. The conformance runner must
-check that each sibling path that a skill names resolves inside the skill's
-own source. That check must be seen to fail. The runner does not check it
-yet. `authoring-conventions` owns the house rule, and it does not state this
+A path into another skill source stays forbidden. The conformance runner
+checks that each sibling path that a skill names resolves inside the skill's
+own pack, which is one skill source. Its controls show that the check fails
+for a missing file, for a skill of another pack and for a path that climbs
+further. Rule 4 of Grove's external pack contract states the exception.
+`authoring-conventions` owns the house rule, and it does not state this
 exception yet. That skill lives in PersonalSkills, outside the Ravel
 repository.
 

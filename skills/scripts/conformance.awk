@@ -68,6 +68,7 @@ $1 == "F" {
   if (($2 SUBSEP $3) in duplicate_skill) next
   nfiles++
   file_id[nfiles] = $3 "/" $4
+  file_pack[nfiles] = $2
   file_skill[nfiles] = $3
   file_rel[nfiles] = $4
   file_abs[nfiles] = $5
@@ -252,16 +253,31 @@ function prose(s) {
 #
 #   skill    skill-relative: `SKILL.md`, `TASK-FORMAT.md`, `references/x.md`.
 #            It must resolve by rule 3 of "References between skills".
+#   sibling  `../<skill>/<path>.md`, a file of another skill in the same pack.
+#            A pack is one skill source, and a `../` path that stays inside
+#            the source works. It must resolve by rule 4 of "References between
+#            skills". No `.` or `..` segment follows the skill name.
 #   grammar  a filename template or a fragment, not a file: anything with `<`
 #            or `>`, and a bare extension or suffix such as `-a.md`.
 #   tree     an artifact of the grove working tree: a node file, the glossary,
-#            a leaf filename.
+#            a leaf filename, or a path under `.grove/`.
 #   repo     a path into the repository under review, such as `docs/adr/x.md`.
 #            That repository decides whether it resolves. A concrete tree path
 #            such as `01-k7/_extract.md` also lands here.
+#
+# Any other token that starts with `../` fits no class. It climbs out of the
+# skills directory, or it hides a climb behind a sibling's name. A token that
+# starts with `.` or `-` and holds a slash fits no class either, unless it is
+# a path under `.grove/`.
 function classify(token) {
   if (token ~ /[<>]/) return "grammar"
-  if (token ~ /^[-.]/) return "grammar"
+  if (token ~ /^\.\.\//) {
+    if (token ~ /^\.\.\/[^\/.][^\/]*\/[^\/]/ && substr(token, 4) !~ /(^|\/)\.\.?(\/|$)/) return "sibling"
+    return ""
+  }
+  if (token ~ /^\.grove\//) return "tree"
+  if (token ~ /^[-.][^\/]*$/) return "grammar"
+  if (token ~ /^[-.]/) return ""
   if (token ~ /^references\/.*\.md$/) return "skill"
   if (token ~ /\//) return "repo"
   if (token == "_BRIEF.md" || token == "CONTEXT.md" || token == "CONTEXT-MAP.md") return "tree"
@@ -320,20 +336,36 @@ function resolve(i, token,   s, n, k, loads, l) {
   return ""
 }
 
+# resolve_sibling <i> <token>: where a sibling path of file i resolves, by rule
+# 4. It returns the skill-qualified path of the resource when the pack of file
+# i ships that skill and the file exists. When another pack ships the skill,
+# it returns `foreign:` and the label of that pack. The path then reaches into
+# another skill source. It returns the empty string for a missing file. An
+# alone run has no other pack, so a sibling path into a skill that the pack
+# does not ship is a missing file there.
+function resolve_sibling(i, token,   r, s) {
+  r = substr(token, 4)
+  s = substr(r, 1, index(r, "/") - 1)
+  if (!(s in skill_pack) || !(r in file_index)) return ""
+  if (skill_pack[s] != file_pack[i]) return "foreign:" pack_label[skill_pack[s]]
+  return r
+}
+
 # ---------------------------------------------------------------------------
 # The composed loaded path
 # ---------------------------------------------------------------------------
 #
 # A kind's composed loaded path starts at its own `SKILL.md`. It follows each
 # directed load to the loaded skill's `SKILL.md`, and each skill-relative path
-# to the file where it resolves. The spine is on the path only because the
-# kind loads it. In a pack alone, the path follows loads inside the pack only.
+# and each sibling path to the file where it resolves. The spine is on the path
+# only because the kind loads it. In a pack alone, the path follows loads
+# inside the pack only.
 #
 # This is the pointer graph that the corpus itself realises, read from the
 # shipped bytes. A path computed from a parallel table of what a session reads
 # drifts from the real one.
 
-function compose_path(kind,   queue, head, tail, id, i, k, n, loads, l, token, r) {
+function compose_path(kind,   queue, head, tail, id, i, k, n, loads, l, token, class, r) {
   head = 1
   tail = 0
   id = "grove-" kind "/SKILL.md"
@@ -354,9 +386,15 @@ function compose_path(kind,   queue, head, tail, id, i, k, n, loads, l, token, r
     }
     for (k = 1; k <= file_nrefs[i]; k++) {
       token = file_ref[i, k]
-      if (classify(token) != "skill") continue
-      r = resolve(i, token)
-      if (r == "" || r ~ /^external:/) continue
+      class = classify(token)
+      if (class == "skill") {
+        r = resolve(i, token)
+      } else if (class == "sibling") {
+        r = resolve_sibling(i, token)
+      } else {
+        continue
+      }
+      if (r == "" || r ~ /^(external|foreign):/) continue
       if ((kind SUBSEP r) in on_path) continue
       on_path[kind, r] = 1
       queue[++tail] = r
@@ -388,6 +426,17 @@ function check_file(i,   id, k, l, token, class, r) {
     class = classify(token)
     if (class == "") {
       fail(id " names `" token "`, which this runner cannot classify — extend classify rather than ignoring it")
+      continue
+    }
+    if (class == "sibling") {
+      r = resolve_sibling(i, token)
+      if (r == "") {
+        fail("missing file: " id " names the sibling path `" token "`, which is not a file of a skill that " pack_label[file_pack[i]] " ships")
+      } else if (r ~ /^foreign:/) {
+        fail("foreign sibling: " id " names the sibling path `" token "`, which reaches a skill of " substr(r, 9) " — a path into another skill source is forbidden")
+      } else {
+        detail("ref ok   " id " -> " r)
+      }
       continue
     }
     if (class != "skill") {
