@@ -44,3 +44,6 @@ protocol in the corpus-review brief.
 
 - The review of this leaf reads the whole skill, because the two halves share
   one record.
+- The running log of `tc-references-conversion-k111` lists the defects that
+  the conversion found and left, because each fix changes a fact or adds
+  teaching. Decide each of them here.
