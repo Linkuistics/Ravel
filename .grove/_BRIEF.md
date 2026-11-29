@@ -164,8 +164,9 @@ confirmation.
 - Related issues: Linkuistics/Ravel#7 holds the language review of Grove's
   core and DesignSkills, which the corpus review now covers.
   Linkuistics/Ravel#9 continues the closed Grove workstream, and
-  Linkuistics/Ravel#10 holds the later unification. Linkuistics/grove#28 holds
-  the whole merge, and Linkuistics/grove#25 separated the skill repositories.
+  Linkuistics/Ravel#10 holds the later unification. Linkuistics/Ravel#24 holds
+  the whole merge, and Linkuistics/Ravel#21 separated the skill repositories.
+  Both came from Grove, as grove#28 and grove#25.
 
 ## Test seams
 
@@ -227,6 +228,8 @@ installation.
   installed program. Each component declares its tools in its own
   `mise.toml`, and the skill folders share `skills/mise.toml`. The root
   `check` runs the check of each component in that component's directory.
+  A tool lives at the lowest level that holds every skill that uses it, and
+  never inside one of those skills.
 - **The Visualiser.** Its work is abandoned. On 2026-11-26 one operation
   forgot its `gh-issue-1` workspace, and four operations abandoned its
   unmerged changes. Its snapshot brings today's files only, so its private
@@ -235,12 +238,19 @@ installation.
 - **The archived sources.** The six repositories of the first merge stage
   are archived, and each README points to its place in Ravel. The pack
   conversion removed the five plugin manifests that named a source repository.
-  The writing pack sends failure reports to Ravel's issues. The second merge
-  stage points the four pack READMEs to `skills/<name>/`.
-- **The Grove and DesignSkills archives.** Once `main` holds the second merge
-  stage, Grove and DesignSkills each get a README pointer to their place in
-  Ravel. Then `second-merge-landing-k60` archives both on GitHub. The local
-  Grove checkout stays, because it holds the closed workstream's evidence.
+  The writing pack sends failure reports to Ravel's issues. The four pack
+  READMEs point to `skills/<name>/`.
+- **The Grove and DesignSkills archives.** Grove and DesignSkills are
+  archived, and each README points to its place in Ravel. Grove's 16 open
+  issues moved to Linkuistics/Ravel as #11 to #26, and the old links
+  redirect. The local Grove checkout stays, because it holds the closed
+  workstream's evidence.
+- **The Grove freeze.** Grove's repository takes no commit after the
+  snapshot. A Grove fix before Ravel ships Grove needs the owner's approval
+  for a brief unarchive, and the fix also goes into `looper/`.
+- **The blind review of issue 9.** Linkuistics/Ravel#9 forbids anyone to show
+  the owner trial results before the blind review ends. No leaf here reads
+  `review/sealed/`, `runs/` or the burden record of the trial evidence.
 - **Modular configuration.** The later removal of Rhai removes the Rhai module
   and its tests. Apart from that, it changes only the one place that registers
   the language.
