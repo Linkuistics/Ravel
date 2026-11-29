@@ -7,8 +7,8 @@
 
 Triage the findings of the review of the first half of
 `technical-communication`. Apply the corrections that meet the acceptance
-and material-risk bar, so that the writing sitting has an accurate record
-and proposals to decide.
+and material-risk bar. The writing sitting then has an accurate record and
+proposals to decide.
 
 
 
@@ -40,7 +40,7 @@ and proposals to decide.
 
 ## Notes
 
-The review commit carries the findings; this body does not repeat them.
+The review commit carries the findings. This body does not repeat them.
 This leaf owns each accepted correction and its verification. It is a flat
 sibling immediately after the review, before any cleanup can move the
 evidence. It directly serves the root brief's corpus-review acceptance.
