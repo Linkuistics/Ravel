@@ -92,8 +92,8 @@ three properties:
 
 When the project has a glossary or a context file, its words are the domain terms.
 Use them as the file defines them. Read the file first, because a model does not
-remember it. Define a term at its first use when a reader outside the project may
-not know it.
+remember it. When a reader outside the project may not know a term, define the
+term at its first use.
 
 Prefer the name of the field to a description of the thing. A name that exists
 saves the reader a sentence.
@@ -103,7 +103,7 @@ Before: Wait until the thing that keeps the order of the incoming jobs is empty.
 After: Wait until the queue is empty.
 ```
 
-The reverse also holds. A rare word is not a domain term because you like it. When
+The reverse also holds. Your liking for a rare word does not make it a domain term. When
 a common word says the same thing as exactly, use the common word.
 
 ```text
@@ -112,15 +112,15 @@ After: The patch reduces the lag.
 ```
 
 An ordinary word can be a domain term with a narrower sense, such as "branch",
-"leaf" or "lock". Keep to the domain sense, and do not mix it with the ordinary
+"leaf" or "lock". Use only the domain sense, and do not mix it with the ordinary
 sense in one text (see `one-meaning`).
 
 ## no-coined-words
 
 Do not make a word that the reader has never seen. Do not add a suffix to a noun
 to make a verb or an adjective. Do not make a new form of an old word. Irregular
-verbs keep their usual forms, so write "ran" and never "runned". Compare only the
-words that compare.
+verbs keep their usual forms, so write "ran" and never "runned". Use a comparative
+or superlative form, such as "faster" or "fastest", only for a word that has one.
 
 ```text
 Before: The rollout is unrevertable, so we pre-validated the schema twice.
@@ -132,8 +132,8 @@ that the project gives to its own command, tool or type is a domain term too.
 
 ## short-terms
 
-When the field has no name for a thing, make one from common words, and keep it to
-three words. An extra adjective earns its place only when it tells two things apart. `noun-cluster` in `noun-clusters.md` states the
+When the field has no name for a thing, make one from common words. Use three
+words at most. Add an adjective only when it tells two things apart. `noun-cluster` in `noun-clusters.md` states the
 limit and the ways to keep it.
 
 When something else already identifies the thing, the bare noun is enough. A path,
@@ -145,7 +145,7 @@ file".
 
 Do not use slang, a regional word or a private jargon word, even when your team
 uses it. A reader from another team or country, or a model with no context, may not
-know it, and it has no entry to look up. Idioms and figures of speech belong here
+know the word. The word has no entry to look up. Idioms and figures of speech belong here
 too.
 
 ```text
@@ -157,7 +157,7 @@ After: This flag causes data loss when a user sets it wrongly.
 ```
 
 A domain term is not jargon. The test is the size of the audience. The whole field
-knows "race condition", and the docs define it. A few people know a team's pet
+knows "race condition", and the docs define it. A few people know a team's private
 name for a script, and no document defines it.
 
 Private shorthand that depends on a past conversation, such as "the usual flow" or "the old way", fails the same test.
@@ -172,9 +172,8 @@ things. The same holds for actions.
 
 The checker knows groups of verbs that models often rotate, such as "start",
 "launch" and "begin". It keeps the first word that it meets and flags each later
-member of the group. It does not know nouns, so read for them. The neighbouring
-case is `repeat-key-terms` in `descriptions.md`, which says the same for adjacent
-sentences. The word that the code uses wins. When the code calls a thing `queue`,
+member of the group. It does not know nouns, so read for them. A related rule,
+`repeat-key-terms` in `descriptions.md`, says the same for adjacent sentences. The word that the code uses wins. When the code calls a thing `queue`,
 the text says "queue".
 
 When two words name two different things, keep both and make the difference clear.
@@ -186,7 +185,7 @@ skill.
 A domain verb names a process of the reader's field. Software has many of them:
 "compile", "parse", "serialise", "commit", "merge", "rebase", "deploy", "install",
 "clone" and "revert". The model writes about code, commands and tools, so it uses
-them often. The skill admits them under three tests. A verb must pass all three.
+these verbs often. The skill admits such a verb under three tests. A verb must pass all three.
 
 1. **The field names this process with this verb.** "Parse the file" names a
    precise process. "Look at the file" does not.
