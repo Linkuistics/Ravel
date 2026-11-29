@@ -576,7 +576,7 @@ fn a_refused_selection_reports_its_code_message_and_remedy_and_publishes_nothing
     assert_nothing_published(&fixture, &output);
     let report = stderr(&output);
     assert!(report.contains(&runtime.code("missing")), "{report}");
-    assert!(report.contains(runtime.missing_remedy()), "{report}");
+    assert!(runtime.states_missing_remedy(&report), "{report}");
     assert_eq!(fixture.transcripts(), 4, "{report}");
 }
 

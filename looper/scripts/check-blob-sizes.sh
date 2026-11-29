@@ -41,7 +41,9 @@ usage() {
 
 [[ $# -ge 1 && $# -le 2 ]] || usage
 mode="$1"
-repo="${2:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+# The default is the jj repository that holds this script. In Ravel, that
+# repository's root is the parent of looper/, so `jj root` finds it.
+repo="${2:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && jj root)}"
 [[ "$mode" == tip || "$mode" == publication ]] || usage
 
 git_dir="$(jj -R "$repo" git root)"

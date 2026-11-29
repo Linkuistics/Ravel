@@ -1,5 +1,60 @@
+# The Looper's tool pins. Taskfile.yml holds the recipes, Cargo.lock holds the
+# Rust libraries, and every program that a task calls comes from here. Where
+# the launcher pins the same tool, this file takes the launcher's version.
+#
+# Three groups stay outside this file:
+# - The utilities that macOS ships in /bin and /usr/bin, such as tar, curl,
+#   shasum, perl, expect and script.
+# - mise itself. scripts/pinned-bun.sh and the owner tasks call it.
+# - Homebrew. The release and owner tasks read and install Homebrew kegs.
+#
+# The tests take the `ravel` that this repository's launcher builds, not a
+# `ravel` from PATH. Taskfile.yml builds it before the check.
+[tools]
 # The one source of the development Bun version. Grove's policy compiler
 # (tools/ravel-policy) runs on it, and scripts/pinned-bun.sh reads this line,
 # so that a check selects the pin whatever Bun the caller's PATH offers.
-[tools]
 bun = "1.4.3"
+# task runs the recipes in Taskfile.yml.
+task = "3.54.0"
+# cargo-nextest runs the test suites.
+cargo-nextest = "0.9.152"
+# cargo-release cuts a Grove release, with release.toml.
+cargo-release = "1.1.2"
+# zig and cargo-zigbuild link the GNU/Linux release archives and build the
+# probes of the release smoke.
+zig = "0.17.1"
+"github:rust-cross/cargo-zigbuild" = "0.23.4"
+# shellcheck lints the scripts in `task check`.
+shellcheck = "0.11.0"
+# jj reads and drives version control in the release scripts and the tests.
+jj = "0.47.1"
+# git builds the test fixtures and the checkouts of the external packs.
+"conda:git" = "2.56.1"
+# The scripts run under bash. macOS ships only bash 3.2 in /bin.
+"conda:bash" = "5.3"
+# xz packs and unpacks the release archives.
+"conda:xz-tools" = "5.8.3"
+# jq reads Cargo metadata and release records.
+jq = "1.8.2"
+# gh publishes and reads the GitHub release.
+gh = "2.105.0"
+# python3 runs the owner, trial and release helpers and their tests.
+python = "3.15.2"
+# d2 renders the documentation-guidance figures that `task figures:check`
+# compares. docs/design/documentation-guidance/regenerate.sh pins v0.9.0.
+d2 = "0.9.0"
+# docker runs the GNU/Linux release smoke. Docker Desktop supplies the engine.
+docker-cli = "29.9.3"
+# The harness trials call Claude Code and Codex. The release tests run
+# `claude plugin validate` on the plugin manifest, and the release notes use
+# Codex.
+claude = "2.1.322"
+codex = "0.172.0"
+# Grove pinned no Rust toolchain, and its v22.15.0 checks ran on the machine
+# default, 1.100.0. clippy and rustfmt findings depend on that release.
+# This entry stays last. mise puts the tools on PATH in the order of this file,
+# and the Rust entry adds ~/.cargo/bin, which can hold global Cargo tools. Cargo
+# then takes each subcommand, such as `cargo release`, in PATH order.
+# https://github.com/rust-lang/cargo/issues/11020
+rust = { version = "1.100.0", profile = "minimal", components = ["clippy", "rustfmt"] }

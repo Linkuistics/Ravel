@@ -13,12 +13,16 @@ explains the layout.
   Codex, as supervised parts of another program. Its
   [README](launcher/README.md) explains the installation and points to its
   book.
+- **[Looper](looper/)**, in `looper/`. The Looper holds Grove's programs,
+  `grove` and `grove-llm`. They drive a workstream as a tree of task files
+  under `.grove/`, and they run each session of the workstream through the
+  launcher. Its [README](looper/README.md) explains the method and its
+  programs.
 - **Skills**, in `skills/`. This directory holds every skill of the product.
   Each folder in it holds one skill pack and takes the source ID of the pack
-  as its name. Each pack ships session kinds of
-  [Grove](https://github.com/Linkuistics/grove) as agent skills. The packs
-  share their tool pins in `skills/mise.toml`. A tool that several packs use
-  lives in `skills/scripts/`.
+  as its name. Each pack ships session kinds of [Grove](looper/) as agent
+  skills. The packs share their tool pins in `skills/mise.toml`. A tool that
+  several packs use lives in `skills/scripts/`.
   - **[Requirements](skills/requirements/)**, in `skills/requirements/`. It
     ships the requirements kinds.
   - **[Engineering](skills/engineering/)**, in `skills/engineering/`. It

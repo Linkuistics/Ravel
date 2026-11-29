@@ -7,11 +7,17 @@ version: '3'
 # GROVE_TEST_RAVEL_RUNTIME takes precedence. Normal checks default to 2.0;
 # select 1.1 explicitly only when testing a compatible older build. For example:
 #   task ravel:activation RAVEL=/opt/ravel-2/bin/ravel RAVEL_RUNTIME=2.0
+#
+# The checks take the `ravel` that this repository's launcher builds,
+# LAUNCHER_RAVEL, never a `ravel` from PATH. `ravel:build` builds it. An
+# exported GROVE_TEST_RAVEL selects another build.
 
 set: [errexit, nounset, pipefail]
 
 vars:
   RAVEL_RUNTIME: '{{.GROVE_TEST_RAVEL_RUNTIME | default "2.0"}}'
+  LAUNCHER_RAVEL: '{{joinPath .ROOT_DIR ".." "launcher" "target" "debug" "ravel"}}'
+  TEST_RAVEL: '{{.GROVE_TEST_RAVEL | default .LAUNCHER_RAVEL}}'
 
 tasks:
   release:floor:seccomp:controls:
@@ -274,23 +280,33 @@ tasks:
       - task: ravel:result
         vars: {RAVEL: '{{.RAVEL}}', RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'}
 
+  ravel:build:
+    desc: Build the ravel of this repository's launcher, which the checks use
+    cmds:
+      # The build runs in the launcher's directory and tool environment.
+      - mise exec -C ../launcher -- cargo build --locked -p ravel
+
   check:
     desc: Run the repository's reusable checks
     env:
+      GROVE_TEST_RAVEL: '{{.TEST_RAVEL}}'
       GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
     cmds:
+      - task: ravel:build
       - bash scripts/check.sh
 
   check:skills:
     desc: Check Grove guidance conformance, the pinned external packs and that startup writes no native skills
     env:
+      GROVE_TEST_RAVEL: '{{.TEST_RAVEL}}'
       GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
     cmds:
       - bash plugins/grove/conformance.sh
       - bash plugins/grove/conformance.test.sh
       - task: check:packs
       - bash scripts/check-packs.test.sh
-      - GROVE_TEST_RAVEL="${GROVE_TEST_RAVEL:-$(command -v ravel)}" cargo nextest run --locked -p grove --test plugin_fallback --test native_skill_delivery
+      - task: ravel:build
+      - cargo nextest run --locked -p grove --test plugin_fallback --test native_skill_delivery
 
   check:packs:
     desc: Check each pack that the pack record plugins/packs.json names, alone and in the aggregate with this working tree

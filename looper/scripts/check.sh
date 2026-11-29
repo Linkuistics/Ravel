@@ -32,9 +32,14 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly REPO_ROOT
 cd "$REPO_ROOT"
 
-# Tests use an explicit public installation; normal checks resolve it from PATH.
-# An override allows independently staged layouts without changing installation.
-export GROVE_TEST_RAVEL="${GROVE_TEST_RAVEL:-$(command -v ravel || true)}"
+# The tests use the ravel that this repository's launcher builds, never a ravel
+# from PATH. `task check` builds it first. An exported GROVE_TEST_RAVEL selects
+# another build, such as an independently staged layout.
+export GROVE_TEST_RAVEL="${GROVE_TEST_RAVEL:-$REPO_ROOT/../launcher/target/debug/ravel}"
+if [[ ! -x "$GROVE_TEST_RAVEL" ]]; then
+  echo "check: no ravel at $GROVE_TEST_RAVEL. Run task ravel:build first." >&2
+  exit 1
+fi
 export GROVE_TEST_RAVEL_RUNTIME="${GROVE_TEST_RAVEL_RUNTIME:-2.0}"
 
 failed=()

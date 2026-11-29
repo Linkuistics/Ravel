@@ -2217,12 +2217,16 @@ fn a_fresh_tree_is_scaffolded_with_no_policy_and_its_first_launch_requests_a_pol
     let runtime = support::runtime();
     for said in [
         &format!("refused ({}", runtime.code("missing")),
-        runtime.missing_remedy(),
         "session ended without a supported Grove result",
         "session kind `requirements` for `plan-k1` failed",
     ] {
         assert!(stderr.contains(said), "no {said:?} in: {stderr}");
     }
+    assert!(
+        runtime.states_missing_remedy(&stderr),
+        "none of {:?} in: {stderr}",
+        runtime.missing_remedies()
+    );
     assert_eq!(dispatch.launch_count(), 0, "{stderr}");
 
     dispatch.policy(&probing_policy(

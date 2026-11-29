@@ -104,12 +104,26 @@ impl Runtime {
         format!("{}_{suffix}", self.prefix())
     }
 
-    /// Words of the remedy that Ravel gives when the default entry is missing.
-    pub fn missing_remedy(self) -> &'static str {
+    /// Words of the remedies that Ravel gives when the default entry is
+    /// missing. A 2.x build gives one of two: Ravel 2.0.0 names the Rhai
+    /// script's definitions, and the launcher in this repository, which also
+    /// reads Lua, names the book's chapter on the configuration script
+    /// (launcher/docs/specs/configuration-evaluation.md).
+    pub fn missing_remedies(self) -> &'static [&'static str] {
         match self {
-            Runtime::V1_1 => "exporting a `policy`",
-            Runtime::V2_0 => "defining SCHEMA_VERSION, VERSION and `fn select(request, context)`",
+            Runtime::V1_1 => &["exporting a `policy`"],
+            Runtime::V2_0 => &[
+                "defining SCHEMA_VERSION, VERSION and `fn select(request, context)`",
+                "using chapter 4 of the book, \"Write a configuration script\"",
+            ],
         }
+    }
+
+    /// Whether `report` states one of the [`Runtime::missing_remedies`].
+    pub fn states_missing_remedy(self, report: &str) -> bool {
+        self.missing_remedies()
+            .iter()
+            .any(|remedy| report.contains(remedy))
     }
 
     /// One of two values, by runtime.
