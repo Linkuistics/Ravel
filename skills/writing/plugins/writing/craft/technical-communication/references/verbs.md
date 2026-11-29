@@ -60,8 +60,7 @@ uncertain (see the precedence order in `SKILL.md`).
 ## present-perfect
 
 Use the simple past for a finished event, and the simple present for a state that
-holds now. "The build has failed" becomes "The build failed at 10:02" or "The build
-fails now".
+holds now. "The build has failed" becomes "The build failed".
 
 The perfect form stays in one case. The link to now is the point of the sentence,
 and a simple form would lose it. "The cache has held no entries since the restart"

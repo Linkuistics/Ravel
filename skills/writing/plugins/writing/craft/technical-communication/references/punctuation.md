@@ -74,27 +74,27 @@ After: The retry logic is a best effort. It gives up after three tries.
 ## semicolon
 
 A semicolon joins two sentences into one long one, and writers often place it badly.
-Replace it with a full stop. When the second part gives a result or a reason, a connector
-such as "so" or "because" shows the link (see `connect-sentences` in
-`sentences.md`).
+Replace it with a full stop. When the second sentence gives a result or a reason, a
+connector shows the link (see `connect-sentences` in `sentences.md`).
 
 ```text
 Before: The importer skips empty rows; it logs each skipped row at debug level.
 After: The importer skips empty rows. It logs each skipped row at debug level.
 
 Before: The cache is cold; the first request is slow.
-After: The cache is cold, so the first request is slow.
+After: The cache is cold. So the first request is slow.
 ```
 
 The checker reports `semicolon` at the hard level in any prose, including a heading,
-a table cell and a list item. It does not read code spans or quoted text, so a
-statement terminator in code is safe. A semicolon never separates the items of a
-vertical list (see `vertical-list`).
+a table cell and a list item. It does not read a code block, so a statement
+terminator in code is safe. It also does not read a code span or a quotation that
+starts and ends on one source line (see `word-count`). A semicolon never separates
+the items of a vertical list (see `vertical-list`).
 
 ## word-count
 
 The limits in `long-sentence` need one way of counting. This is the way, and the
-checker uses it. Count by hand in the same way.
+checker uses it with one limit, below. Count by hand in the same way.
 
 - A word is a token that has at least one letter or digit. A mark alone is not a word.
 - A hyphenated compound is one word: "cache-miss" counts one. This does not allow a
@@ -113,6 +113,16 @@ Check these things before you merge the change:     (8 words)
 - The build is green.                               (4 words)
 ```
 
+**The limit of the checker.** The checker reads a document one source line at a
+time. It masks a code span or a quotation only when the span or the quotation
+starts and ends on one line. When a line break falls inside a quotation, the
+checker counts the quoted words and reads them for the hard rules. A code span
+across a line break gets the same treatment.
+
+The rule above does not change: quoted text counts nothing. The checker reads
+nothing in an `off` region, and `SKILL.md` puts a quotation inside a checked file
+in such a region (see "Existing documents").
+
 **What the count means for a reply or a document.** The limits apply to each sentence.
 A reply has no word limit, and a document has none. A text may be long and still
 follow every rule. The rules ask for short sentences, not a short text, and meaning
@@ -123,7 +133,7 @@ The hooks of this skill keep a reply log, a file with one record for each reply 
 the model (see "The always-on layers" in `SKILL.md`). A record holds counts, not the
 text of the reply. The log counts the words of a whole reply in the same way as
 above. Its field `words` is the number of prose words in the reply. Code and quoted
-text add no words.
+text add no words, with the same limit for a line break inside them.
 
 The field `per_100` gives the hard findings for each 100 prose words. It is the
 number of hard findings times 100, divided by `words`, rounded to one decimal place.

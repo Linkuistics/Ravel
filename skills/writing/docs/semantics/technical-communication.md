@@ -476,21 +476,32 @@ verb.
 - **Do not use the other hyphens.** An adverb that ends in "-ly" takes no
   hyphen, and a pair that is clear alone takes none. A hyphen is never a
   dash, and the two ideas of a dash become two sentences.
-- **Use no semicolon.** A full stop replaces it, and a connector shows a
-  result or a reason. A semicolon never separates the items of a list. The
-  checker reports it in any prose, a heading, a table cell and a list item
-  included. It does not read code spans or quoted text.
+- **Use no semicolon.** A full stop replaces it. When the second sentence
+  gives a result or a reason, a connector shows the link. A semicolon never
+  separates the items of a list. The checker reports it in any prose, a
+  heading, a table cell and a list item included. It does not read a code
+  block, or a code span or a quotation that starts and ends on one source
+  line.
 - **Count words in one way.** The checker counts this way, and the agent
   counts in the same way by hand. A word is a token with at least one letter
   or digit. A hyphenated compound is one word. A code span and text in double
   quotation marks count nothing. A number and its unit are two words. Words
   in parentheses count in their sentence. A list lead-in ends at its colon,
   and each list item and each table cell has its own count.
+- **Know the one limit of the checker.** The checker reads one source line
+  at a time. It masks a code span or a quotation only when it starts and
+  ends on one line. A line break inside one makes the checker count its
+  words and read them for the hard rules. Quoted text still counts nothing
+  by the rule. The checker reads nothing in an `off` region, where
+  `SKILL.md` puts a quotation inside a checked file. The snapshot stated no
+  such limit. The integration `tc-references-k125` added it, because the
+  checker's code shows it.
 - **Apply the limits to sentences, not to texts.** A reply or a document has
   no word limit, and the agent never deletes a needed fact to meet a count.
 
 The reply log counts the words of each reply in the same way. Its field
-`words` holds the prose words, and code and quoted text add none. Its field
+`words` holds the prose words, and code and quoted text add none, within the
+same limit for a line break. Its field
 `per_100` is the hard findings times 100, divided by `words`, rounded to one
 decimal place. A reply with no prose words gets no record. The file tells the
 reader to read `per_100` beside `words`, because a short reply with one

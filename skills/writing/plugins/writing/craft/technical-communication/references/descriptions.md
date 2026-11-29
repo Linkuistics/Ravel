@@ -66,7 +66,7 @@ A sentence with three new facts makes the reader read it again.
 ```text
 Before: The importer reads rows from the CSV, which a validator has already checked against the schema that the API publishes, and it sends each batch to the queue that the indexer drains.
 
-After: The importer loads data from a CSV file. A validator checks each row against the API schema. The importer then sends the valid rows to a queue in batches. The indexer reads this queue.
+After: The importer reads rows from a CSV file. A validator checks each row against a schema before the importer reads it. The API publishes this schema. The importer sends the rows to a queue in batches. The indexer drains this queue.
 ```
 
 Each sentence builds on the one before it. The new sentence names a thing that the
