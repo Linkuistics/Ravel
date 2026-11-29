@@ -11,11 +11,11 @@ the transitive closure of what it reaches. The closure takes each skill that a
 file loads by name, such as the spine, and each skill file that a file names by
 path. It crosses packs, so it covers core and each supplied external pack.
 
-The instrument is `plugins/grove/conformance.sh`, a shell runner with no
+The instrument is `skills/scripts/conformance.sh`, a shell runner with no
 dependencies, over the files that a harness installs. It checks one pack alone,
 or core together with the supplied external packs, as the
 [external pack contract](../specs/external-pack-contract.md#conformance) states.
-Its controls are in `plugins/grove/conformance.test.sh`.
+Its controls are in `skills/scripts/conformance.test.sh`.
 
 **The instrument moved because two of the four things its walk covered stopped
 existing.** It used to walk what the *binary* composed. That was the guaranteed
@@ -48,7 +48,7 @@ not because the runner learnt to read a prompt.
 
 **What Rust no longer asserts.** `tests/rule_ownership.rs` was the
 single-source half, and it is deleted. Its 68 pinned wordings and its 3 retired
-paraphrases are now in `plugins/grove/conformance/`, word for word. The coverage
+paraphrases are now in `skills/looper/plugins/looper/conformance/`, word for word. The coverage
 walk of `tests/lifecycle_invariants.rs` and the per-kind word budgets of
 `tests/loaded_path_budgets.rs` did **not** move to this runner. Their subject
 was the corpus that the binary embedded and the path that it composed.

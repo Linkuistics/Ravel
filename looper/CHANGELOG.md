@@ -1936,7 +1936,7 @@ policy written for 21.13.0 refuses too.
   `content/`), the reachability edge (the composed loaded path, not a module of
   the binary), and the instrument (the shell runner).
 - **The second hop is not measured, and that is written where a session meets
-  it** — [`plugins/grove/README.md`](plugins/grove/README.md). The wording
+  it** — [`plugins/grove/README.md`](../skills/looper/README.md). The wording
   micro-test measured one hop, from a prompt naming one target; nothing measures
   the hop from a `grove-<kind>` skill to the spine. What is inline is unaffected;
   what is in the spine loses the guarantee. The reopen condition is a session
@@ -1952,7 +1952,7 @@ policy written for 21.13.0 refuses too.
   provisions `~/.claude/skills/grove` and its two siblings. **The spine is the
   source and `content/`'s copy of those files is what gets deleted** with
   provisioning; which file is which, and where the rest of `content/` lands, is
-  in [`plugins/grove/README.md`](plugins/grove/README.md). The one file that is
+  in [`plugins/grove/README.md`](../skills/looper/README.md). The one file that is
   *split* rather than shared is `SKILL.md` — `content/`'s is a kind router, the
   spine's is a condition register — and the two are expected to differ.
 - **`grove` / conformance: the methodology's delivery assertion moves to a

@@ -1,21 +1,24 @@
 use assert_cmd::Command;
 
-const GROVE_SKILL: &str = include_str!("../../../plugins/grove/skills/grove/SKILL.md");
+const GROVE_SKILL: &str =
+    include_str!("../../../../skills/looper/plugins/looper/skills/grove/SKILL.md");
 const CONTEXT: &str = include_str!("../../../CONTEXT.md");
-const TASK_FORMAT: &str = include_str!("../../../plugins/grove/skills/grove/TASK-FORMAT.md");
+const TASK_FORMAT: &str =
+    include_str!("../../../../skills/looper/plugins/looper/skills/grove/TASK-FORMAT.md");
 const PLANNING_REFERENCE: &str =
-    include_str!("../../../plugins/grove/skills/grove-planning/SKILL.md");
+    include_str!("../../../../skills/looper/plugins/looper/skills/grove-planning/SKILL.md");
 // The universal reference files the loop page's conditions defer to. A claim
 // about a *procedure* is proved against the file that now states it — the same
 // path reconciliation `per-kind-references-k12` made, and for the same reason:
 // no claim below changes, only where it is kept.
 const EXECUTE_REFERENCE: &str =
-    include_str!("../../../plugins/grove/skills/grove/references/execute.md");
+    include_str!("../../../../skills/looper/plugins/looper/skills/grove/references/execute.md");
 const DECOMPOSE_REFERENCE: &str =
-    include_str!("../../../plugins/grove/skills/grove/references/decompose.md");
+    include_str!("../../../../skills/looper/plugins/looper/skills/grove/references/decompose.md");
 const RETIRE_REFERENCE: &str =
-    include_str!("../../../plugins/grove/skills/grove/references/retire.md");
-const BRIEF_FORMAT: &str = include_str!("../../../plugins/grove/skills/grove/BRIEF-FORMAT.md");
+    include_str!("../../../../skills/looper/plugins/looper/skills/grove/references/retire.md");
+const BRIEF_FORMAT: &str =
+    include_str!("../../../../skills/looper/plugins/looper/skills/grove/BRIEF-FORMAT.md");
 const ARCHITECTURE: &str = include_str!("../../../docs/ARCHITECTURE.md");
 const USAGE: &str = include_str!("../../../docs/USAGE.md");
 const SPEC: &str = include_str!("../../../docs/specs/doubt-grove-review-mechanics.md");
@@ -44,7 +47,7 @@ fn grove_guidance_replaces_the_old_in_session_review_loop() {
     // One surface owns the routing policy:
     // `references/execute.md`'s alone, and the two files that used to restate it
     // — `driving.md` and `TASK-FORMAT.md`'s doubt-budget table — have shed it
-    // (`plugins/grove/conformance/rules.tsv`, `review-budget`).
+    // (`skills/looper/plugins/looper/conformance/rules.tsv`, `review-budget`).
     const OWNER: &str = "content/references/execute.md";
     assert_contains(
         OWNER,
@@ -198,7 +201,7 @@ fn guidance_binds_re_derivation_to_review_and_consumption_to_integration() {
     // `content/references/decompose.md` stands where `content/SKILL.md` used to.
     // The asymmetry is a *placement* rule — which hop needs protecting when a
     // step is cut — and the condition register keeps only the situation and this
-    // path (`plugins/grove/conformance/rules.tsv`, `integration-placement`).
+    // path (`skills/looper/plugins/looper/conformance/rules.tsv`, `integration-placement`).
     for (surface, text) in [
         ("content/references/decompose.md", DECOMPOSE_REFERENCE),
         ("CONTEXT.md", CONTEXT),
@@ -294,7 +297,7 @@ fn guidance_cuts_the_integrate_step_where_pick_reaches_it_next() {
     assert_contains(
         "review mechanics spec",
         SPEC,
-        "`plugins/grove/skills/grove/references/decompose.md`'s rule and is not restated here",
+        "`skills/looper/plugins/looper/skills/grove/references/decompose.md`'s rule and is not restated here",
     );
 
     // …and the surfaces that only *record* it still carry the verb and the exact
@@ -447,7 +450,7 @@ fn every_ambiguity_cost_statement_matches_resolves_pick_style_contract() {
 /// binds `planning` alone, so rule 2 of the placement function sends it to that
 /// kind's own reference file and `references/execute.md` — which a session of
 /// every kind reads — states none of it
-/// (`plugins/grove/conformance/rules.tsv`). The prose that used to sit in
+/// (`skills/looper/plugins/looper/conformance/rules.tsv`). The prose that used to sit in
 /// `driving.md`, `TASK-FORMAT.md` and `execute.md` is gone from all three; no
 /// claim moved with it.
 #[test]
@@ -508,7 +511,7 @@ fn every_handoff_passage_retires_before_it_commits() {
     // It used to close with a producer-handoff paragraph that walked the whole
     // finish-to-commit sequence, which restated `retire-before-commit` and
     // `one-focused-commit` in a file that owns neither
-    // (`plugins/grove/conformance/rules.tsv`). The ordering is asserted where it
+    // (`skills/looper/plugins/looper/conformance/rules.tsv`). The ordering is asserted where it
     // is owned — `tests/commit_guidance.rs` over the two trigger sentences and
     // `content/references/commit.md`, and `tests/retire_guidance.rs` over the
     // Retire step — so what this removal drops is a duplicate, not a check.
@@ -706,7 +709,7 @@ fn canonical_guidance_drops_receipt_and_diversity_era_review_routing() {
         // judgement made while *cutting* a review step, not while executing one —
         // and `retirement-is-filename-only` is `references/retire.md`'s. Both
         // anchors follow their rules; neither claim changed
-        // (`plugins/grove/conformance/rules.tsv`).
+        // (`skills/looper/plugins/looper/conformance/rules.tsv`).
         (
             "content/references/decompose.md",
             DECOMPOSE_REFERENCE,
@@ -783,7 +786,7 @@ fn canonical_guidance_preserves_composition_relationships_and_pruning_scope() {
         // The per-kind allowances moved out of the spec's table and into the file
         // that owns `review-budget-by-kind`. The spec cites rather than restates,
         // under the grain rule it is itself subject to
-        // (`plugins/grove/conformance/rules.tsv`), so the research trio's row is
+        // (`skills/looper/plugins/looper/conformance/rules.tsv`), so the research trio's row is
         // proved where a session now reads it.
         (
             "content/references/execute.md",
@@ -804,7 +807,7 @@ fn canonical_guidance_preserves_composition_relationships_and_pruning_scope() {
 
 /// The creator-reference amendment
 /// (`docs/adr/a-review-carries-its-creator-reference.md`), proved in the file
-/// that owns each amended rule (`plugins/grove/conformance/rules.tsv`) and
+/// that owns each amended rule (`skills/looper/plugins/looper/conformance/rules.tsv`) and
 /// nowhere else: a session that finishes a producer names its run on that
 /// producer's reviews, or removes the line when it has no run.
 ///

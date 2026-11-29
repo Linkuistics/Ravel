@@ -5,7 +5,7 @@ adversarial review. The producer schedules that work as a separate review task,
 so the owner's task-kind policy chooses its command and the review begins with
 fresh context. Ordinary implementation checks and fix verification remain
 in-session. The routing procedure and its ownership predicate live in
-[`references/execute.md`](../../plugins/grove/skills/grove/references/execute.md).
+[`references/execute.md`](../../../skills/looper/plugins/looper/skills/grove/references/execute.md).
 
 This boundary follows the purpose of the work. A numeric allowance made a second
 routine check pay for new Grove sessions while allowing the first independent

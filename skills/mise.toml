@@ -7,9 +7,7 @@
 [tools]
 # task runs the recipes in each pack's Taskfile.yml.
 task = "3.54.0"
-# git makes the checkout of each pack's pinned Grove commit.
-"conda:git" = "2.56.1"
-# Grove's conformance runner and the pack scripts run under bash. macOS ships
+# The shared conformance runner and the pack scripts run under bash. macOS ships
 # only bash 3.2 in /bin.
 "conda:bash" = "5.3"
 # python3 runs the pack form check, the technical-communication checker and

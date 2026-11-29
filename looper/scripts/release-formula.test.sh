@@ -142,24 +142,25 @@ for source in document["sources"]:
 '
 }
 
-# The plain checkout of core: HEAD of this repository, made as a pack's
-# checkout is. A working copy whose plugins/grove differs from HEAD has no
-# such commit.
-head="$(pack_git -C "$root" rev-parse HEAD)" || fail 'this repository has no Git HEAD'
-if ! pack_git -C "$root" diff --quiet "$head" -- "$ARCHIVE_CORE_PATH" ||
-  [[ -n "$(pack_git -C "$root" ls-files --others --exclude-standard -- "$ARCHIVE_CORE_PATH")" ]]; then
-  fail "$ARCHIVE_CORE_PATH differs from HEAD ($head), so core has no plain checkout of the same commit; make it a commit first (with jj, 'jj new')"
-fi
-pack_checkout "$scratch/core-checkout" "$root" "$head" || fail "cannot check out $head"
+# The plain checkout of the skill sources: HEAD of the Ravel repository. A
+# working copy whose skill sources differ from HEAD has no such commit.
+sources="$(each_skill_source)" || fail 'the skill sources cannot be listed; see above'
+head="$(pack_git -C "$ARCHIVE_SOURCE_REPO" rev-parse HEAD)" || fail 'the Ravel repository has no Git HEAD'
+while IFS=$'\t' read -r _ _ path; do
+  if ! pack_git -C "$ARCHIVE_SOURCE_REPO" diff --quiet "$head" -- "$path" ||
+    [[ -n "$(pack_git -C "$ARCHIVE_SOURCE_REPO" ls-files --others --exclude-standard -- "$path")" ]]; then
+    fail "$path differs from HEAD ($head), so it has no plain checkout of the same commit; make it a commit first (with jj, 'jj new')"
+  fi
+done <<<"$sources"
+pack_checkout "$scratch/source-checkout" "$ARCHIVE_SOURCE_REPO" "$head" || fail "cannot check out $head"
 
 # Settings that name each plain checkout as a local source, with the roots
 # that it holds. Ravel's digest covers the source's content, not its path, ID
 # or roots.
 mkdir -p "$scratch/reference-home/.config/ravel"
-while IFS=$'\t' read -r id dir path; do
-  [[ "$id" != "$ARCHIVE_CORE_ID" ]] || dir="$scratch/core-checkout"
-  printf '%s\t%s\n' "$id" "$dir/$path"
-done < <(each_skill_source) | python3 -I -c '
+while IFS=$'\t' read -r id _ path; do
+  printf '%s\t%s\n' "$id" "$scratch/source-checkout/$path"
+done <<<"$sources" | python3 -I -c '
 import json, os, sys
 sources = []
 for line in sys.stdin.read().splitlines():

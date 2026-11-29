@@ -64,22 +64,23 @@ require the concrete cutover preparation described below before running a task.
 
 ### A pack change
 
-Grove's formula installs core and the five domain packs. Each pack is at the
-commit that Grove's pack record, `plugins/packs.json`, names. A change to a pack
-therefore reaches users in four steps:
+Grove's formula installs core and the five domain packs. Each pack is a skill
+folder of the Ravel repository, and Grove's pack record, `plugins/packs.json`,
+names its directory. A change to a pack therefore reaches users in three
+steps:
 
-1. Publish the change as a commit of the pack's repository.
-2. Record that commit in the `sha` of the pack in `plugins/packs.json`, as a
-   Grove change.
-3. Run `task check:packs`. It checks the pack alone and with core, and the
+1. Commit the change in the pack's skill folder.
+2. Run `task check:packs`. It checks the pack alone and with core, and the
    change must pass.
-4. Run `task release:patch` to publish Grove.
+3. Run `task release:patch` to publish Grove.
 
-The release then copies the source directory of the recorded commit into each
+The release then copies each source directory of the built tree into each
 archive, at `share/ravel/skills/<source-id>/`. `brew upgrade` installs the new
-keg, and Ravel delivers the new skills to each later session. A pack change that
-breaks core follows the expand and contract steps of the
-[external pack contract](specs/external-pack-contract.md#the-checker-without-a-copy). The
+keg, and Ravel delivers the new skills to each later session. A pack change
+that breaks core changes core in the same commit, as the
+[external pack contract](specs/external-pack-contract.md#the-checker-without-a-copy)
+states. Grove v22.15.0 is the last Grove release, so this procedure applies
+only until `pack-shipping-k12` settles how Ravel ships the skills. The
 [delivery design](specs/codex-skill-provisioning.md#the-pack-record-and-the-release)
 owns this procedure.
 
@@ -235,7 +236,7 @@ Before a release, check the assets against the installed public runtime:
 - Give `task release:formula:test` the published Grove keg in `OLD`. The
   test compares the `resourceDigest` of each installed source with that of
   the plain checkout of the same commit. For core, that checkout is `HEAD`, so
-  commit `plugins/grove` first. The test then installs and upgrades the keg
+  commit `skills/looper/plugins/looper` first. The test then installs and upgrades the keg
   in a private Homebrew-shaped prefix and checks the installed skill sources.
 - `task release:formula:test` also needs `claude` on PATH. It checks that
   each marketplace file at the keg root names a plugin in the keg. It then
@@ -711,7 +712,7 @@ libexec/ravel-policy/grove.rhai                  Grove task/context adapter
 libexec/ravel-policy/provenance.rhai             caller-owned provider receipts
 libexec/ravel-policy/examples/                   readable Rhai examples
 libexec/ravel-policy/sample/config.rhai          owner-editable configuration, schema 4
-share/ravel/skills/grove-core/                   plugins/grove of the built tree
+share/ravel/skills/grove-core/                   skills/looper/plugins/looper of the built tree
 share/ravel/skills/<pack>/                       each pack of plugins/packs.json
 LICENSE
 README.md
@@ -731,18 +732,17 @@ depends on the unversioned `linkuistics/taps/ravel`.
 
 An archive user must independently install Ravel and keep each project's whole
 prefix intact.
-The build copies `plugins/grove` of the built tree to
+The build copies `skills/looper/plugins/looper` of the built tree to
 `share/ravel/skills/grove-core/`. It copies each pack's source directory from
-the plain checkout of its recorded `sha` under `target/external-packs`.
-`task check:packs` made that checkout, so the keg holds the bytes that the
-check accepted.
+the same tree. `task check:packs` read those directories, so the keg holds the
+bytes that the check accepted.
 Each copy keeps executable bits and links.
 
 `archive_manifest` in `scripts/release-common.sh` lists every file with its
 Git mode. The build checks each archive against it as soon as it packs the
 archive. Four faults stop the build before it renders the formula. They are a
 missing or unexpected entry, an entry with another Git mode, an extra
-directory, and a pack whose `sha` has no clean checkout. The build then
+directory, and a pack record that cannot be read. The build then
 removes the failed archive.
 
 Archives are

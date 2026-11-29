@@ -28,12 +28,12 @@
 # and each archive is checked against it as soon as it is packed.
 #
 # The skill sources follow "The pack record and the release" of
-# docs/specs/codex-skill-provisioning.md. Core is plugins/grove of the tree
-# being built: the tagged tree of a release, or the working copy. Each pack is
-# its source directory in the plain checkout of the sha that plugins/packs.json
-# records, under target/external-packs, which `task check:packs` uses with the
-# same reuse rule. A cut changes only CHANGELOG.md, so the core bytes of a
-# release equal those of its candidate.
+# docs/specs/codex-skill-provisioning.md. Each source is a directory of the
+# Ravel repository tree being built: the tagged tree of a release, or the
+# working copy. Core is skills/looper/plugins/looper, and each pack is the
+# directory that plugins/packs.json records, which `task check:packs` checks.
+# A cut changes only CHANGELOG.md, so the skill bytes of a release equal those
+# of its candidate.
 
 set -euo pipefail
 IFS=$'\n\t'
@@ -128,23 +128,6 @@ build_target() {
   echo "$archive"
 }
 
-# Make or reuse the plain checkout of each pack that the pack record names, as
-# check:packs does, so that copy_skill_sources and the manifest find them. On
-# a release, check.sh has already run check:packs, so each one is reused.
-prepare_pack_checkouts() {
-  local members status id url path sha
-  members="$(pack_record_members "$ARCHIVE_PACK_RECORD")" || return 1
-  while IFS=$'\t' read -r status id url path sha; do
-    if [[ "$status" != ok ]]; then
-      # A bad line holds the reason in the third column.
-      echo "release-build: pack $id: $url" >&2
-      return 1
-    fi
-    echo "release-build: pack $id at $sha"
-    pack_checkout "$(pack_checkout_dir "$ARCHIVE_PACK_CACHE" "$id" "$sha")" "$url" "$sha" || return 1
-  done <<<"$members"
-}
-
 sha256_of() {
   shasum -a 256 "$1" | awk '{print $1}'
 }
@@ -212,9 +195,6 @@ main() {
   fi
 
   mkdir -p "$out_dir/staging"
-  # each_skill_source names a malformed record or a missing checkout itself.
-  prepare_pack_checkouts || die "the packs of $ARCHIVE_PACK_RECORD cannot be checked out; see above"
-
   local sha_args=()
   for target in "${targets[@]}"; do
     echo "release-build: target $target"

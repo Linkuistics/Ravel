@@ -23,6 +23,9 @@ explains the layout.
   as its name. Each pack ships session kinds of [Grove](looper/) as agent
   skills. The packs share their tool pins in `skills/mise.toml`. A tool that
   several packs use lives in `skills/scripts/`.
+  - **[Looper](skills/looper/)**, in `skills/looper/`. It ships Grove's core
+    skills: the spine, the `planning` and `finish` kinds and
+    `configure-grove`.
   - **[Requirements](skills/requirements/)**, in `skills/requirements/`. It
     ships the requirements kinds.
   - **[Engineering](skills/engineering/)**, in `skills/engineering/`. It

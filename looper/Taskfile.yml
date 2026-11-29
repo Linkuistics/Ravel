@@ -123,7 +123,7 @@ tasks:
       - cargo nextest run --locked -p grove --test creator_lifecycle --test env_hygiene
       - cargo nextest run --locked -p grove -E 'test(enclosing_ravel_and_retired_controls)'
       - cargo nextest run --locked -p grove-llm --test composition_guidance
-      - bash plugins/grove/conformance.sh
+      - bash ../skills/scripts/conformance.sh
 
   ravel:policy:
     desc: Check Grove's caller assets of the selected runtime through the independent installed Ravel build
@@ -296,20 +296,20 @@ tasks:
       - bash scripts/check.sh
 
   check:skills:
-    desc: Check Grove guidance conformance, the pinned external packs and that startup writes no native skills
+    desc: Check Grove guidance conformance, the recorded packs and that startup writes no native skills
     env:
       GROVE_TEST_RAVEL: '{{.TEST_RAVEL}}'
       GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
     cmds:
-      - bash plugins/grove/conformance.sh
-      - bash plugins/grove/conformance.test.sh
+      - bash ../skills/scripts/conformance.sh
+      - bash ../skills/scripts/conformance.test.sh
       - task: check:packs
       - bash scripts/check-packs.test.sh
       - task: ravel:build
       - cargo nextest run --locked -p grove --test plugin_fallback --test native_skill_delivery
 
   check:packs:
-    desc: Check each pack that the pack record plugins/packs.json names, alone and in the aggregate with this working tree
+    desc: Check each pack that the pack record plugins/packs.json names, from its skill folder, alone and in the aggregate with core
     cmds:
       - bash scripts/check-packs.sh
 

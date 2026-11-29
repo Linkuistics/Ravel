@@ -15,7 +15,7 @@
 //!
 //! That closure is why the runtime facts below are bare values. *This selection
 //! is authoritative*, *do not probe for the version control* — both are rules
-//! with counterparts in the shipped spine (`plugins/grove/skills/grove/SKILL.md`,
+//! with counterparts in the shipped spine (`skills/looper/plugins/looper/skills/grove/SKILL.md`,
 //! *What the driver settled before your session*), and restating either here
 //! would be the second source this design exists to avoid.
 //!

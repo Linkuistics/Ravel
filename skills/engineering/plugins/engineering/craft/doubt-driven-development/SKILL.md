@@ -101,27 +101,28 @@ mandate by running Grove's **Bootstrap**. A `.grove/` directory or an inherited
 Grove control variable is not enough. Outside that predicate, use the standalone
 process below unchanged.
 
-Inside it, the rules here replace per-artifact verification, re-looping,
-diverse-lens fan-out, and optional cross-model follow-ups as needed to enforce
-one budget across the **whole picked leaf**:
+Inside it, Grove's `references/execute.md` owns the route of every review in
+the picked leaf. The rules here replace the in-session doubt cycles of the
+standalone process:
 
-- A plain `requirements`, `design`, `planning`, `prototype`, or `impl` producer
-  may materialise at most one fresh-context reviewer. Every independently
-  spawned reviewer counts. A cross-model reviewer may be that one only after the
-  normal explicit authorisation; it is never an additional cycle.
-- A second review need runs
+- **Routine checks stay in the session.** Checking a named requirement,
+  comparing an implementation with its contract, checking sources, running
+  tests and verifying a fix are ordinary work, not doubt cycles. Routine checks
+  have no per-leaf quota.
+- **A doubt need becomes a review leaf.** An independent attempt to break a
+  load-bearing decision is an adversarial review. Run
   `grove-llm leaf-add <parent> <stem> --kind review-<producer>`, with the
-  specific doubt written into the new leaf's body — that body is the reason to
-  cut the leaf now rather than have had a constructor cut it up front.
-  This normally follows a substantive actionable finding whose non-mechanical
-  fix needs re-review. Trivial findings, noise, visible accepted trade-offs, and
-  fixes conclusively covered by an executable test seam do not force escalation.
+  specific doubt written into the new leaf's body. Do not spawn an in-session
+  adversarial reviewer instead. Do not relabel the doubt as routine
+  verification to avoid the leaf. Trivial findings, noise, visible accepted
+  trade-offs, and fixes that an executable test seam covers need no leaf.
 - A producer that already has a `review-*` leaf beside it invokes none: that
   scheduled leaf supplies the fresh context. A `review-*` leaf invokes none
   because it is already the adversarial read and must produce findings, not
   fixes.
-- An `integrate-review-*` leaf may spend one narrow reviewer. Substantial
-  redesign becomes a new producer review chain beside the leaf being integrated.
+- An `integrate-review-*` leaf verifies its fixes in the session. Substantial
+  redesign needs a producer step, and a new review leaf only when independent
+  challenge is warranted again.
 - `research-a`, `research-b` and `combine-research` invoke none. The pair supplies independent
   corpora and the combiner supplies the adversarial move; put a load-bearing
   derived decision in its own reviewed producer chain.
@@ -353,7 +354,7 @@ forcing function, not an obstacle.)
 - [ ] Every non-trivial decision was named as a CLAIM before it stood.
 - [ ] Outside a Grove-owned picked leaf, at least one fresh-context review per
       non-trivial artifact (a TDD RED test satisfies this for behavioural
-      claims); inside one, the leaf-wide allowance and scheduled review own it.
+      claims). Inside one, a `review-*` leaf owns the adversarial read.
 - [ ] The reviewer received ARTIFACT + CONTRACT — **not** the CLAIM, not your reasoning.
 - [ ] The reviewer's prompt was adversarial ("find issues"), not validating.
 - [ ] Findings were classified against the artifact text using the precedence:

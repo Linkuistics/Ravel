@@ -1,21 +1,24 @@
 #!/usr/bin/env bash
 #
-# Grove's pack record and the checkout of each member. SOURCED, never executed:
+# Grove's pack record, and Git helpers for plain checkouts. SOURCED, never
+# executed:
 #
 #   source "$(dirname "${BASH_SOURCE[0]}")/pack-record.sh"
 #
-# `plugins/packs.json` is Grove's record of the accepted pack commits.
+# `plugins/packs.json` is Grove's record of the domain packs.
 # `docs/specs/codex-skill-provisioning.md`, "The pack record and the release",
 # states it. The record is one JSON object. Each key is a source ID, and each
-# member holds exactly `url`, `path` and `sha`:
+# member holds exactly `path`, the pack's source directory in the Ravel
+# repository that holds this Looper, relative to that repository's root:
 #
-#   {"research": {"url": "https://github.com/Linkuistics/ResearchSkills.git",
-#                 "path": "plugins/research", "sha": "<full commit ID>"}}
+#   {"research": {"path": "skills/research/plugins/research"}}
 #
-# `scripts/check-packs.sh` checks each member from its checkout. The release
-# build copies each source directory from the same checkout, so the keg holds
-# the bytes that the check accepted. Both use the functions below, and neither
-# makes a checkout of its own.
+# The packs were separate repositories, and the record pinned a commit of
+# each. Since the second merge stage, each pack is a skill folder in the same
+# repository, so the record names a directory and no commit.
+# `scripts/check-packs.sh` checks each member's directory, and the release
+# build copies the same directory, so the keg holds the bytes that the check
+# accepted.
 
 if [[ -n "${GROVE_PACK_RECORD_SOURCED:-}" ]]; then
   return 0
@@ -23,7 +26,7 @@ fi
 GROVE_PACK_RECORD_SOURCED=1
 
 # pack_record_members <record>: one tab-separated line for each member, in
-# record order. A valid member gives `ok<TAB>id<TAB>url<TAB>path<TAB>sha`. A
+# record order. A valid member gives `ok<TAB>id<TAB>path`. A
 # member that breaks the record's shape gives `bad<TAB>name<TAB>reason`, where
 # name is the key in JSON form when the key breaks the grammar. A record that is
 # missing, is not JSON, is not an object or repeats a key prints its error and
@@ -33,15 +36,13 @@ GROVE_PACK_RECORD_SOURCED=1
 # The source-ID grammar is Ravel's `id`. An ID is a lowercase ASCII token of 1
 # to 64 characters. Single hyphens separate groups of letters and digits, and
 # the first character is a letter. Ravel's docs/specs/skill-discovery.md,
-# "Owner configuration", states it. `sha` is a full lowercase 40- or 64-hex
-# object ID, as Ravel's `revision` is.
+# "Owner configuration", states it.
 pack_record_members() {
   python3 -I - "$1" <<'PY'
 import json, re, sys
 
 ID = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)*\Z")
-SHA = re.compile(r"([0-9a-f]{40}|[0-9a-f]{64})\Z")
-FIELDS = ("url", "path", "sha")
+FIELDS = ("path",)
 
 path = sys.argv[1]
 
@@ -75,19 +76,15 @@ def problem(key, member):
     if not ID.match(key) or len(key) > 64:
         return "the key is not a source ID: 1 to 64 lowercase letters and digits, single hyphens between groups, a letter first"
     if not isinstance(member, dict):
-        return "the member is not an object with url, path and sha"
+        return "the member is not an object with a path"
     unknown = sorted(set(member) - set(FIELDS))
     if unknown:
-        return "the member has a field outside url, path and sha: " + ", ".join(unknown)
+        return "the member has a field outside path: " + ", ".join(unknown)
     for field in FIELDS:
         if not isinstance(member.get(field), str) or not member[field]:
-            if field == "sha":
-                return "the member pins no full commit in sha (absent)"
             return f"the member has no {field}"
         if any(ord(c) < 0x20 for c in member[field]):
             return f"the member's {field} holds a control character"
-    if not SHA.match(member["sha"]):
-        return f"the member pins no full commit in sha ({member['sha']})"
     parts = member["path"].split("/")
     if member["path"].startswith("/") or any(p in ("", ".", "..") for p in parts):
         return f"the member's path is not a normalised relative path ({member['path']})"
@@ -98,12 +95,16 @@ for key in record:
     member = record[key]
     reason = problem(key, member)
     if reason is None:
-        print("\t".join(["ok", key, member["url"], member["path"], member["sha"]]))
+        print("\t".join(["ok", key, member["path"]]))
     else:
         name = key if ID.match(key) and len(key) <= 64 else json.dumps(key)
         print("\t".join(["bad", name, reason]))
 PY
 }
+
+# The helpers below make plain Git checkouts of a commit. The pack record no
+# longer needs them. The release tests, the tap formula test and the owner's
+# candidate keg still use them for their own checkouts.
 
 # pack_checkout_dir <cache> <id> <sha>: where the checkout of a member lies.
 pack_checkout_dir() {

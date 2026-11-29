@@ -276,7 +276,7 @@ each class has one rule.
 | Class | Examples | Rule |
 | --- | --- | --- |
 | **A fixture label.** A test writes a synthetic skill with a moving kind's name into a temporary tree. Or it matches that name in a prompt or a log | `directory_route.rs`, `native_skill_delivery.rs`, `lifecycle_cutover.rs`, `prompt.rs`, `grove-floor-directory-case.sh` and the fixtures of `test_harness_trial.py` | The label stays. No move changes it |
-| **A walk of core's shipped skills.** A test reads `plugins/grove/skills/` and checks what it finds | `shipped_kinds` and `shipped_markdown` in `session_kind_guidance.rs`, the corpus of `plugin_fallback.rs` and the check of the kind table | The walk shrinks with each move and needs no change |
+| **A walk of core's shipped skills.** A test reads `skills/looper/plugins/looper/skills/` and checks what it finds | `shipped_kinds` and `shipped_markdown` in `session_kind_guidance.rs`, the corpus of `plugin_fallback.rs` and the check of the kind table | The walk shrinks with each move and needs no change |
 | **A named read of a moving file.** A test reads a file of a moving kind from Grove's checkout, or it lists such a file | `add_kind` in `conformance.test.sh`, and the citation registry and `MOVING_KIND_OPENINGS` in `plugin_fallback.rs` | The move that removes the file changes the test in the same Grove change |
 
 A fixture label stays because a kind is an open token, as

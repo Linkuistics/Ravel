@@ -19,7 +19,7 @@ The [Grove owns escalated review](../adr/grove-owns-escalated-review.md)
 decision assigns the orchestration boundary.
 
 **The routing policy is stated in the corpus, not here.**
-[`references/execute.md`](../../plugins/grove/skills/grove/references/execute.md)
+[`references/execute.md`](../../../skills/looper/plugins/looper/skills/grove/references/execute.md)
 is the canonical source for its ownership predicate, the distinction between
 routine verification and independent adversarial review, and the route through
 the owner's Ravel policy. This spec cites that policy rather than restating it.
@@ -60,7 +60,7 @@ grove-llm leaf-add <parent> <stem> --kind review-<producer>
 reads it there. The conduct rules governing that call — naming the step kind off
 the producer that actually ran, giving every step the producer's bare stem, and
 cutting each step as the previous session's last act — are
-`plugins/grove/skills/grove/references/decompose.md`'s, and are not restated here.
+`skills/looper/plugins/looper/skills/grove/references/decompose.md`'s, and are not restated here.
 
 The new leaf is an ordinary **flat sibling** at the parent's next free position,
 with a fresh tree-wide key. Nothing about the producer's own leaf changes: its
@@ -93,7 +93,7 @@ naming the matching keys.
 The example takes the simple case: nothing later in the directory still holds
 live work, so the next free position *is* the slot beside the review. Which verb
 places the integration when that is not so — and the condition selecting its
-target — is `plugins/grove/skills/grove/references/decompose.md`'s rule and is not restated here.
+target — is `skills/looper/plugins/looper/skills/grove/references/decompose.md`'s rule and is not restated here.
 What this spec carries is the walk that rule is true of, below.
 
 The **shape of that body** is what this spec pins, because it is what the verb
@@ -101,7 +101,7 @@ guarantees and a test can assert: the freshly created leaf is the bare template 
 a stable handle and empty sections — carrying no rendered goal, no relationship
 line and no launch metadata, so the creating session has nothing to edit around.
 Why the creating session is the right author is
-`plugins/grove/skills/grove/references/decompose.md`'s.
+`skills/looper/plugins/looper/skills/grove/references/decompose.md`'s.
 
 The body also carries the composition relationship, written by hand:
 
@@ -117,7 +117,7 @@ and, for an integration:
 
 **Grove's binaries neither write those lines nor parse them.** Its caller-owned
 adapter parses them only when explicitly imported by owner policy. They are a
-documented convention (`plugins/grove/skills/grove/TASK-FORMAT.md`) for the human reading `find
+documented convention (`skills/looper/plugins/looper/skills/grove/TASK-FORMAT.md`) for the human reading `find
 .grove` and for the session that picks the step up, which is Grove constraint 3:
 task files are freeform markdown and Grove validates nothing in them. A leaf
 carries no `**Kind:**`, `**Harness:**`, or producer target metadata. The one
@@ -144,7 +144,7 @@ a `review-*` step re-derives from its producer's stable handle, an
 `integrate-review-*` step consumes `path:line` citations an intervening edit
 moves silently. The rule that follows from it — where each step is cut, the
 blocking-sibling condition, and why there is no exception to check — is
-`plugins/grove/skills/grove/references/decompose.md`'s, and this spec cites it rather than carrying a
+`skills/looper/plugins/looper/skills/grove/references/decompose.md`'s, and this spec cites it rather than carrying a
 second full statement of it.
 
 What belongs here is the **implementation** that condition is true of. The seam
@@ -177,7 +177,7 @@ than against filename adjacency.
 
 **The rejected alternative is what this spec records** — that there is no
 exception, and why the check cannot be performed, are
-`plugins/grove/skills/grove/references/decompose.md`'s. An earlier form allowed departing from
+`skills/looper/plugins/looper/skills/grove/references/decompose.md`'s. An earlier form allowed departing from
 adjacency when the intervening work **provably touches no file the findings
 cite**, and it is kept here so a reader who proposes it again finds why it went:
 it buys a licence that reads as a judgement call, which is the exact failure the
@@ -234,9 +234,9 @@ After cutting the review leaf, the producer session:
 4. ends the session as the prompt directs, as its last action.
 
 Steps 2 and 3 are in that order because the task boundary is, and both rules are
-the corpus's: `plugins/grove/skills/grove/references/retire.md` for retire-before-commit and for
+the corpus's: `skills/looper/plugins/looper/skills/grove/references/retire.md` for retire-before-commit and for
 retirement being a filename transition and nothing else,
-`plugins/grove/skills/grove/references/commit.md` for what the boundary contains. What this spec
+`skills/looper/plugins/looper/skills/grove/references/commit.md` for what the boundary contains. What this spec
 adds is the consequence for *this* shape — the review leaf beside the producer is
 byte-identical after the producer retires, so escalation needs no receipt, no
 producer-target record and no recovery protocol. The next driver iteration picks
@@ -250,7 +250,7 @@ the review leaf, and the owner's Ravel policy selects its command.
   an untouched producer. Cover a review step cut after unrelated work, which
   lands after that work rather than beside its producer.
 - Sweep the **owner** for the per-hop placement rule, since no verb can carry it:
-  `plugins/grove/skills/grove/references/decompose.md` names `leaf-insert` and the exact
+  `skills/looper/plugins/looper/skills/grove/references/decompose.md` names `leaf-insert` and the exact
   blocking-sibling condition for the `review → integrate` hop, and claims fresh
   re-derivation via the stable handle for the `producer → review` hop. Bind each
   property **to its hop in one assertion** — `` `review-*` step re-derives ``,

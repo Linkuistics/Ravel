@@ -2,16 +2,20 @@
 #
 # The methodology's delivery assertion, over core and any supplied packs.
 #
-# `docs/adr/behavioural-coverage-asserts-delivery.md` states the rule: a
+# `looper/docs/adr/behavioural-coverage-asserts-delivery.md` states the rule: a
 # methodology is delivered only where a session actually reads it. This runner
 # is the only standing instrument for that rule. `plugin-kind-skills-k17` and
 # `delete-provisioning-k19` deleted the Rust suites over the old embedded
-# corpus. Their pinned rows and removed paraphrases are in this plugin's
+# corpus. Their pinned rows and removed paraphrases are in core's
 # `conformance/` directory, with identical wordings.
 #
 # A pack is a source directory that holds `skills/` and `conformance/rules.tsv`.
-# Core is this plugin. `docs/specs/external-pack-contract.md`, "Conformance",
-# states what a pack checks alone and what the aggregate checks.
+# Core is the source directory of Grove's core skills,
+# `skills/looper/plugins/looper`. This runner lives in the skills directory's
+# own `scripts/`, because the check of each skill folder runs it. Each skill
+# folder keeps its own manifest. Grove's
+# `looper/docs/specs/external-pack-contract.md`, "Conformance", states what a
+# pack checks alone and what the aggregate checks.
 #
 # Three assertions, over each file of each skill of the run:
 #
@@ -46,10 +50,10 @@
 #                  in `conformance.test.sh` use them to watch each assertion fail
 #                  against a skill set that is wrong in one named way
 #
-# A pack's Taskfile runs this file from a checkout of Grove, for example:
+# A pack's Taskfile runs this file from the pack's folder, for example:
 #
-#   <grove>/plugins/grove/conformance.sh --pack plugins/research --alone
-#   <grove>/plugins/grove/conformance.sh --pack plugins/research
+#   ../scripts/conformance.sh --pack plugins/research --alone
+#   ../scripts/conformance.sh --pack plugins/research
 #
 # The runner reads directories and runs no VCS command. `conformance.awk`
 # beside this file is the engine. This file reads the arguments and writes the
@@ -63,11 +67,12 @@ IFS=$'\n\t'
 # run gives the same report in every locale.
 export LC_ALL=C
 
-plugin_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-engine="${plugin_dir}/conformance.awk"
-skills_dir="${plugin_dir}/skills"
-manifest="${plugin_dir}/conformance/rules.tsv"
-paraphrases="${plugin_dir}/conformance/removed-paraphrases.tsv"
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+core_dir="$(cd "${script_dir}/../looper/plugins/looper" && pwd)"
+engine="${script_dir}/conformance.awk"
+skills_dir="${core_dir}/skills"
+manifest="${core_dir}/conformance/rules.tsv"
+paraphrases="${core_dir}/conformance/removed-paraphrases.tsv"
 usage="usage: conformance.sh [--verbose] [--skills <dir>] [--rules <file>] [--pack <dir>]... [--alone]"
 
 usage_error() {

@@ -267,7 +267,7 @@ family), and two rows may share one sentence only when their situation **and**
 their owner file are the same. Which file owns a rule is decided by **when a
 session meets it** — the pair `Bound` and `Occasion`, resolved by an ordered
 first-match rule — rather than by its topic
-(`plugins/grove/conformance/rules.tsv`; ADRs *corpus-rules-have-one-owner* for
+(`skills/looper/plugins/looper/conformance/rules.tsv`; ADRs *corpus-rules-have-one-owner* for
 the owner function and *restatement-declares-its-class* for the three classes —
 two records, because either is reversible without the other).
 _Avoid_: a `trigger` that carries a test, a threshold, a branch or steps. That is
@@ -387,7 +387,7 @@ _Avoid_: treating a rule as reachable because it is in the shipped skill set.
 A file no condition names is off every path, which is the failure that left two
 `impl` disciplines in a file no `impl` session is routed to — deleted in effect
 while sitting in the corpus.
-_Avoid_: reading a `docs/` path as reachable. Only `plugins/grove/skills/` is
+_Avoid_: reading a `docs/` path as reachable. Only `skills/looper/plugins/looper/skills/` is
 installed, so a rule relocated to `docs/` is unreachable to every session outside
 this repository — deleted rather than rehomed.
 _Avoid_: equating it with the size of the corpus. Most of the shipped skill set
@@ -929,8 +929,8 @@ before the first pass runs. Every entry is the one node species and the one
 leaf species, so [[Pick]]'s existing pre-order walk visits passes in pass order
 and `find .grove` shows which ran and where each stopped with grove uninstalled.
 The rules a session acts on are the shipped ones and are not restated here:
-`plugins/grove/skills/grove/references/decompose.md` for the shape and how a
-series is built pass by pass, `plugins/grove/skills/grove/BRIEF-FORMAT.md` for
+`skills/looper/plugins/looper/skills/grove/references/decompose.md` for the shape and how a
+series is built pass by pass, `skills/looper/plugins/looper/skills/grove/BRIEF-FORMAT.md` for
 the declarations and what each may say.
 `docs/specs/pass-series.md` is the design; `docs/adr/iteration-reuses-the-existing-species.md`
 is the shape and the rejected marker.
@@ -1527,10 +1527,11 @@ the operator and no fairness premise is available to grant.
 
 **"grove"** is overloaded across this codebase. It can mean:
 1. The **CLI tool** / Rust crate published as `grove` — invoked as bare `grove`, with no subcommands or flags.
-2. The **methodology**, shipped as the `grove` plugin under `plugins/grove/`.
+2. The **methodology**, Grove's core skills. They are the skill source `looper`, in `skills/looper/` of the Ravel repository.
 3. A single **workstream** — one named task tree at `.grove/` inside the working tree the user provides, named for that working tree's basename ([[Grove name]]), no canonical path. The `grove` command operates on this sense.
-4. The **repo** `Linkuistics/grove`, which holds Grove, its methodology and
-   the record of the external skill packs (see
+4. The **repo** `Linkuistics/grove`, which held Grove, its methodology and
+   the record of the external skill packs until the Ravel repository took
+   them in (see
    [repository products](docs/ARCHITECTURE.md#skills-monorepo)). So "Grove's
    README / CHANGELOG / docs" names artifacts shared with the repo's other
    bounded contexts; this glossary covers only senses 1–3, and `CONTEXT-MAP.md`

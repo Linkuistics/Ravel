@@ -11,7 +11,7 @@
 //!
 //! The other half of the old file's subject — that every kind's reference file
 //! exists and that each skill's frontmatter is well formed — is
-//! `plugins/grove/conformance.sh`'s, which asserts it over the same files a
+//! `skills/scripts/conformance.sh`'s, which asserts it over the same files a
 //! session reads.
 
 mod support;
@@ -20,28 +20,51 @@ use clap::CommandFactory;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-/// Every Markdown file in the shipped skill set, as `(plugins/-relative path,
-/// text)`, sorted by path.
+/// Every Markdown file in the shipped skill set, as `(path, text)`, sorted by
+/// path. A path is relative to the root of the Ravel repository.
 ///
-/// Every plugin rather than Grove alone: a sibling plugin instructs verbs
-/// too, and the claim is about what *any* session can be told. Sorted so a
-/// failure names the same file on every machine.
+/// Every skill source rather than Grove's core alone: a pack instructs verbs
+/// too, and the claim is about what *any* session can be told. The sources are
+/// the skill folders of the Ravel repository, `skills/<source>/plugins/<source>/`
+/// with their `skills/` and `craft/` roots, and each plugin left under this
+/// Looper's `plugins/`. Sorted so a failure names the same file on every
+/// machine.
 fn shipped_markdown() -> Vec<(String, String)> {
-    let root = support::repo_root().join("plugins");
-    let mut files = Vec::new();
-    for entry in std::fs::read_dir(&root).expect("the shipped plugins must be readable") {
-        let skills = entry
-            .expect("a readable plugin entry")
+    let looper = support::repo_root();
+    let root = looper
+        .parent()
+        .expect("the Looper lies inside the Ravel repository")
+        .to_path_buf();
+    let mut sources = Vec::new();
+    for folder in
+        std::fs::read_dir(root.join("skills")).expect("the skill folders must be readable")
+    {
+        let plugins = folder
+            .expect("a readable skill folder")
             .path()
-            .join("skills");
-        if skills.is_dir() {
-            collect_markdown(&root, &skills, &mut files);
+            .join("plugins");
+        if plugins.is_dir() {
+            sources.push(plugins);
+        }
+    }
+    sources.push(looper.join("plugins"));
+    let mut files = Vec::new();
+    for plugins in &sources {
+        for entry in std::fs::read_dir(plugins).expect("the shipped plugins must be readable") {
+            let source = entry.expect("a readable plugin entry").path();
+            for skill_root in ["skills", "craft"] {
+                let skills = source.join(skill_root);
+                if skills.is_dir() {
+                    collect_markdown(&root, &skills, &mut files);
+                }
+            }
         }
     }
     assert!(
-        !files.is_empty(),
-        "no markdown found under {} — a mis-scoped walk asserts nothing",
-        root.display()
+        files
+            .iter()
+            .any(|(path, _)| path.starts_with("skills/looper/")),
+        "no markdown found under skills/looper — a mis-scoped walk asserts nothing"
     );
     files.sort_by(|a, b| a.0.cmp(&b.0));
     files
@@ -80,7 +103,7 @@ fn collect_markdown(root: &Path, dir: &PathBuf, out: &mut Vec<(String, String)>)
 /// working tree can actually assert. What pays for the difference is that both
 /// are versioned in this one repository and land in one commit; what does not
 /// is a user who upgrades one and not the other, and that residue is
-/// `plugins/grove/README.md`'s to state rather than this file's to pretend away.
+/// `skills/looper/README.md`'s to state rather than this file's to pretend away.
 ///
 /// No test can see a future build, so "the installed skill is current" is not
 /// the statable claim. **This one is**: every `grove-llm` verb the shipped

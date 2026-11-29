@@ -117,15 +117,14 @@ that the checks call, from `skills/mise.toml`:
 mise exec -- task check
 ```
 
-The checks use Grove's conformance runner and Grove's spine from a plain Git
-checkout of Grove, under `.cache/grove/`. The `Taskfile.yml` variable
-`GROVE_COMMIT` names that Grove commit. The variable `GROVE_REPOSITORY` names
-the public Grove repository.
+The checks use the shared conformance runner `skills/scripts/conformance.sh`
+and Grove's core skills in `skills/looper`. Both are in this repository, so a
+check needs no checkout and no network.
 
 - `task check:doubt` checks the composition of `doubt-driven-development` with
   Grove. `scripts/doubt-composition.sh` holds the skill's half of seven
   assertions that Grove's tests moved to this pack. Each assertion also reads
-  one matching phrase from Grove's checkout. Then
+  one matching phrase from Grove's core skills in `skills/looper`. Then
   `scripts/doubt-composition.test.sh` runs the controls. For each assertion,
   a mutated copy of the skill and a mutated copy of Grove's file must each
   fail that assertion alone.
@@ -137,13 +136,11 @@ the public Grove repository.
 `check:pack-form` of the Ravel repository checks that every skill of the pack
 uses Ravel's one skill form, through a development build of Ravel.
 
-`GROVE_COMMIT` names Grove commit `f45c5a53796f2a5bf634fec340cb0d7aef63e184`,
-which removed Grove's own copies of these skills. The pack passes alone, and
-the doubt check passes. The aggregate reads each engineering kind and each
+The pack passes alone. The aggregate reads each engineering kind and each
 moved rule once.
 
-The doubt check reads Grove's text at `GROVE_COMMIT`. A change of Grove's
-wording therefore reaches this pack when the pack moves `GROVE_COMMIT` forward.
+The doubt check reads Grove's text in `skills/looper`. A change of Grove's
+wording therefore reaches this check at once.
 
 ## Tool requirements
 
@@ -205,8 +202,8 @@ it. The move made these changes:
 The other craft skills have no change.
 
 Grove commit `f45c5a53796f2a5bf634fec340cb0d7aef63e184` removed Grove's copies
-of these files. `GROVE_COMMIT` names that commit, so the aggregate check reads
-each engineering kind once.
+of these files. Grove's core in `skills/looper` keeps that removal, so the
+aggregate check reads each engineering kind once.
 
 `grove-impl` and `doubt-driven-development` adapt passages of
 [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), which

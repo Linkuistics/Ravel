@@ -61,7 +61,7 @@ prevent.
 A local statement of a rule that the plugin also states is a **permitted
 mirror**. This repository holds that each rule has one canonical source, and a
 fallback is a second source by construction. The mirror is permitted only where
-absence changes what a session writes. `plugins/grove/conformance/rules.tsv`
+absence changes what a session writes. `skills/looper/plugins/looper/conformance/rules.tsv`
 records each mirror with its reason. That limit keeps the exception from
 becoming the rule.
 

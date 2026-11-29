@@ -104,10 +104,9 @@ that the checks call, from `skills/mise.toml`:
 mise exec -- task check
 ```
 
-The checks use Grove's conformance runner from a plain Git checkout of Grove,
-under `.cache/grove/`. The `Taskfile.yml` variable `GROVE_COMMIT` names that
-Grove commit. The variable `GROVE_REPOSITORY` names the public Grove
-repository.
+The checks use the shared conformance runner `skills/scripts/conformance.sh`
+and Grove's core skills in `skills/looper`. Both are in this repository, so a
+check needs no checkout and no network.
 
 - `task check:conformance` checks the pack alone, then the aggregate of
   Grove's core and this pack. Conformance covers only the kind skills in
@@ -117,11 +116,9 @@ The root task `check:pack-form` of the Ravel repository checks that every
 skill of the pack uses Ravel's one skill form, through a development build of
 Ravel. That check reads the craft skills too.
 
-`GROVE_COMMIT` names Grove commit `ca7f6c685209da7d0d86a4f8b51fad06114115ef`.
-That commit adds the figure contract to Grove's spine, and
-`visual-design-discussion.md` reads it. It is later than the commit that
-removed Grove's own copies of these skills. The pack passes alone, and
-the aggregate reads each design kind and each moved rule once.
+Grove's spine in `skills/looper` holds the figure contract, and
+`visual-design-discussion.md` reads it. The pack passes alone, and the
+aggregate reads each design kind and each moved rule once.
 
 ## Provenance
 
@@ -156,8 +153,8 @@ it. The move made these changes:
   the source said "this repository".
 
 Grove commit `84fba18c1f98b694bcf440181c3853a6ec343772` removed Grove's copies
-of these files. `GROVE_COMMIT` names a later commit, which keeps that removal,
-so the aggregate check reads each design kind once.
+of these files. Grove's core in `skills/looper` keeps that removal, so the
+aggregate check reads each design kind once.
 
 `decision-records` adapts passages of
 [mattpocock/skills](https://github.com/mattpocock/skills), which uses the MIT

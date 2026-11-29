@@ -264,7 +264,7 @@ says what the closure costs, and names the one coupling it cannot close.
 //!
 //! That closure is why the runtime facts below are bare values. *This selection
 //! is authoritative*, *do not probe for the version control* — both are rules
-//! with counterparts in the shipped spine (`plugins/grove/skills/grove/SKILL.md`,
+//! with counterparts in the shipped spine (`skills/looper/plugins/looper/skills/grove/SKILL.md`,
 //! *What the driver settled before your session*), and restating either here
 //! would be the second source this design exists to avoid.
 //!
@@ -309,7 +309,7 @@ and the shape of `compose` at the end of the chapter confirms.
 **The two rules it names as deliberately absent are in the spine, and a test
 holds them there.** *This selection is authoritative* and *do not probe for the
 version control* both have counterparts under *What the driver settled before
-your session* in `plugins/grove/skills/grove/SKILL.md`, where the spine states
+your session* in `skills/looper/plugins/looper/skills/grove/SKILL.md`, where the spine states
 that the mandate is authoritative and that the stated VCS is definitive.
 `the_spine_carries_the_two_rules_the_core_sheds` is the assertion, and it is one
 of the six tests in the file that never compose anything — which is why it is
@@ -319,7 +319,7 @@ also one that passes in a workspace copy with no jj repository in it.
 enumeration shows which.** Counted across all 279 lines, the block carries
 **nineteen** citations to a document or an anchored record: seven to
 `docs/specs/module-decomposition.md`, naming four distinct decisions (4, 5, 9 and
-10); two each to `plugins/grove/skills/grove/SKILL.md`,
+10); two each to `skills/looper/plugins/looper/skills/grove/SKILL.md`,
 `docs/specs/codex-skill-provisioning.md`, `crates/grove-loop/tests/prompt.rs`
 and `docs/ARCHITECTURE.md` anchors; one each to
 `docs/adr/homebrew-installs-skills-and-ravel-delivers-them.md` and
@@ -327,7 +327,7 @@ and `docs/ARCHITECTURE.md` anchors; one each to
 `docs/common-loading-acceptance-record.md`; and one to a methodology rule id.
 `claude-force-stop-report-k136` added the record citation to a count of
 eighteen. `grove-skill-mandate-k22` kept that count, but changed three
-citations. The two to `plugins/grove/README.md` and one to the spine went with the
+citations. The two to `skills/looper/README.md` and one to the spine went with the
 fixed namespace, and the delivery decision and specification replaced them. Two grove task keys — `prompt-names-the-kind-k18`
 and `open-kind-k20` — date changes rather than cite arguments, and one code span
 names a module this workspace no longer has; both fall outside that count and are
@@ -359,7 +359,7 @@ it is gone.
 the point.** The prompt names a `grove-<kind>` skill, and whether a machine
 supplies it depends on the delivery route the user chose. The binary reads
 neither route. What a `cargo test` can reach is the *shipped* set — this working
-tree's own `plugins/grove` — and that is where the assertion lives:
+tree's own `skills/looper/plugins/looper` — and that is where the assertion lives:
 `every_kind_names_a_skill_the_plugin_ships` walks the plugin's own skill
 directories, asserts that every one but the bare `grove` spine is a
 `grove-<kind>`, and then checks that the name `skill_name` renders for each of
@@ -954,7 +954,7 @@ is on* is where a session meets it.
 **The record naming that rule once did not resolve, and it was the one address in
 the block no instrument checks.** The comment attributes the shed clause to
 `stated-vcs-is-definitive`, and the methodology's rule inventory —
-`plugins/grove/conformance/rules.tsv`, 182 rows whose ids are unique across the
+`skills/looper/plugins/looper/conformance/rules.tsv`, 182 rows whose ids are unique across the
 file — carries exactly that id, owned by `grove/SKILL.md`. As this chapter first
 read it the comment spelled it `skill-stated-vcs-is-definitive`, and no id in the
 inventory begins with `skill-`. So the claim was true twice over — the rule

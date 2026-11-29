@@ -77,7 +77,7 @@ class](restatement-declares-its-class.md).
 
 Each pack's `conformance/rules.tsv` holds the inventory of the rules that the
 pack's files own, with each rule's owner, class, load predicate and test. Core's
-inventory is `plugins/grove/conformance/rules.tsv`. `plugins/grove/conformance.sh`
+inventory is `skills/looper/plugins/looper/conformance/rules.tsv`. `skills/scripts/conformance.sh`
 enforces a pack's inventory alone, and the inventories of core and the supplied
 packs together. The [external pack contract](../specs/external-pack-contract.md)
 states both checks.
@@ -134,7 +134,7 @@ else can be static. Every other rule states the file whose sentence triggers
 it. The **cross-file** records form a graph of edges, and each chain must end at
 a static path.
 
-That graph is the **composed loaded path**. `plugins/grove/conformance.sh`
+That graph is the **composed loaded path**. `skills/scripts/conformance.sh`
 computes it as the closure of what the shipped files actually name by path or
 load by name, across the supplied packs. A rule whose
 chain does not reach a static path ships, but it is deleted in effect. When this

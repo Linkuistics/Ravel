@@ -103,7 +103,6 @@ echo "check: rustfmt  $(command -v rustfmt || echo '(not found)') — $(rustfmt 
 
 run_check "cargo fmt" cargo fmt --all --check
 run_check "shellcheck" shellcheck \
-  plugins/grove/conformance.sh plugins/grove/conformance.test.sh \
   scripts/check.sh scripts/check-figures.sh scripts/check-packs.sh scripts/check-packs.test.sh scripts/pack-record.sh scripts/pinned-bun.sh scripts/ravel-policy-typecheck.sh scripts/ravel-policy-typecheck.test.sh scripts/release-publish.sh scripts/release.test.sh \
   scripts/release-prepare.sh scripts/release-prepare.test.sh \
   scripts/release-notes.sh \
@@ -125,12 +124,13 @@ run_check "shellcheck" shellcheck \
   scripts/catalogue-scoping.sh \
   scripts/catalogue-merge-sites.sh
 run_check "cargo clippy" cargo clippy --workspace --all-targets
-run_check "conformance" bash plugins/grove/conformance.sh
-run_check "conformance suite" bash plugins/grove/conformance.test.sh
-# Each external pack that plugins/packs.json records, at its exact commit, alone
-# and in the aggregate with this tree. docs/specs/external-pack-contract.md, "The
-# checker without a copy", makes it a principal check. The first run needs the
-# network, and later runs reuse target/external-packs/.
+# Grove's core skills and the conformance runner are in the Ravel repository's
+# skills/ directory. The check of the skill folder skills/looper runs the runner
+# over core and runs the runner's controls, and the root check runs that check.
+# Each pack that plugins/packs.json records, from its skill folder in the Ravel
+# repository, alone and in the aggregate with core.
+# docs/specs/external-pack-contract.md, "The checker without a copy", makes it a
+# principal check.
 run_check "external packs" task check:packs
 run_check "external pack controls" bash scripts/check-packs.test.sh
 run_check "release preparation" bash scripts/release-prepare.test.sh

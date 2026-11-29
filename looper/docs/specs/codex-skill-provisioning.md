@@ -630,36 +630,36 @@ subjects and do not require retaining the earlier runtime today.
 ### The pack record and the release
 
 Grove's record of the packs is `plugins/packs.json`. Each member is keyed by
-its source ID and holds `url`, `path` and `sha`. They are the public Git URL of
-the pack, its source directory and a full commit ID. The record names the five
-domain packs and nothing else.
+its source ID and holds `path`, the pack's source directory relative to the
+root of the Ravel repository. The record names the five domain packs and
+nothing else. Before the second merge stage, each member held a public Git
+URL and a full commit ID, because each pack had its own repository.
 [The checker without a copy](external-pack-contract.md#the-checker-without-a-copy)
 states how `task check:packs` reads it.
 
-The release takes the packs from that record:
+The release takes every skill source from the tree that it builds:
 
 1. The release runs `scripts/check.sh`, and with it `check:packs`, before the
    cut.
-2. The archive build uses the plain checkout of each `sha` that `check:packs`
-   uses, under the same isolation and reuse rule.
-3. It copies each pack's source directory to `share/ravel/skills/<source-id>/`.
-4. It copies `plugins/grove` of the tagged tree to
+2. It copies each pack's source directory to `share/ravel/skills/<source-id>/`.
+3. It copies `skills/looper/plugins/looper` to
    `share/ravel/skills/grove-core/`.
-5. It copies the two marketplace files to the archive's root.
-6. It checks each archive against the archive manifest, which lists each
+4. It copies the two marketplace files to the archive's root.
+5. It checks each archive against the archive manifest, which lists each
    copied file with its Git mode.
 
-Each archive copy keeps executable bits and links. The formula moves those
-sources into `libexec/skill-sources/` and creates the relative directory
-symlinks under `share/ravel/skills/`. It installs the two dot directories at
-the keg root, beside the executables and `libexec/`. A cut changes only
-`CHANGELOG.md`, so the `grove-core` bytes of a release equal those of its
-candidate.
+Each source's files are the files that Git tracks under its directory, and the
+untracked files that no ignore rule matches. Each archive copy keeps
+executable bits and links. The formula moves those sources into
+`libexec/skill-sources/` and creates the relative directory symlinks under
+`share/ravel/skills/`. It installs the two dot directories at the keg root,
+beside the executables and `libexec/`. A cut changes only `CHANGELOG.md`, so
+the skill bytes of a release equal those of its candidate.
 
-A change to a pack reaches users in four steps. The pack publishes a commit. A
-Grove change records that commit. `check:packs` passes. `task release:patch`
-publishes Grove. A pack change that breaks core follows the expand and contract
-steps of the external pack contract.
+Grove's release tasks still assume that Grove owns the root of its
+repository, and Grove v22.15.0 is the last Grove release. `pack-shipping-k12`
+settles how Ravel ships these programs and skills, and whether the source ID
+`grove-core` becomes `looper` there.
 
 ### The retired marketplace
 

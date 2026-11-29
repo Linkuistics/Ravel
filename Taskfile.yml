@@ -14,6 +14,7 @@ tasks:
     cmds:
       - mise exec -C launcher -- task check
       - mise exec -C looper -- task check
+      - mise exec -C skills/looper -- task check
       - mise exec -C skills/requirements -- task check
       - mise exec -C skills/engineering -- task check
       - mise exec -C skills/research -- task check

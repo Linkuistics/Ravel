@@ -692,8 +692,9 @@ book from re-describing it.
 ### The workspace root manifest, and the methodology plugin
 
 The root `Cargo.toml` belongs to no crate and is excluded from every book's corpus
-by the campaign's frozen-corpus rule. `plugins/grove/` is in no crate and
-therefore in no book; chapter 5 names it as one of the repository's two products
+by the campaign's frozen-corpus rule. Grove's core skills, now
+`skills/looper/` of the Ravel repository, are in no crate and therefore in no
+book; chapter 5 names it as one of the repository's two products
 and stops.
 
 ## What this brief does not settle

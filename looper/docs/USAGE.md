@@ -942,7 +942,7 @@ it autonomously. Both are verbs, and
 [the verbs section](#usage-tree-verbs) works them.
 
 The runtime methodology's spine is the **`grove` plugin**'s
-[`plugins/grove/skills/grove/SKILL.md`](../plugins/grove/skills/grove/SKILL.md).
+[`skills/looper/plugins/looper/skills/grove/SKILL.md`](../../skills/looper/plugins/looper/skills/grove/SKILL.md).
 That plugin and the five domain packs ship one `grove-<kind>` skill per session
 kind. A launch prompt names the one skill this session's kind needs. On the
 directory route, the session reads it from a source that Ravel lists. On a
@@ -1767,7 +1767,7 @@ review was required.
 Both are yours rather than the session's — a session *is* the LLM and cannot
 perform either on itself. The session-facing counterparts are already in the
 methodology: naming the trade-off you want input on
-([`plugins/grove/skills/grove/references/execute.md`](../plugins/grove/skills/grove/references/execute.md))
+([`skills/looper/plugins/looper/skills/grove/references/execute.md`](../../skills/looper/plugins/looper/skills/grove/references/execute.md))
 and giving a recommended answer per question
 ([`grove-requirements/grilling.md`](https://github.com/Linkuistics/RequirementsSkills/blob/main/plugins/requirements/skills/grove-requirements/grilling.md)
 in RequirementsSkills).

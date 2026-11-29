@@ -176,7 +176,7 @@ function extract_references(i, lines, n,   k, line, parts, m, j, seen) {
 
 # extract_loads: each directed load, in the order of the text, once per file.
 # The match rules are those of "References between skills" in
-# `docs/specs/external-pack-contract.md`. A paragraph is the unit, so a phrase
+# `looper/docs/specs/external-pack-contract.md`. A paragraph is the unit, so a phrase
 # can wrap across a line break. A fenced block, a block quote and an HTML
 # comment hold no directed load, because an example or a quotation of the
 # phrase is not an edge.

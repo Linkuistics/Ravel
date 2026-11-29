@@ -1,7 +1,13 @@
 # `grove` — the methodology, as skills
 
+This folder holds Grove's core skills, the skill source `looper`. The Looper
+is Grove's programs, in `looper/` of this repository, and these skills drive
+it. The source ID was `grove-core` until the second merge stage. Grove
+v22.15.0 still installs these skills as `grove-core`, and `pack-shipping-k12`
+settles when users receive the source `looper`.
+
 Homebrew installs Grove's methodology with Grove, and Ravel delivers it to each
-session ([`../README.md`](../README.md)). The `grove` binary installs no skills.
+session ([`looper/plugins/README.md`](../../looper/plugins/README.md)). The `grove` binary installs no skills.
 The methodology has one shared **spine** skill, with one `grove-<kind>` skill
 beside it for each session kind. **A kind exists iff a skill of that name
 exists**, so core's set is whatever `skills/` holds. External packs such as
@@ -10,7 +16,7 @@ a list of kinds, and no assertion counts them.
 
 Prose here describes the current set. Machinery holds no such set.
 
-The separate [`configure-grove`](skills/configure-grove/SKILL.md) operator skill
+The separate [`configure-grove`](plugins/looper/skills/configure-grove/SKILL.md) operator skill
 maintains the owner's Ravel policy, its settings and a checkout's
 choice file. Its name
 does not use the `grove-<kind>` prefix because it is not a lifecycle task kind.
@@ -19,8 +25,8 @@ does not use the `grove-<kind>` prefix because it is not a lifecycle task kind.
 |---|---|
 | skills | `grove` — the shared spine — and one `grove-<kind>` per kind |
 | installation | Grove's formula stores `libexec/skill-sources/grove-core/` and exposes it through the relative directory symlink `share/ravel/skills/grove-core` |
-| conformance | [`conformance.sh`](conformance.sh) and its engine [`conformance.awk`](conformance.awk), with the controls in [`conformance.test.sh`](conformance.test.sh) |
-| design | [`../../docs/specs/module-decomposition.md`](../../docs/specs/module-decomposition.md), decision 11 and test seam 4 |
+| conformance | [`conformance.sh`](../scripts/conformance.sh) and its engine [`conformance.awk`](../scripts/conformance.awk), with the controls in [`conformance.test.sh`](../scripts/conformance.test.sh) |
+| design | [`looper/docs/specs/module-decomposition.md`](../../looper/docs/specs/module-decomposition.md), decision 11 and test seam 4 |
 
 ## What the spine holds, and what it does not
 
@@ -43,9 +49,9 @@ file is:
 <!-- tc: pending because the conversion has not reached this part of the document -->
 
 **Nowhere twice**, which is what
-[`corpus-rules-have-one-owner`](../../docs/adr/corpus-rules-have-one-owner.md)
+[`corpus-rules-have-one-owner`](../../looper/docs/adr/corpus-rules-have-one-owner.md)
 and
-[`restatement-declares-its-class`](../../docs/adr/restatement-declares-its-class.md)
+[`restatement-declares-its-class`](../../looper/docs/adr/restatement-declares-its-class.md)
 make checkable.
 
 So the spine carries `SKILL.md`, the seven format documents, the seven shared
@@ -95,7 +101,7 @@ diagram viewer moved with `grove-design` to DesignSkills.
 
 ## The second hop is not measured, and that is the open gap
 
-[`../../docs/research/wording-micro-test.md`](../../docs/research/wording-micro-test.md)
+[`looper/docs/research/wording-micro-test.md`](../../looper/docs/research/wording-micro-test.md)
 measured **one** hop: a prompt naming one target, and whether the session loaded
 it. Nothing measures the second hop — from a `grove-<kind>` skill to the spine it
 directs a load of.
@@ -113,7 +119,7 @@ have just found the case, this paragraph is what you are reopening.
 
 ## One copy, and where it lives
 
-`plugins/grove/skills/` is the authoritative methodology source. There is no
+`skills/looper/plugins/looper/skills/` is the authoritative methodology source. There is no
 separately authored copy, and no binary embeds one. Grove releases up to 22.8
 embedded a build-time snapshot for Codex provisioning; later releases removed it
 and leave its installed output unchanged.
@@ -146,13 +152,13 @@ parameter to policy; naming the session belongs to the methodology.
 
 ## Installing
 
-Homebrew installs this plugin directory with Grove, at
+Homebrew installs this skill source with Grove, at
 `libexec/skill-sources/grove-core/` of the keg. A relative directory symlink
 at `share/ravel/skills/grove-core` exposes it to Homebrew. Homebrew links that entry into Ravel's
 default skill directory, `$(brew --prefix)/share/ravel/skills/`. Ravel 2.0
 reads it there with no settings and delivers it to each session. `brew install`
 and `brew upgrade` are the whole setup. Grove ships no manual installer, and no
-marketplace lists this plugin.
+marketplace lists this source.
 
 <!-- tc: pending because the conversion has not reached this part of the document -->
 
@@ -164,7 +170,7 @@ name*) — so the native spelling of the spine there is `grove:grove`, and a
 kind's skill is `grove:grove-<kind>`. These are examples of that native
 spelling. The skills here never write it; see
 [the names a skill writes](#the-names-a-skill-writes).
-See [Codex skills that earlier Grove releases installed](../README.md#install--codex)
+See [Codex skills that earlier Grove releases installed](../../looper/plugins/README.md#install--codex)
 for the links that Grove 22.8 and earlier wrote.
 
 Every skill here declares `harnesses: [any]`. No installer reads the key now,
@@ -201,12 +207,12 @@ prompt therefore names one bare target in one imperative:
 > `grove-<kind>` is actually installed. Do not assume one.
 
 That keeps the element
-[`../../docs/research/wording-micro-test.md`](../../docs/research/wording-micro-test.md)
+[`looper/docs/research/wording-micro-test.md`](../../looper/docs/research/wording-micro-test.md)
 measured as load-bearing: one imperative names one target, so the session
 performs no selection and has nothing to defer. Grove has no branch on the
 harness and no kind-to-plugin map. Before the first pack move, the prompt also
 spelled `grove:grove-<kind>`. That fixed alias would name nothing after a move,
-so the [delivery contract](../../docs/specs/codex-skill-provisioning.md#launch-and-compatibility)
+so the [delivery contract](../../looper/docs/specs/codex-skill-provisioning.md#launch-and-compatibility)
 removed it.
 
 The same instruction loads the skill first after any mandatory guidance. It
@@ -222,7 +228,7 @@ The skill text follows the same rule as the prompt. A skill names every other
 skill by its bare name. It writes "Load the `grove` skill" for a directed load,
 and "the `codebase-design` skill" for a citation of a craft skill. It writes no
 plugin-qualified name, as rule 2 of "References between skills" in
-[the external pack contract](../../docs/specs/external-pack-contract.md)
+[the external pack contract](../../looper/docs/specs/external-pack-contract.md)
 requires. A later pack move changes the plugin of a skill, and a qualified name
 then addresses nothing.
 
@@ -240,7 +246,7 @@ unclassified one.
 ## Conformance
 
 `conformance.sh` is the methodology's delivery assertion
-([`behavioural-coverage-asserts-delivery`](../../docs/adr/behavioural-coverage-asserts-delivery.md)).
+([`behavioural-coverage-asserts-delivery`](../../looper/docs/adr/behavioural-coverage-asserts-delivery.md)).
 It is the only standing instrument for that rule. `plugin-kind-skills-k17` and
 `delete-provisioning-k19` deleted the Rust suites that measured the old embedded
 corpus. The runner has no dependencies. Its bash front end reads the arguments
@@ -248,13 +254,17 @@ and lists the packs, the skills and the files. The awk program
 `conformance.awk` beside it does the checks.
 
 ```
-./plugins/grove/conformance.sh          # core alone
-./plugins/grove/conformance.test.sh     # the controls over the runner
+skills/scripts/conformance.sh          # core alone
+skills/scripts/conformance.test.sh     # the controls over the runner
 ```
 
-A pack is a source directory that holds `skills/` and `conformance/rules.tsv`.
-Core is this plugin. The
-[external pack contract](../../docs/specs/external-pack-contract.md#conformance)
+The runner lives in the skills directory's own `scripts/`, because the check of
+each skill folder runs it. This folder's `task check` runs both commands, and
+the root `check` runs that task. A pack is a source directory that holds
+`skills/` and `conformance/rules.tsv`. Core is this folder's source directory,
+`plugins/looper`. The
+
+[external pack contract](../../looper/docs/specs/external-pack-contract.md#conformance)
 owns the inputs and the checks of each mode. The runner reads directories and
 runs no VCS command.
 
@@ -287,26 +297,28 @@ lists each one, and the aggregate resolves it. The run does not fail on it.
 
 ### The pack-facing invocation
 
-A pack runs Grove's runner from a checkout of Grove at the commit that the
-pack records. It does not copy the runner. The contract's
-[checker without a copy](../../docs/specs/external-pack-contract.md#the-checker-without-a-copy)
-names the Taskfile variables and tasks. From the root of the pack's repository,
-the two runs are:
+A pack runs the shared runner from this repository, and it does not copy the
+runner. The contract's
+[checker without a copy](../../looper/docs/specs/external-pack-contract.md#the-checker-without-a-copy)
+names the tasks. From the pack's folder, such as `skills/research`, the two
+runs are:
 
 ```
-"<grove checkout>/plugins/grove/conformance.sh" --pack plugins/research --alone
-"<grove checkout>/plugins/grove/conformance.sh" --pack plugins/research
+../scripts/conformance.sh --pack plugins/research --alone
+../scripts/conformance.sh --pack plugins/research
 ```
 
-The second run reads core's skills and manifest from the same checkout, so one
-record gives the checker and core's content at one revision. The pack's
+The second run reads core's skills and manifest from this folder. So one
+working tree gives the checker, core's content and the pack together.
+
+The pack's
 optional `conformance/removed-paraphrases.tsv` lists the retired paraphrases of
 its rules. Exit status 0 means that each assertion holds, 1 means that an
 assertion failed, and 2 means bad usage.
 
 ### The manifests
 
-Core's inventory is [`conformance/rules.tsv`](conformance/rules.tsv). It was
+Core's inventory is [`conformance/rules.tsv`](plugins/looper/conformance/rules.tsv). It was
 transcribed from `docs/specs/corpus-rule-ownership.md`, which went with
 `content/` at `delete-provisioning-k19`. The file is now the inventory itself,
 so a row changes here alone. The header of the file describes each column and
@@ -326,7 +338,7 @@ after its owner moved to another pack would otherwise pass in silence.
 - The single-source sweep is **phrase-scoped**. A paraphrase, a second
   statement of the same rule in other words, reads clean. Core's three known
   paraphrases are in
-  [`conformance/removed-paraphrases.tsv`](conformance/removed-paraphrases.tsv).
+  [`conformance/removed-paraphrases.tsv`](plugins/looper/conformance/removed-paraphrases.tsv).
   Nothing claims that no fourth exists.
 - **One** row is delivered by the **driver**, not by a skill: the final ending
   command of the launch prompt, which `${prompt}` states for each kind. Its

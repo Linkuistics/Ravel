@@ -85,7 +85,8 @@ use std::path::{Path, PathBuf};
 // ---------------------------------------------------------------------------
 // The surfaces
 
-const TASK_FORMAT: &str = include_str!("../../../plugins/grove/skills/grove/TASK-FORMAT.md");
+const TASK_FORMAT: &str =
+    include_str!("../../../../skills/looper/plugins/looper/skills/grove/TASK-FORMAT.md");
 // The spine's `SKILL.md` is deliberately not a surface here. It carried the
 // kind-routing table until `plugin-spine-k16`, which is why the taxonomy claims
 // below used to be asserted over it as well; it now holds no list of kinds and
@@ -96,7 +97,7 @@ const TASK_FORMAT: &str = include_str!("../../../plugins/grove/skills/grove/TASK
 /// kinds a summarising surface must spell out rather than derive lives in the
 /// file that condition routes to.
 const EXECUTE_REFERENCE: &str =
-    include_str!("../../../plugins/grove/skills/grove/references/execute.md");
+    include_str!("../../../../skills/looper/plugins/looper/skills/grove/references/execute.md");
 
 /// The repository root. It was `CARGO_MANIFEST_DIR` while every test lived in
 /// one package; `loop-crate-verbs-k21` split them across two, so the marker is
@@ -115,7 +116,7 @@ fn manifest_dir() -> PathBuf {
 /// whose token is not well-formed panics rather than being skipped — a silently
 /// dropped kind is a sweep that shrinks without saying so.
 fn shipped_kinds() -> Vec<String> {
-    let mut kinds: Vec<String> = fs::read_dir(manifest_dir().join("plugins/grove/skills"))
+    let mut kinds: Vec<String> = fs::read_dir(support::core_source_dir().join("skills"))
         .expect("the plugin must ship a skills directory")
         .map(|entry| entry.expect("readable directory entry"))
         .filter(|entry| entry.path().is_dir())
@@ -147,8 +148,9 @@ fn shipped_kinds() -> Vec<String> {
 /// **The subject moved at `delete-provisioning-k19`, and the claims did not.**
 /// This used to walk `content/`, the corpus the binary embedded and swept into
 /// three personal skill directories. The binary writes no directory now; the
-/// same corpus is `plugins/grove/skills/`, installed the way every other skill
-/// in this repo is. Every sweep below asks what the methodology a session reads
+/// same corpus is the `skills/` of Grove's core skill source,
+/// `skills/looper/plugins/looper` in the Ravel repository, installed the way
+/// every other skill is. Every sweep below asks what the methodology a session reads
 /// says, which is a question about these bytes wherever they are delivered from.
 fn shipped_markdown() -> Vec<(PathBuf, String)> {
     fn walk(path: &Path, out: &mut Vec<(PathBuf, String)>) {
@@ -166,13 +168,15 @@ fn shipped_markdown() -> Vec<(PathBuf, String)> {
         if path.extension().is_some_and(|extension| extension == "md") {
             let text = fs::read_to_string(path)
                 .unwrap_or_else(|error| panic!("reading {}: {error}", path.display()));
-            let relative = path.strip_prefix(manifest_dir()).unwrap_or(path);
+            let relative = path
+                .strip_prefix(support::core_source_dir())
+                .unwrap_or(path);
             out.push((relative.to_path_buf(), text));
         }
     }
 
     let mut out = Vec::new();
-    walk(&manifest_dir().join("plugins/grove/skills"), &mut out);
+    walk(&support::core_source_dir().join("skills"), &mut out);
     assert!(
         out.len() > 3,
         "the walk found {} shipped methodology files — a mis-scoped walk reports \

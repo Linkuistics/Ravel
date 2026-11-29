@@ -121,14 +121,14 @@ Unwinding panics restore it before they print their diagnostic. See
 
 Grove's formula installs six skill sources. Each is one Ravel source:
 
-| Source | Repository | Content |
+| Source | Location | Content |
 | --- | --- | --- |
-| `grove-core` | This repository, [`plugins/grove`](plugins/grove/README.md) | Grove's methodology: the spine, the kinds of core and `configure-grove` |
-| `requirements` | [RequirementsSkills](https://github.com/Linkuistics/RequirementsSkills) | The requirements kinds. The first leaf of a fresh grove is a `requirements` leaf |
-| `design` | [DesignSkills](https://github.com/Linkuistics/DesignSkills) | The design kinds, and the craft skills `decision-records`, `codebase-design`, `cli-tool-design` and `model-led-development` |
-| `engineering` | [EngineeringSkills](https://github.com/Linkuistics/EngineeringSkills) | The impl and prototype kinds, and the craft skills: six `coding-style-*` skills, `using-codebase-memory`, `simplify-project` and `doubt-driven-development` |
-| `research` | [ResearchSkills](https://github.com/Linkuistics/ResearchSkills) | The research kinds |
-| `writing` | [WritingSkills](https://github.com/Linkuistics/WritingSkills) | The editorial kinds `draft`, `copy-edit`, `art` and `proof`, and the craft skills `technical-communication` and `writing-code-walkthroughs` |
+| `grove-core` | The Ravel repository, [`skills/looper`](../skills/looper/README.md) | Grove's methodology: the spine, the kinds of core and `configure-grove` |
+| `requirements` | The Ravel repository, [`skills/requirements`](../skills/requirements/README.md) | The requirements kinds. The first leaf of a fresh grove is a `requirements` leaf |
+| `design` | The Ravel repository, [`skills/design`](../skills/design/README.md) | The design kinds, and the craft skills `decision-records`, `codebase-design`, `cli-tool-design` and `model-led-development` |
+| `engineering` | The Ravel repository, [`skills/engineering`](../skills/engineering/README.md) | The impl and prototype kinds, and the craft skills: six `coding-style-*` skills, `using-codebase-memory`, `simplify-project` and `doubt-driven-development` |
+| `research` | The Ravel repository, [`skills/research`](../skills/research/README.md) | The research kinds |
+| `writing` | The Ravel repository, [`skills/writing`](../skills/writing/README.md) | The editorial kinds `draft`, `copy-edit`, `art` and `proof`, and the craft skills `technical-communication` and `writing-code-walkthroughs` |
 
 Grove's release takes each pack at the commit that Grove's pack check accepted. A
 change to a pack therefore reaches users through a Grove release.
@@ -210,7 +210,7 @@ rules and the layout of each source.
 - [Releasing](docs/RELEASING.md) — cutting a version, publishing release
   archives, and updating the Homebrew tap.
 - [Grove vocabulary](CONTEXT.md) and the [context map](CONTEXT-MAP.md).
-- [Runtime agent methodology](plugins/grove/skills/grove/SKILL.md) and its
+- [Runtime agent methodology](../skills/looper/plugins/looper/skills/grove/SKILL.md) and its
   adjacent format guides.
 - [Skill plugin documentation](plugins/README.md).
 - [Technical communication](https://github.com/Linkuistics/WritingSkills/blob/main/docs/TECHNICAL-COMMUNICATION.md)

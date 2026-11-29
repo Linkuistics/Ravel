@@ -156,10 +156,9 @@ that the checks call, from `skills/mise.toml`:
 mise exec -- task check
 ```
 
-The conformance checks use Grove's conformance runner from a plain Git checkout
-of Grove, under `.cache/grove/`. The `Taskfile.yml` variable `GROVE_COMMIT`
-names that Grove commit. The variable `GROVE_REPOSITORY` names the public Grove
-repository.
+The conformance checks use the shared conformance runner
+`skills/scripts/conformance.sh` and Grove's core skills in `skills/looper`.
+Both are in this repository, so a check needs no checkout and no network.
 
 - `task check:tc-checker` runs the self-test of the checker `ste-lint.py`.
 - `task check:tc-hook-lint` runs ShellCheck on the hook guard `tc-hook`.
@@ -177,12 +176,9 @@ copy of the skill. A session on a fake Claude Code then runs the hooks that
 Ravel declares. Its controls mutate copies of the packs, and each control must
 fail.
 
-`GROVE_COMMIT` names Grove commit `ca7f6c685209da7d0d86a4f8b51fad06114115ef`.
-That commit adds the document contract, the figure contract and the house
-style to Grove's spine, and the stage skills read them. It is later than the
-commits that removed Grove's copies of the editorial skills, the craft skills,
-their hooks and their documents. The pack passes alone. The aggregate reads
-each editorial skill and each moved rule once.
+Grove's spine in `skills/looper` holds the document contract, the figure
+contract and the house style, and the stage skills read them. The pack passes
+alone. The aggregate reads each editorial skill and each moved rule once.
 
 ## Tool requirements
 
@@ -235,8 +231,8 @@ it.
 
 Grove commit `31ec9117c9dacfe993e80313addd432f2930d679` removed Grove's copies
 of the editorial files. Grove commit `4cfac62958815219ba5a71941674244a05ff9b56` removed Grove's copies of the
-craft skills, the hooks and the moved documents. `GROVE_COMMIT` names a later
-commit, which keeps both removals.
+craft skills, the hooks and the moved documents. Grove's core in
+`skills/looper` keeps both removals.
 
 The move changed the first two paragraphs of each kind skill. The first
 paragraph is now the opening of Grove's external pack contract, and the second

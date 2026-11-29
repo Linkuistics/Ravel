@@ -52,53 +52,47 @@ fail() {
   exit 1
 }
 
-# Fixture skill sources, so that these cases need no network and no checkout
-# of the recorded packs: a core repository and two pack repositories, each
-# with an executable and a link. Core has an ignored file, which no archive
-# holds, and an untracked file, which a working copy's archive holds. A pack
-# has a file outside its source directory, which no archive holds.
+# Fixture skill sources, so that these cases need no network and do not read
+# the real skill folders: one repository in the Ravel layout, with core and two
+# packs as folders under skills/, each with an executable and a link. Core has
+# an ignored file, which no archive holds, and an untracked file, which a
+# working copy's archive holds. A pack has a file outside its source directory,
+# which no archive holds.
 fixture="$scratch/sources"
-fixture_repo() {
-  pack_git init -q "$1"
-  pack_git -C "$1" add -A
-  pack_git -C "$1" commit -qm fixture
-}
-mkdir -p "$fixture/core/plugins/grove/skills/grove" "$fixture/core/plugins/grove/__pycache__"
-printf '# grove\n' >"$fixture/core/plugins/grove/skills/grove/SKILL.md"
-printf '#!/bin/sh\n' >"$fixture/core/plugins/grove/conformance.sh"
-chmod +x "$fixture/core/plugins/grove/conformance.sh"
-ln -s SKILL.md "$fixture/core/plugins/grove/skills/grove/alias.md"
-printf '__pycache__/\n' >"$fixture/core/.gitignore"
-fixture_repo "$fixture/core"
-printf 'ignored\n' >"$fixture/core/plugins/grove/__pycache__/cache.pyc"
-printf 'untracked\n' >"$fixture/core/plugins/grove/untracked.md"
+repo="$fixture/repo"
+core="$repo/skills/looper/plugins/looper"
+mkdir -p "$core/skills/grove" "$core/__pycache__"
+printf '# grove\n' >"$core/skills/grove/SKILL.md"
+printf '#!/bin/sh\n' >"$core/run.sh"
+chmod +x "$core/run.sh"
+ln -s SKILL.md "$core/skills/grove/alias.md"
+printf '__pycache__/\n' >"$repo/.gitignore"
 for pack in alpha beta; do
-  mkdir -p "$fixture/$pack/plugins/$pack/skills/$pack" "$fixture/$pack/plugins/$pack/craft/craft-$pack"
-  printf '# %s\n' "$pack" >"$fixture/$pack/plugins/$pack/skills/$pack/SKILL.md"
-  printf '# craft\n' >"$fixture/$pack/plugins/$pack/craft/craft-$pack/SKILL.md"
-  printf '#!/bin/sh\n' >"$fixture/$pack/plugins/$pack/run.sh"
-  chmod +x "$fixture/$pack/plugins/$pack/run.sh"
-  ln -s "../skills/$pack/SKILL.md" "$fixture/$pack/plugins/$pack/craft/link.md"
-  printf 'outside\n' >"$fixture/$pack/README.md"
-  fixture_repo "$fixture/$pack"
+  mkdir -p "$repo/skills/$pack/plugins/$pack/skills/$pack" "$repo/skills/$pack/plugins/$pack/craft/craft-$pack"
+  printf '# %s\n' "$pack" >"$repo/skills/$pack/plugins/$pack/skills/$pack/SKILL.md"
+  printf '# craft\n' >"$repo/skills/$pack/plugins/$pack/craft/craft-$pack/SKILL.md"
+  printf '#!/bin/sh\n' >"$repo/skills/$pack/plugins/$pack/run.sh"
+  chmod +x "$repo/skills/$pack/plugins/$pack/run.sh"
+  ln -s "../skills/$pack/SKILL.md" "$repo/skills/$pack/plugins/$pack/craft/link.md"
+  printf 'outside\n' >"$repo/skills/$pack/README.md"
 done
-alpha_sha="$(pack_git -C "$fixture/alpha" rev-parse HEAD)"
-beta_sha="$(pack_git -C "$fixture/beta" rev-parse HEAD)"
+pack_git init -q "$repo"
+pack_git -C "$repo" add -A
+pack_git -C "$repo" commit -qm fixture
+printf 'ignored\n' >"$core/__pycache__/cache.pyc"
+printf 'untracked\n' >"$core/untracked.md"
 cat >"$fixture/packs.json" <<EOF
-{"alpha": {"url": "$fixture/alpha", "path": "plugins/alpha", "sha": "$alpha_sha"},
- "beta": {"url": "$fixture/beta", "path": "plugins/beta", "sha": "$beta_sha"}}
+{"alpha": {"path": "skills/alpha/plugins/alpha"},
+ "beta": {"path": "skills/beta/plugins/beta"}}
 EOF
-pack_checkout "$fixture/cache/alpha/$alpha_sha" "$fixture/alpha" "$alpha_sha" >/dev/null
-pack_checkout "$fixture/cache/beta/$beta_sha" "$fixture/beta" "$beta_sha" >/dev/null
-ARCHIVE_CORE_REPO="$fixture/core"
+ARCHIVE_SOURCE_REPO="$repo"
 ARCHIVE_PACK_RECORD="$fixture/packs.json"
-ARCHIVE_PACK_CACHE="$fixture/cache"
 
 # The manifest gives each source file its path and Git mode.
 manifest="$(archive_manifest)"
 for line in \
   $'100644\tshare/ravel/skills/grove-core/skills/grove/SKILL.md' \
-  $'100755\tshare/ravel/skills/grove-core/conformance.sh' \
+  $'100755\tshare/ravel/skills/grove-core/run.sh' \
   $'120000\tshare/ravel/skills/grove-core/skills/grove/alias.md' \
   $'100644\tshare/ravel/skills/grove-core/untracked.md' \
   $'100644\tshare/ravel/skills/alpha/craft/craft-alpha/SKILL.md' \
@@ -339,32 +333,29 @@ mkdir "$scratch/archive/stage/stray"
 COPYFILE_DISABLE=1 tar -C "$scratch/archive/stage" --no-xattrs -cJf "$scratch/archive/$top.tar.xz" "$top" stray
 refused_archive "$top" "top level is not exactly $top/:"
 
-# The manifest reads each pack only from a clean checkout of its recorded sha.
-# A missing checkout, a changed checkout and a record that names another sha
-# each fail the check of a complete archive, naming the pack, and the copy
-# refuses too.
+# The manifest reads each source from the repository. A record whose pack
+# directory holds no file and a record that names core's ID each fail the check
+# of a complete archive, naming the cause, and the copy refuses too.
 stage_archive "$top"
 pack_fixture "$top"
-checkout="$fixture/cache/beta/$beta_sha"
-mv "$checkout" "$scratch/held"
-refused_archive "$top" 'the archive manifest cannot be listed; see above'
-grep -Fq "pack beta has no clean checkout of $beta_sha" "$scratch/archive/errors" ||
-  fail "a missing checkout was not named: $(cat "$scratch/archive/errors")"
-if copy_skill_sources "$scratch/refused-copy" 2>/dev/null; then
-  fail 'the sources were copied without a pack checkout'
-fi
-mv "$scratch/held" "$checkout"
-printf 'local\n' >"$checkout/plugins/beta/local.md"
-refused_archive "$top" 'the archive manifest cannot be listed; see above'
-rm "$checkout/plugins/beta/local.md"
-sed "s/$beta_sha/$alpha_sha/" "$fixture/packs.json" >"$fixture/other.json"
+cat >"$fixture/other.json" <<EOF
+{"alpha": {"path": "skills/alpha/plugins/alpha"},
+ "beta": {"path": "skills/absent/plugins/beta"}}
+EOF
 ARCHIVE_PACK_RECORD="$fixture/other.json"
 refused_archive "$top" 'the archive manifest cannot be listed; see above'
-grep -Fq "pack beta has no clean checkout of $alpha_sha" "$scratch/archive/errors" ||
-  fail "a record of another sha was not named: $(cat "$scratch/archive/errors")"
+grep -Fq "source beta holds no file under $repo/skills/absent/plugins/beta" "$scratch/archive/errors" ||
+  fail "an empty source directory was not named: $(cat "$scratch/archive/errors")"
+if copy_skill_sources "$scratch/refused-copy" 2>/dev/null; then
+  fail 'the sources were copied from a directory that holds no file'
+fi
+printf '{"grove-core": {"path": "skills/alpha/plugins/alpha"}}\n' >"$fixture/other.json"
+refused_archive "$top" 'the archive manifest cannot be listed; see above'
+grep -Fq "names grove-core, which is core's source ID" "$scratch/archive/errors" ||
+  fail "a record that names core's ID was not refused: $(cat "$scratch/archive/errors")"
 ARCHIVE_PACK_RECORD="$fixture/packs.json"
 assert_archive "$scratch/archive/$top.tar.xz" "$top" >"$scratch/archive/output" ||
-  fail "the restored checkout failed the manifest check: $(cat "$scratch/archive/output")"
+  fail "the restored record failed the manifest check: $(cat "$scratch/archive/output")"
 
 # A file with an extended attribute, as macOS marks most staged files. Packed
 # as bsdtar does by default, the archive gains an AppleDouble member that

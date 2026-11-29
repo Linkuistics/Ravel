@@ -4,17 +4,18 @@
 
 <!-- tc: on -->
 
-One plugin lives here: `grove`. It shares this repository with the Grove CLI,
-because the two change together
-([architecture](../docs/ARCHITECTURE.md#skills-monorepo)). Homebrew installs it
-with Grove as the Ravel source `grove-core`, and Ravel delivers it to each
-session. The Grove binary embeds and installs no skill.
+This directory holds Grove's pack record and the vocabulary of skill
+packaging. Grove's core skills live in the Ravel repository's `skills/looper/`,
+beside the other skill folders and the Looper
+([architecture](../docs/ARCHITECTURE.md#skills-monorepo)). Homebrew installs
+them with Grove as the Ravel source `grove-core`, and Ravel delivers them to
+each session. The Grove binary embeds and installs no skill.
 
 The five domain packs `requirements`, `design`, `engineering`, `research` and
-`writing` live in their own repositories. Grove's pack record,
-[`packs.json`](packs.json), names the commit of each pack that Grove's
-`task check:packs` accepted. Grove's formula installs each pack at that commit,
-beside `grove-core`. The `personal`, `testanyware`, `superpowers` and
+`writing` are skill folders of the Ravel repository too. Grove's pack record,
+[`packs.json`](packs.json), names the directory of each pack, and Grove's
+`task check:packs` checks each one. Grove's formula installs each pack from
+the tree of a release, beside `grove-core`. The `personal`, `testanyware`, `superpowers` and
 `quint-llm-kit` formulae install the other sources. Each source is a
 directory in Ravel's default skill directory,
 `$(brew --prefix)/share/ravel/skills/<source-id>`.
@@ -31,9 +32,10 @@ The vocabulary of authoring, packaging, triggering and installing a skill is in
 ## `grove` — the methodology, as skills
 
 Grove's own methodology: one shared `grove` spine skill, with one
-`grove-<kind>` skill per session kind beside it. The plugin tree is the
-authoritative copy, and Grove's release copies it into the keg. Its own
-[`grove/README.md`](grove/README.md) carries the fatness rule, the migration
+`grove-<kind>` skill per session kind beside it. The skill folder
+`skills/looper/` is the authoritative copy, and Grove's release copies it into
+the keg. Its own
+[`skills/looper/README.md`](../../skills/looper/README.md) carries the fatness rule, the migration
 ledger, and the dependency-free conformance runner that asserts delivery over the
 shipped skill set.
 
@@ -324,12 +326,12 @@ covers `grove-core` and the five domain packs. A version cut changes only
 candidate keg. A `version` that followed Grove's version would change those
 bytes at each cut and break that equality.
 
-The plugin manifests stay in their source directories as layout metadata. No
-route installs core or a pack through them. The hook adapters need theirs.
+The one skill form has no plugin manifest, so no source directory of core or
+of a domain pack holds one. The hook adapters need theirs.
 
-Grove's pack record `plugins/packs.json` names the commit of each domain pack.
-A pack change reaches users only when a Grove release records its new commit,
-as [Releasing](../docs/RELEASING.md#a-pack-change) states. The record names the
+Grove's pack record `plugins/packs.json` names the directory of each domain
+pack. A pack change reaches users only in a Grove release, as
+[Releasing](../docs/RELEASING.md#a-pack-change) states. The record names the
 five domain packs only. The `personal`, `testanyware`, `superpowers` and
 `quint-llm-kit` formulae each pin their own commit.
 

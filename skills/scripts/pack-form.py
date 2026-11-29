@@ -45,7 +45,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-PACKS = ("requirements", "engineering", "research", "writing", "design")
+PACKS = ("looper", "requirements", "engineering", "research", "writing", "design")
 RULES = "writing:technical-communication"
 RULES_DIR = Path("writing/plugins/writing/craft/technical-communication")
 EVENTS = ("session-start", "delegate-start", "prompt", "after-write", "reply",

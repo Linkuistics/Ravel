@@ -78,10 +78,9 @@ that the checks call, from `skills/mise.toml`:
 mise exec -- task check
 ```
 
-The checks use Grove's conformance runner from a plain Git checkout of Grove,
-under `.cache/grove/`. The `Taskfile.yml` variable `GROVE_COMMIT` names that
-Grove commit. The variable `GROVE_REPOSITORY` names the public Grove
-repository.
+The checks use the shared conformance runner `skills/scripts/conformance.sh`
+and Grove's core skills in `skills/looper`. Both are in this repository, so a
+check needs no checkout and no network.
 
 - `task check:conformance` checks the pack alone, then the aggregate of
   Grove's core and this pack.
@@ -105,8 +104,8 @@ it. The move changed the opening paragraph of each kind skill and added the
 frontmatter of the family skill. It changed no other text.
 
 Grove commit `57414e00cd876a9c0e1f8021786384ba7e368580` removed Grove's copies
-of these files. `GROVE_COMMIT` names that commit, so the aggregate check reads
-each research skill once.
+of these files. Grove's core in `skills/looper` keeps that removal, so the
+aggregate check reads each research skill once.
 
 ## Licence
 

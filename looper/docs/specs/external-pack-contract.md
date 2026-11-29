@@ -21,7 +21,7 @@ of its preamble.
 ## Problem
 
 Grove's methodology ships as one plugin in one repository. The spine, every
-kind skill and every family file are under `plugins/grove/skills/`. Several
+kind skill and every family file are under `skills/looper/plugins/looper/skills/`. Several
 mechanisms assume that one location:
 
 - The conformance runner reads one skills root. It expects the spine at
@@ -144,8 +144,8 @@ These facts bind the layout:
 - No Git attribute changes the bytes of a checkout, such as a filter or an
   end-of-line conversion.
 
-Core already has this shape. `plugins/grove/` is its source directory and its
-plugin root, with the root `skills`. One shape gives one form of Ravel record,
+Core already has this shape. `skills/looper/plugins/looper/` in the Ravel
+repository is its source directory, with the root `skills`. One shape gives one form of Ravel record,
 one form of marketplace entry and one form of runner input.
 
 The source directory is a subdirectory for three reasons:
@@ -380,7 +380,7 @@ moved state:
   `editorial.md`. It drops `research.md`. It names no family skill, because a
   rule of one family has the class `none` in the condition register. The list
   states no count of its files, so a later move changes only the list.
-- **The fatness rule of `plugins/grove/README.md`.** A rule that one family
+- **The fatness rule of `skills/looper/README.md`.** A rule that one family
   owns is one file. When one pack ships every kind of the family, the file is
   in that pack. In core it is a file in the spine's `references/`. In an
   external pack it is the pack's family skill. Otherwise the file is in the
@@ -444,7 +444,7 @@ disagree.
 
 #### Inputs
 
-The runner `plugins/grove/conformance.sh` keeps its current arguments and adds
+The runner `skills/scripts/conformance.sh` keeps its current arguments and adds
 two:
 
 | Argument | Meaning |
@@ -536,36 +536,34 @@ changes:
 
 #### The checker without a copy
 
-No pack copies Grove's runner. A pack's `Taskfile.yml` records two variables:
-
-| Variable | Value |
-| --- | --- |
-| `GROVE_REPOSITORY` | The Git URL of Grove. The default is `https://github.com/Linkuistics/grove.git` |
-| `GROVE_COMMIT` | The full commit ID of the Grove revision that the pack checks against |
+No pack copies Grove's runner. Since the second merge stage, the runner,
+Grove's core skills and every domain pack are in the Ravel repository. The
+runner is the shared tool `skills/scripts/conformance.sh`. Core is the skill
+folder `skills/looper`, and each domain pack is a skill folder beside it. So a
+check reads one working tree, and it needs no checkout and no network.
 
 The reusable tasks of a pack are these:
 
 | Task | Effect |
 | --- | --- |
-| `grove:checkout` | Makes a plain Git checkout of `GROVE_COMMIT` under `.cache/grove/<commit>`, with Git's global and system configuration off. It reuses that checkout only when its `HEAD` is the commit and `git status --porcelain --ignored` prints nothing |
-| `check:conformance` | Runs the checkout's `plugins/grove/conformance.sh --pack plugins/research --alone`, then the same runner with `--pack plugins/research` for the aggregate |
-| `check:plugin` | Runs `claude plugin validate plugins/research`. It skips with a message when Claude Code is not installed |
+| `check:conformance` | Runs `../scripts/conformance.sh --pack plugins/research --alone` from the pack's folder, then the same runner with `--pack plugins/research` for the aggregate |
 | `check` | Runs every check of the pack |
 
-One record gives both the checker and core's content at one revision. A
-change of the runner reaches the pack only when the pack changes its record.
+The root `check` of the Ravel repository runs the `check` of each skill
+folder in that folder. A change of the runner or of core therefore reaches
+the check of every pack at once. The root task `check:pack-form` checks the
+one skill form of every pack, through a development build of Ravel. The form
+has no plugin manifest, so no pack has a `check:plugin` task.
 
 Grove checks the other direction. Grove's record `plugins/packs.json` names
-the revision of each pack that Grove's formula carries. Each member is keyed by
-the pack's source ID and holds `url`, `path` and `sha`. A Grove task
-`check:packs` reads each member. It makes a plain checkout of `sha` under
-`target/external-packs/<source-id>/<sha>`, with the same isolation and reuse
-rule. It then runs the pack alone and the aggregate with Grove's working tree.
+the domain packs that Grove's formula carries. Each member is keyed by the
+pack's source ID and holds `path`, the pack's source directory relative to
+the root of the Ravel repository. A Grove task `check:packs` reads each
+member. It runs the pack alone and the aggregate with core.
 
 `scripts/check.sh` runs `task check:packs` as a principal check. A member
-without `sha` fails that task, because Grove checks only exact revisions. The
-first run needs the network, and later runs reuse the cache. The release copies
-each source directory from the same checkouts, as
+whose directory does not exist fails that task. The release copies each
+source directory from the same tree, as
 [The pack record and the release](codex-skill-provisioning.md#the-pack-record-and-the-release)
 states.
 
@@ -574,22 +572,10 @@ ship craft skills in formulae of their own, and their own `task check` is
 their check. The directory-only check of a source without a kind skill
 therefore leaves `check:packs`.
 
-A change that breaks a pack follows the expand and contract steps. The pack
-publishes a commit that works with the old core and with the new core. Each
-record then moves to the new revision.
-
-A move has the same order. The new pack's first commit records a Grove commit
-that still ships the moving files. That pack passes alone, and its aggregate
-reports each moving skill and each moved row as a duplicate. Grove then removes
-its copies and its rows, and it pins that first pack commit. A later pack commit records the removal commit, and its
-aggregate passes. The two pack commits have the same `plugins/research`, so
-both deliver the same bytes.
-
-The committed `GROVE_REPOSITORY` stays the public URL. A published pack commit
-records only a `GROVE_COMMIT` that Grove's public remote holds. A clean checkout
-of that pack commit then runs `task check` with no override. A run during
-development can pass the local repository as a task variable. Such a run is
-never the evidence for a published pack commit.
+A change that breaks a pack lands in one commit, which changes core and the
+pack together. The root check reads both in that commit. The separate
+repositories needed expand and contract steps across two records, and one
+repository needs none.
 
 This workstream reaches `main` only in finish. Its Grove line therefore goes to
 Grove's public remote as the bookmark `gh-issue-25`. Order 2 of the
@@ -855,7 +841,7 @@ check runs of this section.
 | --- | --- |
 | The published ResearchSkills commit | `1c18a90945a0b2ac4086bfe6f2ba90066fcf4bcc`, the public `main` of `https://github.com/Linkuistics/ResearchSkills.git`. It records the removal commit. Its parent `dc3a4812db3b0dbfef42c8cd6a0aa291e43dd545` is the first pack commit, and Grove's marketplace pins it. Both commits are on the public remote |
 | The tree ID and `resourceDigest` of `plugins/research` at that commit | Tree `79dc2a530cd2d30cd088073423437bb18d61b401`, the same at both pack commits. `resourceDigest` `7fb3d473f66feafb49afd8846fd94cf3e1fb7b01c584d4ad5f0e54814a8b3fdb`, from a clean checkout and from the working copy |
-| The Grove commit with no research files | `57414e00cd876a9c0e1f8021786384ba7e368580`, the removal commit of grove-research-removal-k158. Its `plugins/grove` has the `resourceDigest` `ea34f8afb116560d853f7fdf6caf2c8becaff40a3b196c2e5d7af3843a374f91` |
+| The Grove commit with no research files | `57414e00cd876a9c0e1f8021786384ba7e368580`, the removal commit of grove-research-removal-k158. Its `skills/looper/plugins/looper` has the `resourceDigest` `ea34f8afb116560d853f7fdf6caf2c8becaff40a3b196c2e5d7af3843a374f91` |
 | The Grove commit in ResearchSkills' `GROVE_COMMIT`, and the remote bookmark that holds it | `57414e00cd876a9c0e1f8021786384ba7e368580`. Grove's public remote holds it under the bookmark `gh-issue-25`, which is at its descendant `2328c7f0d45a` |
 | The Ravel 2.0 build of the trials and of the check | The line `skill-directory-delivery` at the output commit `71f70fcd3f92`, build commit `d324668b86ca`. The build identity is `a4f55d04b2d19a9948f2bcdcb3f305ee20ae80fae7f9011ec878f117d98e6519`. The `bin/ravel` SHA-256 is `26b487afb957c233848e8e360e29c73539a33ba89fc3444b26ad13a2eb4bf0a3`, the value of `scripts/harness-trials/builds.json`. The build reports the version string 1.1.0, so its digest identifies it |
 | The native spelling observed in Claude Code | `research:grove-research-a` for the kind, `research:research-family` for the family skill and `grove:grove` for the spine. Claude Code 2.1.318 listed each research skill as `research:<name>` and no bare `grove-research-a` |
@@ -894,7 +880,7 @@ check runs of this section.
 
 | Tool | Where | Use |
 | --- | --- | --- |
-| The conformance runner | `plugins/grove/conformance.sh --pack <source directory> [--alone]` in a Grove checkout | `--alone` checks one pack. Without it, the run checks core with each named pack. `--pack` repeats |
+| The conformance runner | `skills/scripts/conformance.sh --pack <source directory> [--alone]` in a Grove checkout | `--alone` checks one pack. Without it, the run checks core with each named pack. `--pack` repeats |
 | The pack's tasks | `grove:checkout`, `check:conformance`, `check:plugin` and `check` in ResearchSkills' `Taskfile.yml`, with the variables `GROVE_REPOSITORY` and `GROVE_COMMIT` | A later pack copies these tasks and changes the source directory |
 | Grove's pack tasks | `check:packs`, which runs `scripts/check-packs.sh`, and its controls `scripts/check-packs.test.sh`. `check:skills` and `scripts/check.sh` run both | The script reads each `git-subdir` entry of the marketplace and checks it alone and in the aggregate. `--marketplace` and `--cache` let a test supply fixtures |
 | The plugin manifest | `plugins/research/.claude-plugin/plugin.json`: `name`, `description`, `author`, `repository`, `license` `Apache-2.0`, `dependencies` `["grove"]` and `keywords`, with no `version` | `claude plugin validate` passes it with two warnings, no `version` and no icon |

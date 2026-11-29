@@ -422,7 +422,8 @@ preparatory commit before the task's own commit.
 ### Precedence in grove's own text
 
 `grove-communication-reword-k15` edits grove's "Human-facing communication"
-section (`plugins/grove/skills/grove/SKILL.md`) to these requirements.
+section (now `skills/looper/plugins/looper/skills/grove/SKILL.md`) to these
+requirements.
 
 - **It keeps what house style owns.** Start with the outcome or the question.
   Explain what was tried, why, what was seen and what it means. Build each idea

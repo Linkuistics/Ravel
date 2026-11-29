@@ -1,27 +1,17 @@
 {
   "requirements": {
-    "url": "https://github.com/Linkuistics/RequirementsSkills.git",
-    "path": "plugins/requirements",
-    "sha": "efaeeef917d89383902142d99c227db1df14f888"
+    "path": "skills/requirements/plugins/requirements"
   },
   "design": {
-    "url": "https://github.com/Linkuistics/DesignSkills.git",
-    "path": "plugins/design",
-    "sha": "561f3da808ecc1da291d3eeab5070c4ca1cddacd"
+    "path": "skills/design/plugins/design"
   },
   "engineering": {
-    "url": "https://github.com/Linkuistics/EngineeringSkills.git",
-    "path": "plugins/engineering",
-    "sha": "8d1a2bc3e07bec4ce57e0391a6aa778dff63a017"
+    "path": "skills/engineering/plugins/engineering"
   },
   "research": {
-    "url": "https://github.com/Linkuistics/ResearchSkills.git",
-    "path": "plugins/research",
-    "sha": "8f321f2e99e09a8ba5e60fa4a08871727e84df62"
+    "path": "skills/research/plugins/research"
   },
   "writing": {
-    "url": "https://github.com/Linkuistics/WritingSkills.git",
-    "path": "plugins/writing",
-    "sha": "c15934c379fb9ac6e065bb540d28f68001016d21"
+    "path": "skills/writing/plugins/writing"
   }
 }

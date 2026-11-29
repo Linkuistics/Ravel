@@ -239,7 +239,7 @@ kept.** Each is kept for a reason, not by omission:
 
 **The discipline ships as a condition in the spine's register, not as a kind and
 not as a family reference file.** No session reads this spec or the ADR; a
-session reads `plugins/grove/skills/`, so *where the four declarations reach a
+session reads `skills/looper/plugins/looper/skills/`, so *where the four declarations reach a
 session* is a decision this design owes rather than one its implementation
 inherits. The surface is `SKILL.md`'s loop register — which is a list of
 conditions each naming the file whose procedure answers it — pointing at

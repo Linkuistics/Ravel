@@ -89,10 +89,9 @@ that the checks call, from `skills/mise.toml`:
 mise exec -- task check
 ```
 
-The checks use Grove's conformance runner from a plain Git checkout of Grove,
-under `.cache/grove/`. The `Taskfile.yml` variable `GROVE_COMMIT` names that
-Grove commit. The variable `GROVE_REPOSITORY` names the public Grove
-repository.
+The checks use the shared conformance runner `skills/scripts/conformance.sh`
+and Grove's core skills in `skills/looper`. Both are in this repository, so a
+check needs no checkout and no network.
 
 - `task check:conformance` checks the pack alone, then the aggregate of
   Grove's core and this pack.
@@ -100,10 +99,8 @@ repository.
 The root task `check:pack-form` of the Ravel repository checks that the pack
 uses Ravel's one skill form, through a development build of Ravel.
 
-`GROVE_COMMIT` names Grove commit `ca7f6c685209da7d0d86a4f8b51fad06114115ef`.
-That commit adds the document contract and the reader checkpoint to Grove's
-spine, and `grove-requirements` reads them. It is later than the commit that
-removed Grove's own copies of these skills. The pack passes alone, and
+Grove's spine in `skills/looper` holds the document contract and the reader
+checkpoint, and `grove-requirements` reads them. The pack passes alone, and
 the aggregate reads each requirements skill and each moved rule once.
 
 ## Provenance
@@ -121,8 +118,8 @@ it. The move changed the opening paragraph of each kind skill and changed no
 other text.
 
 Grove commit `302f85429e4b8f8ada02be594687155109dfbf6b` removed Grove's copies
-of these files. `GROVE_COMMIT` names a later commit, which keeps that removal,
-so the aggregate check reads each requirements skill once.
+of these files. Grove's core in `skills/looper` keeps that removal, so the
+aggregate check reads each requirements skill once.
 
 `grove-requirements` adapts and bundles passages of
 [mattpocock/skills](https://github.com/mattpocock/skills), which uses the MIT

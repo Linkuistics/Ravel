@@ -16,12 +16,12 @@
 # A core fixture copies the spine and some kinds, and it reads a manifest of
 # only those rows of core's manifest whose owner skills it ships. The external
 # pack is a fixture too, never the real research pack. "Controls that must
-# fail" in `docs/specs/external-pack-contract.md` lists the pack controls.
+# fail" in `looper/docs/specs/external-pack-contract.md` lists the pack controls.
 #
 # Dependency-free bash: a scratch directory per case, no network, no package
 # manager, nothing written outside the temporary tree.
 #
-# Usage: ./plugins/grove/conformance.test.sh
+# Usage: skills/scripts/conformance.test.sh
 
 # The fixtures and the needles hold literal Markdown code spans.
 # shellcheck disable=SC2016
@@ -29,10 +29,11 @@
 set -euo pipefail
 IFS=$'\n\t'
 
-plugin_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-runner="${plugin_dir}/conformance.sh"
-spine_source="${plugin_dir}/skills/grove"
-core_manifest="${plugin_dir}/conformance/rules.tsv"
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+core_dir="$(cd "${script_dir}/../looper/plugins/looper" && pwd)"
+runner="${script_dir}/conformance.sh"
+spine_source="${core_dir}/skills/grove"
+core_manifest="${core_dir}/conformance/rules.tsv"
 
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/grove-conformance.XXXXXX")"
 trap 'rm -rf "${scratch}"' EXIT
@@ -114,7 +115,7 @@ new_skill_set() {
 # stub would not do. The manifest's kind-owned rows name that skill's own file
 # as their owner, so a stub makes each of them fail for the wrong reason.
 add_kind() {
-  cp -R "${plugin_dir}/skills/grove-$2" "$1/grove-$2"
+  cp -R "${core_dir}/skills/grove-$2" "$1/grove-$2"
 }
 
 # print_fixture_manifest <root>: the path of a manifest that holds the rows of

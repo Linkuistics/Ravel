@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The controls of `doubt-composition.sh`.
 #
-# Usage: doubt-composition.test.sh <doubt SKILL.md> <Grove plugins/grove/skills>
+# Usage: doubt-composition.test.sh <doubt SKILL.md> <Grove's core skills directory>
 #
 # A control that nobody has seen fail is not a control. For each assertion of
 # the check, this script mutates a copy of the skill and, separately, a copy of
@@ -17,7 +17,7 @@
 set -euo pipefail
 
 [[ $# -eq 2 ]] || {
-  echo "usage: doubt-composition.test.sh <doubt SKILL.md> <Grove plugins/grove/skills>" >&2
+  echo "usage: doubt-composition.test.sh <doubt SKILL.md> <Grove's core skills directory>" >&2
   exit 2
 }
 skill_file=$1
@@ -36,8 +36,9 @@ controls=(
   "no_deleted_composition_verb|grove|grove/references/decompose.md|replace|--kind review-<producer>|--kind review"
   "no_withdrawn_adjacency_exception|skill|-|append|A leaf that touches no file the findings cite can go anywhere.|"
   "no_withdrawn_adjacency_exception|grove|grove/references/decompose.md|replace|whose subtree still holds live work|whose subtree holds work"
-  "yields_to_grove_review_allowance|skill|-|replace|Substantial redesign becomes|Substantial redesign is"
-  "yields_to_grove_review_allowance|grove|grove/references/execute.md|replace|across the whole picked leaf|across each artifact"
+  "yields_to_grove_review_routing|skill|-|replace|Substantial redesign needs|Substantial redesign is"
+  "yields_to_grove_review_routing|skill|-|append|A producer may spawn at most one fresh-context reviewer.|"
+  "yields_to_grove_review_routing|grove|grove/references/execute.md|replace|have no per-leaf reviewer quota|share one reviewer across the whole picked leaf"
   "handoff_retires_before_commit|skill|-|replace|retire the producer, then|"
   "handoff_retires_before_commit|grove|grove/SKILL.md|replace|before committing|after committing"
   "no_receipt_routing|skill|-|append|Wait for the handoff receipt.|"
@@ -45,7 +46,7 @@ controls=(
   "mandate_ownership_predicate|skill|-|append|Ownership follows Bootstrap-and-pick.|"
   "mandate_ownership_predicate|grove|grove/references/execute.md|replace|adopted that mandate by running Bootstrap|adopted that mandate by running pick"
   "names_research_kinds|skill|-|replace|combine-research|combine-survey"
-  "names_research_kinds|grove|grove/references/execute.md|replace|spend **none**|spend **one**"
+  "names_research_kinds|grove|grove/references/execute.md|replace|the combiner is \`combine-research\`|the combiner is the integrator"
 )
 
 passed=0

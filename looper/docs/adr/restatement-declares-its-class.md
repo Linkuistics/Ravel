@@ -32,8 +32,8 @@ while the two agree.
 [Every normative rule has one owner](corpus-rules-have-one-owner.md) decides
 *which* file owns a rule; this record decides what, if anything, the condition
 register may say about a rule it does not own.
-`plugins/grove/conformance/rules.tsv` carries the per-row classes and the
-canonical trigger sentences, and `plugins/grove/conformance.sh` measures them.
+`skills/looper/plugins/looper/conformance/rules.tsv` carries the per-row classes and the
+canonical trigger sentences, and `skills/scripts/conformance.sh` measures them.
 
 ## Why one uniform mirror rule does not survive contact
 

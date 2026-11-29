@@ -440,10 +440,10 @@ fn a_native_only_lifecycle_completes_with_explicitly_installed_skills() {
     let f = Fixture::new();
     // A complete native installation that already exists: one Codex link for
     // each core skill. Grove ships no installer, so the owner makes the links.
-    let plugins = support::repo_root().join("plugins").canonicalize().unwrap();
+    let plugins = support::core_source_dir().canonicalize().unwrap();
     let codex_skills = f.home.join(".codex/skills");
     fs::create_dir_all(&codex_skills).unwrap();
-    for skill in fs::read_dir(plugins.join("grove/skills")).unwrap() {
+    for skill in fs::read_dir(plugins.join("skills")).unwrap() {
         let skill = skill.unwrap().path();
         symlink(&skill, codex_skills.join(skill.file_name().unwrap())).unwrap();
     }

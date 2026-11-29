@@ -256,7 +256,7 @@ pub fn wait_for_ready(path: &Path, producer: &mut Child, diagnostics: Option<&Pa
 }
 
 /// Every task-kind label the shipped plugin declares — one `grove-<kind>` skill
-/// each, read off `plugins/grove/skills/` rather than listed.
+/// each, read off `skills/looper/plugins/looper/skills/` rather than listed.
 ///
 /// **This is where the kind set lives.** It used to be a hand-written array of
 /// nineteen here, spelled out so these tests stayed honest about *which* names
@@ -282,10 +282,20 @@ pub fn kind_labels() -> Vec<String> {
     labels
 }
 
+/// The skill source of Grove's core skills: `skills/looper/plugins/looper` in
+/// the Ravel repository that holds this workspace. Its `skills/` holds the
+/// spine and the kinds of core, and its `conformance/` holds core's manifest.
+pub fn core_source_dir() -> PathBuf {
+    repo_root()
+        .parent()
+        .expect("the Looper lies inside the Ravel repository")
+        .join("skills/looper/plugins/looper")
+}
+
 /// The labels of the kinds whose skills core ships: one `grove-<kind>`
-/// directory each under `plugins/grove/skills/`.
+/// directory each under the `skills/` of [`core_source_dir`].
 pub fn core_kind_labels() -> Vec<String> {
-    let skills = repo_root().join("plugins/grove/skills");
+    let skills = core_source_dir().join("skills");
     let mut labels: Vec<String> = std::fs::read_dir(&skills)
         .unwrap_or_else(|error| panic!("reading {}: {error}", skills.display()))
         .map(|entry| entry.expect("readable directory entry"))
@@ -367,7 +377,7 @@ pub fn kind_table(text: &str) -> Vec<KindRow> {
 /// core. Core cannot read another pack's skills, so the table is its only
 /// record of those kinds.
 pub fn external_kind_labels() -> Vec<String> {
-    let path = repo_root().join("plugins/grove/skills/grove/TASK-FORMAT.md");
+    let path = core_source_dir().join("skills/grove/TASK-FORMAT.md");
     let text = fs::read_to_string(&path)
         .unwrap_or_else(|error| panic!("reading {}: {error}", path.display()));
     kind_table(&text)

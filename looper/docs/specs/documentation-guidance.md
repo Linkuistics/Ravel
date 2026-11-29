@@ -833,7 +833,7 @@ The three seams stay separate, as the root brief requires. A result on one
 seam is never reported as a result on another.
 
 **Seam 1: delivery.** Every rule in the tables above that lives in a skill gets
-a `B` row in `plugins/grove/conformance/rules.tsv`. The row names its owner and
+a `B` row in `skills/looper/plugins/looper/conformance/rules.tsv`. The row names its owner and
 load predicate as given here, and each claim gets a near-miss fixture in
 `conformance.test.sh`. Rows for rules moved out of `visual-design-discussion.md`
 change owner rather than duplicate. Every cross-file route in §1–§7 is an edge

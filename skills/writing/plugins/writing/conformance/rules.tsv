@@ -1,9 +1,9 @@
 # The rules that the files of the writing pack own, as data.
 #
-# Grove's `plugins/grove/conformance/rules.tsv` states the five tab-separated
-# columns: rule, owner, class, load and phrase. Grove's
-# `docs/specs/external-pack-contract.md`, "Conformance", states what a run
-# checks with this manifest alone and in the aggregate with core.
+# Grove's core manifest, `skills/looper/plugins/looper/conformance/rules.tsv`,
+# states the five tab-separated columns: rule, owner, class, load and phrase.
+# Grove's `looper/docs/specs/external-pack-contract.md`, "Conformance", states
+# what a run checks with this manifest alone and in the aggregate with core.
 #
 # Each owner is a file that this pack ships. A rule ID is unique across this
 # manifest and every manifest that a run supplies.

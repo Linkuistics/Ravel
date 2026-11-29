@@ -3,7 +3,7 @@
 //! Grove's methodology cites craft skills that it does not ship, and an
 //! installation can omit any of them. A machine without one reads its citation
 //! as a pointer at a skill that is not there. The rule `plugin-prerequisite`
-//! (`plugins/grove/conformance/rules.tsv`) closes that by requiring each citation
+//! (`skills/looper/plugins/looper/conformance/rules.tsv`) closes that by requiring each citation
 //! to state **what binds in the skill's absence**, and the generating question
 //! is per citation: does the absence change *what* a session writes, or only *how
 //! well*? Absence that changes *what* is owned locally; absence that changes *how
@@ -50,7 +50,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 /// Emphasis and code markers stripped, whitespace collapsed — the same
-/// normalisation `plugins/grove/conformance.sh` uses, and for the same reason: the
+/// normalisation `skills/scripts/conformance.sh` uses, and for the same reason: the
 /// corpus wraps at 80 columns and marks up mid-phrase, so a raw `contains`
 /// misses real occurrences and reads as a clean sweep.
 fn normalised(text: &str) -> String {
@@ -69,7 +69,7 @@ fn marked(text: &str) -> String {
 }
 
 fn skills_root() -> PathBuf {
-    support::repo_root().join("plugins/grove/skills")
+    support::core_source_dir().join("skills")
 }
 
 /// The shipped skill set, [`marked`], as `skills/`-relative path→text.
@@ -85,7 +85,7 @@ fn corpus() -> BTreeMap<String, String> {
     out
 }
 
-/// The skills that core ships: one directory each under `plugins/grove/skills/`.
+/// The skills that core ships: one directory each under `skills/looper/plugins/looper/skills/`.
 /// A name in this set is a load or a mention inside core, not a citation.
 fn shipped_skills() -> BTreeSet<String> {
     std::fs::read_dir(skills_root())
@@ -117,7 +117,7 @@ fn collect(root: &Path, dir: &PathBuf, out: &mut BTreeMap<String, String>) {
 
 /// One citation of a plugin skill, and the wording that discharges it.
 struct Citation {
-    /// The file carrying the citation, relative to `plugins/grove/skills/`.
+    /// The file carrying the citation, relative to `skills/looper/plugins/looper/skills/`.
     file: &'static str,
     /// The craft skill cited, by its bare name.
     skill: &'static str,

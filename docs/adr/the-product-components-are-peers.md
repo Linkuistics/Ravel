@@ -23,10 +23,11 @@ separate run, with `mise exec -C <component> -- task check`.
 ## The skills directory
 
 `skills/` has one folder for each skill source, and each folder takes the
-source ID as its name. The folders are `requirements`, `engineering`,
-`research` and `writing`. The second merge stage adds `looper` for Grove's
-core skills and `design` for DesignSkills. The folders share their tool pins
-in `skills/mise.toml`, and each folder runs its own `check`.
+source ID as its name. The folders are `looper` for Grove's core skills,
+`requirements`, `engineering`, `research`, `writing` and `design`. Each folder
+holds its source directory at `plugins/<source-id>/`, with its README, licence
+and Taskfile beside it. The folders share their tool pins in
+`skills/mise.toml`, and each folder runs its own `check`.
 
 A tool lives at the lowest level that holds every skill that uses it. It
 never lives inside one of those skills:
@@ -36,7 +37,9 @@ never lives inside one of those skills:
   in `crates/`, `scripts/` or `docs/`.
 - A tool that several sources share lives in the skills directory's own
   `crates/` and `scripts/`. The pack-form check, `skills/scripts/pack-form.py`,
-  is one such tool.
+  is one such tool. Grove's conformance runner,
+  `skills/scripts/conformance.sh`, is another, because the check of each
+  folder runs it. Each folder keeps its own conformance manifest.
 
 The rule places the source of a tool, not its delivery. How a session reaches
 a tool that it runs belongs to the skill form and to the packaging.

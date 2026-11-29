@@ -25,10 +25,10 @@ _Avoid_: "command" (a Claude Code slash command is a different artifact), "promp
 **Plugin**:
 Claude Code's packaging unit — `plugins/<name>/` holding `.claude-plugin/plugin.json`
 and a `skills/` directory — and a Claude Code concept only; Ravel delivers
-the same [[Skill]] directories to every harness. One ships here: `grove`.
-Their own repositories ship `requirements`, `design`, `engineering`, `research`,
-`writing`, `technical-communication-hooks`, `personal`, `guardrail` and
-`testanyware`.
+the same [[Skill]] directories to every harness. The skill folders of the
+Ravel repository hold no plugin manifest. The marketplace files of Grove's keg
+name the hooks plugin `technical-communication-hooks`. Their own repositories
+ship `personal`, `guardrail` and `testanyware`.
 
 <!-- tc: on -->
 
@@ -78,8 +78,9 @@ delivers them.
 
 **Pack record**:
 Grove's `plugins/packs.json`. For each domain [[Pack]] that Grove's formula
-carries, it holds the pack's `url`, its `path` and the accepted `sha`.
-`task check:packs` reads it, and the release copies each pack from it.
+carries, it holds the pack's `path`, its source directory in the Ravel
+repository. `task check:packs` reads it, and the release copies each pack from
+it.
 _Avoid_: the marketplace as the record of a pack's revision. That role ended
 with native distribution.
 
@@ -894,7 +895,8 @@ by Homebrew and delivered by Ravel. Grove's methodology used to *also* be
 provisioned as a skill (`~/.claude/skills/grove/`, written by the `grove` binary
 from an embedded `content/`) while being no part of this corpus;
 `delete-provisioning-k19` deleted that path and moved the methodology into
-`plugins/grove/`, so grove's skills are members like any other. The distinction
+`plugins/grove/`, so grove's skills are members like any other. The second
+merge stage then moved them to the Ravel repository's `skills/looper/`. The distinction
 worth keeping is the one `CONTEXT-MAP.md` draws: a `grove` skill's *contents* are
 the grove context's, and its packaging is this one's.
 

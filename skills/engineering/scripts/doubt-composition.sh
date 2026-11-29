@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Check the composition of `doubt-driven-development` with Grove.
 #
-# Usage: doubt-composition.sh <doubt SKILL.md> <Grove plugins/grove/skills>
+# Usage: doubt-composition.sh <doubt SKILL.md> <Grove's core skills directory>
 #
-# Grove's `docs/specs/pack-membership.md`, "The Grove assets of moving craft
+# Grove's `looper/docs/specs/pack-membership.md`, "The Grove assets of moving craft
 # skills", moved these assertions from Grove's `composition_guidance.rs` and
 # `session_kind_guidance.rs` to this pack. Each assertion below carries the
 # skill's half of one of those Grove tests, which the assertion's name gives.
 # Grove keeps the half that reads its own files.
 #
 # Each assertion also names the Grove phrase that the skill's half composes
-# with. The check reads that phrase from the Grove checkout of `GROVE_COMMIT`
-# only to compare, and it fails when the checkout does not hold it. A change of
-# Grove's wording therefore fails here when the Taskfile moves `GROVE_COMMIT`.
+# with. The check reads that phrase from Grove's core skills in `skills/looper`
+# only to compare, and it fails when core does not hold it. A change of Grove's
+# wording therefore fails here at once.
 #
 # Each comparison collapses runs of white space to one space and is
 # case-sensitive, as the Rust tests were. `doubt-composition.test.sh` holds the
@@ -21,7 +21,7 @@
 set -euo pipefail
 
 usage() {
-  echo "usage: doubt-composition.sh <doubt SKILL.md> <Grove plugins/grove/skills>" >&2
+  echo "usage: doubt-composition.sh <doubt SKILL.md> <Grove's core skills directory>" >&2
   exit 2
 }
 
@@ -103,21 +103,29 @@ no_withdrawn_adjacency_exception() {
 }
 
 # doubt_guidance_yields_to_grove_without_changing_standalone_doubt. The skill's
-# section "Composition with Grove" states the allowance of Grove's execute
-# reference, and the standalone process keeps its bound.
-yields_to_grove_review_allowance() {
+# section "Composition with Grove" states the review routing of Grove's execute
+# reference, and the standalone process keeps its bound. Inside a mandate,
+# routine checks have no quota, and an adversarial review is a review leaf.
+yields_to_grove_review_routing() {
   holds '## Composition with Grove'
   holds 'Bootstrap'
-  holds 'whole picked leaf'
+  holds 'Routine checks have no per-leaf quota'
+  holds 'Do not spawn an in-session adversarial reviewer instead'
   holds '--kind review-<producer>'
-  holds 'Substantial redesign becomes a new producer review chain beside the leaf being integrated'
+  holds 'Substantial redesign needs a producer step, and a new review leaf only when independent challenge is warranted again'
   holds 'Outside that predicate'
   holds '3 cycles'
-  grove_holds grove/references/execute.md 'across the whole picked leaf'
+  lacks 'whole picked leaf'
+  lacks 'at most one fresh-context reviewer'
+  grove_holds grove/references/execute.md 'Routine checks have no per-leaf reviewer quota'
+  # The backticks are Markdown, not command substitution.
+  # shellcheck disable=SC2016
+  grove_holds grove/references/execute.md \
+    'An adversarial review requires a separate `review-<producer>` leaf'
   grove_holds grove/references/execute.md \
     'outside that predicate, doubt keeps its standalone bounded cycles unchanged'
   grove_holds grove/references/execute.md \
-    'substantial redesign as a new producer review chain beside the leaf it is integrating'
+    'substantial redesign needs a producer step and a new adversarial review only when independent challenge is warranted again'
 }
 
 # every_handoff_passage_retires_before_it_commits. In the skill's handoff
@@ -184,13 +192,13 @@ names_research_kinds() {
   # The backticks are Markdown, not command substitution.
   # shellcheck disable=SC2016
   grove_holds grove/references/execute.md \
-    '`research-a`, `research-b` and `combine-research` spend **none**'
+    'The pair is `research-a` and `research-b`; the combiner is `combine-research`'
 }
 
 assertions=(
   no_deleted_composition_verb
   no_withdrawn_adjacency_exception
-  yields_to_grove_review_allowance
+  yields_to_grove_review_routing
   handoff_retires_before_commit
   no_receipt_routing
   mandate_ownership_predicate

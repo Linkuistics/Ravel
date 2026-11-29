@@ -16,7 +16,7 @@
 //! `content/`. Composition reads nothing now, so what is left to hold in step is
 //! the prompt against the **shipped plugin** — every `grove-<kind>` the prompt
 //! can name has to be a skill the plugin ships. That is asserted here over the
-//! working tree's own `plugins/grove`, which is the closest thing to the
+//! working tree's own `skills/looper/plugins/looper`, which is the closest thing to the
 //! installed set a `cargo test` can reach. What a *machine* supplies is outside
 //! any suite. The prompt answers that residue with its missing-guidance rule,
 //! and `crates/grove/tests/native_skill_delivery.rs` drives that rule through a
@@ -65,7 +65,7 @@ const FIXTURE_VERSION: &str = "19.4.0";
 /// The plugin directory this repository ships, and the source of truth for which
 /// `grove-<kind>` skills exist.
 fn plugin_dir() -> PathBuf {
-    support::repo_root().join("plugins/grove")
+    support::core_source_dir()
 }
 
 /// A resolved workspace to state the version control from.
@@ -580,7 +580,7 @@ fn every_kind_names_a_skill_the_plugin_ships() {
         let skill = prompt::skill_name(&kind);
         assert!(
             shipped.contains(&skill),
-            "`{}`'s prompt names the `{skill}` skill, which `plugins/grove/skills` does not \
+            "`{}`'s prompt names the `{skill}` skill, which `skills/looper/plugins/looper/skills` does not \
              ship — a session of that kind is told to load nothing. Shipped: {shipped:?}",
             kind.label()
         );

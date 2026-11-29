@@ -1,0 +1,38 @@
+version: '3'
+
+# The checks of Grove's core skills, the skill source `looper`. Grove's
+# `looper/docs/specs/external-pack-contract.md`, "Conformance", states what
+# core checks.
+#
+# Core needs no --pack. The runner reads core by default, so a run without a
+# pack checks core alone, which is the aggregate of core only. The controls of
+# the shared runner copy core's skills into their fixtures, so this folder's
+# check runs them too.
+
+set: [errexit, nounset, pipefail]
+
+vars:
+  SCRIPTS: '{{.ROOT_DIR}}/../scripts'
+
+tasks:
+  check:conformance:
+    desc: Check Grove's core skills, which is the aggregate of core only
+    cmds:
+      - bash '{{.SCRIPTS}}/conformance.sh'
+
+  check:conformance-controls:
+    desc: Run the controls of the shared conformance runner, which must each fail
+    cmds:
+      - bash '{{.SCRIPTS}}/conformance.test.sh'
+
+  check:conformance-lint:
+    desc: Lint the shared conformance runner and its controls with ShellCheck
+    cmds:
+      - shellcheck '{{.SCRIPTS}}/conformance.sh' '{{.SCRIPTS}}/conformance.test.sh'
+
+  check:
+    desc: Run every check of Grove's core skills
+    cmds:
+      - task: check:conformance-lint
+      - task: check:conformance
+      - task: check:conformance-controls

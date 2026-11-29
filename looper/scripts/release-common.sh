@@ -28,16 +28,15 @@ TARGETS=(
 source "$(dirname "${BASH_SOURCE[0]}")/pack-record.sh"
 
 # The skill sources of the archive. docs/specs/codex-skill-provisioning.md,
-# "The pack record and the release", states them. Core is plugins/grove of the
-# tree that the release builds. Each pack is the source directory of a member
-# of the pack record, in the plain checkout of its sha that check:packs uses.
-# These are shell variables that this file sets and never reads from the
-# environment. release.test.sh points them at fixtures after it sources this
-# file.
-ARCHIVE_CORE_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ARCHIVE_PACK_RECORD="$ARCHIVE_CORE_REPO/plugins/packs.json"
-ARCHIVE_PACK_CACHE="$ARCHIVE_CORE_REPO/target/external-packs"
-readonly ARCHIVE_CORE_PATH=plugins/grove
+# "The pack record and the release", states them. Every source is a directory
+# in the Ravel repository that holds this Looper. Core is ARCHIVE_CORE_PATH, the
+# skill folder of Grove's core skills, and each pack is the path of a member of
+# the pack record. These are shell variables that this file sets and never
+# reads from the environment. release.test.sh points them at fixtures after it
+# sources this file.
+ARCHIVE_SOURCE_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ARCHIVE_PACK_RECORD="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/plugins/packs.json"
+readonly ARCHIVE_CORE_PATH=skills/looper/plugins/looper
 readonly ARCHIVE_CORE_ID=grove-core
 # The archive holds each source as a directory in ARCHIVE_SKILLS. The formula
 # moves each one into KEG_SKILL_SOURCES and puts a relative directory symlink,
@@ -95,86 +94,65 @@ git_mode() {
   fi
 }
 
-# core_source_files: the files of plugins/grove in ARCHIVE_CORE_REPO, one path
-# per line, relative to that repository. They are the files that Git tracks
-# and the untracked files that no ignore rule matches, where each still
-# exists. In the clean tagged tree of a release, these are the files of the
-# tagged tree. In a working copy, they are the files that a commit of it would
-# hold. Git's global and system configuration are off, as for a pack checkout.
-# A name that holds a newline splits into names that the archive lacks, so the
-# manifest check then fails rather than passing.
-core_source_files() {
+# source_files PATH: the files under PATH in ARCHIVE_SOURCE_REPO, one path per
+# line, relative to that repository. They are the files that Git tracks and the
+# untracked files that no ignore rule matches, where each still exists. In the
+# clean tagged tree of a release, these are the files of the tagged tree. In a
+# working copy, they are the files that a commit of it would hold. Git's global
+# and system configuration are off. A name that holds a newline splits into
+# names that the archive lacks, so the manifest check then fails rather than
+# passing.
+source_files() {
   local listing file
-  listing="$(pack_git -C "$ARCHIVE_CORE_REPO" ls-files -z --cached --others --exclude-standard \
-    -- "$ARCHIVE_CORE_PATH" | tr '\0' '\n' | LC_ALL=C sort -u)" || return 1
+  listing="$(pack_git -C "$ARCHIVE_SOURCE_REPO" ls-files -z --cached --others --exclude-standard \
+    -- "$1" | tr '\0' '\n' | LC_ALL=C sort -u)" || return 1
   while IFS= read -r file; do
-    if [[ -n "$file" ]] && [[ -e "$ARCHIVE_CORE_REPO/$file" || -L "$ARCHIVE_CORE_REPO/$file" ]]; then
+    if [[ -n "$file" ]] && [[ -e "$ARCHIVE_SOURCE_REPO/$file" || -L "$ARCHIVE_SOURCE_REPO/$file" ]]; then
       printf '%s\n' "$file"
     fi
   done <<<"$listing"
 }
 
-# pack_source_files DIR PATH: the Git mode, a tab and the path of each file
-# that the checkout DIR tracks under PATH, relative to DIR, one per line.
-pack_source_files() {
-  local listing line
-  listing="$(pack_git -C "$1" ls-files -z -s -- "$2" | tr '\0' '\n')" || return 1
-  while IFS= read -r line; do
-    # `ls-files -s` gives `<mode> <object> <stage><TAB><path>`.
-    [[ -z "$line" ]] || printf '%s\t%s\n' "${line%% *}" "${line#*$'\t'}"
-  done <<<"$listing"
-}
-
 # each_skill_source: one line `<id><TAB><root><TAB><path>` for each skill
 # source of the archive. Its files are those under <root>/<path>, and the
-# archive holds them at share/ravel/skills/<id>/. Core comes first, then each
-# pack in record order. It fails, naming the cause on stderr, when the record
-# is unusable or names core's ID, or when a pack has no clean checkout of its
-# sha in ARCHIVE_PACK_CACHE. It never makes a checkout. The build makes them
-# first, so a missing one here means that the bytes have no recorded source.
+# archive holds them at share/ravel/skills/<id>/. <root> is always
+# ARCHIVE_SOURCE_REPO. Core comes first, then each pack in record order. It
+# fails, naming the cause on stderr, when the record is unusable or names
+# core's ID.
 each_skill_source() {
-  local members status id url path sha dir
-  printf '%s\t%s\t%s\n' "$ARCHIVE_CORE_ID" "$ARCHIVE_CORE_REPO" "$ARCHIVE_CORE_PATH"
+  local members status id path
+  printf '%s\t%s\t%s\n' "$ARCHIVE_CORE_ID" "$ARCHIVE_SOURCE_REPO" "$ARCHIVE_CORE_PATH"
   members="$(pack_record_members "$ARCHIVE_PACK_RECORD")" || return 1
   if [[ -z "$members" ]]; then
     echo "error: the pack record $ARCHIVE_PACK_RECORD names no pack" >&2
     return 1
   fi
-  while IFS=$'\t' read -r status id url path sha; do
+  while IFS=$'\t' read -r status id path; do
     if [[ "$status" != ok ]]; then
       # A bad line holds the reason in the third column.
-      echo "error: pack $id in $ARCHIVE_PACK_RECORD: $url" >&2
+      echo "error: pack $id in $ARCHIVE_PACK_RECORD: $path" >&2
       return 1
     fi
     if [[ "$id" == "$ARCHIVE_CORE_ID" ]]; then
       echo "error: the pack record $ARCHIVE_PACK_RECORD names $id, which is core's source ID" >&2
       return 1
     fi
-    dir="$(pack_checkout_dir "$ARCHIVE_PACK_CACHE" "$id" "$sha")"
-    if ! pack_checkout_is_clean "$dir" "$sha"; then
-      echo "error: pack $id has no clean checkout of $sha at $dir; run 'task check:packs'" >&2
-      return 1
-    fi
-    printf '%s\t%s\t%s\n' "$id" "$dir" "$path"
+    printf '%s\t%s\t%s\n' "$id" "$ARCHIVE_SOURCE_REPO" "$path"
   done <<<"$members"
 }
 
 # skills_manifest: the archive manifest's line for each file of each skill
-# source, with the path that the archive gives it. Core's modes come from the
-# working files, and a pack's modes come from Git. It fails as
-# each_skill_source does, and when a source holds no file.
+# source, with the path that the archive gives it. Each mode comes from the
+# working file. It fails as each_skill_source does, and when a source holds no
+# file.
 skills_manifest() {
   local sources id root path listing file mode
   sources="$(each_skill_source)" || return 1
   while IFS=$'\t' read -r id root path; do
-    if [[ "$id" == "$ARCHIVE_CORE_ID" ]]; then
-      listing="$(core_source_files)" || return 1
-      listing="$(while IFS= read -r file; do
-        [[ -z "$file" ]] || printf '%s\t%s\n' "$(git_mode "$root/$file")" "$file"
-      done <<<"$listing")"
-    else
-      listing="$(pack_source_files "$root" "$path")" || return 1
-    fi
+    listing="$(source_files "$path")" || return 1
+    listing="$(while IFS= read -r file; do
+      [[ -z "$file" ]] || printf '%s\t%s\n' "$(git_mode "$root/$file")" "$file"
+    done <<<"$listing")"
     if [[ -z "$listing" ]]; then
       echo "error: source $id holds no file under $root/$path" >&2
       return 1
@@ -210,18 +188,13 @@ copy_listed() {
 }
 
 # copy_skill_sources DEST: copy each skill source of the archive to
-# DEST/<id>/. Core's files are core_source_files, and a pack's files are those
-# that its checkout tracks. It fails as each_skill_source does.
+# DEST/<id>/. Each source's files are its source_files. It fails as
+# each_skill_source does.
 copy_skill_sources() {
   local dest="$1" sources id root path
   sources="$(each_skill_source)" || return 1
   while IFS=$'\t' read -r id root path; do
-    if [[ "$id" == "$ARCHIVE_CORE_ID" ]]; then
-      core_source_files | copy_listed "$root" "$path" "$dest/$id" || return 1
-    else
-      pack_git -C "$root" ls-files -z -- "$path" | tr '\0' '\n' | copy_listed "$root" "$path" "$dest/$id" ||
-        return 1
-    fi
+    source_files "$path" | copy_listed "$root" "$path" "$dest/$id" || return 1
   done <<<"$sources"
 }
 
@@ -266,7 +239,7 @@ extract_exactly() {
 # manifest's files and their directories, each with the Git mode that the
 # manifest gives it. Prints what is missing, unexpected or wrong and returns
 # nonzero. Prints nothing on success. A manifest that cannot be listed, such
-# as one whose pack has no checkout, fails the check.
+# as one whose pack record is unusable, fails the check.
 assert_archive() {
   local archive="$1" top="$2" scratch status=0 manifest entry mode actual
   if ! manifest="$(archive_manifest)"; then

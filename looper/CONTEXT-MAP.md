@@ -116,10 +116,10 @@ of scope.
 
   Grove owns locally the part whose absence would change *what* a session
   writes. That part is the ADR when-to-write test and minimum-coherent-set discipline
-  (`plugins/grove/skills/grove/ADR-FORMAT.md`), the operative seam rules
-  (`plugins/grove/skills/grove/SPEC-FORMAT.md`) and the commit boundary
-  (`plugins/grove/skills/grove/references/commit.md`).
-  `plugins/grove/skills/grove/references/grove.md` is the hub that states this
+  (`skills/looper/plugins/looper/skills/grove/ADR-FORMAT.md`), the operative seam rules
+  (`skills/looper/plugins/looper/skills/grove/SPEC-FORMAT.md`) and the commit boundary
+  (`skills/looper/plugins/looper/skills/grove/references/commit.md`).
+  `skills/looper/plugins/looper/skills/grove/references/grove.md` is the hub that states this
   once per skill. The spine's `SKILL.md` routes any citation there.
 
   So a
@@ -216,7 +216,7 @@ and one maintaining context. The table below records that context. A record
 added later joins this table. Ownership names who keeps the record current,
 not every component it binds.
 
-`plugins/grove/skills/grove/ADR-FORMAT.md` defines when a flat root set is
+`skills/looper/plugins/looper/skills/grove/ADR-FORMAT.md` defines when a flat root set is
 appropriate. A term's definition lives in the glossary of its owning context,
 never in both. The test `every_record_has_one_owning_context` in
 [`reference_navigation.rs`](crates/grove/tests/reference_navigation.rs)
@@ -313,7 +313,7 @@ Ownership follows the validator if anyone ever relocates it into the skill.
 [`root-lifecycle-belongs-to-the-store`](docs/adr/root-lifecycle-belongs-to-the-store.md)
 already made the same move, and made it only once the extraction happened. The rule
 inventory `corpus-rule-ownership` held is now
-[`plugins/grove/conformance/rules.tsv`](plugins/grove/conformance/rules.tsv),
+[`skills/looper/plugins/looper/conformance/rules.tsv`](../skills/looper/plugins/looper/conformance/rules.tsv),
 which is data the conformance runner reads rather than a spec.
 
 The documentation-guidance records are **grove**'s too. They are the spec
@@ -356,7 +356,7 @@ The last of these **moved** here, and the move is the decision it records.
 While root creation and destruction were grove's, so was the record, and it was
 filed under grove for that reason. They sit
 in the flat root set like every other record.
-`plugins/grove/skills/grove/ADR-FORMAT.md`'s split
+`skills/looper/plugins/looper/skills/grove/ADR-FORMAT.md`'s split
 rule keeps one directory while grove occupies the repo root. The rule
 says to record ownership instead.
 

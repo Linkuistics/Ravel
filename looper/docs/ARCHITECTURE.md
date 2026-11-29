@@ -45,7 +45,7 @@ them.
 | The `grove` binary's source, read page by page, and the system description its call reaches | [`walkthroughs/overview/README.md`](walkthroughs/overview/README.md) — the system overview: a book whose every chapter opens at one of the binary's own steps, and whose fragments reconstruct every byte of `crates/grove`'s frozen corpus |
 | `grove-llm` source, read page by page | [`walkthroughs/grove-llm/README.md`](walkthroughs/grove-llm/README.md) — the code walkthrough: a book whose every chapter opens on the one thing a thin binary still has to get right, and whose fragments reconstruct every byte of the crate's frozen corpus |
 | `grove-loop` source, read page by page | [`walkthroughs/grove-loop/README.md`](walkthroughs/grove-loop/README.md) — the code walkthrough: a book whose every chapter opens on what the crate kept when the domain-free crates took the rest, and whose fragments reconstruct every byte of the crate's frozen corpus |
-| Methodology executed by agents | [`plugins/grove/skills/grove/SKILL.md`](../plugins/grove/skills/grove/SKILL.md), its adjacent format guides, and one `grove-<kind>` skill per session kind |
+| Methodology executed by agents | [`skills/looper/plugins/looper/skills/grove/SKILL.md`](../../skills/looper/plugins/looper/skills/grove/SKILL.md), its adjacent format guides, and one `grove-<kind>` skill per session kind |
 | Skill-plugin operation | [`plugins/README.md`](../plugins/README.md) |
 | Scoping notes for work not yet started | `TODO.<subject>.md` at the repository root |
 | Whether the campaign's six self-reported lessons survive its own evidence | [`candidate-lessons.md`](candidate-lessons.md) — six adjudicated claims, over the measurements in [`loop-record.md`](loop-record.md) and [`review-yield.md`](review-yield.md) |
@@ -103,18 +103,18 @@ title does not change the anchor.
 <a id="skills-monorepo"></a>
 ## Repository products
 
-The repository contains the CLI, its readable caller policies and the core
-skill plugin. Ravel is an independently delivered runtime dependency:
+The Looper contains the CLI and its readable caller policies. Grove's core
+skills live beside it, in the Ravel repository's `skills/looper/`. Ravel is an independently delivered runtime dependency:
 
 | Product | Source | Delivery |
 |---|---|---|
 | Grove CLI | `crates/` | Homebrew and the release archives install `grove` and `grove-llm`. |
 | Grove caller assets | `assets/ravel-policy/` | Rhai configurations for Ravel 2, using schema 4 and path imports. Grove archives and the formula install `libexec/ravel-policy`. The formula depends on separately versioned Ravel. [Delivery boundary](grove-delivery-contraction.md). |
-| Agent skill plugins | `plugins/grove/` | Grove's formula stores it at `libexec/skill-sources/grove-core/` of the keg. A relative directory symlink at `share/ravel/skills/grove-core` exposes it to Homebrew. Ravel delivers the intact source. |
-| External packs | Other repositories, such as `plugins/requirements/` in RequirementsSkills, `plugins/design/` in DesignSkills, `plugins/engineering/` in EngineeringSkills, `plugins/research/` in ResearchSkills, `plugins/writing/` in WritingSkills, `plugins/personal/` in PersonalSkills and `plugins/testanyware/` in TestAnyware. WritingSkills also holds the hooks plugin `technical-communication-hooks`, and PersonalSkills holds the native plugin `guardrail` | Grove's record `plugins/packs.json` pins each domain pack by commit, and Grove's formula installs it. The `personal` and `testanyware` formulae install the other two. [External pack contract](specs/external-pack-contract.md). |
+| Agent skill plugins | `skills/looper/plugins/looper/` in the Ravel repository | Grove's formula stores it at `libexec/skill-sources/grove-core/` of the keg. A relative directory symlink at `share/ravel/skills/grove-core` exposes it to Homebrew. Ravel delivers the intact source. |
+| External packs | The skill folders of the Ravel repository, such as `skills/requirements/plugins/requirements/`, `skills/design/plugins/design/`, `skills/engineering/plugins/engineering/`, `skills/research/plugins/research/` and `skills/writing/plugins/writing/`. Other repositories hold `plugins/personal/` in PersonalSkills and `plugins/testanyware/` in TestAnyware. The writing folder also holds the hooks plugin `technical-communication-hooks`, and PersonalSkills holds the native plugin `guardrail` | Grove's record `plugins/packs.json` names each domain pack's directory in the Ravel repository, and Grove's formula installs it. The `personal` and `testanyware` formulae install the other two. [External pack contract](specs/external-pack-contract.md). |
 
-Their documented interfaces evolve together. `plugins/` is the authoritative
-skill source. Neither binary embeds or installs it
+Their documented interfaces evolve together. The Ravel repository's `skills/`
+is the authoritative skill source. Neither binary embeds or installs it
 ([skill-delivery decision](adr/homebrew-installs-skills-and-ravel-delivers-them.md)).
 Homebrew installs the skill sources, and Ravel delivers them. No harness is inferred from the command a policy
 selects, which Grove never sees.
@@ -1066,7 +1066,7 @@ whether those two commands are materially independent is the policy owner's to
 decide, because Grove sees neither command.
 
 Review routing is a methodology decision, owned by
-[`references/execute.md`](../plugins/grove/skills/grove/references/execute.md).
+[`references/execute.md`](../../skills/looper/plugins/looper/skills/grove/references/execute.md).
 It distinguishes ordinary in-session verification from independent adversarial
 review scheduled as a Grove task. See
 [Grove owns escalated review](adr/grove-owns-escalated-review.md) and
@@ -1572,14 +1572,14 @@ Codex adapter embedded the plugin sources in `grove` alone. It was removed after
 Grove 22.8, when Homebrew and Ravel took over skill delivery.
 
 **Behavioural coverage remains the plugin's own assertion.**
-`plugins/grove/conformance.sh` checks the loaded path of every kind, rule
+`skills/scripts/conformance.sh` checks the loaded path of every kind, rule
 ownership and referenced files. It checks core alone, and `task check:packs`
 runs it with each pack that the pack record `plugins/packs.json` names. Rust delivery tests separately check that
 startup writes no native skill entry and that a native-only lifecycle completes.
 
 ### The seven constraints, argued
 
-[`../plugins/grove/skills/grove/SKILL.md`](../plugins/grove/skills/grove/SKILL.md)
+[`skills/looper/plugins/looper/skills/grove/SKILL.md`](../../skills/looper/plugins/looper/skills/grove/SKILL.md)
 carries the numbered spine itself, and
 carries it as the corpus's canonical statement because six other corpus files
 cite the constraints **by number** while only `SKILL.md` is on every kind's
@@ -1649,16 +1649,16 @@ occasions. Under [a restatement declares its
 class](adr/restatement-declares-its-class.md) a `SKILL.md` restatement declares
 one of three classes (`own`, a ≤25-word `trigger`, or `none`). The inventory of
 every rule with its owner, class, load predicate and test is
-[`../plugins/grove/conformance/rules.tsv`](../plugins/grove/conformance/rules.tsv),
-which `plugins/grove/conformance.sh` reads as data — the spec it was transcribed
+[`skills/looper/plugins/looper/conformance/rules.tsv`](../../skills/looper/plugins/looper/conformance/rules.tsv),
+which `skills/scripts/conformance.sh` reads as data — the spec it was transcribed
 from went with `content/`.
 
 One consequence belongs here rather than there: only the skills of a pack's
-source directory are installed, such as `plugins/grove/skills/`, so a rule
+source directory are installed, such as `skills/looper/plugins/looper/skills/`, so a rule
 moved into `docs/` is unreachable to every session outside this repository. *Normative material stays in the skill set* is the placement
 function's own first case read backwards rather than a separate boundary.
 
-**What is measured, and by what.** `plugins/grove/conformance.sh` is the whole
+**What is measured, and by what.** `skills/scripts/conformance.sh` is the whole
 standing instrument: every behavioural rule present on the composed loaded path
 of every kind that binds it, no rule with two owners, and every file a skill
 names by path existing. It asserts nothing about how many kinds there are, on
@@ -1772,14 +1772,14 @@ session pays is the static column; the reachable column is what it can be sent
 into, and its near-constancy is the price of `SKILL.md` being a router.
 
 **What none of this establishes is that the paths still carry the rules.** A
-budget says the path is small; `plugins/grove/conformance.sh` says each rule is
+budget says the path is small; `skills/scripts/conformance.sh` says each rule is
 present on every bound kind's path and that exactly one file states it. Neither
 is evidence for the other.
 
 What none of them establishes is the semantic limb, *no procedure in
 `SKILL.md`*. That classification lost its classifier when the unit markers were
 deleted, so it is a **review obligation** — discharged per section against
-[`../plugins/grove/conformance/rules.tsv`](../plugins/grove/conformance/rules.tsv),
+[`skills/looper/plugins/looper/conformance/rules.tsv`](../../skills/looper/plugins/looper/conformance/rules.tsv),
 which names the file each rule's procedure must be found in — and never a passing
 test. A
 budget test going green says nothing about it. Reviving a marker grammar to make
@@ -1945,7 +1945,7 @@ seams](#main-module-seams).
 **`methodology` used to be the second such seam**, because assertions about the
 real corpus had to reach an embed whose only production door was `include_dir` —
 a crate a test cannot open without making a runtime dependency a dev one as well.
-The corpus is ordinary files under `plugins/grove/skills/` now, so a test opens
+The corpus is ordinary files under `skills/looper/plugins/looper/skills/` now, so a test opens
 it with `std::fs` and needs no seam at all.
 
 What is mechanically checkable here is narrower than what the design claims, and
