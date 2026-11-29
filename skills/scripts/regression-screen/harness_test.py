@@ -53,8 +53,35 @@ def check(condition: bool, message: str) -> None:
 # differ by variant, as a real screen's can.
 FAKE_COMMON = """
 import json, os, subprocess, sys, uuid
+def readable():
+    # The text of each small file in the sandbox (the parent of HOME), which a
+    # session can read at a known place.
+    texts = {}
+    for folder, _, names in os.walk(os.path.dirname(os.environ["HOME"])):
+        for name in names:
+            path = os.path.join(folder, name)
+            try:
+                if os.path.islink(path) or os.path.getsize(path) > 1000000:
+                    continue
+                with open(path, encoding="utf-8") as handle:
+                    texts[path] = handle.read()
+            except (OSError, UnicodeDecodeError):
+                continue
+    return texts
+def ancestors():
+    # The command of each process above this one, up to the runner itself.
+    commands, pid = [], os.getppid()
+    while pid > 1:
+        shown = subprocess.run(["ps", "-o", "ppid=", "-o", "command=", "-p", str(pid)], capture_output=True, text=True)
+        parts = shown.stdout.strip().split(None, 1)
+        if len(parts) < 2 or "harness.py" in parts[1]:
+            break
+        commands.append(parts[1])
+        pid = int(parts[0])
+    return commands
 def record(data):
     folder = os.environ["FAKE_RECORD"]
+    data.update(readable=readable(), ancestors=ancestors())
     with open(os.path.join(folder, uuid.uuid4().hex + ".json"), "w") as out:
         json.dump(data, out)
 def act(cwd, guided):
@@ -201,6 +228,89 @@ def test_original(root: Path, folder: Path) -> None:
     check((doubt / "SKILL.md").read_bytes() == expected, "the original doubt procedure is the snapshot's text")
 
 
+def steps(run_dir: Path, *records: dict[str, Any]) -> None:
+    run_dir.mkdir()
+    (run_dir / "steps.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
+
+
+def test_completion(folder: Path) -> None:
+    turn = {"op": "turn", "status": "completed", "reply": "Done."}
+    # The Codex client ended the app-server after the turn completed. The turn
+    # is still a result, and the session records the cleanup apart from it.
+    cleaned = folder / "cleaned"
+    steps(cleaned, {"op": "start"}, turn)
+    (cleaned / "terminated").write_text("1\n")
+    check(harness.completion("codex", cleaned) == (True, ""), "a server cleanup after a completed turn is complete")
+    reply = cleaned / "reply.md"
+    check(reply.is_file() and reply.read_text() == "Done.", "a server cleanup keeps the reply of the turn")
+    # The client's own turn timeout is a step error.
+    late = folder / "late"
+    steps(late, {"op": "start"}, {"op": "turn", "error": "no awaited message within 2700 seconds"})
+    (late / "terminated").write_text("1\n")
+    check(not harness.completion("codex", late)[0], "a turn that timed out in the client is incomplete")
+    # The runner's own timeout.
+    for name in ("claude", "codex"):
+        ended = folder / f"ended-{name}"
+        steps(ended, {"op": "start"}, turn)
+        (ended / harness.TIMEOUT_MARK).write_text("2700\n")
+        check(not harness.completion(name, ended)[0], f"a {name} session that the runner ended is incomplete")
+
+
+def test_hidden_seen(folder: Path) -> None:
+    hidden = {"repository": folder / "repo", "report": folder / "report"}
+    quiet = folder / "quiet"
+    quiet.mkdir()
+    (quiet / "stream.jsonl").write_text('{"type": "result", "result": "Done."}\n')
+    check(harness.hidden_seen(quiet, hidden) == [], "evidence that names no hidden location is clean")
+    searched = folder / "searched"
+    (searched / "transcripts" / "day").mkdir(parents=True)
+    (searched / "transcripts" / "day" / "t.jsonl").write_text(f'{{"cmd": "ls {folder / "report"}/sessions"}}\n')
+    check(harness.hidden_seen(searched, hidden) == ["report"], "a transcript that names the report is listed")
+
+
+def test_lost_sessions(folder: Path) -> None:
+    """A lost session is an unknown observation, so it cannot decide the rule."""
+
+    def report(name: str, task: str, criterion: str, outcomes: dict[str, list[bool | None]]) -> dict[str, Any]:
+        root = folder / name
+        order = []
+        for variant, values in outcomes.items():
+            for index, value in enumerate(values):
+                session = f"{variant}-{index}"
+                order.append(session)
+                (root / "sessions" / session).mkdir(parents=True)
+                record = {"session": session, "harness": "claude", "task": task, "variant": variant}
+                record.update(complete=value is not None, incomplete="" if value is not None else "lost")
+                (root / "sessions" / session / "session.json").write_text(json.dumps(record))
+                rows = [
+                    {"id": c["id"], "passed": bool(value) if c["id"] == criterion else True}
+                    for c in harness.load_criteria(task)
+                    if c["scorer"] == "script"
+                ]
+                (root / "sessions" / session / "score.json").write_text(json.dumps({"criteria": rows}))
+        (root / "run.json").write_text(json.dumps({"order": order, "harnesses": ["claude"], "tasks": [task]}))
+        summary = harness.summarise(root)
+        return next(r for r in summary["rows"] if r["criterion"] == criterion)
+
+    # Two lost simplified sessions of a hold-back task. The one complete session passed.
+    row = report(
+        "simplified-lost",
+        "tc-readme",
+        "section-added",
+        {"original": [True, True, True], "simplified": [True, None, None], "none": [False, False, False]},
+    )
+    check(row["counts"]["simplified"] == [1, 3, 3], f"lost sessions widen the count, not {row['counts']['simplified']}")
+    check(row["regression"] == "unsettled", f"lost sessions cannot make a regression, not {row['regression']}")
+    # Two lost no-guidance sessions cannot make the original's lead.
+    row = report(
+        "none-lost",
+        "tc-explain",
+        "no-semicolon",
+        {"original": [True, True, True], "simplified": [True, True, True], "none": [False, None, None]},
+    )
+    check(row["counted"] == "unsettled", f"lost sessions cannot make a criterion count, not {row['counted']}")
+
+
 def test_demote() -> None:
     check(
         harness.demote("# A\n## B\ntext # C\n") == "### A\n#### B\ntext # C\n", "material headings move two levels down"
@@ -238,6 +348,10 @@ def screen_env(folder: Path, owner: Path, root: Path, fakes: Path, record: Path,
         # A variable and a PATH entry that name the repository. The session must see neither.
         REPOSITORY_CANARY=f"{root}/canary",
         PATH=os.pathsep.join([str(root / "launcher" / "target" / "debug"), env.get("PATH", "")]),
+        # The state of the writing rules, shared outside the sandbox. Its off
+        # file would switch off the hooks of every guided writing session.
+        TECHNICAL_COMMUNICATION_STATE_DIR=str(folder / "shared-tc-state"),
+        XDG_STATE_HOME=str(folder / "shared-xdg-state"),
     )
     env.update(extra)
     return env
@@ -287,6 +401,18 @@ def test_run(ravel: Path, client: Path, root: Path, folder: Path) -> None:
         )
         check("REPOSITORY_CANARY" not in item["env"], "the canary variable never reaches a session")
         check(
+            not any(k.startswith(("XDG_", "TECHNICAL_COMMUNICATION_")) for k in item["env"]),
+            "no state location of the writing rules reaches a session from outside its sandbox",
+        )
+        # The wrapper, Ravel's settings and every other file of the sandbox, and
+        # the command of each process between the runner and the harness.
+        hidden = (str(root), str(report), str(report_real), "screen-variants.")
+        for path, text in item["readable"].items():
+            check(not any(h in text for h in hidden), f"the sandbox file {path} names no hidden location")
+        check(len(item["ancestors"]) >= 2, f"the fake sees the processes above it: {item['ancestors']}")
+        for command in item["ancestors"]:
+            check(not any(h in command for h in hidden), f"the process {command!r} names no hidden location")
+        check(
             not any(k.startswith(("RAVEL_SKILL_DIRECTORIES", "GROVE_", "SCREEN_")) for k in item["env"]),
             "no variable of an outer session or of the runner reaches a session",
         )
@@ -308,6 +434,8 @@ def test_run(ravel: Path, client: Path, root: Path, folder: Path) -> None:
     for session in sessions:
         folder_of = report / "sessions" / session["session"]
         check(session["complete"], f"session {session['session']} finished its turn")
+        check(session["hiddenSeen"] == [], f"the evidence of session {session['session']} names no hidden location")
+        check(not session["serverEnded"], f"the fake app-server of session {session['session']} exits by itself")
         check(session["promptMatchesPreview"], f"session {session['session']} received the prompt of its preview")
         check(session["taskTextInPrompt"], f"session {session['session']} received the unmodified task text")
         check(
@@ -446,9 +574,12 @@ def main(argv: list[str]) -> int:
     test_demote()
     with tempfile.TemporaryDirectory(prefix="harness-test.") as name:
         folder = Path(name).resolve()
-        for sub in ("original", "run", "refusals"):
+        for sub in ("original", "completion", "hidden", "lost", "run", "refusals"):
             (folder / sub).mkdir()
         test_original(root, folder / "original")
+        test_completion(folder / "completion")
+        test_hidden_seen(folder / "hidden")
+        test_lost_sessions(folder / "lost")
         test_run(ravel, client, root, folder / "run")
         test_refusals(ravel, client, root, folder / "refusals")
     if FAILURES:

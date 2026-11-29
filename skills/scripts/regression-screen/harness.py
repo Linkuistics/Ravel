@@ -201,8 +201,24 @@ REMOVED = (
     "OLDPWD",
 )
 # The prefixes of the variables of an outer session (Claude Code, Ravel, Grove
-# and the legacy dispatch) and of this runner.
-REMOVED_PREFIXES = ("CLAUDE", "RAVEL_", "GROVE_", "HARNESS_DISPATCH_", "SCREEN_")
+# and the legacy dispatch) and of this runner. The last two move the state of
+# the writing rules out of the sandbox home: an off file there switches off
+# every hook of the skill, and its logs would mix the sessions. Without them,
+# each XDG location and that state fall back into the sandbox home.
+REMOVED_PREFIXES = (
+    "CLAUDE",
+    "RAVEL_",
+    "GROVE_",
+    "HARNESS_DISPATCH_",
+    "SCREEN_",
+    "XDG_",
+    "TECHNICAL_COMMUNICATION_",
+)
+
+# The mark of a session that the runner ended at its timeout. The Codex client
+# writes `terminated` when it ends the app-server after its last step, which
+# can follow a completed turn, so this mark has a name of its own.
+TIMEOUT_MARK = "screen-timeout"
 
 NONCE = re.compile(r"\b[0-9a-f]{32}\b")
 
@@ -439,6 +455,11 @@ class Sandbox:
         return self.root / "bin"
 
     @property
+    def record(self) -> Path:
+        """The folder of the wrapper's evidence, which the runner copies to the report."""
+        return self.root / "record"
+
+    @property
     def store(self) -> str:
         return sign_in_store(self.harness)
 
@@ -555,12 +576,15 @@ def check_sign_in(route: Route, owner_home: Path, hidden: tuple[Path, ...]) -> s
 
 # --- The harness programs ----------------------------------------------------
 
+# A wrapper names no path outside its sandbox, apart from the harness program
+# and Python: the session can read it. It writes its evidence to a record
+# folder in the sandbox, and the runner copies that folder to the report.
 CLAUDE_WRAPPER = '''#!{python} -I
 """The Claude Code program of one screen session. It records Ravel's command
-line, runs Claude Code with it, writes the stream-json output to the run
-directory, and ends the session through Ravel."""
+line, runs Claude Code with it, writes the stream-json output to the record
+folder, and ends the session through Ravel."""
 import json, os, subprocess, sys
-RUN, PROGRAM, RAVEL, TIMEOUT = {run!r}, {program!r}, {ravel!r}, {timeout!r}
+RUN, PROGRAM, RAVEL, TIMEOUT, MARK = {run!r}, {program!r}, {ravel!r}, {timeout!r}, {mark!r}
 args = sys.argv[1:]
 if len(args) < 2 or args[-2] != "--":
     open(os.path.join(RUN, "wrapper.error"), "w").write("the command line does not end with -- PROMPT\\n")
@@ -572,7 +596,7 @@ with open(os.path.join(RUN, "stream.jsonl"), "wb") as out, open(os.path.join(RUN
     try:
         status = process.wait(timeout=TIMEOUT)
     except subprocess.TimeoutExpired:
-        open(os.path.join(RUN, "terminated"), "w").write(str(TIMEOUT) + "\\n")
+        open(os.path.join(RUN, MARK), "w").write(str(TIMEOUT) + "\\n")
         process.terminate()
         try:
             status = process.wait(timeout=30)
@@ -638,6 +662,11 @@ class Context:
     store: Path
     timeout: int
 
+    @property
+    def hidden(self) -> dict[str, Path]:
+        """The locations that no session may be shown: they hold the hidden tests and the evidence."""
+        return {"repository": self.root, "report": self.report, "variant store": self.store}
+
 
 def screen(*arguments: str) -> subprocess.CompletedProcess[str]:
     return run([sys.executable, "-I", str(SCREEN), *arguments], HERE)
@@ -655,23 +684,37 @@ def preview_prompt(preview: dict[str, Any]) -> str:
 
 
 def install(ctx: Context, sandbox: Sandbox, plan: Plan, run_dir: Path) -> Path:
-    """Write Ravel, the harness program, the settings, the configuration and the skills."""
+    """Write Ravel, the harness program, the settings, the configuration and the skills.
+
+    Nothing that this writes names the repository or the report, because the
+    session can read each file of its sandbox. The wrapper writes to the record
+    folder of the sandbox, and Ravel and the Codex client are copies.
+    """
     route = ctx.routes[plan.harness]
     ravel = sandbox.bin / "ravel"
     shutil.copy2(ctx.ravel, ravel)
+    sandbox.record.mkdir()
     wrapper = sandbox.bin / f"{plan.harness}-screen"
     if plan.harness == "claude":
         text = CLAUDE_WRAPPER.format(
-            python=sys.executable, run=str(run_dir), program=str(route.program), ravel=str(ravel), timeout=ctx.timeout
+            python=sys.executable,
+            run=str(sandbox.record),
+            program=str(route.program),
+            ravel=str(ravel),
+            timeout=ctx.timeout,
+            mark=TIMEOUT_MARK,
         )
     else:
         assert ctx.codex_client is not None
+        client = sandbox.root / "lib" / "codex-trial-client.py"
+        client.parent.mkdir()
+        shutil.copy2(ctx.codex_client, client)
         text = CODEX_WRAPPER.format(
             python=sys.executable,
-            run=str(run_dir),
+            run=str(sandbox.record),
             program=str(route.program),
             ravel=str(ravel),
-            client=str(ctx.codex_client),
+            client=str(client),
             timeout=ctx.timeout,
         )
     wrapper.write_text(text, encoding="utf-8")
@@ -713,7 +756,7 @@ def run_session(ctx: Context, plan: Plan) -> dict[str, Any]:
         task_text = (TASKS / plan.task / "task.md").read_text(encoding="utf-8")
         prompt_file = sandbox.root / "prompt.md"
         prompt_file.write_text(task_text, encoding="utf-8")
-        env = sandbox.environment((ctx.root, ctx.report))
+        env = sandbox.environment(tuple(ctx.hidden.values()))
         launch = ["--kind", KIND, "--prompt-file", str(prompt_file), "--json"]
 
         preview = run([str(ravel), "preview-session", *launch], work, env, timeout=300)
@@ -735,9 +778,10 @@ def run_session(ctx: Context, plan: Plan) -> dict[str, Any]:
             (run_dir / "ravel.stderr").write_text(launched.stderr, encoding="utf-8")
         except subprocess.TimeoutExpired:
             # The wrapper ends the harness at the timeout, so Ravel outlived it.
-            (run_dir / "terminated").write_text("ravel\n", encoding="utf-8")
+            (run_dir / TIMEOUT_MARK).write_text("ravel\n", encoding="utf-8")
             record["ravelStatus"] = None
         record["seconds"] = round(time.time() - started)
+        shutil.copytree(sandbox.record, run_dir, symlinks=True, dirs_exist_ok=True)
         sandbox.check_link()
         if not (run_dir / "argv.json").is_file():
             raise HarnessError(
@@ -757,6 +801,10 @@ def run_session(ctx: Context, plan: Plan) -> dict[str, Any]:
         record["promptMatchesPreview"] = prompt_signature(received) == prompt_signature(preview_prompt(shown))
         record["taskTextInPrompt"] = task_text in received
         record["complete"], record["incomplete"] = completion(plan.harness, run_dir)
+        # The Codex client ended the app-server after its last step. That is
+        # cleanup, which completion() does not count against the turn.
+        record["serverEnded"] = plan.harness == "codex" and (run_dir / "terminated").is_file()
+        record["hiddenSeen"] = hidden_seen(run_dir, ctx.hidden)
     finally:
         sandbox.remove()
 
@@ -768,9 +816,34 @@ def run_session(ctx: Context, plan: Plan) -> dict[str, Any]:
     return record
 
 
+def hidden_seen(run_dir: Path, hidden: dict[str, Path]) -> list[str]:
+    """The hidden locations that the session's own evidence names.
+
+    The sandbox does not isolate the file system or the process table, so a
+    session that searches can still find the repository, the report or the
+    variant store. Its event stream and transcripts then name the path, and the
+    report lists the session.
+    """
+    # A path matches only where its name ends, so /x/repo does not match /x/report.
+    patterns = {
+        name: re.compile("|".join(re.escape(form) for form in {str(path), str(physical(path))}) + r"(?![\w.-])")
+        for name, path in hidden.items()
+    }
+    seen: set[str] = set()
+    evidence = [run_dir / name for name in ("stream.jsonl", "steps.jsonl", "harness.stderr", "codex.stderr")]
+    if (run_dir / "transcripts").is_dir():
+        evidence += [p for p in (run_dir / "transcripts").rglob("*") if p.is_file() and not p.is_symlink()]
+    for path in evidence:
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        seen.update(name for name, pattern in patterns.items() if pattern.search(text))
+    return sorted(seen)
+
+
 def completion(harness: str, run_dir: Path) -> tuple[bool, str]:
     """Whether the harness finished its turn, and the reason when it did not."""
-    if (run_dir / "terminated").is_file():
+    if (run_dir / TIMEOUT_MARK).is_file():
         return False, "the runner ended the harness after the session timeout"
     if harness == "claude":
         results = []
@@ -903,8 +976,9 @@ def apply_rule(hold_back: bool, original: Count, simplified: Count, none: Count)
     A criterion counts when the original beat no guidance by at least two
     sessions, or when it belongs to a hold-back task. A regression is a counted
     criterion where the simplified text scored at least two sessions below the
-    original. An unknown verdict can be a pass or a failure, so each answer
-    holds only when both ends of the range agree.
+    original. An unknown observation, from a missing or disputed verdict or
+    from a session that did not finish, can be a pass or a failure. So each
+    answer holds only when both ends of the range agree.
     """
     counted_definite = hold_back or original.low - none.high >= 2
     counted_possible = hold_back or original.high - none.low >= 2
@@ -963,11 +1037,16 @@ def summarise(report: Path) -> dict[str, Any]:
             for criterion in load_criteria(task):
                 per_variant: dict[str, list[bool | None]] = {v: [] for v in VARIANTS}
                 for record in cell:
+                    value: bool | None
                     if not record.get("complete"):
-                        continue
-                    if criterion["scorer"] == "script":
+                        # A session that did not finish its turn shows nothing.
+                        # It stays in its variant's sample as an unknown, so the
+                        # loss cannot make or hide a difference (question 1:
+                        # the screen claims only what its sessions showed).
+                        value = None
+                    elif criterion["scorer"] == "script":
                         row = next(c for c in scores[record["session"]]["criteria"] if c["id"] == criterion["id"])
-                        value: bool | None = bool(row["passed"])
+                        value = bool(row["passed"])
                     else:
                         name = f"{task}/{criterion['id']}/{record['session']}"
                         verdicts = judged.get((task, criterion["id"], record["session"]), [])
@@ -1032,10 +1111,12 @@ sessions, or when it belongs to a hold-back task. A regression is a counted
 criterion where the simplified text scored at least two sessions below the
 original.
 
-A cell gives the passes of a variant and its complete sessions. A range such
-as `1–3/3` holds verdicts that the judges have not given or did not agree on.
-The report counts a criterion, or calls it a regression, only when both ends
-of the range agree. Otherwise the report marks it unsettled.
+A cell gives the passes of a variant and its planned sessions. A range such
+as `1–3/3` holds unknown observations. They are verdicts that the judges have
+not given or did not agree on, and sessions that did not finish their turn.
+Each unknown counts as a pass at the top of the range and as a failure at the
+bottom. The report counts a criterion, or calls it a regression, only when
+both ends of the range agree. Otherwise the report marks it unsettled.
 """
 
 REPORT_LIMITS = """## Limitations
@@ -1055,6 +1136,11 @@ REPORT_LIMITS = """## Limitations
 - The screen measures axes 2 and 3. The adversarial review of each cleanup
   judges axis 1, clear for a person.
 - Codex runs only the writing tasks.
+- The sandbox isolates the configuration, the sign-in and the state of each
+  session. It does not isolate the file system or the process table. Nothing
+  that the run gives a session names the repository, the report or the
+  variant store, but a session that searches can find them. The report lists each
+  session whose own evidence names one of them.
 """
 
 
@@ -1121,11 +1207,29 @@ def write_report(report: Path) -> dict[str, Any]:
         lines.append(f"- A problem in the verdicts: {problem}")
     lines.append("## The incomplete sessions\n")
     if summary["incomplete"]:
-        lines.append("These sessions did not finish their turn, and their variants count fewer sessions.\n")
+        lines.append(
+            "These sessions did not finish their turn. Each one counts as an unknown in every criterion of its variant.\n"
+        )
         for item in summary["incomplete"]:
             lines.append(f"- `{item['session']}`: {item['reason']}.")
     else:
         lines.append("Each session finished its turn.")
+    ended = [r["session"] for r in summary["records"] if r.get("serverEnded")]
+    if ended:
+        lines.append("")
+        lines.append(
+            "In these Codex sessions, the client ended the app-server after its last step. "
+            "That is cleanup, and it changes no result:\n"
+        )
+        lines.extend(f"- `{session}`" for session in ended)
+    exposed = [r for r in summary["records"] if r.get("hiddenSeen")]
+    if exposed:
+        lines.append("")
+        lines.append(
+            "The evidence of these sessions names a location that no session may see. "
+            "Read their transcripts before you trust their results:\n"
+        )
+        lines.extend(f"- `{r['session']}`: {', '.join(r['hiddenSeen'])}" for r in exposed)
     unmatched = [
         r["session"]
         for r in summary["records"]
@@ -1239,7 +1343,7 @@ def run_screen(ravel_option: str, client_option: str | None) -> int:
     store = Path(tempfile.mkdtemp(prefix="screen-variants.", dir=os.environ.get("TMPDIR"))).resolve()
     try:
         digests = build_variants(root, set(screened), simplified, store)
-        versions = {h: check_sign_in(routes[h], owner_home, (root, report)) for h in harnesses}
+        versions = {h: check_sign_in(routes[h], owner_home, (root, report, store)) for h in harnesses}
         ctx = Context(root, report, ravel, client, owner_home, routes, store, timeout)
 
         rng = random.SystemRandom()

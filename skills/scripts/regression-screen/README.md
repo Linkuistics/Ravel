@@ -196,18 +196,35 @@ the harnesses, the models and the efforts.
 - The session starts in a working directory that `screen.py prepare` made.
   That directory, its run directory and its sandbox carry random names, not
   the task or the variant.
-- The environment of a session holds no path of this repository or of the
-  report. Each hook command names Ravel's binary, so the run copies Ravel into
-  the sandbox. The run also removes the variables of an outer Claude Code,
-  Ravel, Grove or dispatch session and its own `SCREEN_` variables.
+- Nothing that the run gives a session names this repository, the report or the
+  store of the variants. That covers its environment, its command line and
+  each file of its sandbox, including the harness program and Ravel's
+  settings. Each hook command names Ravel's binary, so the run copies Ravel
+  into the sandbox. The run also copies the launcher's Codex client into the
+  sandbox.
+- The harness program writes its evidence to a record folder in the sandbox.
+  After the session, the run copies that folder to the session's run
+  directory.
+- The run removes the variables of an outer Claude Code, Ravel, Grove or
+  dispatch session and its own `SCREEN_` variables. It also removes each
+  `XDG_` and `TECHNICAL_COMMUNICATION_` variable. So the state of the writing
+  rules stays in the sandbox home, and an off file outside it cannot switch
+  off their hooks.
 - Claude Code runs in print mode, with `acceptEdits` and an allowed list that
   includes `Bash`. Its `stream-json` output becomes `stream.jsonl`.
 - Codex runs through the launcher's Codex client, which speaks the app-server
   protocol and carries the hooks. It runs with `approval_policy="never"` and
   `sandbox_mode="danger-full-access"`, so that the session can commit in
   `tc-readme`. Its final reply becomes `reply.md`.
-- The sandbox home isolates the configuration and the sign-in of a harness. It
-  does not isolate the file system.
+- The sandbox home isolates the configuration, the sign-in and the state of a
+  harness. It does not isolate the file system or the process table. A session
+  that searches can still find the repository, the report or the store of the
+  variants. The run lists each session whose event stream, transcripts or
+  error output names one of them, and the report repeats the list.
+- The run ends a session at its timeout, and it marks that session with
+  `screen-timeout`. The Codex client writes `terminated` when it ends the
+  app-server after its last step. That cleanup can follow a completed turn,
+  so it does not make the session incomplete. The report lists it apart.
 
 ### The report directory
 
@@ -247,18 +264,27 @@ of that judge alone.
 
 ### The summary report
 
-The report applies the method's rule for each harness, task and criterion. It
-counts only complete sessions. A verdict that is missing or disputed counts as
-a pass at one end of a range and as a failure at the other. When the ends
-disagree, the report marks the criterion unsettled. The report also states its
-limitations.
+The report applies the method's rule for each harness, task and criterion. Each
+variant keeps its planned sessions. An unknown observation counts as a pass at
+one end of a range and as a failure at the other. A verdict that is missing or
+disputed is unknown. A session that did not finish its turn is unknown in each
+criterion, so a lost session cannot make or hide a difference.
+
+When the ends of a range disagree, the report marks the criterion unsettled.
+The report also states its limitations.
 
 ### The test
 
 `harness_test.py` runs `harness.py` against fake Claude Code and fake Codex
 programs, through the real Ravel. It checks the variants, the routes, what a
 session must not see, the packets of the judges, the report and the two
-refusals. The root task `check:regression-screen` runs it.
+refusals. The fakes read each file of their sandbox and the command of each
+process above them, and no hidden location may appear there.
+
+Unit checks
+cover the Codex cleanup, the runner's timeout, a lost session and the list of
+sessions that name a hidden location. The root task `check:regression-screen`
+runs it.
 
 ## Limits of the scripted criteria
 
