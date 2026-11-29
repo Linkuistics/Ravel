@@ -73,8 +73,10 @@ conformance rules.
 
 ## Documents
 
-These documents state, decide, explain or check the craft skills. They came
-from Grove with the skills, at the same paths.
+These documents state, decide, explain or check the craft skills. Each
+document came from Grove with the skills, at the same path, except the
+instructions of the clarity reviewer. The corpus review of the Ravel
+repository wrote them.
 
 | Path | What it is |
 | --- | --- |
@@ -87,6 +89,7 @@ from Grove with the skills, at the same paths.
 | `docs/adr/behavioral-acceptance-is-closed-unmet.md` | The decision that closes the behavioural acceptance of `writing-code-walkthroughs` as unmet |
 | `docs/technical-communication-publication-review.md` | The check of the skill's text against the notice of the standard |
 | `docs/research/harness-hooks-a.md` | The survey of what each harness allows for hooks |
+| `docs/clarity-reviewer.md` | The instructions of the clarity reviewer. A fresh subagent follows them to judge whether a person can read and understand a skill |
 | `docs/evaluations/writing-code-walkthroughs/` | The behavioural evaluations of `writing-code-walkthroughs` and their evidence |
 
 The finished evaluation records keep their bytes. Four scripts in the

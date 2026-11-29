@@ -48,3 +48,19 @@ can read and understand the cleaned-up skill.
   states two doubts. Does a subagent that follows them catch the failures that
   issue 8 records? Does it pass a text that a person reads easily? It does
   not say that the instructions are complete.
+
+## Decisions (running log)
+
+**The instructions live in `skills/writing/docs/clarity-reviewer.md`.** This
+is the session's judgement, and the task file recommends the writing folder.
+The writing pack owns the rules for readers, and its `docs/` directory holds
+the documents of the pack that the pack does not deliver. A document there
+survives the grove. The leaf `clarity-kind-k74` can start the kind from it.
+The pack README's table of documents gains a row for it.
+
+**The file is self-contained.** This is the session's judgement. The subagent
+receives only the cleaned-up skill and this file, so it cannot open the
+lessons record, issue 8 or Grove's rules. The file states each check in its
+own words. A final section traces each source to a check, or gives the reason
+that it does not apply. That section serves the maintainer, and it tells the
+subagent that it need not apply it.

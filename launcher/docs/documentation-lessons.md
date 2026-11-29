@@ -2535,7 +2535,9 @@ records the session that showed it. The owner wrote:
 **Ravel application:** In the corpus review, a fresh subagent inside each
 adversarial review judges clarity for a person. Its shared instructions draw
 on this record, issue 8, Grove's teaching and exchange rules and the writing
-rules. A later leaf extracts it into a purpose-built kind.
+rules. They are in `skills/writing/docs/clarity-reviewer.md`, which maps each
+lesson to a check or gives the reason that it does not apply. A later leaf
+extracts the reviewer into a purpose-built kind.
 
 **Check:** Find the instructions that the clarity reader received. They name
 the lessons, and the reader saw only the text under review. The report labels
