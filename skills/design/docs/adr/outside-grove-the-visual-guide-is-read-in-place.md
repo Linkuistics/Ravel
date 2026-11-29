@@ -5,10 +5,10 @@
 question, abstraction and notation, the meaning checks, the browser
 presentation and the stable links.
 
-A reader outside a Grove session reaches
-that file through **`visual-design-discussion`**. That skill is a
-model-invoked skill in the `grove` plugin, and it is not a kind. Its body sends
-the reader to `../grove-design/references/visual-design-discussion.md`,
+A reader outside a Grove session reaches that file through
+**`visual-design-discussion`**. That skill is a model-invoked skill of the
+design pack, beside `grove-design` in `plugins/design/skills/`, and it is not
+a kind. Its body sends the reader to `../grove-design/references/visual-design-discussion.md`,
 relative to its own directory, and it loads nothing else. It loads neither
 `grove-design`, whose body opens by loading the spine, nor the spine and its
 bootstrap. The guide's file, its owner and its place on the
@@ -27,30 +27,29 @@ inputs are the requirements and decisions that the work already records. The
 guide adds its own framing: one concrete decision, a recommendation with its
 trade-off, and the answer recorded when it settles.
 
-**The path is an admitted exception, bounded by one plugin.** The house rule
-cross-references other skills by name, not by path, because a skill cannot
-assume an install layout. A harness loads a skill by name only when it invokes
-that skill. This entry exists to avoid an invocation of `grove-design`.
-Siblings in one plugin are the one layout that every shipped install route
-keeps:
+**The path is an admitted exception, bounded by one skill source.** The house
+rule cross-references other skills by name, not by path, because a skill
+cannot assume an install layout. A harness loads a skill by name only when it
+invokes that skill. This entry exists to avoid an invocation of `grove-design`.
+Siblings in one skill source are the one layout that Ravel's delivery keeps.
+Ravel retains each source whole, and a reference with `../` that stays inside
+the source works
+([skill discovery](../../../../launcher/docs/specs/skill-discovery.md#supporting-resources),
+"Supporting resources").
 
-- The Claude Code cache holds the whole plugin directory.
-- Codex provisioning links each skill into a complete plugin snapshot.
-- `plugins/install.sh` links into the checkout.
-
-A kind skill already relies on the same co-presence for its spine
-([a skill states what binds when its dependencies are absent](a-skill-states-what-binds-without-its-dependencies.md)).
-A path into another plugin stays forbidden. The owner of the house rule,
-`authoring-conventions`, states this exception and points here. The
-conformance runner checks that every sibling path that a shipped skill names
-resolves in the shipped set. That check must be seen to fail.
+A path into another skill source stays forbidden. The conformance runner must
+check that each sibling path that a skill names resolves inside the skill's
+own source. That check must be seen to fail. The runner does not check it
+yet. `authoring-conventions` owns the house rule, and it does not state this
+exception yet. That skill lives in PersonalSkills, outside the Ravel
+repository.
 
 ## The trade-off
 
 The entry costs a standing description in the context of every session. It
 also costs a public name that other skills route to. It constrains
-installation too: each future install route for the `grove` plugin must keep
-its skills as siblings. In exchange, no kind skill changes. The loaded path of
+installation too: each future install route for the design pack must keep its
+skills as siblings. In exchange, no kind skill changes. The loaded path of
 the design kind stays as the conformance runner asserts it. The decomposition
 method reaches the guide outside Grove without an invocation of a session
 kind.
@@ -65,22 +64,21 @@ kind.
   bootstrap. Reopen if harnesses can load one reference of a skill without its
   body. Reopen also if the method withdraws its ban on the invocation of a kind
   outside Grove.
-- **Move the guide out of Grove**, for instance into `linkuistics`. Rejected,
-  because Grove's design kind would then depend on another plugin for its own
-  presentation discipline. Marketplace installs cannot guarantee that plugin.
-  Reopen if the guide stops being part of the design kind's discipline.
+- **Move the guide into another skill source.** Rejected, because the design
+  kind would then depend on another source for its own presentation
+  discipline. An installation cannot guarantee that source. Reopen if the
+  guide stops being part of the design kind's discipline.
 - **Move the guide into the entry skill**, with `grove-design` loading it by
   name. Rejected, because ownership leaves `grove-design`. The composed loaded
   path of the conformance runner follows files in the kind skill and the spine.
   So without a new edge by name, it would no longer reach the guide's rows for
   the design kind. Reopen if a supported install route breaks the sibling path.
   Reopen also if the runner gains edges by name for another reason.
-- **A copy or a symlink inside the plugin**, under the entry's own
+- **A copy or a symlink inside the source**, under the entry's own
   `references/`. Rejected, because a copy is a second owner. A symlink makes
-  the Markdown sweeps see one rule at two paths. Nobody has verified whether
-  the Claude Code cache keeps it. Reopen if every install route is shown to
-  keep a symlink inside the plugin. The sweeps must also treat one file under
-  two names as one.
+  the Markdown sweeps see one rule at two paths. Reopen if every install route
+  is shown to keep a symlink inside the source. The sweeps must also treat one
+  file under two names as one.
 - **`grove run design`.** Rejected, because it invokes the kind, in a confined
   child that cannot hold the caller's discussion.
 - **No entry**, so that the textual view contract of the decomposition method

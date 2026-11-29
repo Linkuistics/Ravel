@@ -115,14 +115,7 @@ run_check "shellcheck" shellcheck \
   scripts/ravel-target-inputs.test.sh scripts/grove-installed-smoke.sh scripts/grove-tap-states.sh \
   scripts/grove-installed-upgrade.sh scripts/harness-trials/trial-launch.sh scripts/tap-formula.test.sh scripts/shared-directory-seam.sh \
   scripts/candidate-keg.sh scripts/homebrew-cleanup-control.sh scripts/promotion-rehearsal.sh \
-  docs/design/documentation-guidance/regenerate.sh scripts/check-blob-sizes.sh scripts/check-blob-sizes.test.sh \
-  scripts/catalogue-unlinked.sh \
-  scripts/catalogue-quotes.sh \
-  scripts/catalogue-dispositions.sh \
-  scripts/catalogue-readers.sh \
-  scripts/catalogue-search.sh \
-  scripts/catalogue-scoping.sh \
-  scripts/catalogue-merge-sites.sh
+  docs/design/documentation-guidance/regenerate.sh scripts/check-blob-sizes.sh scripts/check-blob-sizes.test.sh
 run_check "cargo clippy" cargo clippy --workspace --all-targets
 # Grove's core skills and the conformance runner are in the Ravel repository's
 # skills/ directory. The check of the skill folder skills/looper runs the runner
@@ -156,11 +149,6 @@ run_check "book-check" book_check
 # check of the history that a push publishes is `task publication:history:check`.
 run_check "tip blob size" bash scripts/check-blob-sizes.sh tip
 run_check "blob size checks" bash scripts/check-blob-sizes.test.sh
-
-# The decomposition catalogue's generated views against its guide and entries:
-# a stale card, a header/route disagreement or a second result in one card
-# fails here rather than misrouting a reader.
-run_check "catalogue" cargo run --quiet -p decomposition-catalogue --bin catalogue -- check
 
 echo
 if ((${#failed[@]} > 0)); then

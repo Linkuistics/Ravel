@@ -47,7 +47,9 @@ Each step leaves the root `check` passing.
    tools move to the skills directory's own level.
 5. `decomposition-design`: the method and its material move into
    `skills/design/`.
-6. `second-merge-landing`: the stage lands on `main`, and the source
+6. `sibling-path-check`: the conformance runner checks sibling paths again.
+   The workstream's line lost that check with `visual-design-discussion`.
+7. `second-merge-landing`: the stage lands on `main`, and the source
    repositories retire.
 
 The rename comes first, so that each later step writes its final paths. The

@@ -19,6 +19,11 @@ for that component, and it says so under its flagged ambiguities.
   [context map](./looper/CONTEXT-MAP.md) names the contexts inside it. Its
   decision records are in `looper/docs/adr/`, and its specs are in
   `looper/docs/specs/`.
+- [Design pack](./skills/design/CONTEXT.md): the skills of Grove's design
+  kinds and their craft skills. Its glossary holds the vocabulary of the
+  `decomposition-design` method. Its decision record is in
+  `skills/design/docs/adr/`, and the method's specs are in
+  `skills/design/docs/specs/`.
 - [UniversalGrammar](./universal-grammar/core/CONTEXT.md): Universal
   Refinement Grammar (URG), which discovers and represents how authors explain
   technical subjects. Its decision records are in
@@ -44,6 +49,11 @@ The Looper calls the launcher through the launcher's public command line.
 The Looper's documents come from the Grove repository, and they use "Ravel"
 for the launcher. The launcher's glossary defines **Looper** for the component,
 and "Grove" for the method and its programs.
+
+The design pack's vocabulary serves skills in several folders. The
+decomposition method shares it with the design, modelling, simplification and
+Grove skills. The Looper's glossary defines **Non-kind skill**, and the design
+pack's `visual-design-discussion` is one.
 
 No other components share terms yet. The decision record
 [`the-product-components-are-peers`](./docs/adr/the-product-components-are-peers.md)

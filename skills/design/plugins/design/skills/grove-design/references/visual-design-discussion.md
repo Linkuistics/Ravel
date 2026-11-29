@@ -1,13 +1,23 @@
+<!-- tc: pending because the corpus review converts this guide, by the method in review-method-k29 -->
+
 # Visual design discussion
 
 Use a highly visual document as the default working surface for design
 discussions. Lead with the diagram that makes the current question concrete;
-use prose to explain contracts, trade-offs and open questions. Start from the
-requirements and accepted decisions already in the brief chain.
-Keep the spine's question-framing and decision-recording procedures: one
-concrete decision, a recommendation with its trade-off, and the human's answer
-recorded when it settles. Label proposals and open questions distinctly from
-agreements, including in captions and overview diagrams.
+use prose to explain contracts, trade-offs and open questions. Label proposals
+and open questions distinctly from agreements, including in captions and
+overview diagrams.
+
+<!-- tc: on -->
+
+Start from the requirements and the accepted decisions that the work already
+records. In Grove, that record is the brief chain. Outside Grove, it is the
+record of requirements and decisions that the work keeps. Frame each question
+as one concrete decision, with a recommendation and its trade-off. Record the
+human's answer when it settles. In Grove, the spine's question-framing and
+decision-recording procedures govern both steps.
+
+<!-- tc: pending because the corpus review converts this guide, by the method in review-method-k29 -->
 
 When the human corrects the design, update the diagram source and accompanying
 prose as well as the decision record. This presentation method does not itself
@@ -26,12 +36,16 @@ the stable discussion links.
 
 ## Tool candidates
 
+<!-- tc: on -->
+
 <!-- tc: depart long-sentence,semicolon because the conformance inventory pins this rule statement verbatim -->
 **The tool-candidate table reflects the capability snapshot's current facts
 and its check date. Structurizr's cloud service has ended; its SVG export
 needs a Playwright build. LikeC4 exports no SVG. PlantUML's offline C4 library
 is 2.13.0. GitHub renders Mermaid 11.17.2 against the viewer's 12.0.0 pin.
 TALA is bundled with D2.**
+
+<!-- tc: pending because the corpus review converts this guide, by the method in review-method-k29 -->
 
 The snapshot is `references/documentation-toolchain.md`.
 

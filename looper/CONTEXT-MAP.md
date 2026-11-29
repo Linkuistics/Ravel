@@ -256,7 +256,6 @@ does not name each fail the test.
 | [`jj-is-the-only-lane`](docs/adr/jj-is-the-only-lane.md) | grove |
 | [`obligations-follow-context-not-artifact`](docs/adr/obligations-follow-context-not-artifact.md) | grove |
 | [`one-live-driver-per-working-tree`](docs/adr/one-live-driver-per-working-tree.md) | grove |
-| [`outside-grove-the-visual-guide-is-read-in-place`](docs/adr/outside-grove-the-visual-guide-is-read-in-place.md) | skills |
 | [`oversized-evidence-stays-out-of-main`](docs/adr/oversized-evidence-stays-out-of-main.md) | grove |
 | [`policy-evaluation-precedes-the-launch`](docs/adr/policy-evaluation-precedes-the-launch.md) | grove |
 | [`restatement-declares-its-class`](docs/adr/restatement-declares-its-class.md) | grove |
@@ -266,14 +265,6 @@ does not name each fail the test.
 | [`the-launched-child-is-a-job`](docs/adr/the-launched-child-is-a-job.md) | grove |
 | [`codex-skill-provisioning`](docs/specs/codex-skill-provisioning.md) | grove |
 | [`coordinated-release`](docs/specs/coordinated-release.md) | grove |
-| [`decomposition-catalogue`](docs/specs/decomposition-catalogue.md) | skills |
-| [`decomposition-catalogue-entry`](docs/specs/decomposition-catalogue-entry.md) | skills |
-| [`decomposition-catalogue-routes`](docs/specs/decomposition-catalogue-routes.md) | skills |
-| [`decomposition-existing-system`](docs/specs/decomposition-existing-system.md) | skills |
-| [`decomposition-origin-evidence`](docs/specs/decomposition-origin-evidence.md) | skills |
-| [`decomposition-process`](docs/specs/decomposition-process.md) | skills |
-| [`decomposition-process/README`](docs/specs/decomposition-process/README.md) | skills |
-| [`decomposition-views`](docs/specs/decomposition-views.md) | skills |
 | [`documentation-guidance`](docs/specs/documentation-guidance.md) | grove |
 | [`doubt-grove-review-mechanics`](docs/specs/doubt-grove-review-mechanics.md) | grove |
 | [`external-pack-contract`](docs/specs/external-pack-contract.md) | grove |

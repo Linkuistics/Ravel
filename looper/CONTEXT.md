@@ -316,11 +316,13 @@ kind exists **iff** a skill of that name exists, so nothing enumerates them.
 **Nowhere twice** is the property, and it is the same one
 [[Condition]] / [[procedure]] already files: the two halves cannot both claim the
 family text.
-A **non-kind skill** is any other skill the plugin ships. Its directory has no
-`grove-` prefix, so it is never a kind; it serves work outside a session's
-lifecycle, such as `visual-design-discussion`, which reads `grove-design`'s
-visual guide in place from outside Grove
-(ADR *outside-grove-the-visual-guide-is-read-in-place*).
+A **non-kind skill** is any other skill that a skill folder ships beside its
+kinds. Its directory has no `grove-` prefix, so it is never a kind. It serves
+work outside a session's lifecycle. An example is `visual-design-discussion`,
+which the design pack ships beside `grove-design`, in `skills/design/`. It
+reads `grove-design`'s visual guide in place from outside Grove (the design
+pack's decision record
+[`outside-grove-the-visual-guide-is-read-in-place`](../skills/design/docs/adr/outside-grove-the-visual-guide-is-read-in-place.md)).
 _Avoid_: reading a directed load as a selection. The member's skill names one
 file; the session chooses nothing, which is the property the wording micro-test
 found load-bearing.
@@ -1576,9 +1578,9 @@ head ambiguously.
 
 1. A **standalone invocation** — `grove run KIND`, one configured kind run in a
    confined child without a grove (`docs/specs/standalone-invocations.md`).
-2. Work **outside any Grove tree**, as the decomposition specs use it: a
-   campaign run without Grove, or a reader reaching `grove-design`'s visual
-   guide through a [[Non-kind skill]].
+2. Work **outside any Grove tree**, as the design pack's decomposition specs
+   use it: a campaign run without Grove, or a reader reaching
+   `grove-design`'s visual guide through a [[Non-kind skill]].
 
 Sense 2 never runs a kind, and sense 1 always does. In Grove's own text,
 "standalone" means sense 1; write "outside Grove" for sense 2.

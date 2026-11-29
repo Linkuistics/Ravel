@@ -1,0 +1,8 @@
+# The design pack's own tool pins. mise also reads ../mise.toml, which pins the
+# tools that every skill folder shares. This file adds what only this pack
+# needs.
+[tools]
+# Rust builds, lints and tests the catalogue crate. The version is the Looper's
+# pin, on which the crate's checks ran before it moved here. This entry stays
+# last, because the Rust entry adds ~/.cargo/bin to PATH after the other tools.
+rust = { version = "1.100.0", profile = "minimal", components = ["clippy", "rustfmt"] }

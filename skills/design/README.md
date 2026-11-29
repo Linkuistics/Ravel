@@ -2,8 +2,8 @@
 
 DesignSkills is the design pack of
 [Grove](https://github.com/Linkuistics/grove). It ships Grove's design session
-kinds and four design craft skills as agent skills. Grove's core supplies the
-spine that each kind loads.
+kinds, five design craft skills and one entry skill as agent skills. Grove's
+core supplies the spine that each kind loads.
 
 ## Kinds
 
@@ -16,6 +16,14 @@ spine that each kind loads.
 `grove-design` has two resources inside its own skill directory.
 `references/visual-design-discussion.md` holds the procedure for a visual
 design discussion, and `assets/diagram-viewer.html` is its diagram viewer.
+
+`visual-design-discussion` sits beside the kinds in `skills/`, and it is not a
+kind. It is the entry to that visual guide for design work outside a Grove
+session. It reads the guide in place, through the sibling path
+`../grove-design/references/visual-design-discussion.md`, and it loads neither
+`grove-design` nor the spine. The decision record
+[`outside-grove-the-visual-guide-is-read-in-place`](docs/adr/outside-grove-the-visual-guide-is-read-in-place.md)
+states why.
 
 The review and integration kinds belong to families whose members ship in
 several packs. Their family procedures therefore stay in Grove's spine, as
@@ -30,9 +38,14 @@ kinds loads the `grove` skill and then reads its family file there.
 | `codebase-design` | Designs and reviews module interfaces, coupling and test seams |
 | `cli-tool-design` | Designs and audits command-line tools that agents can drive |
 | `model-led-development` | Routes a specification question to the instrument that answers it, and lets a checked model lead the implementation |
+| `decomposition-design` | Runs a bounded redesign campaign that changes the decisions that keep a system's parts from being understood, changed or checked separately |
 
 A craft skill is guidance that a session of any kind can use. No Grove mandate
 names it.
+
+`decomposition-design` is untrialled. Its strategy catalogue holds 124
+entries, and no trial has tested them yet. Linkuistics/Ravel#9 continues its
+work.
 
 The ADR and spec formats stay in Grove's core, in the spine's `ADR-FORMAT.md`
 and `SPEC-FORMAT.md`. The craft skills `decision-records` and
@@ -44,12 +57,26 @@ formats in core still bind.
 The source directory is `plugins/design`. It is the Ravel source directory, in
 Ravel's one skill form, with no harness manifest. It has two roots:
 
-- `skills` holds the three kind skills.
-- `craft` holds the four craft skills.
+- `skills` holds the three kind skills and `visual-design-discussion`.
+- `craft` holds the five craft skills.
 
 Ravel reads both roots. `plugins/design/PROVENANCE.md` holds the sources of
-the craft skills. The repository root holds the files that the pack does not
-deliver: this README, the licence and the Taskfile.
+the craft skills. The pack's folder holds the files that the pack does not
+deliver: this README, the licence, the Taskfile and the material below.
+
+- `CONTEXT.md` is the pack's glossary. It holds the vocabulary of the
+  decomposition method.
+- `crates/decomposition-catalogue` regenerates and checks the views of the
+  strategy catalogue of `decomposition-design`. `Cargo.toml` and `Cargo.lock`
+  make it a Rust workspace of its own.
+- `scripts/catalogue-*.sh` search and check the catalogue and its evidence
+  records.
+- `docs/research`, `docs/specs` and `docs/catalogue-evidence` hold the
+  method's research, its specs and the evidence records of the catalogue.
+  `docs/adr` holds the pack's decision record.
+
+The crate and the scripts are authoring tools. No skill tells an agent to run
+them, and nothing that a user installs reads them.
 
 Grove's external pack contract, `docs/specs/external-pack-contract.md` in the
 Grove repository, states the layout, the references between skills and the
@@ -98,7 +125,8 @@ does not fetch or update the checkout.
 ## Checks
 
 Run every check of the pack in this directory. mise supplies each program
-that the checks call, from `skills/mise.toml`:
+that the checks call, from `skills/mise.toml` and this folder's `mise.toml`.
+The second file pins Rust for the catalogue crate:
 
 ```sh
 mise exec -- task check
@@ -109,8 +137,11 @@ and Grove's core skills in `skills/looper`. Both are in this repository, so a
 check needs no checkout and no network.
 
 - `task check:conformance` checks the pack alone, then the aggregate of
-  Grove's core and this pack. Conformance covers only the kind skills in
+  Grove's core and this pack. Conformance covers only the skills in
   `skills/`. It does not read `craft/`.
+- `task check:catalogue` runs rustfmt, clippy and the tests of the catalogue
+  crate. It then checks the catalogue's views against its guide and entries,
+  and it runs shellcheck over the scripts.
 
 The root task `check:pack-form` of the Ravel repository checks that every
 skill of the pack uses Ravel's one skill form, through a development build of
@@ -151,6 +182,29 @@ it. The move made these changes:
   `plugins/linkuistics/PROVENANCE.md` for the craft skills. The section of
   `model-led-development` names Grove's repository and its public URLs where
   the source said "this repository".
+
+The decomposition method came later, from Grove commit
+`a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1`. Grove commit `13cb9094ad7` had
+added it there. The Looper took the method with its snapshot of Grove, and
+the method then moved here:
+
+- `plugins/linkuistics/skills/decomposition-design/` became
+  `plugins/design/craft/decomposition-design/`.
+- `crates/decomposition-catalogue/` and `scripts/catalogue-*.sh` kept their
+  paths in this folder. The crate's default catalogue directory names the new
+  path of the skill.
+- The method's research, specs, evidence records and decision record kept
+  their paths under `docs/`. Grove's own vocabulary section became
+  `CONTEXT.md`.
+- The 29 archives of the catalogue's evidence stay in Grove's history. The
+  evidence README links each one at the Grove commit.
+
+`visual-design-discussion` comes from the line of Grove's closed workstream,
+from commit `2482666b456`, the last version before its removal. Its text now
+names the design pack where it named Grove's `grove` plugin. The opening of
+`references/visual-design-discussion.md` comes from the same line. The
+workstream's side of commit `f9ac98cf500` named the inputs in Grove and
+outside Grove there. The opening keeps that meaning in controlled English.
 
 Grove commit `84fba18c1f98b694bcf440181c3853a6ec343772` removed Grove's copies
 of these files. Grove's core in `skills/looper` keeps that removal, so the

@@ -784,41 +784,6 @@ tasks:
     cmds:
       - python3 -I docs/evaluations/owner-skill-delivery/update_freeze.py controls
 
-  catalogue:unlinked:
-    desc: List every catalogue Relations row whose target is not a link
-    cmds:
-      - bash scripts/catalogue-unlinked.sh
-
-  catalogue:quotes:
-    desc: List the quoted strings a change added to the catalogue and the mining-register record that holds each (pass the register after --)
-    cmds:
-      - bash scripts/catalogue-quotes.sh {{.CLI_ARGS}}
-
-  catalogue:dispositions:
-    desc: Check that a mining register's disposition block names each of its candidates and screened rows exactly once (pass the register and the block's heading after --; --source-tables, --kinds and --prose with section numbers first add a register's §N.M table rows, kind headings and prose items)
-    cmds:
-      - bash scripts/catalogue-dispositions.sh {{.CLI_ARGS}}
-
-  catalogue:scoping:
-    desc: Check that the requirement-branch publication scoping record names every catalogue entry once with an admitted disposition, and count each (pass a record and catalogue directory after -- to check a copy)
-    cmds:
-      - bash scripts/catalogue-scoping.sh {{.CLI_ARGS}}
-
-  catalogue:merge-sites:
-    desc: Check that the merge whole-predicate record names every unit that links merge-units-that-change-together and every neighbouring unit it classifies, and count each disposition (--list prints the linked units; pass a record and catalogue directory after -- to check a copy)
-    cmds:
-      - bash scripts/catalogue-merge-sites.sh {{.CLI_ARGS}}
-
-  catalogue:readers:
-    desc: List where the catalogue's authored sources use an entry's id or phrases of it, with a positive and a mutated control (pass the entry id and any phrases after --)
-    cmds:
-      - bash scripts/catalogue-readers.sh {{.CLI_ARGS}}
-
-  catalogue:search:
-    desc: Search the Choose-when text of every route and every signal of the catalogue's entries, never an entry's name, with an extraction and an empty-term control (pass the patterns after --; --whole first searches whole entries)
-    cmds:
-      - bash scripts/catalogue-search.sh {{.CLI_ARGS}}
-
   release:patch:
     desc: Publish and install the next patch release
     cmds:
@@ -1076,13 +1041,3 @@ tasks:
         bash scripts/grove-installed-smoke.sh "$(brew --prefix grove)" "$version" "$@"
         gh release view "$tag" --repo Linkuistics/grove --json url,assets
         test "$(gh release view "$tag" --repo Linkuistics/grove --json assets --jq '.assets | length')" = 3
-
-  catalogue:check:
-    desc: Check the decomposition catalogue's views against its guide and entries
-    cmds:
-      - cargo run -q -p decomposition-catalogue --bin catalogue -- check
-
-  catalogue:generate:
-    desc: Regenerate the decomposition catalogue's views from its guide and entries
-    cmds:
-      - cargo run -q -p decomposition-catalogue --bin catalogue -- generate

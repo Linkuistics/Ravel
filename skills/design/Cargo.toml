@@ -1,0 +1,17 @@
+# The design pack's Rust workspace. It holds the authoring tools of the pack's
+# skills. Each tool lives at the lowest level that holds every skill that uses
+# it (docs/adr/the-product-components-are-peers.md at the Ravel root).
+#
+# The workspace keeps its own Cargo.lock until Linkuistics/Ravel#10 moves all
+# Rust code to one `crates/` directory.
+[workspace]
+members = ["crates/decomposition-catalogue"]
+resolver = "2"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+
+[workspace.lints.rust]
+# A suppression uses `#[expect(...)]` where its reason can stop holding. An
+# unfulfilled expectation is then an error, and not a warning that nobody reads.
+unfulfilled_lint_expectations = "deny"

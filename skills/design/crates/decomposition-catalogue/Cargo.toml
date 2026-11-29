@@ -1,0 +1,28 @@
+# Authoring tooling for the decomposition strategy catalogue under
+# `plugins/design/craft/decomposition-design/references/catalogue/`. Nothing
+# that a user installs reads it, so it has no release version. The catalogue's
+# reasoning stays readable without it. This crate only regenerates the
+# navigation views and checks them against the guide and the entries.
+[package]
+name = "decomposition-catalogue"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[package.metadata.release]
+release = false
+
+[lints]
+workspace = true
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+sha2 = "0.10"
+
+[dev-dependencies]
+tempfile = "3.10"
+
+[[bin]]
+name = "catalogue"
+path = "src/main.rs"

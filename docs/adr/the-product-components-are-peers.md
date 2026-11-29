@@ -27,12 +27,16 @@ source ID as its name. The folders are `looper` for Grove's core skills,
 `requirements`, `engineering`, `research`, `writing` and `design`. Each folder
 holds its source directory at `plugins/<source-id>/`, with its README, licence
 and Taskfile beside it. The folders share their tool pins in
-`skills/mise.toml`, and each folder runs its own `check`.
+`skills/mise.toml`, and each folder runs its own `check`. A folder that needs a
+further tool pins it in a `mise.toml` of its own. `design` pins Rust there for
+its catalogue crate.
 
 A tool lives at the lowest level that holds every skill that uses it. It
 never lives inside one of those skills:
 
 - A tool of one skill stays with that skill, or in the folder of its source.
+  The catalogue crate of `decomposition-design` lives in
+  `skills/design/crates/`, with its own Cargo workspace.
 - A tool that the skills of one source share lives in that source's folder,
   in `crates/`, `scripts/` or `docs/`.
 - A tool that several sources share lives in the skills directory's own

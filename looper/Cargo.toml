@@ -48,7 +48,6 @@
 [workspace]
 members = [
     "crates/book-validation",
-    "crates/decomposition-catalogue",
     "crates/grove",
     "crates/grove-llm",
     "crates/grove-loop",
@@ -71,14 +70,12 @@ exclude = [".grove-worktrees"]
 # `crates/grove` — the binary the tag names and an operator installs — and
 # bumping it rewrites the field below, which every one of them reads.
 #
-# The quantifier is *installed*, not *member*, and the two differ by two crates.
+# The quantifier is *installed*, not *member*, and the two differ by one crate.
 # `crates/book-validation` carries a `version = "0.1.0"` of its own: it is the
 # authoring tool behind `docs/walkthroughs/`, not part of the grove system, its
 # home is with the walkthrough skill rather than this workspace, and nothing an
 # operator installs reads it. Tying it to the release would move a crate that is
 # on its way out, so it deliberately does not inherit.
-# `crates/decomposition-catalogue` is the same kind of crate: the authoring tool
-# that regenerates and checks the decomposition-design skill's catalogue views.
 #
 # That is what makes `grove_loop::VERSION` answerable at all. The prompt
 # publishes grove's release version (decision 10) and the loop composes the
