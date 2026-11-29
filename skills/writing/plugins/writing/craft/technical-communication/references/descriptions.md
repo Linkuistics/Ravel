@@ -6,8 +6,8 @@ descriptions:
 
 - A report of what the model found, did or changed.
 - A commit body, a pull request summary and the notes of a procedure.
-- Why a design decision stands.
-- How a system works and what parts it has.
+- An explanation of why a design decision stands.
+- An explanation of how a system works and what parts it has.
 
 The rules for any sentence (`sentences.md`) also apply here. A text that tells the
 reader to act is a procedure, and `procedures.md` governs it.
@@ -27,8 +27,8 @@ to the text before it, often with a key word or a connector (see
 `connect-sentences`). The rest of the paragraph supports the opening: it explains
 the topic or adds detail. Each paragraph has one topic.
 
-Skim only the opening sentence of each paragraph. The skim must tell the story of the
-whole text. If a paragraph needs two opening sentences, it holds two topics, so
+Read only the opening sentence of each paragraph. These sentences alone must give the
+outline of the whole text. If a paragraph needs two opening sentences, it holds two topics, so
 split it.
 
 ```text
@@ -58,7 +58,7 @@ paragraph.
 
 Give the reader the information in small steps. Start with the subject in plain
 terms. Then say what it is, what it has and what it does, one fact in each sentence.
-A sentence with three new facts sends the reader back to its start.
+A sentence with three new facts makes the reader read it again.
 
 ```text
 Before: The importer reads rows from the CSV, which a validator has already checked against the schema that the API publishes, and it sends each batch to the queue that the indexer drains.
