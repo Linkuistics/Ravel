@@ -49,8 +49,9 @@ purpose, so that a session without guidance copies the faults. The writing
 rules do not govern them, and they carry no marker, because a marker would
 give the session a hint.
 
-`selftest/` and `screen_test.py` hold the controls of the scorer. The
-manifest does not cover them.
+`selftest/` and `screen_test.py` hold the controls of the scorer.
+`harness.py` runs the screen, and `harness_test.py` tests it. The manifest
+does not cover these files.
 
 ### The facts of a task
 
@@ -143,26 +144,121 @@ change the checker in the tree. So the scorer reads the checker from the
 writing snapshot `bfe85a9e`, and it refuses a checker whose digest differs
 from the manifest.
 
-## What the harness must provide
+## Running the screen
 
-`screen-harness-k64` owns these parts:
+`harness.py` runs the screen on the real harnesses and reports it. A real run
+spends subscription usage, so no default task runs it. Run it from the root of
+the repository with the owner's sign-in:
 
-- Start each session in a directory that `screen.py prepare` created, outside
-  this repository. Keep `hidden/`, the path of this repository and the variant
-  label out of the session's prompt and environment.
-- Give each variant the same task text, fixture, model and effort. Each
-  variant is one skill selection.
-- For the draft tasks, the original and simplified variants also need the
-  Grove spine and `writing:editorial-family`, because `writing:grove-draft`
-  loads both. The spine stays unchanged across those two variants. The
-  no-guidance variant gets no skill, and the report names that difference.
-- Let the session commit in the working directory of `tc-readme`. The
-  writing rules convert an existing document as its own commit before the
-  edit, and a session that cannot commit stops after the conversion.
-- Capture the `stream-json` output of each Claude Code session as
-  `stream.jsonl`.
-- Give the two judges the material of each judged criterion, with the outputs
-  shuffled and the variant labels hidden.
+```sh
+SCREEN_CODEX_MODEL=<model> task regression-screen
+```
+
+The root task builds Ravel, and it passes the path of the build and of the
+launcher's Codex client to `harness.py`. The header of `harness.py` lists the
+variables that choose the report directory, the number of sessions, the tasks,
+the harnesses, the models and the efforts.
+
+### What one run does
+
+1. It runs `screen.py verify`. When a frozen file differs from the manifest,
+   it starts no session.
+2. It builds the skill trees of each variant once:
+   - The original variant takes each skill from its snapshot commit. The
+     snapshot of `writing:technical-communication` still has the plugin form
+     of each harness. So its original variant takes the front matter and the
+     hook programs of the skill form from `f854ecfe`. Each other byte is the
+     snapshot's.
+   - The simplified variant takes each skill from one commit, `HEAD` by
+     default. When the working tree changes a screened skill, the run refuses.
+   - The original and simplified variants of the draft stage also hold the
+     Grove spine from `f8ca3a1d` and `writing:editorial-family`. The spine is
+     the same in both variants.
+3. It checks the sign-in of each harness in a sandbox home.
+4. It runs the sessions in a random order. Each session gets a new sandbox home
+   with a random name. That home holds Ravel's settings and configuration, the
+   skills of the variant and a link to the sign-in store.
+5. It scores the scripted criteria of each session with `screen.py score`.
+6. It prepares the packets of the two judges.
+7. It writes the summary report.
+
+### One session
+
+- Each variant is one skill selection of the kind `screen`. The screened skill
+  is an applied skill. The Grove spine and `writing:editorial-family` are
+  available skills of the draft stage. The no-guidance variant selects no
+  skill.
+- The task text, the fixture, the model, the effort and the route arguments
+  are the same in each variant.
+- `ravel preview-session` records the exact prompt and the delivery of each
+  session before `ravel start-session` starts it. The run directory keeps the
+  preview, the delivery record and Ravel's command line of the harness.
+- The session starts in a working directory that `screen.py prepare` made.
+  That directory, its run directory and its sandbox carry random names, not
+  the task or the variant.
+- The environment of a session holds no path of this repository or of the
+  report. Each hook command names Ravel's binary, so the run copies Ravel into
+  the sandbox. The run also removes the variables of an outer Claude Code,
+  Ravel, Grove or dispatch session and its own `SCREEN_` variables.
+- Claude Code runs in print mode, with `acceptEdits` and an allowed list that
+  includes `Bash`. Its `stream-json` output becomes `stream.jsonl`.
+- Codex runs through the launcher's Codex client, which speaks the app-server
+  protocol and carries the hooks. It runs with `approval_policy="never"` and
+  `sandbox_mode="danger-full-access"`, so that the session can commit in
+  `tc-readme`. Its final reply becomes `reply.md`.
+- The sandbox home isolates the configuration and the sign-in of a harness. It
+  does not isolate the file system.
+
+### The report directory
+
+The report directory is outside this repository. It holds these files:
+
+| Path | Content |
+|---|---|
+| `run.json` | The routes, the versions, the commits, the digests of the skill trees and the order of the sessions |
+| `sessions/ID/` | The evidence of one session, with `session.json`, `preview.json`, `workspace/`, `transcripts/` and `score.json` |
+| `judges/JUDGE/` | The packets of one judge |
+| `key/judges.json` | The session of each label of each judge |
+| `report.md` | The summary report |
+| `summary.json` | The rows of the summary report |
+
+`run.json`, `sessions/` and `key/` name the variants. A judge reads only its
+own folder in `judges/`.
+
+### The judges
+
+Each judge has one packet for each task with judged criteria. A packet holds
+the outputs of every complete session of that task, in an order and with labels
+of that judge alone.
+
+1. Give each judge its own folder, and nothing else of the report directory.
+2. Let each judge replace each `null` in its verdict files with `true` or
+   `false`.
+3. Write the summary again:
+
+   ```sh
+   task regression-screen:report REPORT=/absolute/path/of/the/report
+   ```
+
+4. When the judges disagree, the report lists each disagreement by name. Let
+   the owner settle each one in `judges/settled.json`, with the name as the key
+   and `true` or `false` as the value.
+5. Write the summary again.
+
+### The summary report
+
+The report applies the method's rule for each harness, task and criterion. It
+counts only complete sessions. A verdict that is missing or disputed counts as
+a pass at one end of a range and as a failure at the other. When the ends
+disagree, the report marks the criterion unsettled. The report also states its
+limitations.
+
+### The test
+
+`harness_test.py` runs `harness.py` against fake Claude Code and fake Codex
+programs, through the real Ravel. It checks the variants, the routes, what a
+session must not see, the packets of the judges, the report and the two
+refusals. The root task `check:regression-screen` runs it.
 
 ## Limits of the scripted criteria
 

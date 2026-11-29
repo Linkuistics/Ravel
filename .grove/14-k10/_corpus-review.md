@@ -44,6 +44,7 @@ harness mechanics Ravel now owns, so the review can remove them from the text.
 5. `screen-fixtures` writes the screen's eight tasks, fixtures and binary
    criteria, and freezes them.
 6. `screen-harness` builds the opt-in task that runs the screen and scores it.
+   An adversarial review challenges it before the screen runs.
 7. The node `writing-review` reviews the writing folder.
 8. The node `hook-checks` changes the skill form for the two hook checks of
    Linkuistics/Ravel#8, and then builds the checks.
