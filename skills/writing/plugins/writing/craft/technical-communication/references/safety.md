@@ -14,7 +14,7 @@ Safety text appears in four places:
 
 This file governs the words of a warning. It does not decide whether the model may
 run the step, or whether it asks first. The human's instructions and the permissions
-of the harness decide that. A warning in a reply is never a substitute for asking.
+of the harness decide that. A warning in a reply never replaces a request to the human.
 
 | Identifier | Level | Idea |
 |---|---|---|
@@ -22,9 +22,9 @@ of the harness decide that. A warning in a reply is never a substitute for askin
 | `command-first` | none | The first words of a warning are the order or the condition |
 | `state-the-risk` | none | The warning says what goes wrong, and whether it can be undone |
 
-Every sentence of safety text keeps to the instruction limit of 20 words. The checker
+Every sentence of safety text follows the instruction limit of 20 words. The checker
 reads a sentence that starts with a label as a description, and a description has 25
-words. Count the words of a warning yourself.
+words at most. Count the words of a warning yourself.
 
 ## risk-label
 
@@ -40,8 +40,8 @@ Decide the level with three questions. What is the worst result? Can the reader 
 it? Who carries the cost? A step that carries both levels gets "Warning".
 
 Put the label at the start, before the instruction. A reader who sees the label
-first slows down in time. The project style or a template may name other levels.
-Then use its words, and keep the other two rules of this file.
+first slows down in time. When the project style or a template names other
+levels, use those words. Keep the other two rules of this file.
 
 ```text
 Before: Be careful with this command.
@@ -72,8 +72,8 @@ Caution: Before you rebuild the index, stop the writer. A running writer corrupt
 ```
 
 Background does not come first. A sentence of context before the command delays the
-instruction, and the reader may stop before the command. Give a safe action in a
-second sentence when one exists. Start it with "Instead".
+instruction, and the reader may stop before the command. When a safe action exists,
+give it in a second sentence. Start it with "Instead".
 
 ## state-the-risk
 
@@ -90,7 +90,7 @@ After: Warning: Do not delete the volume. It holds the only copy of the build lo
 State the real result and no more. "Can" says that the harm is possible. Use "will"
 only when it is certain. A hedge stays in a warning, because meaning comes first
 (see the precedence order in `SKILL.md`). Do not scare the reader, and do not
-understate. When the harm can be undone, say how:
+understate the harm. When the harm can be undone, say how:
 
 ```text
 Caution: Do not overwrite `config.toml` before you copy it. The new file replaces your settings. Restore them from the copy.
