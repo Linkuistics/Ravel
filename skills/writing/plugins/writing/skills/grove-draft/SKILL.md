@@ -34,9 +34,9 @@ document, in what order the document teaches, and what it stresses. The
 sources hold none of these. **If this document has no structure brief, stop
 and say so.** Do not draft from the sources alone.
 
-The rule has a reason. Two editorial stages were folded into `draft`. The
-evidence for that fold was a document drafted from such a brief. Without the
-brief, the fold has no evidence under it.
+The rule has a reason. Two editorial stages, structure and technical truth,
+were folded into `draft`. The evidence for that fold was a document drafted
+from such a brief. Without the brief, the fold has no evidence under it.
 
 **How to tell whether you have one: three things that you can cite, from a
 named artifact.** The document declares its structure brief as it declares the
@@ -47,7 +47,6 @@ brief by path.** That artifact itself states three things:
 - **The ordered section plan**: the sequence, and what each section is for.
 - **What deserves emphasis**, and what the document does not cover.
 
-<!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
 **The three citable items carry expertise per domain and representation, the
 model-first plan with page purposes and entry routes, and the intended
 domain.**
@@ -59,11 +58,13 @@ learning route and the direct entries. The emphasis item also names the
 intended domain. The other fields of the brief are optional, and an absent
 field takes its default.
 
-The artifact states all three, in words that you can quote. **The existence of
-a node file is not the test.** `leaf-decompose` gives every node a node file
-automatically, and the bootstrap reads it. So a test of existence answers yes
-for every draft. It answers yes even in the case that must stop, where no
-human wrote a structure.
+The artifact states all three, in words that you can quote.
+
+The node file of a node holds its brief. **The existence of a node file is not
+the test.** `leaf-decompose` gives every node a node file automatically. Each
+Grove session reads it in its bootstrap, the reading at the opening of the
+session. So a test of existence answers yes for every draft. It answers yes
+even in the case that must stop, where no human wrote a structure.
 
 The node's own brief can be the only candidate. When it does not state all
 three, you do not have a structure brief. Stop, and name which of the three is
@@ -98,7 +99,6 @@ write.
 
 ## Entries, examples and reference entries
 
-<!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
 - **Each declared entry carries the local context and example it needs, and
   teaching support at a normative entry stays distinguishable from the
   normative text.** A reader who arrives at a rule, an anchor, an example or a
@@ -107,7 +107,6 @@ write.
 - **Label each example complete or fragment and say what a fragment omits;
   keep canonical examples complete; place a local excerpt where each construct
   is first met.**
-<!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
 - **Reference entries share fields shaped by the thing described and carry
   identifiers that survive heading edits.** Entries of one kind have the same
   fields.

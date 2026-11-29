@@ -682,3 +682,280 @@ reader, keep the rule of today.
 and the agent judges it by reading. A text for the human grows by its plain
 descriptions. The skill is screened, so the change also changes the text that
 the regression screen measures.
+
+## The editorial skills and the walkthrough skill
+
+These proposals come from the cleanup of `editorial-family`, the four stage
+skills `grove-draft`, `grove-copy-edit`, `grove-art` and `grove-proof`, and
+the craft skill `writing-code-walkthroughs`. The cleanup made its other edits
+without a change of a rule. A path in this section is relative to
+`plugins/writing/`.
+
+### The review section of the family follows the current spine
+
+**Original text.** `skills/editorial-family/SKILL.md`, section "Your review
+allowance is the ordinary producer's":
+
+```text
+No stage takes a `review-*` leaf. So no stage is the case of the spine where a
+producer *already has a review beside it*. Every stage, `proof` included, is a
+plain producer. It has the ordinary allowance of one in-session reviewer for
+the whole leaf, spent under the four-step pass of that procedure.
+
+**The next stage is not that review.** It reads the whole document against a
+*different* charter, and it may not correct your class. So it does not look
+for the defects that an adversarial read of your own obligations would report.
+It may not act on them either.
+
+A **second** need for review can appear. The escalation that the execute
+procedure names for it has no kind in this family. Finish to a coherent
+boundary. Then send the doubt through the means that exist:
+```
+
+The list of the three means follows, and it does not change.
+
+**Proposed text.** The heading becomes "Review of a stage", and the three
+paragraphs become these:
+
+```text
+No stage takes a `review-*` leaf, because this family has no review kind.
+Every stage, `proof` included, is a plain producer. Grove's execute procedure
+governs its routine checks, and routine checks have no quota for each leaf.
+
+Your work can need an adversarial review: an independent attempt to break it.
+The execute procedure sends such a review to a separate `review-<producer>`
+leaf, and this family has no such kind. **The next stage is not that review.**
+It reads the whole document against a *different* charter, and it may not
+correct your class. So it does not look for the defects that an adversarial
+read of your own obligations would report. It may not act on them either.
+
+When your work needs an adversarial review, finish to a coherent boundary.
+Then send the doubt through the means that exist:
+```
+
+**Reason.** The original cites spine text that the shipped spine no longer
+has. Grove's `references/execute.md` at commit `f45c5a53` held the allowance
+of one in-session reviewer, the four-step pass and the case of a producer
+with a review beside it. The spine in `skills/looper` replaced them. Routine
+checks now have no quota, and an adversarial review needs its own
+`review-<producer>` leaf. An agent that follows the original limits itself to
+one reviewer, and it looks for a procedure that it cannot find.
+
+**Axis.** Effective for the model, and clear for a person.
+
+**Cost.** The row `stage-review-allowance-is-the-producers` of `rules.tsv`
+keeps its pinned phrase, "The next stage is not that review". Its identifier
+still names an allowance, and the sitting can rename it.
+
+### The stage that finds the defect joins the correction run
+
+**Original text.** `skills/editorial-family/SKILL.md`, section "Send work back
+with new leaves, in one ordered run":
+
+```text
+- The run always contains the stage that would otherwise run next after you.
+  It always ends at `proof`.
+- Omit a stage lying between the owning stage and you only where the changed
+  material cannot reach its charter. Say why in the body of the run's first
+  leaf.
+```
+
+**Proposed text.** A third item after these two:
+
+```text
+- The run contains a new leaf of your own stage, because the correction can
+  change material that your charter covers. The rule for omission above
+  applies to your own stage too.
+```
+
+**Reason.** The text does not say whether the stage that finds the defect
+re-runs. The run is contiguous, and only a stage "between the owning stage and
+you" may stay out. So a strict reader includes the current stage every time.
+Another reader leaves it out, because it already read the document. The two
+readers cut different runs.
+
+**A recommendation inside the proposal.** The proposed text lets the current
+stage stay out under the same condition as the stages before it. The other
+option keeps the current stage in every run: "The run always contains a new
+leaf of your own stage." That option is safer, and it costs one session where
+the correction cannot reach the current stage's charter.
+
+**Axis.** Clear for a person, and good for the purpose.
+
+### A stop says what the session reports and how it ends
+
+**Original text.** `skills/grove-draft/SKILL.md`:
+
+```text
+**If this document has no structure brief, stop
+and say so.** Do not draft from the sources alone.
+```
+
+```text
+When it does not state all
+three, you do not have a structure brief. Stop, and name which of the three is
+missing.
+```
+
+`skills/editorial-family/SKILL.md`:
+
+```text
+**A second re-run of one stage against one document is an escalation, not a
+third leaf.** Stop and say so.
+```
+
+**Proposed text.** After "Do not draft from the sources alone." in
+`grove-draft`:
+
+```text
+To stop, state in your reply that the structure brief is missing, or which of
+its three items is missing. Then end the session as the launch prompt directs
+for a stop without completion. The leaf stays live until a human supplies the
+brief.
+```
+
+After "Stop and say so." in `editorial-family`:
+
+```text
+State in your reply which stage would run a second time, and against which
+document. Then end the session as the launch prompt directs for a stop
+without completion. The leaf stays live.
+```
+
+**Reason.** "Stop and say so" names no reader, no report and no end of the
+session. Grove's spine and the prompt that Grove gives the session supply
+them, but a person who reads the stage skill cannot tell. The shared instructions of the clarity
+reviewer ask that a stop condition say what the agent reports, to whom, and
+what work stays open.
+
+**Axis.** Clear for a person, and effective for the model.
+
+**Cost.** The text repeats a rule of the prompt that Grove gives the session. `grove-draft` is
+screened, so the change also changes the text that the regression screen
+measures.
+
+### The owner's reaction before a migration of figures
+
+**Original text.** `skills/grove-art/SKILL.md`, section "Prefer a shared
+renderer when diagrams need a unified look":
+
+```text
+Get the owner's reaction before
+you choose a migration of the whole document.
+```
+
+**Proposed text.**
+
+```text
+Before you choose a migration of the whole document, ask the owner. Ask as the
+execute procedure directs for a question to a human. Give the trial, its
+evaluation and your recommendation. Keep the existing figures until the owner
+answers.
+```
+
+**Reason.** The `art` stage runs without a human, and the original asks for
+the owner's reaction. It does not say how the session asks or what it does
+while it waits. Grove's execute procedure already has a handoff for a
+question to a human, which keeps the leaf live.
+
+**Axis.** Clear for a person, and effective for the model.
+
+### Plain descriptions for the four stage skills
+
+**Original text.** The `description` of each stage skill, in its front
+matter:
+
+```text
+The `draft` session kind — produce a document from its sources and its human-authored structure brief, owning structure and technical truth, to a green final validation. Use when a grove mandate names this skill, or when running a `draft` session in a grove working tree.
+```
+
+```text
+The `copy-edit` session kind — sentences, terminology and consistency with the document's prose contract, without restructuring. Use when a grove mandate names this skill, or when running a `copy-edit` session in a grove working tree.
+```
+
+```text
+The `art` session kind — the document's figures, in the medium its contract admits and nothing else. Use when a grove mandate names this skill, or when running an `art` session in a grove working tree.
+```
+
+```text
+The `proof` session kind — the final whole-document read, with every class in charter and nothing handed forward. Use when a grove mandate names this skill, or when running a `proof` session in a grove working tree.
+```
+
+**Proposed text.**
+
+```text
+The `draft` session kind, the first stage of Grove's editorial pipeline. It writes a document from its sources and from a structure brief that a human wrote, and it owns the structure and the technical truth. It works until the final validation passes. Use when a Grove mandate names this skill, or when running a `draft` session in a Grove working tree.
+```
+
+```text
+The `copy-edit` session kind, the second stage of Grove's editorial pipeline. It corrects the sentences and the terminology of a document, and it makes them consistent with the document's prose contract. It does not restructure. Use when a Grove mandate names this skill, or when running a `copy-edit` session in a Grove working tree.
+```
+
+```text
+The `art` session kind, the third stage of Grove's editorial pipeline. It makes and corrects the document's figures, in the medium that the document's contract admits and in no other. Use when a Grove mandate names this skill, or when running an `art` session in a Grove working tree.
+```
+
+```text
+The `proof` session kind, the last stage of Grove's editorial pipeline. It reads the whole document a final time, and it corrects errors of every class. It hands no work forward. Use when a Grove mandate names this skill, or when running a `proof` session in a Grove working tree.
+```
+
+**Reason.** Each original is a fragment after a dash, with Grove's shorthand:
+"a green final validation", "every class in charter". A person and a model
+read the description before the skill. The proposed descriptions keep each
+fact and name the place of the stage in the pipeline.
+
+**Axis.** Clear for a person, and effective for the model.
+
+**Cost.** Question 9 of `review-method-k29` counts a changed description as
+substantive. The description of `grove-draft` is part of the screened text.
+
+### One name for a reference that a later slice resolves
+
+**Original text.** `craft/writing-code-walkthroughs/SKILL.md` uses two names.
+The section "Own exact source with fragments" says:
+
+```text
+- Give a planned reference a syntax that differs from a resolved reference.
+  Name the slice, the increment of authoring, that owns it. Permit no planned
+  reference in the final artifact.
+```
+
+The section "Leave every increment coherent" says "deferred references",
+"every byte that is not deferred" and "Deferred references keep incomplete
+work explicit."
+
+**Proposed text.** "Planned reference" in each place. The step in that
+section becomes "Compare every byte outside a planned reference against the
+authoritative source."
+
+**Reason.** Both names describe a reference that a later slice resolves, and
+a slice owns both. A reader who meets two names looks for two things.
+
+**A risk inside the proposal.** The author can mean two things: a syntax for
+a reference ("planned") and a state of the work ("deferred"). Then one name
+loses that distinction. The sitting can choose to keep both names and define
+"deferred" by "planned".
+
+**Axis.** Clear for a person.
+
+### "If so, continue" names the next test
+
+**Original text.** `craft/writing-code-walkthroughs/SKILL.md`, the interaction
+test of "Decide between local repetition and a link":
+
+```text
+2. **Interaction:** Does the reader need a fact of this codebase, together
+   with the current passage, to understand one causal claim? If so, continue.
+   If not, link to the fact only for useful optional depth.
+```
+
+**Proposed text.** "If so, continue to the next test."
+
+**Reason.** The tests form a numbered list, and the later tests decide the
+local form of a fact that the reader needs. So "continue" most likely leads to
+the next test. A reader can also read it as "keep the fact in the passage".
+The original sentence was "If a codebase-specific fact must be held with the
+current passage to understand one causal claim, continue". The conversion
+kept the word.
+
+**Axis.** Clear for a person.

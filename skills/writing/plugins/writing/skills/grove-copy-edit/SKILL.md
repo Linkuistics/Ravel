@@ -58,7 +58,8 @@ you edit.
 ## What it reads
 
 Read the document as `draft` left it, the project's glossary and the
-precedent that the contract names.
+precedent that the contract names. A document set is a group of documents that
+share a format and prose rules, such as the pages of one book.
 
 <!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
 Read the set's prose contract as the contract format resolves it (the house

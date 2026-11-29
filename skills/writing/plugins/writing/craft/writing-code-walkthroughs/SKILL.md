@@ -88,9 +88,9 @@ verification. Mark an unverified claim as `UNVERIFIED`. Never turn an
 inference into a fact about the source.
 
 Extract these facts from the codebase: its purpose, its vocabulary, its public
-seam and its representative operations. Extract also its invariants, effects,
-concurrency boundaries, rollback behaviour, refusals, environmental failures
-and defects. This inventory supplies the concept graph and the review briefs.
+seam and its representative operations. The public seam is the interface that
+callers use. Extract also its invariants, effects, concurrency boundaries,
+rollback behaviour, refusals, environmental failures and defects. This inventory supplies the concept graph and the review briefs.
 
 ## Order concepts, then map source into that order
 
@@ -232,8 +232,8 @@ Apply these tests at each dependency boundary:
 
 1. **Audience:** Omit ordinary knowledge that the audience contract grants.
 2. **Interaction:** Does the reader need a fact of this codebase, together
-   with the current passage, to understand one causal claim? If so, continue
-   to the next test. If not, link to the fact only for useful optional depth.
+   with the current passage, to understand one causal claim? If so, continue.
+   If not, link to the fact only for useful optional depth.
 3. **Independence:** If each passage is intelligible alone, remove a
    restatement that adds no local relation, condition or consequence.
 4. **Local form:** Repeat the shortest exact statement of meaning that makes

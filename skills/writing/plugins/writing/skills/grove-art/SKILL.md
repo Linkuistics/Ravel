@@ -45,8 +45,8 @@ the adjacent prose.**
 ## Work in the medium the document's contract admits, and no other
 
 The contract can admit only the page's own bytes. Then a figure is a table, a
-list figure or a drawing inside a text fence, and no file sits beside the
-page. **Do not introduce a medium the contract does not name.**
+list figure or a drawing inside a fenced block of plain text. No file sits
+beside the page. **Do not introduce a medium the contract does not name.**
 
 ## Prefer a shared renderer when diagrams need a unified look
 
@@ -85,6 +85,9 @@ rendered figure records and how a check examines it. Keep the existing figures
 until the trial supports a change to the document's rendering contract.
 
 ## Two rules, and they are the whole charter
+
+The other sections of this skill say how `art` works. These two rules name the
+defects that it owns.
 
 - Some relations the reader would otherwise have to hold in their head.
   Examples are a sequence, a partition, a comparison and a mapping over a set

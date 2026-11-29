@@ -97,7 +97,8 @@ these three things:
 - Close it.
 - Turn it into a re-run leaf of the stage that owns it.
 - When you close the node, state that the entry survived, and why. The close
-  then promotes the entry upward, and it is not lost.
+  then promotes the entry upward, into the parent brief, a decision record or
+  the glossary. So the entry is not lost.
 
 **An entry left in the list when this stage retires is a defect nobody owns.**
 

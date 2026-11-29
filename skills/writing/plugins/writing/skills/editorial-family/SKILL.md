@@ -15,24 +15,30 @@ This skill holds the procedure that four Grove session kinds share: **draft**,
 publishing pipeline, in that order. Each stage runs AFK, with no human at the
 keyboard.
 
+Grove keeps a workstream as a tree of task files. A leaf is one task, and one
+session runs it. A node is a directory of leaves, and its brief holds the
+context that its leaves share. Each stage runs as a leaf, and a session cuts
+(creates) the leaf of the next stage.
+
 Each stage is a **producer, not a reviewer**. It reads the whole document as
-the stage before it left it, and it corrects what it finds. A `review-*` kind
-only reports.
+the stage before it left it, and it corrects what it finds. A review session,
+of a `review-*` kind, only reports its findings.
 
 Each stage has a charter: the classes of defect that the stage
 owns. The document declares a contract, which holds its specification, its
 prose rules and its validator. That contract supplies every class that a
 charter names. The stage supplies the discipline of reading for that class.
 
-A document declares its contract as `DOCUMENT-CONTRACT-FORMAT.md` directs.
-That format file is part of the `grove` skill. Each stage's skill names the
+The `grove` skill holds the format of a document contract, in its file
+`DOCUMENT-CONTRACT-FORMAT.md`. A document declares its contract as
+`DOCUMENT-CONTRACT-FORMAT.md` directs. Each stage's skill names the
 parts of the contract that the stage reads.
 
 ## Whole document, one charter
 
 A stage reads the whole document and changes only what its own charter owns.
 Work outside the charter is recorded and passed on, **never absorbed**. The
-sections "Handing work forward" and "Sending work back" below say where the
+sections "Handing work forward" and "Send work back with new leaves" below say where the
 stage records it.
 
 Suppose that a stage quietly does the work of another stage. The other stage
@@ -40,18 +46,17 @@ then finds nothing to do. Nobody can tell whether it *found nothing* or
 whether the earlier stage *pre-empted* it. So its empty result tells the
 reader nothing.
 
-## The chain is lazy, and its membership is not optional
+## Each stage cuts the next one, and no stage is optional
 
 A session creates the pipeline when it turns the document's leaf into a node with
 `grove-llm leaf-decompose <leaf> <slug> --kind draft`. The node is a directory,
 and its first leaf is the `draft` stage.
 
-<!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
 Each stage's **last act** is `grove-llm leaf-add <node> <stem> --kind <next>`,
 which adds the leaf of the next stage, **unless a live later sibling under
 this node already holds that stage**. In that case, cut nothing. An earlier
-stage's correction run already queued that stage. The section "Sending work
-back" describes a correction run.
+stage's correction run already queued that stage. The section "Send work back
+with new leaves" describes a correction run.
 
 Read that condition from the live entries of the node. No flag and no field
 records it. A stage that cuts its successor in every case grows the tail of
@@ -69,7 +74,6 @@ To skip a stage differs from *finding it already queued*. Grove picks each
 session's leaf by a walk of the tree in order. A queued stage already stands
 ahead of you in that walk, and it runs in its turn.
 
-<!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
 **Every stage leaf under a document's node carries the document's bare stem as
 its whole slug**, with no stage word and no suffix. The slug is the name part
 of a leaf's file name, as in `02-copy-edit--install-guide-k41.md`. The kind
@@ -88,7 +92,7 @@ the root of the tree down to its own leaf. The body of the next leaf cannot
 reach a stage two steps later, but the node's brief can. A stage **clears**
 each entry that it closes. A brief holds the current state, not a log.
 
-## Sending work back is forward tree growth, and it is one ordered run
+## Send work back with new leaves, in one ordered run
 
 Grove's driver picks the next leaf with `pick`, a depth-first walk of the tree
 in pre-order. The walk cannot enter a retired leaf again. No leaf state means
@@ -143,7 +147,7 @@ boundary. Then send the doubt through the means that exist:
 - The node brief's `## Handed forward` list, when a later stage owns it.
 - A correction run, when an earlier stage owns it.
 
-## Leave it green
+## Leave the document passing its checks
 
 A stage ends with the document passing whatever gate the repository runs over
 it. Like any other task, the stage lands its work in one focused commit.
