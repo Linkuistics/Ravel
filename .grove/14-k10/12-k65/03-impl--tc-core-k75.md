@@ -63,3 +63,6 @@ protocol in the corpus-review brief.
   its rules is substantive.
 - A score for every text of a turn, and a gate on replies, both break the
   series of the reply log. Each proposal states that cost.
+- The running log of `tc-core-conversion-k110` lists the defects that the
+  conversion found and left, because each fix changes a fact or a rule.
+  Decide each of them here.
