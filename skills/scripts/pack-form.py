@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that the four skill packs use Ravel's one skill form.
+"""Check that the skill packs use Ravel's one skill form.
 
 Ravel is the instrument. The check reads each skill through `ravel
 inspect-config`, and it starts a session through `ravel start-session`.
@@ -45,7 +45,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-PACKS = ("requirements", "engineering", "research", "writing")
+PACKS = ("requirements", "engineering", "research", "writing", "design")
 RULES = "writing:technical-communication"
 RULES_DIR = Path("writing/plugins/writing/craft/technical-communication")
 EVENTS = ("session-start", "delegate-start", "prompt", "after-write", "reply",
@@ -69,12 +69,14 @@ DELEGATE_MODEL = "claude-haiku-5-5"
 CODEX_MODEL = "gpt-5.5"
 COMMAND_TIMEOUT = 120  # seconds
 
+# Each pack of PACKS makes its skills available and gives them bare names, so
+# a pack joins the check through PACKS alone.
 CONFIG = """return {
   contract = 1,
   version = "pack-form",
   applied = { "%s" },
-  available = { "requirements:*", "engineering:*", "research:*", "writing:*" },
-  bare_names = { "requirements", "engineering", "research", "writing" },
+  available = { %s },
+  bare_names = { %s },
   kinds = {
     claude = { harness = "claude", provider = "anthropic", model = "%s" },
     codex = { harness = "codex", provider = "openai", model = "%s" },
@@ -83,7 +85,8 @@ CONFIG = """return {
                 provider = "none", model = "none", effort = "none" },
   },
 }
-""" % (RULES, SESSION_MODEL, CODEX_MODEL)
+""" % (RULES, ", ".join(f'"{pack}:*"' for pack in PACKS),
+       ", ".join(f'"{pack}"' for pack in PACKS), SESSION_MODEL, CODEX_MODEL)
 
 # The fake Claude Code. It records its arguments and the system file. For
 # each native event of `--settings`, it runs each declared command with the
@@ -536,7 +539,7 @@ def main() -> int:
         shutil.rmtree(scratch)
     for note in notes:
         print(note)
-    print("pack-form: the four packs use the one skill form")
+    print("pack-form: every pack uses the one skill form")
     return 0
 
 

@@ -27,6 +27,8 @@ explains the layout.
     research kinds.
   - **[Writing](skills/writing/)**, in `skills/writing/`. It ships the
     editorial kinds and writing craft skills.
+  - **[Design](skills/design/)**, in `skills/design/`. It ships the design
+    kinds and design craft skills.
 - **Universal Refinement Grammar**, in `universal-grammar/`. Its two
   components keep separate tools, because one is in Python and one is in
   Rust.

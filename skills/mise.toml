@@ -1,4 +1,4 @@
-# The tool pins of the four skill packs. Each pack keeps its own Taskfile.yml,
+# The tool pins of the skill packs. Each pack keeps its own Taskfile.yml,
 # and mise reads this file for each directory below skills/. Every program that
 # a pack task or a script of that task calls comes from here.
 #

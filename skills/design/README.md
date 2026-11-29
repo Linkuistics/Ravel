@@ -41,15 +41,14 @@ formats in core still bind.
 
 ## Layout
 
-The source directory is `plugins/design`. It is the Claude Code plugin root and
-the Ravel source directory. It has two roots:
+The source directory is `plugins/design`. It is the Ravel source directory, in
+Ravel's one skill form, with no harness manifest. It has two roots:
 
 - `skills` holds the three kind skills.
 - `craft` holds the four craft skills.
 
-The plugin manifest lists `"skills": ["./craft/"]`. Claude Code scans `skills/`
-by default and adds `craft/`. `plugins/design/PROVENANCE.md` holds the sources
-of the craft skills. The repository root holds the files that the pack does not
+Ravel reads both roots. `plugins/design/PROVENANCE.md` holds the sources of
+the craft skills. The repository root holds the files that the pack does not
 deliver: this README, the licence and the Taskfile.
 
 Grove's external pack contract, `docs/specs/external-pack-contract.md` in the
@@ -98,10 +97,11 @@ does not fetch or update the checkout.
 
 ## Checks
 
-Run every check of the pack:
+Run every check of the pack in this directory. mise supplies each program
+that the checks call, from `skills/mise.toml`:
 
 ```sh
-task check
+mise exec -- task check
 ```
 
 The checks use Grove's conformance runner from a plain Git checkout of Grove,
@@ -112,9 +112,10 @@ repository.
 - `task check:conformance` checks the pack alone, then the aggregate of
   Grove's core and this pack. Conformance covers only the kind skills in
   `skills/`. It does not read `craft/`.
-- `task check:plugin` checks the Claude Code plugin with
-  `claude plugin validate`, which covers the manifest and the craft skills of
-  `craft/`. It skips when Claude Code is not installed.
+
+The root task `check:pack-form` of the Ravel repository checks that every
+skill of the pack uses Ravel's one skill form, through a development build of
+Ravel. That check reads the craft skills too.
 
 `GROVE_COMMIT` names Grove commit `ca7f6c685209da7d0d86a4f8b51fad06114115ef`.
 That commit adds the figure contract to Grove's spine, and
