@@ -19,14 +19,16 @@ proposals, and apply the approved changes.
 
 ## Decomposition
 
-1. `model-led-core` and `model-led-references` clean up
-   `model-led-development` in two halves, by file.
-2. `design-crafts` cleans up `cli-tool-design`, `codebase-design` and
+1. `model-led-core-conversion` and `model-led-references-conversion`
+   convert `model-led-development` whole, in two halves, by file.
+2. `model-led-core` and `model-led-references` then clean up the skill in
+   the same two halves.
+3. `design-crafts` cleans up `cli-tool-design`, `codebase-design` and
    `decision-records`.
-3. `design-kinds` cleans up the three design kinds and
+4. `design-kinds` cleans up the three design kinds and
    `visual-design-discussion`.
-4. `design-decisions` is the sitting.
-5. `design-changes` is the application.
+5. `design-decisions` is the sitting.
+6. `design-changes` is the application.
 
 Each cleanup leaf inserts its review before the sitting.
 

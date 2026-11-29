@@ -36,3 +36,7 @@ the two judges score it, and put its summary report in the repository.
   If it is not, ask the owner, and keep this leaf live.
 - A fix for a regression gets a new adversarial review only when the fix is
   substantial.
+- The report names the commit of each screened text that it measured. The
+  rule move of `looper-review` can put a rule into a screened skill after
+  this leaf. `looper-changes` then cuts a run of that skill's part of the
+  screen, and that run amends the report.

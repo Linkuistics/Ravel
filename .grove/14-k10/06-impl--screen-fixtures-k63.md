@@ -47,6 +47,11 @@ screen. Freeze them before any cleanup of a screened skill.
 - The method gave this work to "the planning leaf". `review-plan-k30` gave it
   to this leaf, and froze it earlier than the method requires, so that no
   criterion can follow the simplified text.
+- `review-plan-k109` accepted that reassignment as a decomposition of the
+  planning leaf's work, not a change of the method. Every property that the
+  owner chose still binds this leaf: the exact texts, offline fixtures,
+  binary criteria and a freeze before the first session. The owner can
+  still move the work.
 - Hidden tests and the expected bytes stay out of the session's sandbox.
 - Write no criterion that judges a variant's wording. A criterion judges what
   the session did.

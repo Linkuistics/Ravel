@@ -24,6 +24,9 @@ decided, and get the owner's agreement.
   rules. That is the sitting of the receiving folder, or `looper-decisions`
   when that folder's sitting has already run.
 - It names the conformance rows that move between folders.
+- It states whether a receiving skill is one of the four screened skills.
+  The screen has run by then. So a screened recipient costs a run of that
+  skill's part of the screen, and the design states that cost.
 - The owner agreed the design and restated it in their own words.
 - When the design is load-bearing enough for an independent challenge, a
   `review-design` leaf is cut with `leaf-insert` on the next sibling entry.

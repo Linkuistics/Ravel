@@ -50,13 +50,19 @@ harness mechanics Ravel now owns, so the review can remove them from the text.
 9. The nodes `requirements-review`, `research-review` and
    `engineering-review` review those folders, in that order.
 10. `screen-run` runs the regression screen on the final text of the four
-    screened skills, and reports.
+    screened skills, and reports. When the rule move of `looper-review`
+    later changes a screened skill, `looper-changes` cuts a run of that
+    skill's part of the screen.
 11. The node `looper-review` reviews Grove's core skills. Its design leaf
     moves four rules out of them.
 12. The node `design-review` reviews the design folder.
 13. `skill-findings` records the findings on TestAnyware, superpowers and
     Quint, and edits none of them.
 14. `clarity-kind` turns the clarity reviewer into a purpose-built kind.
+
+Three skills are too large for one session: `technical-communication`,
+`grove` and `model-led-development`. In their folder nodes, conversion
+leaves come before the cleanup leaves of the skill.
 
 The six folder nodes are the working increments. Each folder's leaves share
 its snapshot commit, its conformance manifest and its sitting. The screen's
@@ -71,10 +77,11 @@ application. These rules bind each of them.
 read and understand. Passing the sentence rules is not enough.
 
 1. Read the shared instructions of the clarity reviewer before any edit.
-2. Convert each file whole, by the writing rules, as its own change before
-   any other edit. The checker passes, or a marked departure accepts each
-   finding. A skill that several leaves share is whole when its last leaf
-   ends.
+2. Convert each skill whole, by the writing rules, before any other edit of
+   that skill. Each file converts as its own change. The checker passes, or
+   a marked departure accepts each finding. Conversion leaves convert a
+   skill that is too large for one session. Its cleanup leaves start after
+   the last of them, and they convert no file.
 3. Keep the words of a quotation of a person and of a licence text. Convert
    upstream prose too, and change its provenance comment to "adapted".
 4. When a reworded statement is pinned, change its row in the folder's
@@ -131,7 +138,8 @@ owner changed its text.
 
 - Issue 6, step 7 and its acceptance criterion on representative skills.
 - The running log of `review-method-k29` holds the method.
-- The running log of `review-plan-k30` holds the reasons for this cut.
+- The running log of `review-plan-k30` holds the reasons for this cut. The
+  running log of `review-plan-k109` holds the changes that its review caused.
 - The clarity reviewer draws on `launcher/docs/documentation-lessons.md`,
   Linkuistics/Ravel#8, Grove's teaching and exchange rules and the writing
   rules.

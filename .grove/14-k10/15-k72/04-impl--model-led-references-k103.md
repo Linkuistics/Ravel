@@ -22,9 +22,10 @@ protocol in the corpus-review brief.
 
 ## Done when
 
-- Each file that this leaf covers is converted whole, as its own change,
-  before any other edit. The checker passes, or a marked departure accepts
-  each finding.
+- The conversion leaves `model-led-core-conversion-k116` to `model-led-references-conversion-k117`
+  converted `model-led-development` whole. This leaf starts from that text, and it
+  converts no file. After its edits, the checker passes, or a marked
+  departure accepts each finding.
 - The record of intended semantics covers each skill or part that this leaf
   covers.
 - The edits that are not substantive are made, and each substantive change is

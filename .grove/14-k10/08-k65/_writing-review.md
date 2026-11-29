@@ -21,12 +21,14 @@ under.
 
 ## Decomposition
 
-1. `tc-core` and `tc-references` clean up `technical-communication` in two
-   halves, by file.
-2. `editorial-skills` cleans up the editorial family, its four stages and the
+1. `tc-core-conversion` and `tc-references-conversion` convert
+   `technical-communication` whole, in two halves, by file.
+2. `tc-core` and `tc-references` then clean up the skill in the same two
+   halves.
+3. `editorial-skills` cleans up the editorial family, its four stages and the
    walkthrough skill.
-3. `writing-decisions` is the sitting.
-4. `writing-changes` is the application.
+4. `writing-decisions` is the sitting.
+5. `writing-changes` is the application.
 
 Each cleanup leaf inserts its review before the sitting.
 

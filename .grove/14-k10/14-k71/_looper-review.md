@@ -22,12 +22,15 @@ changes.
 
 1. `core-rules-move` (`design`) designs the move of the four rules. It comes
    first, so that the cleanups know which text moves.
-2. `spine-loop`, `spine-growth`, `spine-formats` and `spine-documents` clean
-   up the skill `grove` in four parts, by file.
-3. `looper-kinds` cleans up `configure-grove`, `grove-finish` and the three
+2. Four conversion leaves convert the skill `grove` whole, in four parts, by
+   file. They are `spine-loop-conversion`, `spine-growth-conversion`,
+   `spine-formats-conversion` and `spine-documents-conversion`.
+3. `spine-loop`, `spine-growth`, `spine-formats` and `spine-documents` then
+   clean up the skill in the same four parts.
+4. `looper-kinds` cleans up `configure-grove`, `grove-finish` and the three
    planning kinds.
-4. `looper-decisions` is the sitting.
-5. `looper-changes` is the application.
+5. `looper-decisions` is the sitting.
+6. `looper-changes` is the application.
 
 Each cleanup leaf inserts its review before the sitting.
 
@@ -47,5 +50,7 @@ Each cleanup leaf inserts its review before the sitting.
   will move, and the application moves the converted text.
 - A moved pinned statement changes the conformance manifest of both folders in
   the same change.
+- The screen ran before this node. When the move puts a rule into a screened
+  skill, `looper-changes` cuts a run of that skill's part of the screen.
 - The design folder's review comes after this node. When the receiving skill
   is in the design folder, its cleanup and sitting cover the moved rules.
