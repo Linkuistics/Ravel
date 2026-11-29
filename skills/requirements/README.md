@@ -83,7 +83,7 @@ does not fetch or update the checkout.
 ## Checks
 
 Run every check of the pack in this directory. mise supplies each program
-that the checks call, from `packs/mise.toml`:
+that the checks call, from `skills/mise.toml`:
 
 ```sh
 mise exec -- task check

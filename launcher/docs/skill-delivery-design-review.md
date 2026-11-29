@@ -79,9 +79,9 @@ lines 870–894; `pack-form-k28`'s acceptance; the node's requirement that
 launch-time hooks work on every supported harness.
 
 The writing pack's
-[Claude hook file](../../packs/writing/plugins/writing/craft/technical-communication/hooks/hooks.json)
+[Claude hook file](../../skills/writing/plugins/writing/craft/technical-communication/hooks/hooks.json)
 and
-[Codex hook file](../../packs/writing/plugins/writing/craft/technical-communication/harnesses/codex/hooks.json)
+[Codex hook file](../../skills/writing/plugins/writing/craft/technical-communication/harnesses/codex/hooks.json)
 declare six events. Their required conversion is:
 
 | Current event | Form event and behavior | Gemini result under the design |
@@ -94,7 +94,7 @@ declare six events. Their required conversion is:
 | `SubagentStop` | `delegate-reply`: run the delegate reply recorder | Every handler refuses |
 
 The first two handlers do more than inject static text. In
-[`tc_hook.py`](../../packs/writing/plugins/writing/craft/technical-communication/scripts/tc_hook.py),
+[`tc_hook.py`](../../skills/writing/plugins/writing/craft/technical-communication/scripts/tc_hook.py),
 lines 312–343, start events call `log_start`, reply events call `log_reply`,
 and `main` checks the off file before either. Changing start handlers to
 `inject` loses those behaviors and their switch. Moving the skill to

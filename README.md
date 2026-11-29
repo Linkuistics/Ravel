@@ -13,16 +13,19 @@ explains the layout.
   Codex, as supervised parts of another program. Its
   [README](launcher/README.md) explains the installation and points to its
   book.
-- **Skill packs**, in `packs/`. Each pack ships session kinds of
-  [Grove](https://github.com/Linkuistics/grove) as agent skills. The four
-  packs share their tool pins in `packs/mise.toml`.
-  - **[Requirements](packs/requirements/)**, in `packs/requirements/`. It
+- **Skills**, in `skills/`. This directory holds every skill of the product.
+  Each folder in it holds one skill pack and takes the source ID of the pack
+  as its name. Each pack ships session kinds of
+  [Grove](https://github.com/Linkuistics/grove) as agent skills. The packs
+  share their tool pins in `skills/mise.toml`. A tool that several packs use
+  lives in `skills/scripts/`.
+  - **[Requirements](skills/requirements/)**, in `skills/requirements/`. It
     ships the requirements kinds.
-  - **[Engineering](packs/engineering/)**, in `packs/engineering/`. It ships
-    the `impl` and `prototype` kinds and engineering craft skills.
-  - **[Research](packs/research/)**, in `packs/research/`. It ships the
+  - **[Engineering](skills/engineering/)**, in `skills/engineering/`. It
+    ships the `impl` and `prototype` kinds and engineering craft skills.
+  - **[Research](skills/research/)**, in `skills/research/`. It ships the
     research kinds.
-  - **[Writing](packs/writing/)**, in `packs/writing/`. It ships the
+  - **[Writing](skills/writing/)**, in `skills/writing/`. It ships the
     editorial kinds and writing craft skills.
 - **Universal Refinement Grammar**, in `universal-grammar/`. Its two
   components keep separate tools, because one is in Python and one is in

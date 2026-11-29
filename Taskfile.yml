@@ -13,10 +13,10 @@ tasks:
     desc: Run the check of each component in its own directory and mise environment
     cmds:
       - mise exec -C launcher -- task check
-      - mise exec -C packs/requirements -- task check
-      - mise exec -C packs/engineering -- task check
-      - mise exec -C packs/research -- task check
-      - mise exec -C packs/writing -- task check
+      - mise exec -C skills/requirements -- task check
+      - mise exec -C skills/engineering -- task check
+      - mise exec -C skills/research -- task check
+      - mise exec -C skills/writing -- task check
       - task: check:pack-form
       - mise exec -C universal-grammar/core -- task check
       - mise exec -C universal-grammar/visualiser -- task check
@@ -27,4 +27,4 @@ tasks:
       # The check reads the packs through Ravel, so it spans two components.
       # Each command still runs in its own component's tool environment.
       - mise exec -C launcher -- cargo build --locked -p ravel
-      - mise exec -C packs -- python3 -I scripts/pack-form.py ../launcher/target/debug/ravel --controls
+      - mise exec -C skills -- python3 -I scripts/pack-form.py ../launcher/target/debug/ravel --controls

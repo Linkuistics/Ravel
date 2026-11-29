@@ -21,7 +21,7 @@ The check fails in each of these cases:
 - A session on a fake Claude Code does not run the hooks that Ravel declares,
   or the reply log lacks a record or a model.
 
-The work folder lies in the ignored `packs/.cache`, because the document gate
+The work folder lies in the ignored `skills/.cache`, because the document gate
 skips every file below a temporary root such as `/var/folders`.
 
 Usage:
@@ -501,9 +501,9 @@ def controls(packs: Path, scratch: Path, ravel: Path) -> list[str]:
     for name in ("manifest", "no-execute-bit", "lost-event", "inject", "bare-name-clash",
                  "bytecode"):
         target = scratch / f"mutant-{name}"
-        expected = mutate(packs, target / "packs", name)
+        expected = mutate(packs, target / "skills", name)
         try:
-            check(target / "packs", target / "run", ravel)
+            check(target / "skills", target / "run", ravel)
         except CheckError as error:
             if expected not in str(error):
                 raise CheckError(f"control {name} failed for another reason: {error}") from error

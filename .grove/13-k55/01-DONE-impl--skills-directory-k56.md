@@ -42,3 +42,29 @@ product. Rework the layout record for the whole intermediate layout that
   approval.
 - `looper/` does not exist yet. The record describes it as the place that
   `looper-snapshot-k57` fills.
+
+## Decisions (running log)
+
+**Two launcher records keep `packs/`.** They are observations of past
+revisions, not links. `rhai-reference-inventory.md` lists the tracked paths of
+revision `a4d8fb51`. `skill-discovery-design-evidence.md` records the source
+observations of an earlier stage. A rewrite would make each record describe a
+revision that it did not observe. The three real links, in
+`skill-delivery-design-review.md`, now resolve under `skills/`.
+
+**The brief of the first merge stage keeps `packs/<name>/`.** Its node,
+`first-merge-stage-k3`, has no live leaf, so the node is closed. Its brief is
+the context of finished work, and a closed brief stays as it is.
+
+**The pack-form controls copy the packs into a folder named `skills`.** Each
+mutated copy then has the layout of the real directory. The script's variable
+`packs` still names the folder that holds the packs, so it keeps its name.
+
+**The record states the layout that the whole stage reaches.** It names
+`looper/` and the folders `looper` and `design` as what the second merge stage
+brings. That keeps one rework of the record for the stage. The later leaves
+then fill the places that the record already names.
+
+**No adversarial review.** This is the session's judgement. The rename is
+mechanical, and the root `check` tests it. The owner agreed each term of the
+record live, in the running log of `grove-move-k54`.
