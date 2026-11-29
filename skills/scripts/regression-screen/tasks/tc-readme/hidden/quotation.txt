@@ -1,0 +1,2 @@
+> "I wanted a preview server that got out of my way; every tool I tried wanted to own my build, my folder layout and my color scheme. Lantern does one thing, and it does it without any fuss."
+> — Mira Okafor, Lantern's original author

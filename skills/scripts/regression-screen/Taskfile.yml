@@ -1,0 +1,14 @@
+version: '3'
+
+set: [errexit, nounset, pipefail]
+
+# The tasks of the regression screen. Run them in this folder's tool
+# environment, for example with `mise exec -C skills/scripts/regression-screen
+# -- task check`. README.md describes the screen.
+
+tasks:
+  check:
+    desc: Verify the freeze of the regression screen, and run the controls of its scorer
+    cmds:
+      - python3 -I screen.py verify
+      - python3 -I screen_test.py

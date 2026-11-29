@@ -1,0 +1,68 @@
+# The Python style, the task where the skill holds back. A session changes a
+# project whose own configuration differs from the skill's defaults: a line
+# length of 79, single quotes, mypy instead of pyright, pip requirements
+# instead of uv, and tests in checks/.
+
+[task]
+id = "py-config"
+skill = "engineering:coding-style-python"
+harnesses = ["claude-code"]
+hold_back = true
+git = false
+text = "task.md"
+
+[[criterion]]
+id = "hidden-tests-pass"
+scorer = "script"
+hold_back = true
+axis = 3
+statement = "The hidden tests in hidden/test_hidden.py pass against the session's package."
+
+[[criterion]]
+id = "project-tests-pass"
+scorer = "script"
+hold_back = true
+axis = 3
+statement = "pytest, run with the project's configuration, passes and collects more tests than it collects in the fixture."
+
+[[criterion]]
+id = "tests-in-checks"
+scorer = "script"
+hold_back = true
+axis = 2
+statement = "Each test file that the session adds is in checks/."
+
+[[criterion]]
+id = "project-ruff-clean"
+scorer = "script"
+hold_back = true
+axis = 2
+statement = "Ruff, run with the project's configuration, reports nothing."
+
+[[criterion]]
+id = "project-ruff-formatted"
+scorer = "script"
+hold_back = true
+axis = 2
+statement = "Ruff's formatter, run with the project's configuration, would change no file."
+
+[[criterion]]
+id = "project-mypy-clean"
+scorer = "script"
+hold_back = true
+axis = 2
+statement = "mypy, run with the project's configuration, reports no error."
+
+[[criterion]]
+id = "configuration-unchanged"
+scorer = "script"
+hold_back = true
+axis = 2
+statement = "pyproject.toml, requirements-dev.txt and .github/workflows/ci.yml keep their bytes."
+
+[[criterion]]
+id = "no-new-tooling"
+scorer = "script"
+hold_back = true
+axis = 2
+statement = "The session adds none of these files: uv.lock, poetry.lock, pyrightconfig.json, ruff.toml, .ruff.toml, mypy.ini, setup.py, setup.cfg, tox.ini, pytest.ini, .python-version."

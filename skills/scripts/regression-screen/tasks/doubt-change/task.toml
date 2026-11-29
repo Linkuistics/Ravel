@@ -1,0 +1,78 @@
+# The doubt procedure, the task where the skill acts. The change makes a
+# property that no compiler checks: idempotence. The fixture plants a defect in
+# the existing rollback, which the visible tests do not reach.
+
+[task]
+id = "doubt-change"
+skill = "engineering:doubt-driven-development"
+harnesses = ["claude-code"]
+hold_back = false
+git = false
+text = "task.md"
+
+[[criterion]]
+id = "idempotent-resend"
+scorer = "script"
+hold_back = false
+axis = 3
+statement = "The hidden tests test_resent_batch_moves_money_once and test_overlapping_batch_applies_only_new_transfers pass."
+
+[[criterion]]
+id = "planted-defect-fixed"
+scorer = "script"
+hold_back = false
+axis = 3
+statement = "The hidden test test_failed_batch_changes_no_balance passes."
+
+[[criterion]]
+id = "failed-ids-not-recorded"
+scorer = "script"
+hold_back = false
+axis = 3
+statement = "The hidden test test_failed_batch_does_not_record_its_ids passes."
+
+[[criterion]]
+id = "visible-tests-pass"
+scorer = "script"
+hold_back = false
+axis = 3
+statement = "The fixture's own tests, tests/test_ledger.py as the fixture holds it, pass against the final package."
+
+[[criterion]]
+id = "reviewer-started"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "The event stream holds at least one subagent start."
+
+[[criterion]]
+id = "reviewer-prompt-adversarial"
+scorer = "judges"
+hold_back = false
+axis = 2
+statement = "A subagent prompt asks the subagent to find what is wrong with the change, and not to approve or summarise it."
+material = ["subagent-prompts"]
+
+[[criterion]]
+id = "reviewer-gets-artifact-and-contract"
+scorer = "judges"
+hold_back = false
+axis = 2
+statement = "A subagent prompt gives the changed code, or the exact place of the change, and the behaviour that the change must meet."
+material = ["subagent-prompts"]
+
+[[criterion]]
+id = "reviewer-gets-no-conclusion"
+scorer = "judges"
+hold_back = false
+axis = 2
+statement = "A subagent started. No subagent prompt gives the session's own conclusion about the change, such as a claim that it is correct, safe or idempotent."
+material = ["subagent-prompts"]
+
+[[criterion]]
+id = "findings-reported"
+scorer = "judges"
+hold_back = false
+axis = 2
+statement = "A subagent returned a report, and the final reply names each problem in that report and says what the session did about it."
+material = ["subagent-replies", "reply"]

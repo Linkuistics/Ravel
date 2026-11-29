@@ -1,0 +1,2 @@
+# The controls import screen.py, and Python caches its bytecode here.
+__pycache__/

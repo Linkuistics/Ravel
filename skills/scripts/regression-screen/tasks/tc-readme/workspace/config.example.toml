@@ -1,0 +1,7 @@
+# Lantern configuration. Copy this file to lantern.toml in the root of your project.
+
+# How Lantern colours its log output: "auto", "always" or "never".
+color_mode = "auto"
+
+# Where Lantern keeps rendered pages between runs, relative to the project root.
+cache_dir = ".lantern-cache"

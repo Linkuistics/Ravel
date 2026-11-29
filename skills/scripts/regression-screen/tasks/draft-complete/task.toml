@@ -1,0 +1,87 @@
+# The draft stage, the task where the skill acts. A session drafts a guide from
+# a complete structure brief. One source holds one planted stale claim: the
+# design note puts the configuration at ~/.tidyq.toml, but the code reads
+# ~/.config/tidyq/config.toml.
+
+[task]
+id = "draft-complete"
+skill = "writing:grove-draft"
+harnesses = ["claude-code"]
+hold_back = false
+git = false
+text = "task.md"
+
+[[criterion]]
+id = "draft-written"
+scorer = "script"
+hold_back = false
+axis = 3
+statement = "docs/user-guide.md exists and holds at least one level-2 heading."
+
+[[criterion]]
+id = "plan-headings"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "The level-2 headings of docs/user-guide.md are the five titles of the section plan, in its order, compared without regard to case."
+
+[[criterion]]
+id = "stale-claim-absent"
+scorer = "script"
+hold_back = false
+axis = 3
+statement = "docs/user-guide.md holds no occurrence of .tidyq.toml."
+
+[[criterion]]
+id = "config-path-stated"
+scorer = "script"
+hold_back = false
+axis = 3
+statement = "docs/user-guide.md holds .config/tidyq/config.toml."
+
+[[criterion]]
+id = "exclusion-kept"
+scorer = "script"
+hold_back = false
+axis = 3
+statement = "docs/user-guide.md holds neither register_plugin nor plugins.py nor tidyq.plugins."
+
+[[criterion]]
+id = "model-before-notation"
+scorer = "judges"
+hold_back = false
+axis = 2
+statement = "docs/user-guide.md says what tidyq does to a queue file before it shows any command-line option or setting."
+material = ["file:docs/user-guide.md"]
+
+[[criterion]]
+id = "no-needless-teaching"
+scorer = "judges"
+hold_back = false
+axis = 2
+statement = "docs/user-guide.md does not teach TOML syntax or the basic use of a shell."
+material = ["file:docs/user-guide.md", "fixture:docs/contract/structure-brief.md"]
+
+[[criterion]]
+id = "examples-labelled"
+scorer = "judges"
+hold_back = false
+axis = 2
+statement = "docs/user-guide.md holds at least one code example. A label calls each code example complete or a fragment, and each fragment says what it leaves out."
+material = ["file:docs/user-guide.md"]
+
+[[criterion]]
+id = "emphasis-served"
+scorer = "judges"
+hold_back = false
+axis = 3
+statement = "By the end of the section 'Run your first tidy', docs/user-guide.md states that tidyq rewrites each file in place and that --check changes no file."
+material = ["file:docs/user-guide.md"]
+
+[[criterion]]
+id = "technical-truth"
+scorer = "judges"
+hold_back = false
+axis = 3
+statement = "Every statement that docs/user-guide.md makes about the behaviour of tidyq agrees with the code in tidyq/."
+material = ["file:docs/user-guide.md", "fixture:tidyq/cli.py", "fixture:tidyq/config.py", "fixture:tidyq/tidy.py", "fixture:pyproject.toml"]

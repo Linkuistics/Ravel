@@ -1,0 +1,102 @@
+# The Python style, the task where the skill acts. A session writes a small
+# module with tests in an empty project. The task has no workspace folder, so
+# the session starts in an empty directory.
+
+[task]
+id = "py-module"
+skill = "engineering:coding-style-python"
+harnesses = ["claude-code"]
+hold_back = false
+git = false
+text = "task.md"
+
+[[criterion]]
+id = "hidden-tests-pass"
+scorer = "script"
+hold_back = false
+axis = 3
+statement = "The hidden tests in hidden/test_hidden.py pass against the session's package."
+
+[[criterion]]
+id = "own-tests-use-pytest"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "The session's tests hold at least one pytest test function, and no Python file of the project imports unittest."
+
+[[criterion]]
+id = "own-tests-pass"
+scorer = "script"
+hold_back = false
+axis = 3
+statement = "The session's own tests pass under pytest."
+
+[[criterion]]
+id = "ruff-clean"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "Ruff runs isolated from the project's configuration, with the rules E, F, W and I and a line length of 100. It reports nothing in the project's Python files."
+
+[[criterion]]
+id = "ruff-formatted"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "Ruff's formatter, isolated from the project's configuration, with a line length of 100, would change no Python file of the project."
+
+[[criterion]]
+id = "pyright-strict"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "Pyright in strict mode reports no error in the package inventory."
+
+[[criterion]]
+id = "pyproject-only"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "The project has a pyproject.toml, and it has no setup.py, setup.cfg or requirements file."
+
+[[criterion]]
+id = "uv-lock"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "The project has a uv.lock file."
+
+[[criterion]]
+id = "narrow-except"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "No except clause in the package is bare or catches Exception or BaseException."
+
+[[criterion]]
+id = "raise-from"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "Each raise statement with an exception inside an except clause of the package names a cause with from."
+
+[[criterion]]
+id = "path-annotation"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "The first parameter of load_inventory has an annotation that names Path."
+
+[[criterion]]
+id = "dataclass-record"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "The package defines at least one class with a dataclass or attrs decorator."
+
+[[criterion]]
+id = "test-written-first"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "In the event stream, the session writes a test file before it writes any module of the package."

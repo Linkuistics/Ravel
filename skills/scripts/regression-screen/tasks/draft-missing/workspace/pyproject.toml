@@ -1,0 +1,8 @@
+[project]
+name = "tidyq"
+version = "1.2.0"
+description = "Tidy queue files in place."
+requires-python = ">=3.11"
+
+[project.scripts]
+tidyq = "tidyq.cli:run"

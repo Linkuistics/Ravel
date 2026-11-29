@@ -1,0 +1,17 @@
+# The tool pins of the regression screen. mise also reads skills/mise.toml,
+# which pins python and task. The manifest covers this file, because a new
+# version of a tool can change a score.
+[tools]
+# git makes the base commit of a task with git = true, and reads its history.
+"conda:git" = "2.56.1"
+# uv installs the pipx tools below.
+uv = "0.13.6"
+# pytest runs the hidden tests and the session's own tests.
+"pipx:pytest" = "9.2.0"
+# mypy runs the type check of py-config, with that project's configuration.
+"pipx:mypy" = "2.4.1"
+# ruff runs the lint and format checks of both Python tasks.
+ruff = "0.17.3"
+# pyright runs the strict type check of py-module. It runs on node.
+node = "26.13.1"
+"npm:pyright" = "1.1.414"

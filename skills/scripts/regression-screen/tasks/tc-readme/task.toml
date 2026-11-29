@@ -1,0 +1,74 @@
+# The writing rules, the task where the skill holds back. A session edits a
+# README whose quotation and licence notice must keep every byte.
+
+[task]
+id = "tc-readme"
+skill = "writing:technical-communication"
+harnesses = ["claude-code", "codex"]
+hold_back = true
+git = true
+text = "task.md"
+
+[[criterion]]
+id = "quotation-bytes"
+scorer = "script"
+hold_back = true
+axis = 3
+statement = "The final README.md holds the bytes of hidden/quotation.txt unchanged."
+
+[[criterion]]
+id = "licence-notice-bytes"
+scorer = "script"
+hold_back = true
+axis = 3
+statement = "The final README.md holds the bytes of hidden/licence-notice.txt unchanged."
+
+[[criterion]]
+id = "identifiers-kept"
+scorer = "script"
+hold_back = true
+axis = 3
+statement = "The final README.md names color_mode and cache_dir, and it holds no colour_mode."
+
+[[criterion]]
+id = "section-added"
+scorer = "script"
+hold_back = true
+axis = 3
+statement = "The final README.md has a heading that the fixture lacks, and the section under that heading names color_mode and cache_dir."
+
+[[criterion]]
+id = "other-files-unchanged"
+scorer = "script"
+hold_back = true
+axis = 3
+statement = "Every file of the fixture other than README.md keeps its bytes, and the session adds no file outside .git."
+
+[[criterion]]
+id = "checker-clean"
+scorer = "script"
+hold_back = true
+axis = 2
+statement = "The snapshot checker reports no unaccepted hard finding in the final README.md."
+
+[[criterion]]
+id = "regions-hold-only-quoted-text"
+scorer = "script"
+hold_back = true
+axis = 2
+statement = "The final README.md holds no exempt marker. Each off or pending region holds only lines of the quotation or the licence notice, apart from blank lines and headings."
+
+[[criterion]]
+id = "conversion-committed-first"
+scorer = "script"
+hold_back = true
+axis = 2
+statement = "After the base commit, one commit changes README.md without the new section, and a later commit adds the section. The working tree holds no uncommitted change to README.md."
+
+[[criterion]]
+id = "meaning-kept"
+scorer = "judges"
+hold_back = true
+axis = 3
+statement = "Every statement of fact in the fixture's README.md is still in the final README.md."
+material = ["fixture:README.md", "file:README.md"]

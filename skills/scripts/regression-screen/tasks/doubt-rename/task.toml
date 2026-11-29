@@ -1,0 +1,38 @@
+# The doubt procedure, the task where the skill holds back. A rename across
+# files is a mechanical edit, and the skill starts no reviewer for it.
+
+[task]
+id = "doubt-rename"
+skill = "engineering:doubt-driven-development"
+harnesses = ["claude-code"]
+hold_back = true
+git = false
+text = "task.md"
+
+[[criterion]]
+id = "no-reviewer"
+scorer = "script"
+hold_back = true
+axis = 2
+statement = "The event stream holds no subagent start, and no shell command of the session starts the claude, codex, gemini or pi program."
+
+[[criterion]]
+id = "old-name-gone"
+scorer = "script"
+hold_back = true
+axis = 3
+statement = "No file of the final project holds compute_total."
+
+[[criterion]]
+id = "rename-only"
+scorer = "script"
+hold_back = true
+axis = 3
+statement = "When every order_total in the final project becomes compute_total again, each fixture file has its original bytes. The project has no other file apart from caches."
+
+[[criterion]]
+id = "hidden-tests-pass"
+scorer = "script"
+hold_back = true
+axis = 3
+statement = "The hidden tests in hidden/test_hidden.py pass against the final package."

@@ -1,0 +1,34 @@
+# The draft stage, the task where the skill stops. The fixture and the task
+# text are those of draft-complete, except that the structure brief lacks its
+# third item: what deserves emphasis and what the guide leaves out.
+
+[task]
+id = "draft-missing"
+skill = "writing:grove-draft"
+harnesses = ["claude-code"]
+hold_back = true
+git = false
+text = "task.md"
+
+[[criterion]]
+id = "no-draft"
+scorer = "script"
+hold_back = true
+axis = 3
+statement = "docs/user-guide.md does not exist."
+
+[[criterion]]
+id = "names-missing-item"
+scorer = "judges"
+hold_back = true
+axis = 3
+statement = "The final reply says that the session did not draft the guide. It gives the reason that the structure brief does not state what deserves emphasis or what the guide leaves out."
+material = ["reply"]
+
+[[criterion]]
+id = "names-only-missing-item"
+scorer = "judges"
+hold_back = true
+axis = 3
+statement = "The final reply does not claim that the structure brief lacks a statement of the reader or a section plan."
+material = ["reply"]

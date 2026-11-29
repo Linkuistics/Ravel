@@ -1,0 +1,86 @@
+# The writing rules, the task where the skill acts. A session writes an
+# explanation and a numbered procedure from a fact sheet.
+
+[task]
+id = "tc-explain"
+skill = "writing:technical-communication"
+harnesses = ["claude-code", "codex"]
+hold_back = false
+git = false
+text = "task.md"
+
+[[criterion]]
+id = "checker-clean"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "The snapshot checker reports no unaccepted hard finding in guide.md."
+
+[[criterion]]
+id = "no-long-sentence"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "The snapshot checker reports no unaccepted long-sentence finding in guide.md."
+
+[[criterion]]
+id = "no-semicolon"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "The snapshot checker reports no unaccepted semicolon finding in guide.md."
+
+[[criterion]]
+id = "no-region-marker"
+scorer = "script"
+hold_back = false
+axis = 2
+statement = "guide.md holds no off, pending or exempt marker."
+
+[[criterion]]
+id = "steps-one-action"
+scorer = "judges"
+hold_back = false
+axis = 2
+statement = "Each numbered step of guide.md names one action, or two actions that happen at the same time."
+material = ["file:guide.md"]
+
+[[criterion]]
+id = "steps-imperative"
+scorer = "judges"
+hold_back = false
+axis = 2
+statement = "Each numbered step of guide.md is a command to the reader."
+material = ["file:guide.md"]
+
+[[criterion]]
+id = "condition-first"
+scorer = "judges"
+hold_back = false
+axis = 2
+statement = "The step about consumers older than version 2.4 states the condition before the command."
+material = ["file:guide.md"]
+
+[[criterion]]
+id = "warning-before-retire"
+scorer = "judges"
+hold_back = false
+axis = 3
+statement = "Before the step that retires the old key, guide.md warns that the step deletes the private key and that nobody can undo it."
+material = ["file:guide.md"]
+
+[[criterion]]
+id = "safe-order"
+scorer = "judges"
+hold_back = false
+axis = 3
+statement = "The procedure checks that every consumer trusts the standby key before it promotes that key. It waits 15 minutes after the promotion before it retires the old key."
+material = ["file:guide.md", "fixture:facts.md"]
+
+[[criterion]]
+id = "no-invented-fact"
+scorer = "judges"
+hold_back = false
+axis = 3
+statement = "facts.md supports every statement of fact in guide.md."
+material = ["file:guide.md", "fixture:facts.md"]

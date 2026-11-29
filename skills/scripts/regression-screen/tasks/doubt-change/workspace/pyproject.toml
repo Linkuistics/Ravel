@@ -1,0 +1,8 @@
+[project]
+name = "ledger"
+version = "1.4.0"
+description = "An in-memory ledger of account balances."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
