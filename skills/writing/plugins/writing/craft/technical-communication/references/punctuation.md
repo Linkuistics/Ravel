@@ -25,8 +25,8 @@ Parentheses carry four kinds of extra information, and nothing else:
    reference to another place. Examples: "(see section 3)", "(line 42 of
    `build.sh`)", "the two failing jobs (3 and 7)", "(1)". In Markdown, a list marker
    numbers a step better.
-4. **Singular and plural at once:** "the file(s)". Write "one or more files" when this
-   is not clear.
+4. **Singular and plural at once:** "the file(s)". When this form is not clear, write
+   "one or more files".
 
 The words in parentheses belong to the sentence, and they count in its limit (see
 `word-count`). A parenthesis that needs more than a few words is a sentence. Write it
