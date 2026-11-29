@@ -22,13 +22,13 @@ sentence reads like a headline, and the reader cannot tell one thing from many.
 
 - Put "the", "a" or "an" before a noun that names one particular thing, or one of
   several. Use "this" or "these" for a thing that the text named just before.
-- Leave the article out when the noun speaks of a whole kind, as in "Caches improve
+- When the noun names a whole kind, leave the article out, as in "Caches improve
   latency". Leave it out before an abstract noun too.
 - A noun that an identifier follows works as a name, so it takes no article: "Open
   ticket 4821".
 - Watch the scope of an adjective in a series. After "the old logs, snapshots and
-  temporary files", the reader may think that "old" covers all three nouns. Repeat the
-  article when it does not.
+  temporary files", the reader may think that "old" covers all three nouns. When the
+  adjective does not cover them all, repeat the article.
 - A long series needs only the first article. In a short one, repeat it.
 
 ```text
@@ -117,8 +117,8 @@ After:
 
 ## connect-sentences
 
-Sentences about related topics stand next to each other, and a short connector says
-how they relate. The reader then follows the logic without guessing.
+Sentences about related topics are adjacent, and a short connector says how they
+relate. The reader then follows the logic without guessing.
 
 - "and" adds a fact, and "but" turns against the last sentence.
 - "so" gives a result, and "because" gives a reason.
@@ -126,7 +126,7 @@ how they relate. The reader then follows the logic without guessing.
 - "also" adds a fact of the same kind.
 - "This" or "These" with a noun points back to the last sentence.
 
-Use one connector at the start of a sentence, not a pile of them. Do not join two
+Use one connector at the start of a sentence, not several. Do not join two
 sentences with a semicolon.
 
 ```text
@@ -134,8 +134,8 @@ Before: The cache holds each entry for an hour. Entries expire. The first reques
 After: The cache holds each entry for an hour. Then the entry expires, so the first request after that is slow.
 ```
 
-In a procedure, a step may have one explaining sentence after it. That sentence can
-start with "This": "Pin the dependency versions. This choice keeps the build
+In a procedure, a step may have one sentence after it that explains the step. That
+sentence can start with "This": "Pin the dependency versions. This choice keeps the build
 repeatable."
 
 ## vertical-list
@@ -147,7 +147,7 @@ each item says, and how you mark the list.
 **What the items say**
 
 - Each item completes the lead-in. Read the lead-in with each item to test this.
-- All items sit at one level. When an item has parts, write a second list with its
+- All items are at one level. When an item has parts, write a second list with its
   own lead-in, or give the parts their own sentence.
 - A list holds one type of text. Do not mix instructions and descriptions.
 - In a list of prohibitions, start each item with "Do not". A single "Do not" in
@@ -155,8 +155,8 @@ each item says, and how you mark the list.
 
 **How to mark the list**
 
-- All items have the same marker. Use numbers or letters when the order matters, and
-  bullets when it does not.
+- All items have the same marker. When the order matters, use numbers or letters.
+  When it does not, use bullets.
 - No item ends with a comma. No item ends with a semicolon.
 - Each item starts with a capital letter.
 - The lead-in is a full sentence that ends with a colon.
