@@ -21,9 +21,9 @@ hooks:
 
 # technical-communication
 
-This skill keeps everything a model writes in natural language short, plain and
-exact. It is modelled on ASD-STE100. It claims no conformance with that standard,
-and it ships no dictionary. Its rules are in this skill's own words.
+This skill keeps everything that a model writes in natural language short, plain
+and exact. It takes ASD-STE100 as its model. It claims no conformance with that
+standard, and it ships no dictionary. Its rules are in this skill's own words.
 
 The rules aim at one result: the reader understands the text on the first read,
 and cannot read it in two ways. A text is complete when it has one meaning. It need
@@ -83,9 +83,9 @@ Each sentence is an instruction or a description.
 - A paragraph has 6 sentences at most. A list item, a table cell and a heading
   are not paragraphs.
 - The checker reads a commit message as a description. Its subject is a short label.
-- In `auto` mode, a sentence is an instruction in two cases: it is in an ordered
-  list, or it starts with a command verb. The checker skips a leading "if", "when",
-  "before", "after" or "once" clause first.
+- In `auto` mode, the checker reads a sentence as an instruction in two cases.
+  The sentence is in an ordered list, or it starts with a command verb. The
+  checker skips a leading "if", "when", "before", "after" or "once" clause first.
 
 ## Core rules
 
@@ -132,8 +132,8 @@ grammar, so it gives false alarms. Judge each by reading.
 Read a reference file when the task needs it. Read `procedures.md` for steps,
 `descriptions.md` for explanations, and `sentences.md` for lists, articles and
 sentence form. Read `words.md` to choose a word. Read `noun-clusters.md` for a long
-run of nouns, and `verbs.md` for tenses and voice. The rules in a file cover one
-part of the standard each. Each file names that part.
+run of nouns, and `verbs.md` for tenses and voice. The rules of one file cover one
+part of the standard. Each file names its part.
 
 Read `safety.md` before you write a warning. Read it also before you write a text
 that proposes or reports a step that deletes, overwrites or publishes. Read
@@ -157,9 +157,9 @@ A marker is an HTML comment. Rendered Markdown hides it. Its form is:
 | `on` | Ends the open `off` or `pending` region | It takes no rules and no reason |
 
 A block is a paragraph, a list item, a table row or a heading. A departure accepts
-only the findings of the rules it names. A marker with no reason, an unknown verb or
-rule, or no region to close is a hard `marker` finding, and it does not apply. In a
-reply, only `exempt` has an effect.
+only the findings of the rules that it names. A marker with no reason, an unknown
+verb or rule, or no region to close is a hard `marker` finding, and it does not
+apply. In a reply, only `exempt` has an effect.
 
 ## The checker
 
@@ -180,17 +180,17 @@ file that is not UTF-8.
 
 Run the checker on these texts before you send them:
 
-- A commit message: use `--text-type commit`.
+- A commit message. Use `--text-type commit`.
 - The text of a pull request or an issue. Pass it on standard input.
 - A long code comment. Pass it on standard input. No tool scans comments.
 - A prose file (`.md`, `.markdown`, `.txt`) that a shell command wrote.
 
 After each write of a prose file, a gate may add the findings to the tool result.
-Fix each finding, or mark a justified departure, before you finish. A gate sees only
-the harness's own file tools. If no gate message came in this session, run
-the checker yourself on each prose file that you write.
+Fix each finding, or mark a justified departure, before you finish. A gate checks
+only the files that the harness's own file tools write. If no gate message came in
+this session, run the checker yourself on each prose file that you write.
 
-The checker does not read a reply, and no gate holds a reply back. The log scores
+The checker does not read a reply, and no gate stops a reply. The log scores
 each reply after the model sends it. Write each reply by the rules as you compose it.
 
 ## Existing documents
@@ -212,16 +212,16 @@ Put a quotation or released history inside a checked file in an `off` region.
    rule. When no wording keeps both, mark a departure.
 3. **Convert a large document in part.** A document is too large for one session
    in two cases. It has more than 3,000 prose words. Or it has more than 60 hard
-   findings. Convert the sections that the edit touches. Put each other section in a `pending` region. A
-   later edit converts more.
+   findings. In either case, convert the sections that the edit touches. Put
+   each other section in a `pending` region. A later edit converts more.
 4. **Land the conversion first, as its own change.** Under jj, run
-   `jj split -m "<summary>: convert <document> to controlled English" <document>`. This puts
-   the converted document into its own parent change. Other work stays in the working
+   `jj split -m "<summary>: convert <document> to controlled English" <document>`.
+   This command puts the converted document into its own parent change. Other work stays in the working
    copy on top. Under git, run `git commit -m "…" -- <document>`. In a grove session,
    the conversion is a preparatory commit before the commit of the task.
 5. **Edit.** Make the requested edit in the next change.
 
-Some sessions may not create commits. In such a session, convert the document and
+Some sessions do not create commits. In such a session, convert the document and
 stop. Ask the human to land the conversion, or to allow it, before you make the
 edit.
 
@@ -234,9 +234,11 @@ nothing. When it does not exist, they are on. The content of the file does not m
 - To turn the layers off, create the file. To turn them on, delete it. The human can
   ask you to do either.
 - The layers act at their next event. Text that a running session already holds stays
-  until that session ends. When the human turns the switch off, stop applying the
-  rules in that session too. The request of the human comes first.
-- The skill stays installed. Its description loads it only when the always-on
-  instruction is in context, or when the human asks for controlled English.
-- `TECHNICAL_COMMUNICATION_STATE_DIR` moves the whole state directory for a test run.
-  It is a location, not a second switch.
+  until that session ends. When the human turns the switch off, do not apply the
+  rules in that session either. The request of the human comes first.
+- The skill stays installed. Its description names the two cases in which it
+  loads: the always-on instruction is in context, or the human asks for
+  controlled English.
+- The environment variable `TECHNICAL_COMMUNICATION_STATE_DIR` sets another
+  location for the whole state directory, for a test run. It is a location, not
+  a second switch.
