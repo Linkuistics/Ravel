@@ -170,9 +170,10 @@ A marker is an HTML comment. Rendered Markdown hides it. Its form is:
 | `on` | Ends the open `off` or `pending` region | It takes no rules and no reason |
 
 A block is a paragraph, a list item, a table row or a heading. A departure accepts
-only the findings of the rules that it names. A marker with no reason, an unknown
-verb or rule, or no region to close is a hard `marker` finding, and it does not
-apply. In a reply, only `exempt` has an effect.
+only the findings of the rules that it names. Every marker except `on` needs a
+reason. A hard `marker` finding reports a marker without a needed reason, with an
+unknown verb or rule, or with no region to close. Such a marker does not apply. In
+a reply, only `exempt` has an effect.
 
 ## The always-on layers
 
@@ -247,8 +248,8 @@ Put a quotation or released history inside a checked file in an `off` region.
 
 1. **Check the document.** Run the checker on the whole document. If it is clean, or
    a departure accepts each finding, make the edit and stop here.
-2. **Convert it.** Rewrite the whole document by the rules. Meaning wins over a
-   rule. When no wording keeps both, mark a departure.
+2. **Convert it.** Rewrite the whole document by the rules, unless step 3 applies.
+   Meaning wins over a rule. When no wording keeps both, mark a departure.
 3. **Convert a large document in part.** A document is too large for one session
    in two cases. It has more than 3,000 prose words. Or it has more than 60 hard
    findings. In either case, convert the sections that the edit touches. Put

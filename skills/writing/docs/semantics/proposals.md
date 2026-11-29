@@ -31,6 +31,10 @@ surface" (Linkuistics/Ravel#8). That issue reports a session whose text passed
 every sentence rule, but the human could not understand it. The text reasoned
 with codes, such as task handles and option codes. A plain rewrite worked.
 
+The last three proposals come from the adversarial review of that cleanup.
+The review also corrected the proposals on the reader lines, on upstream
+prose and on the report after a step.
+
 ### The reader joins the precedence order
 
 **Original text.** `SKILL.md`, section "Precedence":
@@ -212,10 +216,11 @@ Reader rules:
 - Before a decision request, check that the reader can say what each option changes.
 ```
 
-The last paragraph names the gate in plain words:
+The last paragraph says what the gate is, and it takes the test of `SKILL.md`
+for when the model runs the checker:
 
 ```text
-The model checks each prose document after each write. When no hook reports findings after a write, the model runs the checker `scripts/ste-lint.py` itself.
+The model checks each prose document after each write. If the gate, the hook that checks a write, sent no message in this session, the model runs the checker `scripts/ste-lint.py` itself.
 ```
 
 **Reason.** Finding 4 of issue 8: the model holds this text while it writes,
@@ -223,11 +228,27 @@ and the text points its attention at sentence form only. Every session holds
 the instruction, so a line there reaches each text. The word "gate" has no
 explanation in the instruction.
 
+The instruction says "Where no gate runs", and the reader cannot tell whether
+that means one write or the whole session. `SKILL.md`, section "The checker",
+tests the session: "If no gate message came in this session". The proposed
+line takes that test, so the two texts agree. A test for each write cannot
+work in the same words, because a clean check of the gate shows no message.
+A gated write with no finding then looks like a write that no gate checked.
+
+**The other option.** "After each write that shows no gate message, the model
+runs the checker itself." This test acts on each write. It costs a run of the
+checker after each clean write of the harness's own file tools, and
+`SKILL.md` changes to match it. It adds little cover, because `SKILL.md`
+already asks for a run on each prose file that a shell command wrote.
+
 **Axis.** Effective for the model, and clear for a person.
 
 **Cost.** The instruction has a budget of 2,500 characters, and it holds 1,928
-today. The four lines add about 260 characters, and the precedence item and the
-`coded-reference` line above add about 160. The total stays inside the budget.
+today. The four lines add about 300 characters, and the new last paragraph
+adds about 55. The precedence item and the `coded-reference` line above add
+about 165, and the proposal on a departure below adds about 30. The total is
+about 2,475 characters, inside the budget.
+
 The spec of the skill lists what the instruction carries, item by item, so the
 spec changes too. A change to the instruction also changes the text that the
 regression screen measures.
@@ -388,14 +409,8 @@ do.
 **Original text.** `SKILL.md`, section "Existing documents", in the list of
 texts that never convert: "Vendored or upstream text."
 
-**Proposed text.**
-
-```text
-- Vendored files: any file inside a `vendor`, `third_party` or `node_modules`
-  directory.
-```
-
-And after the list:
+**Proposed text.** The item "Vendored or upstream text." leaves the list.
+After the list:
 
 ```text
 Upstream prose that a project adapts as its own converts like any other text.
@@ -405,11 +420,29 @@ verbatim" to "adapted", and keep the name of the upstream commit.
 
 **Reason.** On 2026-11-29 the owner decided that upstream text converts, so
 that the skillset reads as one: "We need to make our skillset consistent."
-That is question 13 of the method of the review, `review-method-k29`. The
-narrower list keeps the classes that the document gate already skips, so the
-gate needs no change.
+That is question 13 of the method of the review, `review-method-k29`. It
+keeps each licence notice with its text, and it names no directory as an
+exception. Licences and legal notices stay on the list, so they never
+convert.
+
+**A departure that the owner can choose.** The list can keep one item for
+vendored files: "Vendored files: any file inside a `vendor`, `third_party` or
+`node_modules` directory." This item departs from question 13. Under it, an
+upstream procedure that a project adapts inside `third_party` never converts.
+The item suits copies that a tool installs and replaces, such as the packages
+in `node_modules`, which nobody adapts. This proposal recommends the text
+without the item, because question 13 gives no exception.
 
 **Axis.** Good for the purpose of the skill.
+
+**Cost.** The document gate does not change. It still skips the files inside
+`vendor`, `third_party` and `node_modules`, so it does not check an adapted
+file there.
+
+The gate's skip set decides what the hook checks. It does not
+decide what an author converts. The comment of `never_gated` in
+`scripts/tc_hook.py` says that conversion never touches the skipped classes.
+That comment changes with this proposal.
 
 ### A report after a step that deletes or overwrites
 
@@ -425,18 +458,138 @@ it can be undone, and how to undo it.
 **Proposed text.**
 
 ```text
-**After the step.** When the model already took a step that deletes, overwrites,
-migrates or publishes, say so plainly in a description. Give four facts: what the
-model did, what changed, whether the change can be undone, and, if it can, how.
+**After the step.** Some steps need a report after the model takes them. They
+are a step that cannot be undone, and a step that deletes, overwrites, migrates
+or publishes. Report each such step plainly in a description. Give four facts:
+what the model did, what changed, whether the change can be undone, and, if it
+can, how.
 ```
 
 **Reason.** The original contradicts itself: it covers a step that cannot be
 undone, and then asks how to undo it. Its two examples are steps that can be
 undone, a folder that the next build creates again and a column that a backup
-restores. The proposed scope matches the list of steps at the top of the file,
-and the reading guide of `SKILL.md`. The other way keeps "cannot be undone",
-drops the fourth fact and replaces both examples. It narrows the report, so
-this proposal recommends the wider scope.
+restores.
+
+The proposed scope keeps every step of the original. A payment that
+cannot be undone, which "risk-label" names, still gets a report. The scope
+also adds the four classes of the list at the top of the file, which the
+reading guide of `SKILL.md` names too. The other way keeps "cannot be undone"
+alone, drops the fourth fact and replaces both examples. It reports fewer
+steps, so this proposal recommends the wider scope.
 
 **Axis.** Effective for the model: the agent gets one rule instead of two
 readings.
+
+### The condition of a second sentence in a step
+
+**Original text.** `references/procedures.md`, section "one-action-per-step":
+
+```text
+A step can also have a second sentence, when the result of the action follows at once.
+This sentence can give a limit, or it can explain the step.
+```
+
+**Proposed text.**
+
+```text
+A step can also have a second sentence. This sentence can give a limit, or it can
+explain the step.
+```
+
+**Reason.** The condition "when the result of the action follows at once" has
+no clear meaning. Its example, "Export the report. The file must be under 5
+MB.", gives a limit on the result, not a result that follows at once. The
+cleanup kept the condition, because a rewording would choose one reading.
+
+`references/sentences.md`, section "connect-sentences", already allows one
+sentence after a step that explains the step, with no condition. The proposed
+text agrees with it.
+
+**The other option.** Keep the condition, and say what it means. The owner
+then chooses its meaning, and `sentences.md` gains the same condition.
+
+**Axis.** Clear for a person, and effective for the model.
+
+**Cost.** The proposal drops a condition, so the agent can add a second
+sentence to more steps. The limit of 20 words for each instruction still
+holds.
+
+### The checkpoints before an edit of an existing document
+
+**Original text.** `SKILL.md`, section "Existing documents", step 1 and the
+last paragraph:
+
+```text
+1. **Check the document.** Run the checker on the whole document. If it is clean, or
+   a departure accepts each finding, make the edit and stop here.
+```
+
+```text
+Some sessions do not create commits. In such a session, convert the document and
+stop. Ask the human to land the conversion, or to allow it, before you make the
+edit.
+```
+
+**Proposed text.**
+
+```text
+1. **Check the document.** Run the checker on the whole document. If it is clean, or
+   a departure accepts each finding, make the edit and stop here. This check
+   covers only the rules that the checker tests.
+```
+
+```text
+Some sessions do not create commits. When such a session converts a document in
+step 2 or step 3, stop after the conversion. Ask the human to land the conversion
+as its own change, or to let you land it. Make the edit after the conversion lands.
+```
+
+**Reason.** A fresh reader of the skill found three questions that the text
+leaves open. Each answer below keeps a reading that the procedure supports.
+
+- Does the check of step 1 include a read for the rules at level `none`? The
+  checker does not test those rules, so a clean check says nothing about
+  them. The proposed sentence keeps the reading of today: the check is the
+  checker's alone.
+- Does the stop apply after a clean check? Step 1 ends the procedure, so the
+  stop belongs to a conversion. The proposed text says so.
+- What does "allow it" permit? It can mean a commit by the agent, an edit on
+  top of a conversion that nobody committed, or an edit with no separate
+  commit. The proposed text takes the first reading, because the section
+  lands each conversion as its own change.
+
+**The other options.** Step 1 can ask for a read of the rules at level `none`
+too. Then more documents convert before an edit, and each edit costs a full
+read. The last paragraph can let the agent edit on top of the conversion that
+nobody committed. Then one commit of the human can hold the conversion and
+the edit together, and the diff no longer shows the change of meaning alone.
+
+**Axis.** Effective for the model, and good for the purpose of the skill.
+
+**Cost.** Each answer can add a checkpoint or take one away, so each is
+substantive.
+The owner can decide the three questions apart.
+
+### The condition of a departure in the instruction
+
+**Original text.** `always-on/instruction.md`:
+
+```text
+A departure that keeps the meaning carries `<!-- tc: depart RULE because REASON -->`.
+```
+
+**Proposed text.**
+
+```text
+When no wording keeps both a rule and the meaning, a departure carries `<!-- tc: depart RULE because REASON -->`.
+```
+
+**Reason.** `SKILL.md`, section "Precedence", allows a departure only when no
+wording keeps both the rule and the meaning. The short form leaves out that
+condition. A model that holds only the instruction can then depart where a
+rewording would keep the rule.
+
+**Axis.** Effective for the model.
+
+**Cost.** The instruction grows by about 30 characters. A change to the
+instruction also changes the text that the regression screen measures.

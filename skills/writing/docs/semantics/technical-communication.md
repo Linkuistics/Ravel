@@ -49,8 +49,10 @@ exact. The reader understands the text on the first read, and the text has one
 meaning. A complete text with one meaning is the aim, not the shortest text.
 
 A session applies the skill in two cases. The always-on instruction is in its
-context, or the human asks for controlled English. When the switch is off, the
-instruction is absent, so ordinary writing does not load the skill.
+context, or the human asks for controlled English. When the switch is off, no
+hook adds the instruction at a later event. So a new session does not load the
+skill for ordinary writing. A running session keeps the text that it already
+holds until it ends. The rule "Obey the switch" below covers that session.
 
 The skill governs these texts:
 
@@ -89,7 +91,7 @@ formatting, and the rules govern the words inside it.
   overwrites or publishes.
 - **Mark each exception.** An output that the human asked for in another form
   carries an `exempt` marker. A departure carries a `depart` marker that names
-  its rules and a reason.
+  its rules and a reason. "The markers" below gives the effect of each marker.
 - **Run the checker on four texts.** They are a commit message, the text of a
   pull request or an issue, and a long code comment. The fourth is a prose file
   that a shell command wrote. The agent also reads the text, because the checker cannot
@@ -100,16 +102,20 @@ formatting, and the rules govern the words inside it.
 - **Write each reply by the rules.** Nothing checks a reply before the human
   sees it, so the agent applies the rules as it composes the reply.
 - **Convert an existing document before an edit.** A prose document that the
-  agent edits must follow the rules first. The agent checks it, converts it
-  whole, and lands the conversion as its own change before the edit. A
-  document of more than 3,000 prose words, or with more than 60 hard findings,
-  converts in part. The agent converts the sections that the edit touches, and
-  puts each other section in a `pending` region.
+  agent edits must follow the rules first. The agent first runs the checker on
+  the whole document. When the check is clean, or a departure accepts each
+  finding, the agent makes the edit with no conversion. Otherwise it converts
+  the document whole, and lands the conversion as its own change before the
+  edit. A document of more than 3,000 prose words, or with more than 60 hard
+  findings, converts in part. The agent converts the sections that the edit
+  touches, and puts each other section in a `pending` region.
 - **Land the conversion first.** Under jj, the agent uses `jj split`, and under
   Git, `git commit` with the document as its path. In a Grove session, the
   conversion is a separate commit before the commit of the task. In a session
   that creates no commits, the agent converts the document, stops, and asks
-  the human to land the conversion or to allow it.
+  the human to land the conversion or to allow it. The text leaves open
+  whether this stop also applies after a clean check, and what "allow it"
+  permits. `proposals.md` puts both questions to the owner.
 - **Obey the switch.** When the human asks, the agent creates or deletes the
   off file. When the human turns the switch off, the agent stops applying the
   rules in that session too.
@@ -140,9 +146,42 @@ formatting, and the rules govern the words inside it.
 - Use the warning levels of the project style or a template, and its form for
   a label.
 - Use "must" for a limit that a result has to meet, and in safety text.
-- Join two actions in one step when they happen at the same time. Add a second
-  sentence to a step for a limit or an explanation.
+- Join two actions in one step when they happen at the same time.
+- Add a second sentence to a step "when the result of the action follows at
+  once", in the words of `procedures.md`. That sentence gives a limit or
+  explains the step. The meaning of the condition is unclear, and the cleanup
+  kept it unchanged. `sentences.md`, in the second half, allows an explanatory
+  sentence after a step with no condition. `proposals.md` puts the choice to
+  the owner.
 - Keep the sense that a field gives a word, such as "a thread waits on a lock".
+
+### The markers
+
+A marker is an HTML comment of the form `tc: VERB [RULES] because REASON`.
+`SKILL.md`, section "Markers", states the effects below, and `analyse` in the
+checker carries them out.
+
+- **`exempt`.** In a document, the checker skips the whole document. It
+  reports no finding, not even for an invalid marker, and counts no word. In
+  a reply, the reply log still scores the reply, and it marks the record as
+  exempt.
+- **`depart`.** The marker names one or more rules and gives a reason. It
+  accepts only the findings of those rules, and only in one block. That block
+  holds the marker, or it is the next block when the marker is alone on its
+  line. A block is a paragraph, a list item, a table row or a heading. The
+  rule `marker` cannot take a departure. A departure with no block to apply to
+  is invalid.
+- **`off` and `pending`.** Each opens a region that ends at the next `on`, or
+  at the end of the file. The checker reads no line inside the region. A
+  region cannot open while another region is open. The checker counts the
+  `pending` regions in its result.
+- **`on`.** It takes no rules and no reason, and it closes the open region.
+  An `on` with no open region is invalid.
+- **An invalid marker.** A marker without a needed reason, with an unknown
+  verb or rule, or with no region to close is a hard `marker` finding. It does
+  not apply.
+- **In a reply.** Only `exempt` has an effect. The checker ignores every other
+  marker in a reply, whether it is valid or not.
 
 ### The always-on files
 
@@ -150,7 +189,11 @@ formatting, and the rules govern the words inside it.
   of precedence, the two markers and the core rules in short form. It also
   says that the agent checks each prose document after each write, and runs the
   checker itself where no gate runs. The skill holds the other rules. The
-  instruction states no rule that `SKILL.md` lacks.
+  instruction states no rule that `SKILL.md` lacks. Two of its short forms
+  leave out a condition that `SKILL.md` states. A departure there needs only
+  to keep the meaning, and "where no gate runs" names no scope. `SKILL.md`
+  adds that no wording keeps both the rule and the meaning, and it tests for
+  a session with no gate message. `proposals.md` holds a proposal for each.
 - **The reminder.** `always-on/reminder.md` is one line. It says that the
   session writes by the skill, within its order of precedence.
 

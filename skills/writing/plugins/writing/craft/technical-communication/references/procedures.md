@@ -44,8 +44,8 @@ After: Clear the cache first.
 A command needs no "must" in front of it. Keep "must" for a limit that a result has to
 meet, such as "The build must finish in 10 minutes", and for safety text.
 
-The same holds for a prompt to another model. Write "Read the failing test, then list
-its inputs", not "You might want to read the failing test".
+The same holds for a prompt to another model. Write "Read the failing test", not "You
+might want to read the failing test".
 
 ## one-action-per-step
 
@@ -141,7 +141,7 @@ setting, split the setting from the action. Write the setting first.
 Before: Set the timeout in the section of the settings file that the deploy tool reads when it starts, to a value of about 30 seconds.
 After:
 1. Open the settings file that the deploy tool reads at start.
-2. Set the timeout to 30 seconds.
+2. Set the timeout to about 30 seconds.
 ```
 
 A note is a description, so a note has the higher limit of 25 words.
