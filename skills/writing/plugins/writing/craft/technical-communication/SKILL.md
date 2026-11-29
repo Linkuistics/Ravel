@@ -22,8 +22,18 @@ hooks:
 # technical-communication
 
 This skill keeps everything that a model writes in natural language short, plain
-and exact. It takes ASD-STE100 as its model. It claims no conformance with that
-standard, and it ships no dictionary. Its rules are in this skill's own words.
+and exact. A session applies it when the always-on instruction is in its context,
+or when the human asks for controlled English.
+
+The skill takes ASD-STE100 as its model. ASD-STE100, also called Simplified
+Technical English, is a standard of controlled English. Its rules limit words and
+sentence forms, so that a technical text has one reading. This skill claims no
+conformance with that standard, and it ships no dictionary. Its rules are in this
+skill's own words.
+
+A script, the checker, tests the rules that it can test without a dictionary.
+Hooks put the rules in front of the model in each session. "The always-on layers"
+and "The checker" below describe both.
 
 The rules aim at one result: the reader understands the text on the first read,
 and cannot read it in two ways. A text is complete when it has one meaning. It need
@@ -83,14 +93,17 @@ Each sentence is an instruction or a description.
 - A paragraph has 6 sentences at most. A list item, a table cell and a heading
   are not paragraphs.
 - The checker reads a commit message as a description. Its subject is a short label.
-- In `auto` mode, the checker reads a sentence as an instruction in two cases.
-  The sentence is in an ordered list, or it starts with a command verb. The
-  checker skips a leading "if", "when", "before", "after" or "once" clause first.
+- By default, the checker decides the type of each sentence. This default is its
+  `auto` mode. In it, the checker reads a sentence as an instruction in two
+  cases. The sentence is in an ordered list, or it starts with a command verb.
+  The checker skips a leading "if", "when", "before", "after" or "once" clause
+  first.
 
 ## Core rules
 
 Each rule has one identifier. The checker uses the same identifier when it enforces
-the rule. A hard finding fails the check. An advisory finding never fails it.
+the rule. A hard finding fails the check. An advisory finding never fails it. The
+checker does not test a rule at level `none`, so judge that rule by reading.
 
 | Identifier | Level | The rule |
 |---|---|---|
@@ -132,8 +145,8 @@ grammar, so it gives false alarms. Judge each by reading.
 Read a reference file when the task needs it. Read `procedures.md` for steps,
 `descriptions.md` for explanations, and `sentences.md` for lists, articles and
 sentence form. Read `words.md` to choose a word. Read `noun-clusters.md` for a long
-run of nouns, and `verbs.md` for tenses and voice. The rules of one file cover one
-part of the standard. Each file names its part.
+run of nouns, and `verbs.md` for tenses and voice. Each file restates the rules of
+one section of the standard, and it names that section by its number.
 
 Read `safety.md` before you write a warning. Read it also before you write a text
 that proposes or reports a step that deletes, overwrites or publishes. Read
@@ -150,7 +163,7 @@ A marker is an HTML comment. Rendered Markdown hides it. Its form is:
 
 | Verb | Use | Scope |
 |---|---|---|
-| `exempt` | The human asked for this output in another form | The checker skips a document. The log scores a reply and marks it exempt |
+| `exempt` | The human asked for this output in another form | The checker skips a document. The reply log scores a reply and marks it exempt |
 | `depart RULE[,RULE]` | No wording keeps both the rule and the meaning | The block that holds the marker. A marker alone on its line applies to the next block |
 | `off` | Text that is not yours to change, such as a quotation or released history | To the next `on`, or to the end of the file |
 | `pending` | Text of a large document that the conversion has not reached | To the next `on`, or to the end of the file |
@@ -160,6 +173,30 @@ A block is a paragraph, a list item, a table row or a heading. A departure accep
 only the findings of the rules that it names. A marker with no reason, an unknown
 verb or rule, or no region to close is a hard `marker` finding, and it does not
 apply. In a reply, only `exempt` has an effect.
+
+## The always-on layers
+
+The always-on layers put the rules in front of the model without a request from
+the human. Each layer is a hook: a program that the harness runs at an event of
+the session, such as its start. The front matter of this file declares the hooks,
+and each hook runs `scripts/tc-hook`. A harness that does not run the hooks gets
+none of these layers.
+
+- **The instruction.** When a session or a delegate (a subagent) starts, a hook
+  adds the text of `always-on/instruction.md` to the context of the model. That
+  text repeats the scope, the precedence order and the core rules of this file.
+- **The reminder.** With each message from the human, a hook adds the one-line
+  text of `always-on/reminder.md`.
+- **The document gate.** After the harness's own file tools write a prose file,
+  a hook runs the checker on the whole file. It adds the hard findings, up to
+  ten, to the result of the write. The write stays on disk. The gate skips some
+  files, such as licences, generated files and files in a temporary directory.
+- **The reply log.** After each reply of the model, a hook scores the reply with
+  the checker. It appends the counts to a log file in the state directory that
+  "The switch" names. The log stores no reply text, and nothing goes back to the
+  model.
+
+"The switch" at the end of this file turns every layer off.
 
 ## The checker
 
@@ -185,13 +222,15 @@ Run the checker on these texts before you send them:
 - A long code comment. Pass it on standard input. No tool scans comments.
 - A prose file (`.md`, `.markdown`, `.txt`) that a shell command wrote.
 
-After each write of a prose file, a gate may add the findings to the tool result.
-Fix each finding, or mark a justified departure, before you finish. A gate checks
-only the files that the harness's own file tools write. If no gate message came in
-this session, run the checker yourself on each prose file that you write.
+After each write of a prose file, the document gate may add findings to the result
+of the write. Fix each finding, or mark a justified departure, before you finish.
+The gate checks only the files that the harness's own file tools write. If no gate
+message came in this session, run the checker yourself on each prose file that you
+write.
 
-The checker does not read a reply, and no gate stops a reply. The log scores
-each reply after the model sends it. Write each reply by the rules as you compose it.
+Nothing checks a reply before the human sees it, and no gate stops a reply. The
+reply log scores each reply after the model sends it. Write each reply by the rules
+as you compose it.
 
 ## Existing documents
 
@@ -217,8 +256,9 @@ Put a quotation or released history inside a checked file in an `off` region.
 4. **Land the conversion first, as its own change.** Under jj, run
    `jj split -m "<summary>: convert <document> to controlled English" <document>`.
    This command puts the converted document into its own parent change. Other work stays in the working
-   copy on top. Under git, run `git commit -m "…" -- <document>`. In a grove session,
-   the conversion is a preparatory commit before the commit of the task.
+   copy on top. Under git, run `git commit -m "…" -- <document>`. A session of
+   the Grove workflow ends its task with one commit. In such a session, the
+   conversion is a separate commit before the commit of the task.
 5. **Edit.** Make the requested edit in the next change.
 
 Some sessions do not create commits. In such a session, convert the document and
@@ -233,7 +273,7 @@ nothing. When it does not exist, they are on. The content of the file does not m
 
 - To turn the layers off, create the file. To turn them on, delete it. The human can
   ask you to do either.
-- The layers act at their next event. Text that a running session already holds stays
+- Each layer acts at its next hook event. Text that a running session already holds stays
   until that session ends. When the human turns the switch off, do not apply the
   rules in that session either. The request of the human comes first.
 - The skill stays installed. Its description names the two cases in which it

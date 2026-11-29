@@ -1,6 +1,9 @@
 # Procedures
 
-This file restates section 5 of Part 1 (rules 5.1 to 5.5). A procedure tells the
+This file restates section 5 of Part 1 of ASD-STE100 (rules 5.1 to 5.5). ASD-STE100
+is the standard of controlled English that this skill takes as its model.
+
+A procedure tells the
 reader what to do, one step at a time. These are procedures:
 
 - Setup guides, runbooks and checklists.
@@ -101,7 +104,7 @@ Note: The export keeps the original row order.
 Note: A second sync does not need a new token.
 ```
 
-Hide the notes, and follow the steps exactly. Each failure or wrong result then shows
+To test the notes of a procedure, hide them, and follow the steps exactly. Each failure or wrong result then shows
 a fact that a note holds and a step needs. Move that fact into a step, and test again.
 
 Notes belong to procedures. A description needs one only beside a figure or a table

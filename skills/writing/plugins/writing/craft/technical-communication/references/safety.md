@@ -1,6 +1,9 @@
 # Safety
 
-This file restates section 7 of Part 1 (rules 7.1 to 7.3). Safety text warns the
+This file restates section 7 of Part 1 of ASD-STE100 (rules 7.1 to 7.3). ASD-STE100
+is the standard of controlled English that this skill takes as its model.
+
+Safety text warns the
 reader that a step can cause harm. A model's text seldom risks injury. The usual harm
 is lost data, a broken system, a leaked secret or a bill. The rules fit these cases.
 
@@ -23,8 +26,8 @@ of the harness decide that. A warning in a reply never replaces a request to the
 | `state-the-risk` | none | The warning says what goes wrong, and whether it can be undone |
 
 Every sentence of safety text follows the instruction limit of 20 words. The checker
-reads a sentence that starts with a label as a description, and a description has 25
-words at most. Count the words of a warning yourself.
+reads a sentence that starts with a label as a description, so it allows that
+sentence 25 words. Count the words of a warning yourself.
 
 ## risk-label
 
@@ -49,9 +52,9 @@ After: Warning: Do not run `git reset --hard` before you save your edits. The co
 ```
 
 Do not label a step that is safe or easy to undo. A label on every step teaches the
-reader to skip every label. The text of a label is a matter of house style. Bold
-type, a quotation block and capital letters belong to it, and this skill does not
-regulate them.
+reader to skip every label. How a label looks is a matter of house style. Bold
+type, a quotation block and capital letters belong to house style, and this skill
+does not regulate them.
 
 ## command-first
 
@@ -61,7 +64,7 @@ first words, so the first words are the instruction.
 
 ```text
 Before: The production database holds the data of every customer, so be aware that a manual change is dangerous.
-After: Warning: Do not edit rows in the production database by hand. Use the migration tool.
+After: Warning: Do not edit rows in the production database by hand. Instead, use the migration tool.
 ```
 
 Sometimes a condition decides whether the warning applies. Put the condition at the
@@ -96,7 +99,7 @@ understate the harm. When the harm can be undone, say how:
 Caution: Do not overwrite `config.toml` before you copy it. The new file replaces your settings. Restore them from the copy.
 ```
 
-## In a reply and in a document
+## Where and when to write safety text
 
 **Before the step.** In a reply, put the warning above the command that it governs,
 in the same message. In a procedure, put it inside the numbered step, before the
@@ -121,6 +124,9 @@ Warning: Do not delete files outside `src/`. A deleted file in another folder ca
 ```
 
 ## Coverage
+
+This table gives the numbers in the standard of the rules that each identifier
+restates.
 
 | Identifier | Rules |
 |---|---|

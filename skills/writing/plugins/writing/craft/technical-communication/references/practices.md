@@ -1,7 +1,8 @@
 # Practices
 
-This file restates section 9 of Part 1: four rules (9.1 to 9.4) and eight
-recommendations. These are habits of a careful writer. They help most when a rule
+This file restates section 9 of Part 1 of ASD-STE100, the standard of controlled
+English that this skill takes as its model. That section holds four rules (9.1 to
+9.4) and eight recommendations. These are habits of a careful writer. They help most when a rule
 alone does not give the right sentence. Two of the four rules are in other files, so
 each rule has one owner:
 
@@ -9,7 +10,9 @@ each rule has one owner:
   and the job of a word. `literal-sense` below covers the rest of it.
 - Rule 9.3 is `phrasal-verb` in `verbs.md`.
 
-The last eight identifiers are advice, not rules. Meaning comes first, so a
+The first three identifiers in the table below restate rules. The identifiers after
+`consistent-wording` restate the eight recommendations, and `clear-pronoun` covers
+two of them. These identifiers are advice, not rules. Meaning comes first, so a
 recommendation yields when it would cost meaning (see the precedence order in
 `SKILL.md`). The checker enforces nothing in this file. Read your own text for each
 identifier.
@@ -272,6 +275,9 @@ Use neutral role words, as well as neutral pronouns. Write "person-hours" and no
 group. Describe a person by what matters for the task, and not by a trait that does not.
 
 ## Coverage
+
+This table gives the numbers in the standard of the rules and recommendations that
+each identifier restates. GR-1 to GR-8 are the eight recommendations.
 
 | Identifier | Rules |
 |---|---|

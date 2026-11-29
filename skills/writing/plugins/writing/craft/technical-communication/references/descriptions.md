@@ -1,6 +1,9 @@
 # Descriptions
 
-This file restates section 6 of Part 1 (rules 6.1 to 6.6). A description gives
+This file restates section 6 of Part 1 of ASD-STE100 (rules 6.1 to 6.6). ASD-STE100
+is the standard of controlled English that this skill takes as its model.
+
+A description gives
 information and no instructions, so it has no imperative verb. These are
 descriptions:
 

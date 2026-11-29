@@ -75,8 +75,8 @@ conformance rules.
 
 These documents state, decide, explain or check the craft skills. Each
 document came from Grove with the skills, at the same path, except the
-instructions of the clarity reviewer. The corpus review of the Ravel
-repository wrote them.
+instructions of the clarity reviewer and the files in `docs/semantics/`. The
+corpus review of the Ravel repository wrote those.
 
 | Path | What it is |
 | --- | --- |
@@ -89,6 +89,8 @@ repository wrote them.
 | `docs/adr/behavioral-acceptance-is-closed-unmet.md` | The decision that closes the behavioural acceptance of `writing-code-walkthroughs` as unmet |
 | `docs/technical-communication-publication-review.md` | The check of the skill's text against the notice of the standard |
 | `docs/research/harness-hooks-a.md` | The survey of what each harness allows for hooks |
+| `docs/semantics/technical-communication.md` | The record of the intended semantics of `technical-communication`: what it makes an agent do, not do and be free to do |
+| `docs/semantics/proposals.md` | The substantive changes to the writing skills that the corpus review proposes, for the owner to decide |
 | `docs/clarity-reviewer.md` | The instructions of the clarity reviewer. A fresh subagent follows them to judge whether a person can read and understand a skill |
 | `docs/evaluations/writing-code-walkthroughs/` | The behavioural evaluations of `writing-code-walkthroughs` and their evidence |
 
