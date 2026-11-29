@@ -13,20 +13,23 @@ you cannot find or read a skill named here, follow the launch prompt's rule for
 a missing kind skill.
 
 `draft`, `copy-edit`, `art` and `proof` are one family with one procedure. The
-`editorial-family` skill states it. It says what a stage is and states the
-one-charter rule. It says how the chain is cut, how work is handed forward and
-sent back, and what a stage's review allowance is. This skill states none of it a second time.
+`editorial-family` skill states that procedure. It says what a stage is, and it
+states the rule of one charter for each stage. It says how each stage cuts the
+next, how work goes forward and back, and what review a stage may use. This
+skill states none of it a second time.
 
-Everything else
-— the constraints, the bootstrap, and the execute, decompose, retire and commit
-procedures — is the spine's. What follows is `copy-edit`'s, and is stated
-nowhere else.
+The `grove` skill, Grove's shared spine, holds everything else. That covers the
+constraints, the bootstrap, and the procedures to execute, decompose, retire
+and commit. What follows belongs to `copy-edit` alone, and no other file states
+it.
 
-<!-- tc: depart long-sentence,synonym-rotation because the conformance inventory pins this rule statement verbatim -->
-**copy-edit** (AFK) — sentences, terminology, and consistency with the
-document's prose contract and with whatever precedent that contract names as the
-one to be uniform with. **It does not restructure**: a structural finding is sent
-back as a `draft` re-run leaf, never fixed here.
+**copy-edit** runs AFK, with no human at the keyboard. Its charter is the
+sentences and the terminology of the document. It also makes the document
+consistent with its prose contract, and with any precedent that the contract
+names as the one to be uniform with.
+
+**It does not restructure**: a structural finding is sent back as a `draft`
+re-run leaf, never fixed here.
 
 `copy-edit` owns the wording of headings, openings, summaries, example labels
 and all body prose except normative sentences. It owns the content of no text.
@@ -39,21 +42,23 @@ and all body prose except normative sentences. It owns the content of no text.
   Reword teaching text only; a defect in a normative sentence's wording or
   force goes back as a `draft` correction run rather than being repaired here.
   `proof` still repairs an error in a normative sentence itself.
-- **Layout above the paragraph goes to `draft`.** Split a paragraph that
-  carries two ideas. Remove bold that the prose contract does not admit. A
-  heading level, list or table that the layout convention calls for goes back
-  as a `draft` correction run. Adding or removing one regroups the text.
+- **Layout above the paragraph goes to `draft`.** Two layout changes stay with
+  you. Split a paragraph that carries two ideas. Remove bold that the prose
+  contract does not admit. A heading level, list or table that the layout
+  convention calls for goes back as a `draft` correction run. Adding or
+  removing one regroups the text.
 - **Figure-text defects go forward to `art`.** `copy-edit` runs before `art`.
   Record a defect in an existing figure's text in the node brief's
   `## Handed forward` list for `art`.
 
 **The rules in `references/execute.md` under *Teaching the reader* bind this
-sentence work.** Read them before you edit.
+sentence work.** That file is part of the `grove` skill. Read the rules before
+you edit.
 
 ## What it reads
 
-The document as the draft left it, the project's glossary, and the precedent
-the contract names.
+Read the document as `draft` left it, the project's glossary and the
+precedent that the contract names.
 
 <!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
 Read the set's prose contract as the contract format resolves it (the house
@@ -62,17 +67,19 @@ The declared expertise says what not to teach.
 
 ## The operative tests
 
-Each one is a defect the measured stage actually closed. The tests cover
-headings, first sentences, summaries including table summaries, and example
-labels, not only body text.
+Each test is a defect that this stage actually closed in a measurement. The
+tests cover headings, first sentences, summaries including table summaries,
+and example labels, not only body text. Each item below is the result that a
+test expects:
 
-- A term spelled one way throughout rather than two.
-- A term the glossary owns linked to it rather than silently re-defined beside
-  it.
+- A term spelled one way throughout, not two.
+- A term that the glossary owns, linked to the glossary rather than defined
+  again beside it without notice.
 - A figure of speech replaced by the mechanism it stood for.
-- A claim the reader cannot check replaced by one they can.
-- Where the contract fixes a set of questions a passage must answer, **all** of
-  them answered rather than one.
+- A claim that the reader cannot check, replaced by one that they can.
+- Where the contract fixes a set of questions that a passage must answer,
+  **all** of them answered, not one.
 
-**Last act:** `leaf-add` the `art` leaf, under the family file's rule — which is
-conditional, and which a correction run discharges for you.
+**Last act:** cut the `art` leaf with `leaf-add`, under the rule of the
+`editorial-family` skill. That rule has a condition. When a correction run
+already queued `art`, you cut nothing.
