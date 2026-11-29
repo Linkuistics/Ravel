@@ -1,0 +1,15 @@
+{
+  "name": "writing-hooks",
+  "description": "The hook adapters of Grove's Homebrew keg. The always-on hooks of the technical-communication skill, from the writing source in the keg. Ravel supplies the skill itself.",
+  "owner": {
+    "name": "Antony Blakey",
+    "email": "antony.blakey@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "technical-communication-hooks",
+      "source": "./libexec/skill-sources/writing/craft/technical-communication",
+      "description": "The always-on hooks of the technical-communication skill: the instruction, the reminder, the document gate and the reply log. This plugin holds no skill. Ravel supplies the skill."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+flowchart TB
+  start["Start here<br/>Named adequacy-only claim"]:::start
+  plan{"Prospective qualification, assessment,<br/>dependency check, acceptance record<br/>and closing plan funded?"}
+  support{"Current goal, behaviour, authority<br/>and qualification supported?"}
+  ordinary["Keep ordinary unmet or unknown result<br/>Acceptance supplies no evidence"]
+  scope{"Required assessments complete;<br/>only supported comparison gaps;<br/>origin evidence admitted?"}
+  check["Paid dependency check<br/>Actual origins, full pairs and protected rows<br/>Historical defeaters and current limits<br/>Common joint support at declared strength"]
+  envelope{"Supported complete envelope preserves<br/>all non-waivable claims?<br/>Only no loss or opportunity loss remains?"}
+  accept{"Owner accepts uncertainty AND<br/>every possible loss, jointly?"}
+  absent["No adequacy discharge<br/>Keep partial, pending or declined decision<br/>No continuation permission"]
+  funded{"Fixed proposal, inputs and acceptance still valid;<br/>closing extent and attempt still fit?"}
+  publish["Publish scoped adequacy discharge<br/>Retain scoped or judged evidence label<br/>Full comparison remains incomplete<br/>Adequacy comparison complete<br/>with accepted bounded comparison uncertainty"]
+  preserve["Keep gaps and origin history<br/>No recovery, incumbent or improvement credit<br/>Required-work priority on every resumption<br/>Paid acceptance classification<br/>Unestablished coverage stays unclassified"]
+  ordinaryClose{"Ordinary substantive incomplete close<br/>qualified, accepted and funded?"}
+  incomplete["Close: unmet — comparison incomplete<br/>No adequacy discharge<br/>Keep uncertainty and required-work priority"]
+  noClose["Use only fitting conservative or fresh close<br/>Otherwise boundary unclosed<br/>No positive exit from recording alone"]
+  start -->|1; before paid work| plan
+  plan -->|Yes| support
+  plan -->|No discharge plan| ordinaryClose
+  ordinaryClose -->|Yes| incomplete
+  ordinaryClose -->|No| noClose
+  support -->|No| ordinary
+  support -->|Yes| scope
+  scope -->|No; ordinary debt remains| ordinary
+  scope -->|Yes| check -->|2| envelope
+  envelope -->|No or unknown| ordinary
+  envelope -->|Yes| accept
+  accept -->|No or partial| absent
+  accept -->|Yes| funded
+  funded -->|No| noClose
+  funded -->|Yes; current inputs| publish -->|3| preserve
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

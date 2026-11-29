@@ -1,0 +1,22 @@
+flowchart TD
+  start["Start here:<br/>Target"]:::start
+  seam["Choose seam"]
+  route["Compared mechanism,<br/>batch + order"]
+  ready{"Exposure record +<br/>route authorised?"}
+  apply["Apply + record<br/>actual exposure"]
+  judge["Process verdicts + completeness<br/>Fixed baseline; current spend snapshot"]
+  stop["Record actually kept live base<br/>Track support and authority separately"]
+  repair["Reconcile exposure and authority<br/>No automatic historical rollback"]
+  revise["Redesign seam/route<br/>or bounded handoff"]
+  start -->|1. Derive| seam
+  seam -->|2. Order| route
+  route -->|3. Check route| ready
+  ready -->|Yes| apply
+  ready -->|No| revise
+  revise -.->|Within bound; recompare| seam
+  apply -->|4. Judge| judge
+  judge -->|Eligible selection| stop
+  judge -->|Not eligible| repair
+  stop -.->|Next step within bound| route
+  apply -.->|Halt; no judgement available| repair
+  classDef start fill:#17324d,color:#fff,stroke:#17324d,font-weight:bold

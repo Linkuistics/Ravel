@@ -1,0 +1,24 @@
+flowchart TB
+  start["Start here<br/>Residual comparison uncertainty<br/>Within a prospectively funded check"]:::start
+  support{"Actual origins known;<br/>required assessments complete;<br/>non-waivable support current?"}
+  block["No discharge<br/>Retain debt and unsupported claims"]
+  bounds{"Independent supported complete<br/>joint consequence envelope<br/>at declared evidence strength?"}
+  cases["Pure dominance: no prior witness needed<br/>Current rival: current evidence<br/>Recovery: keep supported origin duties"]
+  property{"Every resolution preserves adequacy<br/>apart from covered opportunity loss?"}
+  accept["Complete paid joint-acceptance checks<br/>Use adequacy discharge procedure"]
+  keep["Full comparison incomplete<br/>No evidence, clearance or authority supplied"]
+  start -->|1| support
+  support -->|No| block
+  origin{"Substituting evidence for<br/>stale origin support?"}
+  admission{"Historical support and mapping valid?<br/>Common joint evidence rule met?"}
+  support -->|Yes| origin
+  origin -->|Yes| admission
+  admission -->|No or unknown| block
+  admission -->|Yes; reclassify without erasing history| bounds
+  origin -->|No| bounds
+  bounds -->|No; stale interval alone cannot bound| block
+  bounds -->|Yes; scope mapping supported| cases
+  cases -->|2; history changes duties, not eligibility| property
+  property -->|No or unknown| block
+  property -->|Yes| accept -->|3; only if all checks pass| keep
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

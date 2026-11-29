@@ -1,0 +1,20 @@
+flowchart TB
+  start["Start here<br/>Choice qualification<br/>Active roles and preserved debt"]:::start
+  source["Keep receipt and episode order<br/>Assessment alone nominates no choice"]
+  owed{"Independently owed<br/>or consequential supported row?"}
+  optional["Optional on known facts<br/>Pay annotation<br/>Recheck new subjects"]
+  debt["Named debt<br/>No extra slots<br/>Withdrawal alone clears none"]
+  gap["Unresolved admission / coverage<br/>Pay resolution first"]
+  reconcile{"Gates resolved and<br/>whole choice family funded?"}
+  qualify["Permit current iteration qualification<br/>Record completion order<br/>Judgement remains separate"]
+  blocked["Block unfinished choices<br/>Preserve prior valid evidence"]
+  start -->|1| source -->|2| owed
+  owed -->|No, supported| optional
+  owed -->|Yes| debt
+  owed -->|Unresolved or unprocessed scope| gap
+  debt -->|3. Reserve required work| reconcile
+  gap -->|3. Resolve before reservation| reconcile
+  optional -->|3. Original obligations still bind| reconcile
+  reconcile -->|Yes| qualify
+  reconcile -->|No| blocked
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

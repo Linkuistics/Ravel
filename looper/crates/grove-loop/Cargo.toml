@@ -1,0 +1,66 @@
+[package]
+name = "grove-loop"
+version.workspace = true
+edition.workspace = true
+description = "Grove's loop: the task tree in grove's vocabulary, and the verbs a session invokes over it"
+license.workspace = true
+repository.workspace = true
+# Inherited from the workspace root, whose comment carries the evidence: the
+# locked dependency graph cannot be parsed by a cargo below 1.85.
+rust-version.workspace = true
+
+# **This crate and grove-tui are domain-bound.** The two reusable
+# library crates say nothing about grove; this one is grove — kind, handle, brief
+# chain, outcome, finishing — and `docs/specs/module-decomposition.md`, decision
+# 1, marks it *not domain-free* for exactly that reason.
+#
+# Its dependencies are the two modules it composes plus `anyhow` and `libc`.
+# `serde_json` is used only by integration fixtures, as a dev dependency below.
+# `anyhow` is **internal only**: every public entry point answers this crate's
+# own opaque [`Error`], so a consumer takes on no error library of ours — the
+# same rule `crates/jj-workspace` and `crates/ordinal-fs-tree` state for
+# theirs. `libc` supplies Unix calls and flags.
+# `observation` uses open flags; the lock-contention probe in `task_tree`
+# needs `flock(2)` non-blocking before it announces a wait; `driver_lease`, the
+# largest user, for the lease's own `flock(2)` and for the `fcntl(2)`
+# close-on-exec descriptors it carries across a spawn; and `loop_driver`, for
+# `isatty`, `tcgetpgrp` and `signal`; and `ravel_job`, for the job-control calls
+# that start `ravel` as an ordinary child. `lib.rs` re-exports `reraise` so
+# Grove's binary can die of a signal without naming the module.
+# The verb surface writes no session result: `record-teardown` writes only
+# Grove's separate record in the current launch directory.
+[dependencies]
+anyhow = "1.0"
+jj-workspace = { path = "../jj-workspace" }
+libc = "0.2"
+# Shared caller-owned stdout capture for the independent Ravel boundary.
+tempfile = "3.10"
+# The extracted tree library (gh issue #13). `default-features = false` turns off
+# its `cli` feature, which exists for its own `syllabus` binary and pulls in
+# `clap`: with it off, the dependency set this crate *imposes* is exactly `libc`,
+# which is already taken above. That claim is the point of the line rather than a
+# note beside it, so `tests/library_dependency.rs` holds it against `cargo
+# metadata` — the crate's own manifest says the set is `libc`, and nothing but a
+# test says the consumer asked for that set.
+ordinal-fs-tree = { path = "../ordinal-fs-tree", default-features = false }
+
+[dev-dependencies]
+serde_json = "1.0"
+
+[lints]
+workspace = true
+
+# `cargo release` cuts *grove* (`crates/grove`), and `release.toml` configures
+# that cut. `release = false` here means no tag, no changelog section and no
+# publish of its own. It does **not** mean a frozen version: this crate takes
+# `version.workspace = true`, so a cut moves it with every other crate the
+# release ships — one workspace, one release version
+# (`docs/specs/module-decomposition.md`, decision 1).
+#
+# **This crate is not published on its own, and that is settled**
+# (`docs/RELEASING.md`, *One release, eight packages, one tag*): it ships inside
+# grove's cut, wearing grove's version, and no library member has a release lane
+# of its own. Removing this line does not reopen the question — it corrupts the
+# cut, which was measured rather than assumed.
+[package.metadata.release]
+release = false

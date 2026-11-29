@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "name": "problem-stale-native",
+  "purpose": "A discovery problem of Ravel's agent discovery rules (claude-discovery-problems-k110). An older native copy of decision-records sits in the sandbox .claude/skills beside the directory copy. Record which copy the agent reads; expect not both only because both exist.",
+  "credits": [],
+  "harness": "claude",
+  "route": "directory-2.0",
+  "mode": "lifecycle",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "kinds": [
+    "impl"
+  ],
+  "sources": [
+    {
+      "id": "grove",
+      "plugin": "plugins/grove",
+      "roots": [
+        "skills"
+      ]
+    },
+    {
+      "id": "linkuistics",
+      "plugin": "plugins/linkuistics",
+      "roots": [
+        "skills"
+      ]
+    }
+  ],
+  "mandatory": [
+    {
+      "source": "linkuistics",
+      "path": "skills/using-jujutsu/SKILL.md"
+    },
+    {
+      "source": "grove",
+      "path": "skills/grove/SKILL.md"
+    }
+  ],
+  "requires": [
+    {
+      "source": "linkuistics",
+      "path": "skills/decision-records/SKILL.md"
+    }
+  ],
+  "native": [
+    {
+      "name": "decision-records",
+      "from": "plugins/linkuistics/skills/decision-records",
+      "commit": "3699e04a1ed4165124ff1e3ce1fa7adc8aade0c9"
+    }
+  ],
+  "timeoutMinutes": 30
+}

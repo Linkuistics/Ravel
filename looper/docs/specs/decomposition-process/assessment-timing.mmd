@@ -1,0 +1,18 @@
+flowchart TB
+  start["Start here: due verdict at b1<br/>S is reference; G assessed<br/>U still exploratory; no prior witness"]:::start
+  close["Record verdicts and debt now<br/>Do not wait for U to pass"]
+  disposition{"Explicit authorised<br/>S retention at b1?"}
+  retain["Yes: d1 selects S<br/>G protects caller ≤ 1"]
+  nochoice["No: no selected subject<br/>Rejection, exploration or refusal<br/>Declined acceptance alone"]
+  kept["Keep reference and evidence<br/>No new selection or witness<br/>No continuation authority implied"]
+  later["If later U choice is authorised<br/>and separately funded"]
+  blocked["d2 selects U<br/>Caller 3 fails protection<br/>No incumbent or improvement exit"]
+  direct["d1 selects U<br/>G and U cross; no S witness<br/>Other exit conditions still bind"]
+  start -->|1| close -->|2| disposition
+  disposition -->|3a. Independent authority and acceptance| retain
+  disposition -->|3b. No fallback inferred| nochoice -->|4| kept
+  retain -->|5a| later
+  kept -->|5b| later
+  later -->|6a. Earlier actual S retention| blocked
+  later -->|6b. No earlier selection| direct
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

@@ -1,0 +1,38 @@
+flowchart TB
+    subgraph brew["Homebrew installs, mise declares the formulae"]
+        direction TB
+        A["Start here · The tap publishes<br/>an accepted package version with revision"]
+        B["Owner runs brew update,<br/>then brew upgrade FORMULA"]
+        E{"Download succeeds?"}
+        U["Unlink the earlier keg<br/>Its entries are absent meanwhile"]
+        C["New keg Cellar/FORMULA/VERSION<br/>installed, then cleaned"]
+        P["Private source in libexec<br/>Relative directory symlink in share"]
+        O[("Default skill directory<br/>share/ravel/skills/ID")]
+        F["Earlier keg keeps launching<br/>mac-check reports drift"]
+        K["mac-check compares full installed<br/>and tap package versions with revisions"]
+        Q["Shared-prefix acceptance includes Ravel<br/>and whole-keg duplicate rollback"]
+        A -->|1| B
+        B -->|2| E
+        E -->|"3 yes"| U
+        U -->|4| C
+        C -->|"5 formula owns both"| P
+        P -->|"6 Homebrew links the entry"| O
+        E -->|"3 no, offline advance"| F
+        K -.->|"reports version drift<br/>or invalid source layout"| O
+        Q -.->|"before publication"| A
+    end
+    subgraph ravel["Ravel 2.0 reads the directory when the settings name no sources"]
+        direction TB
+        G{"Entry present<br/>with its roots?"}
+        H["Capture the files of one keg<br/>Reuse snapshot by digest"]
+        M["Deliver the other sources<br/>Mandatory source: skill_source_missing<br/>No grove: the session force-stops"]
+        J["Session reads<br/>the retained snapshot"]
+        G -->|"8 yes"| H
+        G -.->|"no: not installed,<br/>or an advance installs"| M
+        H -->|9| J
+    end
+    O -->|"7 at each launch"| G
+    F -.->|"earlier version<br/>keeps launching"| G
+    M -.->|"owner installs or waits,<br/>then reruns Grove"| B
+    classDef start fill:#16354a,color:#fff,stroke:#16354a,font-weight:bold
+    class A start

@@ -1,0 +1,203 @@
+{
+  "title": "Harness selection and execution \u2014 Grove caller views",
+  "intro": "Homebrew installs the sources and Ravel delivers them under the four single-owner simplifications. k263 integrates the review before k262 plans implementation and acceptance. Native-off covers preflight stops after promotion, and later drift refuses whole-file restore. Delivery assertions establish current health. Probe cleanup and parent observation require measured evidence. Graphs begin at Start here, sequences at their first message.",
+  "groups": [
+    {
+      "id": "release",
+      "title": "Coordinated release",
+      "description": "Publication order owned by this grove; implementation and release remain ahead."
+    },
+    {
+      "id": "owner",
+      "title": "Owner skill cutover",
+      "description": "k263 integrates the single-owner design review. k262 plans implementation and actual acceptance from that contract."
+    },
+    {
+      "id": "skills",
+      "title": "User-managed skill delivery",
+      "description": "User choice of delivery on three supported Ravel routes, subject to actual read access; no named-skill resolver in Grove or Ravel."
+    },
+    {
+      "id": "boundary",
+      "title": "Independent ownership",
+      "description": "Grove and Ravel meet at a public CLI. Grove launches ravel as an ordinary child, and Ravel keeps its own runner and release."
+    },
+    {
+      "id": "execution",
+      "title": "Public process behavior",
+      "description": "Ravel routes and supervises, then returns an opaque argument after cleanup. Its own spec owns private runtime mechanics."
+    },
+    {
+      "id": "grove",
+      "title": "Grove interpretation",
+      "description": "Grove owns launch admission, instructions, teardown and the meanings of grove-continue and grove-force-stop."
+    },
+    {
+      "id": "provenance",
+      "title": "Caller-owned creator evidence",
+      "description": "Grove policy assets and committed task receipts supply review evidence. Ravel supplies no store or run identity."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "keg-link-layout",
+      "group": "skills",
+      "title": "Keep source entries whole during conflict repair",
+      "source": "keg-link-layout.mmd",
+      "caption": "Designed remedy, awaiting formula implementation and acceptance. Skill formulae and Ravel share ancestors. Homebrew preserves a source directory symlink during conflict repair. A duplicate ID instead unlinks the whole later keg. Durable acceptance must use actual formula output and shared-prefix resolution. The earlier experiment establishes its recorded cases only."
+    },
+    {
+      "id": "owner-classes",
+      "group": "owner",
+      "title": "Where each installed entry goes",
+      "source": "owner-classes.mmd",
+      "caption": "Proposed. Only native copies of owner-selected guidance move to Ravel; a skill that needs a hook keeps a native route for that part."
+    },
+    {
+      "id": "owner-pack-checkouts",
+      "group": "owner",
+      "title": "Skill formulae outside Ravel",
+      "source": "owner-skill-formulae.mmd",
+      "caption": "The design keeps each private source intact behind a relative directory symlink. Acceptance identifies full package versions, including Homebrew revisions, separately from source commits and digests. Formula validation must include Ravel linking and whole-keg duplicate rollback. mac-check reports version drift and invalid layouts separately. Implementation and publication remain ahead."
+    },
+    {
+      "id": "owner-cutover",
+      "group": "owner",
+      "title": "Ordered owner cutover",
+      "source": "owner-cutover.mmd",
+      "caption": "The four simplifications remain. Immediately after promotion, native-off establishes native delivery without a switch backup. The switch then compares prepared inputs, records explicit recovery instructions and backs up before switch writes. Probes include service cleanup. Receipt and append-only manual evidence precede success."
+    },
+    {
+      "id": "owner-switch-states",
+      "group": "owner",
+      "title": "Switch failure and explicit restore",
+      "source": "owner-switch-states.mmd",
+      "caption": "Explicit recovery, not a state classifier or checked model. Without a complete switch backup, use native-off. With a backup, identify the attempt and restore during the quiet interval. Later whole-file drift refuses overwrite. Delivery health and restore eligibility are separate observations."
+    },
+    {
+      "id": "owner-final-session",
+      "group": "owner",
+      "title": "Finish keeps its guidance through the switch",
+      "source": "owner-final-session.mmd",
+      "caption": "Finish retains absolute guidance paths, frozen registrations and the original Ravel keg. Native-off precedes preflight. The parent harness and MCP servers remain under observation through deactivation and probes. Owned services end before restore. Recovery instructions survive finish, and the manual remains append-only."
+    },
+    {
+      "id": "release-tap",
+      "group": "release",
+      "title": "Compatible tap states",
+      "source": "release-tap.mmd",
+      "caption": "Designed A\u2013D states; implementation and acceptance remain ahead. Installing keg-only ravel@2 changes no default command. Promotion requires compatible published Grove and verified fresh-install and upgrade paths. It moves default users from policy.ts to config.rhai and deprecates ravel@2 at the promoted version. Retained old callers keep complete prefixes and settings."
+    },
+    {
+      "id": "release-order",
+      "group": "release",
+      "title": "Publication and finish ownership",
+      "source": "release-order.mmd",
+      "caption": "This grove owns the release prerequisites while other workstreams stay paused. Cut Ravel once; validate its tagged book and all archives before publishing tag/assets, book, then ravel@2. Finish confirms its full sequence, releases Grove, then promotes Ravel and completes assigned activation. Each failure stops at its recovery boundary. Record teardown and use the original 1.1.0 ending command; retain old resources until readers end."
+    },
+    {
+      "id": "routes",
+      "group": "skills",
+      "title": "Supported Ravel routes",
+      "source": "routes.mmd",
+      "caption": "Grove implements the admission and both native routes. It supports the directory route through the lifecycle caller and the standalone caller. Grove's version probe decides admission only. The configuration file and Ravel's source set select the route, and Grove reads neither. Without sources in the settings, Ravel 2.0 delivers the keg sources of its default skill directory; \"sources\": [] gives the native route. The default belongs to the installation, so a separate HOME does not isolate it. A missing configured or mandatory source refuses before any worker, and the leaf stays live. Directory delivery needs 2.0.0, its actual minimum. Native 2.0 and directory 2.0 are separate proofs over the same executable. Until promotion, 2.0.0 is the keg-only ravel@2, which the PATH of the invocation selects."
+    },
+    {
+      "id": "skill-delivery",
+      "group": "skills",
+      "title": "Homebrew installs, Ravel delivers",
+      "source": "skill-delivery.mmd",
+      "caption": "Proposed by homebrew-delivery-design-k216. Homebrew links each source into Ravel's default skill directory, which Ravel's installation record names, so brew install and brew upgrade are the whole skill setup. Ravel's skill discovery specification owns the default. A session that its user opens directly sees no Linkuistics skill. Missing mandated guidance ends with force-stop."
+    },
+    {
+      "id": "skill-transition",
+      "group": "skills",
+      "title": "Preserving readers through adoption",
+      "source": "skill-transition.mmd",
+      "caption": "Target design, not completed rollout. Ravel 2.0.0 publishes first as ravel@2, compatible Grove follows, and finish promotes the same archives. Every intermediate tap dependency remains compatible. Cleanup is optional and manual. Existing session ending commands remain valid; old callers retain compatible prefixes and settings."
+    },
+    {
+      "id": "packages",
+      "group": "boundary",
+      "title": "Independent caller and process-manager boundary",
+      "source": "packages.mmd",
+      "caption": "Separate prefixes and versions, ordinary caller imports, Grove's shared job function and Ravel's own runner. Grove ships TypeScript caller assets for 1.x and Rhai caller assets for 2.x. No shared Rust library or bundled Ravel worker. Ravel alone gives the cleanup assurance."
+    },
+    {
+      "id": "handoff",
+      "group": "execution",
+      "title": "Route, supervise and return an argument",
+      "source": "handoff.mmd",
+      "caption": "Optional directory injection on 2.0.0 precedes selection. The prepared prompt wraps the intact mandate once, and originalPrompt holds its exact bytes. The agent finds the named skill using the user-selected route. Refusal launches nothing; successful cleanup returns only the opaque result."
+    },
+    {
+      "id": "chain",
+      "group": "execution",
+      "title": "Two nested jobs and terminal ownership",
+      "source": "chain.mmd",
+      "caption": "Grove launches ravel as its foreground job and sends a caught TERM or HUP to ravel alone. Ravel manages the harness job and its cleanup. Each supervisor takes the terminal back from its own child. Descendants that escape a group are outside its cleanup guarantee."
+    },
+    {
+      "id": "ending",
+      "group": "execution",
+      "title": "Observable session result lifecycle",
+      "source": "ending.mmd",
+      "caption": "A reading aid for public behavior, not a checked model or a description of private transport. A published result can succeed despite the managed process later exiting nonzero."
+    },
+    {
+      "id": "grove-launch",
+      "group": "grove",
+      "title": "Lifecycle and standalone callers",
+      "source": "grove-launch.mmd",
+      "caption": "Both callers use one shared job function and may receive directory hints. Exact caller ending commands remain intact. Lifecycle and standalone result meanings stay unchanged."
+    },
+    {
+      "id": "loop-decision",
+      "group": "grove",
+      "title": "Grove post-reap decision order",
+      "source": "loop-decision.mmd",
+      "caption": "Epoch invalidation gates interpretation. A failed spawn or wait reads no disposition. After any error, Grove reports it and dies of a caught signal. Driver interruption precedes successful exact force-stop, then teardown, then successful exact continuation. Grove checks no process group after the reap. Force-stop exits 1 without undoing teardown."
+    },
+    {
+      "id": "creator-options",
+      "group": "provenance",
+      "title": "Creator evidence and rejected alternatives",
+      "source": "creator-options.mmd",
+      "caption": "Inline selected receipts or explicit owner declarations avoid a store namespace and preserve finishing-attempt origin. They are same-user attestations."
+    },
+    {
+      "id": "creator-flow",
+      "group": "provenance",
+      "title": "Finishing producer pins evidence for review",
+      "source": "creator-flow.mmd",
+      "caption": "Grove caller assets wrap selection and read committed task evidence. Retirement renames only; the finishing session writes Creator lines and commits them."
+    },
+    {
+      "id": "creator",
+      "group": "provenance",
+      "title": "Configured review selection from caller evidence",
+      "source": "creator.mmd",
+      "caption": "The configured-review branch of Grove's opt-in policy. Nonreview routing is outside this view. Missing/invalid/legacy evidence or a same-provider route refuses."
+    }
+  ],
+  "discussion": {
+    "title": "Preserve each source during Homebrew conflict repair",
+    "status": "Integrated in k292. Formula implementation and publication follow.",
+    "summary": "Private payloads and directory symlinks preserve intact sources during Homebrew conflict repair. Durable acceptance includes Ravel-first installation, promotion and whole-keg duplicate rollback. Full package revisions and native-only plugins need explicit acceptance. Upgrade every skill formula before default launches, and renew the changed core candidate.",
+    "diagramIds": [
+      "keg-link-layout",
+      "owner-pack-checkouts",
+      "skill-delivery"
+    ],
+    "updatedDiagrams": [
+      {
+        "id": "keg-link-layout",
+        "summary": "Includes Ravel sharing the ancestors and whole-keg rollback for a duplicate ID."
+      },
+      {
+        "id": "owner-pack-checkouts",
+        "summary": "Distinguishes full package revisions from source digests and requires shared-prefix acceptance before publication."
+      }
+    ]
+  }
+}

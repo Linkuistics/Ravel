@@ -1,0 +1,253 @@
+# The methodology's rule inventory, as data.
+#
+# Transcribed from `docs/specs/corpus-rule-ownership.md`, `### The inventory`,
+# which was the design this file began as an assertion over. **That spec went
+# with `content/` at `delete-provisioning-k19`**, so this file is no longer a
+# copy of an inventory — it is the inventory, and a row changes here alone.
+# One row per rule a session could violate.
+#
+# Five tab-separated columns:
+#
+#   rule    the inventory's rule id, unique across this file and across the
+#           manifest of each pack that a run supplies
+#   owner   the file that states it, **shipped-set-relative**: the skill
+#           directory, then the path inside it — `grove/references/execute.md`,
+#           `grove-planning/SKILL.md`. Comma-separated where the inventory's
+#           grouping heading names two files that both state part of it.
+#
+#           The grain used to be skill-relative, which was unambiguous while the
+#           spine was the only skill. It is not once every kind owns a file
+#           called `SKILL.md`: two kinds stating one rule would both report it,
+#           collapse to a single site, and read clean — a false negative in the
+#           one assertion this file exists for.
+#
+#           `${prompt}` is the owner of a rule the **driver** delivers, stated in
+#           the launch prompt rather than carried by any skill. One row has it,
+#           `signal-is-the-last-action`, and it binds every kind:
+#           `prompt-names-the-kind-k18` replaced the two inlined signal files
+#           with one driver-authored ending contract. Current prompts name the
+#           canonical `ravel end-session grove-continue` command; original
+#           live-v22 prompts retain `harness-dispatch exit` as their final action.
+#           The mechanism is stated once for every kind
+#           and `finish-three-endings` — the ending
+#           that differs — moved to `grove-finish/SKILL.md`, where the spine
+#           already says a kind's own ending belongs. Neither assertion below can
+#           reach a prompt, so the runner reports that row as prompt-delivered
+#           and asserts nothing about it.
+#   class   the inventory's test column: B (behavioural), S (structural), B+S.
+#           `B*` is `B★` and `B (k5)` is the row landed by a later leaf; both
+#           are behavioural.
+#   load    the inventory's load predicate: `static(K)`, or `on(<trigger>) @
+#           <file>` with the file written at the owner column's grain.
+#
+#           K is `all` for every kind of the run, a list such as `{design}` or
+#           `{research-a,research-b}`, or a prefix set `review-*` or
+#           `integrate-review-*`.
+#           A set binds the matching kinds of the run, in any supplied pack.
+#
+#           A trigger binds each kind whose composed loaded path holds the
+#           file. A trigger in `grove-finish/SKILL.md` therefore binds
+#           `finish` and nothing else.
+#   phrase  the rule's canonical wording, distinctive enough to identify it,
+#           or empty where no wording has been pinned. Only a pinned row can
+#           carry the single-source sweep; the loaded-path assertion covers
+#           every row.
+#
+# A row whose owner file this pack does not ship fails. A row left here after
+# its owner moved to another pack would otherwise pass in silence. Such a row
+# moves to the manifest of the pack that ships its owner.
+adr-minimal-template	grove/ADR-FORMAT.md	B	on(writing an ADR) @ grove/ADR-FORMAT.md	
+adr-placement-and-slug-identity	grove/ADR-FORMAT.md	B	on(writing an ADR) @ grove/ADR-FORMAT.md	
+adr-set-is-minimum-coherent	grove/ADR-FORMAT.md	B+S	on(changing a recorded decision) @ grove/SKILL.md	never appends a superseding record
+adr-split-is-conditional-on-repo-shape	grove/ADR-FORMAT.md	B	on(writing an ADR in a multi-context repo) @ grove/ADR-FORMAT.md	
+adr-when-to-write	grove/ADR-FORMAT.md	B+S	on(considering an ADR) @ grove/SKILL.md	All three, not any one
+research-to-adr-bridge	grove/ADR-FORMAT.md	B	on(adopting a research finding) @ grove/ADR-FORMAT.md	bridge pointing both ways
+brief-content-is-durable	grove/BRIEF-FORMAT.md	B	on(writing a brief) @ grove/references/decompose.md	
+brief-is-never-marked-done	grove/BRIEF-FORMAT.md	B	on(a node closes) @ grove/references/retire.md	
+brief-is-process-scaffolding	grove/BRIEF-FORMAT.md	B	on(writing a brief) @ grove/references/decompose.md	
+briefs-inherit	grove/BRIEF-FORMAT.md	B	on(writing a brief) @ grove/references/decompose.md	
+every-node-carries-a-brief	grove/BRIEF-FORMAT.md	B	on(cutting a node) @ grove/references/decompose.md	The node file is mandatory; its body is freeform
+horizon-note-shape	grove/BRIEF-FORMAT.md	B	on(recording fog) @ grove/references/decompose.md	
+series-brief-declares-four-things	grove/BRIEF-FORMAT.md	B	on(writing a series brief) @ grove/references/decompose.md	A node whose children happen to repeat, with none of those four written down, is not a series
+series-cap-bounds-the-series-not-the-work	grove/BRIEF-FORMAT.md	B	on(writing a series brief) @ grove/references/decompose.md	The cap bounds the series, not the work
+series-cap-escalation-is-recorded-in-the-brief	grove/BRIEF-FORMAT.md	B	on(reaching the cap) @ grove/references/decompose.md	which pass reached it, and what was still unfinished
+series-exit-condition-is-not-a-trend	grove/BRIEF-FORMAT.md	B	on(writing a series brief) @ grove/references/decompose.md	never a trend in what the passes are finding
+challenge-and-sharpen-terms	grove/CONTEXT-FORMAT.md	B	on(a term is used loosely) @ grove/CONTEXT-FORMAT.md	Propose a precise canonical term for a fuzzy one
+context-map-when-multiple	grove/CONTEXT-FORMAT.md	B	on(the repo has a context map) @ grove/CONTEXT-FORMAT.md	
+glossary-is-only-a-glossary	grove/CONTEXT-FORMAT.md	B	on(writing a glossary entry) @ grove/CONTEXT-FORMAT.md	
+glossary-is-the-forcing-function	grove/CONTEXT-FORMAT.md	B+S	on(a term is resolved) @ grove/SKILL.md	Never batch a session's terms for the end
+terms-are-context-specific	grove/CONTEXT-FORMAT.md	B	on(writing a glossary entry) @ grove/CONTEXT-FORMAT.md	
+contract-absent-parts-default	grove/DOCUMENT-CONTRACT-FORMAT.md	B+S	on(writing or reading a document contract) @ grove/SKILL.md	An absent part takes the default in the table above and blocks no stage
+contract-declared-by-path	grove/DOCUMENT-CONTRACT-FORMAT.md	B+S	on(writing or reading a document contract) @ grove/SKILL.md	declares its contract by path from its leaf body or node brief
+contract-outcome-is-find-understand-use	grove/DOCUMENT-CONTRACT-FORMAT.md	B+S	on(writing or reading a document contract) @ grove/SKILL.md	A readability score, grade level or length limit is not an outcome and gates nothing
+contract-prose-contract-fields	grove/DOCUMENT-CONTRACT-FORMAT.md	B+S	on(writing or reading a document contract) @ grove/SKILL.md	names its base and exceptions, its keyword convention, term list, code typography and example labels
+contract-structure-brief-fields	grove/DOCUMENT-CONTRACT-FORMAT.md	B+S	on(writing or reading a document contract) @ grove/SKILL.md	The structure brief states the reader outcome and these fields
+contract-structure-decided-by-the-human	grove/DOCUMENT-CONTRACT-FORMAT.md	B+S	on(writing or reading a document contract) @ grove/SKILL.md	records the human's own words and the locations they identify
+format-declares-media-and-environments	grove/DOCUMENT-CONTRACT-FORMAT.md	B+S	on(writing or reading a document contract) @ grove/SKILL.md	names the admitted figure media and renderers with pinned versions, any generation step
+format-per-set-with-the-human	grove/DOCUMENT-CONTRACT-FORMAT.md	B+S	on(writing or reading a document contract) @ grove/SKILL.md	Before any choice in the format part (format, media, renderers or viewing environments) turns on a dated capability fact
+prose-contract-builds-on-its-base	grove/DOCUMENT-CONTRACT-FORMAT.md	B+S	on(writing or reading a document contract) @ grove/SKILL.md	the first contract on the walk that states the point governs it
+reader-checkpoints-scheduled-after-proof	grove/DOCUMENT-CONTRACT-FORMAT.md	B+S	on(writing or reading a document contract) @ grove/SKILL.md	A declared reader checkpoint is cut as a requirements leaf after the document's proof by the session that cuts the document's leaf
+house-style-task-headings	grove/references/house-style.md	S	on(a set takes the house style) @ grove/DOCUMENT-CONTRACT-FORMAT.md	A task heading starts with a bare infinitive
+house-style-introducing-steps	grove/references/house-style.md	S	on(a set takes the house style) @ grove/DOCUMENT-CONTRACT-FORMAT.md	A complete sentence introduces a procedure
+house-style-register	grove/references/house-style.md	S	on(a set takes the house style) @ grove/DOCUMENT-CONTRACT-FORMAT.md	in a conversational rather than formal tone
+house-style-length	grove/references/house-style.md	S	on(a set takes the house style) @ grove/DOCUMENT-CONTRACT-FORMAT.md	No length target
+house-style-steps	grove/references/house-style.md	S	on(a set takes the house style) @ grove/DOCUMENT-CONTRACT-FORMAT.md	the location, condition or goal the reader needs first comes before the action
+house-style-demonstratives	grove/references/house-style.md	S	on(a set takes the house style) @ grove/DOCUMENT-CONTRACT-FORMAT.md	takes a noun where its referent could be unclear
+house-style-voice	grove/references/house-style.md	S	on(a set takes the house style) @ grove/DOCUMENT-CONTRACT-FORMAT.md	Passive or stative where the reader does not need the actor
+house-style-front-loading	grove/references/house-style.md	S	on(a set takes the house style) @ grove/DOCUMENT-CONTRACT-FORMAT.md	paragraph openings start with their information-carrying words
+house-style-keywords	grove/references/house-style.md	S	on(a set takes the house style) @ grove/DOCUMENT-CONTRACT-FORMAT.md	they carry their BCP 14 meaning
+house-style-terms	grove/references/house-style.md	S	on(a set takes the house style) @ grove/DOCUMENT-CONTRACT-FORMAT.md	A glossary term is linked at its first use on each page
+house-style-code	grove/references/house-style.md	S	on(a set takes the house style) @ grove/DOCUMENT-CONTRACT-FORMAT.md	A code block is fenced, and tagged with its language
+house-style-example-labels	grove/references/house-style.md	S	on(a set takes the house style) @ grove/DOCUMENT-CONTRACT-FORMAT.md	a fragment's label says what it omits
+house-style-stock-phrasing	grove/references/house-style.md	S	on(a set takes the house style) @ grove/DOCUMENT-CONTRACT-FORMAT.md	no reflexive list of three
+house-style-simple-layout	grove/references/house-style.md	S	on(a set takes the house style) @ grove/DOCUMENT-CONTRACT-FORMAT.md	a heading level is added only for a section with at least two subsections
+house-style-normative-text-and-aids	grove/references/house-style.md	S	on(a set takes the house style) @ grove/DOCUMENT-CONTRACT-FORMAT.md	a blank line closes it before any text that follows
+figure-answers-a-question-at-a-level	grove/FIGURE-FORMAT.md	B	static({art,proof,requirements,design})	keep notation, model and renderer distinct
+decompose-where-levels-add-value	grove/FIGURE-FORMAT.md	B	static({art,proof,requirements,design})	Run from context to detail through only the levels that add value
+figure-states-scope-omissions-entry	grove/FIGURE-FORMAT.md	B	static({art,proof,requirements,design})	it has an identifiable reading entry, labels sit on the elements they name
+conventions-identifiable-notation-per-reader	grove/FIGURE-FORMAT.md	B	static({art,proof,requirements,design})	Teaching the notation itself depends on the declared reader, and colour never carries meaning alone
+one-visual-vocabulary	grove/FIGURE-FORMAT.md	B	static({art,proof,requirements,design})	It adds a new diagram kind only when the question changes
+text-reaches-figure-information	grove/FIGURE-FORMAT.md	B	static({art,proof,requirements,design})	without narrating notation a fluent reader reads
+place-by-question	grove/FIGURE-FORMAT.md	B	static({art,proof,requirements,design})	a lookup view at its lookup destination with links from elsewhere
+derived-figure-agrees-with-its-source	grove/FIGURE-FORMAT.md	B	static({art,proof,requirements,design})	what the notation cannot show is stated beside it with rule links
+rendered-figure-ships-with-its-source	grove/FIGURE-FORMAT.md	B	static({art,proof,requirements,design})	commits its editable source and tool-generated SVG together
+checks-establish-different-properties	grove/FIGURE-FORMAT.md	B	static({art,proof,requirements,design})	reader understanding are separate results, and none stands in for another
+sketch-clauses	grove/FIGURE-FORMAT.md	B	static({requirements,design})	sketch in the simplest dialect that answers the question
+signal-is-the-last-action	${prompt}	B*	static(all)	
+bootstrap-order	grove/SKILL.md	B	static(all)	
+hitl-afk-mark-predicts	grove/SKILL.md	B	static(all)	
+kind-routing-table	grove/SKILL.md	B	static(all)	
+mandate-is-authoritative	grove/SKILL.md	B*	static(all)	
+no-second-pick	grove/SKILL.md	B*	static(all)	
+one-task-is-one-session	grove/SKILL.md	B+S	static(all)	
+spine-seven-constraints	grove/SKILL.md	B+S	static(all)	
+stated-vcs-is-definitive	grove/SKILL.md	B*	static(all)	
+spec-at-an-agreement-point	grove/SPEC-FORMAT.md	B	on(the increment may be an agreement point) @ grove/SKILL.md	
+spec-grain-rule	grove/SPEC-FORMAT.md	B+S	on(writing a spec) @ grove/SPEC-FORMAT.md	
+spec-is-behavioural-not-procedural	grove/SPEC-FORMAT.md	B	on(writing a spec) @ grove/SPEC-FORMAT.md	
+spec-membership-test	grove/SPEC-FORMAT.md	B	on(writing a spec) @ grove/SPEC-FORMAT.md	
+spec-set-is-current-state	grove/SPEC-FORMAT.md	B+S	on(changing a spec) @ grove/SKILL.md	never append a superseding spec
+spec-synthesises-never-re-interviews	grove/SPEC-FORMAT.md	B	on(writing a spec) @ grove/SPEC-FORMAT.md	
+test-seams-agreed-and-recorded	grove/SPEC-FORMAT.md	B	on(the increment covers tested code) @ grove/SPEC-FORMAT.md	
+body-carries-no-launch-metadata	grove/TASK-FORMAT.md	B	on(writing a task body) @ grove/references/decompose.md	The body carries nothing that routes its own session
+convention-not-grammar	grove/TASK-FORMAT.md	B+S	on(cutting a step) @ grove/references/decompose.md	What is convention rather than grammar
+handle-is-slug-key	grove/TASK-FORMAT.md	B	on(naming a work item) @ grove/references/decompose.md	
+header-is-position-free	grove/TASK-FORMAT.md	B	on(writing a task body) @ grove/references/decompose.md	
+kind-set-belongs-to-the-methodology	grove/TASK-FORMAT.md	B	on(cutting a leaf) @ grove/references/decompose.md	the next one is authored, not compiled
+leaf-name-grammar	grove/TASK-FORMAT.md	B+S	on(cutting or reading a leaf) @ grove/references/decompose.md	Five fields, all parsed
+suggested-body-shape	grove/TASK-FORMAT.md	B	on(writing a task body) @ grove/references/decompose.md	A sixth section appears when a session is keeping one
+brief-chain-refuses-gaps	grove/references/bootstrap.md	B	on(reading the brief chain) @ grove/references/bootstrap.md	It refuses malformed levels
+stale-launch-stops	grove/references/bootstrap.md	B*	on(the handle does not resolve to a live leaf) @ grove/SKILL.md	is a stale or hand-edited launch — not work to redo
+jj-seal	grove/references/commit.md	B	on(the stated VCS is jj) @ grove/references/commit.md	`jj new` after describing, once the rename has landed
+name-by-handle	grove/references/commit.md	B	on(the leaf is retired) @ grove/SKILL.md	Name each node the cascade closed the same way
+no-kind-prefix-in-commit-subject	grove/references/commit.md	B	on(writing the commit subject) @ grove/references/commit.md	Do not compensate for the bare stem with a subject convention
+one-focused-commit	grove/references/commit.md	B*	on(the leaf is retired) @ grove/SKILL.md	One task is **one focused commit**
+bigger-than-brief-decomposes	grove/references/decompose.md	B*	on(the leaf is bigger than its brief) @ grove/SKILL.md	When the current item proves bigger, split it
+task-placement-before-depth	grove/references/decompose.md	B*	on(growing the tree) @ grove/references/decompose.md	Flat siblings are the default; a node must earn its context
+chain-is-lazy	grove/references/decompose.md	B	on(an artifact may need review) @ grove/references/decompose.md	only if it has findings worth acting on
+correction-run-is-not-a-pass	grove/references/decompose.md	B	on(a defect an earlier step owns) @ grove/SKILL.md	a correction run is a repetition **the finding session decided**
+creating-session-writes-the-body	grove/references/decompose.md	B	on(cutting a step) @ grove/references/decompose.md	The creating session writes the new leaf's body
+diversity-is-the-policys	grove/references/decompose.md	B	on(cutting a review step) @ grove/references/decompose.md	Diversity is the policy's, not the tree's
+acceptance-before-growing	grove/references/decompose.md	B*	on(new work surfaces) @ grove/SKILL.md	name the acceptance step the work will complete or directly unblock
+stalled-handoffs-attempt-acceptance	grove/references/decompose.md	B*	on(acceptance keeps returning unchanged) @ grove/SKILL.md	Repeated handoffs with unchanged acceptance require an acceptance attempt
+repeat-review-needs-evidence	grove/references/decompose.md	B	on(an artifact may need review) @ grove/SKILL.md	Another review round needs a concrete change or new evidence requiring independent challenge
+fog-or-ticket	grove/references/decompose.md	B	on(foreseeing work you cannot yet state) @ grove/SKILL.md	a speculative leaf is the wrong shape for fog
+grow-verbs-are-working-tree-only	grove/references/decompose.md	B	on(growing the tree) @ grove/references/decompose.md	
+integration-body-carries-the-handle	grove/references/decompose.md	B+S	on(cutting a step) @ grove/references/decompose.md	An integration's body carries the review's handle, never its findings
+integration-placement	grove/references/decompose.md	B	on(cutting an integration) @ grove/SKILL.md	the first sibling entry after the review whose subtree still holds live work
+name-step-kind-off-the-producer	grove/references/decompose.md	B	on(cutting a step) @ grove/references/decompose.md	Name a chain step's kind off the producer that actually ran
+no-adjacency-exception	grove/references/decompose.md	B+S	on(cutting an integration) @ grove/references/decompose.md	A session that departs anyway owns the drift
+one-step-pass-stays-a-leaf	grove/references/decompose.md	B	on(cutting a pass) @ grove/references/decompose.md	A pass whose declared sequence is a single kind stays a leaf and gets no directory
+pair-is-eager	grove/references/decompose.md	B	on(a question needs two corpora) @ grove/references/decompose.md	it lands in one call or not at all
+pass-is-created-by-decomposition	grove/references/decompose.md	B	on(cutting a pass) @ grove/references/decompose.md	The series node and its first pass arrive together, by ordinary decomposition
+pass-steps-are-cut-lazily	grove/references/decompose.md	B	on(cutting a step of a pass) @ grove/references/decompose.md	cut lazily, one at a time — but never conditionally
+passes-share-the-series-stem	grove/references/decompose.md	B+S	on(cutting a pass) @ grove/references/decompose.md	A series' passes and steps take the series' bare stem
+prior-art-research-is-its-own-leaf	grove/references/decompose.md	B	on(the codebase cannot answer it) @ grove/SKILL.md	a research leaf of its own, cut ahead of the leaf that needs it
+research-brief-names-downstream-questions	grove/references/decompose.md	B	on(cutting a research leaf) @ grove/references/decompose.md	The research leaf's brief names the downstream questions
+review-chain-when-load-bearing	grove/references/decompose.md	B	on(an artifact may need review) @ grove/SKILL.md	artifact size and vendor preference are not the test
+scope-and-proportion-check	grove/references/decompose.md	B	on(growing or closing structure) @ grove/SKILL.md	A signal is not a verdict
+series-carries-no-marker-token	grove/references/decompose.md	B+S	on(cutting a series) @ grove/references/decompose.md	Nothing in any name marks a series, a pass or a step
+series-exit-is-the-absence-of-a-cut	grove/references/decompose.md	B	on(closing a pass) @ grove/SKILL.md	exit is the absence of a cut
+series-is-earned-by-declared-repetition	grove/references/decompose.md	B	on(work is to be done again) @ grove/SKILL.md	on a step sequence, a checkable exit condition, a cap and a stated consequence at the cap
+series-reaching-the-cap-escalates	grove/references/decompose.md	B	on(closing a pass) @ grove/SKILL.md	Reaching the cap escalates rather than exits, and the escalation is a write
+steps-share-the-producers-stem	grove/references/decompose.md	B+S	on(cutting a step) @ grove/references/decompose.md	Give every step of a composed shape the producer's bare stem as its whole slug
+task-and-brief-shape	grove/references/decompose.md	B	on(cutting a leaf or a node) @ grove/references/decompose.md	
+vendor-pair-when-load-bearing	grove/references/decompose.md	B	on(a question may need two surveys) @ grove/SKILL.md	is earned by a question load-bearing enough to pay for two corpora
+vertical-slice	grove/references/decompose.md	B	on(cutting children) @ grove/references/decompose.md	A good child leaf is a **vertical slice**
+wide-refactor-expand-contract	grove/references/decompose.md	B	on(cutting children) @ grove/references/decompose.md	Sequence it **expand → migrate → contract** instead, one leaf per stage
+policy-edit-lands-next-session	grove/references/driver.md	B	on(the policy is wrong or edited) @ grove/references/driver.md	
+tree-grammar-is-required	grove/references/driver.md	B	on(opening a tree) @ grove/references/driver.md	Grove performs no migration
+one-policy	grove/references/driver.md	S	on(how this session was launched matters) @ grove/SKILL.md	**Nothing else routes a session**
+pick-walk-order	grove/references/driver.md	B	on(how this session was launched matters) @ grove/SKILL.md	first live leaf in a depth-first **pre-order** walk
+restart-equals-continuation	grove/references/driver.md	B	on(resuming) @ grove/references/driver.md	**restart ≡ continuation**
+scaffold-is-the-drivers	grove/references/driver.md	B	on(the tree was just created) @ grove/references/driver.md	a session **never scaffolds the tree itself**
+session-name-suggested-once	grove/references/driver.md	B	on(the session name does not match) @ grove/references/driver.md	suggest `/rename
+check-the-rescued-clause	grove/references/execute.md	B	on(deleting prose) @ grove/references/execute.md	A clause rescued by its neighbour is not correct
+control-must-be-seen-to-fail	grove/references/execute.md	B+S	on(making a repo-wide claim) @ grove/references/execute.md	A control that has never been seen to fail is not a control
+decisions-land-as-they-settle	grove/references/execute.md	B	on(a decision settles) @ grove/SKILL.md	Never reconstruct a session's decisions at the end of it
+doubt-pass-procedure	grove/references/execute.md	B	on(preparing adversarial review) @ grove/references/execute.md	stripping the conclusion
+enumerate-then-classify	grove/references/execute.md	B	on(making a repo-wide claim) @ grove/references/execute.md	Enumerate, then classify. Do not sweep a pattern list
+escalated-review-routes-through-policy	grove/references/execute.md	B	on(a review leaf exists) @ grove/references/execute.md	Once review is escalated to the tree, grove owns the route
+escalation-names-the-tradeoff	grove/references/execute.md	B	on(handing a question back to a human) @ grove/SKILL.md	name the trade-off you want input on
+measure-a-frozen-subject	grove/references/execute.md	B+S	on(reporting a measured result) @ grove/references/execute.md	an instrument you adjust mid-reading has not read anything
+no-self-invalidating-count	grove/references/execute.md	B	on(making a repo-wide claim) @ grove/references/execute.md	Never document a claim with a count of itself
+one-measurement-one-writer	grove/references/execute.md	B+S	on(reporting a measured result) @ grove/references/execute.md	never infer that a background job has finished from the return of the thing that launched it
+re-run-is-confirmed-item-by-item	grove/references/execute.md	B+S	on(reporting a measured result) @ grove/references/execute.md	Confirm a re-run item by item, not by matching totals
+reusable-development-tasks	grove/references/execute.md	B	on(starting or continuing work in any project) @ grove/SKILL.md	The Taskfile is the entry point for deterministic reusable development work
+review-budget	grove/references/execute.md	B*	on(considering a reviewer) @ grove/SKILL.md	Routine checks have no per-leaf reviewer quota
+different-model-routes-through-policy	grove/references/execute.md	B	on(work needs a different model) @ grove/references/execute.md	Work that requires a different model belongs in a separate Grove task
+review-budget-by-kind	grove/references/execute.md	B	on(considering a reviewer) @ grove/references/execute.md	Research pairs retain their independent corpora
+review-budget-predicate	grove/references/execute.md	B	on(considering a reviewer) @ grove/references/execute.md	adopted that mandate by running Bootstrap
+sweep-scope-is-the-claim	grove/references/execute.md	B	on(making a repo-wide claim) @ grove/references/execute.md	The sweep's scope is the claim's scope
+verify-repo-claims-with-controls	grove/references/execute.md	B	on(about to make a repo-wide claim) @ grove/SKILL.md	clean-here plus dirty-there cannot be produced by a broken instrument
+compare-then-principle-then-limit	grove/references/execute.md	B+S	static({draft,copy-edit,requirements,design})	stating the principle that separates them, and naming where the comparison breaks
+domain-roles-and-choices-kept-distinct	grove/references/execute.md	B+S	static({draft,requirements,design})	keep subject, producer and consumer roles apart
+establish-actors-before-labels	grove/references/execute.md	B+S	static({draft,copy-edit,requirements,design})	what each case actually does. After any passage, whether or not it introduces a label, the intended reader can say who acts
+explain-what-the-reader-cannot-infer	grove/references/execute.md	B+S	static({draft,copy-edit,requirements,design})	Removing narration never compresses an unfamiliar concept back into jargon
+no-invented-observations	grove/references/execute.md	B+S	static({draft,requirements,design})	no output is shown that no tool produced
+normative-text-traces-and-ambiguity-surfaces	grove/references/execute.md	B+S	static({draft,requirements,design})	a rejected form names the rule that rejects it
+one-name-one-entity	grove/references/execute.md	B+S	static({draft,copy-edit,requirements,design})	uses one name for one entity
+positive-subject-restrictions-recoverable	grove/references/execute.md	B+S	static({copy-edit,requirements,design})	every exact prohibition and rejection condition stays recoverable from its rule
+teach-the-model-before-notation	grove/references/execute.md	B+S	static({draft,copy-edit,requirements,design})	Explain the subject model and the reader's task first
+vocabulary-before-trade-off	grove/references/execute.md	B	on(handing a question back to a human) @ grove/SKILL.md	Using, quoting or asking about a term is not that evidence
+problem-before-proposal	grove/references/execute.md	B	on(handing a question back to a human) @ grove/SKILL.md	The question states the problem and what it costs before any option
+restate-agreement-point-decisions	grove/references/execute.md	B	on(handing a question back to a human) @ grove/SKILL.md	asks the human to restate the decision in their own words
+exchange-prose-follows-the-house-style	grove/references/execute.md	B	on(handing a question back to a human) @ grove/SKILL.md	follows the house style's points wherever their form occurs
+exchange-reaches-the-teaching-rules	grove/references/execute.md	B	on(handing a question back to a human) @ grove/SKILL.md	The rules reach every part the human decides from
+absent-tree-proves-nothing	grove-finish/SKILL.md	B	static({finish})	
+declined-finish-stays-live	grove-finish/SKILL.md	B	static({finish})	
+finish-confirmation-gate	grove-finish/SKILL.md	B	static({finish})	
+finish-promotes-before-teardown	grove-finish/SKILL.md	B	static({finish})	
+finish-resume-reruns-the-same-command	grove-finish/SKILL.md	B	static({finish})	
+finish-three-endings	grove-finish/SKILL.md	B*	static({finish})	**How this session ends is decided by what it did**
+finish-records-teardown-before-exit	grove-finish/SKILL.md	B	static({finish})	**Record the teardown before sending the exit signal.**
+nothing-after-finish	grove-finish/SKILL.md	B+S	static({finish})	
+recovery-pending-stops	grove-finish/SKILL.md	B	static({finish})	
+teardown-via-finish-commit	grove-finish/SKILL.md	B	static({finish})	
+build-boundary-is-the-binary	grove/references/grove.md	B	on(the grove's subject is grove) @ grove/references/grove.md	editing the binary reaches no session until it is rebuilt and installed
+durable-artifact-set	grove/references/grove.md	B	on(deciding where a durable artifact belongs) @ grove/SKILL.md	The first three **outlive the grove**
+plugin-prerequisite	grove/references/grove.md	S	on(a rule cites a craft skill) @ grove/SKILL.md	each citation therefore states what binds in the skill's absence
+findings-read-from-the-reviews-commit	grove/references/integrate-review.md	B+S	static(integrate-review-*)	Read the findings from the review's commit, not from this task's body
+integration-escalates-redesign	grove/references/integrate-review.md	B	static(integrate-review-*)	
+triage-four-ways	grove/references/integrate-review.md	B	static(integrate-review-*)	
+what-each-integration-may-change	grove/references/integrate-review.md	B	static(integrate-review-*)	
+planning-grows-generatively	grove-planning/SKILL.md	B	static({planning})	
+planning-writes-the-briefs	grove-planning/SKILL.md	B	static({planning})	
+working-increments-before-slices	grove-planning/SKILL.md	B+S	static({planning})	
+cascade-is-silent	grove/references/retire.md	B	on(a node has no live leaf left) @ grove/SKILL.md	
+finish-is-the-drivers-to-discover	grove/references/retire.md	B	on(the last live leaf retires) @ grove/SKILL.md	You do not discover that a grove is finished
+finishing-session-names-its-evidence	grove/references/retire.md	B	on(the work is done) @ grove/SKILL.md	The session that finishes a producer names its provider evidence on that producer's reviews
+no-fourth-status	grove/references/retire.md	B+S	on(a leaf's place is in doubt) @ grove/SKILL.md	There is no fourth state
+node-close-four-steps	grove/references/retire.md	B	on(a node has no live leaf left) @ grove/references/retire.md	a node you close is a producer you finished
+node-close-is-implicit	grove/references/retire.md	B	on(a node has no live leaf left) @ grove/SKILL.md	The close asks the human nothing
+prune-scopes-to-the-whole-path	grove/references/retire.md	B	on(pruning a reviewed producer) @ grove/references/retire.md	prune each of its live steps
+pruning-is-hitl	grove/references/retire.md	B*	on(the path looks decided against) @ grove/SKILL.md	
+reconcile-records-at-retire	grove/references/retire.md	B	on(retiring) @ grove/references/retire.md	
+retire-before-commit	grove/references/retire.md	B*	on(the work is done) @ grove/SKILL.md	
+retirement-is-filename-only	grove/references/retire.md	B	on(the work is done) @ grove/SKILL.md	Retirement touches one filename and nothing else
+triage-picks-the-verb	grove/references/retire.md	B	on(a leaf's place is in doubt) @ grove/SKILL.md	name which of the three sentences is actually true before reaching for the CLI
+review-is-inspection-only	grove/references/review.md	B	static(review-*)	
+review-output-is-findings-only	grove/references/review.md	B	static(review-*)	
+the-five-reads-differ	grove/references/review.md	B	static(review-*)	
+bounded-outcome-and-stop	grove-planning/SKILL.md	B	static({planning})	When that bar is met and required work is settled, stop expanding the grove
+actionable-finding-threshold	grove/references/integrate-review.md	B	static(integrate-review-*)	A finding earns repair or further work when it blocks agreed acceptance or identifies a material risk to the intended result

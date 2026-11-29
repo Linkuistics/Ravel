@@ -1,0 +1,40 @@
+flowchart TB
+  start["Start here<br/>Candidate boundary"]:::start
+  judge["Record behaviour and improvement<br/>Retained baseline; closing spend snapshot"]
+  authority{"Investment authority supported?"}
+  limit["Withhold new selection<br/>Excess, unknown or straddling cost"]
+  behaviour{"Behaviour supported?"}
+  noBehaviour["No new selection<br/>Missing or contrary behaviour evidence"]
+  complete{"Required comparison complete?<br/>Closed scope and carried gaps"}
+  uncertainty{"Owner accepts named gaps?"}
+  noGapAcceptance["No new selection<br/>Keep prior record and limits<br/>Comparison acceptance missing"]
+  improve{"Improvement supported?"}
+  tradeoff{"Owner accepts design trade-off?"}
+  noTradeoff["No new selection<br/>Keep prior record and limits<br/>Trade-off acceptance missing"]
+  disadvantage{"Dominance or known<br/>protected non-recovery?"}
+  opportunity{"Owner accepts opportunity loss?"}
+  noOpportunity["No new selection or witness<br/>Keep prior history and limits<br/>Provisional stop for owner decision<br/>Continuation/status policy unresolved"]
+  select["Explicit choice or retention<br/>Limited or trade-off when accepted"]
+  carry["Carry original concern and frame<br/>Rejection keeps this selection"]
+  exit["Check goal, limits and full gaps<br/>Bounded-gap adequacy needs scoped discharge<br/>Loss or gap blocks incumbent and improvement exit"]
+  start -->|1| judge
+  judge -->|2| authority
+  authority -->|Fits hard limits| behaviour
+  authority -->|Does not fit or unknown| limit
+  behaviour -->|3a. No| noBehaviour
+  behaviour -->|3b. Yes| complete
+  complete -->|4a. Yes| improve
+  complete -->|4b. No| uncertainty
+  uncertainty -->|5a. Yes; verdicts unchanged| improve
+  uncertainty -->|5b. No| noGapAcceptance
+  improve -->|6a. Yes| disadvantage
+  improve -->|6b. Failed or undetermined| tradeoff
+  tradeoff -->|7a. Yes; limits still bind| disadvantage
+  tradeoff -->|7b. No| noTradeoff
+  disadvantage -->|8a. No| select
+  disadvantage -->|8b. Yes| opportunity
+  opportunity -->|9a. Accept; evidence unchanged| select
+  opportunity -->|9b. No| noOpportunity
+  select -->|10| carry
+  carry -->|11| exit
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

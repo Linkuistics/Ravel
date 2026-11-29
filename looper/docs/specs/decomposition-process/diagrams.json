@@ -1,0 +1,228 @@
+{
+  "title": "Decomposition design",
+  "intro": "Frozen judgement core for authoring: scoped support, explicitly labelled judgement and named gaps. Preserve evidence scope, required observations, contrary outputs and independent witnesses. Statistical accounting and unresolved acceptance, continuation, successor and response questions remain trial hypotheses with conservative limits. No effectiveness or successful recovery is established.",
+  "groups": [
+    {
+      "id": "iteration",
+      "title": "Bounded iteration",
+      "description": "Change the decisions that prevent separability."
+    },
+    {
+      "id": "judgement",
+      "title": "Judgement and comparison",
+      "description": "Two candidate verdicts, finite comparison completeness and persistent campaign gaps."
+    },
+    {
+      "id": "ownership",
+      "title": "Skill ownership",
+      "description": "One loop owner, conditionally loaded procedures, existing corpus responsibilities."
+    },
+    {
+      "id": "existing-system",
+      "title": "Existing-system path",
+      "description": "Discovery and preservation, target-derived transition, and replacement economics."
+    },
+    {
+      "id": "views",
+      "title": "Design views",
+      "description": "Obligations, conditional views, correspondence and evidence limits."
+    },
+    {
+      "id": "catalogue",
+      "title": "Strategy catalogue",
+      "description": "Conditional selection, entry contracts and evidence-led refinement."
+    }
+  ],
+  "discussion": {
+    "title": "Reach the visual guide outside Grove",
+    "status": "Shipped and exercised on Claude Code; human review pending",
+    "summary": "A non-kind grove skill, visual-design-discussion, reads grove-design's visual guide in place, without the design kind's skill or bootstrap. It has shipped, and decomposition-design routes to it by name outside Grove; where it is not installed, the view reference's textual contract stands alone. grove-design keeps the guide and its place on the design kind's loaded path. Rejected routes and reopen conditions are in ADR outside-grove-the-visual-guide-is-read-in-place.",
+    "diagramIds": [
+      "ownership",
+      "view-selection"
+    ],
+    "updatedDiagrams": [
+      {
+        "id": "ownership",
+        "summary": "Added the non-kind visual-design-discussion entry, reached outside Grove and reading grove-design's guide in place; marked the view reference's route to grove-design as the in-Grove one. The entry has shipped, so it is no longer drawn as pending."
+      }
+    ]
+  },
+  "diagrams": [
+    {
+      "id": "iteration",
+      "group": "iteration",
+      "title": "Iterate within a declared bound",
+      "source": "iteration.mmd",
+      "caption": "Replacement candidate summary. Admission and coverage gates block unfinished qualification before whole-family reservation. Preserve earlier valid evidence subject to freshness. Admitted changes and admission gaps invalidate substantive judgement; like unknown coverage they may use the unchanged prepriced conservative recording arm. A fresh substantive result needs another funded attempt. Planned closing discharge follows its separate view. An unavailable close is unclosed. No-selection closure or retained physical state grants no continuation authority. Other open policies remain in the specification. At the next iteration/frame declaration all current-choice completions expire; roles and facts remain with support limits. When other debt cannot fit, only independently funded required assessments and their records may finish before closing; no new discretionary family opens."
+    },
+    {
+      "id": "verdicts",
+      "group": "judgement",
+      "title": "Judge without losing obligations",
+      "source": "verdicts.mmd",
+      "caption": "Candidate design, not checked effectiveness. Behaviour, investment and funded judgement are required; preference and three distinct acceptances supply no missing evidence or spending authority. Missing/declined acceptance creates no new selection or witness. Prior selections, gaps and witnesses persist; a fallback needs its own authorised retention. Missing opportunity-loss acceptance retains the provisional stop for an owner decision. Continuation/status design must cover pending/declined acceptance and keeping a dominated state live through exploration, observation, rejection or refusal without ever seeking acceptance. This graph does not settle that policy or imply automatic retention. Protected non-recovery blocks incumbency/improvement exit; bounded-comparison adequacy follows the separate scoped-discharge view. Full comparison remains incomplete; acceptance supplies no recovery evidence. Physical state is not rolled back by this diagram."
+    },
+    {
+      "id": "candidate-preference",
+      "group": "judgement",
+      "title": "Compare rivals and clear a selection disadvantage",
+      "source": "candidate-preference.mmd",
+      "caption": "Candidate semantic summary, not a checked model. Supported comparisons can establish witnesses and improvement at their declared scope and kind. Missing support leaves a gap, never witness absence. No-selection grants no continuation; the successor replay remains withdrawn."
+    },
+    {
+      "id": "origin-evidence",
+      "group": "judgement",
+      "title": "Admit information about the actual origin",
+      "source": "origin-evidence.mmd",
+      "caption": "Candidate semantic summary, not a checked model. Applies one standard to admission and positive defeat. Named support defects trigger paid checking; unresolved blockers and independent witnesses persist. Historical mapping and positive survivor checks remain required."
+    },
+    {
+      "id": "joint-admission",
+      "group": "judgement",
+      "title": "Check scope and evidence before judging",
+      "source": "joint-admission.mmd",
+      "caption": "Candidate semantic summary, not a checked model. Checks scope, required observations, dependencies and disagreement before deriving comparisons. Scoped support and permitted judgement retain their labels. Conflicts leave named gaps; no campaign statistical guarantee is supplied."
+    },
+    {
+      "id": "acceptance-lifecycle",
+      "group": "judgement",
+      "title": "Classify evidence against prior acceptance",
+      "source": "acceptance-lifecycle.mmd",
+      "caption": "Candidate semantic summary, not a checked model. Relevant receipts and recorded invalidators trigger paid checks. Non-waivable support failure has its own branch. Added no-loss outcomes alone decide neither coverage nor non-coverage; unestablished coverage stays unclassified."
+    },
+    {
+      "id": "adequacy-boundary",
+      "group": "judgement",
+      "title": "Bound adequacy by consequences, not prior retention",
+      "source": "adequacy-boundary.mmd",
+      "caption": "Candidate semantic summary, not a checked model. Uses the common core to check complete consequence envelopes at their scoped or judged evidence kind. Missing non-waivable support cannot be accepted away."
+    },
+    {
+      "id": "adequacy-uncertainty",
+      "group": "judgement",
+      "title": "Permit adequacy without inventing recovery",
+      "source": "adequacy-uncertainty.mmd",
+      "caption": "Candidate semantic summary, not a checked model. Retains scoped or judged evidence labels on adequacy. Acceptance supplies no evidence or work authority; unestablished coverage stays unclassified."
+    },
+    {
+      "id": "witness-union",
+      "group": "judgement",
+      "title": "Protect every witnessed row, even without an attainable ideal",
+      "source": "witness-union.mmd",
+      "caption": "Invented semantic case: assess G=(1,2) and H=(2,1) against reference S=(3,3). An explicit authorised S retention at d1 creates both witnesses; choosing G directly creates neither from unchosen S. Refusal or exploration alone is no retention. Once created, the union requires caller≤1 and upkeep≤1, which may be unattainable even by choosing an original rival. Changed S2 and physical recovery remain distinct from no-change design retention in the prose cases. Graph source unchanged; this caption consumes the boundary repair. No funded reachability or effectiveness claim."
+    },
+    {
+      "id": "assessment-timing",
+      "group": "judgement",
+      "title": "Close the verdict without inventing a retention",
+      "source": "assessment-timing.mmd",
+      "caption": "Invented semantic case, not a funded run: S=(3,2), assessed eligible G=(1,2), exploratory U=(3,1), no prior witness. The due b1 verdict closes now. A separately authorised S retention creates caller≤1; refusal, exploration or declined acceptance alone selects nothing. Any later U choice needs its own authority and funding; the diagram decides no continuation rule for dominated S, including when acceptance is never sought, pending or declined. An earlier actual witness, if present in another case, survives no-selection closure. Avoiding explicit retention can leave fewer witnesses even with the same physical state; this cost is accepted, not proven useful. Never asking appears to avoid both the provisional stop reached by declining retention and the witness created by accepting it. That acceptance/stop inversion is unresolved, not an accepted permission; the union protects actual selections, not all dominated live exposure."
+    },
+    {
+      "id": "receipt-lifecycle",
+      "group": "judgement",
+      "title": "Preserve roles and renew iteration qualification",
+      "source": "receipt-lifecycle.mmd",
+      "caption": "Candidate state-machine summary, not a checked model. Begin at the initial pseudo-state. The episode ends only when its last role ends through explicit withdrawal/rejection, relinquishment, supersession or defect discovery. Iteration/frame changes keep roles and debt but expire choice completion. Pending challengers need new iteration N; an unchanged retained baseline does not, while both pay recheck and whole-family qualification. Existing exact-source evidence can be reused with current support. Debt, actual origins and protected claims survive every arrow. Missing purpose preserves documented roles and requires paid repair. No state supplies new authority, live-state change or closing exception. Deliberately shared states describe qualification, not role-specific N accounting. Only the current local baseline is exempt; reverting to a former reference/baseline follows challenger N rules. No-selection can preserve that baseline without a fresh retention witness; continuation remains open."
+    },
+    {
+      "id": "assessment-family",
+      "group": "judgement",
+      "title": "Fund the claim that assessment can establish",
+      "source": "assessment-family.mmd",
+      "caption": "Candidate flow, not a checked model. The dark Start here node declares the bounded conclusion. Paid dependency checks decide gates; shared concern alone does not connect independent claims. Unknown relevant scope blocks completion. Fund all affected records/refresh or closing and protect those allocations. A supported origin witness may coexist with unresolved current K. This changes no actual origin, family-wide completeness, selection or continuation authority; current closing follows the separate receipt-judgement and closing-discharge views. The owner chooses among competing required allocations; no fairness order prevents selective witness discovery. Paid triage must prove a mid-attempt receipt independent before assessment resumes, or the attempt is invalidated. Even irrelevant floods can exhaust triage capacity."
+    },
+    {
+      "id": "comparison-membership",
+      "group": "judgement",
+      "title": "Admit received partial evidence without a search duty",
+      "source": "comparison-membership.mmd",
+      "caption": "Candidate lifecycle after review; iteration lifecycle reviewed and integrated; closing revision incorporates k106/k111. Nominations attach before qualification; assessment-only registration and carried material comparators do not nominate choices. Blocking does not detach subjects. Last-role removal, including supersession or defect discovery, ends an episode; dominance alone does not. Incurred unassessed receipt-only debt needs paid no-remaining-consequence disposition, preserving original order and re-entry checks. A planned closing-time check can use the projected final active set; it cannot retroactively qualify an unfinished choice. Actual origins, protected claims and independent finite/material obligations survive. Unknown scope can gate later episodes across concerns; all rechecks are paid. No stored-evidence audit or efficacy claim. Carried finite/regroup/challenge work is assessment only unless an independent choice role persists or is declared. Iteration changes expire choice completion without detachment; claim-scoped assessment uses the separate family view."
+    },
+    {
+      "id": "generated-evidence",
+      "group": "judgement",
+      "title": "Keep unexpected drafts as debt when N is exhausted",
+      "source": "generated-evidence.mmd",
+      "caption": "Invented case: R=0/F=2/N=2, D=4/RC=3/three attempts. S/U attach at registration before G caller=1 and H caller=4 arrive; P is only a reference. G is owed, H optional. Generation and capture each spend D=1. Three owed routes need new N=1, F=3, remaining D=3 and four attempts, so none qualifies. Final paid no-selection close: D=3/RC=1/one attempt/F=0/N=2, D=1 unused. No witness. The prose separately prices H alone, P attachment/withdrawal, unresolved G and an unknown batch; no trial result. One D=0.25 marker inside closing covers at most two short records and shared order/disposition. The G admission gap is unresolved mapping, not merely unknown eligibility; a paid resolution branch still cannot fund the family. The lifecycle routes separately price P detachment/discharge, U choice, P completion/re-entry and assessment-only G followed by K; they do not borrow this plan’s capacity. Each lifecycle branch declares its own composite marker extent and stipulated price; the base two-short-record envelope does not cover those additional histories, dispositions or conditional witness records. Separate R/K, pending S/U/Y and G/K order schedules state their own allocations and markers; none establishes general reachability."
+    },
+    {
+      "id": "receipt-judgement",
+      "group": "judgement",
+      "title": "Finish only the receipt outcome this attempt funds",
+      "source": "receipt-judgement.mmd",
+      "caption": "Candidate decision flow after k106/k111 integration, not a checked protocol. New admitted evidence, admission gaps and unknown coverage cancel substantive judgement but can share a predeclared conservative no-selection arm. Record known facts/debt and unknown extent distinctly, suspend affected claims, and preserve checked versus undetermined completion fundability. No selection-origin witness, qualification, discharge, positive exit or continuation follows. Optional H and identical duplicates preserve the substantive arm only after paid unchanged-input checks. Full marker extent, triage, costs and authority must fit; adding reserves or overflowing the record can still leave the last attempt unclosed. Required triage and protected closing remain. Independently bounded triage can overflow a smaller marker and lose closure; no skipping paid triage is authorised. Owner cancellation of a fixed proposal also invalidates the substantive arm and can use only the unchanged prepriced conservative record. Assessment-only attempts use their separate dependency contract."
+    },
+    {
+      "id": "closing-discharge",
+      "group": "judgement",
+      "title": "Judge the final roles before publishing discharge",
+      "source": "closing-discharge.mmd",
+      "caption": "New synthesis after k106/k111 integration, not a checked transaction model. Fix the proposed choice or substantive no-selection disposition, role vector and named existing receipt-only debt before the attempt. Pay the scope/history/consequence check separately from recording. The projected active set includes the proposed selected subject and every still-pending or retained role. Preserve independent duties, actual origins and protected claims. Publish supported disposition and conditional discharge together; failed or unpublished selection applies neither. A fresh fitting attempt may judge a revised proposal without refunds; otherwise a conservative fallback uses its own roles and preserves debt. Early rejection preserves the attempt on check failure; closing-time rejection preserves roles but spends it. Choice between incomparable rivals must be fixed after their comparison and before this attempt. Current choice qualification cannot be obtained retrospectively. The U/H/X and pending-R/K routes state distinct prospectively funded plans; unused re-entry funds are not discharge capacity."
+    },
+    {
+      "id": "receipt-capture",
+      "group": "judgement",
+      "title": "Capture only what is funded; expose an unclosed boundary",
+      "source": "receipt-capture.mmd",
+      "caption": "Candidate closing revision after k106/k111 integration. Capture, triage, composite markers and notification cost work. Protect closing allocations. The independently sized marker need not cover every funded triage output; diligent processing can lose closure. A locator preserves unknown extent without classifying members; known G must stay known. Changed or unknown closing inputs may use only the unchanged prepriced conservative recording arm in that attempt. Insufficient extent, changed estimates or exhausted capacity can still leave an unclosed, partly unrecorded boundary. The response record retains failed-arm details, published versus abandoned dispositions, remaining work by class and purpose-bound funds when delivery fits. No overrun, safety, notification or recovery guarantee."
+    },
+    {
+      "id": "ownership",
+      "group": "ownership",
+      "title": "Keep one owner of the redesign loop",
+      "source": "ownership.mmd",
+      "caption": "Responsibility view of skills and references, not deployed components. Solid edges name conditionally used design procedures; dashed edges name Grove hosting or handoff. Outside Grove, the non-kind visual-design-discussion skill reads grove-design's guide file in place, loading neither grove-design nor the spine; grove-design keeps the guide. Where that skill is not installed, the view reference's textual contract stands alone outside Grove."
+    },
+    {
+      "id": "discovery",
+      "group": "existing-system",
+      "title": "Discover evidence before deciding preservation",
+      "source": "discovery.mmd",
+      "caption": "New synthesis. The designer proposes classifications; the contract owner resolves them. Discovery has a numeric spend allocation before declaration. The preservation frame names surface, reference, equivalence and exceptions. Oracle-side reclassification needs non-producer adjudication; missing protective functions need independent substitutes or an undetermined verdict. Unknowns remain protected."
+    },
+    {
+      "id": "migration",
+      "group": "existing-system",
+      "title": "Reach supported stopping states from the target",
+      "source": "migration.mmd",
+      "caption": "New synthesis. A retained design is not necessarily deployed. Each exposed state needs stopping-state evidence, funded safe response and operational authority. Use the fixed migration reference and closing spend; gaps retain their original concern/frame. Unaffordable switching cannot erase an eligible historical dominance witness or authorise cutover. Protected-row recovery uses the common evidence standard; observation and prediction are not automatically comparable. Stale dependencies remain gaps. Opportunity-loss acceptance can retain supported S but does not clear an unrecovered advantage. Loss of support does not restore an earlier running base. Same-dimension overrun response authority remains open. Reconcile actual exposure before recovery. The successor replay is withdrawn: restoring live S does not establish retained selection, renewed acceptance or failed-T materiality."
+    },
+    {
+      "id": "replacement",
+      "group": "existing-system",
+      "title": "Compare replacement units under explicit cost assumptions",
+      "source": "replacement.mmd",
+      "caption": "New synthesis, effectiveness untested. Fund concrete I/C/W and regroup work across R/F/N, general work and judgement attempts before qualification. Unknowns do not discharge routes. D includes design/comparison preparation; RC includes judgement. Current candidate investment includes spent failed/abandoned work plus remaining decision and safe-retention work, without double counting. Positive affordable X can support improvement; A/B are labelled counterfactuals. Historical opportunity and current switching feasibility are separate comparisons. An unread owed route retains its original concern and frame whichever variant is selected. A stale shared contract requires a freshness disposition for every dependent route; fundability and remaining headroom are recorded before acceptance, including pending/declined paths."
+    },
+    {
+      "id": "view-selection",
+      "group": "views",
+      "title": "Select views by question and obligation",
+      "source": "view-selection.mmd",
+      "caption": "Declared summary; new synthesis, effectiveness untested. Brief work starts with problem/control views. Additional views are conditional; exploratory sketches need question and proposal status until relied on. Removing a view is omitted here: first retain necessary obligations and correspondence through replacement links or a scoped inapplicability reason. Comparison uses protected common configuration, with distinct migration baseline and operational base. Count alone earns no improvement credit."
+    },
+    {
+      "id": "view-checks",
+      "group": "views",
+      "title": "Check authority, relations and missing obligations",
+      "source": "view-checks.mmd",
+      "caption": "Declared summary, not a model-checked protocol. Apply once claims are relied on. Mixed displays check each authority layer. Agent-authored claims need individual checks; tool extraction needs scope and known-bad instrument controls. Reverse coverage finds known omissions, while relation sweeps and scenario replay seek unknown obligations. Stale inputs invalidate checks; missing separation, discrepancies and projection gaps return unsupported claims to the loop. Required/permitted classes come from the judged declaration; later changes require independent adjudication and rejudgement. The loop distinguishes failed from undetermined verdicts; it alone promotes candidates."
+    },
+    {
+      "id": "catalogue-selection",
+      "group": "catalogue",
+      "title": "Select through conditions and full entries",
+      "source": "catalogue-selection.mmd",
+      "caption": "Declared summary, effectiveness untested. Close a finite grouping scope with plausible nominees; a known promise conflict cannot fill a place. Fund the entire required family across R/F/N, general work and attempts, including closing selection/exit evidence, before qualification. Known shortfalls return with no family member qualified. Unforeseen evidence or capacity failures preserve already qualified evidence, subject to freshness and funded choice checks. Carried work must be resolved before discretionary generation. N registrations never refund; contrast leads do not recursively create owed contracts. Scope challenge, original concerns and frames survive choice."
+    },
+    {
+      "id": "catalogue-refinement",
+      "group": "catalogue",
+      "title": "Refine from authorised application evidence",
+      "source": "catalogue-refinement.mmd",
+      "caption": "Declared summary, not a model-checked protocol. Application grants no publishing authority. Authorised evidence stays outside loadable guidance; distillation does not import reserved trial cases. False instructions can be corrected promptly. Material changes, including routing predicates or necessary-answer claims, increment the substantive revision, reset exposure and repeat admission for every tag. A semantic guide-question change increments its question revision and every dependent entry's substantive revision, returning each to candidate and untested for full admission even if its answer word is unchanged. Route records and campaign answers bind the question key and revision. Editorial question corrections require an unchanged-meaning review and locator mapping. Regeneration checks provenance, known/unknown membership and cursor freshness; one-result resources and search/candidate routes follow the shared R/F/N accounting. Independent checks precede stronger efficacy claims. Active means admitted, exercised means used, and neither means generally effective. Retired identities remain findable."
+    }
+  ]
+}

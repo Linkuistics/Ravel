@@ -1,0 +1,9 @@
+flowchart TB
+  start["Start here: attach S/U<br/>R=0 / F=2 / N=2"]:::start
+  receipt["Before qualification<br/>Generate: D=1; capture: D=1<br/>G caller 1; H caller 4; upkeep unknown"]
+  admission["Subjects survive blocking<br/>G owed; H optional"]
+  capacity["Three owed routes need<br/>new N=1 / F=3 total<br/>remaining D=3 / four attempts"]
+  close["Known shortfall: none qualifies<br/>Spend D=1 / RC=1 / one attempt<br/>No selection; G debt; H optional"]
+  debt["Final D=3 / RC=1 / F=0 / N=2<br/>D=1 qualification work unspent<br/>No origin witness from this close"]
+  start -->|1| receipt -->|2| admission -->|3| capacity -->|4| close -->|5| debt
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

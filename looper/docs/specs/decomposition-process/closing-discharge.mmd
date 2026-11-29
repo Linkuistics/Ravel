@@ -1,0 +1,22 @@
+flowchart TB
+  start["Start here<br/>Fixed proposal and debt"]:::start
+  plan["Price check and record<br/>Fix all final roles"]
+  check{"Paid check supports<br/>no remaining consequence?"}
+  choice{"Applicable judgement<br/>and choice checks hold?"}
+  publish["Publish disposition<br/>and discharge together"]
+  fallback{"Prepriced conservative<br/>arm still fits?"}
+  retry{"Choose a fresh attempt<br/>with fitting authority and funds?"}
+  fresh["Fix revised proposal<br/>New paid attempt; no refunds"]
+  record["No selection / discharge<br/>Keep fallback roles and debt"]
+  unclosed["Unclosed<br/>No proposed effects applied"]
+  start -->|1| plan -->|2| check
+  check -->|Yes| choice
+  check -->|No / unknown / changed| retry
+  choice -->|Yes| publish
+  choice -->|No / proposal cancelled| retry
+  retry -->|Yes| fresh
+  fresh --> plan
+  retry -->|No| fallback
+  fallback -->|Yes| record
+  fallback -->|No| unclosed
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

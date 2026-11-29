@@ -1,0 +1,29 @@
+flowchart TD
+  %% Semantic question changes revise every dependent entry; route records bind question revisions.
+  start["Start here<br/>Use or abstention"]:::start
+  note["Record feedback<br/>Claims revision and source"]
+  auth{"Submission<br/>authorised?"}
+  local["Keep locally<br/>Not submitted"]
+  received["Accumulate outside skill<br/>Retain authorised evidence"]
+  distil["Distil at boundary<br/>Keep trial cases out"]
+  prompt["Correct false instruction<br/>Without waiting"]
+  revise["Revise or retire<br/>Retain identity"]
+  material["Material revision<br/>Candidate and untested"]
+  admission["Repeat admission<br/>Read every tag and routing claim"]
+  project["Regenerate bounded views<br/>Check unknown union and cursors"]
+  axes["Four separate axes<br/>Evidence is scoped"]
+  start -->|1| note
+  note -->|2| auth
+  auth -->|3a: no| local
+  auth -->|3b: yes| received
+  received -->|4a| distil
+  received -->|4b: demonstrated false instruction| prompt
+  distil -->|5| revise
+  prompt --> revise
+  revise -->|6a: changed claims, including routing| material
+  material -->|7| admission
+  admission -->|8| project
+  revise -->|6b: editorial mapping or retirement notice| project
+  revise -->|6c: reactivation| admission
+  project -.-> axes
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

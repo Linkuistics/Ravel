@@ -1,0 +1,20 @@
+{
+  "name": "writing-hooks",
+  "interface": {
+    "displayName": "Writing hooks"
+  },
+  "plugins": [
+    {
+      "name": "technical-communication",
+      "source": {
+        "source": "local",
+        "path": "./libexec/skill-sources/writing/craft/technical-communication"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

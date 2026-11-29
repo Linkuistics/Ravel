@@ -1,0 +1,177 @@
+# cargo-release configuration.
+# See docs/RELEASING.md for the complete Grove + Homebrew release procedure.
+#
+# Usage:
+#   cargo install cargo-release           # one-time
+#   cargo release patch --execute         # 1.0.0 → 1.0.1 + tag v1.0.1
+#   cargo release minor --execute         # 1.0.0 → 1.1.0 + tag v1.1.0
+#   cargo release major --execute         # 1.0.0 → 2.0.0 + tag v2.0.0
+#
+# Omit `--execute` for a dry run. Run it from the colocated workspace
+# (`jj workspace root --name default`), not from a jj-native secondary
+# workspace — cargo-release drives git, and only the colocated one has a
+# `.git`.
+#
+# FIRST, in that colocated workspace:
+#   jj new main
+# cargo-release commits against git `HEAD`, and a colocated `HEAD` follows the
+# working copy's parent — so without this the release commit lands on whatever
+# the workspace was last parked on. It also fast-forwards `refs/heads/main` as
+# a side effect of jj's automatic export, which is the only thing that closes
+# the lag `jj bookmark list --all-remotes` reports as `@git (behind by N)`.
+# That lag is normal here: commits made from a jj-native secondary workspace
+# have no `.git` to export to, so they accumulate until a colocated command
+# runs.
+#
+# The `CHANGELOG.md` heading rename is automated — see `pre-release-replacements`
+# at the foot of this file. Nothing to do by hand, and nothing to remember: the
+# cut renames `## Unreleased` to the version and puts a fresh empty one back.
+# A missing standing heading aborts the cut before any write, so the failure is
+# loud rather than a release filed under "Unreleased".
+#
+# Push is not automated; after release:
+#   jj bookmark set main -r <release-change>
+#   jj git push -b main                     # bookmark: jj drives the mutation
+#   git push origin v<version>              # tag: jj refuses to push tags,
+#                                           # the standing symmetric-vcs-rule
+#                                           # exception. Do not skip it — the
+#                                           # GitHub Release is cut against it.
+#
+# Two things worth knowing before an agent-driven cut.
+#
+# The scripted forms of both outward-facing gestures — `cargo release …
+# --execute` here, and `scripts/release-publish.sh` at the end — were recorded
+# as refused by the harness's own command classifier, so the expectation was to
+# hand the cut to the human and run the publish by hand. **Measured against the
+# real target on 2026-07-31 and both ran permitted**: one agent-driven cut took
+# v16.2.0 → v16.3.0, tagged, pushed bookmark and tag, built all three targets
+# and published the GitHub Release and the tap, with neither script refused.
+#
+# So do not plan around a refusal — but do not invert the claim either. What was
+# settled is that refusal is not *inherent* to these invocations; the classifier
+# reads the session's own harness and permission configuration, which the repo
+# cannot see from here. Treat it as a per-session fact: run the script, and fall
+# back to spelling out its constituent commands (`gh release create`, the tap
+# `cp`/`commit`/`push`) only if that session's classifier actually refuses.
+# Either way nothing about the scripts needs changing.
+#
+# (The earlier note said a permitted run in a throwaway fixture was no evidence,
+# because a scratch repo is a different target from the real cut, and left it to
+# "whoever next runs a real cut" to settle. This is that cut.)
+#
+# Installing the new build mid-session is safe, and the proofs belong in the
+# same session as the install. **There is no version-skew guard in the loop**,
+# and no leaf may rely on one: the build-pairing report *reported* rather than
+# refused (`docs/USAGE.md`), and it went with provisioning at
+# `delete-provisioning-k19`. What stops a loop across a reinstall is the
+# session's own ending — a cutover can stop without publishing completion so
+# the old driver cannot run another iteration against a changed delivery.
+# The live 22.1.0 extraction instead preserves its complete original installation
+# through final finish (docs/legacy-driver-transition.md). Follow that launch's
+# exact ending contract; never substitute current Ravel commands into it.
+
+# Not a crates.io crate — `cargo release` must skip `cargo publish`.
+publish = false
+
+# Leave the push to the operator so the release commit + tag can be
+# inspected locally before any remote side-effect.
+push = false
+
+# Admit a detached HEAD. This repo is jj-colocated, and a detached git HEAD is
+# jj's normal resting state, not a broken checkout — so cargo-release's default
+# `["*", "!HEAD"]` refuses every release cut from here:
+#
+#   error: cannot release from branch `HEAD` as it doesn't match `*`, `!HEAD`
+#
+# Dropping the negation is what matters (`["*"]` alone also works); `HEAD` is
+# listed explicitly so a reader sees it admitted on purpose rather than lost.
+# The result is clean: git makes the detached release commit and tag, jj imports
+# it, and `jj bookmark set main -r <release-change>` moves the bookmark onto it.
+allow-branch = ["*", "HEAD"]
+
+# Tag shape `v1.0.0` matches what `git describe` emits and what the
+# --version output renders.
+tag-name = "v{{version}}"
+tag-message = "Release v{{version}}"
+
+# Single consistent commit message shape across releases.
+pre-release-commit-message = "chore: release v{{version}}"
+
+# **This value is not a choice, and the setting is not what excludes a member
+# from the cut.** cargo-release 1.1.2 forces `consolidate-commits = true` on
+# every package it resolves a `shared-version` group for, and the six crates the
+# release ships all take `version.workspace = true` — so they are one such group
+# and this key cannot move them. Writing `false` here does not make the cut
+# per-crate; it makes the cut *refuse*, with `error: inconsistent
+# `consolidate-commits` setting`, because the one member outside the group
+# (`crates/book-validation`, which carries a `version` of its own) is then the
+# only package that honours it. `cargo release config --manifest-path
+# crates/<name>/Cargo.toml` prints the resolved value per package and shows the
+# split directly; that is how this was measured rather than reasoned.
+#
+# The earlier text here claimed `false` was what kept `{{version}}` rendering in
+# `pre-release-commit-message`. It never reached the released crate to do that,
+# and the message renders correctly at `true` — v20.2.0 was cut this way.
+#
+# What actually keeps a member out of the cut is `[package.metadata.release]
+# release = false` in its own manifest, which every member except `crates/grove`
+# now carries. `publish = false` is not a substitute: it stops `cargo publish`
+# and nothing else. With `book-validation` left without the line, a cut bumps it
+# `0.1.0` → `0.2.0` and runs `pre-release-replacements` twice against the one
+# `CHANGELOG.md`, writing a `## v0.2.0` heading into grove's changelog.
+consolidate-commits = true
+
+# Close `CHANGELOG.md`'s standing `## Unreleased` heading as part of the cut, and
+# re-seed an empty one. Sessions log their changes under that heading as they make
+# them (the file's own preamble has the reasoning), which only works if something
+# renames it at release time — and a manual step in a comment is defeated by
+# forgetting it, in the one file whose whole value is an accurate record of what
+# changed and when.
+#
+# One replacement does both halves. The match does not consume the surrounding
+# blank lines, so writing the heading back *plus* the version heading below it
+# leaves the accumulated entries exactly where they are, now under the version:
+#
+#   ## Unreleased            ## Unreleased
+#                     ──▶
+#   ### Added                ## v16.3.0
+#   - a thing
+#                            ### Added
+#                            - a thing
+#
+# Three things about this were checked against cargo-release 1.1.2 in a throwaway
+# workspace fixture rather than assumed, because each one has a silent failure mode:
+#
+# `search` is a **regex**, compiled with multiline mode on — which is what makes
+# `^## Unreleased$` viable and is the whole reason this is safe. The string
+# `## Unreleased` occurs many times in `CHANGELOG.md`, in the preamble's own prose
+# *about* this convention and in the entry describing this change; only the heading
+# is ever a whole line. An unanchored search matches every one of them, and the
+# count rises each time someone documents the convention — so do not "simplify" the
+# anchors away, and do not replace them with a match count.
+#
+# `exactly = 1` is a guard, not decoration. It turns every way this can go wrong
+# into an abort before any write: the unanchored search above fails with "at most 1
+# replacements expected, found 3", and a releaser who already renamed the heading by
+# hand — or deleted the standing one — fails the same way instead of shipping a
+# release whose entries are filed under the wrong heading.
+#
+# It cannot double-apply: Grove releases one package and cargo-release runs this
+# replacement once relative to *its* manifest directory. That directory is
+# `crates/grove` since `loop-crate-driver-k22` made the workspace root a bare
+# workspace, which is why the path below climbs two levels — the file it names is
+# the repository's one changelog, and cargo-release resolves it against the
+# released package rather than against the workspace. Written the old way
+# (`CHANGELOG.md`) the cut aborts with *unable to find file
+# crates/grove/CHANGELOG.md*, which is loud, but only at release time.
+#
+# Robust to an empty `## Unreleased` — a release of work already filed under a
+# version yields an empty `## v<next>` between the standing heading and the previous
+# release, which is correct and, more to the point, does not lose the standing
+# heading. The anchor is the heading, never the content beneath it.
+#
+# Verify a change here with `cargo release patch` (without `--execute`); the dry
+# run prints the replacement diff without cutting a release.
+pre-release-replacements = [
+  { file = "../../CHANGELOG.md", search = "^## Unreleased$", replace = "## Unreleased\n\n## v{{version}}", exactly = 1 },
+]

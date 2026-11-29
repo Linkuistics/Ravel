@@ -1,0 +1,40 @@
+flowchart TD
+  start["Start here:<br/>Claim relied on as evidence"]:::start
+  fresh{"Inputs + configuration<br/>match checked revisions?"}
+  stale["Refresh / reconcile;<br/>earlier check invalid"]
+  separate{"Verdict evidence protected<br/>or independent substitute?"}
+  source{"Claim authority?"}
+  derived["Checker: validate extraction<br/>scope + discrepancy control"]
+  code{"Declared claim:<br/>implementation exists?"}
+  replay["Checker: replay scenarios<br/>and correspondence"]
+  conform["Checker: use judged declaration;<br/>required vs permitted relations"]
+  mapping{"Claims supported?<br/>Known obligations covered?<br/>Views agree?"}
+  local{"Obligation assumes order,<br/>knowledge, concurrency<br/>or partial failure?"}
+  project["Designer/checker: project locals;<br/>challenge missing knowledge<br/>and implied behaviour"]
+  reason["Record scoped reason<br/>projection is inapplicable"]
+  answer["Scoped check results + limits"]
+  gaps["Record discrepancy or uncertainty;<br/>affected claim unsupported"]
+  loop["Return to loop:<br/>judge both verdicts or repair"]
+  start -->|1. Check freshness| fresh
+  fresh -->|No| stale
+  stale -->|Return for repair| loop
+  fresh -->|Yes| separate
+  separate -->|No| gaps
+  separate -->|Yes| source
+  source -->|Derived| derived
+  source -->|Declared| code
+  code -->|No| replay
+  code -->|Yes| conform
+  derived -->|2. Correspondence| mapping
+  replay -->|2. Correspondence| mapping
+  conform -->|2. Correspondence| mapping
+  mapping -->|No / unknown| gaps
+  mapping -->|Yes on stated scope| local
+  local -->|Yes, even without diagram| project
+  local -->|No| reason
+  project -->|3. No unresolved contradiction| answer
+  project -->|Missing / unrealised / unknown| gaps
+  reason -->|3. Record| answer
+  answer -->|4. Return evidence, not certification| loop
+  gaps -->|4. Preserve failures and unknowns| loop
+  classDef start fill:#17324d,color:#fff,stroke:#17324d,font-weight:bold

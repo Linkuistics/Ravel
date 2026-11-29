@@ -1,0 +1,21 @@
+flowchart TB
+  Caller["Start here: Grove caller
+leaf, mandate and result meanings"]:::start
+  Assets["Grove readable caller assets
+TypeScript for 1.x, Rhai for 2.x"]
+  Local["Grove shared job function
+ravel as a foreground or detached job"]
+  Ravel["Independent Ravel installation
+public session CLI boundary"]
+  Policy["Owner configuration and settings
+policy.ts on 1.x, config.rhai on 2.x"]
+  Child["Selected managed process"]
+  Caller -->|"1. Resolve absolute PATH and version"| Ravel
+  Caller -->|"2. Spawn public start-session"| Local
+  Local --> Ravel
+  Ravel -->|"3. Add configured directory hints, then evaluate"| Policy
+  Policy -.->|"Explicit ordinary imports"| Assets
+  Ravel -->|"4. Supervise with Ravel's own runner; Ravel alone cleans up"| Child
+  Child -.->|"5. end-session RESULT"| Ravel
+  Ravel -->|"6. Opaque stdout after cleanup"| Caller
+  classDef start fill:#163a57,color:#fff,stroke:#163a57,font-weight:bold

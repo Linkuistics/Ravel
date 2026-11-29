@@ -1,0 +1,28 @@
+flowchart TB
+  start["Start here<br/>Proposed choice"]:::start
+  scope["List material rivals and owed gaps<br/>Include qualifying received partial rows"]
+  funded{"Rivals and<br/>fallback funded?"}
+  stop["Stop qualification<br/>Keep evidence"]
+  inputs["For each rival and witness:<br/>validate joint row evidence"]
+  unknown{"Missing or<br/>stale evidence?"}
+  gap["Record gap<br/>Keep history"]
+  loss{"Dominance or known<br/>protected non-recovery?"}
+  blocked["Keep disadvantage"]
+  resolved{"Every protected row no worse;<br/>full pair resolved?"}
+  clear["No current blocker<br/>Keep comparator"]
+  unresolved["Keep unresolved gap"]
+  aggregate["Require every witness<br/>Keep blockers AND gaps"]
+  boundary["Apply boundary rules<br/>Adequacy discharge keeps gaps and blockers"]
+  event["Actual choice binds subject and obligation<br/>Correction preserves defective events<br/>Authority and witnesses checked separately"]
+  start -->|1| scope -->|2| funded
+  funded -->|No| stop
+  funded -->|Yes| inputs -->|3| unknown
+  unknown -->|Yes| gap -->|4a. Check independent evidence| loss
+  unknown -->|No| loss
+  loss -->|Yes| blocked -->|5a| aggregate
+  loss -->|No| resolved
+  resolved -->|Yes; preference if needed| clear -->|5b| aggregate
+  resolved -->|No| unresolved -->|5c| aggregate
+  aggregate -->|6| boundary
+  boundary -->|7. A proposal alone creates none| event
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

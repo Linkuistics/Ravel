@@ -1,0 +1,16 @@
+flowchart TB
+  start["Start here<br/>Declare claim, scope and permitted evidence<br/>Fund the work"]:::start
+  record["Keep premises and acquisition history<br/>Include contrary and abandoned outputs"]
+  check["Check required observations<br/>Scope, dependencies and disagreement<br/>Same standard for admission and defeat"]
+  supported{"Scoped derivation OR<br/>permitted labelled judgement?"}
+  gap["Named gap blocks affected verdict<br/>No inferred witness absence or clearance"]
+  joint["Map compatible constraints<br/>Product if unlinked<br/>Judged premises keep result judged"]
+  consistent{"Consistent and nonempty?<br/>Material disagreements resolved?"}
+  correction["Paid reconciliation<br/>Keep independent witnesses<br/>No favourable selection or vacuous proof"]
+  claim["Derive comparison at supported kind/scope<br/>Check all other verdict obligations<br/>No statistical guarantee supplied"]
+  start -->|1| record -->|2; paid check| check --> supported
+  supported -->|No or unresolved| gap
+  supported -->|Yes| joint -->|3| consistent
+  consistent -->|No or unknown| correction --> gap
+  consistent -->|Yes| claim
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

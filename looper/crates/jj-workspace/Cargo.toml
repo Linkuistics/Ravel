@@ -1,0 +1,44 @@
+[package]
+name = "jj-workspace"
+version.workspace = true
+edition.workspace = true
+description = "Resolve a Jujutsu workspace, refuse a working tree that is not one, and take a path-scoped commit"
+license.workspace = true
+repository.workspace = true
+# Inherited from the workspace root, whose comment carries the evidence: the
+# locked dependency graph cannot be parsed by a cargo below 1.85. This crate has
+# no dependencies of its own and would build far lower, but a member that
+# promises more than the workspace can deliver promises nothing.
+rust-version.workspace = true
+
+# **No dependencies, and that is the deliverable rather than an accident.** The
+# crate spawns `jj` and reads a directory; `std` does both. Errors are its own
+# opaque `Refusal` implementing `std::error::Error`, so a consumer using
+# `anyhow`, `thiserror` or nothing at all takes on nothing here — the same rule
+# `crates/ordinal-fs-tree` states for `EntryName::Err`.
+[dependencies]
+
+# `tempfile` is a *dev*-dependency, so no consumer inherits it. The interface
+# tests need a real jj repository per case, unique per run and removed
+# afterwards, and hand-rolling that is a worse version of a crate this workspace
+# already locks.
+[dev-dependencies]
+tempfile = "3.10"
+
+[lints]
+workspace = true
+
+# `cargo release` cuts *grove* (`crates/grove`), and `release.toml` configures
+# that cut. `release = false` here means no tag, no changelog section and no
+# publish of its own. It does **not** mean a frozen version: this crate takes
+# `version.workspace = true`, so a cut moves it with every other crate the
+# release ships — one workspace, one release version
+# (`docs/specs/module-decomposition.md`, decision 1).
+#
+# **This crate is not published on its own, and that is settled**
+# (`docs/RELEASING.md`, *One release, eight packages, one tag*): it ships inside
+# grove's cut, wearing grove's version, and no library member has a release lane
+# of its own. Removing this line does not reopen the question — it corrupts the
+# cut, which was measured rather than assumed.
+[package.metadata.release]
+release = false

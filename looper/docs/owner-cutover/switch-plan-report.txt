@@ -1,0 +1,541 @@
+program: 76ed17260bb1e0305c3011ec2c6d5eab171b1454a498a2a5e6ceef9cba090f7d
+plan: /Users/antony/Development/AgenticOrchestration/grove.gh-issue-25/docs/owner-cutover/switch-plan-draft.json (8679483c4127f59d94e30d20934292c6142492b3cf93ca9593cbafacfe2f475e)
+home: <OUT>/home
+writes, in plan order:
+  entry .claude/skills/grove: original efc6ef16bc9727d2f548cb723e03648613e9ea9670541502155fec835c331ef0; now its original
+    the switch deactivates it
+  entry .claude/skills/terminal-browser: original 5054d65d8b7232f832d533f95bd085d772d41a6c8148cd4f0ebca6a8aa325889; now its original
+    the switch deactivates it
+  entry .codex/skills/authoring-conventions: original 716a93cf8be1eec53fcd224acd689d49a700eb5dca0b74d5aa6a6c04acbabd5c; now its original
+    the switch deactivates it
+  entry .codex/skills/brainstorming: original e2b1b6cbd525823e5f203d2c1c78b14f24eb973e525d39611a8786c088bdb617; now its original
+    the switch deactivates it
+  entry .codex/skills/cli-tool-design: original 8e3aa8d35f095aa8ba062820256bd6d18ac2d4b2c8be25d3c302773fa9cc73a4; now its original
+    the switch deactivates it
+  entry .codex/skills/codebase-design: original f4c02a1a25c8ed352336ce526b6460c9b47c50912d9ac30050a70b9ff8679e1c; now its original
+    the switch deactivates it
+  entry .codex/skills/coding-style-bash: original 513ab3b08cb71e3ba6cfcea907f496865d92464637820e3dc8fa28cb6a20b8e2; now its original
+    the switch deactivates it
+  entry .codex/skills/coding-style-elixir: original fa6632bbd6108a8bf618b16d94de3e12e28f4886603d61dcc84c48a9792df5ca; now its original
+    the switch deactivates it
+  entry .codex/skills/coding-style-python: original 35f1d1b02cde9f1fcad9c6bd44bc3e927febbcb95173df7090163ad82f47377f; now its original
+    the switch deactivates it
+  entry .codex/skills/coding-style-rust: original cf29d1cd35b666854a5221afba26861d1a29d93b263211d8195b72e4cf05aeae; now its original
+    the switch deactivates it
+  entry .codex/skills/coding-style-swift: original 9982be19b88c5891faeba499c4f6aa86620c2c051123d2280ef390b9a397c331; now its original
+    the switch deactivates it
+  entry .codex/skills/coding-style-typescript: original 868669cf565957443f2ae64c996410c6e64b17177c7b66895aa9eec16214a3aa; now its original
+    the switch deactivates it
+  entry .codex/skills/configure-grove: original 6f81204059bdbb7352f53ad3c81c3fcac0fef45073718e44a526b593d2b756ce; now its original
+    the switch deactivates it
+  entry .codex/skills/decision-records: original eeb8d36a4122533e0f4519a296dd505b7c7fcce56182b748797f58962861319d; now its original
+    the switch deactivates it
+  entry .codex/skills/dispatching-parallel-agents: original d32097f268e69ee22202dd574be14d97a829397539d2e9de80d6999ccb4e8ae0; now its original
+    the switch deactivates it
+  entry .codex/skills/doubt-driven-development: original ea3001ed88186786a891f2c3528ccfd188e370938e9961f2dca85735deb96470; now its original
+    the switch deactivates it
+  entry .codex/skills/executing-plans: original 2d4cce373225d274a1efe80348f8b7108c07a255d3d5217e09b8fd6178063a75; now its original
+    the switch deactivates it
+  entry .codex/skills/finishing-a-development-branch: original 314abec9caef0745cd8838c8c2fabe0999e5d87527ff2e9c6f1dc6564e96d862; now its original
+    the switch deactivates it
+  entry .codex/skills/grove: original 7ca1329be12126b6271d6d06fdbc6ffa184d1c8a88a234987b3e30d0a271a8fc; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-art: original a8cd022ba14835000fa08e08833c3f966fe12f8287c995a6282da84bb3d169c2; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-combine-research: original 58f23c22412f1a73edc64b9453ac5715684d287c60283b3e8724d1763ceb4d6c; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-copy-edit: original d32f372643e112f76fed8e7ba6849deaa84b9359cfe168f50a09d7f8f8bde0e9; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-design: original 93629aeceaf0393c00c685674a95ff7210bf157ba0a6873781cb8381dbafe17b; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-draft: original 99e899c601a1166e6ca2b8d88a2ebe19c9a5578f352cadc5ed238d740af212aa; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-finish: original 36537738ec3de4c8697eeeaf62db7181da0f3df798aa1a9f6d82ee8a31ced5e4; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-impl: original c5d44f896664863bb99f768687a084a48a3c84fab4cbb60ff5fa62eac925e273; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-integrate-review-design: original 8a48b299b1d31ece2a53c5eab8f90f78d4b57d377d72779142b6a9432c4f72d8; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-integrate-review-impl: original 8dbb04dc94f158d7d16d62b86a471f12bb5f19c135a595530726684f9e8afa03; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-integrate-review-planning: original 4417db926445c2fbd5021480d21111a5b7ef2758093ebea5decb5cd316f30528; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-integrate-review-prototype: original fa576c932af7dd45979350ca780be37168ea8824fc3de5a4d5024dc61a22ca23; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-integrate-review-requirements: original 429b8b31d553b6794a892d5f3780ac6700fbda6bf6fc41c0920a965cd786ddd8; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-planning: original ac0f134540d9ff643adbf642f11a55a306223a1dd1edd3dd6fcc015797410cfa; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-proof: original 5fa38d2d99a3a0be992f0d2ebb960d1efe1051e807fd16338228411141a5e513; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-prototype: original 009129da2a8e477e3add8518834dd5ae74fd7026548b5e54a03ebc00957b824e; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-requirements: original b0f8acb2513bd2a89cef3960b2dcf407d97be51ef58472cdce6676849b0563c2; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-research-a: original 8017f2f906a398613c86f703ebf4a50cbbaf34d3441c2bc389937752d4e762f2; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-research-b: original cfac0df68664aaf5c7497f370d6c150ba5a2cfc16de096dbc1072a19a7a75f18; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-review-design: original 009d025c48d01b668528f402441802c0d80f1a821f04d18b8b3525ed2532d7d5; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-review-impl: original 42daf3886415b70f47f0bd23bf9f4db675968bd723673f97e1614877dcc88215; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-review-planning: original 93fc9dd35a98cd98958790c6db7552874fa89685c73f0752dda057d740810a2c; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-review-prototype: original f320e7fefc77bf17056a48f53bed3af4c05c7f3380b5aedc8b3ef2b521ff97fa; now its original
+    the switch deactivates it
+  entry .codex/skills/grove-review-requirements: original c15db027090a460de217357b7f97c393ebf744217c24360b134b60f628f41ed9; now its original
+    the switch deactivates it
+  entry .codex/skills/machine-environment: original 3fa4f12975fd59a6054225a95bd55c76684fd8825c2696a7cdc0d828cbc07aae; now its original
+    the switch deactivates it
+  entry .codex/skills/model-led-development: original 6d247e91be4e2ee0aba67f1d6d25164cd43705fe5e5bc5cdaa8393b01ad8fe13; now its original
+    the switch deactivates it
+  entry .codex/skills/receiving-code-review: original c47aee692bbadde84d9b45a72bd41d6b8a35b4b2a2b165872f4a0c0fd8300d36; now its original
+    the switch deactivates it
+  entry .codex/skills/requesting-code-review: original 171f0af343a4b71f61e5d4dd2a31d519c601e68ae698c3e88010675b3db692a7; now its original
+    the switch deactivates it
+  entry .codex/skills/simplify-project: original 2bb30896fef0dcd18a69e41d500dfb3455c648db1fc1ca9b6da3689081c60807; now its original
+    the switch deactivates it
+  entry .codex/skills/subagent-driven-development: original e572c6ec3eb7cabb3bd03ea30cd5d8b729f26671b9be9903b29c37b6cfaa5763; now its original
+    the switch deactivates it
+  entry .codex/skills/systematic-debugging: original b3a35193d5491c80aff3071f46856b9073f96e6b43e3ab20dac8c2e1fa2b9c5e; now its original
+    the switch deactivates it
+  entry .codex/skills/technical-communication: original 828d28ec41cdc97299aebd22a483fea7d1bc551be03ff5b3a37fc33ca3757ce5; now its original
+    the switch deactivates it
+  entry .codex/skills/terminal-browser: original 1d979cd966a65c9a622c1f6c7a6e77a7121d1843b9fb6e2be6e9acde0ffbbac0; now its original
+    the switch deactivates it
+  entry .codex/skills/test-driven-development: original 1fb41ac22bf5cdc1af75bb54cd0ee3a499d5d1f3a44315d36fd364f4c7d2c3ed; now its original
+    the switch deactivates it
+  entry .codex/skills/using-codebase-memory: original d05c04d1fbdcb2ee625b5018ca4c798c81ad7474d26b658692c1111b4ce6647d; now its original
+    the switch deactivates it
+  entry .codex/skills/using-git-worktrees: original 9048959480fb3b01833c239f56d263feeb951359e637b62b8fe7359308539ce3; now its original
+    the switch deactivates it
+  entry .codex/skills/using-jujutsu: original 389d5139948538263c1ccac0a049e4a8bffb29c8f321706317761d6c7acffd5d; now its original
+    the switch deactivates it
+  entry .codex/skills/using-superpowers: original 5027fd58886afb70585ab4791b8c334aa0ac785e5484b4795546b49a9f0484d9; now its original
+    the switch deactivates it
+  entry .codex/skills/using-testanyware: original 0f4a3f9d45d59838b503c9247d481a909b38aca85737b5b5a52c10a27b8a4138; now its original
+    the switch deactivates it
+  entry .codex/skills/verification-before-completion: original 056f50252084afbeae80d3f1443d9fe88b1988a6ea5c759ca2bbdf7360a4c9ea; now its original
+    the switch deactivates it
+  entry .codex/skills/writing-code-walkthroughs: original f154efea7b57cec5882a7c1ac430569b94140c2e3895a99d739c88320a983018; now its original
+    the switch deactivates it
+  entry .codex/skills/writing-plans: original 0fa51d3b5bc270b21ad11ddac53ecba40cbcbcb1b6513e536424c47920c81589; now its original
+    the switch deactivates it
+  entry .codex/skills/writing-skills: original ad646e336ec551eb8384f82ca1868bd6fc2d64472b9c8bfcd87b1b2e0c8f5d02; now its original
+    the switch deactivates it
+  entry .agents/skills/authoring-conventions: original 716a93cf8be1eec53fcd224acd689d49a700eb5dca0b74d5aa6a6c04acbabd5c; now its original
+    the switch deactivates it
+  entry .agents/skills/cli-tool-design: original 8e3aa8d35f095aa8ba062820256bd6d18ac2d4b2c8be25d3c302773fa9cc73a4; now its original
+    the switch deactivates it
+  entry .agents/skills/codebase-design: original f4c02a1a25c8ed352336ce526b6460c9b47c50912d9ac30050a70b9ff8679e1c; now its original
+    the switch deactivates it
+  entry .agents/skills/coding-style-bash: original 513ab3b08cb71e3ba6cfcea907f496865d92464637820e3dc8fa28cb6a20b8e2; now its original
+    the switch deactivates it
+  entry .agents/skills/coding-style-elixir: original fa6632bbd6108a8bf618b16d94de3e12e28f4886603d61dcc84c48a9792df5ca; now its original
+    the switch deactivates it
+  entry .agents/skills/coding-style-python: original 35f1d1b02cde9f1fcad9c6bd44bc3e927febbcb95173df7090163ad82f47377f; now its original
+    the switch deactivates it
+  entry .agents/skills/coding-style-rust: original cf29d1cd35b666854a5221afba26861d1a29d93b263211d8195b72e4cf05aeae; now its original
+    the switch deactivates it
+  entry .agents/skills/coding-style-swift: original 9982be19b88c5891faeba499c4f6aa86620c2c051123d2280ef390b9a397c331; now its original
+    the switch deactivates it
+  entry .agents/skills/coding-style-typescript: original 868669cf565957443f2ae64c996410c6e64b17177c7b66895aa9eec16214a3aa; now its original
+    the switch deactivates it
+  entry .agents/skills/configure-grove: original 6f81204059bdbb7352f53ad3c81c3fcac0fef45073718e44a526b593d2b756ce; now its original
+    the switch deactivates it
+  entry .agents/skills/decision-records: original eeb8d36a4122533e0f4519a296dd505b7c7fcce56182b748797f58962861319d; now its original
+    the switch deactivates it
+  entry .agents/skills/doubt-driven-development: original ea3001ed88186786a891f2c3528ccfd188e370938e9961f2dca85735deb96470; now its original
+    the switch deactivates it
+  entry .agents/skills/grove: original 7ca1329be12126b6271d6d06fdbc6ffa184d1c8a88a234987b3e30d0a271a8fc; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-art: original a8cd022ba14835000fa08e08833c3f966fe12f8287c995a6282da84bb3d169c2; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-combine-research: original 58f23c22412f1a73edc64b9453ac5715684d287c60283b3e8724d1763ceb4d6c; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-copy-edit: original d32f372643e112f76fed8e7ba6849deaa84b9359cfe168f50a09d7f8f8bde0e9; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-design: original 93629aeceaf0393c00c685674a95ff7210bf157ba0a6873781cb8381dbafe17b; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-draft: original 99e899c601a1166e6ca2b8d88a2ebe19c9a5578f352cadc5ed238d740af212aa; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-finish: original 36537738ec3de4c8697eeeaf62db7181da0f3df798aa1a9f6d82ee8a31ced5e4; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-impl: original c5d44f896664863bb99f768687a084a48a3c84fab4cbb60ff5fa62eac925e273; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-integrate-review-design: original 8a48b299b1d31ece2a53c5eab8f90f78d4b57d377d72779142b6a9432c4f72d8; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-integrate-review-impl: original 8dbb04dc94f158d7d16d62b86a471f12bb5f19c135a595530726684f9e8afa03; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-integrate-review-planning: original 4417db926445c2fbd5021480d21111a5b7ef2758093ebea5decb5cd316f30528; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-integrate-review-prototype: original fa576c932af7dd45979350ca780be37168ea8824fc3de5a4d5024dc61a22ca23; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-integrate-review-requirements: original 429b8b31d553b6794a892d5f3780ac6700fbda6bf6fc41c0920a965cd786ddd8; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-planning: original ac0f134540d9ff643adbf642f11a55a306223a1dd1edd3dd6fcc015797410cfa; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-proof: original 5fa38d2d99a3a0be992f0d2ebb960d1efe1051e807fd16338228411141a5e513; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-prototype: original 009129da2a8e477e3add8518834dd5ae74fd7026548b5e54a03ebc00957b824e; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-requirements: original b0f8acb2513bd2a89cef3960b2dcf407d97be51ef58472cdce6676849b0563c2; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-research-a: original 8017f2f906a398613c86f703ebf4a50cbbaf34d3441c2bc389937752d4e762f2; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-research-b: original cfac0df68664aaf5c7497f370d6c150ba5a2cfc16de096dbc1072a19a7a75f18; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-review-design: original 009d025c48d01b668528f402441802c0d80f1a821f04d18b8b3525ed2532d7d5; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-review-impl: original 42daf3886415b70f47f0bd23bf9f4db675968bd723673f97e1614877dcc88215; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-review-planning: original 93fc9dd35a98cd98958790c6db7552874fa89685c73f0752dda057d740810a2c; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-review-prototype: original f320e7fefc77bf17056a48f53bed3af4c05c7f3380b5aedc8b3ef2b521ff97fa; now its original
+    the switch deactivates it
+  entry .agents/skills/grove-review-requirements: original c15db027090a460de217357b7f97c393ebf744217c24360b134b60f628f41ed9; now its original
+    the switch deactivates it
+  entry .agents/skills/machine-environment: original 3fa4f12975fd59a6054225a95bd55c76684fd8825c2696a7cdc0d828cbc07aae; now its original
+    the switch deactivates it
+  entry .agents/skills/model-led-development: original 6d247e91be4e2ee0aba67f1d6d25164cd43705fe5e5bc5cdaa8393b01ad8fe13; now its original
+    the switch deactivates it
+  entry .agents/skills/quint-execute-spec: original 737689d355a22b7b1d29da63488cd5da75fd57da19368d041e19e988602b8a9e; now its original
+    the switch deactivates it
+  entry .agents/skills/quint-lang: original 7f2d1d6a1879441a56eaf6a0aefa3a1b82f455a0349251e642e9cfdb272bef48; now its original
+    the switch deactivates it
+  entry .agents/skills/quint-modeling: original e5a25fe1dca935c1b08a051774a5d3532cbcefe1ad88575050eabe33c51f5d31; now its original
+    the switch deactivates it
+  entry .agents/skills/simplify-project: original 2bb30896fef0dcd18a69e41d500dfb3455c648db1fc1ca9b6da3689081c60807; now its original
+    the switch deactivates it
+  entry .agents/skills/technical-communication: original 828d28ec41cdc97299aebd22a483fea7d1bc551be03ff5b3a37fc33ca3757ce5; now its original
+    the switch deactivates it
+  entry .agents/skills/terminal-browser: original 5054d65d8b7232f832d533f95bd085d772d41a6c8148cd4f0ebca6a8aa325889; now its original
+    the switch deactivates it
+  entry .agents/skills/using-codebase-memory: original d05c04d1fbdcb2ee625b5018ca4c798c81ad7474d26b658692c1111b4ce6647d; now its original
+    the switch deactivates it
+  entry .agents/skills/using-jujutsu: original 389d5139948538263c1ccac0a049e4a8bffb29c8f321706317761d6c7acffd5d; now its original
+    the switch deactivates it
+  entry .agents/skills/using-testanyware: original 0f4a3f9d45d59838b503c9247d481a909b38aca85737b5b5a52c10a27b8a4138; now its original
+    the switch deactivates it
+  entry .agents/skills/writing-code-walkthroughs: original f154efea7b57cec5882a7c1ac430569b94140c2e3895a99d739c88320a983018; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/authoring-conventions: original 1842b44852767bdcb3c6a479e68a8a163531dfb669f81e0c8eb59409c1708ff3; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/cli-tool-design: original db2d1574030e1fde8d9055cf3dfd6c125f7863ae690b6cfe14740f477968bd6f; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/codebase-design: original 61aead5ffe43eb4ccc1c118a27c8262d604aef9e56c6ac987f5e47aec5c5e7cb; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/coding-style-bash: original a2a00391cf51f181ee02dda804e74418c7a87420ac640f2269bdc5da669fd59b; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/coding-style-elixir: original 419008a35f59bfe563a021921112a6fe72ce3a0d8524bd6ed24a407d24852f80; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/coding-style-python: original a8c32f53427035d2caa6e0f43752f2aec4bb8222ed1bc7dfd58af99a60b46799; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/coding-style-rust: original 613223a939bb4ace16129eceae7cf8da86f625fae2beb26ce0e3b9ea70e4c07e; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/coding-style-swift: original 5921c973ccaf542cf21cfa4dc2e6247973bef329eab1b99bba307160a83939b3; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/coding-style-typescript: original fe4c2111d3c31d07de8bfa7dcd4263cc5f481ce48fc908aeb5b4d1904d40f3b5; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/configure-grove: original 2c93c5e858d3408251190dcc7780175cf510597e22738469f486a89bbd084292; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/decision-records: original 8ce3f3929e4e1d2cb96e74fe5caee1b211f9277cb37cbd93154f27abc1f9a708; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/doubt-driven-development: original 3e60f5003425424ac9f1ad7482e09430e2496da5bf2b1cd28d2e2b21dcd8bfbf; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove: original 1716e08f97d1d4c7bf9da1632e8ac0e9d34c02446f9365d31ee875299a364eff; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-art: original d68368aba8993c49ca84d6ba442b9d3c7234879618c64a4868a5a63db1782a46; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-combine-research: original b46e8eec402cf166268fdbd6648534fa7482cdae1c4bf46e4a092ad069125060; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-copy-edit: original c73e37b40b4036fb38dcb63891b57835fd808414d927672ea8b603323014f854; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-design: original f93034776b93a6a255c614103ff229dcb5790b120eef58a74c793d07ad5df1ac; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-draft: original 0c1509a6280d4f9d281656ff5ec5c22a8cb2b30c38dfa4be22f592069d68663f; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-finish: original 1c248e5c18792a846bc664ff0d412413d4b11edab0165a2e9aa89d0fd5abb594; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-impl: original 667f8fb6b9fd6b43632625e41925cb11b738f0077d0a0e00cfac57731f755eda; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-integrate-review-design: original 8842e0b531815f2189bbdb7b9516b0f43c06fe23f46982776ffa9d9744ee508a; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-integrate-review-impl: original 5eeb9ccb74ae8a629574e879d324434f779bc32f5b9e22ce11b5cb0ac6984c21; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-integrate-review-planning: original ceb8131c431ca0d2d1401a18e46c4bac0f4e8ebe07727e4f0cd5866186d664f3; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-integrate-review-prototype: original f67ff431059eda5f993bd5816dcb6f373332dc5d5e8a281146a6066634b55a51; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-integrate-review-requirements: original 3a502bde9faffb7a6654a6cd1bf96341e9bb0e412dbc99b6f0f3e7f1e029b5eb; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-planning: original 80eca62af033fe744c2270dc9254e7cb40dc3dbb8c53bb440979145ac3e5d0d3; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-proof: original d8199f004a5238464d9ad6dd677eee40d22783ef60a6052f6122c25ed168a911; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-prototype: original 2d287f5da35d54832c57fa039c986055b9ca51c499cd81707cd1e576bb5b4703; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-requirements: original 4760c7a1c56f20d47317d4f6aa8746a8b4a7549bd019597108d75959cf3bdaff; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-research-a: original 45bfc55edf347207244fb2ae533ad5a6f8d65992e5f75f9ef8f6275b4515ac99; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-research-b: original 9e0f9927566cd079974d5abddfaaf8e05df85a13654206f53b5d44e312a784db; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-review-design: original ac95d3ec21a14397720e2a80695e43cd58d7de887707c2dc191823da20fae66b; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-review-impl: original 40330193a06d2b39a5e0bd387078116c83650930ef38aaf23e9e94d12a38ccc5; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-review-planning: original e0f33b604bbb41403ffa6d20eb5f032e58ee1ddf35792dd1b0639b8a45782ba6; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-review-prototype: original 9326ef09bd9b16403fef2243ae70eb744fcdef9a0df343e23975706e31eb001f; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/grove-review-requirements: original c3081ef199260104ec20e7a54d15fbce51e5b2368a6840a0e89956aec0c22c25; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/machine-environment: original 9cbdefa87e53a0acf0356b4408041ee1185dfc414a4e5f0b939f7bba58b4acac; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/model-led-development: original b34458f7062c316f413b5158077379770345e8c27cd9cf8ced0ac1fd009ce601; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/simplify-project: original 1bbdca36e2a5d2134323a03d1bcca6908b8b9140a0ee1a344c7d3649ae30a9bb; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/technical-communication: original ed5b3ccbd1f7f4569c4c824a35491c03336ba7a7b216b5b704548f2ecef0a61e; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/using-codebase-memory: original e525955cfaa6ac62093a3da1163ae39059ad73d2795c627988832f7f8504f09d; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/using-jujutsu: original 48e5156686c87153ec60235ee733997accbf99120060674a32c351f6976740c4; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/using-testanyware: original ec763424d8080cd5b0b55997c8173447628e9db334c0578dfaab5e5de4c07368; now its original
+    the switch deactivates it
+  entry .pi/agent/skills/writing-code-walkthroughs: original 9269352b2107ae7d46e8de60cd8a1ea5e97b88ac0949f71458e1c3c029b1f979; now its original
+    the switch deactivates it
+  entry .pi/agent/extensions/technical-communication.ts: original f1bc4e4cbd71a4518608ac8fac0dba0d11266121c78a239d36e319fd12385213; now its original
+    the switch deactivates it
+  file .claude/settings.json: original 61201db353871cea7cf50c97826a23a0d97a816d2dd1a7abeab8cf7827457ede; now its original
+    set enabledPlugins.grove@linkuistics: now true, switched false
+    set enabledPlugins.linkuistics@linkuistics: now true, switched false
+    set enabledPlugins.testanyware@linkuistics: now true, switched false
+    set enabledPlugins.superpowers@claude-plugins-official: now true, switched false
+    set enabledPlugins.quint-llm-kit@quint-llm-kit: now true, switched false
+    set enabledPlugins.technical-communication-hooks@writing-hooks: now (absent), switched true
+    set enabledPlugins.guardrail@personal: now false, switched true
+  file .claude/plugins/known_marketplaces.json: original b292a05ef39ee9e131e52ed15fd5c232cfdeb33df3dd8f9a7cf0ccba3b4c6c31; now its original
+  file .claude/plugins/installed_plugins.json: original 68c86dada752cb476764ddb52eb3887379655ad03f002c045f49451219a5e760; now its original
+  file .config/ravel/settings.json: original b0fda62224cefb05af731020533a251c7747506cd0be7abec754d5931069c55a; now its original
+    set skills: now {"schemaVersion":1,"sources":[]}, switched {"mandatory":[{"path":"skills/using-superpowers/SKILL.md","source":"superpowers"}],"schemaVersion":1}
+restore order: .config/ravel/settings.json, .claude/plugins/known_marketplaces.json, .claude/plugins/installed_plugins.json, .claude/settings.json, .claude/skills/grove, .claude/skills/terminal-browser, .codex/skills/authoring-conventions, .codex/skills/brainstorming, .codex/skills/cli-tool-design, .codex/skills/codebase-design, .codex/skills/coding-style-bash, .codex/skills/coding-style-elixir, .codex/skills/coding-style-python, .codex/skills/coding-style-rust, .codex/skills/coding-style-swift, .codex/skills/coding-style-typescript, .codex/skills/configure-grove, .codex/skills/decision-records, .codex/skills/dispatching-parallel-agents, .codex/skills/doubt-driven-development, .codex/skills/executing-plans, .codex/skills/finishing-a-development-branch, .codex/skills/grove, .codex/skills/grove-art, .codex/skills/grove-combine-research, .codex/skills/grove-copy-edit, .codex/skills/grove-design, .codex/skills/grove-draft, .codex/skills/grove-finish, .codex/skills/grove-impl, .codex/skills/grove-integrate-review-design, .codex/skills/grove-integrate-review-impl, .codex/skills/grove-integrate-review-planning, .codex/skills/grove-integrate-review-prototype, .codex/skills/grove-integrate-review-requirements, .codex/skills/grove-planning, .codex/skills/grove-proof, .codex/skills/grove-prototype, .codex/skills/grove-requirements, .codex/skills/grove-research-a, .codex/skills/grove-research-b, .codex/skills/grove-review-design, .codex/skills/grove-review-impl, .codex/skills/grove-review-planning, .codex/skills/grove-review-prototype, .codex/skills/grove-review-requirements, .codex/skills/machine-environment, .codex/skills/model-led-development, .codex/skills/receiving-code-review, .codex/skills/requesting-code-review, .codex/skills/simplify-project, .codex/skills/subagent-driven-development, .codex/skills/systematic-debugging, .codex/skills/technical-communication, .codex/skills/terminal-browser, .codex/skills/test-driven-development, .codex/skills/using-codebase-memory, .codex/skills/using-git-worktrees, .codex/skills/using-jujutsu, .codex/skills/using-superpowers, .codex/skills/using-testanyware, .codex/skills/verification-before-completion, .codex/skills/writing-code-walkthroughs, .codex/skills/writing-plans, .codex/skills/writing-skills, .agents/skills/authoring-conventions, .agents/skills/cli-tool-design, .agents/skills/codebase-design, .agents/skills/coding-style-bash, .agents/skills/coding-style-elixir, .agents/skills/coding-style-python, .agents/skills/coding-style-rust, .agents/skills/coding-style-swift, .agents/skills/coding-style-typescript, .agents/skills/configure-grove, .agents/skills/decision-records, .agents/skills/doubt-driven-development, .agents/skills/grove, .agents/skills/grove-art, .agents/skills/grove-combine-research, .agents/skills/grove-copy-edit, .agents/skills/grove-design, .agents/skills/grove-draft, .agents/skills/grove-finish, .agents/skills/grove-impl, .agents/skills/grove-integrate-review-design, .agents/skills/grove-integrate-review-impl, .agents/skills/grove-integrate-review-planning, .agents/skills/grove-integrate-review-prototype, .agents/skills/grove-integrate-review-requirements, .agents/skills/grove-planning, .agents/skills/grove-proof, .agents/skills/grove-prototype, .agents/skills/grove-requirements, .agents/skills/grove-research-a, .agents/skills/grove-research-b, .agents/skills/grove-review-design, .agents/skills/grove-review-impl, .agents/skills/grove-review-planning, .agents/skills/grove-review-prototype, .agents/skills/grove-review-requirements, .agents/skills/machine-environment, .agents/skills/model-led-development, .agents/skills/quint-execute-spec, .agents/skills/quint-lang, .agents/skills/quint-modeling, .agents/skills/simplify-project, .agents/skills/technical-communication, .agents/skills/terminal-browser, .agents/skills/using-codebase-memory, .agents/skills/using-jujutsu, .agents/skills/using-testanyware, .agents/skills/writing-code-walkthroughs, .pi/agent/skills/authoring-conventions, .pi/agent/skills/cli-tool-design, .pi/agent/skills/codebase-design, .pi/agent/skills/coding-style-bash, .pi/agent/skills/coding-style-elixir, .pi/agent/skills/coding-style-python, .pi/agent/skills/coding-style-rust, .pi/agent/skills/coding-style-swift, .pi/agent/skills/coding-style-typescript, .pi/agent/skills/configure-grove, .pi/agent/skills/decision-records, .pi/agent/skills/doubt-driven-development, .pi/agent/skills/grove, .pi/agent/skills/grove-art, .pi/agent/skills/grove-combine-research, .pi/agent/skills/grove-copy-edit, .pi/agent/skills/grove-design, .pi/agent/skills/grove-draft, .pi/agent/skills/grove-finish, .pi/agent/skills/grove-impl, .pi/agent/skills/grove-integrate-review-design, .pi/agent/skills/grove-integrate-review-impl, .pi/agent/skills/grove-integrate-review-planning, .pi/agent/skills/grove-integrate-review-prototype, .pi/agent/skills/grove-integrate-review-requirements, .pi/agent/skills/grove-planning, .pi/agent/skills/grove-proof, .pi/agent/skills/grove-prototype, .pi/agent/skills/grove-requirements, .pi/agent/skills/grove-research-a, .pi/agent/skills/grove-research-b, .pi/agent/skills/grove-review-design, .pi/agent/skills/grove-review-impl, .pi/agent/skills/grove-review-planning, .pi/agent/skills/grove-review-prototype, .pi/agent/skills/grove-review-requirements, .pi/agent/skills/machine-environment, .pi/agent/skills/model-led-development, .pi/agent/skills/simplify-project, .pi/agent/skills/technical-communication, .pi/agent/skills/using-codebase-memory, .pi/agent/skills/using-jujutsu, .pi/agent/skills/using-testanyware, .pi/agent/skills/writing-code-walkthroughs, .pi/agent/extensions/technical-communication.ts
+inventory before: matches
+inventory after: differs at .claude/skills/grove, .claude/skills/terminal-browser, .codex/skills/authoring-conventions, .codex/skills/brainstorming, .codex/skills/cli-tool-design, .codex/skills/codebase-design, .codex/skills/coding-style-bash, .codex/skills/coding-style-elixir, .codex/skills/coding-style-python, .codex/skills/coding-style-rust, .codex/skills/coding-style-swift, .codex/skills/coding-style-typescript, .codex/skills/configure-grove, .codex/skills/decision-records, .codex/skills/dispatching-parallel-agents, .codex/skills/doubt-driven-development, .codex/skills/executing-plans, .codex/skills/finishing-a-development-branch, .codex/skills/grove, .codex/skills/grove-art, .codex/skills/grove-combine-research, .codex/skills/grove-copy-edit, .codex/skills/grove-design, .codex/skills/grove-draft, .codex/skills/grove-finish, .codex/skills/grove-impl, .codex/skills/grove-integrate-review-design, .codex/skills/grove-integrate-review-impl, .codex/skills/grove-integrate-review-planning, .codex/skills/grove-integrate-review-prototype, .codex/skills/grove-integrate-review-requirements, .codex/skills/grove-planning, .codex/skills/grove-proof, .codex/skills/grove-prototype, .codex/skills/grove-requirements, .codex/skills/grove-research-a, .codex/skills/grove-research-b, .codex/skills/grove-review-design, .codex/skills/grove-review-impl, .codex/skills/grove-review-planning, .codex/skills/grove-review-prototype, .codex/skills/grove-review-requirements, .codex/skills/machine-environment, .codex/skills/model-led-development, .codex/skills/receiving-code-review, .codex/skills/requesting-code-review, .codex/skills/simplify-project, .codex/skills/subagent-driven-development, .codex/skills/systematic-debugging, .codex/skills/technical-communication, .codex/skills/terminal-browser, .codex/skills/test-driven-development, .codex/skills/using-codebase-memory, .codex/skills/using-git-worktrees, .codex/skills/using-jujutsu, .codex/skills/using-superpowers, .codex/skills/using-testanyware, .codex/skills/verification-before-completion, .codex/skills/writing-code-walkthroughs, .codex/skills/writing-plans, .codex/skills/writing-skills, .agents/skills/authoring-conventions, .agents/skills/cli-tool-design, .agents/skills/codebase-design, .agents/skills/coding-style-bash, .agents/skills/coding-style-elixir, .agents/skills/coding-style-python, .agents/skills/coding-style-rust, .agents/skills/coding-style-swift, .agents/skills/coding-style-typescript, .agents/skills/configure-grove, .agents/skills/decision-records, .agents/skills/doubt-driven-development, .agents/skills/grove, .agents/skills/grove-art, .agents/skills/grove-combine-research, .agents/skills/grove-copy-edit, .agents/skills/grove-design, .agents/skills/grove-draft, .agents/skills/grove-finish, .agents/skills/grove-impl, .agents/skills/grove-integrate-review-design, .agents/skills/grove-integrate-review-impl, .agents/skills/grove-integrate-review-planning, .agents/skills/grove-integrate-review-prototype, .agents/skills/grove-integrate-review-requirements, .agents/skills/grove-planning, .agents/skills/grove-proof, .agents/skills/grove-prototype, .agents/skills/grove-requirements, .agents/skills/grove-research-a, .agents/skills/grove-research-b, .agents/skills/grove-review-design, .agents/skills/grove-review-impl, .agents/skills/grove-review-planning, .agents/skills/grove-review-prototype, .agents/skills/grove-review-requirements, .agents/skills/machine-environment, .agents/skills/model-led-development, .agents/skills/quint-execute-spec, .agents/skills/quint-lang, .agents/skills/quint-modeling, .agents/skills/simplify-project, .agents/skills/technical-communication, .agents/skills/terminal-browser, .agents/skills/using-codebase-memory, .agents/skills/using-jujutsu, .agents/skills/using-testanyware, .agents/skills/writing-code-walkthroughs, .pi/agent/skills/authoring-conventions, .pi/agent/skills/cli-tool-design, .pi/agent/skills/codebase-design, .pi/agent/skills/coding-style-bash, .pi/agent/skills/coding-style-elixir, .pi/agent/skills/coding-style-python, .pi/agent/skills/coding-style-rust, .pi/agent/skills/coding-style-swift, .pi/agent/skills/coding-style-typescript, .pi/agent/skills/configure-grove, .pi/agent/skills/decision-records, .pi/agent/skills/doubt-driven-development, .pi/agent/skills/grove, .pi/agent/skills/grove-art, .pi/agent/skills/grove-combine-research, .pi/agent/skills/grove-copy-edit, .pi/agent/skills/grove-design, .pi/agent/skills/grove-draft, .pi/agent/skills/grove-finish, .pi/agent/skills/grove-impl, .pi/agent/skills/grove-integrate-review-design, .pi/agent/skills/grove-integrate-review-impl, .pi/agent/skills/grove-integrate-review-planning, .pi/agent/skills/grove-integrate-review-prototype, .pi/agent/skills/grove-integrate-review-requirements, .pi/agent/skills/grove-planning, .pi/agent/skills/grove-proof, .pi/agent/skills/grove-prototype, .pi/agent/skills/grove-requirements, .pi/agent/skills/grove-research-a, .pi/agent/skills/grove-research-b, .pi/agent/skills/grove-review-design, .pi/agent/skills/grove-review-impl, .pi/agent/skills/grove-review-planning, .pi/agent/skills/grove-review-prototype, .pi/agent/skills/grove-review-requirements, .pi/agent/skills/machine-environment, .pi/agent/skills/model-led-development, .pi/agent/skills/simplify-project, .pi/agent/skills/technical-communication, .pi/agent/skills/using-codebase-memory, .pi/agent/skills/using-jujutsu, .pi/agent/skills/using-testanyware, .pi/agent/skills/writing-code-walkthroughs, .pi/agent/extensions/technical-communication.ts
+native_assertions: .config/ravel/settings.json skills: holds
+native_assertions: .claude/settings.json enabledPlugins.grove@linkuistics: holds
+native_assertions: .claude/settings.json enabledPlugins.linkuistics@linkuistics: holds
+native_assertions: .claude/settings.json enabledPlugins.testanyware@linkuistics: holds
+native_assertions: .claude/settings.json enabledPlugins.superpowers@claude-plugins-official: holds
+native_assertions: .claude/settings.json enabledPlugins.quint-llm-kit@quint-llm-kit: holds
+native_assertions: .claude/settings.json enabledPlugins.technical-communication-hooks@writing-hooks: holds
+native_assertions: .claude/settings.json enabledPlugins.guardrail@personal: holds
+assertions: .config/ravel/settings.json skills: observed {"schemaVersion":1,"sources":[]}
+assertions: .claude/settings.json enabledPlugins.grove@linkuistics: observed true
+assertions: .claude/settings.json enabledPlugins.linkuistics@linkuistics: observed true
+assertions: .claude/settings.json enabledPlugins.testanyware@linkuistics: observed true
+assertions: .claude/settings.json enabledPlugins.superpowers@claude-plugins-official: observed true
+assertions: .claude/settings.json enabledPlugins.quint-llm-kit@quint-llm-kit: observed true
+assertions: .claude/settings.json enabledPlugins.technical-communication-hooks@writing-hooks: observed (absent)
+assertions: .claude/settings.json enabledPlugins.guardrail@personal: observed false
+assertions: .claude/skills/grove absent: observed "present"
+assertions: .claude/skills/terminal-browser absent: observed "present"
+assertions: .codex/skills/authoring-conventions absent: observed "present"
+assertions: .codex/skills/brainstorming absent: observed "present"
+assertions: .codex/skills/cli-tool-design absent: observed "present"
+assertions: .codex/skills/codebase-design absent: observed "present"
+assertions: .codex/skills/coding-style-bash absent: observed "present"
+assertions: .codex/skills/coding-style-elixir absent: observed "present"
+assertions: .codex/skills/coding-style-python absent: observed "present"
+assertions: .codex/skills/coding-style-rust absent: observed "present"
+assertions: .codex/skills/coding-style-swift absent: observed "present"
+assertions: .codex/skills/coding-style-typescript absent: observed "present"
+assertions: .codex/skills/configure-grove absent: observed "present"
+assertions: .codex/skills/decision-records absent: observed "present"
+assertions: .codex/skills/dispatching-parallel-agents absent: observed "present"
+assertions: .codex/skills/doubt-driven-development absent: observed "present"
+assertions: .codex/skills/executing-plans absent: observed "present"
+assertions: .codex/skills/finishing-a-development-branch absent: observed "present"
+assertions: .codex/skills/grove absent: observed "present"
+assertions: .codex/skills/grove-art absent: observed "present"
+assertions: .codex/skills/grove-combine-research absent: observed "present"
+assertions: .codex/skills/grove-copy-edit absent: observed "present"
+assertions: .codex/skills/grove-design absent: observed "present"
+assertions: .codex/skills/grove-draft absent: observed "present"
+assertions: .codex/skills/grove-finish absent: observed "present"
+assertions: .codex/skills/grove-impl absent: observed "present"
+assertions: .codex/skills/grove-integrate-review-design absent: observed "present"
+assertions: .codex/skills/grove-integrate-review-impl absent: observed "present"
+assertions: .codex/skills/grove-integrate-review-planning absent: observed "present"
+assertions: .codex/skills/grove-integrate-review-prototype absent: observed "present"
+assertions: .codex/skills/grove-integrate-review-requirements absent: observed "present"
+assertions: .codex/skills/grove-planning absent: observed "present"
+assertions: .codex/skills/grove-proof absent: observed "present"
+assertions: .codex/skills/grove-prototype absent: observed "present"
+assertions: .codex/skills/grove-requirements absent: observed "present"
+assertions: .codex/skills/grove-research-a absent: observed "present"
+assertions: .codex/skills/grove-research-b absent: observed "present"
+assertions: .codex/skills/grove-review-design absent: observed "present"
+assertions: .codex/skills/grove-review-impl absent: observed "present"
+assertions: .codex/skills/grove-review-planning absent: observed "present"
+assertions: .codex/skills/grove-review-prototype absent: observed "present"
+assertions: .codex/skills/grove-review-requirements absent: observed "present"
+assertions: .codex/skills/machine-environment absent: observed "present"
+assertions: .codex/skills/model-led-development absent: observed "present"
+assertions: .codex/skills/receiving-code-review absent: observed "present"
+assertions: .codex/skills/requesting-code-review absent: observed "present"
+assertions: .codex/skills/simplify-project absent: observed "present"
+assertions: .codex/skills/subagent-driven-development absent: observed "present"
+assertions: .codex/skills/systematic-debugging absent: observed "present"
+assertions: .codex/skills/technical-communication absent: observed "present"
+assertions: .codex/skills/terminal-browser absent: observed "present"
+assertions: .codex/skills/test-driven-development absent: observed "present"
+assertions: .codex/skills/using-codebase-memory absent: observed "present"
+assertions: .codex/skills/using-git-worktrees absent: observed "present"
+assertions: .codex/skills/using-jujutsu absent: observed "present"
+assertions: .codex/skills/using-superpowers absent: observed "present"
+assertions: .codex/skills/using-testanyware absent: observed "present"
+assertions: .codex/skills/verification-before-completion absent: observed "present"
+assertions: .codex/skills/writing-code-walkthroughs absent: observed "present"
+assertions: .codex/skills/writing-plans absent: observed "present"
+assertions: .codex/skills/writing-skills absent: observed "present"
+assertions: .agents/skills/authoring-conventions absent: observed "present"
+assertions: .agents/skills/cli-tool-design absent: observed "present"
+assertions: .agents/skills/codebase-design absent: observed "present"
+assertions: .agents/skills/coding-style-bash absent: observed "present"
+assertions: .agents/skills/coding-style-elixir absent: observed "present"
+assertions: .agents/skills/coding-style-python absent: observed "present"
+assertions: .agents/skills/coding-style-rust absent: observed "present"
+assertions: .agents/skills/coding-style-swift absent: observed "present"
+assertions: .agents/skills/coding-style-typescript absent: observed "present"
+assertions: .agents/skills/configure-grove absent: observed "present"
+assertions: .agents/skills/decision-records absent: observed "present"
+assertions: .agents/skills/doubt-driven-development absent: observed "present"
+assertions: .agents/skills/grove absent: observed "present"
+assertions: .agents/skills/grove-art absent: observed "present"
+assertions: .agents/skills/grove-combine-research absent: observed "present"
+assertions: .agents/skills/grove-copy-edit absent: observed "present"
+assertions: .agents/skills/grove-design absent: observed "present"
+assertions: .agents/skills/grove-draft absent: observed "present"
+assertions: .agents/skills/grove-finish absent: observed "present"
+assertions: .agents/skills/grove-impl absent: observed "present"
+assertions: .agents/skills/grove-integrate-review-design absent: observed "present"
+assertions: .agents/skills/grove-integrate-review-impl absent: observed "present"
+assertions: .agents/skills/grove-integrate-review-planning absent: observed "present"
+assertions: .agents/skills/grove-integrate-review-prototype absent: observed "present"
+assertions: .agents/skills/grove-integrate-review-requirements absent: observed "present"
+assertions: .agents/skills/grove-planning absent: observed "present"
+assertions: .agents/skills/grove-proof absent: observed "present"
+assertions: .agents/skills/grove-prototype absent: observed "present"
+assertions: .agents/skills/grove-requirements absent: observed "present"
+assertions: .agents/skills/grove-research-a absent: observed "present"
+assertions: .agents/skills/grove-research-b absent: observed "present"
+assertions: .agents/skills/grove-review-design absent: observed "present"
+assertions: .agents/skills/grove-review-impl absent: observed "present"
+assertions: .agents/skills/grove-review-planning absent: observed "present"
+assertions: .agents/skills/grove-review-prototype absent: observed "present"
+assertions: .agents/skills/grove-review-requirements absent: observed "present"
+assertions: .agents/skills/machine-environment absent: observed "present"
+assertions: .agents/skills/model-led-development absent: observed "present"
+assertions: .agents/skills/quint-execute-spec absent: observed "present"
+assertions: .agents/skills/quint-lang absent: observed "present"
+assertions: .agents/skills/quint-modeling absent: observed "present"
+assertions: .agents/skills/simplify-project absent: observed "present"
+assertions: .agents/skills/technical-communication absent: observed "present"
+assertions: .agents/skills/terminal-browser absent: observed "present"
+assertions: .agents/skills/using-codebase-memory absent: observed "present"
+assertions: .agents/skills/using-jujutsu absent: observed "present"
+assertions: .agents/skills/using-testanyware absent: observed "present"
+assertions: .agents/skills/writing-code-walkthroughs absent: observed "present"
+assertions: .pi/agent/skills/authoring-conventions absent: observed "present"
+assertions: .pi/agent/skills/cli-tool-design absent: observed "present"
+assertions: .pi/agent/skills/codebase-design absent: observed "present"
+assertions: .pi/agent/skills/coding-style-bash absent: observed "present"
+assertions: .pi/agent/skills/coding-style-elixir absent: observed "present"
+assertions: .pi/agent/skills/coding-style-python absent: observed "present"
+assertions: .pi/agent/skills/coding-style-rust absent: observed "present"
+assertions: .pi/agent/skills/coding-style-swift absent: observed "present"
+assertions: .pi/agent/skills/coding-style-typescript absent: observed "present"
+assertions: .pi/agent/skills/configure-grove absent: observed "present"
+assertions: .pi/agent/skills/decision-records absent: observed "present"
+assertions: .pi/agent/skills/doubt-driven-development absent: observed "present"
+assertions: .pi/agent/skills/grove absent: observed "present"
+assertions: .pi/agent/skills/grove-art absent: observed "present"
+assertions: .pi/agent/skills/grove-combine-research absent: observed "present"
+assertions: .pi/agent/skills/grove-copy-edit absent: observed "present"
+assertions: .pi/agent/skills/grove-design absent: observed "present"
+assertions: .pi/agent/skills/grove-draft absent: observed "present"
+assertions: .pi/agent/skills/grove-finish absent: observed "present"
+assertions: .pi/agent/skills/grove-impl absent: observed "present"
+assertions: .pi/agent/skills/grove-integrate-review-design absent: observed "present"
+assertions: .pi/agent/skills/grove-integrate-review-impl absent: observed "present"
+assertions: .pi/agent/skills/grove-integrate-review-planning absent: observed "present"
+assertions: .pi/agent/skills/grove-integrate-review-prototype absent: observed "present"
+assertions: .pi/agent/skills/grove-integrate-review-requirements absent: observed "present"
+assertions: .pi/agent/skills/grove-planning absent: observed "present"
+assertions: .pi/agent/skills/grove-proof absent: observed "present"
+assertions: .pi/agent/skills/grove-prototype absent: observed "present"
+assertions: .pi/agent/skills/grove-requirements absent: observed "present"
+assertions: .pi/agent/skills/grove-research-a absent: observed "present"
+assertions: .pi/agent/skills/grove-research-b absent: observed "present"
+assertions: .pi/agent/skills/grove-review-design absent: observed "present"
+assertions: .pi/agent/skills/grove-review-impl absent: observed "present"
+assertions: .pi/agent/skills/grove-review-planning absent: observed "present"
+assertions: .pi/agent/skills/grove-review-prototype absent: observed "present"
+assertions: .pi/agent/skills/grove-review-requirements absent: observed "present"
+assertions: .pi/agent/skills/machine-environment absent: observed "present"
+assertions: .pi/agent/skills/model-led-development absent: observed "present"
+assertions: .pi/agent/skills/simplify-project absent: observed "present"
+assertions: .pi/agent/skills/technical-communication absent: observed "present"
+assertions: .pi/agent/skills/using-codebase-memory absent: observed "present"
+assertions: .pi/agent/skills/using-jujutsu absent: observed "present"
+assertions: .pi/agent/skills/using-testanyware absent: observed "present"
+assertions: .pi/agent/skills/writing-code-walkthroughs absent: observed "present"
+assertions: .pi/agent/extensions/technical-communication.ts absent: observed "present"
+command inputs:
+  program /Users/antony/Development/AgenticOrchestration/grove.gh-issue-25/scripts/owner_switch.py: its planned digest
+  baseline instrument /Users/antony/.local/state/owner-switch/prepared/inventory.py: its planned digest
+  probe program /Users/antony/.local/state/owner-switch/prepared/owner_switch_probes.py: its planned digest
+  probe helper harness_trial.py /Users/antony/.local/state/owner-switch/prepared/harness_trial.py: its planned digest
+  staging runner file scripts/harness_trial.py /Users/antony/.local/state/owner-switch/prepared/staging/scripts/harness_trial.py: its planned digest
+  staging runner file scripts/harness-trials/builds.json /Users/antony/.local/state/owner-switch/prepared/staging/scripts/harness-trials/builds.json: its planned digest
+  staging runner file scripts/harness-trials/trial-launch.sh /Users/antony/.local/state/owner-switch/prepared/staging/scripts/harness-trials/trial-launch.sh: its planned digest
+  staging runner /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/staging_home.py /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_home.py: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/inventory.py /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/inventory.py: its planned digest
+  staging runner file docs/owner-cutover/settings-off.json /Users/antony/.local/state/owner-switch/prepared/staging/docs/owner-cutover/settings-off.json: its planned digest
+  staging runner file docs/owner-cutover/settings-staging.json /Users/antony/.local/state/owner-switch/prepared/staging/docs/owner-cutover/settings-staging.json: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/staging-cases/codebase-memory-mcp.json /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/codebase-memory-mcp.json: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/staging-cases/compaction.json /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/compaction.json: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/staging-cases/delegate.json /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/delegate.json: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/staging-cases/discovery.json /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/discovery.json: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/staging-cases/guidance-probe.json /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/guidance-probe.json: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/staging-cases/kind-skill.json /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/kind-skill.json: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/staging-cases/native-residue.json /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/native-residue.json: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/staging-cases/quint-mcp.json /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/quint-mcp.json: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/staging-cases/stale-copy.json /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/stale-copy.json: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/staging-cases/testanyware-vm.json /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/testanyware-vm.json: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/staging-cases/user-invoked-named.json /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/user-invoked-named.json: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/staging-cases/user-invoked.json /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/user-invoked.json: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/staging-cases/trees/kind-skill/01-planning--word-tools-k1.md /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/trees/kind-skill/01-planning--word-tools-k1.md: its planned digest
+  staging runner file docs/evaluations/owner-skill-delivery/staging-cases/trees/kind-skill/_BRIEF.md /Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/trees/kind-skill/_BRIEF.md: its planned digest
+  mac-check command /Users/antony/.local/bin/mac-check: its planned digest
+  mac-check helper /Users/antony/.local/lib/machine-config/check.py: its planned digest
+held Claude Code: 2.1.322 (Claude Code)
+commands:
+  step 3 inventory: /Users/antony/.local/share/mise/installs/python/3.15.1/bin/python3 -I .local/state/owner-switch/prepared/inventory.py
+  step 4 grove-release: /Users/antony/.local/share/mise/installs/python/3.15.1/bin/python3 -I /Users/antony/Development/AgenticOrchestration/grove.gh-issue-25/scripts/owner_switch.py gate 4
+  step 5 skill-formulae: /Users/antony/.local/share/mise/installs/python/3.15.1/bin/python3 -I /Users/antony/Development/AgenticOrchestration/grove.gh-issue-25/scripts/owner_switch.py gate 5
+  step 6 resolved-sources: /Users/antony/.local/share/mise/installs/python/3.15.1/bin/python3 -I /Users/antony/Development/AgenticOrchestration/grove.gh-issue-25/scripts/owner_switch.py gate 6
+  step 7 reader-evidence: /Users/antony/.local/share/mise/installs/python/3.15.1/bin/python3 -I /Users/antony/Development/AgenticOrchestration/grove.gh-issue-25/scripts/owner_switch.py gate 7
+  step 7 resolve-switched: /Users/antony/.local/share/mise/installs/python/3.15.1/bin/python3 -I .local/state/owner-switch/prepared/owner_switch_probes.py resolve --expect switched
+  step 7 claude-switched: /Users/antony/.local/share/mise/installs/python/3.15.1/bin/python3 -I .local/state/owner-switch/prepared/owner_switch_probes.py session --harness claude --route ravel
+  step 7 codex-switched: /Users/antony/.local/share/mise/installs/python/3.15.1/bin/python3 -I .local/state/owner-switch/prepared/owner_switch_probes.py session --harness codex --route ravel
+  step 8 mac-check: .local/bin/mac-check --only 'Owner skill switch'
+  step restore resolve-disabled: /Users/antony/.local/share/mise/installs/python/3.15.1/bin/python3 -I .local/state/owner-switch/prepared/owner_switch_probes.py resolve --expect disabled
+  step restore claude-native: /Users/antony/.local/share/mise/installs/python/3.15.1/bin/python3 -I .local/state/owner-switch/prepared/owner_switch_probes.py session --harness claude --route native
+  step restore codex-native: /Users/antony/.local/share/mise/installs/python/3.15.1/bin/python3 -I .local/state/owner-switch/prepared/owner_switch_probes.py session --harness codex --route native
+result: reported; nothing written

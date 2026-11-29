@@ -1,0 +1,18 @@
+flowchart TD
+  Start["Start here: required assessment<br/>Declare claim, frame and dependencies"]:::start
+  Roles["1. Preserve independent roles and origins<br/>Carrying work nominates no new choice"]
+  Scope{"2. Receipt can affect<br/>the named conclusion?"}
+  Required["3a. Include in assessment family<br/>Unknown dependence remains a gate"]
+  Independent["3b. Paid supported exclusion<br/>Current debt still owed for choice"]
+  Fund{"4. Owner allocates among required claims<br/>Entire claim family and<br/>affected closing / refresh fit?"}
+  Pause["Keep paid prefix and unresolved work<br/>Funded no-selection close or unclosed boundary"]
+  Complete["5. Record scoped assessment completion<br/>Origin witness may become supported"]
+  Choice["6. No choice qualification or complete exit<br/>Whole choice family still binds; no debt skipping"]
+  Start --> Roles --> Scope
+  Scope -->|Yes or unknown| Required
+  Scope -->|Supported independent| Independent
+  Required --> Fund
+  Independent --> Fund
+  Fund -->|No or unresolved gate| Pause
+  Fund -->|Yes and gates resolved| Complete --> Choice
+  classDef start fill:#172554,color:#ffffff,stroke:#172554,font-weight:bold;

@@ -1,0 +1,51 @@
+[package]
+name = "grove-llm"
+version.workspace = true
+edition.workspace = true
+description = "The verbs the LLM driving a grove session invokes mid-session"
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+# **A crate, not a `[[bin]]` target, and that is the whole point**
+# (`docs/specs/module-decomposition.md`, decision 1). A binary target inside
+# `grove-loop` that compiled that library's modules into itself could name the
+# items it keeps private, so *the binary is thin* would stop being
+# compiler-enforced. Here the compiler holds it: of `grove-loop`, this binary
+# can reach only what that crate chose to publish.
+#
+# It once depended on `grove` as well, because two of its concerns were the
+# driver's: the session-epoch admission every verb passes through, and the
+# just-in-time launch-template check `root-init` and the leaf-writing verbs made.
+# `loop-crate-driver-k22` moved both into `grove-loop`, and this manifest lost
+# that line with them — so `grove-loop` is now the whole of what this binary can
+# reach of grove.
+[[bin]]
+name = "grove-llm"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4", features = ["derive"] }
+grove-loop = { path = "../grove-loop" }
+jj-workspace = { path = "../jj-workspace" }
+
+[dev-dependencies]
+assert_cmd = "2.0"
+# `flock(2)` directly, so the lock-contention fixtures hold the tree lock from
+# outside the binary they are driving — the one thing no verb can be asked to do.
+libc = "0.2"
+# The store's `EntryName` trait, which `grove_loop::TaskName` implements: the
+# session-kind tests read a filename back through the same seam production does.
+ordinal-fs-tree = { path = "../ordinal-fs-tree", default-features = false }
+tempfile = "3.10"
+
+[lints]
+workspace = true
+
+# `cargo release` cuts *grove* (`crates/grove`) and nothing else. This binary
+# takes `version.workspace = true` and ships inside that cut; `release = false`
+# buys it no tag, no changelog section and no publish of its own, not a frozen
+# version (`docs/RELEASING.md`, *One release, eight packages, one tag*).
+[package.metadata.release]
+release = false

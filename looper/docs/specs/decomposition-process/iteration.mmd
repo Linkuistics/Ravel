@@ -1,0 +1,35 @@
+flowchart TB
+  start["Start here: declare campaign<br/>Scope, judge and hard bounds"]:::start
+  baseline{"Baseline, goal and exit<br/>already supported?"}
+  unchanged["Stop: no change needed<br/>State evidence and limits"]
+  plan["Plan this increment<br/>Assess carried claims first<br/>Renew choice qualification<br/>Fund rivals and fallback"]
+  generate["Register before generation<br/>Choose a consequential change"]
+  gate{"Receipt gates resolved<br/>and whole choice family funded?"}
+  compare["Qualify and compare<br/>Account for obligations"]
+  apply["Apply only with authority<br/>Establish transition safety"]
+  judge["Judge current inputs<br/>Two verdicts and completeness<br/>Apply receipt-class rules"]
+  close{"Current closing path fits<br/>work, marker and attempts?"}
+  unclosed["Stop: boundary unclosed<br/>No free record or authority"]
+  record["Publish actual disposition<br/>No selection or authorised choice<br/>Record limits and spend"]
+  exit{"Goal and exit supported?"}
+  met["Stop: exit met<br/>State scope and limits"]
+  bound{"Work and attempt bounds<br/>allow another increment?"}
+  unmet["Stop: unmet / undetermined<br/>Preserve selection and limits"]
+  next["Next declared iteration or reframe<br/>Keep roles; expire choice completion<br/>Within declared authority"]
+  start -->|1| baseline
+  baseline -->|Yes| unchanged
+  baseline -->|No / new design / evidence gap| plan
+  plan -->|2. Required work fits| generate
+  plan -->|Only independent required claims fit / none fit| close
+  generate -->|3| gate
+  gate -->|Yes| compare -->|4| apply -->|5| judge
+  gate -->|No: preserve valid earlier evidence| close
+  judge -->|6. Fresh attempt if required| close
+  close -->|No| unclosed
+  close -->|Yes| record -->|7| exit
+  exit -->|Yes| met
+  exit -->|No| bound
+  bound -->|No| unmet
+  bound -->|Yes| next
+  next -->|8| plan
+  classDef start fill:#172554,color:#fff,font-weight:bold,stroke:#172554

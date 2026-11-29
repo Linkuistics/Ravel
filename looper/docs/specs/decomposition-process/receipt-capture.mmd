@@ -1,0 +1,14 @@
+flowchart TB
+  start["Start here: receipt<br/>Protect closing funds"]:::start
+  capture{"Separate capture<br/>allocation fits?"}
+  envelope["Pay for source / order<br/>Keep prefix and unknown extent"]
+  close{"Permitted closing arm<br/>and full record fit?"}
+  disposition["Perform priced close<br/>Keep debt / unknowns distinct"]
+  unclosed["Unclosed<br/>Extent may be unrecorded"]
+  later["Reopening remains open<br/>No guaranteed handoff"]
+  start -->|1| capture
+  capture -->|Yes| envelope -->|2| close
+  capture -->|No: priced overflow marker only| close
+  close -->|Yes, with required marker| disposition
+  close -->|No| unclosed -->|3| later
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

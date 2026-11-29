@@ -1,0 +1,21 @@
+flowchart TD
+  start["Start here:<br/>Question + frame"]:::start
+  brief{"Starting from a brief?"}
+  problem["Designer: problem/control view<br/>before candidate evidence"]
+  record["Designer: discover and project<br/>scoped obligations"]
+  need{"Unclear relationship?"}
+  view["Designer: add focused view<br/>or reuse an existing one"]
+  check["Check claims + known omissions;<br/>obligations trigger local projection"]
+  compare["One frame + protected configuration;<br/>migration baseline and operational base"]
+  result["Evidence + unknowns<br/>back to the loop"]
+  start -->|1. Identify input| brief
+  brief -->|Yes| problem
+  brief -->|No| record
+  problem -->|2. Locate| record
+  record -->|3. Inspect| need
+  need -->|Yes| view
+  view -->|4. Link obligations| check
+  need -->|No extra view| check
+  check -->|5. Reconcile candidates| compare
+  compare -->|6. Return| result
+  classDef start fill:#17324d,color:#fff,stroke:#17324d,font-weight:bold

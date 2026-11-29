@@ -1,0 +1,201 @@
+schema = 1
+
+[book]
+id      = "overview"
+title   = "System overview"
+subject = "crates/grove"
+
+# The bare rule, with no exceptions at all: the crate's own manifest and every
+# Rust file under `src/`. `cli.rs` ends in a `#[cfg(test)] mod tests`, and that
+# module is inside a root and is reconstructed — the `inline-test-module`
+# exclusion class applies to a whole file named `tests.rs`, which this is not —
+# so this book carries no `[[corpus.add]]` and no `[[corpus.exclude]]`, and the
+# normative inventory in `docs/specs/walkthrough-books.md` records that
+# emptiness by giving the book no row.
+[corpus]
+include = [
+  "crates/grove/Cargo.toml",
+  "crates/grove/src/**/*.rs",
+]
+
+[[page]]
+file  = "README.md"
+id    = "contents"
+title = "System overview"
+role  = "contents"
+
+[[page]]
+file  = "01-orientation.md"
+id    = "orientation"
+title = "Orientation"
+role  = "chapter"
+slice = "compiler-held"
+
+[[page]]
+file  = "02-the-surface.md"
+id    = "the-surface"
+title = "The surface"
+role  = "chapter"
+slice = "no-arguments"
+
+[[page]]
+file  = "03-three-steps.md"
+id    = "three-steps"
+title = "Lifecycle startup"
+role  = "chapter"
+slice = "one-call"
+
+[[page]]
+file  = "04-proving-a-negative.md"
+id    = "proving-a-negative"
+title = "Proving a negative"
+role  = "chapter"
+slice = "closure-proved"
+
+[[page]]
+file  = "05-what-the-call-reaches.md"
+id    = "what-the-call-reaches"
+title = "What the call reaches"
+role  = "chapter"
+slice = "assembly"
+
+[[page]]
+file = "06-standalone-invocations.md"
+id = "standalone-invocations"
+title = "One isolated invocation"
+role = "chapter"
+slice = "isolated-invocation"
+
+[[page]]
+file  = "concept-index.md"
+id    = "concept-index"
+title = "Concept index"
+role  = "lookup"
+
+[[page]]
+file  = "source-index.md"
+id    = "source-index"
+title = "Source index"
+role  = "lookup"
+
+[[root]]
+id    = "source-crate-manifest"
+path  = "crates/grove/Cargo.toml"
+lines = 59
+
+[[root]]
+id    = "source-entry-point"
+path  = "crates/grove/src/main.rs"
+lines = 16
+
+[[root]]
+id    = "source-command-surface"
+path  = "crates/grove/src/cli.rs"
+lines = 208
+
+[[block]]
+id    = "manifest-thin-by-construction"
+root  = "source-crate-manifest"
+owner = "compiler-held"
+lines = "1-59"
+
+[[block]]
+id    = "entry-point-three-steps"
+root  = "source-entry-point"
+owner = "one-call"
+lines = "1-16"
+
+[[block]]
+id    = "surface-grammar"
+root  = "source-command-surface"
+owner = "no-arguments"
+lines = "1-66"
+
+[[block]]
+id    = "surface-resolve-lease-run"
+root  = "source-command-surface"
+owner = "one-call"
+lines = "67-125"
+
+[[block]]
+id    = "surface-closure-tests"
+root  = "source-command-surface"
+owner = "closure-proved"
+lines = "126-208"
+
+[[early-use]]
+symbols   = "`grove_loop::run`"
+first-use = "01-orientation.md#the-binary"
+owner     = "one-call"
+statement = "The loop's single entry point; bare lifecycle execution after its startup checks is behind this call."
+
+[[early-use]]
+symbols   = "`DriverLease`"
+first-use = "02-the-surface.md#the-imports"
+owner     = "one-call"
+statement = "The one-driver-per-working-tree claim, taken for the life of the process."
+
+[[early-use]]
+symbols   = "`LoopOutcome`"
+first-use = "02-the-surface.md#the-imports"
+owner     = "one-call"
+statement = "Why the loop stopped — the value that decides whether this process exits 0 or dies of a signal."
+
+[[early-use]]
+symbols   = "`Workspace`"
+first-use = "02-the-surface.md#the-imports"
+owner     = "one-call"
+statement = "A resolved jj working tree, produced once here and handed to both the lease and the loop."
+
+[guide]
+path    = "docs/USAGE.md"
+anchors = ["usage-viewing-tree", "usage-running-grove", "usage-tree-verbs", "usage-driver-lease", "usage-session-lifecycle"]
+
+[[glossary]]
+path    = "CONTEXT.md"
+anchors = ["driver-lease", "stated-vcs", "loop-control-channel", "guaranteed-core", "task-tree-scheme"]
+
+[[root]]
+id = "source-standalone"
+path = "crates/grove/src/standalone.rs"
+lines = 382
+
+[[block]]
+id = "standalone-invocation"
+root = "source-standalone"
+owner = "isolated-invocation"
+lines = "1-382"
+
+[[root]]
+id = "source-run-display"
+path = "crates/grove/src/run_display.rs"
+lines = 119
+
+[[block]]
+id = "standalone-display"
+root = "source-run-display"
+owner = "isolated-invocation"
+lines = "1-119"
+
+[[root]]
+id = "source-dispatch-lookup"
+path = "crates/grove/src/dispatch.rs"
+lines = 5
+
+[[block]]
+id = "dispatch-lookup"
+root = "source-dispatch-lookup"
+owner = "isolated-invocation"
+lines = "1-5"
+
+[[root]]
+id = "source-ravel-resolution"
+path = "crates/grove/src/dispatch/ravel.rs"
+lines = 434
+
+[[block]]
+id = "ravel-resolution"
+root = "source-ravel-resolution"
+owner = "isolated-invocation"
+lines = "1-434"
+

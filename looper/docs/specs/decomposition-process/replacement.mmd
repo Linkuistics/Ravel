@@ -1,0 +1,25 @@
+flowchart TD
+  start["Start here<br/>One process comparison record"]:::start
+  family["Close grouping scope<br/>Nominate concrete I / C / W routes"]
+  capacity{"Required family funded?<br/>R / F / N, work and attempts"}
+  gap["Return capacity gap<br/>Comparison incomplete"]
+  unit["Read each route contract<br/>Unit, mechanism, batch and order"]
+  bounds{"Oracle, state, consumers<br/>and coupling supported?"}
+  missing["Return scoped failure or gap<br/>No invented route evidence"]
+  costs["Recurring burden against fixed baseline<br/>Current investment against hard ceilings"]
+  scenarios["Retain D / P / E / X / RC / U<br/>Recompute labelled A and B scenarios"]
+  compare["Process records candidate verdicts<br/>Comparison completeness stays separate"]
+  carry["Accept any selection gaps explicitly<br/>Keep concern, frame and debt fundability"]
+  start -->|1| family
+  family -->|2| capacity
+  capacity -->|3a. Yes| unit
+  capacity -->|3b. No| gap
+  unit -->|4| bounds
+  bounds -->|5a. Supported| costs
+  bounds -->|5b. Failed or unknown| missing
+  costs -->|6| scenarios
+  scenarios -->|7| compare
+  gap --> compare
+  missing --> compare
+  compare -->|8. Behaviour support still required| carry
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

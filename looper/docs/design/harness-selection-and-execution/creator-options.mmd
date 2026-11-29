@@ -1,0 +1,17 @@
+flowchart LR
+  Q["Start here: review needs
+finishing creator's provider"]:::start
+  A["Chosen: committed inline receipt
+or explicit owner declaration
+Caller owns evidence and association"]
+  B["Rejected: Ravel store or run lookup
+Outside two-verb process boundary"]
+  C["Rejected: today's producer route
+Does not identify finishing selection"]
+  D["Rejected: separate receipt store
+Adds mutable paths and lifetimes"]
+  Q -->|"1"| A
+  Q -->|"2"| B
+  Q -->|"3"| C
+  Q -->|"4"| D
+  classDef start fill:#163a57,color:#fff,stroke:#163a57,font-weight:bold

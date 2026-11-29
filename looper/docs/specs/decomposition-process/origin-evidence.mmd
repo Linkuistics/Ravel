@@ -1,0 +1,17 @@
+flowchart TB
+  start["Start here<br/>Origin evidence changes<br/>Fund checking"]:::start
+  subject{"Origin and mapping<br/>supported?"}
+  current["Current claim or gap<br/>No origin substitution"]
+  items["Check dependencies and defeater strength<br/>Historical defect: withdraw justification<br/>Named support defect: unresolved blocker"]
+  forward["Forward-use limit<br/>Open affected current gap<br/>Keep historical support"]
+  consistent{"Survivors positively supported?<br/>Common joint rule and mapping"}
+  gap["Correct or retain gap<br/>Preserve history and<br/>independent witnesses"]
+  derive["Rejudge from survivors<br/>Witnesses and recovery<br/>Retain scoped or judged label"]
+  result["Straddling is uncertainty<br/>Acceptance check separate"]
+  start -->|1| subject
+  subject -->|No| current
+  subject -->|Yes| items -->|2| consistent
+  items -->|Forward-use effect| forward
+  consistent -->|No or unknown| gap
+  consistent -->|Yes| derive -->|3| result
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

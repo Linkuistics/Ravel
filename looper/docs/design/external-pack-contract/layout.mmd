@@ -1,0 +1,28 @@
+flowchart TB
+    A["Start here · A checkout of ResearchSkills<br/>at the commit of Grove's record"]
+    subgraph repo["Repository root · not delivered"]
+        direction TB
+        R1["LICENSE · README.md · Taskfile.yml · .cache/"]
+        subgraph src["plugins/research · source directory"]
+            direction TB
+            M[".claude-plugin/plugin.json<br/>name research, metadata only"]
+            C["conformance/rules.tsv<br/>rows that the pack's files own"]
+            subgraph kd["skills/ · kind directory, the only root"]
+                direction LR
+                K1["grove-research-a<br/>grove-research-b"]
+                K3["grove-combine-research"]
+                F["research-family<br/>family skill"]
+            end
+        end
+    end
+    KG[("Grove's private keg payload<br/>libexec/skill-sources/research")]
+    AL["Keg alias share/ravel/skills/research<br/>Relative directory symlink to the payload"]
+    RV["Ravel snapshot<br/>accepted by resourceDigest"]
+    V["claude plugin validate<br/>no route installs the manifest"]
+    A -->|1| repo
+    src -->|"2 Grove's release copies<br/>the source directory alone"| KG
+    KG -->|"3 exposed by"| AL
+    AL -->|"4 Ravel canonicalises, roots [skills]<br/>captures all but .git and .jj"| RV
+    M -.->|"pack check"| V
+    classDef start fill:#16354a,color:#fff,stroke:#16354a,font-weight:bold
+    class A start

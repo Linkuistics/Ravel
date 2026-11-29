@@ -1,0 +1,12 @@
+stateDiagram-v2
+  direction LR
+  %% Role-specific N costs deliberately live in the caption, not extra states.
+  [*] --> Inactive
+  state "No active choice role" as Inactive
+  state "Attached; unfinished" as Unfinished
+  state "Qualified for iteration and frame" as Qualified
+  Inactive --> Unfinished: Nominate or re-enter
+  Unfinished --> Qualified: Paid checks and funded choice family
+  Qualified --> Unfinished: New iteration or changed frame
+  Unfinished --> Inactive: Last role ends
+  Qualified --> Inactive: Last role ends

@@ -1,0 +1,30 @@
+flowchart TD
+  start["Start here<br/>Resolve carried work first<br/>Resume one comparison record"]:::start
+  route["One result or known identity<br/>Next kind shares the record"]
+  answer{"Answer and classification<br/>evidence consistent?"}
+  unknown["Reclassify or use unknown union<br/>No exclusions from contradiction"]
+  scope["Owner closes finite regroup scope<br/>Record unsearched groups and leads"]
+  reserve{"Whole required family funded?<br/>R / F / N, work and attempts"}
+  full["Register under lifetime N<br/>Read full contracts under F"]
+  fit["Fit by entry, tag and case<br/>Judge scope; retain material challenges"]
+  more{"Continue within bounds?"}
+  partial["Return incomplete<br/>Known shortfall: no family qualification"]
+  result["Return baseline and all registered variants<br/>Rejected or deferred never refunds N"]
+  owner["Process owns verdicts and choice<br/>Existing qualified choices need current evidence"]
+  start -->|1. Same record for all proposals| route
+  route -->|2a. Kind route| answer
+  route -->|2b. Known identity| scope
+  answer -->|3a. Yes| scope
+  answer -->|3b. Contradictory or disputed| unknown
+  unknown -->|4. Remaining allowances| scope
+  scope -->|5| reserve
+  reserve -->|6a. All allocations fit| full
+  reserve -->|6b. Insufficient| partial
+  full -->|7| fit
+  fit -->|8| more
+  more -->|9a. Next cursor, target or kind| route
+  more -->|9b. Ready| result
+  more -->|9c. Bound or unknown| partial
+  partial --> result
+  result -->|10| owner
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

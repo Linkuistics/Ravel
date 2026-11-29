@@ -1,0 +1,123 @@
+{
+  "title": "External pack contract \u2014 views",
+  "intro": "How a skill pack outside Grove's repository joins the methodology, with ResearchSkills as the first pack, and where the disputed assets of the remaining moves go. Graphs begin at Start here; numbered edges give the order of the steps.",
+  "groups": [
+    {
+      "id": "layout",
+      "title": "Layout",
+      "description": "One plugin layout for every pack: the plugin directory is the Ravel source directory and the Claude Code plugin root."
+    },
+    {
+      "id": "references",
+      "title": "References between skills",
+      "description": "Directed loads by bare name, inside one pack and across packs, and the outcome of a missing loaded skill."
+    },
+    {
+      "id": "conformance",
+      "title": "Conformance",
+      "description": "Each repository checks its own working tree against a pinned revision of the other, with Grove's runner and no copy."
+    },
+    {
+      "id": "distribution",
+      "title": "Distribution",
+      "description": "The native marketplace, the Ravel directory route and the manual installer, each from the published pack."
+    },
+    {
+      "id": "membership",
+      "title": "Pack membership",
+      "description": "The membership decisions of pack-membership-k171: the format files, the always-on hooks, the asset rule and the proof that each move owes."
+    }
+  ],
+  "discussion": {
+    "title": "Homebrew installs the packs",
+    "status": "Proposed by homebrew-delivery-design-k216 on 2026-11-06. It applies the human's decisions of skill-marketplace-decision-k201",
+    "summary": "Grove's record plugins/packs.json names each pack's commit, check:packs reads it, and Grove's release copies each source directory into the keg. No marketplace lists a pack, and no installer links a skill.",
+    "diagramIds": [
+      "distribution",
+      "layout",
+      "conformance",
+      "membership-boundaries",
+      "membership-hooks"
+    ],
+    "updatedDiagrams": [
+      {
+        "id": "distribution",
+        "summary": "Replaced the three routes with one: Grove's record, check:packs, the release archive, the keg and the Ravel source record."
+      },
+      {
+        "id": "layout",
+        "summary": "The release copies the source directory into the keg, and Ravel reads the copy. The manifest stays as metadata, and the plugin cache and the installer links go."
+      },
+      {
+        "id": "conformance",
+        "summary": "Grove's check reads plugins/packs.json in place of the marketplace."
+      },
+      {
+        "id": "membership-boundaries",
+        "summary": "The pruned marketplace step became homebrew-skill-delivery-k215, which proves the keg contents and the hook registration."
+      },
+      {
+        "id": "membership-hooks",
+        "summary": "Grove's keg, not WritingSkills, holds the Codex marketplace file writing-hooks."
+      }
+    ]
+  },
+  "diagrams": [
+    {
+      "id": "layout",
+      "group": "layout",
+      "title": "One source directory, copied into the keg",
+      "source": "layout.mmd",
+      "caption": "The formula stores the copied research source in libexec/skill-sources/research. A relative directory symlink under share exposes the intact payload. Ravel canonicalises the alias before capture. The manifest stays as metadata, and the repository root is outside the source."
+    },
+    {
+      "id": "edges",
+      "group": "references",
+      "title": "Directed loads of the research kinds",
+      "source": "edges.mmd",
+      "caption": "Amber nodes ship in ResearchSkills and blue nodes ship in core. Each research kind loads the spine across packs. The pair also loads its family skill inside the pack. A loaded skill that is absent sends the session to the launch prompt's rule."
+    },
+    {
+      "id": "conformance",
+      "group": "conformance",
+      "title": "Two checks, each against a pinned revision",
+      "source": "conformance.mmd",
+      "caption": "Grove checks its working tree against the pack commit that its record plugins/packs.json names. The pack checks its working tree against a recorded Grove commit from Grove's public remote, and runs that commit's runner."
+    },
+    {
+      "id": "distribution",
+      "group": "distribution",
+      "title": "From a published commit to a session",
+      "source": "distribution.mmd",
+      "caption": "The release archive preserves its source layout. The formula moves each source into private libexec storage and creates a relative directory symlink under share. Homebrew links that entry into the shared default directory. Ravel reads the intact source. Actual formula and shared-prefix acceptance remain required."
+    },
+    {
+      "id": "membership-formats",
+      "group": "membership",
+      "title": "The format files stay in the spine",
+      "source": "membership-formats.mmd",
+      "caption": "Blue nodes stay in core and amber nodes ship in DesignSkills. Every kind reaches the two format files through the spine. The craft skills deepen the formats, and the formats bind without them."
+    },
+    {
+      "id": "membership-hooks",
+      "group": "membership",
+      "title": "WritingSkills owns the always-on hooks",
+      "source": "membership-hooks.mmd",
+      "caption": "Each hooks plugin runs the scripts and sends the texts of the skill beside it, so no path crosses repositories. The owner's settings enable the Claude Code hooks plugin. A native user installs the ordinary writing plugin, and its dependency installs the same hooks plugin, so each hook has one declaration. Grove's keg holds the Codex marketplace file, which is not a part of the layer. guardrail stays a native-only plugin in PersonalSkills."
+    },
+    {
+      "id": "membership-asset-rule",
+      "group": "membership",
+      "title": "The asset rule, in order",
+      "source": "membership-asset-rule.mmd",
+      "caption": "The first test that matches decides. Each move classifies every Grove file that names its skills and records the result."
+    },
+    {
+      "id": "membership-boundaries",
+      "group": "membership",
+      "title": "The boundary that each move proves first",
+      "source": "membership-boundaries.mmd",
+      "caption": "Amber moves owe the proofs of a boundary beside the base proofs. Grey moves owe the base proofs and their own checks. The staging trials later run every source on both harnesses."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+flowchart TD
+  start["Start here:<br/>Outcome + spend limit"]:::start
+  observe["Scoped evidence"]
+  classify["Designer proposes;<br/>owner resolves"]
+  frame["Frame + oracle"]
+  enough{"Enough evidence?"}
+  loop["Return to process"]
+  gap["Gap + handoff"]
+  start -->|1. Observe| observe
+  observe -->|2. Decide| classify
+  classify -->|3. Protect| frame
+  frame -->|4. Check| enough
+  enough -->|Yes| loop
+  enough -->|No| gap
+  gap -.->|Allocation remains| observe
+  classDef start fill:#17324d,color:#fff,stroke:#17324d,font-weight:bold

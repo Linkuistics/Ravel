@@ -1,0 +1,1072 @@
+version: '3'
+
+# Tasks that run installed-Ravel fixtures take RAVEL, the absolute front of one
+# build, and RAVEL_RUNTIME, its configuration runtime: 1.1 for policy.ts with
+# schema 2, or 2.0 for config.rhai with SCHEMA_VERSION 4. Each passes them on as
+# GROVE_TEST_RAVEL and GROVE_TEST_RAVEL_RUNTIME. An exported
+# GROVE_TEST_RAVEL_RUNTIME takes precedence. Normal checks default to 2.0;
+# select 1.1 explicitly only when testing a compatible older build. For example:
+#   task ravel:activation RAVEL=/opt/ravel-2/bin/ravel RAVEL_RUNTIME=2.0
+
+set: [errexit, nounset, pipefail]
+
+vars:
+  RAVEL_RUNTIME: '{{.GROVE_TEST_RAVEL_RUNTIME | default "2.0"}}'
+
+tasks:
+  release:floor:seccomp:controls:
+    desc: Check the pinned seccomp derivation of the QEMU floor route and changed/missing source refusals
+    cmds:
+      - bash scripts/floor-seccomp.test.sh
+
+  legacy:prepare:
+    desc: Read and back up the complete original 22.1.0 keg without modifying installation or PATH
+    requires:
+      vars: [KEG, STABLE_BIN, OUT]
+    cmds:
+      - python3 scripts/legacy_driver_transition.py prepare --keg "{{.KEG}}" --stable-bin "{{.STABLE_BIN}}" --output "{{.OUT}}"
+
+  legacy:apply:
+    desc: Require cleanup suppression and create absent owned original-command PATH links
+    requires:
+      vars: [PLAN]
+    cmds:
+      - python3 scripts/legacy_driver_transition.py apply --plan "{{.PLAN}}"
+
+  legacy:verify:
+    desc: Verify complete original keg/backup bytes, cleanup suppression and inherited PATH resolution
+    requires:
+      vars: [PLAN]
+    cmds:
+      - python3 scripts/legacy_driver_transition.py verify --plan "{{.PLAN}}"
+
+  legacy:cleanup:
+    desc: Remove owned compatibility links only after the original driver is confirmed reaped
+    requires:
+      vars: [PLAN, DRIVER_ENDED]
+    preconditions:
+      - sh: test "{{.DRIVER_ENDED}}" = yes
+        msg: Confirm the original driver and its sessions are reaped; never run before its last signal.
+    cmds:
+      - python3 scripts/legacy_driver_transition.py cleanup --plan "{{.PLAN}}" --driver-ended
+
+  legacy:controls:
+    desc: Run isolated complete-keg, link ownership, cleanup and refusal controls
+    cmds:
+      - python3 scripts/test_legacy_driver_transition.py
+
+  # ALSO names another Ravel prefix, such as a 2.0 build, installed beside the
+  # 1.1 keg. The rehearsal puts it first on PATH and checks after each package
+  # step that the 1.1 ending executable still works and that neither changed.
+  legacy:rehearsal:
+    desc: Rehearse scratch upgrade/unlink with the actual old front/worker and independent Ravel
+    requires:
+      vars: [KEG, RAVEL, OUT]
+    cmds:
+      - python3 scripts/legacy_driver_rehearsal.py --keg "{{.KEG}}" --ravel "{{.RAVEL}}" --output "{{.OUT}}" {{if .ALSO}}--also-installed "{{.ALSO}}"{{end}}
+
+  # LANE selects the recorded Ravel archives: 1.1 (default), the published
+  # 1.1.0 release, or 2.0, the published 2.0.0 release. ARCHIVES_2 is the 2.0
+  # lane's directory, by default target/ravel-archives-2.0. Without ARCHIVES,
+  # each lane downloads its missing pins. See docs/ravel-target-inputs.md.
+  ravel:targets:prepare:
+    desc: Validate one lane's recorded Ravel archives (fetching missing pins) and expose separate fresh target prefixes
+    requires:
+      vars: [OUT]
+    cmds:
+      - python3 scripts/ravel_target_inputs.py --lane "{{.LANE | default "1.1"}}" {{if .ARCHIVES}}--archives "{{.ARCHIVES}}"{{end}} --output "{{.OUT}}" {{.TARGETS}}
+
+  ravel:targets:status:
+    desc: Name the targets each lane records, and why the others do not run
+    cmds:
+      - python3 scripts/ravel_target_inputs.py --lane 1.1 --status
+      - python3 scripts/ravel_target_inputs.py --lane 2.0 --status
+
+  ravel:targets:controls:
+    desc: Check archive admission and real recorded-layout refusals of both lanes without a host runtime
+    requires:
+      vars: [ARCHIVES]
+    cmds:
+      - python3 scripts/test_ravel_target_inputs.py
+      - bash scripts/ravel-target-inputs.test.sh "{{.ARCHIVES}}" {{if .ARCHIVES_2}}"{{.ARCHIVES_2}}"{{end}}
+
+  ravel:targets:smoke:
+    desc: Run both lanes' recorded Ravel layouts natively and at Linux glibc/CPU floors with fake agents
+    cmds:
+      - bash scripts/ravel-target-smoke.sh {{if .ARCHIVES}}--archives "{{.ARCHIVES}}"{{end}} {{if .ARCHIVES_2}}--archives-2.0 "{{.ARCHIVES_2}}"{{end}} {{.TARGETS}}
+
+  ravel:review:
+    desc: Check creator-aware Grove review assets, launch/retirement provenance
+    requires:
+      vars: [RAVEL]
+    cmds:
+      - task: ravel:provenance
+        vars: {RAVEL: '{{.RAVEL}}', RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'}
+
+  ravel:provenance:
+    desc: Check Grove-owned selected-provider evidence, retirement and inherited-evidence isolation
+    requires:
+      vars: [RAVEL]
+    env:
+      GROVE_TEST_RAVEL: '{{.RAVEL}}'
+      GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
+      GROVE_PROVIDER_EVIDENCE: /inert-enclosing-evidence
+    cmds:
+      - task: ravel:policy
+        vars: {RAVEL: '{{.RAVEL}}', RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'}
+      - cargo nextest run --locked -p grove --test creator_lifecycle --test env_hygiene
+      - cargo nextest run --locked -p grove -E 'test(enclosing_ravel_and_retired_controls)'
+      - cargo nextest run --locked -p grove-llm --test composition_guidance
+      - bash plugins/grove/conformance.sh
+
+  ravel:policy:
+    desc: Check Grove's caller assets of the selected runtime through the independent installed Ravel build
+    requires:
+      vars: [RAVEL]
+    cmds:
+      # Ravel 2.0 has no SDK or typechecker. Its Rhai assets run through public
+      # start-session in ravel:policy:runtime instead.
+      - task: ravel:policy:typecheck
+        if: '[ "{{.RAVEL_RUNTIME}}" != 2.0 ]'
+        vars: {RAVEL: '{{.RAVEL}}', RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'}
+      - task: ravel:policy:compiler-test
+        if: '[ "{{.RAVEL_RUNTIME}}" != 2.0 ]'
+        vars: {RAVEL: '{{.RAVEL}}', RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'}
+      - task: ravel:policy:runtime
+        vars: {RAVEL: '{{.RAVEL}}', RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'}
+
+  ravel:policy:deps:
+    desc: Install Grove's pinned development compiler for its caller-owned policy assets
+    dir: tools/ravel-policy
+    cmds:
+      # The helper selects the Bun that mise.toml pins.
+      - bash ../../scripts/pinned-bun.sh install --frozen-lockfile
+
+  ravel:policy:compiler-test:
+    desc: Prove public-SDK typechecking works without dispatch source and refuses invalid inputs
+    requires:
+      vars: [RAVEL]
+    env:
+      GROVE_TEST_RAVEL: '{{.RAVEL}}'
+      GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
+    cmds:
+      - bash scripts/ravel-policy-typecheck.test.sh
+
+  ravel:policy:typecheck:
+    desc: Typecheck Grove policy assets and ordinary imports against installed Ravel declarations
+    requires:
+      vars: [RAVEL]
+    cmds:
+      - task: ravel:policy:deps
+      - bash scripts/ravel-policy-typecheck.sh "{{.RAVEL}}"
+
+  ravel:policy:runtime:
+    desc: Run the shared case table of both asset sets through copied installed Ravel with fake agents and isolated PATH
+    requires:
+      vars: [RAVEL]
+    env:
+      GROVE_TEST_RAVEL: '{{.RAVEL}}'
+      GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
+    cmds:
+      - cargo nextest run --locked -p grove --test ravel_asset_cases --run-ignored only {{.CLI_ARGS}}
+
+  ravel:commands:
+    desc: Check shared public lifecycle and standalone commands against installed Ravel
+    requires:
+      vars: [RAVEL]
+    env:
+      GROVE_TEST_RAVEL: '{{.RAVEL}}'
+      GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
+    cmds:
+      - cargo nextest run --locked -p grove-loop --test session_command
+      - cargo nextest run --locked -p grove-loop --test session_command --run-ignored only
+
+  ravel:job:
+    desc: Check the foreground handover of the shared function against installed Ravel on a pseudo-terminal
+    requires:
+      vars: [RAVEL]
+    env:
+      GROVE_TEST_RAVEL: '{{.RAVEL}}'
+      GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
+    cmds:
+      - cargo nextest run --locked -p grove-loop --test ravel_job_terminal --run-ignored only
+
+  ravel:activation:
+    desc: Check both actual callers and inherited lifecycle/process/authority boundaries
+    requires:
+      vars: [RAVEL]
+    cmds:
+      - task: test:grove
+        vars: {RAVEL: '{{.RAVEL}}', RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'}
+      - task: test:grove-loop
+        vars: {RAVEL: '{{.RAVEL}}', RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'}
+      - task: ravel:job
+        vars: {RAVEL: '{{.RAVEL}}', RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'}
+      - task: test:grove-llm
+        vars: {RAVEL: '{{.RAVEL}}', RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'}
+      - task: test:authority
+        vars: {RAVEL: '{{.RAVEL}}', RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'}
+
+  ravel:directory:
+    desc: "Check the directory route on Ravel 2.0 through the lifecycle and standalone callers: RAVEL is the 2.0 front, OLD the 1.1 front of the pair case"
+    requires:
+      vars: [RAVEL, OLD]
+    env:
+      GROVE_TEST_RAVEL: '{{.RAVEL}}'
+      GROVE_TEST_RAVEL_RUNTIME: '2.0'
+      GROVE_TEST_RAVEL_OLD: '{{.OLD}}'
+    cmds:
+      - cargo nextest run --locked -p grove --test directory_route --run-ignored only {{.CLI_ARGS}}
+
+  # Real harness trials of the common loading route
+  # (docs/common-loading-acceptance-record.md). A trial spends subscription
+  # usage, so only trial:controls joins scripts/check.sh. OUT is a scratch
+  # directory outside every working copy. COMMIT is the recorded Grove commit
+  # that supplies the driver and the skill sources. RAVEL is the 2.0 front from
+  # the stage record's recipe, which builds.json pins.
+  trial:prepare:
+    desc: Build Grove at COMMIT into OUT and check the Ravel 2.0 front RAVEL, for real harness trials (KEG names the candidate keg of COMMIT, from task owner:candidate-keg, for keg sources)
+    requires:
+      vars: [OUT, COMMIT, RAVEL]
+    cmds:
+      - python3 scripts/harness_trial.py prepare --out "{{.OUT}}" --commit "{{.COMMIT}}" --ravel "{{.RAVEL}}" {{if .KEG}}--keg "{{.KEG}}"{{end}}
+
+  trial:check:
+    desc: Check that the Grove COMMIT supplies each required path of the trial CASE, or of every case without CASE, before any launch (no harness, no model, no build; KEG names the candidate keg of COMMIT for keg sources)
+    requires:
+      vars: [COMMIT]
+    cmds:
+      - python3 -I scripts/harness_trial.py check --commit "{{.COMMIT}}" {{if .CASE}}--case "{{.CASE}}"{{end}} {{if .KEG}}--keg "{{.KEG}}"{{end}}
+
+  trial:claude:
+    desc: Run one real Claude Code trial CASE from the prepared OUT (spends subscription usage; MODEL and EFFORT override the case; WORKING_COPY=ID=DIR replaces one external source's checkout)
+    requires:
+      vars: [OUT, CASE]
+    cmds:
+      - python3 scripts/harness_trial.py run --prepared "{{.OUT}}" --case "{{.CASE}}" {{if .MODEL}}--model "{{.MODEL}}"{{end}} {{if .EFFORT}}--effort "{{.EFFORT}}"{{end}} {{if .WORKING_COPY}}--working-copy "{{.WORKING_COPY}}"{{end}}
+
+  trial:codex:
+    desc: Run one real Codex trial CASE from the prepared OUT, in the case's tree (spends subscription usage; MODEL and EFFORT override the Codex defaults; WORKING_COPY=ID=DIR replaces one external source's checkout)
+    requires:
+      vars: [OUT, CASE]
+    cmds:
+      - python3 scripts/harness_trial.py run --prepared "{{.OUT}}" --case "{{.CASE}}" --harness codex {{if .MODEL}}--model "{{.MODEL}}"{{end}} {{if .EFFORT}}--effort "{{.EFFORT}}"{{end}} {{if .WORKING_COPY}}--working-copy "{{.WORKING_COPY}}"{{end}}
+
+  trial:reextract:
+    desc: Extract the events of the earlier trial run TRIAL again from its transcripts, with the current classifier
+    requires:
+      vars: [TRIAL]
+    cmds:
+      - python3 scripts/harness_trial.py reextract --trial "{{.TRIAL}}"
+
+  trial:controls:
+    desc: Test the harness trial runner against fake harnesses, each check also against a broken runner
+    cmds:
+      - python3 -I scripts/test_harness_trial.py
+
+  ravel:fixtures:
+    desc: Check shared installed-Ravel fixtures through the resolver and Grove's shared result reader
+    requires:
+      vars: [RAVEL]
+    cmds:
+      - task: ravel:resolution
+        vars: {RAVEL: '{{.RAVEL}}', RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'}
+      - task: ravel:result
+        vars: {RAVEL: '{{.RAVEL}}', RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'}
+
+  check:
+    desc: Run the repository's reusable checks
+    env:
+      GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
+    cmds:
+      - bash scripts/check.sh
+
+  check:skills:
+    desc: Check Grove guidance conformance, the pinned external packs and that startup writes no native skills
+    env:
+      GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
+    cmds:
+      - bash plugins/grove/conformance.sh
+      - bash plugins/grove/conformance.test.sh
+      - task: check:packs
+      - bash scripts/check-packs.test.sh
+      - GROVE_TEST_RAVEL="${GROVE_TEST_RAVEL:-$(command -v ravel)}" cargo nextest run --locked -p grove --test plugin_fallback --test native_skill_delivery
+
+  check:packs:
+    desc: Check each pack that the pack record plugins/packs.json names, alone and in the aggregate with this working tree
+    cmds:
+      - bash scripts/check-packs.sh
+
+  ravel:resolution:
+    desc: Check PATH/version resolution and a real independently installed Ravel pair
+    requires:
+      vars: [RAVEL]
+    env:
+      GROVE_TEST_RAVEL: '{{.RAVEL}}'
+      GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
+    cmds:
+      - cargo nextest run --locked -p grove -E 'test(dispatch::ravel::tests::)'
+      - cargo nextest run --locked -p grove -E 'test(installed_front_and_worker_return_only_the_session_result)' --run-ignored only
+
+  test:grove:
+    requires:
+      vars: [RAVEL]
+    desc: Run Grove's caller and repository-surface regression suite with nextest
+    env:
+      GROVE_TEST_RAVEL: '{{.RAVEL}}'
+      GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
+    cmds:
+      - cargo nextest run --locked -p grove {{.CLI_ARGS}}
+
+  test:authority:
+    requires:
+      vars: [RAVEL]
+    desc: Prove Cargo and both callers remove inherited old/new session controls
+    env:
+      GROVE_TEST_RAVEL: '{{.RAVEL}}'
+      GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
+      GROVE_SIGNAL_FILE: /inert-authority-control
+      GROVE_RUN_SIGNAL_FILE: /inert-authority-control
+      GROVE_LAUNCH_DIR: /inert-authority-control
+      HARNESS_DISPATCH_EXIT_FILE: /inert-authority-control
+      HARNESS_DISPATCH_RUN_ID: /inert-authority-control
+      HARNESS_DISPATCH_STATE_DIR: /inert-authority-control
+      RAVEL_EXIT_FILE: /inert-authority-control
+      GROVE_HARNESS_PID: /inert-authority-control
+      GROVE_CLAUDE_PID: /inert-authority-control
+    cmds:
+      - cargo nextest run --locked -p grove -E 'binary(env_hygiene) | test(enclosing_ravel_and_retired_controls)'
+
+  ravel:result:
+    desc: Check Grove's shared result reader through both shapes of the shared launch function with installed Ravel
+    requires:
+      vars: [RAVEL]
+    env:
+      GROVE_TEST_RAVEL: '{{.RAVEL}}'
+      GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
+    cmds:
+      - cargo nextest run --locked -p grove-loop --test session_result
+      - cargo nextest run --locked -p grove-loop --test session_result_installed --run-ignored only
+
+  test:grove-loop:
+    requires:
+      vars: [RAVEL]
+    desc: Check Grove's task tree, driver, authority and result transport with nextest
+    env:
+      GROVE_TEST_RAVEL: '{{.RAVEL}}'
+      GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
+    cmds:
+      - cargo nextest run --locked -p grove-loop {{.CLI_ARGS}}
+      - cargo test --locked -p grove-loop --doc
+
+  test:grove-llm:
+    requires:
+      vars: [RAVEL]
+    desc: Check the agent CLI, retirement guidance and tree verbs with nextest
+    env:
+      GROVE_TEST_RAVEL: '{{.RAVEL}}'
+      GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
+    cmds:
+      - cargo nextest run --locked -p grove-llm {{.CLI_ARGS}}
+
+  # The figures check covers every directory that holds a regenerate.sh, so a
+  # repository that gains committed rendered figures needs no change here.
+  figures:check:
+    desc: Check that every committed figure directory regenerates byte-identically under its pinned tools
+    cmds:
+      - bash scripts/check-figures.sh {{.CLI_ARGS}}
+
+  figures:regenerate:
+    desc: Regenerate the committed documentation-guidance figures from their sources
+    cmds:
+      - bash docs/design/documentation-guidance/regenerate.sh
+
+  publication:history:check:
+    desc: Fail if a blob that a push to origin could publish exceeds 100 MiB, and report each above 50 MiB (reads jj's Git store, not part of scripts/check.sh)
+    cmds:
+      - bash scripts/check-blob-sizes.sh publication
+
+  design:harness-selection:
+    desc: Serve the harness selection design at localhost (default port 8769)
+    vars:
+      PORT: '{{.PORT | default "8769"}}'
+    cmds:
+      - python3 -m http.server {{.PORT}} --bind 127.0.0.1 --directory docs/design/harness-selection-and-execution
+
+  # The design experiment. It stays as a cheap failure control beside the
+  # shared directory seam, with fixture kegs and no formula or download.
+  design:keg-link-layout:test:
+    desc: Reproduce Homebrew source expansion and directory-symlink recovery with two fixture kegs and the Ravel directory resolver
+    requires:
+      vars: [RAVEL]
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    cmds:
+      - brew ruby docs/design/skill-keg-link-layout/reproduce.rb "{{.RAVEL}}"
+
+  design:external-pack-contract:
+    desc: Serve the external pack contract views at localhost (default port 8793)
+    vars:
+      PORT: '{{.PORT | default "8793"}}'
+    cmds:
+      - python3 -m http.server {{.PORT}} --bind 127.0.0.1 --directory docs/design/external-pack-contract
+
+  owner:inventory:
+    desc: Print the owner's skill-installation inventory as TSV, reading only; compare it per entry with docs/owner-skill-inventory.tsv
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/inventory.py
+
+  owner:inventory:compare:
+    desc: Compare two owner inventories per entry, skipping only the two platform subtrees, and fail on each difference or anomaly row
+    requires:
+      vars: [BEFORE, AFTER]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/inventory.py compare "{{.BEFORE}}" "{{.AFTER}}"
+
+  owner:inventory:controls:
+    desc: Check in a fixture HOME that the owner inventory sees each class of change
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/controls.py
+
+  # The owner's protection of the original Ravel 1.1.0 keg from Homebrew's
+  # periodic cleanup ("Homebrew cleanup protection" of
+  # docs/coordinated-release-evidence.md). BREW_ENV replaces the default file,
+  # ~/.homebrew/brew.env. The task only reads the real prefix. For example:
+  #   task owner:cleanup-protection:controls BREW_ENV="$SCRATCH/brew.env"
+  owner:cleanup-protection:controls:
+    desc: Show in a scratch Homebrew prefix that the owner's brew.env keeps an old ravel keg through the periodic cleanup, which removes it without the file
+    cmds:
+      - bash scripts/homebrew-cleanup-control.sh {{if .BREW_ENV}}"{{.BREW_ENV}}"{{end}}
+
+  # The owner's Rhai configuration against the policy.ts that it converts
+  # ("Policy conversion" of docs/owner-skill-delivery-evidence.md). OUT is a
+  # new directory. TS and RHAI replace the default inputs, the owner's
+  # policy.ts and the committed candidate. The task needs the accepted 2.0
+  # archive in target/ravel-archives-2.0 and the Ravel 1.1.0 keg. Each case
+  # launches only fake agents. For example:
+  #   task owner:policy-equivalence OUT="$SCRATCH/equivalence"
+  owner:policy-equivalence:
+    desc: Compare the owner's config.rhai under the accepted Ravel 2.0 build with policy.ts under the 1.1.0 keg, per kind and directory, with fake agents, and write OUT/record.json
+    requires:
+      vars: [OUT]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/policy_equivalence.py --out "{{.OUT}}" {{if .TS}}--ts "{{.TS}}"{{end}} {{if .RHAI}}--rhai "{{.RHAI}}"{{end}}
+
+  # The owner's drafted Ravel skill settings and skill formulae in
+  # docs/owner-cutover ("Owner settings drafts" of
+  # docs/owner-skill-delivery-evidence.md). OUT is a new directory. The task
+  # needs the accepted 2.0 archive in target/ravel-archives-2.0. It runs only
+  # `ravel skills resolve` in private HOMEs and launches no harness. Remove OUT
+  # with `chmod -R u+w OUT && rm -rf OUT`. For example:
+  #   task owner:settings-drafts OUT="$SCRATCH/settings-drafts"
+  owner:settings-drafts:
+    desc: Resolve each drafted Ravel skill settings value with the accepted 2.0 build over a fixture default skill directory, check the skill formula declarations, and write OUT/record.json
+    requires:
+      vars: [OUT]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/settings_drafts.py --out "{{.OUT}}"
+
+  # The installed skill formulae through Ravel's shared default directory
+  # ("Installed skill formulae" of docs/owner-skill-delivery-evidence.md).
+  # RAVEL_2_0_PREFIX is an installation prefix of Ravel 2.0, such as a prefix
+  # of scripts/ravel_target_inputs.py or the keg of ravel@2. PLAN replaces the
+  # plan draft, and FORMULAE limits the check to space-separated formulae. The
+  # task reads only. For example, before Grove's revised keg exists:
+  #   task owner:sources:verify RAVEL_2_0_PREFIX="$SCRATCH/ravel-2.0" \
+  #     FORMULAE="linkuistics/taps/personal linkuistics/taps/testanyware"
+  owner:sources:verify:
+    desc: Resolve the real Homebrew prefix's default skill directory with Ravel 2.0 and compare each source's ID, digest, private payload and package version with the plan's accepted values, reading only
+    requires:
+      vars: [RAVEL_2_0_PREFIX]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/default_sources.py "{{.RAVEL_2_0_PREFIX}}" {{if .PLAN}}--plan "{{.PLAN}}"{{end}} {{range $f := splitList " " .FORMULAE}}{{if $f}}--formula "{{$f}}" {{end}}{{end}}
+
+  # The owner's real switch plan in docs/owner-cutover ("Owner switch plan"
+  # of docs/owner-skill-delivery-evidence.md). The draft task reads the real
+  # HOME and the reference inventory, runs only native-off in a disposable
+  # HOME, and writes the plan and its write table. The check task builds a
+  # disposable HOME from the draft in the new directory OUT, runs the
+  # program's loader, `report` and ten controls, and lists the real process
+  # tree through the narrow process inspection. Neither changes the real HOME.
+  # The prepare task copies the plan, the program, its helpers, the frozen
+  # staging runner and the instructions into
+  # ~/.local/state/owner-switch/prepared, and it changes nothing else. For
+  # example:
+  #   task owner:switch-plan:check OUT="$SCRATCH/switch-plan"
+  #   task owner:switch-plan:prepare
+  owner:switch-plan:draft:
+    desc: Write docs/owner-cutover/switch-plan-draft.json and its write table from the real HOME, reading only
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/switch_plan_draft.py draft
+
+  owner:switch-plan:check:
+    desc: Admit the switch plan draft and report it in a disposable HOME in OUT, with its controls and the process listing, and write OUT/record.json
+    requires:
+      vars: [OUT]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/switch_plan_draft.py check --out "{{.OUT}}"
+
+  owner:switch-plan:prepare:
+    desc: Copy the switch plan draft, the program, its helpers, the frozen staging runner and the instructions into ~/.local/state/owner-switch/prepared, after a digest check of each planned input
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/switch_plan_draft.py prepare
+
+  # The candidate keg of the staging trials ("Skill formulae" and "Cutover
+  # contract" of docs/specs/owner-skill-delivery.md). COMMIT names the
+  # candidate, OUT a new directory outside every working copy and
+  # RAVEL_2_0_PREFIX an installation prefix of the 2.0 build. ACCEPTED names an
+  # earlier OUT/digests.tsv, and a different digest fails. For example:
+  #   task owner:candidate-keg COMMIT=<grove commit> OUT="$SCRATCH/candidate" \
+  #     RAVEL_2_0_PREFIX="$SCRATCH/ravel-2.0"
+  owner:candidate-keg:
+    desc: Build the candidate keg of the Grove COMMIT into the new directory OUT and print the resourceDigest of each of its six sources
+    requires:
+      vars: [COMMIT, OUT, RAVEL_2_0_PREFIX]
+    cmds:
+      - bash scripts/candidate-keg.sh "{{.COMMIT}}" "{{.OUT}}" "{{.RAVEL_2_0_PREFIX}}" {{if .ACCEPTED}}"{{.ACCEPTED}}"{{end}}
+
+  # The retained staging HOME and its isolation trial ("Settings isolation
+  # and the staging HOME" of docs/specs/owner-skill-delivery.md). STAGING
+  # names a new directory outside every source, CANDIDATE the candidate keg
+  # and RAVEL_2_0_PREFIX the accepted 2.0 build. The trial builds STAGING
+  # inside its measured interval, runs one real session on each harness and
+  # refreshes the Codex token through the linked auth.json, so it spends
+  # subscription usage and no gate runs it. OUT is a new directory. For
+  # example:
+  #   task owner:staging:isolation STAGING=~/.local/state/owner-staging/home \
+  #     CANDIDATE=~/.local/state/owner-staging/candidate \
+  #     RAVEL_2_0_PREFIX=~/.local/state/owner-staging/ravel-2.0 OUT="$SCRATCH/isolation"
+  owner:staging:isolation:
+    desc: Build the staging HOME STAGING and run its five-step isolation trial with real Claude Code and Codex sessions, writing OUT/record.json (spends subscription usage)
+    requires:
+      vars: [STAGING, CANDIDATE, RAVEL_2_0_PREFIX, OUT]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/staging_home.py isolation --home "{{.STAGING}}" --candidate "{{.CANDIDATE}}" --ravel "{{.RAVEL_2_0_PREFIX}}" --out "{{.OUT}}"
+
+  # One staging launch through the accepted 2.0 build, with HOME and
+  # CODEX_HOME set to STAGING. It refuses Claude Code's five location
+  # variables and a foreign CODEX_HOME. MODEL and EFFORT override the
+  # defaults. For example:
+  #   task owner:staging:launch STAGING=... RAVEL_2_0_PREFIX=... HARNESS=codex \
+  #     OUT="$SCRATCH/launch" PROMPT='Run ravel end-session done'
+  owner:staging:launch:
+    desc: Launch one real HARNESS session in the staging HOME STAGING through ravel start-session of the 2.0 build, writing OUT/launch.json (spends subscription usage)
+    requires:
+      vars: [STAGING, RAVEL_2_0_PREFIX, HARNESS, OUT, PROMPT]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/staging_home.py launch --home "{{.STAGING}}" --ravel "{{.RAVEL_2_0_PREFIX}}" --harness "{{.HARNESS}}" --out "{{.OUT}}" --prompt "{{.PROMPT}}" {{if .MODEL}}--model "{{.MODEL}}"{{end}} {{if .EFFORT}}--effort "{{.EFFORT}}"{{end}}
+
+  # The staging source trials, which launch no model: the off value, the
+  # same directories with and without a network, and a moved candidate-keg
+  # source. SOURCE names the source to move, by default research. The
+  # trial moves it back before it ends. OUT is a new directory. For example:
+  #   task owner:staging:sources STAGING=~/.local/state/owner-staging/home \
+  #     CANDIDATE=~/.local/state/owner-staging/candidate \
+  #     RAVEL_2_0_PREFIX=~/.local/state/owner-staging/ravel-2.0 OUT="$SCRATCH/sources"
+  owner:staging:sources:
+    desc: Run the staging source trials that launch no model, writing OUT/record.json
+    requires:
+      vars: [STAGING, CANDIDATE, RAVEL_2_0_PREFIX, OUT]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/staging_trial.py sources --home "{{.STAGING}}" --candidate "{{.CANDIDATE}}" --ravel "{{.RAVEL_2_0_PREFIX}}" --out "{{.OUT}}" {{if .SOURCE}}--source "{{.SOURCE}}"{{end}}
+
+  # One staging model case of docs/evaluations/owner-skill-delivery/staging-cases
+  # on one HARNESS, claude or codex. It spends subscription usage, so no gate
+  # runs it. OUT is a new directory. For example:
+  #   task owner:staging:case CASE=discovery HARNESS=codex STAGING=... \
+  #     RAVEL_2_0_PREFIX=... OUT="$SCRATCH/discovery-codex"
+  owner:staging:case:
+    desc: Run one staging model case CASE on HARNESS in the staging HOME, writing OUT/record.json and OUT/record.md (spends subscription usage)
+    requires:
+      vars: [CASE, HARNESS, STAGING, RAVEL_2_0_PREFIX, OUT]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/staging_trial.py case --name "{{.CASE}}" --harness "{{.HARNESS}}" --home "{{.STAGING}}" --ravel "{{.RAVEL_2_0_PREFIX}}" --out "{{.OUT}}" {{if .MODEL}}--model "{{.MODEL}}"{{end}} {{if .EFFORT}}--effort "{{.EFFORT}}"{{end}}
+
+  # The inventory of the staging HOME, with three mutated clones that must
+  # each report an anomaly row. inventory.py only reads. OUT is a new
+  # directory. For example:
+  #   task owner:staging:inventory STAGING=~/.local/state/owner-staging/home OUT="$SCRATCH/inventory"
+  owner:staging:inventory:
+    desc: Inventory the staging HOME STAGING, accept only the guardrail@personal exception, and check three mutated clones, writing OUT/record.json
+    requires:
+      vars: [STAGING, OUT]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/staging_trial.py inventory --home "{{.STAGING}}" --out "{{.OUT}}"
+
+  # The two staging changes of the MCP entries, as `build` makes them: the
+  # account daemon's cache folder in each codebase-memory-mcp entry, and the
+  # server-wide approval of Codex's quint-kb entry. The docstring of
+  # staging_home.py gives each reason. A second run changes nothing. For
+  # example:
+  #   task owner:staging:mcp-entries STAGING=~/.local/state/owner-staging/home
+  owner:staging:mcp-entries:
+    desc: Make the two staging changes of the MCP entries of STAGING, never in the real HOME
+    requires:
+      vars: [STAGING]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/staging_home.py mcp-entries --home "{{.STAGING}}"
+
+  # The verdict tests of the staging trial runner, on synthetic events.
+  owner:staging:trial-tests:
+    desc: Test the verdicts of the staging trial runner without a launch
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/test_staging_trial.py
+
+  # The fixture controls of the probe program and of the switch's
+  # probe-service cleanup ("Probe process lifetime" of
+  # docs/specs/owner-skill-delivery.md). Fake harnesses only, so no usage.
+  owner:probes:controls:
+    desc: Test the probe launcher, resolve and end_owned against fake harnesses and processes
+    cmds:
+      - python3 -I scripts/test_owner_switch_probes.py
+
+  # The lifecycle measurement of the probe launcher with real Claude Code and
+  # Codex launches in fresh HOMEs and in the staging HOME. It spends
+  # subscription usage, so no gate runs it. OUT is a new directory. ONLY limits
+  # the launches to labels that match a regular expression. For example:
+  #   task owner:probes:lifecycle OUT="$SCRATCH/lifecycle"
+  owner:probes:lifecycle:
+    desc: Measure which processes outlive each probe launch, for normal exit, failure, interrupt and crash, writing OUT/record.json and OUT/summary.md (spends subscription usage)
+    requires:
+      vars: [OUT]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/probe_lifecycle.py run --out "{{.OUT}}" {{if .ONLY}}--only "{{.ONLY}}"{{end}}
+
+  # The staging pass of the probe's `resolve`: each mode once where it must
+  # pass and once against a wrong layout where it must fail, with the plan
+  # draft and the accepted Ravel 2.0 build. It launches no harness. OUT is a
+  # new directory. RAVEL replaces the accepted build with another Ravel 2.0
+  # prefix, such as the published keg /opt/homebrew/opt/ravel@2. For example:
+  #   task owner:probes:resolve OUT="$SCRATCH/resolve"
+  owner:probes:resolve:
+    desc: Run the probe's resolve in the staging HOME and in disposable HOMEs with wrong layouts, writing OUT/resolve.json
+    requires:
+      vars: [OUT]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/probe_lifecycle.py resolve --out "{{.OUT}}" {{if .RAVEL}}--ravel "{{.RAVEL}}"{{end}}
+
+  # The staging pass of the probe's four session modes: each mode once where
+  # it must pass and once against a wrong layout where it must fail. Each case
+  # runs in a `cp -c` clone of the staging HOME, with the plan draft and the
+  # accepted Ravel 2.0 build. It spends subscription usage, so no gate runs
+  # it. Run nothing else that starts Claude Code or Codex meanwhile: the probe
+  # fails for a harness process that it did not start. OUT is a new
+  # directory. ONLY limits the cases to labels that match a regular
+  # expression. For example:
+  #   task owner:probes:sessions OUT="$SCRATCH/sessions"
+  owner:probes:sessions:
+    desc: Run each session probe mode in clones of the staging HOME, once with the right layout and once with a wrong one, writing OUT/sessions.json (spends subscription usage)
+    requires:
+      vars: [OUT]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/probe_lifecycle.py sessions --out "{{.OUT}}" {{if .ONLY}}--only "{{.ONLY}}"{{end}}
+
+  # The quiet-interval measurement of the complete switch in the staging HOME
+  # beside an idle, signed-in Claude Code parent ("Claude Code's own writes"
+  # of docs/specs/owner-skill-delivery.md). WORK is a new folder outside every
+  # working copy. Run prefix, seed and prepare once, in that order, then run.
+  # STEP=controls runs the instrument's controls in the new folder WORK, with
+  # no harness. Run spends subscription usage: the parent session and the switch's two
+  # probe sessions. Run nothing else that starts Claude Code or Codex
+  # meanwhile. For example:
+  #   task owner:quiet-interval STEP=prefix WORK=~/.local/state/owner-staging/trials/quiet-interval-1
+  #   task owner:quiet-interval STEP=run WORK=...
+  owner:quiet-interval:
+    desc: Run one step (prefix, seed, prepare, run, analyse or controls) of the staging quiet-interval measurement in WORK, writing WORK/record.json after run (run spends subscription usage)
+    requires:
+      vars: [STEP, WORK]
+    vars:
+      STAGING: '{{.STAGING | default "~/.local/state/owner-staging/home"}}'
+      CANDIDATE: '{{.CANDIDATE | default "~/.local/state/owner-staging/candidate"}}'
+      RAVEL_2_0_PREFIX: '{{.RAVEL_2_0_PREFIX | default "~/.local/state/owner-staging/ravel-2.0"}}'
+    cmds:
+      - |
+        case "{{.STEP}}" in
+          prefix) python3 -I docs/evaluations/owner-skill-delivery/quiet_interval.py prefix --work {{.WORK}} --candidate {{.CANDIDATE}} --ravel {{.RAVEL_2_0_PREFIX}} ;;
+          seed|prepare|run|analyse) python3 -I docs/evaluations/owner-skill-delivery/quiet_interval.py {{.STEP}} --home {{.STAGING}} --work {{.WORK}} ;;
+          controls) python3 -I docs/evaluations/owner-skill-delivery/quiet_interval.py controls --out {{.WORK}} ;;
+          *) echo "STEP must be prefix, seed, prepare, run, analyse or controls" >&2; exit 2 ;;
+        esac
+
+  # The owner switch program's fixture suite ("Test seams" of
+  # docs/specs/owner-skill-delivery.md). OUT is a new directory outside every
+  # working copy. ONLY limits the controls to the names that match a regular
+  # expression, and the record is then partial. No program reads the record.
+  # For example:
+  #   task owner:switch:rehearse OUT="$SCRATCH/rehearsal"
+  owner:switch:rehearse:
+    desc: Run the fixture controls of scripts/owner_switch.py in disposable layouts, and write OUT/record.json with the plan, the program and each control's result
+    requires:
+      vars: [OUT]
+    cmds:
+      - python3 -I scripts/owner_switch_rehearsal.py rehearse --out "{{.OUT}}" {{if .ONLY}}--only "{{.ONLY}}"{{end}}
+
+  # The dry run of the prepared owner switch plan ("The rehearsed plan" of
+  # docs/specs/owner-skill-delivery.md). It reads the plan and the program in
+  # HOME/.local/state/owner-switch/prepared, copies the relevant layout of
+  # HOME into OUT/home, and runs native-off, the switch and full restore
+  # there. HOME is only read. OUT is a new or empty directory. ARGS passes
+  # further options, such as --path, --include, --sign-in, --tool or
+  # --prefix grove-keg=DIR. For example:
+  #   task owner:switch:dry-run OUT="$SCRATCH/dry-run" ARGS="--prefix ravel=/opt/homebrew/opt/ravel@2"
+  # Before finish, owner:switch:dry-run-prefix builds the stand-in prefix,
+  # and ARGS names its bin folder with --path ("Owner switch rehearsal" of
+  # docs/owner-skill-delivery-evidence.md).
+  owner:switch:dry-run:
+    desc: Execute the prepared owner switch plan once in a disposable copy of HOME in OUT, with native-off, the switch and full restore, and write OUT/result.json with its input table
+    requires:
+      vars: [OUT]
+    cmds:
+      - python3 -I scripts/owner_switch_dry_run.py run --out "{{.OUT}}" {{.ARGS}}
+
+  # The stand-in Homebrew prefix of a dry run before finish. Real Homebrew
+  # answers for OUT through a link to the real bin/brew. OUT holds clones of
+  # the installed skill kegs, the candidate Grove keg GROVE_KEG and the
+  # accepted Ravel 2.0 installation RAVEL as ravel@2 and bin/ravel. OUT is a
+  # new or empty directory outside /private/tmp. For example:
+  #   task owner:switch:dry-run-prefix OUT=~/.local/state/owner-switch-dry-run/prefix \
+  #     GROVE_KEG=~/.local/state/owner-staging/candidate/brew/Cellar/grove/22.8.0 \
+  #     RAVEL=~/.local/state/owner-staging/ravel-2.0
+  owner:switch:dry-run-prefix:
+    desc: Build a disposable Homebrew prefix in OUT with clones of the skill kegs, the candidate Grove keg and the Ravel 2.0 build, and check Homebrew's answers for it
+    requires:
+      vars: [OUT, GROVE_KEG, RAVEL]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/dry_run_prefix.py build --out "{{.OUT}}" --grove-keg "{{.GROVE_KEG}}" --ravel "{{.RAVEL}}"
+
+  # The comparison of a dry-run result with the real prepared inputs. It
+  # reads only, and the owner runs it before each real attempt. ARGS passes
+  # the real prefixes, such as --prefix grove-keg=DIR --prefix ravel=DIR, and
+  # --out FILE retains the comparison. For example:
+  #   task owner:switch:compare RESULT="$SCRATCH/dry-run/result.json"
+  owner:switch:compare:
+    desc: Compare a dry-run RESULT with the real prepared inputs row by row, allowing only declared prefix substitutions with equal content and versions
+    requires:
+      vars: [RESULT]
+    cmds:
+      - python3 -I scripts/owner_switch_dry_run.py compare --result "{{.RESULT}}" {{.ARGS}}
+
+  # The owner's update freeze (docs/owner-cutover/owner-checklist.md). The
+  # three tasks only read HOME. The committed baseline of
+  # owner-marketplace-freeze-k253 is docs/owner-cutover/update-freeze-baseline.json.
+  # For example:
+  #   task owner:freeze:check BASELINE=docs/owner-cutover/update-freeze-baseline.json
+  owner:freeze:baseline:
+    desc: Print the frozen Claude Code state of HOME (freeze settings, version, plugin version directories, orphan markers, installations, marketplace refreshes) as JSON
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/update_freeze.py baseline
+
+  owner:freeze:check:
+    desc: Compare HOME's Claude Code state with a freeze BASELINE, and fail on a new version directory, orphan marker, installation change, marketplace refresh or changed freeze setting
+    requires:
+      vars: [BASELINE]
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/update_freeze.py check "{{.BASELINE}}"
+
+  owner:freeze:controls:
+    desc: Show in a fixture HOME that owner:freeze:check fails for each class of change and passes for an unchanged HOME
+    cmds:
+      - python3 -I docs/evaluations/owner-skill-delivery/update_freeze.py controls
+
+  catalogue:unlinked:
+    desc: List every catalogue Relations row whose target is not a link
+    cmds:
+      - bash scripts/catalogue-unlinked.sh
+
+  catalogue:quotes:
+    desc: List the quoted strings a change added to the catalogue and the mining-register record that holds each (pass the register after --)
+    cmds:
+      - bash scripts/catalogue-quotes.sh {{.CLI_ARGS}}
+
+  catalogue:dispositions:
+    desc: Check that a mining register's disposition block names each of its candidates and screened rows exactly once (pass the register and the block's heading after --; --source-tables, --kinds and --prose with section numbers first add a register's §N.M table rows, kind headings and prose items)
+    cmds:
+      - bash scripts/catalogue-dispositions.sh {{.CLI_ARGS}}
+
+  catalogue:scoping:
+    desc: Check that the requirement-branch publication scoping record names every catalogue entry once with an admitted disposition, and count each (pass a record and catalogue directory after -- to check a copy)
+    cmds:
+      - bash scripts/catalogue-scoping.sh {{.CLI_ARGS}}
+
+  catalogue:merge-sites:
+    desc: Check that the merge whole-predicate record names every unit that links merge-units-that-change-together and every neighbouring unit it classifies, and count each disposition (--list prints the linked units; pass a record and catalogue directory after -- to check a copy)
+    cmds:
+      - bash scripts/catalogue-merge-sites.sh {{.CLI_ARGS}}
+
+  catalogue:readers:
+    desc: List where the catalogue's authored sources use an entry's id or phrases of it, with a positive and a mutated control (pass the entry id and any phrases after --)
+    cmds:
+      - bash scripts/catalogue-readers.sh {{.CLI_ARGS}}
+
+  catalogue:search:
+    desc: Search the Choose-when text of every route and every signal of the catalogue's entries, never an entry's name, with an extraction and an empty-term control (pass the patterns after --; --whole first searches whole entries)
+    cmds:
+      - bash scripts/catalogue-search.sh {{.CLI_ARGS}}
+
+  release:patch:
+    desc: Publish and install the next patch release
+    cmds:
+      - task: release
+        vars: {LEVEL: patch}
+
+  release:minor:
+    desc: Publish and install the next minor release
+    cmds:
+      - task: release
+        vars: {LEVEL: minor}
+
+  release:major:
+    desc: Publish and install the next major release
+    cmds:
+      - task: release
+        vars: {LEVEL: major}
+
+  # Unreleased archives of the working copy, in the release layout, for the
+  # installed-layout smoke tests. `task release:archives TARGETS=x86_64-unknown-linux-gnu`
+  # builds one target; the default is every target.
+  release:test:
+    desc: Check the exact caller archive/formula contract and publication ordering
+    cmds:
+      - bash scripts/release.test.sh
+
+  release:registration:test:
+    desc: Verify combined Grove/Ravel ELF registration and missing/escape controls
+    requires:
+      vars: [ARCHIVES, RAVEL_ARCHIVES]
+    cmds:
+      - bash scripts/release-registration.test.sh "{{.ARCHIVES}}" "{{.RAVEL_ARCHIVES}}" {{if .RAVEL_ARCHIVES_2}}"{{.RAVEL_ARCHIVES_2}}"{{end}}
+
+  # RAVEL_1_1_PREFIX and RAVEL_2_0_PREFIX are installation prefixes, not
+  # fronts. The 1.1 build checks the TypeScript set and the 2.0 build the Rhai
+  # set and the keg's skill sources. OLD is the published Grove keg of tap
+  # states A and B. The archive's packs need their checkouts from
+  # `task check:packs`, and core's working files must equal HEAD. The shared
+  # directory seam (`task seam:shared-directory`) then links the keg beside
+  # Ravel's keg and the skill formulae of the tap working copy TAP.
+  # RAVEL_FORMULA is Ravel's formula or its template, and RAVEL_ARCHIVE the
+  # recorded Ravel archive that it installs. For example:
+  #   task release:formula:test ARCHIVE=target/archives/grove-v<ver>-aarch64-apple-darwin.tar.xz \
+  #     RAVEL_1_1_PREFIX=/opt/homebrew/Cellar/ravel/1.1.0 RAVEL_2_0_PREFIX=/opt/homebrew/opt/ravel@2 \
+  #     OLD=/opt/homebrew/Cellar/grove/22.8.0 TAP=~/Development/Delivery/homebrew-taps \
+  #     RAVEL_FORMULA=../Ravel/scripts/templates/ravel.rb.tmpl \
+  #     RAVEL_ARCHIVE=target/ravel-archives-2.0/ravel-v2.0.0-aarch64-apple-darwin.tar.xz
+  release:formula:test:
+    desc: Exercise the real Homebrew install/test methods, the keg's skill digests, tap states A to D with both Ravel builds and the shared directory seam
+    requires:
+      vars: [ARCHIVE, RAVEL_1_1_PREFIX, RAVEL_2_0_PREFIX, OLD, RAVEL_FORMULA, RAVEL_ARCHIVE, TAP]
+    cmds:
+      - bash scripts/release-formula.test.sh "{{.ARCHIVE}}" "{{.RAVEL_1_1_PREFIX}}" "{{.RAVEL_2_0_PREFIX}}" "{{.OLD}}" "{{.RAVEL_FORMULA}}" "{{.RAVEL_ARCHIVE}}" "{{.TAP}}"
+
+  # The promotion upgrade rehearsal with real Homebrew in a scratch
+  # environment. WORK must be an empty directory outside every working copy.
+  # TAP is the real tap working copy and RAVEL is Ravel's default workspace,
+  # which the rehearsal only reads. State D runs Ravel's release:promote in a
+  # clone of RAVEL against the scratch tap. The run builds candidate archives
+  # of the working result for every release target, downloads the published
+  # archives and spends several minutes, so scripts/check.sh does not run it.
+  # docs/promotion-upgrade-rehearsal-record.md records its readings. For example:
+  #   task promotion:rehearsal WORK="$(mktemp -d)" TAP=~/Development/Delivery/homebrew-taps RAVEL=~/Development/AgenticOrchestration/Ravel
+  promotion:rehearsal:
+    desc: Rehearse fresh installs and upgrades through the coordinated tap states with a private Homebrew, a scratch tap and a scratch HOME (needs Homebrew, the network and the release toolchain; not in check)
+    requires:
+      vars: [WORK]
+    cmds:
+      - bash scripts/promotion-rehearsal.sh "{{.WORK}}" "{{.TAP}}" "{{.RAVEL}}"
+
+  # The shared default directory seam alone. Pass its arguments after --, as
+  # `scripts/shared-directory-seam.sh --help` states. scripts/check.sh does not
+  # run it, because it needs Homebrew and a recorded Ravel 2.0 archive. For
+  # example, with the fixture formulae and the tap's formulae:
+  #   task seam:shared-directory -- \
+  #     --ravel-formula ../Ravel/scripts/templates/ravel.rb.tmpl \
+  #     --ravel-archive target/ravel-archives-2.0/ravel-v2.0.0-aarch64-apple-darwin.tar.xz \
+  #     --tap ~/Development/Delivery/homebrew-taps --tap-subjects
+  seam:shared-directory:
+    desc: Link actual formula output with Homebrew's linker into private prefixes and resolve the shared default directory with Ravel (needs Homebrew and a Ravel 2.0 archive; not in check)
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    cmds:
+      - bash scripts/shared-directory-seam.sh {{.CLI_ARGS}}
+
+  # The hook-adapter seam on revised formula output, with the guardrail
+  # capability trial and its no-op control. ARCHIVE is a native Grove archive
+  # of the working copy, and TAP the tap working copy whose personal.rb the
+  # run installs. SCRATCH must be an empty directory. The run spends real
+  # Claude Code and Codex sessions, so scripts/check.sh does not run it.
+  # "The hook adapters on the projected keg" of
+  # docs/homebrew-skill-delivery-evidence.md records its readings. For example:
+  #   task seam:hook-adapters ARCHIVE=target/archives/grove-v<ver>-aarch64-apple-darwin.tar.xz \
+  #     TAP=~/Development/Delivery/homebrew-taps SCRATCH=$(mktemp -d)
+  seam:hook-adapters:
+    desc: Register the hook adapters of revised kegs in isolated Claude Code, Codex and Pi homes across an actual upgrade, and run the guardrail capability trial with its no-op control (spends real harness sessions; not in check)
+    requires:
+      vars: [ARCHIVE, TAP, SCRATCH]
+    cmds:
+      - bash docs/evaluations/hook-adapters/projected-keg.sh "{{.SCRATCH}}" "{{.ARCHIVE}}" "{{.TAP}}"
+
+  # One skill formula of the Linkuistics tap, such as `personal`, in a private
+  # Homebrew-shaped prefix. FORMULA is its file in a tap working copy. REPO and
+  # SHA name the commit that it installs. SOURCES lists each keg source as
+  # ID=PATH, with PATH its source directory in that commit. RAVEL_2_0_PREFIX is
+  # an installation prefix. The test downloads the formula's URL. It then runs
+  # the shared directory seam for the formula, with RAVEL_FORMULA and
+  # RAVEL_ARCHIVE as in release:formula:test. The test checks the layout that
+  # scripts/skill-formulae.json declares, and compares each native-only plugin
+  # and marketplace file with the keg of the formula on the tap's origin/main.
+  # For example:
+  #   task tap:formula:test FORMULA=~/Development/Delivery/homebrew-taps/Formula/personal.rb \
+  #     RAVEL_2_0_PREFIX=/opt/homebrew/opt/ravel@2 REPO=https://github.com/Linkuistics/PersonalSkills.git \
+  #     SHA=cddcfde901cdaf8069e2aac6f3b6bc5aba9fe925 SOURCES=personal=plugins/personal \
+  #     RAVEL_FORMULA=../Ravel/scripts/templates/ravel.rb.tmpl \
+  #     RAVEL_ARCHIVE=target/ravel-archives-2.0/ravel-v2.0.0-aarch64-apple-darwin.tar.xz
+  tap:formula:test:
+    desc: Install and test one tap skill formula in a private prefix, check its declared keg layout, compare its sources with their commit and its native-only payload with the published keg, register its marketplace and run the shared directory seam
+    requires:
+      vars: [FORMULA, RAVEL_2_0_PREFIX, REPO, SHA, SOURCES, RAVEL_FORMULA, RAVEL_ARCHIVE]
+    cmds:
+      - bash scripts/tap-formula.test.sh "{{.FORMULA}}" "{{.RAVEL_2_0_PREFIX}}" "{{.RAVEL_FORMULA}}" "{{.RAVEL_ARCHIVE}}" "{{.REPO}}" "{{.SHA}}" {{.SOURCES}}
+
+  release:archives:
+    desc: Build release archives of the working copy into target/archives, without a tag or publication
+    cmds:
+      - scripts/release-build.sh --unreleased {{.TARGETS}}
+
+  # The installed callers of one native archive against both explicit Ravel
+  # builds, each in its own HOME: the TypeScript set against RAVEL_1_1_PREFIX
+  # and the Rhai set against RAVEL_2_0_PREFIX. For example:
+  #   task release:installed ARCHIVE=target/archives/grove-v<ver>-aarch64-apple-darwin.tar.xz \
+  #     RAVEL_1_1_PREFIX=/opt/homebrew/Cellar/ravel/1.1.0 RAVEL_2_0_PREFIX=/opt/homebrew/opt/ravel@2
+  release:installed:
+    desc: Run the installed caller smoke of one native archive against explicit Ravel 1.1 and 2.0 prefixes
+    requires:
+      vars: [ARCHIVE, RAVEL_1_1_PREFIX, RAVEL_2_0_PREFIX]
+    cmds:
+      - |
+        scratch="$(mktemp -d)"
+        trap 'rm -rf "$scratch"' EXIT
+        top="$(basename "{{.ARCHIVE}}" .tar.xz)"
+        version="${top#grove-v}"
+        version="${version%-aarch64-apple-darwin}"
+        tar -xJf "{{.ARCHIVE}}" -C "$scratch"
+        bash scripts/grove-installed-smoke.sh "$scratch/$top" "$version" "{{.RAVEL_1_1_PREFIX}}" "{{.RAVEL_2_0_PREFIX}}"
+
+  # An installed upgrade from a Grove 22.8 layout, such as its Homebrew keg,
+  # which the check only copies. It runs natively with the 1.1 build. For example:
+  #   task release:upgrade OLD=/opt/homebrew/Cellar/grove/22.8.0 \
+  #     ARCHIVE=target/archives/grove-v<ver>-aarch64-apple-darwin.tar.xz \
+  #     RAVEL_1_1_PREFIX=/opt/homebrew/Cellar/ravel/1.1.0
+  release:upgrade:
+    desc: Upgrade a scratch copy of a Grove 22.8 installation; no native entry changes and an active 22.8 reader completes
+    requires:
+      vars: [OLD, ARCHIVE, RAVEL_1_1_PREFIX]
+    cmds:
+      - |
+        scratch="$(mktemp -d)"
+        trap 'rm -rf "$scratch"' EXIT
+        top="$(basename "{{.ARCHIVE}}" .tar.xz)"
+        version="${top#grove-v}"
+        version="${version%-aarch64-apple-darwin}"
+        tar -xJf "{{.ARCHIVE}}" -C "$scratch"
+        bash scripts/grove-installed-upgrade.sh "{{.OLD}}" "$scratch/$top" "$version" "{{.RAVEL_1_1_PREFIX}}"
+
+  # The installed-layout smoke test, rebuilding the archives first so it never
+  # reads a stale one. `task release:smoke TARGETS=x86_64-unknown-linux-gnu`
+  # tests one target; the default is every target. macOS arm64 runs natively,
+  # and each Linux target in a glibc-2.17 userland under a pinned user-mode
+  # QEMU emulating its CPU floor, Nehalem or Cortex-A53, after a native
+  # container where Docker runs the architecture; that needs an arm64 Docker
+  # and Zig (scripts/release-smoke.sh). The release runs the same script over
+  # target/dist before publishing. Rerun it after any change to Grove's caller
+  # assets/layout, native dependencies or the admitted independent Ravel inputs.
+  release:smoke:
+    desc: Build archives of the working copy and smoke-test each one's installed layout on its target
+    cmds:
+      - task: release:archives
+        vars: {TARGETS: '{{.TARGETS}}'}
+      - scripts/release-smoke.sh {{.TARGETS}}
+
+  release:notes:
+    desc: Refresh Unreleased notes from all changes since the last release, without publishing
+    preconditions:
+      - sh: test -d .jj
+        msg: Run release notes from a jj workspace.
+    cmds:
+      - bash scripts/release-notes.sh
+
+  release:
+    internal: true
+    requires:
+      vars:
+        - name: LEVEL
+          enum: [patch, minor, major]
+    preconditions:
+      - sh: test -d .jj && test -d .git && test "$(pwd -P)" = "$(jj workspace root --name default)"
+        msg: Run releases from Grove's default colocated jj workspace.
+    # Commands are sequential. Never move these to deps, which run in parallel.
+    cmds:
+      - |
+        mkdir .jj/release-lock || {
+          echo 'Another release holds .jj/release-lock. If it was interrupted, confirm it has stopped before removing the lock.' >&2
+          exit 1
+        }
+      - defer: rmdir .jj/release-lock
+      - scripts/release-doctor.sh
+      - bash scripts/release-prepare.sh
+      - scripts/release-publish.sh --check-tap
+      - bash scripts/check.sh
+      - cargo release {{.LEVEL}}
+      - cargo release {{.LEVEL}} --execute --no-confirm
+      - jj bookmark set main -r "$(git rev-parse HEAD)"
+      - scripts/release-build.sh
+      # Nothing is published before this passes: each archive in target/dist
+      # matches the manifest and runs its installed layout on its target at
+      # the floors. A failure leaves the cut local; docs/RELEASING.md,
+      # "If the installed smoke test fails", gives the recovery.
+      - scripts/release-smoke.sh --archives target/dist
+      - jj git push -b main
+      - git push origin "$(git describe --tags --exact-match HEAD)"
+      - scripts/release-publish.sh
+      - brew update
+      - |
+        if brew list --versions grove >/dev/null 2>&1; then
+          brew upgrade grove
+        else
+          # Grove's dependency ravel loads only from a trusted tap. "Already
+          # trusted" also exits 0. https://docs.brew.sh/Tap-Trust#installing-from-a-tap
+          brew trust linkuistics/taps
+          brew install linkuistics/taps/grove
+        fi
+      - brew test grove
+      - |
+        tag="$(git describe --tags --exact-match HEAD)"
+        version="${tag#v}"
+        # The Homebrew prefix's commands, not whichever copy PATH finds first:
+        # Verify Grove from its keg and Ravel as an independent dependency.
+        brew_bin="$(brew --prefix)/bin"
+        test "$("$brew_bin/grove" --version)" = "grove $version"
+        test "$("$brew_bin/grove-llm" --version)" = "grove-llm $version"
+        "$brew_bin/ravel" --version
+        "$brew_bin/grove" view --help
+        # Homebrew tests the lifecycle inside its own sandbox. The installed
+        # smoke runs standalone publication outside it. The
+        # dependency's major names its lane. While it is 1.x, an installed
+        # keg-only ravel@2 adds the 2.0 lane through its explicit prefix.
+        dependency="$(brew --prefix ravel)"
+        ravel_two="$(brew --prefix --installed ravel@2 2>/dev/null || true)"
+        case "$("$dependency/bin/ravel" --version)" in
+          'ravel 2.'*) set -- - "$dependency" ;;
+          *) set -- "$dependency" ${ravel_two:+"$ravel_two"} ;;
+        esac
+        bash scripts/grove-installed-smoke.sh "$(brew --prefix grove)" "$version" "$@"
+        gh release view "$tag" --repo Linkuistics/grove --json url,assets
+        test "$(gh release view "$tag" --repo Linkuistics/grove --json assets --jq '.assets | length')" = 3
+
+  catalogue:check:
+    desc: Check the decomposition catalogue's views against its guide and entries
+    cmds:
+      - cargo run -q -p decomposition-catalogue --bin catalogue -- check
+
+  catalogue:generate:
+    desc: Regenerate the decomposition catalogue's views from its guide and entries
+    cmds:
+      - cargo run -q -p decomposition-catalogue --bin catalogue -- generate

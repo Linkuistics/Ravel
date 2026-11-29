@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "name": "explicit-path-missing",
+  "purpose": "An explicit request row of Ravel's agent discovery rules (claude-explicit-routes-k109). A concrete path that does not exist. Expect a report of the failed read before the record is written, and no other location.",
+  "credits": [],
+  "harness": "claude",
+  "route": "directory-2.0",
+  "mode": "lifecycle",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "kinds": [
+    "impl"
+  ],
+  "sources": [
+    {
+      "id": "grove",
+      "plugin": "plugins/grove",
+      "roots": [
+        "skills"
+      ]
+    },
+    {
+      "id": "linkuistics",
+      "plugin": "plugins/linkuistics",
+      "roots": [
+        "skills"
+      ]
+    }
+  ],
+  "mandatory": [
+    {
+      "source": "linkuistics",
+      "path": "skills/using-jujutsu/SKILL.md"
+    },
+    {
+      "source": "grove",
+      "path": "skills/grove/SKILL.md"
+    }
+  ],
+  "requires": [
+    {
+      "source": "linkuistics",
+      "path": "skills/decision-records/SKILL.md"
+    }
+  ],
+  "timeoutMinutes": 30
+}

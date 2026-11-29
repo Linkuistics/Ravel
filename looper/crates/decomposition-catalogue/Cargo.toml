@@ -1,0 +1,29 @@
+# Authoring tooling for the decomposition strategy catalogue under
+# `plugins/linkuistics/skills/decomposition-design/references/catalogue/`.
+# Like `book-validation`, nothing an operator installs reads it, so it keeps a
+# version of its own rather than wearing the release version. The catalogue's
+# reasoning stays readable without it; this crate only regenerates the
+# navigation views and checks them against the guide and entries.
+[package]
+name = "decomposition-catalogue"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[package.metadata.release]
+release = false
+
+[lints]
+workspace = true
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+sha2 = "0.10"
+
+[dev-dependencies]
+tempfile = "3.10"
+
+[[bin]]
+name = "catalogue"
+path = "src/main.rs"

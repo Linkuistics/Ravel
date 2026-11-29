@@ -1,0 +1,22 @@
+flowchart TB
+  start["Start here<br/>Closing receipt"]:::start
+  classify{"Paid receipt classification"}
+  new["Cancel substantive arm"]
+  annotation{"Inputs unchanged<br/>and annotation paid?"}
+  batch{"Conservative arm<br/>and full record fit?"}
+  same["Ordinary choice checks"]
+  conservative["No selection or discharge<br/>Keep debt; suspend claims"]
+  retry{"Fresh attempt fits?"}
+  fresh["New funded judgement"]
+  unclosed["Unclosed<br/>No continuation authority"]
+  start -->|1| classify
+  classify -->|Changed / unknown| new
+  classify -->|Optional / duplicate| annotation
+  new -->|2| batch
+  annotation -->|Yes| same
+  annotation -->|No| batch
+  batch -->|Yes| conservative
+  batch -->|No| retry
+  retry -->|Yes| fresh
+  retry -->|No| unclosed
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

@@ -1,0 +1,31 @@
+flowchart TB
+  Start["Start here: Grove task adapter
+reads supplied task file"]:::start
+  Lines{"Valid Reviews and Creator
+for a configured review?"}
+  Form{"Creator form?"}
+  Receipt{"Canonical recorded receipt
+with matching provider?"}
+  Declared{"Valid owner-declared provider?"}
+  Route{"Origin listed in review table?"}
+  Different{"Selected reviewer has
+a different provider?"}
+  Selected["Return selected command
+Ravel launches and supervises"]
+  Refuse["Refuse with named remedy
+no launch or substitute"]
+  Start -->|"1"| Lines
+  Lines -->|"No"| Refuse
+  Lines -->|"2. Yes"| Form
+  Form -->|"3a. recorded"| Receipt
+  Form -->|"3b. declared"| Declared
+  Form -->|"Legacy run or invalid"| Refuse
+  Receipt -->|"No"| Refuse
+  Declared -->|"No"| Refuse
+  Receipt -->|"4. Yes"| Route
+  Declared -->|"4. Yes"| Route
+  Route -->|"No"| Refuse
+  Route -->|"5. Yes"| Different
+  Different -->|"No"| Refuse
+  Different -->|"6. Yes"| Selected
+  classDef start fill:#163a57,color:#fff,stroke:#163a57,font-weight:bold

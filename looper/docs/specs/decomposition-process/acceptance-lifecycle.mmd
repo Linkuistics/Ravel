@@ -1,0 +1,22 @@
+flowchart TB
+  start["Start here<br/>Relevant receipt or recorded invalidator<br/>Keep last attested cutoff"]:::start
+  funded{"Capture, admission, containment<br/>and substantive rejudgement funded?"}
+  pending["Unclassified: suspend affected current reliance<br/>Keep debt; no free current adequacy result"]
+  check["Paid admission and consequence check<br/>Same subject, claim, frame and acceptance limits<br/>Independent non-waivable support still valid?"]
+  covered{"Same-claim coverage established?<br/>Width alone decides neither way"}
+  repair["Not covered<br/>Repair / rejudge under funds<br/>New acceptance only where needed<br/>Keep pending / declined / never sought explicit"]
+  update["Covered: existing assent suffices for same claim<br/>Record new losses, witnesses or residual gaps<br/>No automatic incumbent / improvement credit"]
+  limits["Fixed-input changes still spend the closing attempt<br/>New choice needs its own applicable assent<br/>Every resumption preserves required-work priority<br/>No continuation or spending authority"]
+  start -->|1; before paid work| funded
+  funded -->|No| pending
+  funded -->|Yes| check
+  check -->|2; support valid| covered
+  failed["Cannot support adequacy<br/>Repair non-waivable support within authority/funds<br/>Acceptance cannot repair it"]
+  check -->|Support fails| failed
+  failed --> limits
+  check -->|Unresolved mapping or extent| pending
+  covered -->|Unresolved policy or evidence| pending
+  covered -->|Established uncovered consequence| repair
+  covered -->|Yes| update -->|3| limits
+  repair --> limits
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

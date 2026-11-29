@@ -1,0 +1,19 @@
+flowchart TB
+  Brew["Start here: Homebrew installs<br/>the skill formulae"]:::start
+  Kegs["Default skill directory<br/>BREW_PREFIX/share/ravel/skills"]
+  Settings["Ravel 2.0.0 reads the directory<br/>that its installation record names<br/>Settings optional"]
+  Ravel["Ravel captures snapshots and<br/>injects directory paths into the prompt"]
+  Grove["Grove names the skill<br/>in its mandate"]
+  Agent["Agent locates and reads<br/>skill and resources"]
+  Missing["Report missing guidance<br/>Force-stop, work stays live"]
+  Work["Agent performs the task"]
+  Hooks["Hook adapters, registered<br/>from the keg's marketplace files"]
+  Brew -->|"1. Install or advance"| Kegs
+  Kegs -->|"2. No further setup"| Settings
+  Settings -->|"3. At each launch"| Ravel
+  Ravel --> Agent
+  Grove -->|"4. Required name, no location lookup"| Agent
+  Agent -->|"5. Available"| Work
+  Agent -->|"5. Missing or unreadable"| Missing
+  Kegs -.->|"Native registration, hooks only"| Hooks
+  classDef start fill:#163a57,color:#fff,stroke:#163a57,font-weight:bold

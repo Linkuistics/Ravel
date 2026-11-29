@@ -1,0 +1,112 @@
+[package]
+name = "ordinal-fs-tree"
+version.workspace = true
+edition.workspace = true
+description = "An ordered tree of entries stored as a directory tree, where each entry's position, identity and metadata live in its filename"
+license.workspace = true
+repository.workspace = true
+# Inherited from the workspace root, whose comment carries the evidence: the
+# locked dependency graph cannot be parsed by a cargo below 1.85. This crate has
+# no dependencies of its own and would build far lower, but a member that
+# promises more than the workspace can deliver promises nothing.
+rust-version.workspace = true
+
+# One dependency, and the bar it had to clear is that `std` cannot do the job at
+# all. The library is published for reuse, so every dependency it takes it
+# imposes on grove and on every later consumer — errors, for instance, are the
+# consumer's own type (`EntryName::Err`), so no error-handling crate is pulled in
+# for them.
+#
+# `libc` is here for `flock`, which has no `std` equivalent. The alternative was
+# a hand-written `extern "C"` declaration beside hard-coded `LOCK_SH`/`LOCK_EX`
+# constants: that compiles everywhere and is silently wrong on any platform whose
+# values differ, because a lock taken in the wrong mode still reports success.
+# The constants belong to the platform, and this is how a Rust program asks the
+# platform for them. It costs grove nothing — the workspace already locks it.
+[dependencies]
+libc = "0.2"
+
+# `clap` is the CLI's and nobody else's, so it is optional and behind the `cli`
+# feature below. An external consumer taking `default-features = false` gets the
+# bare library, whose imposed dependency set stays exactly `libc`.
+clap = { version = "4", features = ["derive"], optional = true }
+
+# The feature is **on by default**, and that is the load-bearing half. With
+# `default = []` the binary would not be built by a plain `cargo test`, so
+# `tests/driving_a_tree.rs` would be silently absent from the one command this
+# crate's *Done when* actually names — the failure mode
+# `docs/formalism-findings.md` entry 003 has already cost this workstream three
+# times over: a suite that did not run reports what a suite that found nothing
+# reports. Inside this workspace the feature unifies on, which costs grove
+# nothing; the escape hatch is `default-features = false`, and increment 2's
+# grove dependency line is where it gets exercised.
+[features]
+default = ["cli"]
+cli = ["dep:clap"]
+
+# The source is **outside `src/`**, and that was measured rather than assumed.
+# `tests/algebra_has_no_filesystem.rs` lexes every `.rs` under `src/` outside
+# `src/fs/` and refuses the identifier `fs`; a CLI must call
+# `ordinal_fs_tree::fs::read`, which is that identifier. A probe planted at
+# `src/bin/` failed `the_algebra_cannot_reach_the_filesystem` naming its own
+# line, and the same file moved out of `src/` passed. The alternative is a
+# second exemption in the guard, and the guard's own header says why that is the
+# wrong direction: a new module is inside the algebra by default, which is the
+# direction that fails safe. It also says structurally what `CLI.md` says in
+# prose — the CLI is not a module of this library, it is a consumer that shares
+# a package with it.
+#
+# The binary is named for the tree it drives and not for the library: a binary
+# called `ordinal-fs-tree` would advertise a generic tool, which is the one thing
+# `CLI.md` spends its first section rejecting.
+[[bin]]
+name = "syllabus"
+path = "bin/syllabus.rs"
+required-features = ["cli"]
+
+# `tempfile` is a *dev*-dependency, so no consumer inherits it. The filesystem
+# tests need a directory that is unique per run and removed afterwards, and
+# hand-rolling that is a worse version of a crate this workspace already uses.
+[dev-dependencies]
+tempfile = "3.10"
+
+# `assert_cmd` drives the `syllabus` binary in `tests/driving_a_tree.rs`. Those
+# are contract tests over the binary rather than unit tests behind it, because
+# the point of the CLI leaf is exercising the library from *outside* — through a
+# real `Display`, a real error text and a real domain implementation. It is a
+# dev-dependency of a member the workspace already locks it for.
+assert_cmd = "2.0"
+
+# `proc-macro2` is the Rust lexer, and `tests/algebra_has_no_filesystem.rs` is
+# where a hand-rolled one was silently wrong. That test used to strip comments
+# textually; `reading-k19` found that a `"/*"` inside a string literal left it at
+# positive comment depth, so every filesystem use after it disappeared while the
+# guard reported clean. The alternative to this dependency is a partial Rust
+# lexer maintained here — raw strings and their hash counts, byte and character
+# literals, and the `'a` lifetime that looks exactly like an unterminated
+# character literal — which is more surface than the guard itself and fails in
+# the same silent direction. Asking the real lexer instead makes the question
+# trivial: a use of the filesystem is an `Ident`, and a comment or a string
+# literal never is one.
+#
+# It is a *dev*-dependency, so no consumer inherits it, and the workspace already
+# locks this version for its own build.
+proc-macro2 = { version = "1.0", features = ["span-locations"] }
+
+[lints]
+workspace = true
+
+# `cargo release` cuts *grove* (`crates/grove`), and `release.toml` configures
+# that cut. `release = false` here means no tag, no changelog section and no
+# publish of its own. It does **not** mean a frozen version: this crate takes
+# `version.workspace = true`, so a cut moves it with every other crate the
+# release ships — one workspace, one release version
+# (`docs/specs/module-decomposition.md`, decision 1).
+#
+# **This crate is not published on its own, and that is settled**
+# (`docs/RELEASING.md`, *One release, eight packages, one tag*): it ships inside
+# grove's cut, wearing grove's version, and no library member has a release lane
+# of its own. Removing this line does not reopen the question — it corrupts the
+# cut, which was measured rather than assumed.
+[package.metadata.release]
+release = false

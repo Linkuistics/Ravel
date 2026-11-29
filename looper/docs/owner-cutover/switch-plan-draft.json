@@ -1,0 +1,3137 @@
+{
+  "schema": "owner-switch-plan/2",
+  "state": ".local/state/owner-switch",
+  "manual": "Library/Mobile Documents/iCloud~md~obsidian/Documents/Brain/Configuration/AI Dev Tooling.md",
+  "writes": [
+    {
+      "path": ".claude/skills/grove",
+      "type": "entry",
+      "original": {
+        "identity": "efc6ef16bc9727d2f548cb723e03648613e9ea9670541502155fec835c331ef0"
+      }
+    },
+    {
+      "path": ".claude/skills/terminal-browser",
+      "type": "entry",
+      "original": {
+        "identity": "5054d65d8b7232f832d533f95bd085d772d41a6c8148cd4f0ebca6a8aa325889"
+      }
+    },
+    {
+      "path": ".codex/skills/authoring-conventions",
+      "type": "entry",
+      "original": {
+        "identity": "716a93cf8be1eec53fcd224acd689d49a700eb5dca0b74d5aa6a6c04acbabd5c"
+      }
+    },
+    {
+      "path": ".codex/skills/brainstorming",
+      "type": "entry",
+      "original": {
+        "identity": "e2b1b6cbd525823e5f203d2c1c78b14f24eb973e525d39611a8786c088bdb617"
+      }
+    },
+    {
+      "path": ".codex/skills/cli-tool-design",
+      "type": "entry",
+      "original": {
+        "identity": "8e3aa8d35f095aa8ba062820256bd6d18ac2d4b2c8be25d3c302773fa9cc73a4"
+      }
+    },
+    {
+      "path": ".codex/skills/codebase-design",
+      "type": "entry",
+      "original": {
+        "identity": "f4c02a1a25c8ed352336ce526b6460c9b47c50912d9ac30050a70b9ff8679e1c"
+      }
+    },
+    {
+      "path": ".codex/skills/coding-style-bash",
+      "type": "entry",
+      "original": {
+        "identity": "513ab3b08cb71e3ba6cfcea907f496865d92464637820e3dc8fa28cb6a20b8e2"
+      }
+    },
+    {
+      "path": ".codex/skills/coding-style-elixir",
+      "type": "entry",
+      "original": {
+        "identity": "fa6632bbd6108a8bf618b16d94de3e12e28f4886603d61dcc84c48a9792df5ca"
+      }
+    },
+    {
+      "path": ".codex/skills/coding-style-python",
+      "type": "entry",
+      "original": {
+        "identity": "35f1d1b02cde9f1fcad9c6bd44bc3e927febbcb95173df7090163ad82f47377f"
+      }
+    },
+    {
+      "path": ".codex/skills/coding-style-rust",
+      "type": "entry",
+      "original": {
+        "identity": "cf29d1cd35b666854a5221afba26861d1a29d93b263211d8195b72e4cf05aeae"
+      }
+    },
+    {
+      "path": ".codex/skills/coding-style-swift",
+      "type": "entry",
+      "original": {
+        "identity": "9982be19b88c5891faeba499c4f6aa86620c2c051123d2280ef390b9a397c331"
+      }
+    },
+    {
+      "path": ".codex/skills/coding-style-typescript",
+      "type": "entry",
+      "original": {
+        "identity": "868669cf565957443f2ae64c996410c6e64b17177c7b66895aa9eec16214a3aa"
+      }
+    },
+    {
+      "path": ".codex/skills/configure-grove",
+      "type": "entry",
+      "original": {
+        "identity": "6f81204059bdbb7352f53ad3c81c3fcac0fef45073718e44a526b593d2b756ce"
+      }
+    },
+    {
+      "path": ".codex/skills/decision-records",
+      "type": "entry",
+      "original": {
+        "identity": "eeb8d36a4122533e0f4519a296dd505b7c7fcce56182b748797f58962861319d"
+      }
+    },
+    {
+      "path": ".codex/skills/dispatching-parallel-agents",
+      "type": "entry",
+      "original": {
+        "identity": "d32097f268e69ee22202dd574be14d97a829397539d2e9de80d6999ccb4e8ae0"
+      }
+    },
+    {
+      "path": ".codex/skills/doubt-driven-development",
+      "type": "entry",
+      "original": {
+        "identity": "ea3001ed88186786a891f2c3528ccfd188e370938e9961f2dca85735deb96470"
+      }
+    },
+    {
+      "path": ".codex/skills/executing-plans",
+      "type": "entry",
+      "original": {
+        "identity": "2d4cce373225d274a1efe80348f8b7108c07a255d3d5217e09b8fd6178063a75"
+      }
+    },
+    {
+      "path": ".codex/skills/finishing-a-development-branch",
+      "type": "entry",
+      "original": {
+        "identity": "314abec9caef0745cd8838c8c2fabe0999e5d87527ff2e9c6f1dc6564e96d862"
+      }
+    },
+    {
+      "path": ".codex/skills/grove",
+      "type": "entry",
+      "original": {
+        "identity": "7ca1329be12126b6271d6d06fdbc6ffa184d1c8a88a234987b3e30d0a271a8fc"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-art",
+      "type": "entry",
+      "original": {
+        "identity": "a8cd022ba14835000fa08e08833c3f966fe12f8287c995a6282da84bb3d169c2"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-combine-research",
+      "type": "entry",
+      "original": {
+        "identity": "58f23c22412f1a73edc64b9453ac5715684d287c60283b3e8724d1763ceb4d6c"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-copy-edit",
+      "type": "entry",
+      "original": {
+        "identity": "d32f372643e112f76fed8e7ba6849deaa84b9359cfe168f50a09d7f8f8bde0e9"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-design",
+      "type": "entry",
+      "original": {
+        "identity": "93629aeceaf0393c00c685674a95ff7210bf157ba0a6873781cb8381dbafe17b"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-draft",
+      "type": "entry",
+      "original": {
+        "identity": "99e899c601a1166e6ca2b8d88a2ebe19c9a5578f352cadc5ed238d740af212aa"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-finish",
+      "type": "entry",
+      "original": {
+        "identity": "36537738ec3de4c8697eeeaf62db7181da0f3df798aa1a9f6d82ee8a31ced5e4"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-impl",
+      "type": "entry",
+      "original": {
+        "identity": "c5d44f896664863bb99f768687a084a48a3c84fab4cbb60ff5fa62eac925e273"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-integrate-review-design",
+      "type": "entry",
+      "original": {
+        "identity": "8a48b299b1d31ece2a53c5eab8f90f78d4b57d377d72779142b6a9432c4f72d8"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-integrate-review-impl",
+      "type": "entry",
+      "original": {
+        "identity": "8dbb04dc94f158d7d16d62b86a471f12bb5f19c135a595530726684f9e8afa03"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-integrate-review-planning",
+      "type": "entry",
+      "original": {
+        "identity": "4417db926445c2fbd5021480d21111a5b7ef2758093ebea5decb5cd316f30528"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-integrate-review-prototype",
+      "type": "entry",
+      "original": {
+        "identity": "fa576c932af7dd45979350ca780be37168ea8824fc3de5a4d5024dc61a22ca23"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-integrate-review-requirements",
+      "type": "entry",
+      "original": {
+        "identity": "429b8b31d553b6794a892d5f3780ac6700fbda6bf6fc41c0920a965cd786ddd8"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-planning",
+      "type": "entry",
+      "original": {
+        "identity": "ac0f134540d9ff643adbf642f11a55a306223a1dd1edd3dd6fcc015797410cfa"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-proof",
+      "type": "entry",
+      "original": {
+        "identity": "5fa38d2d99a3a0be992f0d2ebb960d1efe1051e807fd16338228411141a5e513"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-prototype",
+      "type": "entry",
+      "original": {
+        "identity": "009129da2a8e477e3add8518834dd5ae74fd7026548b5e54a03ebc00957b824e"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-requirements",
+      "type": "entry",
+      "original": {
+        "identity": "b0f8acb2513bd2a89cef3960b2dcf407d97be51ef58472cdce6676849b0563c2"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-research-a",
+      "type": "entry",
+      "original": {
+        "identity": "8017f2f906a398613c86f703ebf4a50cbbaf34d3441c2bc389937752d4e762f2"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-research-b",
+      "type": "entry",
+      "original": {
+        "identity": "cfac0df68664aaf5c7497f370d6c150ba5a2cfc16de096dbc1072a19a7a75f18"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-review-design",
+      "type": "entry",
+      "original": {
+        "identity": "009d025c48d01b668528f402441802c0d80f1a821f04d18b8b3525ed2532d7d5"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-review-impl",
+      "type": "entry",
+      "original": {
+        "identity": "42daf3886415b70f47f0bd23bf9f4db675968bd723673f97e1614877dcc88215"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-review-planning",
+      "type": "entry",
+      "original": {
+        "identity": "93fc9dd35a98cd98958790c6db7552874fa89685c73f0752dda057d740810a2c"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-review-prototype",
+      "type": "entry",
+      "original": {
+        "identity": "f320e7fefc77bf17056a48f53bed3af4c05c7f3380b5aedc8b3ef2b521ff97fa"
+      }
+    },
+    {
+      "path": ".codex/skills/grove-review-requirements",
+      "type": "entry",
+      "original": {
+        "identity": "c15db027090a460de217357b7f97c393ebf744217c24360b134b60f628f41ed9"
+      }
+    },
+    {
+      "path": ".codex/skills/machine-environment",
+      "type": "entry",
+      "original": {
+        "identity": "3fa4f12975fd59a6054225a95bd55c76684fd8825c2696a7cdc0d828cbc07aae"
+      }
+    },
+    {
+      "path": ".codex/skills/model-led-development",
+      "type": "entry",
+      "original": {
+        "identity": "6d247e91be4e2ee0aba67f1d6d25164cd43705fe5e5bc5cdaa8393b01ad8fe13"
+      }
+    },
+    {
+      "path": ".codex/skills/receiving-code-review",
+      "type": "entry",
+      "original": {
+        "identity": "c47aee692bbadde84d9b45a72bd41d6b8a35b4b2a2b165872f4a0c0fd8300d36"
+      }
+    },
+    {
+      "path": ".codex/skills/requesting-code-review",
+      "type": "entry",
+      "original": {
+        "identity": "171f0af343a4b71f61e5d4dd2a31d519c601e68ae698c3e88010675b3db692a7"
+      }
+    },
+    {
+      "path": ".codex/skills/simplify-project",
+      "type": "entry",
+      "original": {
+        "identity": "2bb30896fef0dcd18a69e41d500dfb3455c648db1fc1ca9b6da3689081c60807"
+      }
+    },
+    {
+      "path": ".codex/skills/subagent-driven-development",
+      "type": "entry",
+      "original": {
+        "identity": "e572c6ec3eb7cabb3bd03ea30cd5d8b729f26671b9be9903b29c37b6cfaa5763"
+      }
+    },
+    {
+      "path": ".codex/skills/systematic-debugging",
+      "type": "entry",
+      "original": {
+        "identity": "b3a35193d5491c80aff3071f46856b9073f96e6b43e3ab20dac8c2e1fa2b9c5e"
+      }
+    },
+    {
+      "path": ".codex/skills/technical-communication",
+      "type": "entry",
+      "original": {
+        "identity": "828d28ec41cdc97299aebd22a483fea7d1bc551be03ff5b3a37fc33ca3757ce5"
+      }
+    },
+    {
+      "path": ".codex/skills/terminal-browser",
+      "type": "entry",
+      "original": {
+        "identity": "1d979cd966a65c9a622c1f6c7a6e77a7121d1843b9fb6e2be6e9acde0ffbbac0"
+      }
+    },
+    {
+      "path": ".codex/skills/test-driven-development",
+      "type": "entry",
+      "original": {
+        "identity": "1fb41ac22bf5cdc1af75bb54cd0ee3a499d5d1f3a44315d36fd364f4c7d2c3ed"
+      }
+    },
+    {
+      "path": ".codex/skills/using-codebase-memory",
+      "type": "entry",
+      "original": {
+        "identity": "d05c04d1fbdcb2ee625b5018ca4c798c81ad7474d26b658692c1111b4ce6647d"
+      }
+    },
+    {
+      "path": ".codex/skills/using-git-worktrees",
+      "type": "entry",
+      "original": {
+        "identity": "9048959480fb3b01833c239f56d263feeb951359e637b62b8fe7359308539ce3"
+      }
+    },
+    {
+      "path": ".codex/skills/using-jujutsu",
+      "type": "entry",
+      "original": {
+        "identity": "389d5139948538263c1ccac0a049e4a8bffb29c8f321706317761d6c7acffd5d"
+      }
+    },
+    {
+      "path": ".codex/skills/using-superpowers",
+      "type": "entry",
+      "original": {
+        "identity": "5027fd58886afb70585ab4791b8c334aa0ac785e5484b4795546b49a9f0484d9"
+      }
+    },
+    {
+      "path": ".codex/skills/using-testanyware",
+      "type": "entry",
+      "original": {
+        "identity": "0f4a3f9d45d59838b503c9247d481a909b38aca85737b5b5a52c10a27b8a4138"
+      }
+    },
+    {
+      "path": ".codex/skills/verification-before-completion",
+      "type": "entry",
+      "original": {
+        "identity": "056f50252084afbeae80d3f1443d9fe88b1988a6ea5c759ca2bbdf7360a4c9ea"
+      }
+    },
+    {
+      "path": ".codex/skills/writing-code-walkthroughs",
+      "type": "entry",
+      "original": {
+        "identity": "f154efea7b57cec5882a7c1ac430569b94140c2e3895a99d739c88320a983018"
+      }
+    },
+    {
+      "path": ".codex/skills/writing-plans",
+      "type": "entry",
+      "original": {
+        "identity": "0fa51d3b5bc270b21ad11ddac53ecba40cbcbcb1b6513e536424c47920c81589"
+      }
+    },
+    {
+      "path": ".codex/skills/writing-skills",
+      "type": "entry",
+      "original": {
+        "identity": "ad646e336ec551eb8384f82ca1868bd6fc2d64472b9c8bfcd87b1b2e0c8f5d02"
+      }
+    },
+    {
+      "path": ".agents/skills/authoring-conventions",
+      "type": "entry",
+      "original": {
+        "identity": "716a93cf8be1eec53fcd224acd689d49a700eb5dca0b74d5aa6a6c04acbabd5c"
+      }
+    },
+    {
+      "path": ".agents/skills/cli-tool-design",
+      "type": "entry",
+      "original": {
+        "identity": "8e3aa8d35f095aa8ba062820256bd6d18ac2d4b2c8be25d3c302773fa9cc73a4"
+      }
+    },
+    {
+      "path": ".agents/skills/codebase-design",
+      "type": "entry",
+      "original": {
+        "identity": "f4c02a1a25c8ed352336ce526b6460c9b47c50912d9ac30050a70b9ff8679e1c"
+      }
+    },
+    {
+      "path": ".agents/skills/coding-style-bash",
+      "type": "entry",
+      "original": {
+        "identity": "513ab3b08cb71e3ba6cfcea907f496865d92464637820e3dc8fa28cb6a20b8e2"
+      }
+    },
+    {
+      "path": ".agents/skills/coding-style-elixir",
+      "type": "entry",
+      "original": {
+        "identity": "fa6632bbd6108a8bf618b16d94de3e12e28f4886603d61dcc84c48a9792df5ca"
+      }
+    },
+    {
+      "path": ".agents/skills/coding-style-python",
+      "type": "entry",
+      "original": {
+        "identity": "35f1d1b02cde9f1fcad9c6bd44bc3e927febbcb95173df7090163ad82f47377f"
+      }
+    },
+    {
+      "path": ".agents/skills/coding-style-rust",
+      "type": "entry",
+      "original": {
+        "identity": "cf29d1cd35b666854a5221afba26861d1a29d93b263211d8195b72e4cf05aeae"
+      }
+    },
+    {
+      "path": ".agents/skills/coding-style-swift",
+      "type": "entry",
+      "original": {
+        "identity": "9982be19b88c5891faeba499c4f6aa86620c2c051123d2280ef390b9a397c331"
+      }
+    },
+    {
+      "path": ".agents/skills/coding-style-typescript",
+      "type": "entry",
+      "original": {
+        "identity": "868669cf565957443f2ae64c996410c6e64b17177c7b66895aa9eec16214a3aa"
+      }
+    },
+    {
+      "path": ".agents/skills/configure-grove",
+      "type": "entry",
+      "original": {
+        "identity": "6f81204059bdbb7352f53ad3c81c3fcac0fef45073718e44a526b593d2b756ce"
+      }
+    },
+    {
+      "path": ".agents/skills/decision-records",
+      "type": "entry",
+      "original": {
+        "identity": "eeb8d36a4122533e0f4519a296dd505b7c7fcce56182b748797f58962861319d"
+      }
+    },
+    {
+      "path": ".agents/skills/doubt-driven-development",
+      "type": "entry",
+      "original": {
+        "identity": "ea3001ed88186786a891f2c3528ccfd188e370938e9961f2dca85735deb96470"
+      }
+    },
+    {
+      "path": ".agents/skills/grove",
+      "type": "entry",
+      "original": {
+        "identity": "7ca1329be12126b6271d6d06fdbc6ffa184d1c8a88a234987b3e30d0a271a8fc"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-art",
+      "type": "entry",
+      "original": {
+        "identity": "a8cd022ba14835000fa08e08833c3f966fe12f8287c995a6282da84bb3d169c2"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-combine-research",
+      "type": "entry",
+      "original": {
+        "identity": "58f23c22412f1a73edc64b9453ac5715684d287c60283b3e8724d1763ceb4d6c"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-copy-edit",
+      "type": "entry",
+      "original": {
+        "identity": "d32f372643e112f76fed8e7ba6849deaa84b9359cfe168f50a09d7f8f8bde0e9"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-design",
+      "type": "entry",
+      "original": {
+        "identity": "93629aeceaf0393c00c685674a95ff7210bf157ba0a6873781cb8381dbafe17b"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-draft",
+      "type": "entry",
+      "original": {
+        "identity": "99e899c601a1166e6ca2b8d88a2ebe19c9a5578f352cadc5ed238d740af212aa"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-finish",
+      "type": "entry",
+      "original": {
+        "identity": "36537738ec3de4c8697eeeaf62db7181da0f3df798aa1a9f6d82ee8a31ced5e4"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-impl",
+      "type": "entry",
+      "original": {
+        "identity": "c5d44f896664863bb99f768687a084a48a3c84fab4cbb60ff5fa62eac925e273"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-integrate-review-design",
+      "type": "entry",
+      "original": {
+        "identity": "8a48b299b1d31ece2a53c5eab8f90f78d4b57d377d72779142b6a9432c4f72d8"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-integrate-review-impl",
+      "type": "entry",
+      "original": {
+        "identity": "8dbb04dc94f158d7d16d62b86a471f12bb5f19c135a595530726684f9e8afa03"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-integrate-review-planning",
+      "type": "entry",
+      "original": {
+        "identity": "4417db926445c2fbd5021480d21111a5b7ef2758093ebea5decb5cd316f30528"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-integrate-review-prototype",
+      "type": "entry",
+      "original": {
+        "identity": "fa576c932af7dd45979350ca780be37168ea8824fc3de5a4d5024dc61a22ca23"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-integrate-review-requirements",
+      "type": "entry",
+      "original": {
+        "identity": "429b8b31d553b6794a892d5f3780ac6700fbda6bf6fc41c0920a965cd786ddd8"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-planning",
+      "type": "entry",
+      "original": {
+        "identity": "ac0f134540d9ff643adbf642f11a55a306223a1dd1edd3dd6fcc015797410cfa"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-proof",
+      "type": "entry",
+      "original": {
+        "identity": "5fa38d2d99a3a0be992f0d2ebb960d1efe1051e807fd16338228411141a5e513"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-prototype",
+      "type": "entry",
+      "original": {
+        "identity": "009129da2a8e477e3add8518834dd5ae74fd7026548b5e54a03ebc00957b824e"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-requirements",
+      "type": "entry",
+      "original": {
+        "identity": "b0f8acb2513bd2a89cef3960b2dcf407d97be51ef58472cdce6676849b0563c2"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-research-a",
+      "type": "entry",
+      "original": {
+        "identity": "8017f2f906a398613c86f703ebf4a50cbbaf34d3441c2bc389937752d4e762f2"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-research-b",
+      "type": "entry",
+      "original": {
+        "identity": "cfac0df68664aaf5c7497f370d6c150ba5a2cfc16de096dbc1072a19a7a75f18"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-review-design",
+      "type": "entry",
+      "original": {
+        "identity": "009d025c48d01b668528f402441802c0d80f1a821f04d18b8b3525ed2532d7d5"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-review-impl",
+      "type": "entry",
+      "original": {
+        "identity": "42daf3886415b70f47f0bd23bf9f4db675968bd723673f97e1614877dcc88215"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-review-planning",
+      "type": "entry",
+      "original": {
+        "identity": "93fc9dd35a98cd98958790c6db7552874fa89685c73f0752dda057d740810a2c"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-review-prototype",
+      "type": "entry",
+      "original": {
+        "identity": "f320e7fefc77bf17056a48f53bed3af4c05c7f3380b5aedc8b3ef2b521ff97fa"
+      }
+    },
+    {
+      "path": ".agents/skills/grove-review-requirements",
+      "type": "entry",
+      "original": {
+        "identity": "c15db027090a460de217357b7f97c393ebf744217c24360b134b60f628f41ed9"
+      }
+    },
+    {
+      "path": ".agents/skills/machine-environment",
+      "type": "entry",
+      "original": {
+        "identity": "3fa4f12975fd59a6054225a95bd55c76684fd8825c2696a7cdc0d828cbc07aae"
+      }
+    },
+    {
+      "path": ".agents/skills/model-led-development",
+      "type": "entry",
+      "original": {
+        "identity": "6d247e91be4e2ee0aba67f1d6d25164cd43705fe5e5bc5cdaa8393b01ad8fe13"
+      }
+    },
+    {
+      "path": ".agents/skills/quint-execute-spec",
+      "type": "entry",
+      "original": {
+        "identity": "737689d355a22b7b1d29da63488cd5da75fd57da19368d041e19e988602b8a9e"
+      }
+    },
+    {
+      "path": ".agents/skills/quint-lang",
+      "type": "entry",
+      "original": {
+        "identity": "7f2d1d6a1879441a56eaf6a0aefa3a1b82f455a0349251e642e9cfdb272bef48"
+      }
+    },
+    {
+      "path": ".agents/skills/quint-modeling",
+      "type": "entry",
+      "original": {
+        "identity": "e5a25fe1dca935c1b08a051774a5d3532cbcefe1ad88575050eabe33c51f5d31"
+      }
+    },
+    {
+      "path": ".agents/skills/simplify-project",
+      "type": "entry",
+      "original": {
+        "identity": "2bb30896fef0dcd18a69e41d500dfb3455c648db1fc1ca9b6da3689081c60807"
+      }
+    },
+    {
+      "path": ".agents/skills/technical-communication",
+      "type": "entry",
+      "original": {
+        "identity": "828d28ec41cdc97299aebd22a483fea7d1bc551be03ff5b3a37fc33ca3757ce5"
+      }
+    },
+    {
+      "path": ".agents/skills/terminal-browser",
+      "type": "entry",
+      "original": {
+        "identity": "5054d65d8b7232f832d533f95bd085d772d41a6c8148cd4f0ebca6a8aa325889"
+      }
+    },
+    {
+      "path": ".agents/skills/using-codebase-memory",
+      "type": "entry",
+      "original": {
+        "identity": "d05c04d1fbdcb2ee625b5018ca4c798c81ad7474d26b658692c1111b4ce6647d"
+      }
+    },
+    {
+      "path": ".agents/skills/using-jujutsu",
+      "type": "entry",
+      "original": {
+        "identity": "389d5139948538263c1ccac0a049e4a8bffb29c8f321706317761d6c7acffd5d"
+      }
+    },
+    {
+      "path": ".agents/skills/using-testanyware",
+      "type": "entry",
+      "original": {
+        "identity": "0f4a3f9d45d59838b503c9247d481a909b38aca85737b5b5a52c10a27b8a4138"
+      }
+    },
+    {
+      "path": ".agents/skills/writing-code-walkthroughs",
+      "type": "entry",
+      "original": {
+        "identity": "f154efea7b57cec5882a7c1ac430569b94140c2e3895a99d739c88320a983018"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/authoring-conventions",
+      "type": "entry",
+      "original": {
+        "identity": "1842b44852767bdcb3c6a479e68a8a163531dfb669f81e0c8eb59409c1708ff3"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/cli-tool-design",
+      "type": "entry",
+      "original": {
+        "identity": "db2d1574030e1fde8d9055cf3dfd6c125f7863ae690b6cfe14740f477968bd6f"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/codebase-design",
+      "type": "entry",
+      "original": {
+        "identity": "61aead5ffe43eb4ccc1c118a27c8262d604aef9e56c6ac987f5e47aec5c5e7cb"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/coding-style-bash",
+      "type": "entry",
+      "original": {
+        "identity": "a2a00391cf51f181ee02dda804e74418c7a87420ac640f2269bdc5da669fd59b"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/coding-style-elixir",
+      "type": "entry",
+      "original": {
+        "identity": "419008a35f59bfe563a021921112a6fe72ce3a0d8524bd6ed24a407d24852f80"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/coding-style-python",
+      "type": "entry",
+      "original": {
+        "identity": "a8c32f53427035d2caa6e0f43752f2aec4bb8222ed1bc7dfd58af99a60b46799"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/coding-style-rust",
+      "type": "entry",
+      "original": {
+        "identity": "613223a939bb4ace16129eceae7cf8da86f625fae2beb26ce0e3b9ea70e4c07e"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/coding-style-swift",
+      "type": "entry",
+      "original": {
+        "identity": "5921c973ccaf542cf21cfa4dc2e6247973bef329eab1b99bba307160a83939b3"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/coding-style-typescript",
+      "type": "entry",
+      "original": {
+        "identity": "fe4c2111d3c31d07de8bfa7dcd4263cc5f481ce48fc908aeb5b4d1904d40f3b5"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/configure-grove",
+      "type": "entry",
+      "original": {
+        "identity": "2c93c5e858d3408251190dcc7780175cf510597e22738469f486a89bbd084292"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/decision-records",
+      "type": "entry",
+      "original": {
+        "identity": "8ce3f3929e4e1d2cb96e74fe5caee1b211f9277cb37cbd93154f27abc1f9a708"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/doubt-driven-development",
+      "type": "entry",
+      "original": {
+        "identity": "3e60f5003425424ac9f1ad7482e09430e2496da5bf2b1cd28d2e2b21dcd8bfbf"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove",
+      "type": "entry",
+      "original": {
+        "identity": "1716e08f97d1d4c7bf9da1632e8ac0e9d34c02446f9365d31ee875299a364eff"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-art",
+      "type": "entry",
+      "original": {
+        "identity": "d68368aba8993c49ca84d6ba442b9d3c7234879618c64a4868a5a63db1782a46"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-combine-research",
+      "type": "entry",
+      "original": {
+        "identity": "b46e8eec402cf166268fdbd6648534fa7482cdae1c4bf46e4a092ad069125060"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-copy-edit",
+      "type": "entry",
+      "original": {
+        "identity": "c73e37b40b4036fb38dcb63891b57835fd808414d927672ea8b603323014f854"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-design",
+      "type": "entry",
+      "original": {
+        "identity": "f93034776b93a6a255c614103ff229dcb5790b120eef58a74c793d07ad5df1ac"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-draft",
+      "type": "entry",
+      "original": {
+        "identity": "0c1509a6280d4f9d281656ff5ec5c22a8cb2b30c38dfa4be22f592069d68663f"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-finish",
+      "type": "entry",
+      "original": {
+        "identity": "1c248e5c18792a846bc664ff0d412413d4b11edab0165a2e9aa89d0fd5abb594"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-impl",
+      "type": "entry",
+      "original": {
+        "identity": "667f8fb6b9fd6b43632625e41925cb11b738f0077d0a0e00cfac57731f755eda"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-integrate-review-design",
+      "type": "entry",
+      "original": {
+        "identity": "8842e0b531815f2189bbdb7b9516b0f43c06fe23f46982776ffa9d9744ee508a"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-integrate-review-impl",
+      "type": "entry",
+      "original": {
+        "identity": "5eeb9ccb74ae8a629574e879d324434f779bc32f5b9e22ce11b5cb0ac6984c21"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-integrate-review-planning",
+      "type": "entry",
+      "original": {
+        "identity": "ceb8131c431ca0d2d1401a18e46c4bac0f4e8ebe07727e4f0cd5866186d664f3"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-integrate-review-prototype",
+      "type": "entry",
+      "original": {
+        "identity": "f67ff431059eda5f993bd5816dcb6f373332dc5d5e8a281146a6066634b55a51"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-integrate-review-requirements",
+      "type": "entry",
+      "original": {
+        "identity": "3a502bde9faffb7a6654a6cd1bf96341e9bb0e412dbc99b6f0f3e7f1e029b5eb"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-planning",
+      "type": "entry",
+      "original": {
+        "identity": "80eca62af033fe744c2270dc9254e7cb40dc3dbb8c53bb440979145ac3e5d0d3"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-proof",
+      "type": "entry",
+      "original": {
+        "identity": "d8199f004a5238464d9ad6dd677eee40d22783ef60a6052f6122c25ed168a911"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-prototype",
+      "type": "entry",
+      "original": {
+        "identity": "2d287f5da35d54832c57fa039c986055b9ca51c499cd81707cd1e576bb5b4703"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-requirements",
+      "type": "entry",
+      "original": {
+        "identity": "4760c7a1c56f20d47317d4f6aa8746a8b4a7549bd019597108d75959cf3bdaff"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-research-a",
+      "type": "entry",
+      "original": {
+        "identity": "45bfc55edf347207244fb2ae533ad5a6f8d65992e5f75f9ef8f6275b4515ac99"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-research-b",
+      "type": "entry",
+      "original": {
+        "identity": "9e0f9927566cd079974d5abddfaaf8e05df85a13654206f53b5d44e312a784db"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-review-design",
+      "type": "entry",
+      "original": {
+        "identity": "ac95d3ec21a14397720e2a80695e43cd58d7de887707c2dc191823da20fae66b"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-review-impl",
+      "type": "entry",
+      "original": {
+        "identity": "40330193a06d2b39a5e0bd387078116c83650930ef38aaf23e9e94d12a38ccc5"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-review-planning",
+      "type": "entry",
+      "original": {
+        "identity": "e0f33b604bbb41403ffa6d20eb5f032e58ee1ddf35792dd1b0639b8a45782ba6"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-review-prototype",
+      "type": "entry",
+      "original": {
+        "identity": "9326ef09bd9b16403fef2243ae70eb744fcdef9a0df343e23975706e31eb001f"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/grove-review-requirements",
+      "type": "entry",
+      "original": {
+        "identity": "c3081ef199260104ec20e7a54d15fbce51e5b2368a6840a0e89956aec0c22c25"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/machine-environment",
+      "type": "entry",
+      "original": {
+        "identity": "9cbdefa87e53a0acf0356b4408041ee1185dfc414a4e5f0b939f7bba58b4acac"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/model-led-development",
+      "type": "entry",
+      "original": {
+        "identity": "b34458f7062c316f413b5158077379770345e8c27cd9cf8ced0ac1fd009ce601"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/simplify-project",
+      "type": "entry",
+      "original": {
+        "identity": "1bbdca36e2a5d2134323a03d1bcca6908b8b9140a0ee1a344c7d3649ae30a9bb"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/technical-communication",
+      "type": "entry",
+      "original": {
+        "identity": "ed5b3ccbd1f7f4569c4c824a35491c03336ba7a7b216b5b704548f2ecef0a61e"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/using-codebase-memory",
+      "type": "entry",
+      "original": {
+        "identity": "e525955cfaa6ac62093a3da1163ae39059ad73d2795c627988832f7f8504f09d"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/using-jujutsu",
+      "type": "entry",
+      "original": {
+        "identity": "48e5156686c87153ec60235ee733997accbf99120060674a32c351f6976740c4"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/using-testanyware",
+      "type": "entry",
+      "original": {
+        "identity": "ec763424d8080cd5b0b55997c8173447628e9db334c0578dfaab5e5de4c07368"
+      }
+    },
+    {
+      "path": ".pi/agent/skills/writing-code-walkthroughs",
+      "type": "entry",
+      "original": {
+        "identity": "9269352b2107ae7d46e8de60cd8a1ea5e97b88ac0949f71458e1c3c029b1f979"
+      }
+    },
+    {
+      "path": ".pi/agent/extensions/technical-communication.ts",
+      "type": "entry",
+      "original": {
+        "identity": "f1bc4e4cbd71a4518608ac8fac0dba0d11266121c78a239d36e319fd12385213"
+      }
+    },
+    {
+      "path": ".claude/settings.json",
+      "type": "file",
+      "original": {
+        "identity": "61201db353871cea7cf50c97826a23a0d97a816d2dd1a7abeab8cf7827457ede"
+      },
+      "set": [
+        {
+          "key": [
+            "enabledPlugins",
+            "grove@linkuistics"
+          ],
+          "value": false
+        },
+        {
+          "key": [
+            "enabledPlugins",
+            "linkuistics@linkuistics"
+          ],
+          "value": false
+        },
+        {
+          "key": [
+            "enabledPlugins",
+            "testanyware@linkuistics"
+          ],
+          "value": false
+        },
+        {
+          "key": [
+            "enabledPlugins",
+            "superpowers@claude-plugins-official"
+          ],
+          "value": false
+        },
+        {
+          "key": [
+            "enabledPlugins",
+            "quint-llm-kit@quint-llm-kit"
+          ],
+          "value": false
+        },
+        {
+          "key": [
+            "enabledPlugins",
+            "technical-communication-hooks@writing-hooks"
+          ],
+          "value": true
+        },
+        {
+          "key": [
+            "enabledPlugins",
+            "guardrail@personal"
+          ],
+          "value": true
+        }
+      ]
+    },
+    {
+      "path": ".claude/plugins/known_marketplaces.json",
+      "type": "file",
+      "original": {
+        "identity": "b292a05ef39ee9e131e52ed15fd5c232cfdeb33df3dd8f9a7cf0ccba3b4c6c31"
+      }
+    },
+    {
+      "path": ".claude/plugins/installed_plugins.json",
+      "type": "file",
+      "original": {
+        "identity": "68c86dada752cb476764ddb52eb3887379655ad03f002c045f49451219a5e760"
+      }
+    },
+    {
+      "path": ".config/ravel/settings.json",
+      "type": "file",
+      "original": {
+        "identity": "b0fda62224cefb05af731020533a251c7747506cd0be7abec754d5931069c55a"
+      },
+      "set": [
+        {
+          "key": [
+            "skills"
+          ],
+          "value": {
+            "schemaVersion": 1,
+            "mandatory": [
+              {
+                "source": "superpowers",
+                "path": "skills/using-superpowers/SKILL.md"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "restore": [
+    ".config/ravel/settings.json",
+    ".claude/plugins/known_marketplaces.json",
+    ".claude/plugins/installed_plugins.json",
+    ".claude/settings.json",
+    ".claude/skills/grove",
+    ".claude/skills/terminal-browser",
+    ".codex/skills/authoring-conventions",
+    ".codex/skills/brainstorming",
+    ".codex/skills/cli-tool-design",
+    ".codex/skills/codebase-design",
+    ".codex/skills/coding-style-bash",
+    ".codex/skills/coding-style-elixir",
+    ".codex/skills/coding-style-python",
+    ".codex/skills/coding-style-rust",
+    ".codex/skills/coding-style-swift",
+    ".codex/skills/coding-style-typescript",
+    ".codex/skills/configure-grove",
+    ".codex/skills/decision-records",
+    ".codex/skills/dispatching-parallel-agents",
+    ".codex/skills/doubt-driven-development",
+    ".codex/skills/executing-plans",
+    ".codex/skills/finishing-a-development-branch",
+    ".codex/skills/grove",
+    ".codex/skills/grove-art",
+    ".codex/skills/grove-combine-research",
+    ".codex/skills/grove-copy-edit",
+    ".codex/skills/grove-design",
+    ".codex/skills/grove-draft",
+    ".codex/skills/grove-finish",
+    ".codex/skills/grove-impl",
+    ".codex/skills/grove-integrate-review-design",
+    ".codex/skills/grove-integrate-review-impl",
+    ".codex/skills/grove-integrate-review-planning",
+    ".codex/skills/grove-integrate-review-prototype",
+    ".codex/skills/grove-integrate-review-requirements",
+    ".codex/skills/grove-planning",
+    ".codex/skills/grove-proof",
+    ".codex/skills/grove-prototype",
+    ".codex/skills/grove-requirements",
+    ".codex/skills/grove-research-a",
+    ".codex/skills/grove-research-b",
+    ".codex/skills/grove-review-design",
+    ".codex/skills/grove-review-impl",
+    ".codex/skills/grove-review-planning",
+    ".codex/skills/grove-review-prototype",
+    ".codex/skills/grove-review-requirements",
+    ".codex/skills/machine-environment",
+    ".codex/skills/model-led-development",
+    ".codex/skills/receiving-code-review",
+    ".codex/skills/requesting-code-review",
+    ".codex/skills/simplify-project",
+    ".codex/skills/subagent-driven-development",
+    ".codex/skills/systematic-debugging",
+    ".codex/skills/technical-communication",
+    ".codex/skills/terminal-browser",
+    ".codex/skills/test-driven-development",
+    ".codex/skills/using-codebase-memory",
+    ".codex/skills/using-git-worktrees",
+    ".codex/skills/using-jujutsu",
+    ".codex/skills/using-superpowers",
+    ".codex/skills/using-testanyware",
+    ".codex/skills/verification-before-completion",
+    ".codex/skills/writing-code-walkthroughs",
+    ".codex/skills/writing-plans",
+    ".codex/skills/writing-skills",
+    ".agents/skills/authoring-conventions",
+    ".agents/skills/cli-tool-design",
+    ".agents/skills/codebase-design",
+    ".agents/skills/coding-style-bash",
+    ".agents/skills/coding-style-elixir",
+    ".agents/skills/coding-style-python",
+    ".agents/skills/coding-style-rust",
+    ".agents/skills/coding-style-swift",
+    ".agents/skills/coding-style-typescript",
+    ".agents/skills/configure-grove",
+    ".agents/skills/decision-records",
+    ".agents/skills/doubt-driven-development",
+    ".agents/skills/grove",
+    ".agents/skills/grove-art",
+    ".agents/skills/grove-combine-research",
+    ".agents/skills/grove-copy-edit",
+    ".agents/skills/grove-design",
+    ".agents/skills/grove-draft",
+    ".agents/skills/grove-finish",
+    ".agents/skills/grove-impl",
+    ".agents/skills/grove-integrate-review-design",
+    ".agents/skills/grove-integrate-review-impl",
+    ".agents/skills/grove-integrate-review-planning",
+    ".agents/skills/grove-integrate-review-prototype",
+    ".agents/skills/grove-integrate-review-requirements",
+    ".agents/skills/grove-planning",
+    ".agents/skills/grove-proof",
+    ".agents/skills/grove-prototype",
+    ".agents/skills/grove-requirements",
+    ".agents/skills/grove-research-a",
+    ".agents/skills/grove-research-b",
+    ".agents/skills/grove-review-design",
+    ".agents/skills/grove-review-impl",
+    ".agents/skills/grove-review-planning",
+    ".agents/skills/grove-review-prototype",
+    ".agents/skills/grove-review-requirements",
+    ".agents/skills/machine-environment",
+    ".agents/skills/model-led-development",
+    ".agents/skills/quint-execute-spec",
+    ".agents/skills/quint-lang",
+    ".agents/skills/quint-modeling",
+    ".agents/skills/simplify-project",
+    ".agents/skills/technical-communication",
+    ".agents/skills/terminal-browser",
+    ".agents/skills/using-codebase-memory",
+    ".agents/skills/using-jujutsu",
+    ".agents/skills/using-testanyware",
+    ".agents/skills/writing-code-walkthroughs",
+    ".pi/agent/skills/authoring-conventions",
+    ".pi/agent/skills/cli-tool-design",
+    ".pi/agent/skills/codebase-design",
+    ".pi/agent/skills/coding-style-bash",
+    ".pi/agent/skills/coding-style-elixir",
+    ".pi/agent/skills/coding-style-python",
+    ".pi/agent/skills/coding-style-rust",
+    ".pi/agent/skills/coding-style-swift",
+    ".pi/agent/skills/coding-style-typescript",
+    ".pi/agent/skills/configure-grove",
+    ".pi/agent/skills/decision-records",
+    ".pi/agent/skills/doubt-driven-development",
+    ".pi/agent/skills/grove",
+    ".pi/agent/skills/grove-art",
+    ".pi/agent/skills/grove-combine-research",
+    ".pi/agent/skills/grove-copy-edit",
+    ".pi/agent/skills/grove-design",
+    ".pi/agent/skills/grove-draft",
+    ".pi/agent/skills/grove-finish",
+    ".pi/agent/skills/grove-impl",
+    ".pi/agent/skills/grove-integrate-review-design",
+    ".pi/agent/skills/grove-integrate-review-impl",
+    ".pi/agent/skills/grove-integrate-review-planning",
+    ".pi/agent/skills/grove-integrate-review-prototype",
+    ".pi/agent/skills/grove-integrate-review-requirements",
+    ".pi/agent/skills/grove-planning",
+    ".pi/agent/skills/grove-proof",
+    ".pi/agent/skills/grove-prototype",
+    ".pi/agent/skills/grove-requirements",
+    ".pi/agent/skills/grove-research-a",
+    ".pi/agent/skills/grove-research-b",
+    ".pi/agent/skills/grove-review-design",
+    ".pi/agent/skills/grove-review-impl",
+    ".pi/agent/skills/grove-review-planning",
+    ".pi/agent/skills/grove-review-prototype",
+    ".pi/agent/skills/grove-review-requirements",
+    ".pi/agent/skills/machine-environment",
+    ".pi/agent/skills/model-led-development",
+    ".pi/agent/skills/simplify-project",
+    ".pi/agent/skills/technical-communication",
+    ".pi/agent/skills/using-codebase-memory",
+    ".pi/agent/skills/using-jujutsu",
+    ".pi/agent/skills/using-testanyware",
+    ".pi/agent/skills/writing-code-walkthroughs",
+    ".pi/agent/extensions/technical-communication.ts"
+  ],
+  "inventory": {
+    "before": [
+      {
+        "path": ".agents/.grove",
+        "identity": "b14c7debee5d62b8446a505993f23cc23d140394e3f0f8ab60445f5f4b581781"
+      },
+      {
+        "root": ".claude/skills",
+        "entries": {
+          "codebase-memory": "7aa0989b3953c67cec981cdb5429b5b095933f6e7fbc4a5017e6117b2e52059a",
+          "grove": "7fa46a95d5a9a30a0ecf12c6a5f0fe5af6a00eea6bf5cd53eae6ec380932b5f4",
+          "terminal-browser": "d25a125555c52f0bc98c066c32672fb1c41c3864c4997dfd02d00f0552cb9c70"
+        }
+      },
+      {
+        "root": ".codex/skills",
+        "entries": {
+          "authoring-conventions": "642c05aad8092cf8058b465a7f94c05c8c93a05247c17fa7716a5ffa002ce167",
+          "brainstorming": "1d3b62f6d1bae89f18c4b9920cdd1c4909f574b919d349b0f6e220d2135fd4cb",
+          "cli-tool-design": "323b1dcbdbdcdb95db486d50dbd6bf3b0f5e748793aa0ea5b3dc44494fb7f309",
+          "codebase-design": "f6b85e317cb71ed74eb0af4fe6ca600a8b5347c3ee4deb22517d8cd26c50af90",
+          "codebase-memory": "4beae554b59503b150897fe8ecab88dc2d70b089c95c2bbabf1829f1d81a16f1",
+          "coding-style-bash": "898597c82fc62f2e37be26394c2d22abba6a849a20e762e198bb7f4f4351f318",
+          "coding-style-elixir": "4b424006e1b990974361350f0f3c820b265fa6305578c2f78e73bc19250781b4",
+          "coding-style-python": "573b5b4c0525349baa0903630a7340fe2812b8e2d31cd721bdc7c71122223ac7",
+          "coding-style-rust": "82b39be7411debfa9507b0bba57f263539d6138cec932626bb5599fac9977023",
+          "coding-style-swift": "fe0d82ef16833336ce2a9f757e3121ef9d81fd66875827f50e27de24de341f3e",
+          "coding-style-typescript": "37a63362f6d8d1e8d732caa8f729a3c779e9f465ac784799e384dc9afd7b8732",
+          "configure-grove": "d9d8b1e654d4d74867b8472035922fb9e7d65537ec3883a0503bb5cd1c763c58",
+          "decision-records": "28e364a253690e9d8f613fe57fef2907f9fc08d8d8e89baf2b51df375aada8eb",
+          "dispatching-parallel-agents": "5dc2f6bbabb23e83b915e49cd53ff62693a058bda3338fb49f0ca81c1bded70d",
+          "doubt-driven-development": "52493885e2b5a04a2350ed114af1b5cb853738966f39fa86fda9e6ac2cf19b2d",
+          "executing-plans": "8c9bac01d84d4900437b33c3f732e400332546e29d24a3db078252aba5977bd6",
+          "finishing-a-development-branch": "21eeb456792ab68d5a3d1b15296c3b615a682740a08a03ffd580961569ffeba1",
+          "grove": "eca3c6024e1dcbb4a499d853ce4c10fcd97a1ef54eb509381aa3d00e6204330a",
+          "grove-art": "f5e830f13f33e5d6fd14505ca2abe5874f8504cef93d9ca8ac6e363dea275a5f",
+          "grove-combine-research": "7a89132b23d6e2363d521735ae67a687de25d51bcb0da99eb27abb7f057aa054",
+          "grove-copy-edit": "2e3b547c2603e351f8a079d4f55c4b96e69ab9a5394da18bf6bcaadc05cf8062",
+          "grove-design": "95681991f7612598cbfc10f6c1f48fab6b209dc94bb37ca1898d75dc98f2addc",
+          "grove-draft": "f4423fa204e6e9e4aee9f30cf0c06998f4247331898a41c57c71681eaace2a71",
+          "grove-finish": "0b0c68f0460dca44a839736e5806c7fdae17354f52917d6eb7a37ab0b485b898",
+          "grove-impl": "1b450cd59bbd338ba403001554aad9b1f36f8b7b62366a5925e0d4d33671e1f8",
+          "grove-integrate-review-design": "a659cc5ad39009040ecb3d67f920bb8bfe31c587b87c6007b20d97339e59dbce",
+          "grove-integrate-review-impl": "d7b2b0759a8d7f688ece0ed2b81b0764cc694d6d13df953131950d53140a1e07",
+          "grove-integrate-review-planning": "839d5526e5c5851f0f86f0931c66fd7ee68295a93c6d3075de8156d4ed3b190f",
+          "grove-integrate-review-prototype": "5cac702be82d9bc9dbb441a00d184eb321b7971bd64da698db86aebf7d81eb77",
+          "grove-integrate-review-requirements": "d71c8c6c37e79d7f9569bcea24541caec64920f18a78ec5b6176110550899138",
+          "grove-planning": "60aeb1abd36f426a3bb46a8a0991901ad5d97679fe8a1321cbdc940d2faa4926",
+          "grove-proof": "fc4109c934db1e5b3056bfc304acf69412d33cc05cee016deac12da174a2c622",
+          "grove-prototype": "43a23b8b9cddf4e05258b83a53fab334ba661d25cc789a335f1bfc7d81208f7a",
+          "grove-requirements": "8bebf5c5a6fed9d1cfa2295edfa75ddcc341514894992ce58ae7e17034b617ff",
+          "grove-research-a": "7b506715083b391842f4231a9f9fdda5e10ae13778f87577133d9a0e7ab080e8",
+          "grove-research-b": "a9a67c475c540beff5df0187ecd5a7472a97c78c15067c804a39f09857d92db2",
+          "grove-review-design": "6f91d1d08cb55d3371537f741e06780ca9f8010f6a9baf69a618a793fa3e8127",
+          "grove-review-impl": "ab355e7de5b54a68b6756693e0cb4b90420602e665d644f77cf6699607ca7a8a",
+          "grove-review-planning": "fd7619e6db48df92c6abba47fcb60e41e090baa12fe25054eeb60c232d4433cd",
+          "grove-review-prototype": "94d219076b93a2fe47fa342207708ebcb284f28704165fd441dcdb2244648cc1",
+          "grove-review-requirements": "6192005f9bf1b38e110cf4b8a7b378c0cea4ce6521d95aefbf8a9062583ac1e0",
+          "machine-environment": "8fcbf43f8ab4e31f09d8b96bcb1ad55bd566fc3fcf1801659bdac223e6ca3592",
+          "model-led-development": "b26a197fa716849fe57a1a30e56ae3687aef782bfd778ffd7ca5a7a022d8f129",
+          "receiving-code-review": "04b8da89477cf996dde1d564ee18922080eea26739e2dcdad38491c893c2d4ae",
+          "requesting-code-review": "cf71de2e0ee80f6ecfe0d5a9a44187043a1923a1a9ca1e43e904bf309b4be180",
+          "simplify-project": "d81db89b83ee99b7300899ceed8d0777d698c0de9f618eaea15bbf095d19722d",
+          "subagent-driven-development": "c1a43c55dfbf7c5e668d67c26493b7351372310aaa7175522c1e54c314155f5a",
+          "systematic-debugging": "aa9c94644179315cc0ca18a765e60cb82b1a140aeb2b468ac73512052b3cb54b",
+          "technical-communication": "84615df7640faa3b494c512dbec15efc9adf2102b77a55b46c423d5cc46b9de0",
+          "terminal-browser": "c9809488cddf40f5ace6d64bdbe784a652b0e74a3ccf80dc4b1a4161ac31a327",
+          "test-driven-development": "87d43791f37b5e8c748c449cfa6bc8992c925bd8d4a512cee6444f96d093b821",
+          "using-codebase-memory": "3a0176448354030ed08586a2e7479b7fee1c30e3b525cef816653c096ee1ac70",
+          "using-git-worktrees": "8826bd48bb7ecdd168e14c035829942d687d74fc7f6940f00efc5c0c3467d5a1",
+          "using-jujutsu": "50cef7d616e12c305fc45483a5a332f5c88dfeb0c51f3500bd66fbc7d38b0067",
+          "using-superpowers": "8be6cf04b8a3948329f606dd4bcb6b31e4b6f241ab1bf75b852c374731629994",
+          "using-testanyware": "449a9ce0e2f3908fcf28425f19ede4794824441383a8b6aab5bf5967e1a5cb54",
+          "verification-before-completion": "81eaf4a600e09e24f9dec6be6cad8a2f94116fb107130a5aec63db452294cac0",
+          "writing-code-walkthroughs": "96e89b17a259012d5ecf431d3b1b5e9e95dadd3d57cc00332eceeb5feae0a3ee",
+          "writing-plans": "42b2fc13a741db4169a459169cb86bb80aa59ffa9c2d2ad3e774c2eb0637bf95",
+          "writing-skills": "271f04678a77411938c4dbc826734b5e64b69fc10c73965b51925c1ef8976fd6"
+        }
+      },
+      {
+        "root": ".agents/skills",
+        "entries": {
+          "authoring-conventions": "642c05aad8092cf8058b465a7f94c05c8c93a05247c17fa7716a5ffa002ce167",
+          "cli-tool-design": "323b1dcbdbdcdb95db486d50dbd6bf3b0f5e748793aa0ea5b3dc44494fb7f309",
+          "codebase-design": "f6b85e317cb71ed74eb0af4fe6ca600a8b5347c3ee4deb22517d8cd26c50af90",
+          "codebase-memory": "4beae554b59503b150897fe8ecab88dc2d70b089c95c2bbabf1829f1d81a16f1",
+          "coding-style-bash": "898597c82fc62f2e37be26394c2d22abba6a849a20e762e198bb7f4f4351f318",
+          "coding-style-elixir": "4b424006e1b990974361350f0f3c820b265fa6305578c2f78e73bc19250781b4",
+          "coding-style-python": "573b5b4c0525349baa0903630a7340fe2812b8e2d31cd721bdc7c71122223ac7",
+          "coding-style-rust": "82b39be7411debfa9507b0bba57f263539d6138cec932626bb5599fac9977023",
+          "coding-style-swift": "fe0d82ef16833336ce2a9f757e3121ef9d81fd66875827f50e27de24de341f3e",
+          "coding-style-typescript": "37a63362f6d8d1e8d732caa8f729a3c779e9f465ac784799e384dc9afd7b8732",
+          "configure-grove": "d9d8b1e654d4d74867b8472035922fb9e7d65537ec3883a0503bb5cd1c763c58",
+          "decision-records": "28e364a253690e9d8f613fe57fef2907f9fc08d8d8e89baf2b51df375aada8eb",
+          "doubt-driven-development": "52493885e2b5a04a2350ed114af1b5cb853738966f39fa86fda9e6ac2cf19b2d",
+          "grove": "eca3c6024e1dcbb4a499d853ce4c10fcd97a1ef54eb509381aa3d00e6204330a",
+          "grove-art": "f5e830f13f33e5d6fd14505ca2abe5874f8504cef93d9ca8ac6e363dea275a5f",
+          "grove-combine-research": "7a89132b23d6e2363d521735ae67a687de25d51bcb0da99eb27abb7f057aa054",
+          "grove-copy-edit": "2e3b547c2603e351f8a079d4f55c4b96e69ab9a5394da18bf6bcaadc05cf8062",
+          "grove-design": "95681991f7612598cbfc10f6c1f48fab6b209dc94bb37ca1898d75dc98f2addc",
+          "grove-draft": "f4423fa204e6e9e4aee9f30cf0c06998f4247331898a41c57c71681eaace2a71",
+          "grove-finish": "0b0c68f0460dca44a839736e5806c7fdae17354f52917d6eb7a37ab0b485b898",
+          "grove-impl": "1b450cd59bbd338ba403001554aad9b1f36f8b7b62366a5925e0d4d33671e1f8",
+          "grove-integrate-review-design": "a659cc5ad39009040ecb3d67f920bb8bfe31c587b87c6007b20d97339e59dbce",
+          "grove-integrate-review-impl": "d7b2b0759a8d7f688ece0ed2b81b0764cc694d6d13df953131950d53140a1e07",
+          "grove-integrate-review-planning": "839d5526e5c5851f0f86f0931c66fd7ee68295a93c6d3075de8156d4ed3b190f",
+          "grove-integrate-review-prototype": "5cac702be82d9bc9dbb441a00d184eb321b7971bd64da698db86aebf7d81eb77",
+          "grove-integrate-review-requirements": "d71c8c6c37e79d7f9569bcea24541caec64920f18a78ec5b6176110550899138",
+          "grove-planning": "60aeb1abd36f426a3bb46a8a0991901ad5d97679fe8a1321cbdc940d2faa4926",
+          "grove-proof": "fc4109c934db1e5b3056bfc304acf69412d33cc05cee016deac12da174a2c622",
+          "grove-prototype": "43a23b8b9cddf4e05258b83a53fab334ba661d25cc789a335f1bfc7d81208f7a",
+          "grove-requirements": "8bebf5c5a6fed9d1cfa2295edfa75ddcc341514894992ce58ae7e17034b617ff",
+          "grove-research-a": "7b506715083b391842f4231a9f9fdda5e10ae13778f87577133d9a0e7ab080e8",
+          "grove-research-b": "a9a67c475c540beff5df0187ecd5a7472a97c78c15067c804a39f09857d92db2",
+          "grove-review-design": "6f91d1d08cb55d3371537f741e06780ca9f8010f6a9baf69a618a793fa3e8127",
+          "grove-review-impl": "ab355e7de5b54a68b6756693e0cb4b90420602e665d644f77cf6699607ca7a8a",
+          "grove-review-planning": "fd7619e6db48df92c6abba47fcb60e41e090baa12fe25054eeb60c232d4433cd",
+          "grove-review-prototype": "94d219076b93a2fe47fa342207708ebcb284f28704165fd441dcdb2244648cc1",
+          "grove-review-requirements": "6192005f9bf1b38e110cf4b8a7b378c0cea4ce6521d95aefbf8a9062583ac1e0",
+          "machine-environment": "8fcbf43f8ab4e31f09d8b96bcb1ad55bd566fc3fcf1801659bdac223e6ca3592",
+          "model-led-development": "b26a197fa716849fe57a1a30e56ae3687aef782bfd778ffd7ca5a7a022d8f129",
+          "quint-execute-spec": "8e70e2c0d08af834fc0693cfe0702423827e02cd37826bb56ad1d3abf03b0042",
+          "quint-lang": "853423d753e1078d8d75816e65c543a154a3f929b0d0118ce37b0262d6f74ba9",
+          "quint-modeling": "5fb84864ab258e5dcb91afa8ddaa3e5d75a8f29424e230446d96abbdebc586fc",
+          "simplify-project": "d81db89b83ee99b7300899ceed8d0777d698c0de9f618eaea15bbf095d19722d",
+          "technical-communication": "84615df7640faa3b494c512dbec15efc9adf2102b77a55b46c423d5cc46b9de0",
+          "terminal-browser": "d25a125555c52f0bc98c066c32672fb1c41c3864c4997dfd02d00f0552cb9c70",
+          "using-codebase-memory": "3a0176448354030ed08586a2e7479b7fee1c30e3b525cef816653c096ee1ac70",
+          "using-jujutsu": "50cef7d616e12c305fc45483a5a332f5c88dfeb0c51f3500bd66fbc7d38b0067",
+          "using-testanyware": "449a9ce0e2f3908fcf28425f19ede4794824441383a8b6aab5bf5967e1a5cb54",
+          "writing-code-walkthroughs": "96e89b17a259012d5ecf431d3b1b5e9e95dadd3d57cc00332eceeb5feae0a3ee"
+        }
+      },
+      {
+        "root": ".pi/agent/skills",
+        "entries": {
+          "authoring-conventions": "d8b4b2b51a731145e9c837bf821920c2d0a0981657aa06de2b948be881891fd7",
+          "cli-tool-design": "3cacf5adac35b0cd752c405384a5d14c1991bdebe0c1d05ba899a4a65a4b1c8a",
+          "codebase-design": "9c26acdc9edb062b4aeb3a9095299fbdbffae14a91886723e9c6f9b3c42ad70d",
+          "codebase-memory": "4beae554b59503b150897fe8ecab88dc2d70b089c95c2bbabf1829f1d81a16f1",
+          "coding-style-bash": "fffc5df2c44c0e73f4fdcdfd876771a21a6bb3e702aac5c9b27b4b9b01c3db2c",
+          "coding-style-elixir": "acc70c733e5d6ac9e75d136254fc5e20c00e455a2cb22ac821b1bfdc3e785e58",
+          "coding-style-python": "f472ff15c17f252091bdf55e33ffd20fa43ef67f782f742985e13ca37f2e33f1",
+          "coding-style-rust": "83f6dcc01cb3b4a3b3c2d4fdf5bb077462399375700ad619d8b3696afaaefb7e",
+          "coding-style-swift": "cd8733921a424fb7774821004917beb26fea5eb1da25e36726c1832b63bc7360",
+          "coding-style-typescript": "4eae5b072c7313ccb073ce42a0b91b4aec2bad707e37fd21d8cc7c93536ee08b",
+          "configure-grove": "1f371bc8f1ff46632c50e6278564cf857485d5445355c5e597ab31569aa33e5b",
+          "decision-records": "8ba4617ecf8e2aff6279afd8201096e5fc35295fef7c0a2e1fce4277a531a587",
+          "doubt-driven-development": "b3474878e72b90621a272dbe377a2e4e9d3e3a3baf63daf63264efd37d4aa81c",
+          "grove": "8fc3571ac45b9d97e5bc552de7eb3ab4c229d035f295e979d21c292cf8226c1a",
+          "grove-art": "039b3395a656bf9fd42f72bc2e06d8247175782deaaa54c220a777fcb6caa557",
+          "grove-combine-research": "f9c5f50a1a26794a774bb88c3f65900adbc1b619b1cd66cb3c9c892211134e4c",
+          "grove-copy-edit": "51e44c31b1b1c543093901eaee43fdc64600112b819b8b3a3f6509f29db8c156",
+          "grove-design": "9e239c05d1c8fe1210ba4d1b1ec139bef92621e6e2db6f2b606748e5a22d2d4d",
+          "grove-draft": "6cec8c6d3d5d03601979d5195d2eee16dcd6a350393d4686513be8574aaf24bf",
+          "grove-finish": "1ccb8fe7ad32a515a9b0ca6b700363aba0f2c1cc1cf37b0e881ffb186e8b89f8",
+          "grove-impl": "c998ad708461b0305e628ac34f85dc2a5d441dc993df42706937feb7508209b8",
+          "grove-integrate-review-design": "6b08efe6c197684c289f1d247032c217b1d88203d327ad57135f3cbe4298afb6",
+          "grove-integrate-review-impl": "6ab26f37f57a358af466d78eaa952302c4b47942ffc8d5fb8d438bab93fe7c20",
+          "grove-integrate-review-planning": "2fc9578c2cf2ce24f0013e78d7e689da139f0d93103b8c3b5568b8400733cf66",
+          "grove-integrate-review-prototype": "2216223c002694fb1087cec987d6b00177c5b154c0c9d4ed2037a75fd3c7cce8",
+          "grove-integrate-review-requirements": "8f2bba3f82e17573803f60ce598207c874624af317973fd356125b209e9a0335",
+          "grove-planning": "1c936d27675e0dfeb59ea42d056252a6c8a8d56f785aa1a1dcc1f014301f056a",
+          "grove-proof": "74b38d821ed204a37d50d6883e1d9d5dcf9724a3d56f83918d6f92cb5ef14ea1",
+          "grove-prototype": "6dc61d0bd35aee6cbcf8caeb9643c071e1f8abcc7033d84271ca0158360cf73b",
+          "grove-requirements": "ba4e5dfa38c4d070a8411851f23af5be1a2103f20192d6bc3a014a3eba5bc320",
+          "grove-research-a": "ed8e6357c7b8e5af770522e68428dce73713f12b707017cf0396a2d7fd5a5ae7",
+          "grove-research-b": "23f5fcb9375c83ef8537870187441adb68537a69dbd54ae340ed3ef5da0e3ee8",
+          "grove-review-design": "62dd9022db86cf6a8c65565632b1ce42b34afa1d00ea45e28a41ae22adcff17e",
+          "grove-review-impl": "60660c4c2ae708ff7b5e68e781b96effa50eebbf0713689d4f6432f136cf94bc",
+          "grove-review-planning": "4e7a2a140a0c5920f858f601ac9e2c0b770cb55e6b31526282aff3ca9479e191",
+          "grove-review-prototype": "d5e5e40f5fae9d5d020355afead55122c0ebac0d4c9c2f87f3de667a5265a2c5",
+          "grove-review-requirements": "19c6ca2552468f05763a1ac7a65c6f328ac40d3b19a6dfbbe3fb8ef23385d6f3",
+          "machine-environment": "12b89319a173592a86e45473fa4dbc9e48ddda3c4fcfb2fb0b6fd83b0e484c32",
+          "model-led-development": "74c271160d3b79f2d3d6fe4144abb190d9b41cd790ac711502601fe4fc017e5d",
+          "simplify-project": "ed38c1431b46ab553699e666317f7b23bc4b488dd95dfdc3cb1bca46d2507225",
+          "technical-communication": "1cd7ff26bddb60b54e81c546301f9cacc95b5b2084124bd93baf6e09b438edf4",
+          "using-codebase-memory": "2644d2611683b170a7b61493529372e3fb56d00cb0e0f1aaa6ae52e4c3cadd54",
+          "using-jujutsu": "648fbecf2eafbecd4b9707e7aa8895314154cd2fe4df41b92448bf9670a109dc",
+          "using-testanyware": "a195e8569b8b9d2a74caf4cd3cf5568b386ae555ebb97d8cc6f070ab387a56fa",
+          "writing-code-walkthroughs": "5c38243184da3b8e39881ff0d0c17dd4fc3d44124ab4265039c80218d350edaf"
+        }
+      },
+      {
+        "root": ".pi/agent/extensions",
+        "entries": {
+          "cbmem.ts": "9a128294a3cfae25331be984acb998f6da15ac02a2e97ceb2db9db0b55ebaab1",
+          "herdr-agent-state.ts": "a58da19d7f14800715d202611c7aebaa844c02a78c212d31ade33331a9690bfa",
+          "orca-agent-status.ts": "d741bb1f7c2795b8c990a13abafda6b33f8affd1955d73c4d0979346452c4982",
+          "orca-prefill.ts": "c6adc7a6bd056df60ec9869080fcc0aaff61ffcfdd6888d93bca12810ebd0fc6",
+          "orca-titlebar-spinner.ts": "19f762cbd5ab6a7c00e729747e0e5df22ad905976ce0c1533df71d33ca2303ea",
+          "technical-communication.ts": "12b5af9ae08445978c778299da6590d5c2d9c9adb1328c7bd2e873c7bdb1e8c7"
+        }
+      },
+      {
+        "root": ".claude/agents",
+        "entries": {
+          "codebase-memory-auditor.md": "952aa55a22d55d56fc927da6f791909cd72fe9aaadb7b2a15e0975bf294cbc4d",
+          "codebase-memory-scout.md": "46887fa1b6843bc72bea70e694010e3f637225c2b3b771d05e98f15a2af00a4d",
+          "codebase-memory.md": "036eb1aa664bdaba247bf6a2e4c6d097f08a8d1b95a1f764581384019fca8745"
+        }
+      },
+      {
+        "root": ".codex/agents",
+        "entries": {
+          "codebase-memory-auditor.toml": "03d7d9685f52720cba414781ac8e42a202dbaa905005a6c938d8bc367021f902",
+          "codebase-memory-scout.toml": "43fbda97c8c33e895bf6444f58e02317094ba92cf1f6b3cf4d7cc5d06003e6d5",
+          "codebase-memory.toml": "7102c07260d21fcbc4840b841a35340bb5cba05c2acea646a09c37a9dbbe0451"
+        }
+      }
+    ],
+    "after": [
+      {
+        "path": ".agents/.grove",
+        "identity": "b14c7debee5d62b8446a505993f23cc23d140394e3f0f8ab60445f5f4b581781"
+      },
+      {
+        "root": ".claude/skills",
+        "entries": {
+          "codebase-memory": "7aa0989b3953c67cec981cdb5429b5b095933f6e7fbc4a5017e6117b2e52059a"
+        }
+      },
+      {
+        "root": ".codex/skills",
+        "entries": {
+          "codebase-memory": "4beae554b59503b150897fe8ecab88dc2d70b089c95c2bbabf1829f1d81a16f1"
+        }
+      },
+      {
+        "root": ".agents/skills",
+        "entries": {
+          "codebase-memory": "4beae554b59503b150897fe8ecab88dc2d70b089c95c2bbabf1829f1d81a16f1"
+        }
+      },
+      {
+        "root": ".pi/agent/skills",
+        "entries": {
+          "codebase-memory": "4beae554b59503b150897fe8ecab88dc2d70b089c95c2bbabf1829f1d81a16f1"
+        }
+      },
+      {
+        "root": ".pi/agent/extensions",
+        "entries": {
+          "cbmem.ts": "9a128294a3cfae25331be984acb998f6da15ac02a2e97ceb2db9db0b55ebaab1",
+          "herdr-agent-state.ts": "a58da19d7f14800715d202611c7aebaa844c02a78c212d31ade33331a9690bfa",
+          "orca-agent-status.ts": "d741bb1f7c2795b8c990a13abafda6b33f8affd1955d73c4d0979346452c4982",
+          "orca-prefill.ts": "c6adc7a6bd056df60ec9869080fcc0aaff61ffcfdd6888d93bca12810ebd0fc6",
+          "orca-titlebar-spinner.ts": "19f762cbd5ab6a7c00e729747e0e5df22ad905976ce0c1533df71d33ca2303ea"
+        }
+      },
+      {
+        "root": ".claude/agents",
+        "entries": {
+          "codebase-memory-auditor.md": "952aa55a22d55d56fc927da6f791909cd72fe9aaadb7b2a15e0975bf294cbc4d",
+          "codebase-memory-scout.md": "46887fa1b6843bc72bea70e694010e3f637225c2b3b771d05e98f15a2af00a4d",
+          "codebase-memory.md": "036eb1aa664bdaba247bf6a2e4c6d097f08a8d1b95a1f764581384019fca8745"
+        }
+      },
+      {
+        "root": ".codex/agents",
+        "entries": {
+          "codebase-memory-auditor.toml": "03d7d9685f52720cba414781ac8e42a202dbaa905005a6c938d8bc367021f902",
+          "codebase-memory-scout.toml": "43fbda97c8c33e895bf6444f58e02317094ba92cf1f6b3cf4d7cc5d06003e6d5",
+          "codebase-memory.toml": "7102c07260d21fcbc4840b841a35340bb5cba05c2acea646a09c37a9dbbe0451"
+        }
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "role": "program",
+      "path": "$program",
+      "digest": "76ed17260bb1e0305c3011ec2c6d5eab171b1454a498a2a5e6ceef9cba090f7d"
+    },
+    {
+      "role": "baseline instrument",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/inventory.py",
+      "digest": "93a6c14e76304ffa2cd5ca79d728a743597ce75c3c1b96462b1dd4047bde16c5"
+    },
+    {
+      "role": "probe program",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/owner_switch_probes.py",
+      "digest": "176d89c865de1b9dcc22580e52bdeef0cb08aa8bf1026730144b32bc21933488"
+    },
+    {
+      "role": "probe helper harness_trial.py",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/harness_trial.py",
+      "digest": "e3423de4c31ffe50818e1b12cfd3eab8cc6895146e82a7cee47831cb8cf63568"
+    },
+    {
+      "role": "staging runner file scripts/harness_trial.py",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/scripts/harness_trial.py",
+      "digest": "e3423de4c31ffe50818e1b12cfd3eab8cc6895146e82a7cee47831cb8cf63568"
+    },
+    {
+      "role": "staging runner file scripts/harness-trials/builds.json",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/scripts/harness-trials/builds.json",
+      "digest": "29569fef4fc8e64b1ecf8b8f74d1eb85e10c8bfe0c136a4560763f69c3b5cfdf"
+    },
+    {
+      "role": "staging runner file scripts/harness-trials/trial-launch.sh",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/scripts/harness-trials/trial-launch.sh",
+      "digest": "59d3115f29d689e022377e550378ab44d34b7f2fbc19a98f489b52c14fd1618d"
+    },
+    {
+      "role": "staging runner",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+      "digest": "a19b5406daad525f7b777c83172a93105152456ce3c321a72af9f29ed5c2751b"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/staging_home.py",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_home.py",
+      "digest": "a392b0438330e4c04ba3d8490808096c1b31036d13eb847daf7beafb75cc4a3b"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/inventory.py",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/inventory.py",
+      "digest": "93a6c14e76304ffa2cd5ca79d728a743597ce75c3c1b96462b1dd4047bde16c5"
+    },
+    {
+      "role": "staging runner file docs/owner-cutover/settings-off.json",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/owner-cutover/settings-off.json",
+      "digest": "6cdd20fd11675506d53584624ff8d8333c4f3c1f3d0c93b36c275865a7f306fa"
+    },
+    {
+      "role": "staging runner file docs/owner-cutover/settings-staging.json",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/owner-cutover/settings-staging.json",
+      "digest": "d8a49f066310b0976cb4e13674c524d96d31b6aa0ba5bfc6923fc0b097623145"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/staging-cases/codebase-memory-mcp.json",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/codebase-memory-mcp.json",
+      "digest": "111e4bcdeec6ad4329827449cd7129dc5e8009f5a9566338a9db573af1b6672c"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/staging-cases/compaction.json",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/compaction.json",
+      "digest": "3f644af34706548164a108c242bb3f406c5955a602f61d56c9262e4ac5d63502"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/staging-cases/delegate.json",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/delegate.json",
+      "digest": "849dff902c5989ca373473f2a87049fa437d438769adefd9ee08c3c48fadefe9"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/staging-cases/discovery.json",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/discovery.json",
+      "digest": "293b8a3cda8d77cc635b671b893fee5117e3bc33bc40386af0d47cf19fcd5f5a"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/staging-cases/guidance-probe.json",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/guidance-probe.json",
+      "digest": "54188df33e453fe1638046116c103b6afb24e13a0c97b3835af7ebf1933b7de9"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/staging-cases/kind-skill.json",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/kind-skill.json",
+      "digest": "935b03141173214358200a06b69b6856facc2e415e566fe7c932ff0d54354068"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/staging-cases/native-residue.json",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/native-residue.json",
+      "digest": "7c5569c04adf87662e04c5129356c46f1177de69b585ae88cdad51b707bb25c1"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/staging-cases/quint-mcp.json",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/quint-mcp.json",
+      "digest": "cfd378ef9934c239881cfcc717c076025cfa3992e5d23362cef7f01e99d7eaff"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/staging-cases/stale-copy.json",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/stale-copy.json",
+      "digest": "d7a69e8537255f109700d37ff57272c595ab51c0a53c22479f4ca36140a2003f"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/staging-cases/testanyware-vm.json",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/testanyware-vm.json",
+      "digest": "ce9ac8037f0f47670987f856fc510915b6d465f78c04f1570a29ff4af3e632a2"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/staging-cases/user-invoked-named.json",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/user-invoked-named.json",
+      "digest": "5cd604038c6cade999601334d51e80403cec21759ac2f559abb80e49e760d351"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/staging-cases/user-invoked.json",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/user-invoked.json",
+      "digest": "e9941d804ea18a3e685361ce79460fc631380dd9227b4b68b3788e681ac42ab0"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/staging-cases/trees/kind-skill/01-planning--word-tools-k1.md",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/trees/kind-skill/01-planning--word-tools-k1.md",
+      "digest": "a68628eb9171033b9c110e051b7ae1b9f68c4b69ec6c32a3e0a61a85b501cf8c"
+    },
+    {
+      "role": "staging runner file docs/evaluations/owner-skill-delivery/staging-cases/trees/kind-skill/_BRIEF.md",
+      "path": "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging-cases/trees/kind-skill/_BRIEF.md",
+      "digest": "69af98f8c7bd7ffb33159cd972cc2cb4131ec9a8a7412866c4df0a8ca66f42a3"
+    },
+    {
+      "role": "mac-check command",
+      "path": "/Users/antony/.local/bin/mac-check",
+      "digest": "b6738bfa2b04b21742a4693e9d4d5e86c9f69d56ccd8c73d36a484d6ade0a5e8"
+    },
+    {
+      "role": "mac-check helper",
+      "path": "/Users/antony/.local/lib/machine-config/check.py",
+      "digest": "e3dea9b9b302e2dbb51d570bb20243d7fe53c2e2033f827304528b5966ff473e"
+    }
+  ],
+  "assertions": [
+    {
+      "path": ".config/ravel/settings.json",
+      "key": [
+        "skills"
+      ],
+      "value": {
+        "schemaVersion": 1,
+        "mandatory": [
+          {
+            "source": "superpowers",
+            "path": "skills/using-superpowers/SKILL.md"
+          }
+        ]
+      }
+    },
+    {
+      "path": ".claude/settings.json",
+      "key": [
+        "enabledPlugins",
+        "grove@linkuistics"
+      ],
+      "value": false
+    },
+    {
+      "path": ".claude/settings.json",
+      "key": [
+        "enabledPlugins",
+        "linkuistics@linkuistics"
+      ],
+      "value": false
+    },
+    {
+      "path": ".claude/settings.json",
+      "key": [
+        "enabledPlugins",
+        "testanyware@linkuistics"
+      ],
+      "value": false
+    },
+    {
+      "path": ".claude/settings.json",
+      "key": [
+        "enabledPlugins",
+        "superpowers@claude-plugins-official"
+      ],
+      "value": false
+    },
+    {
+      "path": ".claude/settings.json",
+      "key": [
+        "enabledPlugins",
+        "quint-llm-kit@quint-llm-kit"
+      ],
+      "value": false
+    },
+    {
+      "path": ".claude/settings.json",
+      "key": [
+        "enabledPlugins",
+        "technical-communication-hooks@writing-hooks"
+      ],
+      "value": true
+    },
+    {
+      "path": ".claude/settings.json",
+      "key": [
+        "enabledPlugins",
+        "guardrail@personal"
+      ],
+      "value": true
+    },
+    {
+      "path": ".claude/skills/grove",
+      "absent": true
+    },
+    {
+      "path": ".claude/skills/terminal-browser",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/authoring-conventions",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/brainstorming",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/cli-tool-design",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/codebase-design",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/coding-style-bash",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/coding-style-elixir",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/coding-style-python",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/coding-style-rust",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/coding-style-swift",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/coding-style-typescript",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/configure-grove",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/decision-records",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/dispatching-parallel-agents",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/doubt-driven-development",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/executing-plans",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/finishing-a-development-branch",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-art",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-combine-research",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-copy-edit",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-design",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-draft",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-finish",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-impl",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-integrate-review-design",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-integrate-review-impl",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-integrate-review-planning",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-integrate-review-prototype",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-integrate-review-requirements",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-planning",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-proof",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-prototype",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-requirements",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-research-a",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-research-b",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-review-design",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-review-impl",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-review-planning",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-review-prototype",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/grove-review-requirements",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/machine-environment",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/model-led-development",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/receiving-code-review",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/requesting-code-review",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/simplify-project",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/subagent-driven-development",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/systematic-debugging",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/technical-communication",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/terminal-browser",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/test-driven-development",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/using-codebase-memory",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/using-git-worktrees",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/using-jujutsu",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/using-superpowers",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/using-testanyware",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/verification-before-completion",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/writing-code-walkthroughs",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/writing-plans",
+      "absent": true
+    },
+    {
+      "path": ".codex/skills/writing-skills",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/authoring-conventions",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/cli-tool-design",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/codebase-design",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/coding-style-bash",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/coding-style-elixir",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/coding-style-python",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/coding-style-rust",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/coding-style-swift",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/coding-style-typescript",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/configure-grove",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/decision-records",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/doubt-driven-development",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-art",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-combine-research",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-copy-edit",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-design",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-draft",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-finish",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-impl",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-integrate-review-design",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-integrate-review-impl",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-integrate-review-planning",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-integrate-review-prototype",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-integrate-review-requirements",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-planning",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-proof",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-prototype",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-requirements",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-research-a",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-research-b",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-review-design",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-review-impl",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-review-planning",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-review-prototype",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/grove-review-requirements",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/machine-environment",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/model-led-development",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/quint-execute-spec",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/quint-lang",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/quint-modeling",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/simplify-project",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/technical-communication",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/terminal-browser",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/using-codebase-memory",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/using-jujutsu",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/using-testanyware",
+      "absent": true
+    },
+    {
+      "path": ".agents/skills/writing-code-walkthroughs",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/authoring-conventions",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/cli-tool-design",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/codebase-design",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/coding-style-bash",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/coding-style-elixir",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/coding-style-python",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/coding-style-rust",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/coding-style-swift",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/coding-style-typescript",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/configure-grove",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/decision-records",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/doubt-driven-development",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-art",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-combine-research",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-copy-edit",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-design",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-draft",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-finish",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-impl",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-integrate-review-design",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-integrate-review-impl",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-integrate-review-planning",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-integrate-review-prototype",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-integrate-review-requirements",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-planning",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-proof",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-prototype",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-requirements",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-research-a",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-research-b",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-review-design",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-review-impl",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-review-planning",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-review-prototype",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/grove-review-requirements",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/machine-environment",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/model-led-development",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/simplify-project",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/technical-communication",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/using-codebase-memory",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/using-jujutsu",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/using-testanyware",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/skills/writing-code-walkthroughs",
+      "absent": true
+    },
+    {
+      "path": ".pi/agent/extensions/technical-communication.ts",
+      "absent": true
+    }
+  ],
+  "native_assertions": [
+    {
+      "path": ".config/ravel/settings.json",
+      "key": [
+        "skills"
+      ],
+      "values": [
+        {
+          "schemaVersion": 1,
+          "sources": []
+        },
+        {
+          "$absent": true
+        }
+      ]
+    },
+    {
+      "path": ".claude/settings.json",
+      "key": [
+        "enabledPlugins",
+        "grove@linkuistics"
+      ],
+      "value": true
+    },
+    {
+      "path": ".claude/settings.json",
+      "key": [
+        "enabledPlugins",
+        "linkuistics@linkuistics"
+      ],
+      "value": true
+    },
+    {
+      "path": ".claude/settings.json",
+      "key": [
+        "enabledPlugins",
+        "testanyware@linkuistics"
+      ],
+      "value": true
+    },
+    {
+      "path": ".claude/settings.json",
+      "key": [
+        "enabledPlugins",
+        "superpowers@claude-plugins-official"
+      ],
+      "value": true
+    },
+    {
+      "path": ".claude/settings.json",
+      "key": [
+        "enabledPlugins",
+        "quint-llm-kit@quint-llm-kit"
+      ],
+      "value": true
+    },
+    {
+      "path": ".claude/settings.json",
+      "key": [
+        "enabledPlugins",
+        "technical-communication-hooks@writing-hooks"
+      ],
+      "values": [
+        false,
+        {
+          "$absent": true
+        }
+      ]
+    },
+    {
+      "path": ".claude/settings.json",
+      "key": [
+        "enabledPlugins",
+        "guardrail@personal"
+      ],
+      "values": [
+        false,
+        {
+          "$absent": true
+        }
+      ]
+    }
+  ],
+  "tools": {
+    "claude": "2.1.322 (Claude Code)"
+  },
+  "retained": [
+    {
+      "item": "the original driver's Ravel keg",
+      "path": "/opt/homebrew/Cellar/ravel/1.1.0",
+      "condition": [
+        "its last driver ends"
+      ]
+    }
+  ],
+  "baseline": {
+    "name": "inventory",
+    "argv": [
+      "$python",
+      "-I",
+      ".local/state/owner-switch/prepared/inventory.py"
+    ]
+  },
+  "gates": {
+    "4": [
+      {
+        "name": "grove-release",
+        "argv": [
+          "$python",
+          "-I",
+          "$program",
+          "gate",
+          "4"
+        ]
+      }
+    ],
+    "5": [
+      {
+        "name": "skill-formulae",
+        "argv": [
+          "$python",
+          "-I",
+          "$program",
+          "gate",
+          "5"
+        ]
+      }
+    ],
+    "6": [
+      {
+        "name": "resolved-sources",
+        "argv": [
+          "$python",
+          "-I",
+          "$program",
+          "gate",
+          "6"
+        ]
+      }
+    ],
+    "7": [
+      {
+        "name": "reader-evidence",
+        "argv": [
+          "$python",
+          "-I",
+          "$program",
+          "gate",
+          "7"
+        ]
+      }
+    ]
+  },
+  "accepted": {
+    "sources": {
+      "grove-core": {
+        "formula": "linkuistics/taps/grove",
+        "resourceDigest": "45e466d4a594f729d78e30f67b2f81fad42ee096dd12505d175aa8a6813e27f5"
+      },
+      "requirements": {
+        "formula": "linkuistics/taps/grove",
+        "resourceDigest": "07b2d25e8bd20259c71f7419092329368d8ae48bec6ca973343a601a8ec515c8"
+      },
+      "design": {
+        "formula": "linkuistics/taps/grove",
+        "resourceDigest": "d8ad3a2af1b5029bc0de93747f4d7297038651180f6877fbd738d94fcbf6aa14"
+      },
+      "engineering": {
+        "formula": "linkuistics/taps/grove",
+        "resourceDigest": "7e70b280e7a932489a048d108d4dae2bc63b387cf8fc6b37298663336e0fcc66"
+      },
+      "research": {
+        "formula": "linkuistics/taps/grove",
+        "resourceDigest": "7fb3d473f66feafb49afd8846fd94cf3e1fb7b01c584d4ad5f0e54814a8b3fdb"
+      },
+      "writing": {
+        "formula": "linkuistics/taps/grove",
+        "resourceDigest": "56bcd07b87f46a7b9ff92eed5a5a128f10d3ce64be2f7d934be898e058782212"
+      },
+      "personal": {
+        "formula": "linkuistics/taps/personal",
+        "resourceDigest": "dc1f26eafe9b7db6f750c95db38a7876beb29b067d829eaf63203323b89d61b6"
+      },
+      "testanyware": {
+        "formula": "linkuistics/taps/testanyware",
+        "resourceDigest": "3e9d7929eddd8988a6bebd9433b7f343a19e673993b3c81e8a1ce9ba913b72c6"
+      },
+      "superpowers": {
+        "formula": "linkuistics/taps/superpowers",
+        "resourceDigest": "be1ce6e3c25064b83ba2999b37972deb7f73ce88a5f5dbbba990d88037b17230"
+      },
+      "quint": {
+        "formula": "linkuistics/taps/quint-llm-kit",
+        "resourceDigest": "0a8b945fbc6732d5b7b3041a966d26cdf718ca884bd5f3fb8435297d7258edef"
+      }
+    },
+    "versions": {
+      "linkuistics/taps/personal": "2026-11-06_1",
+      "linkuistics/taps/testanyware": "2.8.0_1",
+      "linkuistics/taps/superpowers": "7.0.0_1",
+      "linkuistics/taps/quint-llm-kit": "1.0.0_1"
+    },
+    "trials": {
+      "design": [
+        {
+          "name": "sources",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "sources"
+          ]
+        },
+        {
+          "name": "discovery-claude",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "discovery",
+            "--harness",
+            "claude"
+          ]
+        },
+        {
+          "name": "discovery-codex",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "discovery",
+            "--harness",
+            "codex"
+          ]
+        }
+      ],
+      "engineering": [
+        {
+          "name": "sources",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "sources"
+          ]
+        },
+        {
+          "name": "delegate-claude",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "delegate",
+            "--harness",
+            "claude"
+          ]
+        },
+        {
+          "name": "delegate-codex",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "delegate",
+            "--harness",
+            "codex"
+          ]
+        },
+        {
+          "name": "compaction-claude",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "compaction",
+            "--harness",
+            "claude",
+            "--model",
+            "claude-opus-5-5",
+            "--effort",
+            "high"
+          ]
+        },
+        {
+          "name": "compaction-codex",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "compaction",
+            "--harness",
+            "codex"
+          ]
+        },
+        {
+          "name": "codebase-memory-mcp-claude",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "codebase-memory-mcp",
+            "--harness",
+            "claude"
+          ]
+        },
+        {
+          "name": "codebase-memory-mcp-codex",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "codebase-memory-mcp",
+            "--harness",
+            "codex"
+          ]
+        }
+      ],
+      "grove-core": [
+        {
+          "name": "sources",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "sources"
+          ]
+        },
+        {
+          "name": "kind-skill-claude",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "kind-skill",
+            "--harness",
+            "claude"
+          ]
+        },
+        {
+          "name": "kind-skill-codex",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "kind-skill",
+            "--harness",
+            "codex"
+          ]
+        },
+        {
+          "name": "stale-copy-claude",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "stale-copy",
+            "--harness",
+            "claude"
+          ]
+        },
+        {
+          "name": "stale-copy-codex",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "stale-copy",
+            "--harness",
+            "codex"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "name": "sources",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "sources"
+          ]
+        }
+      ],
+      "research": [
+        {
+          "name": "sources",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "sources"
+          ]
+        }
+      ],
+      "writing": [
+        {
+          "name": "sources",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "sources"
+          ]
+        },
+        {
+          "name": "native-residue-claude",
+          "argv": [
+            "$python",
+            "-I",
+            "/Users/antony/.local/state/owner-switch/prepared/staging/docs/evaluations/owner-skill-delivery/staging_trial.py",
+            "rerun",
+            "--home",
+            "/Users/antony/.local/state/owner-staging/home",
+            "--candidate",
+            "/Users/antony/.local/state/owner-staging/candidate",
+            "--ravel",
+            "/Users/antony/.local/state/owner-staging/ravel-2.0",
+            "--trials",
+            "/Users/antony/.local/state/owner-staging/trials",
+            "--trial",
+            "native-residue",
+            "--harness",
+            "claude"
+          ]
+        }
+      ]
+    },
+    "staging": {
+      "home": "/Users/antony/.local/state/owner-staging/home",
+      "candidate_keg": "/Users/antony/.local/state/owner-staging/candidate"
+    }
+  },
+  "probes": [
+    {
+      "name": "resolve-switched",
+      "argv": [
+        "$python",
+        "-I",
+        ".local/state/owner-switch/prepared/owner_switch_probes.py",
+        "resolve",
+        "--expect",
+        "switched"
+      ]
+    },
+    {
+      "name": "claude-switched",
+      "argv": [
+        "$python",
+        "-I",
+        ".local/state/owner-switch/prepared/owner_switch_probes.py",
+        "session",
+        "--harness",
+        "claude",
+        "--route",
+        "ravel"
+      ]
+    },
+    {
+      "name": "codex-switched",
+      "argv": [
+        "$python",
+        "-I",
+        ".local/state/owner-switch/prepared/owner_switch_probes.py",
+        "session",
+        "--harness",
+        "codex",
+        "--route",
+        "ravel"
+      ]
+    }
+  ],
+  "native_probe": [
+    {
+      "name": "resolve-disabled",
+      "argv": [
+        "$python",
+        "-I",
+        ".local/state/owner-switch/prepared/owner_switch_probes.py",
+        "resolve",
+        "--expect",
+        "disabled"
+      ]
+    },
+    {
+      "name": "claude-native",
+      "argv": [
+        "$python",
+        "-I",
+        ".local/state/owner-switch/prepared/owner_switch_probes.py",
+        "session",
+        "--harness",
+        "claude",
+        "--route",
+        "native"
+      ]
+    },
+    {
+      "name": "codex-native",
+      "argv": [
+        "$python",
+        "-I",
+        ".local/state/owner-switch/prepared/owner_switch_probes.py",
+        "session",
+        "--harness",
+        "codex",
+        "--route",
+        "native"
+      ]
+    }
+  ],
+  "mac_check": {
+    "name": "mac-check",
+    "argv": [
+      ".local/bin/mac-check",
+      "--only",
+      "Owner skill switch"
+    ]
+  }
+}

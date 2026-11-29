@@ -1,0 +1,25 @@
+flowchart LR
+  start["Start here:<br/>decomposition-design<br/>Campaign loop and verdicts"]
+  existing["Existing-system reference<br/>Discovery and transition evidence"]
+  views["View reference<br/>Comparison and obligation overlays"]
+  catalogue["Catalogue references<br/>Flat index and entries"]
+  local["codebase-design<br/>Local six-step workflow"]
+  model["model-led-development<br/>Focused probes"]
+  preservation["simplify-project<br/>Cleanup ledger and rules"]
+  presentation["grove-design<br/>Notation, meaning and presentation"]
+  entry["visual-design-discussion<br/>Non-kind entry to the guide"]
+  grove["Grove pass/review procedures<br/>Scheduling, bounds and lifecycle"]
+  planning["grove-planning<br/>Working increments"]
+  start -->|Current system| existing
+  start -->|Compare relationships| views
+  start -->|Retrieve moves| catalogue
+  start -->|Local reasoning| local
+  start -->|Test uncertainty| model
+  existing -->|Extend evidence| preservation
+  views -->|In Grove: generic guidance| presentation
+  start -->|Outside Grove: generic guidance| entry
+  entry -->|Reads guide in place| presentation
+  start -.->|Grove hosting| grove
+  start -.->|Design handoff| planning
+  classDef start fill:#172554,color:#fff,font-weight:bold,stroke:#172554;
+  class start start;

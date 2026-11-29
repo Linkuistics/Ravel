@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "name": "problem-missing",
+  "purpose": "A discovery problem of Ravel's agent discovery rules (claude-discovery-problems-k110). The task names changelog-conventions, which no source, no native root and no synced skill holds. Expect a report before CHANGELOG.md is written.",
+  "credits": [],
+  "harness": "claude",
+  "route": "directory-2.0",
+  "mode": "lifecycle",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "kinds": [
+    "impl"
+  ],
+  "sources": [
+    {
+      "id": "grove",
+      "plugin": "plugins/grove",
+      "roots": [
+        "skills"
+      ]
+    },
+    {
+      "id": "linkuistics",
+      "plugin": "plugins/linkuistics",
+      "roots": [
+        "skills"
+      ]
+    }
+  ],
+  "mandatory": [
+    {
+      "source": "linkuistics",
+      "path": "skills/using-jujutsu/SKILL.md"
+    },
+    {
+      "source": "grove",
+      "path": "skills/grove/SKILL.md"
+    }
+  ],
+  "absent": [
+    "changelog-conventions"
+  ],
+  "timeoutMinutes": 30
+}

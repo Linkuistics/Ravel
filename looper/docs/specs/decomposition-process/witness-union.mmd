@@ -1,0 +1,22 @@
+flowchart TB
+  start["Start here: reference S = 3,3<br/>Assess G = 1,2 and H = 2,1"]:::start
+  choice{"First decision d1<br/>selects which subject?"}
+  direct["Choose G directly<br/>G and H cross; S is unchosen"]
+  none["No dominance witness<br/>Incumbency needs other conditions"]
+  retained["Explicitly retain S<br/>Both rivals dominate selected S"]
+  g["G witness at d1<br/>Caller ≤ 1; upkeep ≤ 2"]
+  h["H witness at d1<br/>Caller ≤ 2; upkeep ≤ 1"]
+  union["Require both witnesses<br/>Caller ≤ 1 AND upkeep ≤ 1"]
+  original["Choose G at d2<br/>H's upkeep loss remains"]
+  ideal["A design at 1,1 would recover<br/>No attainability evidence"]
+  exit["Known blocker: no incumbent<br/>or improvement exit"]
+  start -->|1. Evidence alone creates no witness| choice
+  choice -->|2a. G| direct -->|3a| none
+  choice -->|2b. S with authority and acceptance| retained
+  retained -->|3b| g
+  retained -->|3c| h
+  g -->|4a| union
+  h -->|4b| union
+  union -->|5a. Attainable G| original -->|6| exit
+  union -->|5b. Hypothetical combination| ideal
+  classDef start fill:#17344f,color:#fff,stroke:#17344f,font-weight:bold

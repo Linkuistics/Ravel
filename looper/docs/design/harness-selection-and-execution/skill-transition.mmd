@@ -1,0 +1,20 @@
+flowchart TB
+  Start["Start here: preserve readers<br/>and installations"]:::start
+  Old["Old sessions keep original<br/>executable, policy and ending"]
+  Design["Use reviewed Ravel contract<br/>822c0ed2 and Grove's adoption"]
+  Verify["Verify three routes separately<br/>native 1.1, native 2.0, directory 2.0"]
+  Tap["ravel@2 publishes first<br/>Compatible Grove keeps unversioned 1.1.0"]
+  Publish["Finish promotes the same 2.0.0<br/>archives after Grove's release"]
+  Choose["User selects compatible<br/>Ravel, configuration and settings"]
+  Keep["Keep native skills or<br/>configure directory delivery"]
+  Cleanup["Optional manual cleanup by user<br/>after readers and writers stop"]
+  Start --> Old
+  Start -->|"1. Settled design"| Design
+  Design -->|"2. Implement and accept"| Verify
+  Verify -->|"3. Preserve compatible tap dependencies"| Tap
+  Tap --> Publish
+  Publish -->|"4. Activate separately from publication"| Choose
+  Choose -->|"5. User choice; no Grove route gate"| Keep
+  Old -.->|"Retain paths throughout lifetime"| Keep
+  Keep -.->|"6. Only if requested"| Cleanup
+  classDef start fill:#163a57,color:#fff,stroke:#163a57,font-weight:bold

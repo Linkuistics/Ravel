@@ -1,0 +1,124 @@
+{
+  "plan": "docs/owner-cutover/switch-plan-draft.json",
+  "plan_digest": "8679483c4127f59d94e30d20934292c6142492b3cf93ca9593cbafacfe2f475e",
+  "program_digest": "76ed17260bb1e0305c3011ec2c6d5eab171b1454a498a2a5e6ceef9cba090f7d",
+  "python": "3.15.1",
+  "writes_copied": 158,
+  "inventory_entries_copied": 170,
+  "report": {
+    "exit": 0,
+    "each_write_listed": true,
+    "each_original_in_place": true,
+    "inventory_before_matches": true,
+    "native_assertions_hold": true
+  },
+  "controls": [
+    {
+      "control": "no-mac-check",
+      "exit": 3,
+      "passed": true,
+      "output": "stop: the plan is incomplete: mac_check is not a command with a name and an argv\nresult: refused; nothing written"
+    },
+    {
+      "control": "absolute-write-path",
+      "exit": 3,
+      "passed": true,
+      "output": "stop: the plan is incomplete: writes[0] '/Users/antony/.claude/skills/grove' is not relative to HOME; restore must name each path of writes once; assertions[8] needs a path of writes, and a key with a value, a non-empty list of values, or \"absent\": true\nresult: refused; nothing written"
+    },
+    {
+      "control": "gate-4-missing",
+      "exit": 3,
+      "passed": true,
+      "output": "stop: the plan is incomplete: gates.4 does not run the program's gate of step 4\nresult: refused; nothing written"
+    },
+    {
+      "control": "process-patterns",
+      "exit": 3,
+      "passed": true,
+      "output": "stop: the plan is incomplete: the plan holds watch, which schema owner-switch-plan/2 does not name; the narrow process inspection is built in, and the owner's checklist replaces process, MCP and job patterns\nresult: refused; nothing written"
+    },
+    {
+      "control": "earlier-value",
+      "exit": 3,
+      "passed": true,
+      "output": "stop: the plan is incomplete: writes[157].set is not a list of keys with values\nresult: refused; nothing written"
+    },
+    {
+      "control": "parts",
+      "exit": 3,
+      "passed": true,
+      "output": "stop: the plan is incomplete: the plan holds parts, which schema owner-switch-plan/2 does not name; the narrow process inspection is built in, and the owner's checklist replaces process, MCP and job patterns\nresult: refused; nothing written"
+    },
+    {
+      "control": "changed-entry",
+      "exit": 0,
+      "passed": true,
+      "output": "  entry .codex/skills/brainstorming: original e2b1b6cbd525823e5f203d2c1c78b14f24eb973e525d39611a8786c088bdb617; now differs: 8cec1c6f2d4c7b7f169328851d62ea9dedf0796a991fe3c28bfdacc85ba27174"
+    },
+    {
+      "control": "new-inventory-child",
+      "exit": 0,
+      "passed": true,
+      "output": "inventory before: differs at .agents/skills/new-native-skill"
+    },
+    {
+      "control": "new-sibling-of-system",
+      "exit": 0,
+      "passed": true,
+      "output": "inventory before: differs at .codex/skills/quint-lang"
+    },
+    {
+      "control": "inside-platform-subtrees",
+      "exit": 0,
+      "passed": true,
+      "output": " resolve-disabled: /Users/antony/.local/share/mise/installs/python/3.15.1/bin/python3 -I .local/state/owner-switch/prepared/owner_switch_probes.py resolve --expect disabled\n  step restore claude-native: /Users/antony/.local/share/mise/installs/python/3.15.1/bin/python3 -I .local/state/owner-switch/prepared/owner_switch_probes.py session --harness claude --route native\n  step restore codex-native: /Users/antony/.local/share/mise/installs/python/3.15.1/bin/python3 -I .local/state/owner-switch/prepared/owner_switch_probes.py session --harness codex --route native\nresult: reported; nothing written"
+    }
+  ],
+  "fields_outside_the_schema": [],
+  "installed_tools": {
+    "claude": {
+      "path": "~/.local/bin/claude",
+      "canonical": "~/.local/share/claude/versions/2.1.322"
+    },
+    "codex": {
+      "path": "/opt/homebrew/bin/codex",
+      "canonical": "/opt/homebrew/Caskroom/codex/0.167.2/bin/codex"
+    },
+    "grove": {
+      "path": "/opt/homebrew/bin/grove",
+      "canonical": "/opt/homebrew/Cellar/grove/22.8.0/bin/grove"
+    },
+    "grove-llm": {
+      "path": "/opt/homebrew/bin/grove-llm",
+      "canonical": "/opt/homebrew/Cellar/grove/22.8.0/bin/grove-llm"
+    },
+    "ravel": {
+      "path": "/opt/homebrew/bin/ravel",
+      "canonical": "/opt/homebrew/Cellar/ravel/1.1.0/bin/ravel"
+    }
+  },
+  "processes": {
+    "admitted": [
+      {
+        "pid": 39127,
+        "tool": "Grove"
+      },
+      {
+        "pid": 77883,
+        "tool": "Ravel"
+      },
+      {
+        "pid": 77885,
+        "tool": "Claude Code"
+      }
+    ],
+    "other": 3,
+    "review": 0,
+    "forms": [
+      "Claude Code: versioned executable",
+      "Codex: native executable",
+      "Grove: native executable",
+      "Ravel: native executable"
+    ]
+  }
+}
