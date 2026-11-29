@@ -106,6 +106,8 @@ prompt for a missing kind skill.
   that stage's class. It sends it to the node brief's `## Handed forward` list
   when a later stage owns it. It cuts a correction run when an earlier stage
   owns it.
+- None of the three destinations covers a doubt about the current stage's
+  own class. The text gives no route for that case.
 
 ### End
 
@@ -143,7 +145,18 @@ an unattended pipeline swing between stages without end.
   four-step pass and the case of a producer with a review beside it. The
   spine in `skills/looper` now says that routine checks have no quota for
   each leaf. It also says that an adversarial review needs a separate
-  `review-<producer>` leaf. The proposals align the section with the spine.
+  `review-<producer>` leaf. A proposal aligns the section with the spine.
+- **No route for a doubt about the current stage.** The three destinations
+  send a defect to the next stage, to a later stage or to an earlier stage.
+  A stage can doubt its own work, such as the technical claims of `draft`.
+  No destination covers that doubt, and the next stage may not correct it.
+  The proposal on the review section puts the choice to the owner. The gap
+  stays open until the owner decides.
+- **`proof` corrects every class.** The text says that the next stage may not
+  correct the current stage's class. That is false when the next stage is
+  `proof`, because every class is in its charter. `proof` is still a
+  producer, not an independent review. The proposal on the review section
+  qualifies the claim.
 - **The current stage in a correction run.** The text does not say whether
   the stage that finds the defect belongs to the run, when it lies after the
   owning stage. The run is contiguous, and only stages between the owning

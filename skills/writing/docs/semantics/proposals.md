@@ -725,13 +725,43 @@ governs its routine checks, and routine checks have no quota for each leaf.
 Your work can need an adversarial review: an independent attempt to break it.
 The execute procedure sends such a review to a separate `review-<producer>`
 leaf, and this family has no such kind. **The next stage is not that review.**
-It reads the whole document against a *different* charter, and it may not
-correct your class. So it does not look for the defects that an adversarial
-read of your own obligations would report. It may not act on them either.
+It reads the whole document against a *different* charter. Unless the next
+stage is `proof`, it may not correct your class. `proof` corrects every class,
+but it is a producer under its own charter, not an independent attempt to
+break your work.
 
 When your work needs an adversarial review, finish to a coherent boundary.
 Then send the doubt through the means that exist:
 ```
+
+The list of the three means follows. The owner's choice below can add a
+fourth item.
+
+**The case that this proposal does not settle.** The three means send a doubt
+to the next stage, to a later stage or to an earlier stage. A doubt about the
+current stage's own class has no destination.
+
+For example, a `draft` session can need an independent challenge of its own technical claims. `copy-edit`
+may not correct content or add missing teaching, so it cannot take that
+doubt. The original has the same gap. The owner chooses one of these
+outcomes:
+
+- **Ask the human.** The fourth item is: "A question to a human, when the
+  doubt is in your own class. Ask as the execute procedure directs for a
+  question to a human." The leaf stays live, and the session waits in the
+  same session for the answer. The unattended pipeline waits until a human
+  answers.
+- **Hand the doubt to `proof`.** The fourth item is: "The node brief's
+  `## Handed forward` list, naming `proof`, when the doubt is in your own
+  class." The pipeline does not wait. `proof` corrects every class, but it is
+  a producer. So the doubt gets a later read, not an independent challenge.
+- **Leave the gap open.** The text has no fourth item. A stage that meets the
+  case has no route, as in the original.
+
+**A recommendation inside the proposal.** Ask the human. That route brings a
+judgement from outside the pipeline, and the spine lets every kind ask a
+human. Its cost is the wait. Whether the family needs a review kind stays a
+separate question, and this proposal does not answer it.
 
 **Reason.** The original cites spine text that the shipped spine no longer
 has. Grove's `references/execute.md` at commit `f45c5a53` held the allowance
@@ -741,11 +771,15 @@ checks now have no quota, and an adversarial review needs its own
 `review-<producer>` leaf. An agent that follows the original limits itself to
 one reviewer, and it looks for a procedure that it cannot find.
 
+The original also says that the next stage may not correct your class. That is false when
+the next stage is `proof`.
+
 **Axis.** Effective for the model, and clear for a person.
 
 **Cost.** The row `stage-review-allowance-is-the-producers` of `rules.tsv`
 keeps its pinned phrase, "The next stage is not that review". Its identifier
-still names an allowance, and the sitting can rename it.
+still names an allowance, and the sitting can rename it. The first two
+outcomes each add a route that the original does not have.
 
 ### The stage that finds the defect joins the correction run
 
@@ -808,31 +842,45 @@ third leaf.** Stop and say so.
 `grove-draft`:
 
 ```text
-To stop, state in your reply that the structure brief is missing, or which of
-its three items is missing. Then end the session as the launch prompt directs
-for a stop without completion. The leaf stays live until a human supplies the
-brief.
+To stop, stop the work on the document. Ask the human for the structure
+brief. When the brief lacks some of its three items, name them. Ask as the
+execute procedure directs for a question to a human. The leaf stays live, and
+the session waits for the answer in the same session.
 ```
 
 After "Stop and say so." in `editorial-family`:
 
 ```text
-State in your reply which stage would run a second time, and against which
-document. Then end the session as the launch prompt directs for a stop
-without completion. The leaf stays live.
+Do not cut the third leaf. Ask the human how to continue, and name the stage
+and the document. Ask as the execute procedure directs for a question to a
+human. The leaf stays live, and the session waits for the answer in the same
+session.
 ```
 
 **Reason.** "Stop and say so" names no reader, no report and no end of the
-session. Grove's spine and the prompt that Grove gives the session supply
-them, but a person who reads the stage skill cannot tell. The shared instructions of the clarity
-reviewer ask that a stop condition say what the agent reports, to whom, and
-what work stays open.
+session. Grove's spine supplies them, but a person who reads the stage skill
+cannot tell. The shared instructions of the clarity reviewer ask that a stop
+condition say what the agent reports, to whom, and what work stays open.
+
+The spine's execute procedure has a handoff for required input that a human
+has not given. The session asks its question, does the work that does not
+depend on the answer, and then ends its turn in the same session. While it
+only waits, it sends neither of the two end signals. The proposed text
+points to that handoff. So "stop" means that the document work stops, not that
+the session ends.
+
+**The other option.** The stop could end the session without completion, by
+the forced stop that Grove's prompt names. That departs from the current
+spine, and the session that would receive the answer ends with it. A later
+session then picks up the leaf. This proposal does not recommend it. In both
+options, an explicit request of the human to end the session follows the
+stop procedure of Grove's prompt.
 
 **Axis.** Clear for a person, and effective for the model.
 
-**Cost.** The text repeats a rule of the prompt that Grove gives the session. `grove-draft` is
-screened, so the change also changes the text that the regression screen
-measures.
+**Cost.** The text points to a procedure of the spine that the session
+already loads. `grove-draft` is screened, so the change also changes the text
+that the regression screen measures.
 
 ### The owner's reaction before a migration of figures
 
@@ -909,6 +957,36 @@ fact and name the place of the stage in the pipeline.
 **Cost.** Question 9 of `review-method-k29` counts a changed description as
 substantive. The description of `grove-draft` is part of the screened text.
 
+### A split description for the walkthrough skill
+
+**Original text.** The `description` of
+`craft/writing-code-walkthroughs/SKILL.md`, in its front matter:
+
+```text
+Concept-ordered, source-exact code walkthrough authoring for Markdown books and subsystem guides. Use when creating or revising a walkthrough of an existing codebase for a defined audience, especially when a bounded source corpus must be covered completely or reproduced exactly from explained fragments.
+```
+
+**Proposed text.**
+
+```text
+Concept-ordered, source-exact code walkthrough authoring for Markdown books and subsystem guides. Use when creating or revising a walkthrough of an existing codebase for a defined audience. It applies especially when a bounded source corpus must be covered completely or reproduced exactly from explained fragments.
+```
+
+**Reason.** The second sentence of the original has 31 words, and the
+checker reports `long-sentence` for it. No marker accepts a finding in front
+matter, so the original keeps a finding that no departure can accept. The
+split keeps each condition of the trigger and its audience. It adds the words
+"It applies".
+
+**History.** The conversion `19c98740` applied this split without a
+proposal. `editorial-skills-k127` restored the original, because question 9
+of `review-method-k29` counts a changed description as substantive.
+
+**Axis.** Clear for a person, and effective for the model.
+
+**Cost.** A harness reads the description to decide when to load the skill.
+The split changes the words of that text, though not its conditions.
+
 ### One name for a reference that a later slice resolves
 
 **Original text.** `craft/writing-code-walkthroughs/SKILL.md` uses two names.
@@ -959,3 +1037,46 @@ current passage to understand one causal claim, continue". The conversion
 kept the word.
 
 **Axis.** Clear for a person.
+
+### The increment steps in a walkthrough without fragments
+
+**Original text.** `craft/writing-code-walkthroughs/SKILL.md`, section
+"Leave every increment coherent":
+
+```text
+Before you draft a slice, declare what it owns: its concepts, fragments, source
+ranges, links and deferred references. After you draft it, take these steps:
+
+1. Expand every root that is expected to be complete at this point.
+2. Check the identity, edges, reachability and owned coverage of the
+   resolved fragments.
+3. Compare every byte that is not deferred against the authoritative source.
+4. Check the slice's headings, anchors, links and navigation.
+5. Update the claim ledger and the fragment ledger.
+```
+
+**Proposed text.** A paragraph after the five steps:
+
+```text
+A walkthrough without fragments, such as an orientation, has no roots to
+expand, no bytes to compare and no fragment ledger. Skip steps 1 to 3, and
+skip the fragment ledger in step 5. Update the claim ledger when the
+walkthrough has one. Step 4 still applies.
+```
+
+**Reason.** The skill lets an orientation omit the exact-source fragments,
+and it asks for a claim ledger only when the walkthrough is large. The steps
+after each slice have no condition. So one reader skips the steps for the
+records that an orientation does not have, and another reader keeps them. The
+proposed text states the first reading. It sets no threshold of size, and it
+keeps the contracts for intake, evidence, order, prose and review.
+
+**The other option.** The text stays as it is, and each session decides which
+steps apply. The two readers then do different work for the same
+orientation.
+
+**Axis.** Clear for a person, and effective for the model.
+
+**Cost.** A walkthrough with fragments keeps every step. An orientation makes
+no claim of byte equality, as the skill already says. So the proposal
+drops no check that such a claim needs.

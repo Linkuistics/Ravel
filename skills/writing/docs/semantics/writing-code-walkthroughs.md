@@ -27,7 +27,12 @@ record does not describe them.
   renamed the file, and it changed no byte. Then `editorial-skills-k77`
   converted the text by the writing rules, in its own commit. The conversion
   split the second sentence of the description in the front matter into two
-  sentences, with the same words.
+  sentences, and it added the words "It applies". Question 9 of
+  `review-method-k29` counts a changed description as substantive. So
+  `editorial-skills-k127` restored the snapshot description, and a proposal
+  puts the split to the owner. The checker reports `long-sentence` for the
+  second sentence of the restored description. No marker accepts a finding
+  in front matter.
 - **Evaluation.** The record `behavioral-acceptance-is-closed-unmet` in this
   folder's `docs/adr/` closes the behavioural acceptance of the skill as
   unmet. The evaluation in `docs/evaluations/writing-code-walkthroughs/` ran
@@ -138,8 +143,8 @@ reproducible source coverage.
 - The agent keeps a fragment ledger with at least the seven fields of the
   skill's table.
 - The agent introduces the notation before its first nontrivial use, with one
-  small case. The case has a root, one child, its expansion and its byte
-  comparison with the real file.
+  small case. The case has a root, one child inserted elsewhere in reader
+  order, its recursive expansion and its byte comparison with the real file.
 
 ### Each increment coherent
 
@@ -243,3 +248,12 @@ The prose conventions are conventions, not a guarantee of comprehension.
 - **"If so, continue."** The interaction test does not say what "continue"
   leads to. The tests form a numbered list, so the likely reading is the next
   test. A proposal states that reading.
+- **The increment steps in an orientation.** An orientation omits the
+  exact-source fragments, and the claim ledger is required only for a large
+  walkthrough. The steps after each slice still compare every byte that is
+  not deferred, and they update both ledgers, with no condition. The walk-away
+  check also asks that every insertion relationship stays visible. So one
+  reader skips the steps for the records that an orientation does not have.
+  Another reader keeps them. The skill does not say which steps and records
+  apply when the walkthrough has no fragments or no claim ledger. The
+  conflict is inherited from the snapshot. A proposal states one reading.

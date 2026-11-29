@@ -127,8 +127,8 @@ settled.
   against your memory of the subject, or against an earlier page of the same
   document.
 
-A drafting session can treat these two charters as settled by the brief. That
-session left two stages of the pipeline undone. Nobody measured whether these
+If a drafting session treats these two charters as settled by the brief, that
+session leaves two stages of the pipeline undone. Nobody measured whether these
 charters survive the fold. So nothing allows you to assume that they do.
 
 **Last act:** cut the `copy-edit` leaf with `leaf-add`, under the rule of the

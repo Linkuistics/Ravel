@@ -1,6 +1,6 @@
 ---
 name: writing-code-walkthroughs
-description: Concept-ordered, source-exact code walkthrough authoring for Markdown books and subsystem guides. Use when creating or revising a walkthrough of an existing codebase for a defined audience. It applies especially when a bounded source corpus must be covered completely or reproduced exactly from explained fragments.
+description: Concept-ordered, source-exact code walkthrough authoring for Markdown books and subsystem guides. Use when creating or revising a walkthrough of an existing codebase for a defined audience, especially when a bounded source corpus must be covered completely or reproduced exactly from explained fragments.
 harnesses: [any]
 ---
 

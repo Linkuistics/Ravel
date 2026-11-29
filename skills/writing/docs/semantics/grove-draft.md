@@ -107,8 +107,9 @@ The session reads these parts of the document's contract:
 - Structure: the conceptual order, the purpose of each section, and whether
   the document delivers the reader outcome of its brief. This charter covers
   structure, not sentences.
-- Technical truth: whether each statement about the subject is true, complete
-  for its scope and current against the sources.
+- Technical truth: whether each statement about the subject is true and
+  complete for its scope. It also covers whether the document went stale
+  against its sources without notice.
 - The session checks every claim about the subject against the subject
   itself.
 - The session discharges both charters itself. The brief does not discharge
