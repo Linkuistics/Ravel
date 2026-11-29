@@ -1,9 +1,11 @@
 # Punctuation
 
-This file restates section 8 of Part 1 (rules 8.1 to 8.7). Punctuation shows how the
-parts of a text connect. The skill does not teach general punctuation, because a style
-manual does that. It states the few marks that change how a controlled text reads. It
-also says how to count the words of a sentence.
+This file restates section 8 of Part 1 of ASD-STE100 (rules 8.1 to 8.7). ASD-STE100
+is the standard of controlled English that this skill takes as its model.
+
+Punctuation shows how the parts of a text connect. The skill does not teach general
+punctuation, because a style manual does that. It states the few marks that change
+how a controlled text reads. It also says how to count the words of a sentence.
 
 | Identifier | Level | Idea |
 |---|---|---|
@@ -49,8 +51,9 @@ the other jobs:
 1. **A modifier before a noun.** Join the words that describe the noun:
    "case-insensitive match", "ten-minute timeout", "two-pass build",
    "user-defined function", "4-byte header".
-2. **A prefix before a vowel that repeats a vowel or could be misread.** Write
-   "re-enter" and "re-examine", so the reader does not see a different word.
+2. **A prefix before a word that starts with a vowel.** Use the hyphen when the
+   joined word would repeat a vowel or could be misread. Write "re-enter" and
+   "re-examine", so the reader does not see a different word.
 3. **A number that you write in words.** Join the two parts: "forty-two".
 4. **A verb that the field writes with a hyphen.** The field decides, as in
    "cherry-pick" and "force-push". Do not make a new one (see `no-coined-words`
@@ -97,7 +100,7 @@ checker uses it. Count by hand in the same way.
 - A hyphenated compound is one word: "cache-miss" counts one. This does not allow a
   long chain of hyphens (see `hyphen-unit`).
 - A code span counts nothing, and so does text in double quotation marks. Both are
-  outside the skill. "Run `jj split` now" has 3 words.
+  outside the skill. "Run `jj split` now" has 2 words.
 - A number and its unit are two words: "10 ms" counts 2. House style chooses how to
   write a unit. The count is the same for "10 ms" and "10 milliseconds".
 - Words in parentheses count in their sentence.
@@ -116,13 +119,22 @@ follow every rule. The rules ask for short sentences, not a short text, and mean
 comes before any rule (see the precedence order in `SKILL.md`). Never delete a
 needed fact to meet a count.
 
-The reply log applies the same counting to a whole reply. Its `words` field is the
-number of prose words. The field `per_100` divides the hard findings by that number,
-so a short reply and a long reply are comparable. Code and quoted text add no words.
-A reply of mostly code has few words, so one finding gives a high `per_100`. Read
-`per_100` beside `words`.
+The hooks of this skill keep a reply log, a file with one record for each reply of
+the model (see "The always-on layers" in `SKILL.md`). A record holds counts, not the
+text of the reply. The log counts the words of a whole reply in the same way as
+above. Its field `words` is the number of prose words in the reply. Code and quoted
+text add no words.
+
+The field `per_100` gives the hard findings for each 100 prose words. It is the
+number of hard findings times 100, divided by `words`, rounded to one decimal place.
+So a short reply and a long reply are comparable. A reply with no prose words gets
+no record. A reply of mostly code has few words, so one finding gives a high
+`per_100`. Read `per_100` beside `words`.
 
 ## Coverage
+
+This table gives the numbers in the standard of the rules that each identifier
+restates.
 
 | Identifier | Rules |
 |---|---|

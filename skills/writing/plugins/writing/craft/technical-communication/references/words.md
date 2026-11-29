@@ -1,9 +1,11 @@
 # Words
 
-This file restates section 1 of Part 1 (rules 1.1 to 1.14). The skill ships no
-dictionary, so it cannot list the words to use. It states the principles behind
-the choice of a word instead. Control of vocabulary is therefore approximate. The
-checker finds a few cases by word shape. The model judges the rest.
+This file restates section 1 of Part 1 of ASD-STE100 (rules 1.1 to 1.14). ASD-STE100
+is the standard of controlled English that this skill takes as its model.
+
+The skill ships no dictionary, so it cannot list the words to use. It states the
+principles behind the choice of a word instead. Control of vocabulary is therefore
+approximate. The checker finds a few cases by word shape. The model judges the rest.
 
 The aim is simple. The reader knows each word at once, and each word has one
 meaning in the text. The reader may be a person who learned English as a second
@@ -90,8 +92,9 @@ three properties:
   word in the docs, the code and the tools.
 - The text uses it in that sense only.
 
-When the project has a glossary or a context file, its words are the domain terms.
-Use them as the file defines them. Read the file first, because a model does not
+Some projects keep a glossary, or a context file that defines the project's terms.
+When the project has such a file, its words are the domain terms. Use them as the
+file defines them. Read the file first, because a model does not
 remember it. When a reader outside the project may not know a term, define the
 term at its first use.
 
@@ -209,10 +212,10 @@ The name of a command is code, and the skill leaves code alone. In the text
 "run `jj split`", the command is code. In the text "split the change", "split" is a
 verb of prose, and the tests apply to it.
 
-**The project's own verbs.** This repository's prose is the case to think about. It
-describes a task tree, a version-control workflow and a Rust code base. It uses
-verbs that only this project defines, such as "retire a leaf" and "decompose a
-node". Such a verb is a domain verb when three conditions hold:
+**The project's own verbs.** A project can define verbs of its own. For example, a
+project keeps its work as a tree of task files. It can define "retire a task" for
+the act of marking a task file as done. Such a verb is a domain verb when three
+conditions hold:
 
 - The glossary or the context file of the project defines it for a process of the
   project.
@@ -221,7 +224,7 @@ node". Such a verb is a domain verb when three conditions hold:
   links to its definition.
 
 When the glossary has no verb for a process, use plain words and do not invent a
-verb. For example, write "mark the leaf as done". A project verb that is also an
+verb. For example, write "move the task under another parent". A project verb that is also an
 ordinary word follows `one-meaning`. The word "retire" in a text about the task
 tree does not also mean that a person leaves a job.
 
@@ -255,6 +258,9 @@ quoted text keep their own spelling. A user-interface string that the text quote
 in American spelling stays as it is.
 
 ## Coverage
+
+This table gives the numbers in the standard of the rules that each identifier
+restates.
 
 | Identifier | Rules |
 |---|---|

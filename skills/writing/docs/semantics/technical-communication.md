@@ -6,7 +6,7 @@ The agent is the model that applies the skill. A review compares each cleanup
 of the skill with this record. A change that would make the record false is
 substantive, and the owner decides it.
 
-The record describes the skill after the cleanup of its first half. The
+The record describes the skill after the cleanup of both halves. The
 proposals for the skill are in `proposals.md` beside this record, and the
 record does not describe them.
 
@@ -283,8 +283,237 @@ behaviour, because the always-on layers depend on it.
 
 ## The second half: the other reference files
 
-The cleanup of the second half, `tc-references-k76`, writes this section. It
-covers `references/words.md`, `references/noun-clusters.md`,
+This half covers `references/words.md`, `references/noun-clusters.md`,
 `references/verbs.md`, `references/sentences.md` and
-`references/punctuation.md`. Until that leaf writes it, this section holds no
-record.
+`references/punctuation.md`. Each file restates one section of Part 1 of
+ASD-STE100, and each opens with a table of its identifiers and their ideas.
+Most of the rules are at level `none`, so the agent judges them by reading.
+The checker enforces eight rules of this half at the hard level. They are
+`synonym-rotation`, `marketing-adjective`, `spelling`, `nominalisation`,
+`phrasal-verb`, `long-sentence`, `semicolon` and `dangling-conjunction`. It
+reports `passive-voice` and `present-perfect` at the advisory level, and it
+never fails a check on them.
+
+### Words: `words.md`, section 1
+
+- **Choose the plain word.** Between two words with the same meaning, the
+  agent chooses the word that more readers know at once. A plain word that
+  says less is no gain, so the exact word stays when only it carries the
+  meaning.
+- **Use a word in one sense.** A word has one sense in a text, the sense that
+  the reader expects first. A word that the text restricts keeps that
+  restriction. A word with a defined sense in the project keeps it in every
+  text of the project.
+- **Keep the job of a word.** A noun stays a noun, and a verb stays a verb. A
+  word that the field uses in both jobs, such as "commit", takes each job in
+  the sense of the field. A past participle can serve as an adjective.
+- **Admit a rare word only as a domain term.** A domain term names a thing or
+  a process of the reader's field or of the project. It is the name that the
+  field or the project uses, and the text uses it in that sense only. The
+  words of a project's glossary or context file are its domain terms, and the
+  agent reads that file first. The agent defines a term at its first use when
+  a reader outside the project may not know it.
+- **Prefer the exact common name.** The name of the field wins over a
+  description of the thing. A common word wins over a rare word that says the
+  same thing as exactly. An ordinary word with a narrower domain sense takes
+  only that sense in a text.
+- **Invent no word or form.** The agent adds no suffix to make a new word,
+  and irregular verbs keep their forms. A comparative or superlative form
+  serves only a word that has one. A word that the field uses, and a name
+  that the project gives to its own command, tool or type, are domain terms.
+- **Keep a new name short.** A name that the agent makes for a thing with no
+  name in the field has three words at most. An adjective joins it only when
+  it tells two things apart. When a path, a number, a label or an earlier
+  step identifies the thing, the bare noun is enough.
+- **Use no slang.** The agent uses no slang, regional word, private jargon,
+  idiom or figure of speech, even when a team uses it. Shorthand that depends
+  on a past conversation fails too. The test is the size of the audience: a
+  term that the whole field knows and the docs define is not jargon.
+- **Name one thing with one word.** One word names one thing or one action in
+  the whole text. The word that the code uses wins. Two words for two
+  different things stay, and the text makes the difference clear. A quotation
+  and an identifier keep their own words.
+- **Admit a domain verb by three tests.** The field names the process with
+  this verb. No common verb says the same thing as exactly. The text uses the
+  verb as a verb, in its domain sense. Business or fashion verbs, such as
+  "leverage", and soft phrasal verbs never pass. The name of a command is
+  code, but a verb of prose is subject to the tests.
+- **Admit a project verb by three conditions.** The glossary or context file
+  of the project defines it for a process of the project. The text uses it in
+  that sense only, and as a verb. A document for readers outside the project
+  defines it at its first use, or links to its definition. When the glossary
+  has no verb for a process, the agent writes plain words and invents no
+  verb. A project verb that is also an ordinary word keeps one meaning.
+- **Delete a sales word, or give its measurement.** The rule covers an
+  intensifier without a number, and the agent's praise of its own work.
+- **Spell in British English.** A user-interface string that the text quotes
+  in American spelling stays as it is.
+
+The checker knows ten groups of verbs that models rotate, such as "start",
+"launch" and "begin". In each group it keeps the first member that the text
+uses, and flags the first use of each later member. It knows no nouns. It
+finds a short list of sales words and the American spellings.
+
+### Noun clusters: `noun-clusters.md`, section 2
+
+- **Limit a cluster to three words.** A cluster is a run of nouns and
+  adjectives that works as one noun, and its last word is the head noun. A
+  hyphenated unit counts as one word. The agent unpacks a longer cluster with
+  a preposition or a verb, so that each part has three words or fewer. It also
+  unpacks a shorter cluster with two readings.
+- **Shorten a long official name after its first use.** The name stays as it
+  is, and its first use gives it in full with a short form of three words or
+  fewer. When the reader cannot tell what the name means, the text says it.
+  After that, the text uses only the short form.
+- **Use an abbreviation with care.** An abbreviation can be the short form
+  when it comes from the documents of the project or the field. The first use
+  gives the full name. The agent invents no abbreviation unless it defines it
+  where it first appears. A name of three words or fewer stays as it is. An
+  abbreviation that the whole field knows, such as "API", needs no
+  definition, and one that only a team knows is slang.
+- **Join a unit with a hyphen only for a true link.** When the agent is not
+  sure that the words form one unit, it unpacks the cluster. A hyphenated
+  unit has two parts, and rarely three. No chain of hyphens makes a long
+  cluster look short. A clear cluster of three words or fewer takes no
+  hyphen. A name keeps the hyphens that the field or the project gives it.
+
+### Verbs: `verbs.md`, section 3
+
+- **Use the simple forms.** The simple present gives a fact or a state, and
+  the simple past gives an event. "Will" with the base form gives the future,
+  and the base form gives a command. A past participle can be an adjective.
+  The agent uses no progressive, no past perfect and no chain of auxiliaries.
+  "Can", "must" and "will" take the base form, so "can be run" becomes "you
+  can run". A hedge is not a fault of tense.
+- **Use the present perfect only for a link to now.** A finished event takes
+  the simple past, and a state that holds now takes the simple present. The
+  perfect stays when the link to now is the point of the sentence. The
+  checker flags "has", "have" or "had" with a participle. It skips a modal
+  hedge, such as "may have failed".
+- **Use a participle adjective for a state.** A participle adjective names
+  the condition of a thing, with no actor in view. A participle for an event
+  is a passive, and the agent names the actor. The participle is one that
+  readers know as an adjective. When the agent judges that a flagged sentence
+  gives a condition, it accepts the false alarm.
+- **Do not use an "-ing" word as a verb or to start a clause.** The agent
+  writes the simple tense or a second sentence. After a preposition, it
+  writes a clause, such as "Before you run the tests". An "-ing" word can be a
+  domain noun, or a modifier in a domain noun such as "logging library".
+  Words that end in "-ing" and are not verb forms, such as "string", stay.
+- **Name the actor.** When the text can say who or what acts, the agent
+  rewrites a passive. It uses the imperative in a procedure, "you" when the
+  reader acts, and "I" in a report of its own work. Otherwise it moves the
+  actor to the front. A passive with an auxiliary becomes an imperative in a
+  procedure. In a description, it names the actor with "must" or "can". The
+  passive stays only when the actor is unknown or does not matter, and the
+  agent never invents an actor.
+- **Name an action with a verb.** A noun made from a verb, with a weak verb
+  beside it, becomes the verb. A noun for an action as the subject is the
+  same fault. A noun that names a thing stays. A verb that the field does not
+  use is not better than the noun. The checker finds one pattern, such as
+  "perform an analysis", and the agent reads for the other weak verbs.
+- **Replace a soft phrasal verb with one plain verb.** The checker finds a
+  short list, such as "spin up". A phrasal verb that the field uses, such as
+  "roll back", stays when it passes the tests for a domain verb. Any other
+  phrasal verb becomes one verb when one verb says the same thing.
+
+### Sentences: `sentences.md`, section 4
+
+- **Put each article where it belongs.** "The", "a" or "an" stands before a
+  noun for one particular thing, or for one of several. "This" or "these"
+  points to a thing that the text named just before. A noun for a whole kind,
+  an abstract noun and a noun before an identifier, as in "ticket 4821", take
+  no article. When an adjective does not cover every noun of a series, the
+  article repeats. A long series needs only its first article, and a short
+  series repeats it.
+- **Write whole sentences.** Each sentence names its actor and has its verb,
+  and each noun has its article. The agent writes no contraction. A heading,
+  a table cell and a list label can be a noun phrase. A short commit subject
+  in the imperative is a full instruction.
+- **Say what happens.** A sentence names the actor, the action and, where it
+  matters, the value. When the agent does not know the value, it states the
+  direction or says that the value is not known. It never adds a number to
+  make a sentence concrete.
+- **Give one idea to a sentence.** A second subject gets its own sentence, and
+  the text names it again.
+- **Keep the limits, and shorten by cutting.** An instruction has 20 words at
+  most, and a description has 25. Safety text follows the limit of an
+  instruction. The agent cuts a long sentence where the idea changes, and it
+  drops no words to shorten it.
+- **Connect related sentences.** Related sentences are adjacent, and one
+  connector at the start of a sentence says how they relate. No semicolon
+  joins two sentences. In a procedure, one sentence after a step can explain
+  the step. This file sets no condition for that sentence, and
+  `procedures.md` sets one. `proposals.md` puts the choice to the owner.
+- **Use a list for three or more items, or for several steps.** Each item
+  completes the lead-in, and the items are at one level and of one type of
+  text. In a list of prohibitions, each item starts with "Do not". All items
+  have one marker: numbers or letters when the order matters, and bullets
+  when it does not. Each item starts with a capital letter, and no item ends
+  with a comma or a semicolon. The lead-in is a full sentence that ends with
+  a colon. A full sentence ends with a full stop. A fragment has no end mark,
+  except the last item, which ends with a full stop.
+- **End no list item with "and" or "or".**
+
+The checker treats an item of an ordered list as an instruction. It treats an
+unordered item as an instruction only when the item starts with a command
+verb.
+
+### Punctuation and the count: `punctuation.md`, section 8
+
+- **Use parentheses for four kinds of information only.** The first is a
+  gloss or a substitute, and the second is an abbreviation after the full
+  name. The third is a label or a pointer. The fourth is a singular and a
+  plural at once, as in "the file(s)". When that last form
+  is unclear, the agent writes "one or more files". A parenthesis that needs
+  more than a few words becomes a sentence. No parenthesis holds another, or
+  hides a hedge, a joke or a second point.
+- **Join a compound with a hyphen.** A hyphen joins the words of a modifier
+  before a noun, and a prefix before a word that starts with a vowel. The
+  prefix takes the hyphen when the joined word would repeat a vowel or could
+  be misread. A hyphen also joins a number in words, and a verb that the
+  field writes with a hyphen. The agent makes no new hyphenated verb.
+- **Do not use the other hyphens.** An adverb that ends in "-ly" takes no
+  hyphen, and a pair that is clear alone takes none. A hyphen is never a
+  dash, and the two ideas of a dash become two sentences.
+- **Use no semicolon.** A full stop replaces it, and a connector shows a
+  result or a reason. A semicolon never separates the items of a list. The
+  checker reports it in any prose, a heading, a table cell and a list item
+  included. It does not read code spans or quoted text.
+- **Count words in one way.** The checker counts this way, and the agent
+  counts in the same way by hand. A word is a token with at least one letter
+  or digit. A hyphenated compound is one word. A code span and text in double
+  quotation marks count nothing. A number and its unit are two words. Words
+  in parentheses count in their sentence. A list lead-in ends at its colon,
+  and each list item and each table cell has its own count.
+- **Apply the limits to sentences, not to texts.** A reply or a document has
+  no word limit, and the agent never deletes a needed fact to meet a count.
+
+The reply log counts the words of each reply in the same way. Its field
+`words` holds the prose words, and code and quoted text add none. Its field
+`per_100` is the hard findings times 100, divided by `words`, rounded to one
+decimal place. A reply with no prose words gets no record. The file tells the
+reader to read `per_100` beside `words`, because a short reply with one
+finding gives a high value.
+
+### What the agent is free to do in this half
+
+- Keep the exact word when a plainer word would say less.
+- Use a domain noun or a domain verb in the job and the sense of the field.
+- Use a project verb that meets the three conditions.
+- Use an "-ing" word as a domain noun, or as a modifier in a domain noun.
+- Use a participle adjective for a state.
+- Use a phrasal verb of the field that passes the tests for a domain verb.
+- Use an abbreviation that the whole field knows without a definition.
+- Write a long reply or a long document, with short sentences.
+
+### Open points of this half
+
+- `proposals.md` puts the test of need for project terms to the owner. Today
+  every word of a project's glossary is a domain term, and a definition at its
+  first use is enough.
+- `sentences.md` and `procedures.md` set different conditions for the
+  explanatory sentence after a step, as "Connect related sentences" above
+  states.
+- `sentences.md` restates rules 4.1 to 4.5 and has no coverage table. The
+  other four files of this half each have one.

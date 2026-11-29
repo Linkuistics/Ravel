@@ -114,7 +114,7 @@ checker does not test a rule at level `none`, so judge that rule by reading.
 | `imperative-steps` | none | A step is a command, not a passive or a "should" |
 | `condition-first` | none | The condition comes first, then a comma, then the command |
 | `full-words` | none | Write whole sentences, and spell out "do not" and "cannot" |
-| `passive-voice` | advisory | Name the actor. Use the passive when the actor is unknown or not important |
+| `passive-voice` | advisory | Name the actor. Use the passive only when the actor is unknown or not important |
 | `present-perfect` | advisory | Use the simple past or present, unless the link to now is the point |
 | `nominalisation` | hard | Use the verb. Write "analyse", not "perform an analysis" |
 | `phrasal-verb` | hard | Use one plain verb instead of a soft phrasal verb. Write "start", not "spin up" |

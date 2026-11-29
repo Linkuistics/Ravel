@@ -1,8 +1,10 @@
 # Verbs
 
-This file restates section 3 of Part 1 (rules 3.1 to 3.7). A verb tells the reader
-who does what. The rules keep each verb in a form that has few readings, and they
-name the actor.
+This file restates section 3 of Part 1 of ASD-STE100 (rules 3.1 to 3.7). ASD-STE100
+is the standard of controlled English that this skill takes as its model.
+
+A verb tells the reader who does what. The rules keep each verb in a form that has
+few readings, and they name the actor.
 
 | Identifier | Level | Idea |
 |---|---|---|
@@ -108,7 +110,7 @@ Before: The script, reading the whole file and building the index before it retu
 After: The script reads the whole file and builds the index. Then it returns. It uses much memory.
 ```
 
-An "-ing" word keeps two jobs. It can be a domain noun, as in a heading
+An "-ing" word can still do two jobs. It can be a domain noun, as in a heading
 "Caching and invalidation". It can be a modifier in a domain noun, as in "logging
 library", "testing framework" or "sorting key". There it names what the thing does
 or what it is for. Some words end in "-ing" and are not verb forms, such as
@@ -207,6 +209,9 @@ passes the tests of `domain-verbs` in `words.md`. When one verb says the same
 thing as one of the other phrasal verbs, use that verb.
 
 ## Coverage
+
+This table gives the numbers in the standard of the rules that each identifier
+restates.
 
 | Identifier | Rules |
 |---|---|

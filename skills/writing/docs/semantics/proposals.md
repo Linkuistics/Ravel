@@ -593,3 +593,92 @@ rewording would keep the rule.
 
 **Cost.** The instruction grows by about 30 characters. A change to the
 instruction also changes the text that the regression screen measures.
+
+## technical-communication: the other reference files
+
+This proposal comes from the cleanup of `references/words.md`,
+`references/noun-clusters.md`, `references/verbs.md`,
+`references/sentences.md` and `references/punctuation.md`. The cleanup made
+its other edits without a change of a rule. The proposal "The condition of a
+second sentence in a step", above, also covers `sentences.md`.
+
+### Project terms stay only where the reader needs them
+
+**Original text.** `references/words.md`, section "domain-terms":
+
+```text
+Some projects keep a glossary, or a context file that defines the project's terms.
+When the project has such a file, its words are the domain terms. Use them as the
+file defines them. Read the file first, because a model does not remember it. When
+a reader outside the project may not know a term, define the term at its first use.
+```
+
+The row of the rule in the table at the top of `words.md`:
+
+```text
+| `domain-terms` | none | A rare word stays only as a term of the field or the project |
+```
+
+In section "domain-verbs", a project verb is a domain verb when three
+conditions hold. None of them asks whether the reader needs the verb.
+
+**Proposed text.** A new paragraph after the original one:
+
+```text
+In text for the human, a project term also needs a reason to stay. First
+describe the thing in plain, physical words: what it is, where it is and what it
+does. Keep the term only when the reader needs it. The reader needs it to follow
+the text, or to make the decision that the text asks for.
+
+To test the need, ask whether the reader could follow and act with the plain
+description alone. When they could, leave the term out. Where a term stays, explain it in plain words at its first use,
+and give an everyday example.
+```
+
+The row of the rule:
+
+```text
+| `domain-terms` | none | A rare word stays only as a term of the field or the project. In text for the human, a project term stays only where the reader needs it |
+```
+
+The conditions for a project verb gain a fourth:
+
+```text
+- In text for the human, the verb passes the test of need in `domain-terms`.
+```
+
+The rule index of `SKILL.md` lists the identifier alone, so it does not
+change.
+
+**Reason.** Finding 2 of issue 8: the rule keeps every word of a glossary,
+and it asks only for a definition at the first use. The explanation that
+failed obeyed it. It defined 11 internal terms before the options, and the
+human still could not decide.
+
+The issue suggests the remedy: "In text to the
+human, a project term stays only when the decision needs it. A physical
+description comes first. Each kept term gets an everyday example." The shared
+instructions of the clarity reviewer already test each project term by need.
+With this change, the rule and the review agree.
+
+**A recommendation inside the proposal.** The words of the issue test the
+need against "the decision". Some texts for the human ask for no decision,
+such as a report or an explanation. The proposed text also keeps a term that
+the reader needs to follow the text. The other option keeps the words of the
+issue: "Keep the term only when the decision needs it." Under that option, a
+text that asks for no decision keeps no project term.
+
+This proposal
+recommends the wider test, because a report can need a term that the human
+meets again in the project.
+
+**The scope.** The test applies to text for the human, as the proposal on
+coded references does. Text for a model, and a document that declares another
+reader, keep the rule of today.
+
+**Axis.** Clear for a person.
+
+**Cost.** The checker cannot judge need, so the rule stays at level `none`,
+and the agent judges it by reading. A text for the human grows by its plain
+descriptions. The skill is screened, so the change also changes the text that
+the regression screen measures.

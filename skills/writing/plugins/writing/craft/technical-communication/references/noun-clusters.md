@@ -1,8 +1,11 @@
 # Noun clusters
 
-This file restates section 2 of Part 1 (rules 2.1 and 2.2). A noun cluster is a run
-of nouns and adjectives that works as one noun, such as "build cache invalidation
-hook". The last word is the head noun. The words before it describe the head noun.
+This file restates section 2 of Part 1 of ASD-STE100 (rules 2.1 and 2.2). ASD-STE100
+is the standard of controlled English that this skill takes as its model.
+
+A noun cluster is a run of nouns and adjectives that works as one noun, such as
+"build cache invalidation hook". The last word is the head noun. The words before
+it describe the head noun.
 
 | Identifier | Level | Idea |
 |---|---|---|
@@ -87,6 +90,9 @@ unpack the cluster instead.
   that it writes without a hyphen stays without one.
 
 ## Coverage
+
+This table gives the numbers in the standard of the rules that each identifier
+restates.
 
 | Identifier | Rules |
 |---|---|

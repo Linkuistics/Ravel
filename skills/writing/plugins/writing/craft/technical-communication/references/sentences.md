@@ -1,8 +1,10 @@
 # Sentences
 
-This file restates section 4 of Part 1 (rules 4.1 to 4.5). It holds the rules for
-any sentence, in a procedure or in a description. `procedures.md` and
-`descriptions.md` add the rules for each type.
+This file restates section 4 of Part 1 of ASD-STE100 (rules 4.1 to 4.5). ASD-STE100
+is the standard of controlled English that this skill takes as its model.
+
+This file holds the rules for any sentence, in a procedure or in a description.
+`procedures.md` and `descriptions.md` add the rules for each type.
 
 | Identifier | Level | Idea |
 |---|---|---|
@@ -110,7 +112,7 @@ dropping words, because `full-words` forbids that. A clause that starts with
 Before: To release the library, bump the version in the manifest, build the wheel that the index accepts, upload it with your token and wait until the index lists it.
 After:
 1. Bump the version in the manifest.
-2. Build the wheel.
+2. Build the wheel that the index accepts.
 3. Upload the wheel with your token.
 4. Wait until the index lists the wheel.
 ```
@@ -160,8 +162,8 @@ each item says, and how you mark the list.
 - No item ends with a comma. No item ends with a semicolon.
 - Each item starts with a capital letter.
 - The lead-in is a full sentence that ends with a colon.
-- Mark the end of each item by its form. A full sentence ends with a period. A
-  fragment has no end mark, except the last one. The last item ends with a period,
+- Mark the end of each item by its form. A full sentence ends with a full stop. A
+  fragment has no end mark, except the last one. The last item ends with a full stop,
   because it closes the sentence that the lead-in opened.
 
 ```text
