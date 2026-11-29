@@ -2514,6 +2514,53 @@ attempt and its error in the report.
 already predicts its result. Where it does, find the prediction in the
 handoff and the evidence that the check records.
 
+### L129. Let an instructed model read for a person, and label it as a stand-in
+
+A judgement of clarity needs a reader who reads as a person would. The
+owner's experience is that a model with the owner's skills reads well for a
+person when an instruction asks for clarity. So a model may judge whether a
+text is clear for a person. Instruct it with every recorded lesson about
+documents and communication. Give it only the text, so that it reads as a
+newcomer. Label its verdict as a stand-in's, as L41 requires.
+
+**Source:** Owner, `review-method-k29`, 2026-11-29. Linkuistics/Ravel#8
+records the session that showed it. The owner wrote:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> I have found that when you (the LLM with my current skills) are instructed
+> to make something clear, easy to read and understand, you can do a
+> fantastic job
+<!-- tc: on -->
+
+**Ravel application:** In the corpus review, a fresh subagent inside each
+adversarial review judges clarity for a person. Its shared instructions draw
+on this record, issue 8, Grove's teaching and exchange rules and the writing
+rules. A later leaf extracts it into a purpose-built kind.
+
+**Check:** Find the instructions that the clarity reader received. They name
+the lessons, and the reader saw only the text under review. The report labels
+the reader as a stand-in.
+
+### L130. Convert upstream prose too, so that the skillset reads as one
+
+A skillset that keeps upstream text verbatim mixes voices and rules. The owner
+prefers one consistent skillset to literal upstream text. So convert adapted
+upstream prose like the rest. Keep its licence notice with the text that it
+covers. Its provenance comment then says "adapted" instead of "bundled
+verbatim", and it keeps the upstream commit.
+
+**Source:** Owner, `review-method-k29`, 2026-11-29: “Actually, I'm not
+concerned about keeping upstream content literal. We need to make our skillset
+consistent.”
+
+**Ravel application:** The corpus review converts the interview procedure that
+`grove-requirements` bundles from mattpocock/skills. The writing pack's cleanup
+proposes a change to the writing rules' instruction never to convert upstream
+text.
+
+**Check:** Take each upstream passage in a skill. Find its converted form, its
+licence notice and a provenance comment that says "adapted".
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
