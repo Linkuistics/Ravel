@@ -80,7 +80,7 @@ reviewer was used.
 
 ## Verification
 
-The [validation archive](coordination-serial-equivalence-k499-validation.tar.xz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-serial-equivalence-k499-validation.tar.xz)
 retains the helpers, selected measured inputs, outputs, complete control
 fixtures and subject/hash maps; `ARCHIVE.md` owns its limits. All 182
 manifest-listed members were re-read and hash-checked after extraction.

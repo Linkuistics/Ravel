@@ -78,7 +78,7 @@ views. The window ends before this reporting, archive creation, brief promotion
 and retirement; mutable copied control stimuli and outputs, build/VCS metadata
 and external tool/dependency/OS state are outside it.
 
-The [validation archive](fault-transformer-requirement-branch-k500-validation.tar.gz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/fault-transformer-requirement-branch-k500-validation.tar.gz)
 retains selected pre-reporting inputs, entry/README diffs, helper recipe,
 control logs, the complete principal log, reader/quotation outputs, narrow
 review result and subject/hash maps. Selected input hashes match the measured

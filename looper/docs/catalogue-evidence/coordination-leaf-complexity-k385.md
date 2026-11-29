@@ -118,7 +118,7 @@ manifests, fixtures and generated views. Logs, VCS/build metadata, fetched
 dependencies, environment and dynamic test fixtures are outside the frozen
 subject set; this is not a hermetic build.
 
-The [validation archive](coordination-leaf-complexity-k385-validation.tar.gz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-leaf-complexity-k385-validation.tar.gz)
 retains outputs, static controls, measured entry/accounting, per-item digests
 and scoped command provenance. It supplies no portable runner, full repository
 snapshot, primary PDF or independent source retrieval. Generated views and

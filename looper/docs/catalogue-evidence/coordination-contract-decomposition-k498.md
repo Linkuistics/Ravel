@@ -88,7 +88,7 @@ coverage claim.
 
 ## Verification
 
-The [validation archive](coordination-contract-decomposition-k498-validation.tar.xz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-contract-decomposition-k498-validation.tar.xz)
 retains both helpers, command arguments/outputs/exits, exact selected source
 snapshots, control fixtures, manifests and hash maps. Its `ARCHIVE.md` states
 reopening and environment limits; `MANIFEST.json` hashes every other member.

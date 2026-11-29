@@ -125,7 +125,7 @@ Reporting, archive creation and retirement bookkeeping follow that window.
 VCS/build/dependency metadata, environment, dynamic fixtures and external tool
 state are excluded; this is not a hermetic run or full-repository snapshot.
 
-The [validation archive](coordination-unmapped-and-screened-k388-validation.tar.xz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-unmapped-and-screened-k388-validation.tar.xz)
 retains the measured README, actual mutation fixtures, selected source/script
 snapshots, full logs, per-item manifests and replay notes. Scratch at handoff
 is `/tmp/grove-k388.YbzQ6O`; archive replay of the disposition checks was

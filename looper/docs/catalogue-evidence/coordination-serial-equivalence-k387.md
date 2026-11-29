@@ -123,7 +123,7 @@ archive creation, brief promotion, review creation and retirement. Dynamic
 mutation stimuli, outputs, VCS/build metadata and external tool/dependency
 state are outside its frozen set; no full-environment snapshot is claimed.
 
-The [validation archive](coordination-serial-equivalence-k387-validation.tar.gz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-serial-equivalence-k387-validation.tar.gz)
 retains selected pre-reporting inputs, scripts, outputs, mutation recipes and
 subject/hash maps. Primary PDF/extracted text remain local scratch, with URL,
 read scope and PDF digest recorded rather than republished. This is scoped

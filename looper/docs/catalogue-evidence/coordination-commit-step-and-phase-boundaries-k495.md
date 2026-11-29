@@ -75,7 +75,7 @@ exact Markdown reads supply evidence, with no graph-coverage claim.
 
 ## Verification
 
-The [superseded attempt](coordination-commit-step-and-phase-boundaries-k495-superseded-validation.tar.gz)
+The [superseded attempt](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-commit-step-and-phase-boundaries-k495-superseded-validation.tar.gz)
 passed all commands, including 12 principal groups/six final books, and matched
 4782 declared file subjects item by item. It is **uncredited for the final
 register**: the admission-index update accidentally replaced a second row with
@@ -85,7 +85,7 @@ incorrect row. The archived snapshot and outputs retain the superseded text,
 not a reconstruction from the correction. Initial unlinked control count 319
 is explicitly the mutated copy's, versus 318 in the real catalogue.
 
-The [final validation archive](coordination-commit-step-and-phase-boundaries-k495-validation.tar.gz)
+The [final validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-commit-step-and-phase-boundaries-k495-validation.tar.gz)
 retains the corrected run, complete outputs, runner, manifests, fixtures and
 source snapshots. Its `ARCHIVE.md` gives reconstruction instructions and scope.
 

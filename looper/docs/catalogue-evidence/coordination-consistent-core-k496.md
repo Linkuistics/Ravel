@@ -18,7 +18,7 @@ Source checks are register-mediated: CC-19, CC-09, CC-U1, §4.4 and §4.6,
 with §1/§5.3 access and accounting in `catalogue-coordination-a.md`. A means
 assertion/argument, not efficacy. POSD chapter 25 and Leţia et al. remain
 unread. No new primary retrieval, evidence grade, algorithm or application
-support is added. The [k378 archive](coordination-consistent-core-k378-validation.tar.gz)
+support is added. The [k378 archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-consistent-core-k378-validation.tar.gz)
 and original commit remain historical evidence for their own text and scope.
 
 ## Full admission
@@ -69,7 +69,7 @@ exact Markdown reads supply evidence with no graph-coverage claim.
 
 ## Verification
 
-The [validation archive](coordination-consistent-core-k496-validation.tar.xz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-consistent-core-k496-validation.tar.xz)
 retains both actual runners, manifests, source/task snapshots, per-command logs
 and control fixtures. Its `ARCHIVE.md` gives reconstruction instructions and
 limits. The first attempt stopped before search/principal checks on an obsolete

@@ -89,7 +89,7 @@ brief promotion, review creation and retirement. Dynamic copied mutation
 stimuli, outputs, build/VCS metadata and external tool/dependency/OS state are
 outside that fixed set; this is not a complete execution-environment snapshot.
 
-The [validation archive](fault-transformer-requirement-branch-k389-validation.tar.gz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/fault-transformer-requirement-branch-k389-validation.tar.gz)
 retains selected pre-reporting inputs, the entry diff, mutation recipe and
 outputs, all three principal-check attempts, targeted repeats, startup sample
 and repository subject/hash maps. It is scoped evidence, not a portable runner

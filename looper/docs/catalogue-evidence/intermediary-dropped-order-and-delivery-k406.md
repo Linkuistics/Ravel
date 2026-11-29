@@ -79,7 +79,7 @@ Deliberately mutated copies are retained as stimuli with their recipe/outputs;
 build/VCS metadata, runtime outputs and external dependency/OS state are outside
 the static maps. This is not a complete execution-environment snapshot.
 
-The [validation archive](intermediary-dropped-order-and-delivery-k406-validation.tar.gz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/intermediary-dropped-order-and-delivery-k406-validation.tar.gz)
 retains selected pre-reporting inputs, the parent entry and diffs, mutation
 recipe/stimuli/results, reader output, both full attempts, targeted retry and
 subject/hash maps. It is scoped evidence, not a portable runner or whole-source

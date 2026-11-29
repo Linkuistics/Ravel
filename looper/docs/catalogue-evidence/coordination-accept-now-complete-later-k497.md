@@ -67,7 +67,7 @@ phrase; it is correlated and adds no independent efficacy or exact-entry use.
 
 ## Historical evidence reopened
 
-The [k379 archive](coordination-accept-now-complete-later-k379-validation.tar.gz)
+The [k379 archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-accept-now-complete-later-k379-validation.tar.gz)
 was unpacked. Applying its evidence.patch to parent `f2c9e3ac` reconstructs
 the measured README with SHA-256
 `4c8444497d15f7fd12ed5e34b0c5c1895b0e32cab915de2c27be87d23533c2fd`,
@@ -84,7 +84,7 @@ copies, itemwise hashes and logs; mutated-copy counts describe those copies.
 
 ## Fresh verification
 
-The [verification archive](coordination-accept-now-complete-later-k497-validation.tar.gz)
+The [verification archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-accept-now-complete-later-k497-validation.tar.gz)
 retains the runner, declared subjects, before/after SHA-256 maps, input/control
 copies and logs. The full runner exited 0 on its first measured run; there is
 no failed or uncredited verification attempt in this integration.

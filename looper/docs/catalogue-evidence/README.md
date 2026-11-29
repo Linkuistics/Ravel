@@ -15,6 +15,46 @@ The classification of every entry against the guide's rule that publication, not
 [requirement-branch-publication-scoping-k223.md](requirement-branch-publication-scoping-k223.md);
 its batch leaves cite it in each revised entry's admission record.
 
+## Archives in Grove's history
+
+The 29 archives of validation and verification evidence stay in the history of
+the Grove repository. The snapshot of Grove in Ravel's `looper/` leaves them out
+(`looper-snapshot-k57`). Commit `a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1` of
+[Linkuistics/grove](https://github.com/Linkuistics/grove) holds each archive at
+`docs/catalogue-evidence/` and the path below. Each link in this register and in
+the evidence records opens the archive at that commit. A `verification.sha256`
+digest beside a record still names its archive by its file name.
+
+- [`coordination-accept-now-complete-later-k379-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-accept-now-complete-later-k379-validation.tar.gz)
+- [`coordination-accept-now-complete-later-k497-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-accept-now-complete-later-k497-validation.tar.gz)
+- [`coordination-cancellation-regions-k383-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-cancellation-regions-k383-validation.tar.gz)
+- [`coordination-commit-step-and-phase-boundaries-k377-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-commit-step-and-phase-boundaries-k377-validation.tar.gz)
+- [`coordination-commit-step-and-phase-boundaries-k495-superseded-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-commit-step-and-phase-boundaries-k495-superseded-validation.tar.gz)
+- [`coordination-commit-step-and-phase-boundaries-k495-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-commit-step-and-phase-boundaries-k495-validation.tar.gz)
+- [`coordination-consistent-core-k378-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-consistent-core-k378-validation.tar.gz)
+- [`coordination-consistent-core-k496-validation.tar.xz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-consistent-core-k496-validation.tar.xz)
+- [`coordination-contract-decomposition-k386-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-contract-decomposition-k386-validation.tar.gz)
+- [`coordination-contract-decomposition-k498-validation.tar.xz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-contract-decomposition-k498-validation.tar.xz)
+- [`coordination-epochs-and-leases-k479-validation.tar.xz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-epochs-and-leases-k479-validation.tar.xz)
+- [`coordination-failure-scopes-k490-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-failure-scopes-k490-validation.tar.gz)
+- [`coordination-leaf-complexity-k385-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-leaf-complexity-k385-validation.tar.gz)
+- [`coordination-local-join-information-k483-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-local-join-information-k483-validation.tar.gz)
+- [`coordination-local-join-information-k486-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-local-join-information-k486-validation.tar.gz)
+- [`coordination-partial-join-late-branches-k484-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-partial-join-late-branches-k484-validation.tar.gz)
+- [`coordination-partial-join-late-branches-k488-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-partial-join-late-branches-k488-validation.tar.gz)
+- [`coordination-read-only-replica-k473/verification.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-read-only-replica-k473/verification.tar.gz)
+- [`coordination-read-only-replica-k475/verification.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-read-only-replica-k475/verification.tar.gz)
+- [`coordination-read-only-replica-k477/verification.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-read-only-replica-k477/verification.tar.gz)
+- [`coordination-scoped-exception-handling-k384-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-scoped-exception-handling-k384-validation.tar.gz)
+- [`coordination-serial-equivalence-k387-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-serial-equivalence-k387-validation.tar.gz)
+- [`coordination-serial-equivalence-k499-validation.tar.xz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-serial-equivalence-k499-validation.tar.xz)
+- [`coordination-tentative-operations-k380-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-tentative-operations-k380-validation.tar.gz)
+- [`coordination-unmapped-and-screened-k388-validation.tar.xz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-unmapped-and-screened-k388-validation.tar.xz)
+- [`fault-transformer-requirement-branch-k389-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/fault-transformer-requirement-branch-k389-validation.tar.gz)
+- [`fault-transformer-requirement-branch-k500-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/fault-transformer-requirement-branch-k500-validation.tar.gz)
+- [`intermediary-dropped-order-and-delivery-k406-validation.tar.gz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/intermediary-dropped-order-and-delivery-k406-validation.tar.gz)
+- [`intermediary-dropped-order-and-delivery-k501-validation.tar.xz`](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/intermediary-dropped-order-and-delivery-k501-validation.tar.xz)
+
 ## Admission records
 
 <a id="admission-record-rule"></a>
@@ -29019,7 +29059,7 @@ record their own three-file hashes. The completed window ends before reporting,
 archive creation, brief promotion, review creation and retirement; logs,
 VCS/build metadata, dependencies, environment and dynamic fixtures are excluded.
 This is not a hermetic build or an application/theorem/efficacy result.
-The [validation archive](coordination-contract-decomposition-k386-validation.tar.gz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-contract-decomposition-k386-validation.tar.gz)
 retains outputs, scripts, selected measured sources, per-item digests and control
 recipes. Eight repeated full-README mutation fixtures are reconstructed from
 the retained measured source; reconstruction was checked against each actual
@@ -29029,7 +29069,7 @@ environment. Live siblings and undisposed units keep all ancestors open.
 **Failure-scope integration validation (`coordination-failure-scopes-k490`).**
 The [triage and whole-entry re-admission](coordination-failure-scopes-k490.md)
 dispose of all fourteen k489 findings; all three entries are revision 2,
-active/self-admitted/untested. The [validation archive](coordination-failure-scopes-k490-validation.tar.gz)
+active/self-admitted/untested. The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-failure-scopes-k490-validation.tar.gz)
 retains the runner, frozen snapshots, complete outputs, manifests and controls,
 with reproduction/measurement limits in `ARCHIVE-NOTES.md`.
 
@@ -29131,7 +29171,7 @@ Where both fit, control relocation is separately qualified, not a synonym for
 hierarchical binding. Neither older admission changes.
 
 **CC-63 validation (`coordination-scoped-exception-handling-k384`).**
-The [validation archive](coordination-scoped-exception-handling-k384-validation.tar.gz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-scoped-exception-handling-k384-validation.tar.gz)
 holds the accepted runner, complete outputs, exact subject manifests, mutated
 fixtures, frozen evidence snapshot and authored-source patch, with reproduction
 and scope limits in `ARCHIVE-NOTES.md`. All commands/controls completed; the
@@ -29216,7 +29256,7 @@ are not established by this region omission. Shared words do not establish
 their complete mechanisms; no existing route or admission is revised.
 
 **CC-62 validation (`coordination-cancellation-regions-k383`).**
-The [validation archive](coordination-cancellation-regions-k383-validation.tar.gz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-cancellation-regions-k383-validation.tar.gz)
 holds the accepted runner, exact command interval, complete outputs, declared
 subject manifests, control inputs and `ARCHIVE-NOTES.md` reproduction/scope
 limits. `task catalogue:generate` and `task catalogue:check` pass for 2069
@@ -31801,7 +31841,7 @@ incompatible generation; document/history and diagnostic source reads claim
 no graph coverage. No deployed visibility/liveness/replication or exposure
 protocol, application, proof-cost, performance or effectiveness result exists.
 
-The [verification archive](coordination-read-only-replica-k473/verification.tar.gz)
+The [verification archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-read-only-replica-k473/verification.tar.gz)
 retains scoped manifests, per-item before/after digests, command outputs/exits,
 runner/checker/freezer, seven measured-source snapshots and mutated-copy control.
 Extract it into a scratch directory with `tar -xzf verification.tar.gz`; its
@@ -31892,7 +31932,7 @@ unverified generation; direct document/history reads claim no graph coverage.
 No visibility/liveness/replication/exposure protocol or application was executed,
 and no performance, proof-cost or effectiveness result follows.
 
-The [verification archive](coordination-read-only-replica-k475/verification.tar.gz)
+The [verification archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-read-only-replica-k475/verification.tar.gz)
 retains scoped manifests, per-item digests, command outputs/exits, scripts,
 seven source snapshots, label-audit records and copied-link control evidence.
 Extract its relative members into a scratch directory with `tar -xzf
@@ -31979,7 +32019,7 @@ active pre-coordination/unverified generation, so no graph coverage is claimed.
 Initial scratch record-checker calibration runs were not frozen measurements
 and are uncredited; their raw stdout remains only in the transcript.
 
-The [verification archive](coordination-read-only-replica-k477/verification.tar.gz)
+The [verification archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-read-only-replica-k477/verification.tar.gz)
 retains scripts, scoped path lists/manifests, per-item digest dictionaries,
 outputs/exits, six source snapshots and copied-link control evidence. Extract
 its relative members with `tar -xzf verification.tar.gz` into a scratch directory.
@@ -32445,7 +32485,7 @@ contract. That is no independent protocol or efficacy evidence.
   Two earlier scratch attempts supply no completed-run evidence: incorrect
   Task exit and explicit-anchor expectations stopped them before completion.
 
-The [validation archive](coordination-epochs-and-leases-k479-validation.tar.xz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-epochs-and-leases-k479-validation.tar.xz)
 keeps the completed runner, manifests, logs, frozen evidence register and changed
 control entry. Its reconstruction instructions and all 62 archived member hashes
 were checked, including both disposition-fixture reconstructions. Log paths are
@@ -32620,7 +32660,7 @@ its ancestors open.
   This supports the editorial scope claim, not an independent admission or
   universal semantic-equivalence proof.
 
-The [verification archive](coordination-commit-step-and-phase-boundaries-k377-validation.tar.gz)
+The [verification archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-commit-step-and-phase-boundaries-k377-validation.tar.gz)
 retains manifests, outputs, quotation controls and the confluence comparison.
 Local user-home paths in logs/the instrument inspection copy are redacted;
 the original manifests are unchanged, not source backups. The README states
@@ -32793,7 +32833,7 @@ siblings and undisposed units keep it and its ancestors open.
   with a fresh marker produces exactly its expected route hit; no authoring
   search is presented as bounded campaign retrieval or application evidence.
 
-The [verification archive](coordination-consistent-core-k378-validation.tar.gz)
+The [verification archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-consistent-core-k378-validation.tar.gz)
 holds the declared-subject maps, run outcomes, logs, runner, focused control
 fixtures and an evidence reconstruction delta. The delta applied to parent
 `45a14e17` reproduces the measured evidence hash; other omitted fixture bodies
@@ -32970,7 +33010,7 @@ archive retains its bytes. Fresh revision-2 results are in the integration recor
   retrieval success or efficacy. No pending-operation runtime, model,
   deployment, proposed protocol check or actual entry application was run.
 
-The [verification archive](coordination-accept-now-complete-later-k379-validation.tar.gz)
+The [verification archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-accept-now-complete-later-k379-validation.tar.gz)
 preserves the declared-subject maps, controls, runner and both principal logs.
 Its evidence delta reconstructs the measured README from parent `f2c9e3ac`;
 the reconstructed SHA-256 was checked. Its README explains how omitted fixture
@@ -33112,7 +33152,7 @@ each actual subject; logs and hash records are measurement outputs. No subject
 changed during that window. Results, ancestor promotion and retirement/commit
 bookkeeping follow it; no entry or generator input changes after measurement.
 
-The [verification archive](coordination-tentative-operations-k380-validation.tar.gz)
+The [verification archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-tentative-operations-k380-validation.tar.gz)
 retains commands, full outputs, manifests/hashes, fixtures, corrected review
 draft and finding, source PDF/extraction, and the pre-reporting evidence file.
 Its source is attributed to Pat Helland and CIDR 2007 under the PDF's CC BY
@@ -33225,7 +33265,7 @@ measurement outputs. No declared subject changed during that window. The
 earlier complete window also passed; the final self-read then tightened the
 joint-tracking condition, regenerated, and ran this fresh final window.
 
-The [verification archive](coordination-local-join-information-k483-validation.tar.gz)
+The [verification archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-local-join-information-k483-validation.tar.gz)
 retains final commands/outputs, manifests/hashes, fixtures and selected source
 inputs, plus the preceding complete-run records and preliminary failed
 assertion. The earlier entry/evidence recovered from captured mutation
@@ -33277,7 +33317,7 @@ claim is made. Metadata, build outputs, dynamic test fixtures and measurement
 outputs are outside this static comparison. Reporting and retirement follow
 the window; the entry, guide and generator inputs remain unchanged.
 
-The [verification archive](coordination-local-join-information-k486-validation.tar.gz)
+The [verification archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-local-join-information-k486-validation.tar.gz)
 retains commands/outputs, subject lists/hashes, selected pre-reporting inputs,
 the unlink/quotation controls and the narrow reviewer result. It is reopenable
 measurement evidence, not a portable runner or complete repository snapshot.
@@ -33424,7 +33464,7 @@ generation and ends before this reporting, review creation and retirement.
 Outputs, VCS/build metadata and dynamic test fixtures are excluded; no claim
 freezes those surfaces. Generator inputs remain unchanged afterward.
 
-The [validation archive](coordination-partial-join-late-branches-k484-validation.tar.gz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-partial-join-late-branches-k484-validation.tar.gz)
 retains pre-reporting entry/register inputs, commands/outputs, subject/hash
 maps, route inventory, source-window provenance and the failing controls.
 The initial scratch reader control used a different suffix from the script's
@@ -33470,7 +33510,7 @@ last entry edit and generation, and ends before this reporting, brief promotion
 and retirement. Output logs, VCS/build metadata and dynamic test fixtures are
 outside the subject set. Generator inputs remain unchanged after reporting.
 
-The [validation archive](coordination-partial-join-late-branches-k488-validation.tar.gz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-partial-join-late-branches-k488-validation.tar.gz)
 retains pre-reporting entry/register inputs, the adapted scoped runner,
 command outcomes, full outputs, fixtures and itemwise hashes. Source provenance
 retains the original saved-report path/hash and windows without republishing
@@ -33510,7 +33550,7 @@ static subjects (4639 jj-tracked paths and seven scratch/script/source inputs)
 and the repository path list match item by item before reporting and tree
 bookkeeping. Dynamic stimuli, outputs, VCS/build metadata and external
 tool/dependency state are outside the frozen set. The
-[scoped validation archive](coordination-serial-equivalence-k387-validation.tar.gz)
+[scoped validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-serial-equivalence-k387-validation.tar.gz)
 retains selected inputs, outputs, scripts, controls and hashes; the primary text
 is not republished. No application, runtime proof, independent admission or
 efficacy follows. A separate new-pattern review is cut; remaining live work

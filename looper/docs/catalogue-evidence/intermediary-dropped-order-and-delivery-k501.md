@@ -123,7 +123,7 @@ orchestration helper is retained as a recipe, outside the repository-subject
 hash claim. Copied mutable stimuli/outputs, VCS/build metadata, runtime and
 external tool/OS/dependency state are also outside that claim.
 
-The [validation archive](intermediary-dropped-order-and-delivery-k501-validation.tar.xz)
+The [validation archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/intermediary-dropped-order-and-delivery-k501-validation.tar.xz)
 retains selected measured inputs, complete principal and helper/control logs,
 actual disposition mutation fixtures, the regroup-link stimulus, the narrow
 aimed read, recipe and per-item hash maps. This is scoped evidence, not a whole

@@ -111,7 +111,7 @@ classified as markup. All 4618 tracked and 131 declared static scratch
 subjects match hashes item by item during the completed window. The source
 scan's scoped absences detect planted candidates and have separate hashes.
 No reporting, archive creation or task retirement is included in that window.
-The [archive](coordination-contract-decomposition-k386-validation.tar.gz)
+The [archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-contract-decomposition-k386-validation.tar.gz)
 preserves selected inputs, outputs, scripts, digests and hash-checked mutation
 recipes, including the first helper's metadata-classification failure. It is
 no full repository/environment snapshot or primary-text archive. Fifty

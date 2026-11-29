@@ -168,5 +168,5 @@ Disposition's 53 later gaps remain expected, not completed work. All 12
 principal checks and six final books pass. Before/after hashes match all
 4598 declared repository and 133 fixture/runner files item by item.
 Reporting/archiving/retirement follow that window without retrospective hash
-credit. See the [archive](coordination-failure-scopes-k490-validation.tar.gz)
+credit. See the [archive](https://github.com/Linkuistics/grove/blob/a0e7825e50e7a72ddf380e215f5cacc7a0b2a6b1/docs/catalogue-evidence/coordination-failure-scopes-k490-validation.tar.gz)
 and the README's failure-scope validation paragraph for exact scope and limits.
