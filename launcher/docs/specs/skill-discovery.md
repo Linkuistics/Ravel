@@ -263,10 +263,10 @@ skill never run, because the agent may never read that skill.
 | `reply` | The model ends its turn | A block |
 | `delegate-reply` | A delegate ends its reply | None |
 
-A **turn** is the work of the model between an input and the end that `reply`
-reports. The input is a prompt of the human, or the message of a block of
-`reply`. A turn can hold several texts, because the model can write a text
-before each tool call.
+A **turn** is the work of the model after a prompt of the human, until an end
+that `reply` reports and no block holds. A turn can hold several texts,
+because the model can write a text before each tool call. After a block of
+`reply`, the correction belongs to the same turn.
 
 A handler is a mapping with exactly one of `inject` and `run`:
 
@@ -300,7 +300,7 @@ The program of `run` receives one JSON object on standard input:
 | `questions` | Array of objects or `null` | For `question`: each question of the call, in its order, as [the question event](#the-question-event) states. It is `null` for every other event |
 | `reply` | String or `null` | For a reply event: the text of the reply |
 | `texts` | Array of strings or `null` | For `reply`: each text of the turn, in its order, as [the texts of a turn](#the-texts-of-a-turn) states. It is `null` for every other event |
-| `afterBlock` | Boolean or `null` | For `reply`: `true` when a block already acted in this turn, as [blocks](#blocks) states. It is `null` for every other event |
+| `afterBlock` | Boolean or `null` | For `reply`: `true` when a block already acted in this turn, or when Ravel cannot rule one out, as [blocks](#blocks) states. It is `null` for every other event |
 | `model` | String or `null` | The model of the session, when the harness reports it |
 
 A field that the harness does not supply is `null`, or empty for `paths`. The
@@ -344,8 +344,11 @@ model a message. Only a `run` handler of `question` or `reply` can block. An
   stays on screen, so the correction is a second text.
 
 Ravel lets one block of `reply` act in each turn. When `afterBlock` is `true`,
-Ravel still runs each handler, and it ignores each block. A handler can
-therefore log the correction, and no skill can keep a turn open without end.
+Ravel still runs each handler, and it ignores each block. On Gemini CLI,
+`afterBlock` is also `true` when Ravel cannot read the transcript that shows
+an earlier block, as [hooks on each harness](#hooks-on-each-harness) states.
+A handler can therefore log the correction, and no skill can keep a turn open
+without end.
 The owner chose this limit on 2026-12-05, because Codex sets no limit of its
 own. A stop hook of the owner, outside Ravel, that blocks also counts as a
 block of the turn on Claude Code and Codex.
@@ -378,17 +381,17 @@ and the conditions under which the harness offers it.
 #### The texts of a turn
 
 `texts` holds each text that the model showed the human in the turn, in its
-order. A text before a tool call counts. The message of a block is the input
-of a new turn, so `texts` then holds the correction alone. A thinking block does not count, because
-the harness does not show it as text. `texts` is `null` for `delegate-reply`,
+order. A text before a tool call counts. After a block, `texts` holds only the
+texts after the message of the block, which form the correction. A thinking
+block does not count, because the harness does not show it as text. `texts` is `null` for `delegate-reply`,
 because the human does not see the texts of a delegate.
 
 No harness reports these texts in its payload. Ravel therefore reads them from
 the transcript of the harness, as
 [hooks on each harness](#hooks-on-each-harness) states. Ravel reads at most
 the last 8 MiB of a transcript. When it cannot read the transcript, or cannot
-find the first entry of the turn in that window, `texts` is `null`. The handler then
-has `reply` alone.
+find in that window the entry that `texts` follows, `texts` is `null`. The
+handler then has `reply` alone.
 
 **Fragment** (the front matter of a directory skill, without its body)
 
@@ -952,8 +955,9 @@ declares `delegate-start`.
 Each hook is one matcher group with one command handler in the exec form.
 `command` is the path of `ravel`, and `args` holds the arguments of
 `ravel skills hook`, so no shell runs. Its `timeout` is in whole seconds,
-rounded up. Only `PostToolUse` has a matcher. The interactive mode holds back settings hooks
-until the owner accepts the workspace trust dialog. The hooks of the session
+rounded up. Only `PostToolUse` and `PreToolUse` have a matcher, the one that
+[hooks on each harness](#hooks-on-each-harness) names. The interactive mode
+holds back settings hooks until the owner accepts the workspace trust dialog. The hooks of the session
 therefore run only after that acceptance.
 
 #### Codex
@@ -974,8 +978,10 @@ declares `delegate-start`. A role of Codex or the setting
 message of a delegate. That hook then still names the record.
 
 Each native event receives one matcher group with one command handler. Only
-`PostToolUse` has a matcher. The handler has `type`, `command` and
-`timeout`, and its `timeout` is in whole seconds, rounded up.
+`PostToolUse` and `PreToolUse` have a matcher, the one that
+[hooks on each harness](#hooks-on-each-harness) names. The handler has
+`type`, `command` and `timeout`, and its `timeout` is in whole seconds,
+rounded up.
 
 Codex takes `command` as one string, and it runs that string with `-lc`
 through the owner's `SHELL`, or through `/bin/sh` without one. The command
@@ -1078,8 +1084,9 @@ under the default name `GEMINI.md`, so the manifest sets no
 `contextFileName`.
 
 Each hook in `hooks.json` is one matcher group with one command handler.
-Only `AfterTool` has a matcher. The handler has `type`, `name`, `command` and
-`timeout`. Its `name` is `ravel-skills:EVENT`, so the owner can turn it off
+Only `AfterTool` and `BeforeTool` have a matcher, the one that
+[hooks on each harness](#hooks-on-each-harness) names. The handler has
+`type`, `name`, `command` and `timeout`. Its `name` is `ravel-skills:EVENT`, so the owner can turn it off
 by name in `hooksConfig.disabled`. Its `timeout` is in milliseconds, because
 Gemini CLI reads it in milliseconds.
 
@@ -1093,8 +1100,8 @@ Gemini CLI replaces `${NAME}` in the hooks of an extension. It also replaces
 `skill_delivery_unavailable`.
 
 Gemini CLI has no delegate event, so Ravel declares no hook of its own there.
-An applied skill without a handler of `prompt`, `after-write` or `reply`
-gives a `hooks.json` with no hook.
+An applied skill without a handler of `prompt`, `after-write`, `question` or
+`reply` gives a `hooks.json` with no hook.
 
 **Fragment** (`hooks.json` for one `after-write` handler with `timeoutMs`
 2000, for a record at `/r/delivery.json`)
@@ -1238,9 +1245,9 @@ harness:
 | `source` | `source`, with `fork` as `resume` | `source`, with `fork` as `resume` | `source`: `startup`, `resume` or `clear` |
 | `paths` | `tool_input.file_path` or `tool_input.notebook_path` | The file headers of the patch text, for an added, updated or moved file | The path in the input of the write tool |
 | `questions` | `tool_input.questions`: `header`, `question` and each option's `label`, `description` and `preview` | `tool_input.questions`: `header`, `question` and each option's `label` and `description`. `preview` is `null` | `tool_input.questions`: `header`, `question` and each option's `label` and `description`. `preview` is `null`, and a question of the type `text` or `yesno` has no options |
-| `reply` | `last_assistant_message` | `last_assistant_message` | The response that `AfterAgent` reports |
-| `texts` | The text blocks of the assistant entries in `transcript_path`, after the newest prompt of the human or the newest feedback of a stop hook. `last_assistant_message` ends the list when the transcript lacks it | The assistant messages of every phase in the rollout that `transcript_path` names, on the lines of the payload's `turn_id`, after the last hook prompt | The model records in `transcript_path`, after the user record that holds the event's `prompt`. For each record identity, the last record counts |
-| `afterBlock` | `stop_hook_active` | `stop_hook_active` | `stop_hook_active`, or the event's `prompt` opens with Ravel's line for a reply |
+| `reply` | `last_assistant_message` | `last_assistant_message` | The response that `AfterAgent` reports. It joins every text of the turn, also each text before a block |
+| `texts` | The text blocks of the assistant entries in `transcript_path`, after the newest prompt of the human or the newest feedback of a stop hook. `last_assistant_message` ends the list when the transcript lacks it | The assistant messages of every phase in the rollout that `transcript_path` names, on the lines of the payload's `turn_id`, after the last hook prompt | The model records in `transcript_path` after the newest block record of the turn, or after its prompt record, as [a block on Gemini CLI](#a-block-on-gemini-cli) states. For each record identity, the last record counts |
+| `afterBlock` | `stop_hook_active` | `stop_hook_active` | `stop_hook_active`, or a block record after the prompt record, as [a block on Gemini CLI](#a-block-on-gemini-cli) states |
 | `model` | `model` on `SessionStart`, when Claude Code reports it. For a reply event, the model of the last assistant entry in the tail of `agent_transcript_path` or `transcript_path` | `model` | `null` |
 
 Each adapter reads the payload names of the harness version that its smoke
@@ -1250,9 +1257,8 @@ task names. The trial of `gemini-cli-trial` checks the names of the
 through a shell command gives no event.
 
 On Claude Code and Codex, `stop_hook_active` stays `true` for the rest of the
-turn after a block. On Gemini CLI it can read `false` when the retry calls a
-tool. The retry of Gemini CLI holds the message of the block as its `prompt`,
-so Ravel recognises its own line there.
+turn after a block. On Gemini CLI, only the transcript shows every block, as
+[a block on Gemini CLI](#a-block-on-gemini-cli) states.
 
 Claude Code writes its transcript asynchronously, and it does not guarantee
 the last text at `Stop`. Codex writes and flushes each item of the turn before
@@ -1264,6 +1270,34 @@ gives the context of a `prompt` handler less weight there. Gemini CLI 0.45.0
 reportedly never fired `AfterAgent`, and the 0.71.1 documentation describes a
 working event. The trial settles it. If `AfterAgent` does not fire, `reply`
 becomes "not carried" on Gemini CLI in a Ravel release.
+
+#### A block on Gemini CLI
+
+Gemini CLI keeps the human's prompt for the whole turn. Each `AfterAgent`
+payload of the turn holds that prompt as its `prompt`, also after a block.
+`stop_hook_active` reads `false` when the correction calls a tool and then
+ends. The payload therefore cannot show an earlier block, and Ravel reads the
+transcript for it:
+
+- The **prompt record** of the turn is the newest user record whose text opens
+  with the event's `prompt`. A record whose text opens with Ravel's line for a
+  reply is never a prompt record.
+- Gemini CLI records the message of each block as the text of a new user
+  record. A **block record** is a user record after the prompt record whose
+  text opens with Ravel's line for a reply.
+- `afterBlock` is `true` when `stop_hook_active` is `true`, or when a block
+  record exists. `texts` follows the newest block record, or the prompt record
+  when no block record exists.
+- When Ravel cannot read the transcript, or cannot find the prompt record in
+  its window, `texts` is `null` and `afterBlock` is `true`. No block of `reply`
+  then acts, so no turn holds a second block.
+
+Ravel keeps no state of its own for the limit. The transcript holds each block
+record, and the next prompt of the human gives a new prompt record. Gemini CLI
+also runs `BeforeAgent` for the message of a block, so the handlers of
+`prompt` run for that message there. The
+[design evidence](../skill-discovery-design-evidence.md#hook-form-review-integration)
+names the source of each fact.
 
 #### `ravel skills hook`
 
@@ -1286,8 +1320,8 @@ an output of `Stop` that it does not know. For `delegate-reply` it writes
 nothing. Its exit status is always 0.
 
 For `reply`, the command reads the transcript before it runs the handlers, so
-each handler receives the same `texts`. When `afterBlock` is `true`, it runs
-each handler and writes no block.
+each handler receives the same `texts` and `afterBlock`. When `afterBlock` is
+`true`, it runs each handler and writes no block.
 
 A missing or unreadable record, a malformed payload or a breach of the payload
 bound adds nothing and blocks nothing. The adapter sets the native timeout of each hook to the
@@ -2964,13 +2998,13 @@ cases of a real model and a real harness belong to the
 | Empty skill selection | No delivery record, no delivery option, no `RAVEL_SKILL_DELIVERY` and no session home. The prompt equals the original prompt byte for byte |
 | Delivery record | Two launches with the same skill selection over the same sources give the same record path. The record holds no caller byte, and its order of `applied` and `available` follows the selection |
 | Command route | `ravel.prompt` receives the whole preamble and the caller block. `ravel.original_prompt` receives the original bytes, and `ravel.preamble` the preamble alone. A route without a marker receives no skill text |
-| Claude Code | The fake receives `--append-system-prompt-file`, `--plugin-dir` and `--settings` after the directory options. Each session plugin carries its namespace as its name, and each native skill file holds only `name`, `description` and the pointer. The system file sends the agent to the catalogue of the record for a missing description. The settings declare `SubagentStart` also without a `delegate-start` handler. A `question` handler gives `PreToolUse` with the matcher `AskUserQuestion` |
-| Codex | The fake receives `-c developer_instructions` with the whole preamble, and one `-c hooks.EVENT` for each declared form event. A `question` handler gives `PreToolUse` with the matcher `request_user_input` and its own trust entry. `SubagentStart` is declared also without a `delegate-start` handler. Each entry of `-c hooks.state` has a key such as `/<session-flags>/config.toml:post_tool_use:0:0` and the hash of the normalised identity. A unit case matches one hash that Codex 0.172.0 reported for the same declaration |
-| Gemini CLI | `GEMINI_CLI_HOME` names a session home that holds only `.gemini`. That directory holds a link to each entry of a fixture `~/.gemini`, and `.gemini/extensions` holds the extension `ravel-skills`. The fake reads its settings at `$GEMINI_CLI_HOME/.gemini/settings.json` and finds the fixture settings. No file in the fixture changes. The session home is gone after the reap. A `question` handler gives `BeforeTool` with the matcher `^ask_user$` |
+| Claude Code | The fake receives `--append-system-prompt-file`, `--plugin-dir` and `--settings` after the directory options. Each session plugin carries its namespace as its name, and each native skill file holds only `name`, `description` and the pointer. The system file sends the agent to the catalogue of the record for a missing description. The settings declare `SubagentStart` also without a `delegate-start` handler. A `question` handler gives `PreToolUse` with the matcher `AskUserQuestion`. A skill whose only handler is `question` gives that hook and Ravel's own `SubagentStart` alone, so no other tool reaches the handler |
+| Codex | The fake receives `-c developer_instructions` with the whole preamble, and one `-c hooks.EVENT` for each declared form event. A `question` handler gives `PreToolUse` with the matcher `request_user_input` and its own trust entry. A skill whose only handler is `question` gives that hook and Ravel's own `SubagentStart` alone, so no other tool reaches the handler. `SubagentStart` is declared also without a `delegate-start` handler. Each entry of `-c hooks.state` has a key such as `/<session-flags>/config.toml:post_tool_use:0:0` and the hash of the normalised identity. A unit case matches one hash that Codex 0.172.0 reported for the same declaration |
+| Gemini CLI | `GEMINI_CLI_HOME` names a session home that holds only `.gemini`. That directory holds a link to each entry of a fixture `~/.gemini`, and `.gemini/extensions` holds the extension `ravel-skills`. The fake reads its settings at `$GEMINI_CLI_HOME/.gemini/settings.json` and finds the fixture settings. No file in the fixture changes. The session home is gone after the reap. A `question` handler gives `BeforeTool` with the matcher `^ask_user$`. A skill whose only handler is `question` gives a `hooks.json` with that hook alone, so no other tool reaches the handler |
 | Hook refusal | An applied skill with `run` on `delegate-reply` refuses on a `gemini-cli` route and on a command route, as `skill_hook_unsupported`, before any launch. An applied skill with `run` on `question` launches on each harness route and refuses on a command route. The remedy names a harness route that carries the handler, and it does not offer `available`. A fixture of the converted writing rules launches on `claude-code` and `codex` routes and refuses on a `gemini-cli` route. The same skill as available launches |
 | Hook command | `ravel skills hook` gives each handler the hook object of the form from a recorded native payload of each adapter. Contexts join in the order of `applied`. A failing, slow or noisy handler adds nothing, and the exit status stays 0. A native source `fork` gives `resume`, `clear` stays `clear`, and an unknown source gives `null`. On Claude Code and Codex, `delegate-start` writes the delegate preamble before the contexts |
-| Blocks | A recorded payload of the question tool of each harness gives `questions` in the form's shape. A block of a `question` handler gives the native denial of each adapter, with Ravel's line and each skill identifier, in the order of `applied`. A block of a `reply` handler gives the native block. Every handler runs, also after a block. With `stop_hook_active` `true`, or on Gemini CLI with a `prompt` that opens with Ravel's line, `afterBlock` is `true`, each handler runs and no block is written. A failing, slow or noisy handler blocks nothing. `delegate-reply` writes nothing |
-| Texts of a turn | A transcript fixture of each harness gives `texts`, with a text before a tool call and without a thinking block. After a block, `texts` holds the correction alone. A Claude Code transcript without the last text gains `last_assistant_message`. A missing transcript, or a turn whose first entry lies before the last 8 MiB, gives `null` |
+| Blocks | A recorded payload of the question tool of each harness gives `questions` in the form's shape. A block of a `question` handler gives the native denial of each adapter, with Ravel's line and each skill identifier, in the order of `applied`. A block of a `reply` handler gives the native block. Every handler runs, also after a block. With `stop_hook_active` `true`, `afterBlock` is `true`, each handler runs and no block is written. Each Gemini CLI payload holds the human's prompt as its `prompt`, as Gemini CLI does, and never the message of a block. Its transcript fixtures give `afterBlock` `true` from a block record, after a correction without a tool call and after one with a tool call and `stop_hook_active` `false`. A record with Ravel's line before the prompt record belongs to an earlier turn, and it gives `false`. A transcript that Ravel cannot read gives `afterBlock` `true` and `texts` `null`. A failing, slow or noisy handler blocks nothing. `delegate-reply` writes nothing |
+| Texts of a turn | A transcript fixture of each harness gives `texts`, with a text before a tool call and without a thinking block. After a block, `texts` holds the correction alone, also when a correction on Gemini CLI calls a tool. A Claude Code transcript without the last text gains `last_assistant_message`. A missing transcript, or one whose last 8 MiB lacks the entry that `texts` follows, gives `null` |
 | Full skill support | `inspect-config` and `preview-session` show the harness entry and the provider apart. A route that carries every handler shows full skill support, with the condition that the harness runs hooks. A route that lacks a handler shows the refusal and its remedy |
 | Argument bound | A developer message over the argument limit of the platform refuses as `skill_limit_exceeded` before the launch, and names the subject |
 | Environment | The managed process sees `RAVEL_SKILL_DELIVERY` and no `RAVEL_SKILL_DIRECTORIES`. A harness run of the evaluation sees neither |
@@ -3043,6 +3077,10 @@ and that the next stop ends the turn. It records the `texts` of a turn in
 which the model wrote a text before a tool call. The question of the Codex
 trial runs in Plan mode, and the question of the Gemini CLI trial runs in the
 interactive mode.
+
+On Gemini CLI, the probe also blocks the end of a correction that calls a
+tool. The trial observes that Ravel ignores that block, because the transcript
+shows the first block.
 
 `task harness:trial:claude` runs the trial of the Claude Code adapter. It
 launches the real `ravel start-session` four times in a sandbox home with the

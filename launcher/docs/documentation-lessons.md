@@ -2563,6 +2563,30 @@ text.
 **Check:** Take each upstream passage in a skill. Find its converted form, its
 licence notice and a provenance comment that says "adapted".
 
+### L131. Test a rule that counts against the definition of what it counts
+
+A rule that limits a count in each unit is only as strict as the definition
+of that unit. The hook form let one block act in each turn. It also defined a
+turn as the work after a prompt of the human or after the message of a block.
+Each block therefore opened a new turn, so the limit never stopped a second
+block. The views, the decision record and the owner's restatement all meant
+one block until the next prompt of the human.
+
+When a rule counts in each unit, apply it to the case that the rule exists to
+stop. Read the definition of the unit for that case. If that case can open a
+new unit, the rule limits nothing, so correct the definition.
+
+**Source:** Session evidence, `hook-form-k132`, on 2026-12-05. The glossary
+entry "Turn" and the section "The texts of a turn" of the skill discovery
+specification held the old definition.
+
+**Ravel application:** The glossary and the specification now define a turn
+from a prompt of the human to an end that no block holds. After a block,
+`texts` holds the texts after the message of the block.
+
+**Check:** For each limit of one item in each unit, find the definition of
+the unit. The item must not open a new unit.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

@@ -1210,7 +1210,7 @@ made a model call or signed in.
 | The Codex rollout marks each item with `turn_id`, writes each assistant message with its phase and a hook prompt as its own item, and flushes before `Stop` | `codex-rs/rollout/src/policy.rs`. `codex-rs/core/src/stream_events_utils.rs`. `codex-rs/protocol/src/items.rs`. `codex-rs/rollout/src/recorder.rs` | `texts` from the rollout on Codex |
 | Gemini CLI names its question tool `ask_user`. Each question holds `question`, `header`, `type`, `options` and more. It is absent in `-p` and ACP | Gemini CLI `v0.71.1`: `packages/core/src/tools/ask-user.ts`. `packages/cli/src/config/config.ts` | `questions` on Gemini CLI, and its gap `question_tool_offered` |
 | `BeforeTool` runs before the policy check and the dialog, for every tool. `decision` `deny` with a reason fails the call with the reason | `packages/core/src/scheduler/scheduler.ts`. `packages/core/src/scheduler/hook-utils.ts`. `packages/core/src/hooks/types.ts` | `question` maps to `BeforeTool` with the matcher `^ask_user$` |
-| `AfterAgent` with `decision` `deny` sends the reason as a new user message. `stop_hook_active` is `true` on the retry, and the retry holds the reason as its `prompt` | `packages/core/src/core/client.ts` | `afterBlock` on Gemini CLI also reads Ravel's line in the `prompt` |
+| `AfterAgent` with `decision` `deny` sends the reason as a new user message. Each payload of the turn keeps the human's prompt as its `prompt`, also after a block. `stop_hook_active` reads `false` when the correction calls a tool | `packages/core/src/core/client.ts`. `packages/cli/src/ui/hooks/useGeminiStream.ts` | `afterBlock` on Gemini CLI reads a block record in the transcript, as the [review integration](#hook-form-review-integration) records |
 | The Gemini CLI transcript is JSON Lines. It writes each model record before `AfterAgent`, and it removes HTML comments and thinking from the text | `packages/core/src/services/chatRecordingService.ts`. `packages/core/src/core/geminiChat.ts` | `texts` from the transcript, and the gap `transcript_comments_removed` |
 | A Gemini CLI delegate can receive `ask_user`, and the payload of `BeforeTool` does not mark a delegate | `packages/core/src/agents/local-executor.ts`. `packages/core/src/hooks/types.ts` | The gap `delegate_question_unmarked` |
 | Claude Code runs `PreToolUse` on `AskUserQuestion`. A deny with `permissionDecisionReason` reaches the model as the error of the tool, also in `bypassPermissions` mode | The Claude Code documentation, pages `hooks` and `hooks-guide` | `question` maps to `PreToolUse` with the matcher `AskUserQuestion` |
@@ -1285,6 +1285,14 @@ checker on each changed document, with no hard finding. Ravel's
 none. A check of 206 local links and anchors in the changed documents found
 none broken, and a planted broken anchor failed it. The view manifest parses,
 and each new and changed view renders in a browser.
+
+The [hook form review integration](#hook-form-review-integration) ran the
+technical-communication checker on each changed document, with no hard
+finding. Ravel's `scripts/ste.sh --strict` still reports only the term
+"Deciding model" in `CONTEXT.md`. A check of every local link and anchor in
+the changed documents found none broken, and a planted broken anchor failed
+it. A pattern for the old matcher and empty-hook rules finds four statements
+in the parent commit, and none in the changed specification. No view changed.
 
 ## Hook form design review
 
@@ -1396,3 +1404,23 @@ An `integrate-review-design` sibling will triage these findings before
 `hook-form-adapters-k81`. It owns any design repair and the decision whether
 a repair requires further owner input. The review introduces no additional
 review round.
+
+## Hook form review integration
+
+Grove's `hook-form-k132` integrated the two findings of the
+[hook form design review](#hook-form-design-review) on 2026-12-05. Its task
+record holds the triage, and the specification holds each repair. The
+integration read the cited Gemini CLI source again at commit `7059de51`, from
+`raw.githubusercontent.com`. It read each file as data and ran no vendor code.
+
+| Observation | Source at the commit | Consequence for the design |
+| --- | --- | --- |
+| Gemini CLI keeps one hook state for each prompt identity. The state holds the first request and joins each response text. A block resets its count of calls and its mark of `BeforeAgent`, but not its request or its response | `packages/core/src/core/client.ts`: `hookStateMap`, `fireBeforeAgentHookSafe`, `fireAfterAgentHookSafe` and the block path of `sendMessageStream` | Each `AfterAgent` payload of a turn holds the human's prompt as its `prompt`, and `reply` joins every text of the turn |
+| The retry after a block sends the reason as a new request with the same prompt identity, and with `stop_hook_active` `true` | `client.ts`: the block path of `sendMessageStream` | A correction without a tool call ends with `stop_hook_active` `true` |
+| The responses of the tools go back in a new call with the same prompt identity, and `stop_hook_active` keeps its default `false` | `packages/cli/src/ui/hooks/useGeminiStream.ts`: the submission of tool responses, and its call of `sendMessageStream` | A correction that calls a tool ends with `stop_hook_active` `false` |
+| The chat records each request that is not a tool response as a user record, with the parts of the request as its content. A tool response becomes a user record too, with the parts of the response | `packages/core/src/core/geminiChat.ts`: `sendMessageStream`. `packages/core/src/services/chatRecordingService.ts`: `recordMessage` | The message of a block is a user record that opens with Ravel's line, so the transcript shows each block |
+| The `prompt` of a payload joins the text of each part of the request. Hook context follows as a later part of the recorded request | `packages/core/src/utils/partUtils.ts`: `partToString`. `client.ts`: `sendMessageStream` | The prompt record is the newest user record whose text opens with the `prompt` |
+| The block path resets `hasFiredBeforeAgent`, so the retry runs `BeforeAgent` with the message of the block as its prompt | `client.ts`: the block path of `sendMessageStream` | The handlers of `prompt` run for the message of a block on Gemini CLI. No limit depends on that |
+
+Gemini CLI therefore still carries both blocks. These are source checks only.
+No test, build or harness ran, and no product code changed.

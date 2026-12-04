@@ -79,9 +79,12 @@ names the source of each fact.
 
 The block has costs. Each later tool situation needs an event of its own. A
 blocked reply is already on screen, so the correction is a second text. No
-skill can ask for a second correction in one turn. Ravel reads the transcript
-of each harness to give a handler every text of a turn. A harness release
-that changes its transcript therefore needs a Ravel release.
+skill can ask for a second correction in one turn.
+
+Ravel reads the transcript of each harness to give a handler every text of a
+turn. On Gemini CLI, only the transcript shows an earlier block, so no block
+of a reply acts there when Ravel cannot read it. A harness release that
+changes its transcript therefore needs a Ravel release.
 
 ## Considered options
 
