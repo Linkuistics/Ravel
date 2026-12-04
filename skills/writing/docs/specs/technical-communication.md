@@ -358,10 +358,12 @@ numbering or name.
   `exempt` marker sets `exempt` and the reply is still scored. With `reply` false
   it makes the document unchecked.
 
+<!-- tc: on -->
+
 ### The document gate and conversion
 
 **Which files the gate checks.** A prose document is a file whose name ends in
-`.md`, `.markdown` or `.txt`, in any letter case. The gate skips:
+`.md`, `.markdown` or `.txt`, in any letter case. The gate skips these files:
 
 - A path inside a temporary directory (`$TMPDIR`, `/tmp`, `/private/tmp`,
   `/var/folders`), or inside `.git` or `.jj`.
@@ -378,46 +380,47 @@ same classes never convert.
 
 **What the gate does.** On each successful write through the harness's tools
 for files, the hook core finds the written paths. It checks each prose document
-as a whole, in `auto` mode. When a file has unaccepted hard findings,
-the core returns one added-context message of 1,500 characters at most. The
-message names each file with its count of findings, lists up to ten findings
-(`LINE:COL RULE: MESSAGE`), and says how many more there are. One line tells the
-model to fix the findings, or to mark a justified departure, before it
-finishes. The same line says to convert the document first if it was not
-converted. A file with no unaccepted
-hard findings gives no message. Advisory findings never reach the gate's
-message. No harness's gate sees a file that is written through the shell, so the
-skill tells the model to check such a file itself.
+as a whole, in `auto` mode. When a file has unaccepted hard findings, the core
+returns one message of added context, of 1,500 characters at most.
 
-**Lazy conversion.** Before the model edits an existing prose document that is
-not in a never-convert class, it runs the checker on the whole document. When
-the document is clean, or all its findings are accepted, the model makes the
+The message names each file with its count of findings. It lists up to ten
+findings (`LINE:COL RULE: MESSAGE`), and it says how many more there are. One
+line tells the model to fix the findings, or to mark a justified departure,
+before it finishes. The same line says to convert the document first if nobody
+converted it. A file with no unaccepted hard findings gives no message.
+Advisory findings never reach the gate's message.
+
+No harness's gate sees a file that the shell writes, so the skill tells the
+model to check such a file itself.
+
+**Lazy conversion.** Before the model edits an existing prose document outside
+the never-convert classes, it runs the checker on the whole document. When the
+document is clean, or a departure accepts each finding, the model makes the
 edit. Otherwise:
 
 1. **Convert.** The model converts the whole document to the rules. Meaning wins
-   over a rule: when no wording keeps both, the model marks a departure.
+   over a rule. When no wording keeps both, the model marks a departure.
 2. **Large documents convert in part.** A document is too large for one
-   session when it has more than 3,000 prose words or more than 60 hard
-   findings. Then the model converts the sections that the edit touches and puts
-   each other section in a `pending` region. A later edit converts more of it.
-   These thresholds are starting values for field use to tune.
+   session in two cases. It has more than 3,000 prose words, or more than 60
+   hard findings. Then the model converts the sections that the edit touches.
+   It puts each other section in a `pending` region. A later edit converts more
+   of it. These thresholds are starting values, and field use tunes them.
 3. **Land the conversion first, as its own change.** Under jj,
    `jj split -m "<handle or summary>: convert <document> to controlled English" <document>`
-   puts the converted document into its own parent change. Other in-progress
-   work stays in the working copy on top, and this also works when the
-   conversion is the only change. Under git,
-   `git commit -m "…" -- <document>` commits that file alone. This was tested
-   in a scratch jj repository with jj 0.46.0.
+   puts the converted document into its own parent change. Other work in
+   progress stays in the working copy on top. This also works when the
+   conversion is the only change. Under git, `git commit -m "…" -- <document>`
+   commits that file alone. A test in a scratch jj repository with jj 0.46.0
+   showed this behaviour.
 4. **Edit.** The model makes the requested edit in the next change. The gate
    checks it like any other write.
 
 The model converts before it touches the document, so the conversion and the
 edit never share a file's change. Some sessions may not create commits on their
 own. In such a session, the model converts the document and stops. It asks the
-human to land the conversion, or to allow it, before it makes the edit. In a grove session the conversion is a
-preparatory commit before the task's own commit.
-
-<!-- tc: on -->
+human to land the conversion, or to allow it, before it makes the edit. In a
+grove session, the conversion is a preparatory commit before the task's own
+commit.
 
 ### Precedence in grove's own text
 
