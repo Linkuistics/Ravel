@@ -221,8 +221,6 @@ when they count. A crashed writer can leave the last line without its newline,
 and then they start a new line first. They read the reply as UTF-8 and replace
 bytes that are not, so a bad byte does not lose the score.
 
-<!-- tc: pending because the conversion has not reached this part of the document -->
-
 ### The checker's contract
 
 The checker is `scripts/ste-lint.py`: Python 3.9 or later, standard library
@@ -283,10 +281,12 @@ owns. The patterns and the list cover:
 
 The rule flags only a form that British usage does not also accept. So it
 leaves "program", "disk", "dialog", "meter", "license", "practice" and
-"judgment" alone. Code, identifiers (a token with an underscore, a dot, a slash
-or a leading hyphen), words with internal capitals and words in capitals only
-are not checked. A word that starts with a capital inside a sentence is a name
-and is not checked. Hedges ("may", "might", "could") are never flagged.
+"judgment" alone. The rule does not check code or identifiers. An identifier
+is a token with an underscore, a dot, a slash or a leading hyphen. It does not
+check words with internal capitals or words in capitals only either.
+
+A word that starts with a capital inside a sentence is a name and is not
+checked. Hedges ("may", "might", "could") are never flagged.
 
 **Markers.** A marker is an HTML comment, so rendered Markdown hides it. Its
 grammar is `<!-- tc: VERB [RULES] because REASON -->`.
@@ -302,9 +302,11 @@ grammar is `<!-- tc: VERB [RULES] because REASON -->`.
 A departure accepts only the findings of the named rules in its scope. A marker
 that lacks `because` and a reason, names an unknown verb or rule, or closes
 nothing is a hard `marker` finding, and it does not apply. Two more cases are
-faults of the same kind: a `depart` marker alone on its line with no block after
-it, and an `off` or `pending` marker while another region is open. So a
-justified departure is accepted and a bare one is not. A valid `exempt` marker
+faults of the same kind. One is a `depart` marker alone on its line with no
+block after it. The other is an `off` or `pending` marker while another region
+is open.
+
+So a justified departure is accepted and a bare one is not. A valid `exempt` marker
 anywhere in a document makes the whole document unchecked. In a reply, only
 `exempt` has an effect: the checker ignores every other verb there, faulty or
 not.
@@ -349,15 +351,13 @@ numbering or name.
   the same functions in its own process. The function is
   `analyse(text, filename, text_type, reply)`. It returns a dict with
   `findings` (the unaccepted ones), `accepted`, `pending`, `words`, `exempt`,
-  `markers`, `first_prose_line` (the first line that holds prose, so a gate can
-  tell whether a first marker comes before any prose), `unclosed` (the verb of
-  an `off` or `pending` region that the end of the text leaves open, or null)
-  and `text_type`. `lint(text, filename, text_type)` returns the findings and
+  `markers`, `first_prose_line`, `unclosed` and `text_type`. `first_prose_line`
+  is the first line that holds prose, so a gate can tell whether a first marker
+  comes before any prose. `unclosed` is the verb of an `off` or `pending`
+  region that the end of the text leaves open, or null. `lint(text, filename, text_type)` returns the findings and
   the word count. Neither function writes anything. With `reply` true, a valid
   `exempt` marker sets `exempt` and the reply is still scored. With `reply` false
   it makes the document unchecked.
-
-<!-- tc: on -->
 
 ### The document gate and conversion
 
