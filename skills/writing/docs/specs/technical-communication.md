@@ -1,7 +1,5 @@
 # technical-communication
 
-<!-- tc: pending because the conversion has not reached this part of the document -->
-
 ## Problem
 
 The human wants every piece of natural language that a model writes to be in
@@ -27,6 +25,7 @@ The skill has five layers. Two are text and three are code.
 The always-on layer makes four things happen. The instruction reaches each new
 session and subagent. The reminder qualifies each prompt. The document gate
 checks each prose file that the model writes. The reply log scores each reply.
+
 [Documents are gated, and replies are measured](../adr/documents-are-gated-replies-are-measured.md)
 records why replies are never gated. [The off file is the only
 switch](../adr/the-off-file-is-the-only-switch.md) records the switch. The
@@ -36,11 +35,11 @@ skill carries no text from the standard
 The precedence order is the human's. From the highest: (1) the human's
 explicit request for one output. (2) Meaning: no rule may cost information, a
 hedge or a caveat, or add a fact. (3) This skill's rules for words and
-sentences. (4) House style, for everything the rules leave alone. Spelling is British, with
+sentences. (4) House style, for everything the rules leave alone.
+
+Spelling is British, with
 the -ise forms. Lazy conversion applies: an edit to an existing prose document
 converts the whole document first, as its own change.
-
-<!-- tc: on -->
 
 ## Decisions
 
