@@ -211,6 +211,10 @@ installation.
   names.
 - PersonalSkills. It keeps its own repository and formula, and the corpus
   review leaves it out.
+- Research into a separate stage of communication: a second session that
+  observes the working session and rewrites its output for the reader.
+  Linkuistics/Ravel#27 holds it for a separate workstream. On 2026-12-04 the
+  owner moved it there, so that this grove finishes first.
 
 ## Notes
 

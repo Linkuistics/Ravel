@@ -85,6 +85,10 @@ read and understand. Passing the sentence rules is not enough.
    the last of them, and they convert no file.
 3. Keep the words of a quotation of a person and of a licence text. Convert
    upstream prose too, and change its provenance comment to "adapted".
+   Merge upstream content into our own skills where it fits. A skill need
+   not keep an upstream file, its name or its boundaries. Keep each licence
+   notice and provenance comment, because each licence requires them. The
+   writing sitting's running log holds the owner's direction.
 4. When a reworded statement is pinned, change its row in the folder's
    conformance manifest in the same change. Add the retired wording to the
    folder's list of removed paraphrases.
