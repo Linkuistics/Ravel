@@ -65,8 +65,8 @@ Two actions can share a sentence only when they happen at the same time:
 Start the stopwatch and run the query.
 ```
 
-A step can also have a second sentence, when the result of the action follows at once.
-This sentence can give a limit, or it can explain the step.
+A step can also have a second sentence. This sentence can give a limit, or it can
+explain the step.
 
 ```text
 Export the report. The file must be under 5 MB.

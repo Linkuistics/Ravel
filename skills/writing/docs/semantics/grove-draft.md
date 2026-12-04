@@ -6,10 +6,10 @@ session of the `draft` kind, the first stage of the editorial pipeline. A
 review compares each cleanup of the skill with this record. A change that
 would make the record false is substantive, and the owner decides it.
 
-The record describes the skill after the cleanup of `editorial-skills-k77`.
-The proposals for the skill are in `proposals.md` beside this record, and the
-record does not describe them. The record `editorial-family.md` holds the
-procedure that the four stages share.
+The record describes the skill after the cleanup of `editorial-skills-k77`,
+and after the application `writing-changes-k79` of the proposals that the
+owner approved. The record `editorial-family.md` holds the procedure that the
+four stages share.
 
 ## Sources
 
@@ -45,6 +45,10 @@ rule of its launch prompt for a missing kind skill.
 `draft` is the first stage. No document exists without it, and no other stage
 replaces it.
 
+The description in the front matter calls `draft` the first stage of Grove's
+editorial pipeline. It names the sources, the structure brief that a human
+wrote, the structure and the technical truth, and the final validation.
+
 ## What the skill makes the agent do
 
 ### Require a structure brief
@@ -65,6 +69,11 @@ replaces it.
 - When the document has no structure brief, the session stops and says so.
 - When the node's own brief is the only candidate and it lacks one of the
   three items, the session stops and names the missing item.
+- To stop, the session stops the work on the document and asks the human for
+  the structure brief. It names the missing items of an incomplete brief. It
+  asks as the spine's execute procedure directs for a question to a human.
+  The leaf stays live, and the session waits for the answer in the same
+  session.
 
 ### Read the contract
 
@@ -150,8 +159,7 @@ proves nothing.
 
 ## Open points
 
-- **The stop.** "Stop and say so" names no reader and no end of the session.
-  Grove's spine and the launch prompt supply them. A proposal states them.
+None beyond the shared points of `editorial-family.md`.
 
 ## Pinned wording
 

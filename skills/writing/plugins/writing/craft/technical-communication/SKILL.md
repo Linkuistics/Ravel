@@ -67,8 +67,12 @@ When rules conflict, this order decides. The highest item wins.
 2. **Meaning.** No rule may cost information, a hedge or a caveat, or add a fact. First
    look for wording that keeps both the rule and the meaning. Depart from the rule
    only when no such wording exists.
-3. **This skill's rules** for words and sentences.
-4. **House style:** the project style guide, document templates, commit
+3. **The reader.** The named reader follows the text without decoding it. To
+   decode is to translate a code, an identifier or a private term into its
+   meaning. The reader is the human, unless the text is for a model or a
+   document declares another reader.
+4. **This skill's rules** for words and sentences.
+5. **House style:** the project style guide, document templates, commit
    conventions and the output style in use. It governs what the rules leave alone.
    Examples are formatting, what to explain, and which units and abbreviations to use.
 
@@ -124,15 +128,17 @@ checker does not test a rule at level `none`, so judge that rule by reading.
 | `dangling-conjunction` | hard | No list item ends in "and" or "or" |
 | `spelling` | hard | British spelling |
 | `marker` | hard | A marker has a valid verb, rules and reason |
+| `coded-reference` | advisory | In text for the human, an identifier comes only after the plain statement of what it names |
 
 The checker finds `passive-voice` and `present-perfect` by word shape, not by
-grammar, so it gives false alarms. Judge each by reading.
+grammar, so it gives false alarms. It finds `coded-reference` by pattern, and it
+cannot tell whether a plain statement came first. Judge each by reading.
 
 ## Rule index
 
 | Rule | Reference file |
 |---|---|
-| `plain-word`, `one-meaning`, `word-class`, `domain-terms`, `no-coined-words`, `short-terms`, `no-slang`, `synonym-rotation`, `domain-verbs`, `marketing-adjective`, `spelling` | `references/words.md` |
+| `plain-word`, `one-meaning`, `word-class`, `domain-terms`, `coded-reference`, `no-coined-words`, `short-terms`, `no-slang`, `synonym-rotation`, `domain-verbs`, `marketing-adjective`, `spelling` | `references/words.md` |
 | `noun-cluster`, `short-form-after-full`, `hyphen-unit` | `references/noun-clusters.md` |
 | `simple-tenses`, `present-perfect`, `participle-adjective`, `ing-forms`, `passive-voice`, `verb-for-action`, `nominalisation`, `phrasal-verb` | `references/verbs.md` |
 | `articles`, `full-words`, `say-what-happens`, `one-idea-per-sentence`, `long-sentence`, `connect-sentences`, `vertical-list`, `dangling-conjunction` | `references/sentences.md` |
@@ -140,7 +146,8 @@ grammar, so it gives false alarms. Judge each by reading.
 | `paragraph-topic`, `long-paragraph`, `gradual-order`, `repeat-key-terms`, `long-sentence` | `references/descriptions.md` |
 | `risk-label`, `command-first`, `state-the-risk` | `references/safety.md` |
 | `parentheses`, `hyphen-compound`, `semicolon`, `word-count` | `references/punctuation.md` |
-| `rewrite-not-swap`, `literal-sense`, `consistent-wording`, `keep-that`, `with-one-meaning`, `clear-pronoun`, `false-friend`, `no-latin-abbreviation`, `neutral-people`, `possessive-care` | `references/practices.md` |
+| `rewrite-not-swap`, `literal-sense`, `consistent-wording`, `keep-that`, `with-one-meaning`, `clear-pronoun`, `false-friend`, `no-latin-abbreviation`, `neutral-people`, `possessive-care`, `positive-instruction` | `references/practices.md` |
+| `decision-request` | `references/decision-requests.md` |
 
 Read a reference file when the task needs it. Read `procedures.md` for steps,
 `descriptions.md` for explanations, and `sentences.md` for lists, articles and
@@ -151,7 +158,9 @@ one section of the standard, and it names that section by its number.
 Read `safety.md` before you write a warning. Read it also before you write a text
 that proposes or reports a step that deletes, overwrites or publishes. Read
 `punctuation.md` for hyphens, parentheses and word counts. Read `practices.md` when a
-word swap fails or a sentence has two readings.
+word swap fails or a sentence has two readings. Read it also before you write
+instructions for a model. Read `decision-requests.md` before you ask the human to
+choose between options.
 
 ## Markers
 
@@ -239,15 +248,20 @@ When you edit an existing prose document, the document must follow the rules fir
 Convert it as a separate change, and then make the edit. Never convert these:
 
 - Licences and legal notices.
-- Vendored or upstream text.
+- Copies that a tool installs and replaces, such as the packages in `node_modules`.
 - Quotations and released history, such as past changelog entries.
 - Generated files.
 - Historical records, such as finished task files.
 
+Upstream prose that a project adapts as its own converts like any other text.
+Keep its licence notice with it. Change its provenance comment from "bundled
+verbatim" to "adapted", and keep the name of the upstream commit.
+
 Put a quotation or released history inside a checked file in an `off` region.
 
 1. **Check the document.** Run the checker on the whole document. If it is clean, or
-   a departure accepts each finding, make the edit and stop here.
+   a departure accepts each finding, make the edit and stop here. This check
+   covers only the rules that the checker tests.
 2. **Convert it.** Rewrite the whole document by the rules, unless step 3 applies.
    Meaning wins over a rule. When no wording keeps both, mark a departure.
 3. **Convert a large document in part.** A document is too large for one session
@@ -262,9 +276,9 @@ Put a quotation or released history inside a checked file in an `off` region.
    conversion is a separate commit before the commit of the task.
 5. **Edit.** Make the requested edit in the next change.
 
-Some sessions do not create commits. In such a session, convert the document and
-stop. Ask the human to land the conversion, or to allow it, before you make the
-edit.
+Some sessions do not create commits. When such a session converts a document in
+step 2 or step 3, stop after the conversion. Ask the human to land the conversion
+as its own change, or to let you land it. Make the edit after the conversion lands.
 
 ## The switch
 

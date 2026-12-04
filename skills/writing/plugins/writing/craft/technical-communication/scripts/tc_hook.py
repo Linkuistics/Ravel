@@ -113,7 +113,12 @@ def is_temporary(path):
 
 
 def never_gated(path, text):
-    """True for a file in a class that the gate skips and conversion never touches."""
+    """True for a file in a class that the gate skips.
+
+    The skip set decides what the gate checks, not what an author converts.
+    Upstream prose that a project adapts as its own converts, also inside
+    `vendor` or `third_party`, although the gate does not check it there.
+    """
     if not path.lower().endswith(PROSE_SUFFIXES):
         return True
     if is_temporary(path):

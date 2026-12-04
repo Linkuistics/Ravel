@@ -111,6 +111,9 @@ run, and these rules shape it:
 - Omit a stage lying between the owning stage and you only where the changed
   material cannot reach its charter. Say why in the body of the run's first
   leaf.
+- The run contains a new leaf of your own stage, because the correction can
+  change material that your charter covers. The rule for omission above
+  applies to your own stage too.
 - The run **replaces** your ordinary last act. Do not cut your normal
   successor a second time beside it.
 
@@ -123,29 +126,37 @@ Every leaf of the run then finds its successor already in place, and it cuts
 nothing. So the correction comes to an end, and it does not grow itself again.
 
 **A second re-run of one stage against one document is an escalation, not a
-third leaf.** Stop and say so. A rule that allowed any number of re-runs would
+third leaf.** Stop and say so. Ask the human how to continue, and name the
+stage and the document. Ask as the execute procedure directs for a question to
+a human. The leaf stays live, and the session waits for the answer in the same
+session. Do not cut the third leaf.
+
+A rule that allowed any number of re-runs would
 let an unattended pipeline swing between stages without end. Each swing spends
 a session.
 
-## Your review allowance is the ordinary producer's
+## Review of a stage
 
-No stage takes a `review-*` leaf. So no stage is the case of the spine where a
-producer *already has a review beside it*. Every stage, `proof` included, is a
-plain producer. It has the ordinary allowance of one in-session reviewer for
-the whole leaf, spent under the four-step pass of that procedure.
+No stage takes a `review-*` leaf, because this family has no review kind.
+Every stage, `proof` included, is a plain producer. Grove's execute procedure
+governs its routine checks, and routine checks have no quota for each leaf.
 
-**The next stage is not that review.** It reads the whole document against a
-*different* charter, and it may not correct your class. So it does not look
-for the defects that an adversarial read of your own obligations would report.
-It may not act on them either.
+Your work can need an adversarial review: an independent attempt to break it.
+The execute procedure sends such a review to a separate `review-<producer>`
+leaf, and this family has no such kind. **The next stage is not that review.**
+It reads the whole document against a *different* charter. Unless the next
+stage is `proof`, it may not correct your class. `proof` corrects every class,
+but it is a producer under its own charter, not an independent attempt to
+break your work.
 
-A **second** need for review can appear. The escalation that the execute
-procedure names for it has no kind in this family. Finish to a coherent
-boundary. Then send the doubt through the means that exist:
+When your work needs an adversarial review, finish to a coherent boundary.
+Then send the doubt through the means that exist:
 
 - The next stage's body, when the defect is in that stage's class.
 - The node brief's `## Handed forward` list, when a later stage owns it.
 - A correction run, when an earlier stage owns it.
+- A question to a human, when the doubt is in your own class. Ask as the
+  execute procedure directs for a question to a human.
 
 ## Leave the document passing its checks
 

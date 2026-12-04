@@ -14,7 +14,10 @@ The first three identifiers in the table below restate rules. The identifiers af
 `consistent-wording` restate the eight recommendations, and `clear-pronoun` covers
 two of them. These identifiers are advice, not rules. Meaning comes first, so a
 recommendation yields when it would cost meaning (see the precedence order in
-`SKILL.md`). The checker enforces nothing in this file. Read your own text for each
+`SKILL.md`).
+
+`positive-instruction` restates nothing of the standard. It is this skill's own
+rule. The checker enforces nothing in this file. Read your own text for each
 identifier.
 
 | Identifier | Level | Idea |
@@ -29,6 +32,11 @@ identifier.
 | `false-friend` | none | Check the English sense of a word that looks foreign |
 | `possessive-care` | none | Use the possessive only when it is clear |
 | `neutral-people` | none | No gendered pronoun for a person whose gender is unknown |
+| `positive-instruction` | none | In text for a model, an instruction says what to do |
+
+The table is also the contents of this file. Each section below has the
+identifier of its rule as its heading, in the order of the table. A last section,
+"Coverage", gives the numbers of the rules in the standard.
 
 ## rewrite-not-swap
 
@@ -274,6 +282,27 @@ Use neutral role words, as well as neutral pronouns. Write "person-hours" and no
 "man-hours". Write "everyone" or "the team" and not "guys". The same care covers any
 group. Describe a person by what matters for the task, and not by a trait that does not.
 
+## positive-instruction
+
+In text for a model, an instruction says what to do. A bare prohibition names the
+act that it forbids, and it gives the model no direction. So write the positive
+action first. Some prohibitions must stay, because the action alone loses an exact
+restriction. Such a prohibition comes after the positive action.
+
+Text for a person keeps the direct "Do not" before a danger. `safety.md` states
+where that text goes.
+
+```text
+Before: Do not reason with identifiers.
+After: Reason in plain words. Give an identifier only after the plain statement of what it names.
+
+Before: Do not edit the generated file.
+After: Edit the template, and then generate the file again. Do not edit the generated file, because the next build overwrites it.
+```
+
+The checker cannot tell a needed prohibition from a bare one. Judge each
+prohibition by reading.
+
 ## Coverage
 
 This table gives the numbers in the standard of the rules and recommendations that
@@ -292,5 +321,6 @@ each identifier restates. GR-1 to GR-8 are the eight recommendations.
 | `neutral-people` | GR-7 |
 | `possessive-care` | GR-8 |
 
+`positive-instruction` has no number, because it restates nothing of the standard.
 `one-meaning` and `word-class` in `words.md` also cover rule 9.2. `phrasal-verb` in
 `verbs.md` covers rule 9.3.

@@ -6,9 +6,12 @@ The agent is the model that applies the skill. A review compares each cleanup
 of the skill with this record. A change that would make the record false is
 substantive, and the owner decides it.
 
-The record describes the skill after the cleanup of both halves. The
-proposals for the skill are in `proposals.md` beside this record, and the
-record does not describe them.
+The record describes the skill after the cleanup of both halves, and after the
+application `writing-changes-k79`. That application applied the proposals that
+the owner approved in the writing sitting, `writing-decisions-k78`. The node
+`hook-checks` builds the approved hook changes, so this record still describes
+the hooks of today. The sibling `positive-instructions-k128` recasts the
+existing instructions of the pack in positive form.
 
 ## Sources
 
@@ -71,8 +74,12 @@ formatting, and the rules govern the words inside it.
 
 - **Apply the order of precedence.** When rules conflict, the human's explicit
   request for one output wins, for that output only. Meaning comes next: no
-  rule may cost information, a hedge or a caveat, or add a fact. The skill's
-  rules come third, and house style decides the rest.
+  rule may cost information, a hedge or a caveat, or add a fact. The reader
+  comes third: the named reader follows the text without decoding a code, an
+  identifier or a private term. The reader is the human, unless the text is
+  for a model or a document declares another reader. The skill's rules come
+  fourth, so a sentence rule yields when it would make the text harder for its
+  reader. House style decides the rest.
 - **Keep meaning before a rule.** First look for wording that keeps both the
   rule and the meaning. Depart from the rule only when no such wording exists,
   and mark the departure.
@@ -88,7 +95,24 @@ formatting, and the rules govern the words inside it.
   too, because the checker finds it by word shape.
 - **Read a reference file when the task needs it.** Read `safety.md` before a
   warning, and before a text that proposes or reports a step that deletes,
-  overwrites or publishes.
+  overwrites or publishes. Read `practices.md` before instructions for a model.
+  Read `decision-requests.md` before asking the human to choose between
+  options.
+- **State a thing plainly before its identifier.** In text for the human, the
+  agent says in plain words what a thing is. An identifier follows only as a
+  pointer that the reader can find or type. The test deletes every identifier,
+  and the text keeps its meaning. The checker reports candidates at the
+  advisory level, so the agent judges each by reading.
+- **Give an instruction for a model in positive form.** In text for a model,
+  an instruction says what to do. A prohibition that must stay follows the
+  positive action. Text for a person keeps the direct "Do not" before a
+  danger.
+- **Order a decision request.** The agent states the decision, places it in
+  what the reader knows, and says what blocks the work. It describes each
+  option in the same parts, recommends one with reasons, and says when each
+  other option is better. It ends with one request to choose. When a spec or a
+  decision record will hold the decision, the request asks for one more
+  sentence. In it, the reader says what the choice changes.
 - **Mark each exception.** An output that the human asked for in another form
   carries an `exempt` marker. A departure carries a `depart` marker that names
   its rules and a reason. "The markers" below gives the effect of each marker.
@@ -104,18 +128,22 @@ formatting, and the rules govern the words inside it.
 - **Convert an existing document before an edit.** A prose document that the
   agent edits must follow the rules first. The agent first runs the checker on
   the whole document. When the check is clean, or a departure accepts each
-  finding, the agent makes the edit with no conversion. Otherwise it converts
+  finding, the agent makes the edit with no conversion. This check covers only
+  the rules that the checker tests. Otherwise it converts
   the document whole, and lands the conversion as its own change before the
   edit. A document of more than 3,000 prose words, or with more than 60 hard
   findings, converts in part. The agent converts the sections that the edit
   touches, and puts each other section in a `pending` region.
 - **Land the conversion first.** Under jj, the agent uses `jj split`, and under
   Git, `git commit` with the document as its path. In a Grove session, the
-  conversion is a separate commit before the commit of the task. In a session
-  that creates no commits, the agent converts the document, stops, and asks
-  the human to land the conversion or to allow it. The text leaves open
-  whether this stop also applies after a clean check, and what "allow it"
-  permits. `proposals.md` puts both questions to the owner.
+  conversion is a separate commit before the commit of the task. A session
+  that creates no commits stops after it converts a document in step 2 or
+  step 3. It asks the human to land the conversion as its own change, or to
+  let the agent land it. The agent makes the edit after the conversion lands.
+  After a clean check, the agent makes the edit at once.
+- **Convert adapted upstream prose.** Upstream prose that a project adapts as
+  its own converts like any other text. It keeps its licence notice, and its
+  provenance comment says "adapted" and keeps the name of the upstream commit.
 - **Obey the switch.** When the human asks, the agent creates or deletes the
   off file. When the human turns the switch off, the agent stops applying the
   rules in that session too.
@@ -124,8 +152,10 @@ formatting, and the rules govern the words inside it.
 
 - Cost information, a hedge or a caveat for a rule, or add a fact.
 - Convert the texts that never convert. They are licences and legal notices,
-  vendored or upstream text, quotations, released history, generated files and
-  historical records such as finished task files. A quotation or released history inside a checked file goes in an
+  and copies that a tool installs and replaces. They are also quotations,
+  released history, generated files and historical records such as finished
+  task files. A
+  quotation or released history inside a checked file goes in an
   `off` region.
 - Treat a warning in a reply as a request to the human. The safety rules govern
   the words of a warning. The human's instructions and the permissions of the
@@ -147,12 +177,8 @@ formatting, and the rules govern the words inside it.
   a label.
 - Use "must" for a limit that a result has to meet, and in safety text.
 - Join two actions in one step when they happen at the same time.
-- Add a second sentence to a step "when the result of the action follows at
-  once", in the words of `procedures.md`. That sentence gives a limit or
-  explains the step. The meaning of the condition is unclear, and the cleanup
-  kept it unchanged. `sentences.md`, in the second half, allows an explanatory
-  sentence after a step with no condition. `proposals.md` puts the choice to
-  the owner.
+- Add a second sentence to a step. That sentence gives a limit or explains
+  the step. `sentences.md`, in the second half, allows the same sentence.
 - Keep the sense that a field gives a word, such as "a thread waits on a lock".
 
 ### The markers
@@ -186,14 +212,21 @@ checker carries them out.
 ### The always-on files
 
 - **The instruction.** `always-on/instruction.md` states the scope, the order
-  of precedence, the two markers and the core rules in short form. It also
-  says that the agent checks each prose document after each write, and runs the
-  checker itself where no gate runs. The skill holds the other rules. The
-  instruction states no rule that `SKILL.md` lacks. Two of its short forms
-  leave out a condition that `SKILL.md` states. A departure there needs only
-  to keep the meaning, and "where no gate runs" names no scope. `SKILL.md`
-  adds that no wording keeps both the rule and the meaning, and it tests for
-  a session with no gate message. `proposals.md` holds a proposal for each.
+  of precedence with the reader as its item 3, and the two markers. A
+  departure there carries its condition: no wording keeps both a rule and the
+  meaning. Four reader lines follow. A text is for its named reader and
+  reasons in plain words. It starts from what the reader knows and what
+  changes for them. A mechanism gets a concrete, physical description before
+  its name. Before a decision request, the agent checks that the reader can
+  say what each option changes.
+- **The rest of the instruction.** The core rules follow in short form, with
+  `coded-reference` and `positive-instruction`. The last paragraph says that
+  the agent checks each prose document after each write. If the gate sent no
+  message in the session, the agent runs the checker itself. The skill holds
+  the other rules. The instruction states facts about the session, not
+  commands. The first reader line reaches text for a model too, so it is
+  wider than `coded-reference`, which covers text for the human. The
+  instruction holds about 2,600 characters, and the spec's budget is 3,000.
 - **The reminder.** `always-on/reminder.md` is one line. It says that the
   session writes by the skill, within its order of precedence.
 
@@ -202,6 +235,11 @@ checker carries them out.
 Each file restates one section of Part 1 of the standard, and the checker
 enforces none of their rules except `long-sentence` and `long-paragraph`.
 
+- **`decision-requests.md`.** It restates no section of the standard. It gives
+  the order of a decision request, as "Order a decision request" above
+  states. It also asks the agent to describe each mechanism in concrete words
+  before its name. Each option takes a name for what it does, not a code
+  alone.
 - **`practices.md`, section 9.** When a word swap fails, the agent tests the
   sentence with three questions and rebuilds it. A word of position, motion,
   sight or the body keeps its physical sense. The same job gets the same
@@ -210,7 +248,9 @@ enforces none of their rules except `long-sentence` and `long-paragraph`.
   verb that introduces a clause, and rewrites a "with" that has two readings.
   The file also covers Latin abbreviations, false friends, the possessive and
   neutral words for people. Its first three identifiers restate rules, and the
-  others restate recommendations, which are advice.
+  others restate recommendations, which are advice. The file also holds the
+  skill's own rule `positive-instruction`, which restates nothing of the
+  standard.
 - **`safety.md`, section 7.** A warning starts with a label. "Warning" marks
   harm that cannot be undone, or harm to people or to the property of others.
   "Caution" marks damage that someone can undo. The first words give the
@@ -220,10 +260,11 @@ enforces none of their rules except `long-sentence` and `long-paragraph`.
   warning goes before the step: above the command in a reply, or inside the
   numbered step. A prompt for another model lists each forbidden action as a
   warning with its reason. Each sentence of safety text has 20 words at most.
-- **`safety.md`, after the step.** When the agent already took a step that
-  cannot be undone, it says so in a description. It gives what it did, what
-  changed, whether the change can be undone, and how to undo it. The text
-  contradicts itself here, and `proposals.md` holds the proposal.
+- **`safety.md`, after the step.** The agent reports two kinds of step after
+  it takes them. One cannot be undone. The other deletes, overwrites, migrates
+  or publishes. It reports in a description. It gives
+  what it did, what changed, whether the change can be undone, and, if it can,
+  how.
 - **`procedures.md`, section 5.** A step is a command, with one action, and
   the steps carry numbers or letters. "Must" stays only for a limit that a
   result has to meet, and for safety text. A note gives background only. A
@@ -291,8 +332,8 @@ Most of the rules are at level `none`, so the agent judges them by reading.
 The checker enforces eight rules of this half at the hard level. They are
 `synonym-rotation`, `marketing-adjective`, `spelling`, `nominalisation`,
 `phrasal-verb`, `long-sentence`, `semicolon` and `dangling-conjunction`. It
-reports `passive-voice` and `present-perfect` at the advisory level, and it
-never fails a check on them.
+reports `passive-voice`, `present-perfect` and `coded-reference` at the
+advisory level, and it never fails a check on them.
 
 ### Words: `words.md`, section 1
 
@@ -313,6 +354,14 @@ never fails a check on them.
   words of a project's glossary or context file are its domain terms, and the
   agent reads that file first. The agent defines a term at its first use when
   a reader outside the project may not know it.
+- **Keep a project term for the human only where the reader needs it.** In
+  text for the human, the agent first describes the thing in plain, physical
+  words. It keeps the term only when the reader needs it to follow the text or
+  to make the decision that the text asks for. A kept term gets a plain
+  explanation and an everyday example at its first use. Text for a model, and
+  a document that declares another reader, keep the rule above alone.
+- **State a thing plainly before its identifier.** `coded-reference` sits
+  beside `domain-terms`, and the first half states it.
 - **Prefer the exact common name.** The name of the field wins over a
   description of the thing. A common word wins over a rare word that says the
   same thing as exactly. An ordinary word with a narrower domain sense takes
@@ -338,11 +387,12 @@ never fails a check on them.
   verb as a verb, in its domain sense. Business or fashion verbs, such as
   "leverage", and soft phrasal verbs never pass. The name of a command is
   code, but a verb of prose is subject to the tests.
-- **Admit a project verb by three conditions.** The glossary or context file
+- **Admit a project verb by four conditions.** The glossary or context file
   of the project defines it for a process of the project. The text uses it in
   that sense only, and as a verb. A document for readers outside the project
-  defines it at its first use, or links to its definition. When the glossary
-  has no verb for a process, the agent writes plain words and invents no
+  defines it at its first use, or links to its definition. In text for the
+  human, the verb also passes the test of need. When the glossary has no verb
+  for a process, the agent writes plain words and invents no
   verb. A project verb that is also an ordinary word keeps one meaning.
 - **Delete a sales word, or give its measurement.** The rule covers an
   intensifier without a number, and the agent's praise of its own work.
@@ -353,6 +403,13 @@ The checker knows ten groups of verbs that models rotate, such as "start",
 "launch" and "begin". In each group it keeps the first member that the text
 uses, and flags the first use of each later member. It knows no nouns. It
 finds a short list of sales words and the American spellings.
+
+For `coded-reference`, the checker finds three patterns in prose outside code
+font: task handles, option codes and symbols. A symbol has one underscore or
+more, and its parts may hold digits. In a reply, it also counts each code
+span. It reports each candidate at the advisory level, so no candidate fails
+a check, and the document gate does not show it. The reply log counts it
+beside the other rules.
 
 ### Noun clusters: `noun-clusters.md`, section 2
 
@@ -443,8 +500,7 @@ finds a short list of sales words and the American spellings.
 - **Connect related sentences.** Related sentences are adjacent, and one
   connector at the start of a sentence says how they relate. No semicolon
   joins two sentences. In a procedure, one sentence after a step can explain
-  the step. This file sets no condition for that sentence, and
-  `procedures.md` sets one. `proposals.md` puts the choice to the owner.
+  the step. Neither this file nor `procedures.md` sets a condition for it.
 - **Use a list for three or more items, or for several steps.** Each item
   completes the lead-in, and the items are at one level and of one type of
   text. In a list of prohibitions, each item starts with "Do not". All items
@@ -511,7 +567,7 @@ finding gives a high value.
 
 - Keep the exact word when a plainer word would say less.
 - Use a domain noun or a domain verb in the job and the sense of the field.
-- Use a project verb that meets the three conditions.
+- Use a project verb that meets the four conditions.
 - Use an "-ing" word as a domain noun, or as a modifier in a domain noun.
 - Use a participle adjective for a state.
 - Use a phrasal verb of the field that passes the tests for a domain verb.
@@ -520,11 +576,5 @@ finding gives a high value.
 
 ### Open points of this half
 
-- `proposals.md` puts the test of need for project terms to the owner. Today
-  every word of a project's glossary is a domain term, and a definition at its
-  first use is enough.
-- `sentences.md` and `procedures.md` set different conditions for the
-  explanatory sentence after a step, as "Connect related sentences" above
-  states.
 - `sentences.md` restates rules 4.1 to 4.5 and has no coverage table. The
   other four files of this half each have one.

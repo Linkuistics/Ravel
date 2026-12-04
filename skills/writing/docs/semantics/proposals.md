@@ -7,6 +7,13 @@ cleanup lists such a change here, and it does not apply it. The owner
 decides every proposal of this folder in one sitting. A later step applies the
 approved proposals and nothing else.
 
+The owner decided every proposal below on 4 December 2026, in the writing
+sitting `writing-decisions-k78`. Its running log holds each decision in the
+owner's words, and some decisions changed the proposed text. The application
+`writing-changes-k79` applied the approved changes to the skills. The node
+`hook-checks` builds the approved hook changes. This file keeps the proposals
+as the cleanups wrote them.
+
 Each proposal gives four things:
 
 - **Original text:** the text as it stands, with its file.

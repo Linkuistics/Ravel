@@ -1,6 +1,6 @@
 ---
 name: writing-code-walkthroughs
-description: Concept-ordered, source-exact code walkthrough authoring for Markdown books and subsystem guides. Use when creating or revising a walkthrough of an existing codebase for a defined audience, especially when a bounded source corpus must be covered completely or reproduced exactly from explained fragments.
+description: Concept-ordered, source-exact code walkthrough authoring for Markdown books and subsystem guides. Use when creating or revising a walkthrough of an existing codebase for a defined audience. It applies especially when a bounded source corpus must be covered completely or reproduced exactly from explained fragments.
 harnesses: [any]
 ---
 
@@ -186,16 +186,21 @@ with the real file.
 ## Leave every increment coherent
 
 Before you draft a slice, declare what it owns: its concepts, fragments, source
-ranges, links and deferred references. After you draft it, take these steps:
+ranges, links and planned references. After you draft it, take these steps:
 
 1. Expand every root that is expected to be complete at this point.
 2. Check the identity, edges, reachability and owned coverage of the
    resolved fragments.
-3. Compare every byte that is not deferred against the authoritative source.
+3. Compare every byte outside a planned reference against the authoritative source.
 4. Check the slice's headings, anchors, links and navigation.
 5. Update the claim ledger and the fragment ledger.
 
-Deferred references keep incomplete work explicit. They do not justify a final
+A walkthrough without fragments, such as an orientation, has no roots to
+expand, no bytes to compare and no fragment ledger. Skip steps 1 to 3, and
+skip the fragment ledger in step 5. Update the claim ledger when the
+walkthrough has one. Step 4 still applies.
+
+Planned references keep incomplete work explicit. They do not justify a final
 claim of coverage. A change of the source should cause a local failure of the
 equality check, not a silent regeneration.
 
@@ -232,7 +237,7 @@ Apply these tests at each dependency boundary:
 
 1. **Audience:** Omit ordinary knowledge that the audience contract grants.
 2. **Interaction:** Does the reader need a fact of this codebase, together
-   with the current passage, to understand one causal claim? If so, continue.
+   with the current passage, to understand one causal claim? If so, continue to the next test.
    If not, link to the fact only for useful optional depth.
 3. **Independence:** If each passage is intelligible alone, remove a
    restatement that adds no local relation, condition or consequence.

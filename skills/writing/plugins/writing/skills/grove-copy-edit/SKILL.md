@@ -1,6 +1,6 @@
 ---
 name: grove-copy-edit
-description: The `copy-edit` session kind — sentences, terminology and consistency with the document's prose contract, without restructuring. Use when a grove mandate names this skill, or when running a `copy-edit` session in a grove working tree.
+description: The `copy-edit` session kind, the second stage of Grove's editorial pipeline. It corrects the sentences and the terminology of a document, and it makes them consistent with the document's prose contract. It does not restructure. Use when a Grove mandate names this skill, or when running a `copy-edit` session in a Grove working tree.
 harnesses: [any]
 ---
 
@@ -28,6 +28,7 @@ sentences and the terminology of the document. It also makes the document
 consistent with its prose contract, and with any precedent that the contract
 names as the one to be uniform with.
 
+<!-- tc: depart synonym-rotation because the description takes the owner's word "corrects", and this pinned statement keeps "fixed" -->
 **It does not restructure**: a structural finding is sent back as a `draft`
 re-run leaf, never fixed here.
 

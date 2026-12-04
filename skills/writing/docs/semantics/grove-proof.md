@@ -6,10 +6,10 @@ session of the `proof` kind, the last stage of the editorial pipeline. A
 review compares each cleanup of the skill with this record. A change that
 would make the record false is substantive, and the owner decides it.
 
-The record describes the skill after the cleanup of `editorial-skills-k77`.
-The proposals for the skill are in `proposals.md` beside this record, and the
-record does not describe them. The record `editorial-family.md` holds the
-procedure that the four stages share.
+The record describes the skill after the cleanup of `editorial-skills-k77`,
+and after the application `writing-changes-k79` of the proposals that the
+owner approved. The record `editorial-family.md` holds the procedure that the
+four stages share.
 
 ## Sources
 
@@ -38,6 +38,10 @@ A session applies the skill when a Grove mandate names it, or when it runs a
 `proof` session in a Grove working tree. The session runs without a human. It
 loads the `grove` skill and then the `editorial-family` skill, as the record
 of `grove-draft` states for that stage.
+
+The description in the front matter calls `proof` the last stage of Grove's
+editorial pipeline. It says that the stage reads the whole document a final
+time, corrects errors of every class and hands no work forward.
 
 ## What the skill makes the agent do
 

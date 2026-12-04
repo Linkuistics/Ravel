@@ -1,6 +1,6 @@
 ---
 name: grove-draft
-description: The `draft` session kind — produce a document from its sources and its human-authored structure brief, owning structure and technical truth, to a green final validation. Use when a grove mandate names this skill, or when running a `draft` session in a grove working tree.
+description: The `draft` session kind, the first stage of Grove's editorial pipeline. It writes a document from its sources and from a structure brief that a human wrote, and it owns the structure and the technical truth. It works until the final validation passes. Use when a Grove mandate names this skill, or when running a `draft` session in a Grove working tree.
 harnesses: [any]
 ---
 
@@ -33,6 +33,11 @@ A structure brief is a document that a human writes. It says who reads the
 document, in what order the document teaches, and what it stresses. The
 sources hold none of these. **If this document has no structure brief, stop
 and say so.** Do not draft from the sources alone.
+
+To stop, stop the work on the document. Ask the human for the structure
+brief. When the brief lacks some of its three items, name them. Ask as the
+execute procedure directs for a question to a human. The leaf stays live, and
+the session waits for the answer in the same session.
 
 The rule has a reason. Two editorial stages, structure and technical truth,
 were folded into `draft`. The evidence for that fold was a document drafted

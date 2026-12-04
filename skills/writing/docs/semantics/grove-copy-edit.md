@@ -6,10 +6,10 @@ session of the `copy-edit` kind, the second stage of the editorial pipeline.
 A review compares each cleanup of the skill with this record. A change that
 would make the record false is substantive, and the owner decides it.
 
-The record describes the skill after the cleanup of `editorial-skills-k77`.
-The proposals for the skill are in `proposals.md` beside this record, and the
-record does not describe them. The record `editorial-family.md` holds the
-procedure that the four stages share.
+The record describes the skill after the cleanup of `editorial-skills-k77`,
+and after the application `writing-changes-k79` of the proposals that the
+owner approved. The record `editorial-family.md` holds the procedure that the
+four stages share.
 
 ## Sources
 
@@ -39,6 +39,10 @@ A session applies the skill when a Grove mandate names it, or when it runs a
 `copy-edit` session in a Grove working tree. The session runs without a
 human. It loads the `grove` skill and then the `editorial-family` skill, as
 the record of `grove-draft` states for that stage.
+
+The description in the front matter calls `copy-edit` the second stage of
+Grove's editorial pipeline. It names the sentences, the terminology and the
+prose contract, and it says that the stage does not restructure.
 
 ## What the skill makes the agent do
 

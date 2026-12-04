@@ -106,9 +106,11 @@ in the same message. In a procedure, put it inside the numbered step, before the
 action. A note at the end of a document is too late, and `notes-inform-only` in
 `procedures.md` forbids a warning inside a note.
 
-**After the step.** When the model already took a step that cannot be undone, say so
-plainly in a description. Give four facts: what the model did, what changed, whether
-it can be undone, and how to undo it.
+**After the step.** Some steps need a report after the model takes them. They
+are a step that cannot be undone, and a step that deletes, overwrites, migrates
+or publishes. Report each such step plainly in a description. Give four facts:
+what the model did, what changed, whether the change can be undone, and, if it
+can, how.
 
 ```text
 I deleted the `build/` folder. The next build creates it again, so nothing is lost.

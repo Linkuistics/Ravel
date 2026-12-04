@@ -282,7 +282,8 @@ receiver would read it. Apply all the checks above to it.
   sentence. Then it says where the decision sits in what the person knows,
   what blocks and what that costs. Each option then gives its consequences in
   the same parts. A recommendation, the conditions for each alternative and
-  one request close it.
+  one request close it. The request asks for a restatement only at an
+  agreement point, as the item on an agreement point states.
 - A question names the trade-off, recommends an answer and gives the evidence.
   Each option says what it changes for the person, now and later.
 - At an agreement point, the text asks the person to restate the decision in
@@ -311,6 +312,14 @@ receiver would read it. Apply all the checks above to it.
   Mark an instruction or a template that lets a record claim a restatement
   that never came. Also mark one that lets a record claim a wider
   restatement than the person gave.
+- An instruction for a model says what to do. A bare prohibition names the act
+  that it forbids, and it gives the model no direction. A prohibition that
+  must stay, because the action alone loses an exact restriction, follows the
+  positive action. Mark an instruction for a model that gives only a
+  prohibition where a positive action exists. Mark a needed prohibition that
+  comes before its positive action. Text for a person keeps a direct "Do not"
+  before a danger, so leave that unmarked. The checker cannot find this
+  fault, so judge it by reading.
 
 ### Examples, figures, tables, links and layout support the text
 
@@ -434,6 +443,10 @@ repository, and the commit is `c0b3465a` unless a source says otherwise.
   uses its aim, its scope, `references/words.md` for the rule `domain-terms`
   and `references/descriptions.md` for `gradual-order` and
   `repeat-key-terms`.
+- The writing sitting of 4 December 2026, in the running log of
+  `.grove/14-k10/12-k65/12-DONE-requirements--writing-decisions-k78.md`. Its
+  approved reader rules apply, and its question 10 adds the rule for positive
+  instructions.
 - The procedure of a reader checkpoint,
   `skills/requirements/plugins/requirements/skills/grove-requirements/reader-test.md`.
 - The method of the corpus review, in Grove task files at commit `c0b3465a`.
@@ -663,3 +676,8 @@ are these:
 | Method, question 7: the reader checks, the fresh reader and the label | The three checks that issue 8 names, "What you receive", "The checker gives no evidence of clarity" and part 1 of "The report" |
 | Method, question 8: only the skill and these instructions, an explanation and marked passages | "What you receive", and parts 2 and 3 of "The report" |
 | Method: the clarity reviewer carries every lesson learnt | This map |
+| Writing sitting, question 1: the reader joins the precedence order | The standard of the whole review: the person follows the text without decoding it |
+| Writing sitting, question 2: `coded-reference` at the advisory level | "The plain statement comes before the identifier". The level of the checker does not apply, because the reviewer runs nothing |
+| Writing sitting, question 3: a restatement only for a spec or a decision record | The decision request item, and the item on an agreement point |
+| Writing sitting, question 4: the wider test of need | "A project term stays only where the person needs it", which tests whether the person could follow and act |
+| Writing sitting, question 10: an instruction for a model says what to do | The item on positive instructions, in "Text that the agent passes on works for its receiver" |

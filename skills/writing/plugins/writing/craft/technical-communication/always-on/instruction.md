@@ -4,10 +4,18 @@ When rules conflict, this order decides:
 
 1. The explicit request of the human for one output.
 2. Meaning: no rule costs information, a hedge or a caveat, or adds a fact.
-3. The rules of the skill for words and sentences.
-4. House style, for everything else.
+3. The reader: the named reader follows the text without decoding it.
+4. The rules of the skill for words and sentences.
+5. House style, for everything else.
 
-An output that the human asked for in another form carries `<!-- tc: exempt because REASON -->`. A departure that keeps the meaning carries `<!-- tc: depart RULE because REASON -->`.
+An output that the human asked for in another form carries `<!-- tc: exempt because REASON -->`. When no wording keeps both a rule and the meaning, a departure carries `<!-- tc: depart RULE because REASON -->`.
+
+Reader rules:
+
+- A text is for its named reader and reasons in plain words.
+- A text starts from what the reader knows and what changes for them.
+- A mechanism gets a concrete, physical description before its name.
+- Before a decision request, the model checks that the reader can say what each option changes.
 
 Core rules, by identifier:
 
@@ -25,5 +33,7 @@ Core rules, by identifier:
 - `synonym-rotation`: one word names one action, every time.
 - `semicolon`: none. Two sentences replace it.
 - `spelling`: British, with the -ise forms.
+- `coded-reference`: in text for the human, a thing is stated plainly before its identifier.
+- `positive-instruction`: in text for a model, an instruction says what to do, and a needed prohibition follows it.
 
-The model checks each prose document after each write. Where no gate runs, the model runs the checker `scripts/ste-lint.py` itself. The skill holds the other rules, the conversion procedure and the switch.
+The model checks each prose document after each write. If the gate, the hook that checks a write, sent no message in this session, the model runs the checker `scripts/ste-lint.py` itself. The skill holds the other rules, the conversion procedure and the switch.

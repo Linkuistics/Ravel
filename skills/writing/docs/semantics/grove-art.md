@@ -6,10 +6,10 @@ session of the `art` kind, the third stage of the editorial pipeline. A review
 compares each cleanup of the skill with this record. A change that would make
 the record false is substantive, and the owner decides it.
 
-The record describes the skill after the cleanup of `editorial-skills-k77`.
-The proposals for the skill are in `proposals.md` beside this record, and the
-record does not describe them. The record `editorial-family.md` holds the
-procedure that the four stages share.
+The record describes the skill after the cleanup of `editorial-skills-k77`,
+and after the application `writing-changes-k79` of the proposals that the
+owner approved. The record `editorial-family.md` holds the procedure that the
+four stages share.
 
 ## Sources
 
@@ -38,6 +38,10 @@ A session applies the skill when a Grove mandate names it, or when it runs an
 `art` session in a Grove working tree. The session runs without a human. It
 loads the `grove` skill and then the `editorial-family` skill, as the record
 of `grove-draft` states for that stage.
+
+The description in the front matter calls `art` the third stage of Grove's
+editorial pipeline. It says that the stage makes and corrects the figures, in
+the medium that the contract admits and in no other.
 
 ## What the skill makes the agent do
 
@@ -87,8 +91,10 @@ and renderers, the viewing environments and the prose contract's terms.
   and adds a participant.
 - It evaluates legibility, fidelity to the meaning, regeneration and the
   effort of maintenance.
-- It gets the owner's reaction before it chooses a migration of the whole
-  document.
+- Before it chooses a migration of the whole document, it asks the owner. It
+  asks as the spine's execute procedure directs for a question to a human,
+  and it gives the trial, its evaluation and its recommendation. It keeps the
+  existing figures until the owner answers.
 
 ### Keep one source for each figure
 
@@ -116,7 +122,7 @@ and renderers, the viewing environments and the prose contract's terms.
 
 - When the session declines to draw a figure, it records one of three
   reasons. The reasons are an editorial judgement, a rule in the contract that
-  forbids the fix, and "the medium could not carry it".
+  forbids the correction, and "the medium could not carry it".
 - Only the third reason is evidence about the medium. The session names it
   when it is true, and only then.
 - That record, and nothing else, reopens a contract's medium.
@@ -135,7 +141,7 @@ session cuts nothing.
 - Two independent editable copies of one figure.
 - The reason "the medium could not carry it" when the real reason is one of
   the other two.
-- A migration of the whole document before the owner's reaction.
+- A migration of the whole document before the owner answers.
 
 ## What the skill leaves the agent free to do
 
@@ -145,11 +151,7 @@ session cuts nothing.
 
 ## Open points
 
-- **The owner's reaction.** The stage runs without a human, and the skill
-  asks for the owner's reaction before a migration of the whole document. The
-  skill does not say how the session asks, or what it does while it waits.
-  Grove's spine lets any session stop and ask a human. A proposal states the
-  handoff.
+None beyond the shared points of `editorial-family.md`.
 
 ## Pinned wording
 

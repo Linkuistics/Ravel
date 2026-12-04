@@ -37,7 +37,7 @@ stage-leaf-carries-the-documents-stem	editorial-family/SKILL.md	B	static({draft,
 handed-forward-list-is-in-the-node-brief	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	under a running `## Handed forward` list naming the owning stage
 send-back-is-a-contiguous-run	editorial-family/SKILL.md	B+S	static({draft,copy-edit,art,proof})	a **contiguous run** that begins at the owning stage and ends at `proof`
 second-re-run-is-an-escalation	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	A second re-run of one stage against one document is an escalation, not a third leaf
-stage-review-allowance-is-the-producers	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	The next stage is not that review
+stage-review-is-not-the-next-stage	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	The next stage is not that review
 stage-leaves-it-green	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	passing whatever gate the repository runs over it
 editorial-stage-reads-the-document-contract	editorial-family/SKILL.md	B+S	static({draft,copy-edit,art,proof})	A document declares its contract as `DOCUMENT-CONTRACT-FORMAT.md` directs
 proof-reads-for-whole-document-coherence	grove-proof/SKILL.md	B	static({proof})	counted one way on one page and another way elsewhere. Status statements, terms and figure vocabulary agree across the set

@@ -1,6 +1,6 @@
 ---
 name: grove-art
-description: The `art` session kind — the document's figures, in the medium its contract admits and nothing else. Use when a grove mandate names this skill, or when running an `art` session in a grove working tree.
+description: The `art` session kind, the third stage of Grove's editorial pipeline. It makes and corrects the document's figures, in the medium that the document's contract admits and in no other. Use when a Grove mandate names this skill, or when running an `art` session in a Grove working tree.
 harnesses: [any]
 ---
 
@@ -74,8 +74,11 @@ Before a broad migration, try representative diagrams of different notation
 and density. An example pair is a dense architecture view and a sequence
 diagram. Compare them at the width of the publication. Then lengthen a label,
 and add a participant. Evaluate legibility, fidelity to the meaning,
-regeneration and the effort of maintenance. Get the owner's reaction before
-you choose a migration of the whole document.
+regeneration and the effort of maintenance.
+
+Before you choose a migration of the whole document, ask the owner. Ask as the execute procedure directs for a
+question to a human. Give the trial, its evaluation and your recommendation.
+Keep the existing figures until the owner answers.
 
 Keep **one authoritative source for each figure**. Either generate the final
 drawing from the layout source, or make the source of the final drawing
@@ -102,7 +105,7 @@ When you decline to draw a figure, record the reason. Three reasons are
 possible, and each is a different finding:
 
 1. An editorial judgement.
-2. A rule in the contract that forbids the fix.
+2. A rule in the contract that forbids the correction.
 3. *The medium could not carry it.*
 
 Only the third is evidence about the medium itself. Name it as such when it is

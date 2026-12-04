@@ -1,6 +1,6 @@
 ---
 name: grove-proof
-description: The `proof` session kind — the final whole-document read, with every class in charter and nothing handed forward. Use when a grove mandate names this skill, or when running a `proof` session in a grove working tree.
+description: The `proof` session kind, the last stage of Grove's editorial pipeline. It reads the whole document a final time, and it corrects errors of every class. It hands no work forward. Use when a Grove mandate names this skill, or when running a `proof` session in a Grove working tree.
 harnesses: [any]
 ---
 

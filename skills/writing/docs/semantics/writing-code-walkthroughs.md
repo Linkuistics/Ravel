@@ -6,9 +6,9 @@ The agent is a session of any kind that writes or revises a code walkthrough.
 A review compares each cleanup of the skill with this record. A change that
 would make the record false is substantive, and the owner decides it.
 
-The record describes the skill after the cleanup of `editorial-skills-k77`.
-The proposals for the skill are in `proposals.md` beside this record, and the
-record does not describe them.
+The record describes the skill after the cleanup of `editorial-skills-k77`,
+and after the application `writing-changes-k79` of the proposals that the
+owner approved.
 
 ## Sources
 
@@ -30,9 +30,9 @@ record does not describe them.
   sentences, and it added the words "It applies". Question 9 of
   `review-method-k29` counts a changed description as substantive. So
   `editorial-skills-k127` restored the snapshot description, and a proposal
-  puts the split to the owner. The checker reports `long-sentence` for the
-  second sentence of the restored description. No marker accepts a finding
-  in front matter.
+  put the split to the owner. The owner approved it, and
+  `writing-changes-k79` applied it. The description now has three sentences,
+  and the checker reports no finding in it.
 - **Evaluation.** The record `behavioral-acceptance-is-closed-unmet` in this
   folder's `docs/adr/` closes the behavioural acceptance of the skill as
   unmet. The evaluation in `docs/evaluations/writing-code-walkthroughs/` ran
@@ -149,12 +149,15 @@ reproducible source coverage.
 ### Each increment coherent
 
 - Before a slice, the agent declares the concepts, fragments, source ranges,
-  links and deferred references that it owns.
+  links and planned references that it owns.
 - After the slice, it takes five steps in order. It expands every root that
   should be complete. It checks the resolved fragments. It compares every
-  byte that is not deferred with the source. It checks the slice's headings,
-  anchors, links and navigation. It updates the two ledgers.
-- Deferred references keep incomplete work explicit. They do not justify a
+  byte outside a planned reference with the source. It checks the slice's
+  headings, anchors, links and navigation. It updates the two ledgers.
+- A walkthrough without fragments, such as an orientation, skips the first
+  three steps and the fragment ledger. It updates the claim ledger when it
+  has one, and it keeps the check of headings, anchors, links and navigation.
+- Planned references keep incomplete work explicit. They do not justify a
   final claim of coverage.
 - A change of the source should cause a local failure of the equality check,
   not a silent regeneration.
@@ -182,8 +185,8 @@ interaction, independence, local form, artifact and goal. The skill states
 each test.
 
 - Under the interaction test, the reader can need a fact of the codebase with
-  the current passage, for one causal claim. Then the skill says "If so,
-  continue." Otherwise the agent links to it only for useful optional depth.
+  the current passage, for one causal claim. Then the agent continues to the
+  next test. Otherwise the agent links to it only for useful optional depth.
 - A link names its destination and its purpose, and it carries optional
   lookup or depth.
 - The current causal claim must not need a chain of links.
@@ -241,19 +244,9 @@ The prose conventions are conventions, not a guarantee of comprehension.
 
 ## Open points
 
-- **Two names for one kind of reference.** The section on fragments says
-  "planned reference", and the section on increments says "deferred
-  reference". Both name a reference that a later slice resolves. A proposal
-  gives them one name.
-- **"If so, continue."** The interaction test does not say what "continue"
-  leads to. The tests form a numbered list, so the likely reading is the next
-  test. A proposal states that reading.
-- **The increment steps in an orientation.** An orientation omits the
-  exact-source fragments, and the claim ledger is required only for a large
-  walkthrough. The steps after each slice still compare every byte that is
-  not deferred, and they update both ledgers, with no condition. The walk-away
-  check also asks that every insertion relationship stays visible. So one
-  reader skips the steps for the records that an orientation does not have.
-  Another reader keeps them. The skill does not say which steps and records
-  apply when the walkthrough has no fragments or no claim ledger. The
-  conflict is inherited from the snapshot. A proposal states one reading.
+- **The walk-away check in an orientation.** The skill now says which steps
+  after a slice apply to a walkthrough without fragments. The walk-away check
+  still asks that every insertion relationship stays visible, with no
+  condition. An orientation has no insertion relationships, so the check
+  finds nothing to examine there. The writing sitting did not decide this
+  point.

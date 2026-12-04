@@ -16,7 +16,8 @@ language. The reader may also be another model that has none of your context.
 | `plain-word` | none | Choose the word that more readers know at once |
 | `one-meaning` | none | Use a word in one sense in a text |
 | `word-class` | none | A word keeps its job: no noun as a verb, no verb as a noun |
-| `domain-terms` | none | A rare word stays only as a term of the field or the project |
+| `domain-terms` | none | A rare word stays only as a term of the field or the project. In text for the human, a project term stays only where the reader needs it |
+| `coded-reference` | advisory | In text for the human, an identifier comes only after the plain statement of what it names |
 | `no-coined-words` | none | Do not invent a word or a form |
 | `short-terms` | none | A name that you choose has three words at most |
 | `no-slang` | none | No slang, no regional word, no private jargon |
@@ -24,6 +25,10 @@ language. The reader may also be another model that has none of your context.
 | `domain-verbs` | none | A verb that names a process of the field may stay |
 | `marketing-adjective` | hard | A measurement replaces a sales word |
 | `spelling` | hard | British spelling |
+
+The table is also the contents of this file. Each section below has the
+identifier of its rule as its heading, in the order of the table. A last section,
+"Coverage", gives the numbers of the rules in the standard.
 
 ## plain-word
 
@@ -98,6 +103,15 @@ file defines them. Read the file first, because a model does not
 remember it. When a reader outside the project may not know a term, define the
 term at its first use.
 
+In text for the human, a project term also needs a reason to stay. First
+describe the thing in plain, physical words: what it is, where it is and what it
+does. Keep the term only when the reader needs it. The reader needs it to follow
+the text, or to make the decision that the text asks for.
+
+To test the need, ask whether the reader could follow and act with the plain
+description alone. When they could, leave the term out. Where a term stays,
+explain it in plain words at its first use, and give an everyday example.
+
 Prefer the name of the field to a description of the thing. A name that exists
 saves the reader a sentence.
 
@@ -117,6 +131,22 @@ After: The patch reduces the lag.
 An ordinary word can be a domain term with a narrower sense, such as "branch",
 "leaf" or "lock". Use only the domain sense, and do not mix it with the ordinary
 sense in one text (see `one-meaning`).
+
+## coded-reference
+
+An identifier is a name that the reader cannot read as English. Examples are
+a task handle such as `plan-k1`, an option code such as `B2`, a symbol such as
+`max_retries` and a rule identifier. In text for the human, state in plain words
+what the thing is. Then give the identifier, only as a pointer that the reader
+can find or type.
+
+Test the text by deletion. Delete every identifier. The text keeps its
+meaning, and the reader can still follow it.
+
+The checker finds candidates by pattern, in prose outside code font. The
+patterns are task handles, option codes and symbols, and in a reply also code
+spans. It reports each candidate at the advisory level, because it cannot tell
+whether a plain statement came first. Judge each candidate by reading.
 
 ## no-coined-words
 
@@ -214,7 +244,7 @@ verb of prose, and the tests apply to it.
 
 **The project's own verbs.** A project can define verbs of its own. For example, a
 project keeps its work as a tree of task files. It can define "retire a task" for
-the act of marking a task file as done. Such a verb is a domain verb when three
+the act of marking a task file as done. Such a verb is a domain verb when four
 conditions hold:
 
 - The glossary or the context file of the project defines it for a process of the
@@ -222,6 +252,7 @@ conditions hold:
 - The text uses it in the defined sense only, and as a verb.
 - A document for readers outside the project defines the verb at its first use or
   links to its definition.
+- In text for the human, the verb passes the test of need in `domain-terms`.
 
 When the glossary has no verb for a process, use plain words and do not invent a
 verb. For example, write "move the task under another parent". A project verb that is also an
@@ -275,4 +306,5 @@ restates.
 | `domain-verbs` | 1.12 |
 | `spelling` | 1.14 |
 
-`marketing-adjective` comes from the checker and has no rule number of its own.
+`marketing-adjective` comes from the checker and has no rule number of its own. `coded-reference` comes from this skill's own reader rules, and it restates no
+rule of the standard.

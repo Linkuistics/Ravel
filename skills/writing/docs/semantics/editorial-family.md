@@ -7,9 +7,9 @@ session of one of the four editorial kinds: `draft`, `copy-edit`, `art` or
 change that would make the record false is substantive, and the owner decides
 it.
 
-The record describes the skill after the cleanup of `editorial-skills-k77`.
-The proposals for the skill are in `proposals.md` beside this record, and the
-record does not describe them. Each stage has its own record beside this one.
+The record describes the skill after the cleanup of `editorial-skills-k77`,
+and after the application `writing-changes-k79` of the proposals that the
+owner approved. Each stage has its own record beside this one.
 
 ## Sources
 
@@ -84,6 +84,9 @@ prompt for a missing kind skill.
 - The stage may omit a stage that lies between the owning stage and itself.
   It does so only where the changed material cannot reach that stage's
   charter, and it says why in the body of the run's first leaf.
+- The run contains a new leaf of the current stage, because the correction
+  can change material that its charter covers. The rule for omission applies
+  to the current stage too.
 - The run replaces the ordinary last act. The stage does not cut its normal
   successor a second time beside it.
 - The stage uses `leaf-insert` only where a later sibling entry already holds
@@ -91,23 +94,29 @@ prompt for a missing kind skill.
 - Each leaf of the run then finds its successor already in place, and it cuts
   nothing.
 - A second re-run of one stage against one document is an escalation. The
-  stage stops and says so. It does not cut a third leaf.
+  stage stops and asks the human how to continue, and it names the stage and
+  the document. It asks as the spine's execute procedure directs for a
+  question to a human. The leaf stays live, and the session waits for the
+  answer in the same session. The stage does not cut a third leaf.
 
 ### Review
 
-- No stage takes a `review-*` leaf. The text says that each stage, `proof`
-  included, is a plain producer. It has the ordinary allowance of one
-  in-session reviewer for the whole leaf, spent under the four-step pass of
-  the execute procedure.
-- The next stage is not that review. It reads against a different charter and
-  may not correct the current stage's class.
-- When a second need for review appears, the stage finishes to a coherent
+- No stage takes a `review-*` leaf, because the family has no review kind.
+  Each stage, `proof` included, is a plain producer. Grove's execute
+  procedure governs its routine checks, and routine checks have no quota for
+  each leaf.
+- An adversarial review is an independent attempt to break the work. The
+  execute procedure sends it to a separate `review-<producer>` leaf, and the
+  family has no such kind. The next stage is not that review. It reads
+  against a different charter. Unless it is `proof`, it may not correct the
+  current stage's class. `proof` corrects every class, but it is a producer
+  under its own charter.
+- When the work needs an adversarial review, the stage finishes to a coherent
   boundary. It sends the doubt to the next stage's body when the defect is in
   that stage's class. It sends it to the node brief's `## Handed forward` list
   when a later stage owns it. It cuts a correction run when an earlier stage
-  owns it.
-- None of the three destinations covers a doubt about the current stage's
-  own class. The text gives no route for that case.
+  owns it. When the doubt is in its own class, it asks a human, as the execute
+  procedure directs.
 
 ### End
 
@@ -125,8 +134,8 @@ prompt for a missing kind skill.
 
 ## What the skill leaves the agent free to do
 
-- To omit a stage between the owning stage and itself from a correction run,
-  under the condition above.
+- To omit from a correction run a stage between the owning stage and itself,
+  or its own stage, under the condition above.
 - To choose the words of the next leaf's body. The body carries the specific
   case that the stage met.
 
@@ -140,33 +149,15 @@ an unattended pipeline swing between stages without end.
 
 ## Open points
 
-- **The review section cites spine text that no longer exists.** Grove's
-  `references/execute.md` at commit `f45c5a53` held the allowance, the
-  four-step pass and the case of a producer with a review beside it. The
-  spine in `skills/looper` now says that routine checks have no quota for
-  each leaf. It also says that an adversarial review needs a separate
-  `review-<producer>` leaf. A proposal aligns the section with the spine.
-- **No route for a doubt about the current stage.** The three destinations
-  send a defect to the next stage, to a later stage or to an earlier stage.
-  A stage can doubt its own work, such as the technical claims of `draft`.
-  No destination covers that doubt, and the next stage may not correct it.
-  The proposal on the review section puts the choice to the owner. The gap
-  stays open until the owner decides.
-- **`proof` corrects every class.** The text says that the next stage may not
-  correct the current stage's class. That is false when the next stage is
-  `proof`, because every class is in its charter. `proof` is still a
-  producer, not an independent review. The proposal on the review section
-  qualifies the claim.
-- **The current stage in a correction run.** The text does not say whether
-  the stage that finds the defect belongs to the run, when it lies after the
-  owning stage. The run is contiguous, and only stages between the owning
-  stage and the current stage may stay out. That reading includes the current
-  stage. A proposal states it.
-- **The stop.** "Stop and say so" names no reader and no end of the session.
-  Grove's spine and the launch prompt supply them. A proposal states them.
+- **A review kind for the family.** The writing sitting did not decide
+  whether the family needs a review kind. Until it has one, a doubt in a
+  stage's own class goes to a human, and the pipeline waits for the answer.
 
 ## Pinned wording
 
 The folder's conformance manifest, `plugins/writing/conformance/rules.tsv`,
 pins one phrase of each rule of this skill. The cleanup kept each phrase word
-for word, and it changed no row.
+for word, and it changed no row. The application renamed one row, after the
+new heading "Review of a stage": `stage-review-allowance-is-the-producers`
+became `stage-review-is-not-the-next-stage`. Its pinned phrase "The next stage
+is not that review" stays.

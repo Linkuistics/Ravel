@@ -70,6 +70,9 @@ MODAL_PERFECT_PREFIX = re.compile(
 # the text that matched. No message cites the standard or its numbering.
 HARD = "hard"
 ADVISORY = "advisory"
+CODED_REFERENCE_MESSAGE = (
+    "Possible coded reference '{match}'. State in plain words what it names, "
+    "and then give the identifier only as a pointer.")
 
 RULES = [
     ("semicolon", HARD,
@@ -91,7 +94,22 @@ RULES = [
      # modal + perfect infinitive ("may have failed") is a protected hedge, not present perfect
      re.compile(r"(?<!\bmay )(?<!\bmight )(?<!\bcould )(?<!\bshould )(?<!\bwould )(?<!\bmust )\b(has|have|had)\s+(?:been\s+)?(?:\w+(?:ed|en)|" + IRREGULAR_PARTICIPLES + r")\b", re.I),
      "Compound tense ('{match}'). Use the simple past or present, unless the link to now is the point."),
+    # The three patterns of coded-reference. They run on masked prose, so a
+    # code span, a link target and a quotation never match. A symbol has one
+    # underscore or more, and its parts may hold digits.
+    ("coded-reference", ADVISORY,
+     re.compile(r"\b(?:[a-z0-9]+-)*k\d+\b"),
+     CODED_REFERENCE_MESSAGE),
+    ("coded-reference", ADVISORY,
+     re.compile(r"\b[A-Z]\d\b"),
+     CODED_REFERENCE_MESSAGE),
+    ("coded-reference", ADVISORY,
+     re.compile(r"\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\b"),
+     CODED_REFERENCE_MESSAGE),
 ]
+# A reply also counts each code span as a candidate. Masking keeps the two
+# backticks of a code span and blanks its content.
+MASKED_CODE_SPAN = re.compile(r"` *`")
 # ours: end
 
 # One word, one meaning: groups of verbs commonly rotated for the same action.
@@ -1030,6 +1048,25 @@ def _lint_lines(lines, filename, text_type):
     return findings, words_total, line_scope
 
 
+def _code_span_findings(masked, text, filename):
+    """Report each code span of a reply as a coded-reference candidate.
+
+    The masked lines keep the columns of the text, so each match takes its
+    words from the same place in the original line.
+    """
+    original = text.split("\n")
+    findings = []
+    for lineno, line in enumerate(masked, 1):
+        for m in MASKED_CODE_SPAN.finditer(line):
+            source = original[lineno - 1] if lineno <= len(original) else line
+            match = source[m.start():m.end()] or m.group(0)
+            findings.append({"file": filename, "line": lineno,
+                             "col": m.start() + 1, "rule": "coded-reference",
+                             "level": ADVISORY, "match": match,
+                             "message": CODED_REFERENCE_MESSAGE.format(match=match)})
+    return findings
+
+
 def analyse(text, filename="<stdin>", text_type="auto", reply=False):
     """Check one text. Returns a dict, and writes nothing.
 
@@ -1108,6 +1145,8 @@ def analyse(text, filename="<stdin>", text_type="auto", reply=False):
             masked[lineno - 1] = ""
 
     findings, words, line_scope = _lint_lines(masked, filename, text_type)
+    if reply:
+        findings.extend(_code_span_findings(masked, text, filename))
 
     # apply the departures
     for marker in markers:
@@ -1723,6 +1762,27 @@ def _selftest_documents():
     assert _rules_of(result["findings"]) == ["long-sentence"], result
     result = analyse(f"{long_line}\n<!-- tc: exempt because x -->", reply=True)
     assert result["exempt"], result
+    # coded-reference: three patterns in prose, at the advisory level
+    coded = ("See plan-k1 and option B2, then max_retries, "
+             "last_assistant_message and utf_8.")
+    found = [f for f in lint(coded)[0] if f["rule"] == "coded-reference"]
+    assert [f["match"] for f in found] == [
+        "plan-k1", "B2", "max_retries", "last_assistant_message", "utf_8"], found
+    assert {f["level"] for f in found} == {"advisory"}, found
+    # not in code font, a link target, a quotation or a plain word
+    clean = ('Run `plan-k1` with `max_retries`. Read [the plan](plan-k1.md). '
+             'He said "B2 is fine". The k-means test uses a snake case name.')
+    assert "coded-reference" not in _rules_of(lint(clean)[0]), lint(clean)[0]
+    # a departure accepts it, and it never fails the check
+    result = analyse("<!-- tc: depart coded-reference because the reader types it -->\n"
+                     "Type plan-k1.\n")
+    assert result["findings"] == [] and result["accepted"] == {"coded-reference": 1}, result
+    # a document skips code spans, and a reply counts each one
+    spans = "Set `a` and `b` in the file."
+    assert "coded-reference" not in _rules_of(analyse(spans)["findings"])
+    reply = analyse(spans, reply=True)["findings"]
+    assert [f["match"] for f in reply if f["rule"] == "coded-reference"] == ["`a`", "`b`"], reply
+    assert not analyse("```\nx = `a`\n```\n", reply=True)["findings"]
     # the first prose line and the markers are visible to a gate
     result = analyse("<!-- tc: off because x -->\n\nText.\n")
     assert result["first_prose_line"] == 3 and result["markers"][0]["line"] == 1, result

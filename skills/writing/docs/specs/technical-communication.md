@@ -34,8 +34,9 @@ skill carries no text from the standard
 
 The precedence order is the human's. From the highest: (1) the human's
 explicit request for one output. (2) Meaning: no rule may cost information, a
-hedge or a caveat, or add a fact. (3) This skill's rules for words and
-sentences. (4) House style, for everything the rules leave alone.
+hedge or a caveat, or add a fact. (3) The reader: the named reader follows the
+text without decoding it. (4) This skill's rules for words and sentences.
+(5) House style, for everything the rules leave alone.
 
 Spelling is British, with
 the -ise forms. Lazy conversion applies: an edit to an existing prose document
@@ -103,7 +104,7 @@ reminder costs it again with each prompt.
 
 | Text | Budget | Reason |
 |---|---|---|
-| `instruction.md` | 2,500 characters | Once for each start and each subagent. Well under Claude Code's cap of 10,000 characters and Codex's cap of 2,500 tokens |
+| `instruction.md` | 3,000 characters | Once for each start and each subagent. Well under Claude Code's cap of 10,000 characters and Codex's cap of 2,500 tokens. The budget was 2,500 characters until the writing sitting of 4 December 2026. The owner then put quality above the budget, and the reader rules needed the room |
 | `reminder.md` | 200 characters | Kept in the transcript with every prompt on each harness that persists it |
 | A gate message | 1,500 characters | Once for each write that has findings |
 | `SKILL.md` | 300 lines, and never more than 500 | The house rule for progressive disclosure |
@@ -114,12 +115,17 @@ reminder costs it again with each prompt.
 
 1. The session writes its natural language by this skill.
 2. What is outside the skill.
-3. The precedence order, with its markers.
-4. The core rules, each with its identifier.
-5. British spelling.
-6. Documents are checked after each write. Where no gate runs, the model runs
-   the checker itself.
-7. The skill holds the rest.
+3. The precedence order, with the reader as its item 3, and its markers. The
+   marker of a departure states its condition: no wording keeps both a rule
+   and the meaning.
+4. The reader rules. They cover the named reader, the order of an
+   explanation and the decision request.
+5. The core rules, each with its identifier, including `coded-reference` and
+   `positive-instruction`.
+6. British spelling.
+7. Documents are checked after each write. If the gate sent no message in this
+   session, the model runs the checker itself.
+8. The skill holds the rest.
 
 The instruction states facts about the session, not commands. Claude Code's
 defences against prompt injection can show hook text that reads as a command to
@@ -192,9 +198,9 @@ These fields answer the experiment's questions. `seq` and `since_start` show
 whether compliance fades within a session, and a compaction resets
 `since_start` because it sends the instruction again. `harness` and `model`
 show whether harnesses differ. `ts` and `checker` show whether replies improve
-over time and across versions of the rules. Advisory findings (passive voice
-and compound tenses) are counted in `rules` and `advisory` but not in
-`per_100`, because they match word shapes, not grammar. A faulty `exempt` marker
+over time and across versions of the rules. Advisory findings (passive voice,
+compound tenses and coded references) are counted in `rules` and `advisory` but
+not in `per_100`, because they match word shapes and patterns, not grammar. A faulty `exempt` marker
 in a reply is a hard `marker` finding, like any other hard finding.
 
 **Where `model` comes from.** The core takes the `model` field of the hook
@@ -313,9 +319,14 @@ not.
 
 **Rule identifiers.** The vendored rules keep their identifiers, except that
 `nominalization` becomes `nominalisation` for the British spelling. New rules
-are `long-paragraph`, `spelling` and `marker`. The levels are `hard` and
-`advisory`. `passive-voice` and `present-perfect` are advisory and never fail a
-check. Messages name this skill's rule, and they never cite the standard's
+are `long-paragraph`, `spelling`, `marker` and `coded-reference`. The levels
+are `hard` and `advisory`. `passive-voice`, `present-perfect` and
+`coded-reference` are advisory and never fail a check.
+
+`coded-reference` finds
+task handles, option codes and symbols in prose outside code font. A symbol
+has one underscore or more, and its parts may hold digits. In a reply, the rule
+also counts each code span. Messages name this skill's rule, and they never cite the standard's
 numbering or name.
 
 **Modes, output and exit codes.**
@@ -375,7 +386,11 @@ numbering or name.
   closing `on`.
 
 Quotations and released history inside a checked file take `off` regions. The
-same classes never convert.
+skip set decides what the gate checks, not what an author converts. Licences,
+copies that a tool installs and replaces, generated files and historical
+records never convert. Upstream prose that a project adapts as its own
+converts, also inside `vendor` or `third_party`, where the gate does not check
+it.
 
 **What the gate does.** On each successful write through the harness's tools
 for files, the hook core finds the written paths. It checks each prose document
@@ -395,7 +410,7 @@ model to check such a file itself.
 **Lazy conversion.** Before the model edits an existing prose document outside
 the never-convert classes, it runs the checker on the whole document. When the
 document is clean, or a departure accepts each finding, the model makes the
-edit. Otherwise:
+edit. This check covers only the rules that the checker tests. Otherwise:
 
 1. **Convert.** The model converts the whole document to the rules. Meaning wins
    over a rule. When no wording keeps both, the model marks a departure.
@@ -415,11 +430,13 @@ edit. Otherwise:
    checks it like any other write.
 
 The model converts before it touches the document, so the conversion and the
-edit never share a file's change. Some sessions may not create commits on their
-own. In such a session, the model converts the document and stops. It asks the
-human to land the conversion, or to allow it, before it makes the edit. In a
-grove session, the conversion is a preparatory commit before the task's own
-commit.
+edit never share a file's change. In a grove session, the conversion is a
+preparatory commit before the task's own commit.
+
+Some sessions may not create commits on their own. When such a session
+converts a document in step 1 or step 2, the model stops after the conversion.
+It asks the human to land the conversion as its own change, or to let the model
+land it. The model makes the edit after the conversion lands.
 
 ### Precedence in grove's own text
 
