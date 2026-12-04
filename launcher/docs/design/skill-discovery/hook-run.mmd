@@ -5,10 +5,10 @@ sequenceDiagram
   participant P as Handlers of the applied skills
   H->>S: A native event with its native payload, for example PostToolUse
   S->>D: Read the record that the option --delivery names
-  D-->>S: The handlers of the form event after-write, in the order of applied
-  S->>S: Build the one JSON object of the form from the native payload
+  D-->>S: The handlers of the form event, in the order of applied
+  S->>S: Build the one JSON object of the form from the native payload. For reply, read the texts of the turn from the transcript
   loop each handler, in the order of applied
     S->>P: inject: read the file. run: start the program with the object on standard input
-    P-->>S: Context, or nothing. A failure or a timeout adds nothing
+    P-->>S: Context, a block on question or reply, or nothing. A failure or a timeout adds nothing and blocks nothing
   end
-  S-->>H: The joined context in the native output shape, or no output. The exit status is always 0
+  S-->>H: The joined context or the native block, or no output. After one block of reply in the turn, no block. The exit status is always 0

@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant M as Model
+  participant H as Harness
+  participant S as ravel skills hook
+  participant P as Handler of an applied skill
+  M->>H: End the turn
+  H->>S: Run the stop hook, with the native payload
+  S->>S: Read every text of the turn from the transcript. The turn has no block yet
+  S->>P: Send the hook object, with the texts of the turn
+  P-->>S: A block, with the findings
+  S-->>H: The native block, with the findings
+  H->>M: Continue the turn, with the findings as a new message
+  M->>H: Send a plain correction, then end the turn
+  H->>S: Run the stop hook again
+  S->>S: Read the texts after the findings. The turn now follows a block
+  S->>P: Send the hook object, with the correction alone
+  P-->>S: A block or nothing. The handler logs the correction
+  S-->>H: No output, because one block already acted in this turn
+  Note over M,H: The turn ends

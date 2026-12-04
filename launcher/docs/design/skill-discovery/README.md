@@ -10,11 +10,23 @@ The [skill discovery specification](../../specs/skill-discovery.md) is the
 authority for these views. The topics "The skill form", "Identifiers and
 sources" and "Selection under Lua" show the contract of a Lua configuration
 that the owner agreed on 2026-11-27. The owner agreed the topics "Delivery
-under Lua" and "Inspection" on 2026-11-28. No release implements the Lua
+under Lua" and "Inspection" on 2026-11-28, and "Hooks that block" on
+2026-12-05. No release implements the Lua
 contract yet. The later topics show the directory delivery
 of Ravel 2.0.0, which a Rhai configuration keeps unchanged. The
 [design evidence](../../skill-discovery-design-evidence.md) separates the
 source observations of Ravel 2.0.0 from its acceptance cases.
+
+The views of the hook discussion, and the two hook views that it changed:
+
+- [Hooks that block → Choose the shape of the tool event](index.html#diagram-tool-event-shapes) — Added the two shapes of a tool event. The owner chose the event `question`.
+- [Hooks that block → Declare a handler that can block](index.html#diagram-blocking-events) — Added which events can block and what a block does. A failure blocks nothing.
+- [Hooks that block → Check a question before the human sees it](index.html#diagram-question-check) — Added the check before any dialog, and the rewrite after a block.
+- [Hooks that block → Keep a turn open once](index.html#diagram-blocked-stop) — Added a turn end blocked once, the correction and the last stop.
+- [The skill form → Declare a hook in the metadata](index.html#diagram-hooks) — Changed to seven events, with an object with `block` on `question` or `reply`.
+- [Delivery under Lua → Run a skill hook through Ravel](index.html#diagram-hook-run) — Changed: the reply hook reads the texts of the turn. A second block writes nothing.
+
+The views of the agreed delivery design:
 
 - [Delivery under Lua → Build the delivery of a skill selection](index.html#diagram-delivery-parts) — Added the delivery record. Each route form places its parts differently. Only an applied skill reaches the agent whole.
 - [Delivery under Lua → Place each part on each harness](index.html#diagram-harness-channels) — Added the native channel of each part on each supported harness. Other harnesses use the prompt. Changed after the design review: the `.gemini` directory of the session home is the overlay. Codex delegates receive Ravel's own hook. A refused hook names a supported harness route as its remedy.

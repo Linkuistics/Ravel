@@ -69,7 +69,8 @@ The owner settled three details on 2026-11-28:
 
 A route gives **full skill support** when its adapter carries every hook of
 every applied skill, and the harness runs hooks. Claude Code and Codex carry
-all six events of the form. Gemini CLI carries no `run` handler on
+all seven events of the form, with the block of `question` and of `reply`.
+Gemini CLI carries both blocks too. It carries no `run` handler on
 `session-start` or `delegate-start`, and no `delegate-reply` handler. A command route carries no
 hook. A route that cannot carry a handler refuses the session, and the remedy
 is a route that carries it.

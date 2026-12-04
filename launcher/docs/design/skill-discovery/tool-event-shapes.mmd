@@ -1,0 +1,19 @@
+flowchart TD
+  start["Start here: the model calls<br/>the question tool of its harness"]:::start
+  subgraph one["Recommended: a question event"]
+    q1["The form event question<br/>names one situation"]
+    q2["The adapter registers the pre-tool hook<br/>of its harness for the question tool"]
+    q3["The handler receives the questions<br/>in one shape on every harness"]
+  end
+  subgraph two["Alternative: a before-tool event"]
+    t1["The form event before-tool<br/>takes a filter of tool classes,<br/>such as question or write"]
+    t2["Ravel defines each tool class,<br/>its tool on each harness<br/>and one shape of its input"]
+    t3["The handler receives the input<br/>of the class that matched"]
+  end
+  start -->|"1. reaches"| q1
+  q1 -->|"2. maps to"| q2
+  q2 -->|"3. passes"| q3
+  start -->|"1. reaches"| t1
+  t1 -->|"2. needs"| t2
+  t2 -->|"3. passes"| t3
+  classDef start fill:#173451,color:#fff,stroke:#102a43,font-weight:bold

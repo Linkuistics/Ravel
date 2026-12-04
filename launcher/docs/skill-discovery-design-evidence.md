@@ -1188,6 +1188,47 @@ acceptance case ran, because no Lua delivery code exists yet. No harness ran,
 nobody signed in, and no harness home changed. The adapter leaves own the
 simulated cases and the real trials that the specification lists.
 
+## Hook form record
+
+Grove's `hook-form-k80` designed the event `question`, the block and the
+fields `texts` and `afterBlock` on 2026-12-04 and 2026-12-05. Three helpers
+read the pinned harness versions. They read Codex at `rust-v0.172.0`, commit
+`3d86e43b`, and Gemini CLI at `v0.71.1`, commit `7059de51`, from shallow
+clones in a scratch directory. They read each file as data and ran no vendor
+code. A third helper read the documentation of Claude Code, which describes
+versions up to 2.1.335, and the strings of the installed 2.1.322. No helper
+made a model call or signed in.
+
+| Observation | Source | Consequence for the design |
+| --- | --- | --- |
+| Codex names its question tool `request_user_input`. Each question holds `id`, `header`, `question` and `options`, and each option holds `label` and `description` | Codex `rust-v0.172.0`: `codex-rs/core/src/tools/handlers/request_user_input_spec.rs` | `questions` takes these members, and `preview` is `null` on Codex |
+| Codex offers the tool in Plan mode only by default. A delegate and `codex exec` cannot use it | `codex-rs/protocol/src/config_types.rs`. `codex-rs/features/src/lib.rs`. `codex-rs/core/src/tools/handlers/request_user_input.rs`. `codex-rs/exec/src/lib.rs` | The gap `question_tool_offered` on Codex |
+| Codex runs `PreToolUse` for every function call that returns a payload, before the handler. The question tool returns one | `codex-rs/core/src/tools/registry.rs`, `pre_tool_use_payload` and the dispatcher | `question` maps to `PreToolUse` with the matcher `request_user_input` |
+| A Codex deny needs `permissionDecision` `deny` with a reason. The model receives a failed call output with the reason. A failed or malformed hook lets the call run | `codex-rs/hooks/src/engine/output_parser.rs`. `codex-rs/core/src/hook_runtime.rs` | The native denial of Codex, and a block that fails open |
+| A Codex `Stop` block with `decision` `block` adds a user message with the reason. No counter limits the blocks. `stop_hook_active` stays `true` for the rest of the turn | `codex-rs/hooks/src/events/stop.rs`. `codex-rs/core/src/session/turn.rs`. `codex-rs/core/tests/suite/hooks.rs` | Ravel's limit of one block, and `afterBlock` from the flag |
+| Codex shortens a hook reason over about 2,500 tokens and puts the whole text in a file | `codex-rs/hooks/src/output_spill.rs` | The gap `block_message_spill` |
+| The Codex rollout marks each item with `turn_id`, writes each assistant message with its phase and a hook prompt as its own item, and flushes before `Stop` | `codex-rs/rollout/src/policy.rs`. `codex-rs/core/src/stream_events_utils.rs`. `codex-rs/protocol/src/items.rs`. `codex-rs/rollout/src/recorder.rs` | `texts` from the rollout on Codex |
+| Gemini CLI names its question tool `ask_user`. Each question holds `question`, `header`, `type`, `options` and more. It is absent in `-p` and ACP | Gemini CLI `v0.71.1`: `packages/core/src/tools/ask-user.ts`. `packages/cli/src/config/config.ts` | `questions` on Gemini CLI, and its gap `question_tool_offered` |
+| `BeforeTool` runs before the policy check and the dialog, for every tool. `decision` `deny` with a reason fails the call with the reason | `packages/core/src/scheduler/scheduler.ts`. `packages/core/src/scheduler/hook-utils.ts`. `packages/core/src/hooks/types.ts` | `question` maps to `BeforeTool` with the matcher `^ask_user$` |
+| `AfterAgent` with `decision` `deny` sends the reason as a new user message. `stop_hook_active` is `true` on the retry, and the retry holds the reason as its `prompt` | `packages/core/src/core/client.ts` | `afterBlock` on Gemini CLI also reads Ravel's line in the `prompt` |
+| The Gemini CLI transcript is JSON Lines. It writes each model record before `AfterAgent`, and it removes HTML comments and thinking from the text | `packages/core/src/services/chatRecordingService.ts`. `packages/core/src/core/geminiChat.ts` | `texts` from the transcript, and the gap `transcript_comments_removed` |
+| A Gemini CLI delegate can receive `ask_user`, and the payload of `BeforeTool` does not mark a delegate | `packages/core/src/agents/local-executor.ts`. `packages/core/src/hooks/types.ts` | The gap `delegate_question_unmarked` |
+| Claude Code runs `PreToolUse` on `AskUserQuestion`. A deny with `permissionDecisionReason` reaches the model as the error of the tool, also in `bypassPermissions` mode | The Claude Code documentation, pages `hooks` and `hooks-guide` | `question` maps to `PreToolUse` with the matcher `AskUserQuestion` |
+| Claude Code gives no subagent `AskUserQuestion`, and offers it in `-p` only with a host for permission prompts | The documentation, pages `sub-agents` and `hooks` | The gap `question_tool_offered` on Claude Code |
+| A Claude Code `Stop` block adds a user message with the reason. `stop_hook_active` stays `true` for the rest of the turn. The cap is eight blocks in a row, through `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` | The documentation, page `hooks`. The strings of the 2.1.322 bundle | Ravel's limit acts before the cap of Claude Code |
+| Claude Code writes the transcript asynchronously and does not guarantee the last text at `Stop` | The documentation, page `hooks`, "Stop input" | The gap `transcript_lag`, and `last_assistant_message` at the end of `texts` |
+
+The Claude Code documentation carries no version, so its statements measure
+nothing on 2.1.322. The bundle strings hold the same field names and the cap.
+
+The helpers listed open points for the real trials. One is the text that each
+terminal shows after a denial. Another is whether `AfterAgent` fires in a real
+run. A third is whether the Claude Code transcript holds every text of the
+turn at `Stop`. The trials of the adapters settle them.
+
+These are source and document checks only. No test, build or harness ran, and
+no product code changed.
+
 ## Checks of these documents
 
 The technical-communication checker reports no hard finding in the new and
@@ -1236,3 +1277,11 @@ The [confinement removal record](#confinement-removal-record) ran the
 technical-communication checker on this document, with no hard finding. Its
 local anchors name headings of this document. The product checks of that
 record are in its own tables.
+
+The [hook form record](#hook-form-record) ran the technical-communication
+checker on each changed document, with no hard finding. Ravel's
+`scripts/ste.sh --strict` reports one problem in `CONTEXT.md`, the term
+"Deciding model", which the committed glossary already held. The new terms add
+none. A check of 206 local links and anchors in the changed documents found
+none broken, and a planted broken anchor failed it. The view manifest parses,
+and each new and changed view renders in a browser.

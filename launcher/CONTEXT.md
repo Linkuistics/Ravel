@@ -210,9 +210,19 @@ directory in it is one **Skill namespace**.
 bare-name namespaces that a Lua **Configuration script** gives one **Session**.
 _Avoid_: selection (unqualified)
 
-**Skill hook**: An action that the metadata of a skill declares for one of six
-portable events of a **Session**. It adds context or observes, and only the
-hooks of an **Applied skill** run.
+**Skill hook**: An action that the metadata of a skill declares for one of
+seven portable events of a **Session**. It adds context or observes. On a
+question to the human and at the end of a **Turn**, it can also **Block**. Only
+the hooks of an **Applied skill** run.
+
+**Turn**: The work of the model between an input and the end of its reply. The
+input is a prompt of the human, or the message of a **Block**. A turn can hold
+several texts, because the model can write a text before each tool call.
+
+**Block**: The outcome of a **Skill hook** that stops a question dialog or the
+end of a **Turn**, and gives the model a message. Ravel lets one block of the
+end act in each turn.
+_Avoid_: veto, for this outcome
 
 **Applied skill**: A skill that the **Configuration script** gives a
 **Session** unconditionally. The agent follows it for the whole session, and
@@ -341,6 +351,9 @@ context. A nested **Session** is not a delegate.
 - **"Selection"** alone is ambiguous. A Lua **Configuration script** gives a
   **Kind** a **Route**, and it gives a **Session** a **Skill selection**. A Rhai selection is the map that
   `select` returns.
+- **"Block"** alone is ambiguous. A **Block** is the outcome of a **Skill
+  hook**. Say caller block for the delimited part of the **Prepared prompt**
+  that holds the **Original prompt**.
 - **"Prompt"** alone is ambiguous when skill delivery is enabled. Say
   **Original prompt** for the caller's bytes and **Prepared prompt** for the
   text that the harness receives. With delivery disabled, the two are equal.

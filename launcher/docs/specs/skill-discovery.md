@@ -26,7 +26,9 @@ This specification states two contracts.
   [inspection commands](#inspection-under-lua) on 2026-11-28. An adversarial
   review of the whole skill design followed on the same day, and its
   integration repaired eight points. The owner also narrowed the promise of
-  [full skill support](#full-skill-support) then.
+  [full skill support](#full-skill-support) then. On 2026-12-05 the owner
+  agreed the event `question`, the [blocks](#blocks) and the texts of a turn,
+  for the two checks of the writing rules.
 - **The Rhai contract** is the directory-delivery contract of Ravel 2.0.0,
   which Ravel 2.0.0 implements whole. A 2.x release keeps it unchanged, as
   [the configuration script uses Lua](../adr/the-configuration-script-uses-lua.md)
@@ -49,6 +51,9 @@ it yet. The present development state has these limits:
   [full skill support](#full-skill-support) and refuses the others. The
   leaf `gemini-cli-trial` runs the real trial of the adapter, after the owner
   signs in to Gemini CLI.
+- No adapter carries the event `question`, a block or the fields `texts`
+  and `afterBlock` yet. Grove's leaf `hook-form-adapters` implements them in
+  each adapter, after the review of the design.
 - `ravel preview-session` shows the decision of a kind by its outcome and
   its chosen name. It does not yet show the model's reason, because the Lua
   worker does not send that reason to the Ravel CLI.
@@ -246,7 +251,7 @@ A hook lets a skill act at an event of the session, beyond its text. Only the
 hooks of an [applied skill](../../CONTEXT.md) run. The hooks of an available
 skill never run, because the agent may never read that skill.
 
-`hooks` maps an event to one handler. Six events exist:
+`hooks` maps an event to one handler. Seven events exist:
 
 | Event | When it happens | Output of a handler |
 |---|---|---|
@@ -254,8 +259,14 @@ skill never run, because the agent may never read that skill.
 | `delegate-start` | The harness creates a delegate | Context |
 | `prompt` | A new prompt reaches the model, before the model handles it | Context |
 | `after-write` | A tool of the harness wrote or edited files | Context |
-| `reply` | The model ends a reply | None |
+| `question` | The model calls the question tool of the harness, before the harness shows the question to the human | A block |
+| `reply` | The model ends its turn | A block |
 | `delegate-reply` | A delegate ends its reply | None |
+
+A **turn** is the work of the model between an input and the end that `reply`
+reports. The input is a prompt of the human, or the message of a block of
+`reply`. A turn can hold several texts, because the model can write a text
+before each tool call.
 
 A handler is a mapping with exactly one of `inject` and `run`:
 
@@ -270,7 +281,7 @@ A handler is a mapping with exactly one of `inject` and `run`:
 
 A file skill has no resources, so `hooks` in a file skill makes the skill
 invalid. An unknown event, an unknown handler key, a missing file and an
-`inject` on a reply event also make the skill invalid.
+`inject` on an event whose output is not context also make the skill invalid.
 
 The program of `run` receives one JSON object on standard input:
 
@@ -286,7 +297,10 @@ The program of `run` receives one JSON object on standard input:
 | `source` | String or `null` | For `session-start`: `startup`, `resume`, `clear` or `compact` |
 | `cwd` | String | The working directory of the event |
 | `paths` | Array of strings | For `after-write`: the absolute paths that the tool wrote. It is empty for every other event |
+| `questions` | Array of objects or `null` | For `question`: each question of the call, in its order, as [the question event](#the-question-event) states. It is `null` for every other event |
 | `reply` | String or `null` | For a reply event: the text of the reply |
+| `texts` | Array of strings or `null` | For `reply`: each text of the turn, in its order, as [the texts of a turn](#the-texts-of-a-turn) states. It is `null` for every other event |
+| `afterBlock` | Boolean or `null` | For `reply`: `true` when a block already acted in this turn, as [blocks](#blocks) states. It is `null` for every other event |
 | `model` | String or `null` | The model of the session, when the harness reports it |
 
 A field that the harness does not supply is `null`, or empty for `paths`. The
@@ -297,16 +311,84 @@ The program runs in the working directory of the event, with the environment
 that the harness gives its hooks. For an event whose output is context, the
 program writes nothing, or one JSON object with exactly the member `context`.
 That member is a string of at most 10,000 characters, and Ravel adds it to the
-context of the model. For a reply event, Ravel ignores the output.
+context of the model. For `question` and `reply`, the program writes nothing,
+or one JSON object with exactly the member `block`. That member is a string of
+1 to 10,000 characters, and it is the message that the model receives. For
+`delegate-reply`, Ravel ignores the output.
 
-A hook never blocks. A program that exits with a status other than 0, passes
-its timeout or writes anything else adds nothing, and the event continues. No
-hook of the form denies a tool, changes the input of a tool or holds back a
-reply. The owner chose these six portable events on 2026-11-27, rather than
-native hook declarations for each harness.
+A program can exit with a status other than 0, pass its timeout or write
+anything else. It then adds nothing and blocks nothing, and the event
+continues. A broken skill therefore never holds a question or a turn. No hook of the form
+changes the input of a tool, and only `question` acts before a tool runs.
+
+The owner chose the six portable events of the first form on 2026-11-27, rather
+than native hook declarations for each harness. The writing sitting decided
+two checks that block on 2026-12-04. For them, the owner chose the event
+`question` on 2026-12-05, rather than one event before any tool.
 
 Two applied skills can declare one event. Their handlers run in the order of
 `applied`, and their contexts join in that order.
+
+#### Blocks
+
+A **block** stops an event that would continue otherwise, and it gives the
+model a message. Only a `run` handler of `question` or `reply` can block. An
+`inject` handler never blocks.
+
+- **A blocked question.** The harness shows no dialog. The tool call fails,
+  and the model receives the message as its result. The model can call the
+  tool again with a new question, and that call runs the event again. Ravel
+  sets no limit on these calls, because the model makes each one.
+- **A blocked reply.** The turn does not end. The model receives the message
+  as a new message, and it continues the turn. The text that the human saw
+  stays on screen, so the correction is a second text.
+
+Ravel lets one block of `reply` act in each turn. When `afterBlock` is `true`,
+Ravel still runs each handler, and it ignores each block. A handler can
+therefore log the correction, and no skill can keep a turn open without end.
+The owner chose this limit on 2026-12-05, because Codex sets no limit of its
+own. A stop hook of the owner, outside Ravel, that blocks also counts as a
+block of the turn on Claude Code and Codex.
+
+Every handler of the event runs, whatever an earlier handler wrote. When at
+least one writes a block, the event blocks. The model then receives one line
+of Ravel's own, and then each message after a line that holds its skill
+identifier, in the order of `applied`. Ravel's line for a question is
+`Ravel: an applied skill blocked this question.` Its line for a reply is
+`Ravel: an applied skill held the end of this turn.`
+
+#### The question event
+
+`question` happens when the model calls the one tool of its harness that asks
+the human a structured question. Each question in `questions` holds these
+members:
+
+| Member | Type | Meaning |
+|---|---|---|
+| `header` | String or `null` | The short label of the question |
+| `question` | String | The text of the question |
+| `options` | Array of objects | Each option, in its order, with `label`, `description` and `preview`. `description` and `preview` are strings or `null`. The array is empty for a question without options |
+
+A field of the question tool outside this table does not reach the handler.
+The event happens only where the harness offers its question tool. Elsewhere
+the model asks in a text, and the handlers of `reply` see that text.
+[Hooks on each harness](#hooks-on-each-harness) names the tool of each harness
+and the conditions under which the harness offers it.
+
+#### The texts of a turn
+
+`texts` holds each text that the model showed the human in the turn, in its
+order. A text before a tool call counts. The message of a block is the input
+of a new turn, so `texts` then holds the correction alone. A thinking block does not count, because
+the harness does not show it as text. `texts` is `null` for `delegate-reply`,
+because the human does not see the texts of a delegate.
+
+No harness reports these texts in its payload. Ravel therefore reads them from
+the transcript of the harness, as
+[hooks on each harness](#hooks-on-each-harness) states. Ravel reads at most
+the last 8 MiB of a transcript. When it cannot read the transcript, or cannot
+find the first entry of the turn in that window, `texts` is `null`. The handler then
+has `reply` alone.
 
 **Fragment** (the front matter of a directory skill, without its body)
 
@@ -320,13 +402,16 @@ hooks:
     inject: rules/reminder.md
   after-write:
     run: [scripts/check-notes, write]
+  question:
+    run: [scripts/check-question]
   reply:
     run: [scripts/log-reply]
 ---
 ```
 
 A handler that only adds the text of a file can be `inject`. A handler that decides
-something at the event, such as whether a switch is off, is `run`.
+something at the event, such as whether a switch is off, is `run`. A handler
+that can block is `run` too.
 [Full skill support](#full-skill-support) shows why that difference matters
 for the writing rules.
 
@@ -1084,8 +1169,36 @@ carried" has no native counterpart.
 | `delegate-start` | `SubagentStart` | `SubagentStart` | `inject`: the context file of `ravel-skills`. `run`: not carried |
 | `prompt` | `UserPromptSubmit` | `UserPromptSubmit` | `BeforeAgent` |
 | `after-write` | `PostToolUse`, matcher `Write\|Edit\|NotebookEdit` | `PostToolUse`, matcher `apply_patch` | `AfterTool`, matcher `write_file\|replace` |
+| `question` | `PreToolUse`, matcher `AskUserQuestion` | `PreToolUse`, matcher `request_user_input` | `BeforeTool`, matcher `^ask_user$` |
 | `reply` | `Stop` | `Stop` | `AfterAgent` |
 | `delegate-reply` | `SubagentStop` | `SubagentStop` | Not carried |
+
+**The question tool of each harness.** Each harness offers its question tool
+only in some conditions. Outside them, the model asks in a text, which `reply`
+sees.
+
+| Harness | Question tool | When the harness offers it |
+|---|---|---|
+| Claude Code | `AskUserQuestion` | In the interactive mode. In `-p`, only with a host for permission prompts. Never in a delegate |
+| Codex | `request_user_input` | In Plan mode, which `/plan` selects. Other modes only with a feature that is off by default. Never in a delegate, and never in `codex exec` |
+| Gemini CLI | `ask_user` | In the interactive mode, in every approval mode. Never in `-p` or ACP. A delegate can receive it |
+
+**The native block of each event.** `ravel skills hook` writes the joined
+message of [blocks](#blocks) as MESSAGE in the native output of its adapter:
+
+| Form event | `claude-code` | `codex` | `gemini-cli` |
+|---|---|---|---|
+| `question` | `hookSpecificOutput` with `permissionDecision` `deny` and `permissionDecisionReason` MESSAGE | `hookSpecificOutput` with `permissionDecision` `deny` and `permissionDecisionReason` MESSAGE | `decision` `deny` and `reason` MESSAGE |
+| `reply` | `decision` `block` and `reason` MESSAGE | `decision` `block` and `reason` MESSAGE | `decision` `deny` and `reason` MESSAGE |
+
+A denied question tool returns the message to the model as a failed call.
+Each harness denies it before its permission check, so the denial holds in
+every permission or approval mode. A blocked `Stop`, or a rejected response of
+`AfterAgent`, sends the message to the model as a new user message.
+
+Each harness has its own limit on blocks of a turn. Claude Code allows eight
+blocks in a row, Codex has no limit, and Gemini CLI stops at its bound of 100
+turns. The limit of Ravel acts first on each harness.
 
 **The source of `session-start`.** Claude Code and Codex report five native
 sources. Ravel passes `startup`, `resume`, `clear` and `compact` to the
@@ -1124,7 +1237,10 @@ harness:
 | `delegateId` | `agent_id` inside a delegate | `agent_id` inside a delegate | `null` |
 | `source` | `source`, with `fork` as `resume` | `source`, with `fork` as `resume` | `source`: `startup`, `resume` or `clear` |
 | `paths` | `tool_input.file_path` or `tool_input.notebook_path` | The file headers of the patch text, for an added, updated or moved file | The path in the input of the write tool |
+| `questions` | `tool_input.questions`: `header`, `question` and each option's `label`, `description` and `preview` | `tool_input.questions`: `header`, `question` and each option's `label` and `description`. `preview` is `null` | `tool_input.questions`: `header`, `question` and each option's `label` and `description`. `preview` is `null`, and a question of the type `text` or `yesno` has no options |
 | `reply` | `last_assistant_message` | `last_assistant_message` | The response that `AfterAgent` reports |
+| `texts` | The text blocks of the assistant entries in `transcript_path`, after the newest prompt of the human or the newest feedback of a stop hook. `last_assistant_message` ends the list when the transcript lacks it | The assistant messages of every phase in the rollout that `transcript_path` names, on the lines of the payload's `turn_id`, after the last hook prompt | The model records in `transcript_path`, after the user record that holds the event's `prompt`. For each record identity, the last record counts |
+| `afterBlock` | `stop_hook_active` | `stop_hook_active` | `stop_hook_active`, or the event's `prompt` opens with Ravel's line for a reply |
 | `model` | `model` on `SessionStart`, when Claude Code reports it. For a reply event, the model of the last assistant entry in the tail of `agent_transcript_path` or `transcript_path` | `model` | `null` |
 
 Each adapter reads the payload names of the harness version that its smoke
@@ -1132,6 +1248,16 @@ task names. The trial of `gemini-cli-trial` checks the names of the
 `gemini-cli` adapter. A field that the payload lacks is `null`, or empty for
 `paths`. `after-write` sees only the file tools of the harness, and a write
 through a shell command gives no event.
+
+On Claude Code and Codex, `stop_hook_active` stays `true` for the rest of the
+turn after a block. On Gemini CLI it can read `false` when the retry calls a
+tool. The retry of Gemini CLI holds the message of the block as its `prompt`,
+so Ravel recognises its own line there.
+
+Claude Code writes its transcript asynchronously, and it does not guarantee
+the last text at `Stop`. Codex writes and flushes each item of the turn before
+`Stop`. Gemini CLI writes each model record before `AfterAgent`, but it
+removes HTML comments and thinking from the text. The gaps name each limit.
 
 Gemini CLI frames hook context as data inside `<hook_context>`, so the model
 gives the context of a `prompt` handler less weight there. Gemini CLI 0.45.0
@@ -1152,12 +1278,19 @@ the hook object, runs each handler of that event in the order of `applied`, and
 joins their contexts with one blank line between them. For `delegate-start` on
 Claude Code and Codex, the delegate preamble comes first, before the contexts of
 the handlers. The command writes the joined context in the native output of
-the adapter, or nothing. For a reply event it
-writes nothing, because Codex refuses an output of `Stop` that it does not
-know. Its exit status is always 0.
+the adapter, or nothing.
+
+For `question` and `reply`, the command writes the native block of the joined
+message, or nothing. It writes nothing else for `reply`, because Codex refuses
+an output of `Stop` that it does not know. For `delegate-reply` it writes
+nothing. Its exit status is always 0.
+
+For `reply`, the command reads the transcript before it runs the handlers, so
+each handler receives the same `texts`. When `afterBlock` is `true`, it runs
+each handler and writes no block.
 
 A missing or unreadable record, a malformed payload or a breach of the payload
-bound adds nothing. The adapter sets the native timeout of each hook to the
+bound adds nothing and blocks nothing. The adapter sets the native timeout of each hook to the
 sum of the timeouts of its handlers, plus 5 seconds. Claude Code turns hook
 output over 10,000 characters into a file path with a preview, so a large
 joined context reaches the model that way.
@@ -1186,14 +1319,15 @@ owner answered:
 
 | Route | Handlers that it carries | The writing rules |
 |---|---|---|
-| `claude-code` | Every handler of the six events | Carried whole |
-| `codex` | Every handler of the six events | Carried whole |
-| `gemini-cli` | `inject` on `session-start` and `delegate-start`, and every handler of `prompt`, `after-write` and `reply` | Refused: `run` on `session-start` and `delegate-start`, and the `delegate-reply` handler |
+| `claude-code` | Every handler of the seven events, with each block | Carried whole |
+| `codex` | Every handler of the seven events, with each block | Carried whole |
+| `gemini-cli` | `inject` on `session-start` and `delegate-start`, and every handler of `prompt`, `after-write`, `question` and `reply`, with each block | Refused: `run` on `session-start` and `delegate-start`, and the `delegate-reply` handler |
 | A command route | None | Refused: every handler |
 
 The writing rules check an off switch at each event. They also log each new
 session, each new delegate and each reply. Their form therefore has a `run`
-handler on each of the six events. A conversion that replaced the handler of
+handler on each of the six events of the first form. Their checks of a
+question and of a turn add `run` handlers that block. A conversion that replaced the handler of
 `session-start` with `inject` would lose the log and the switch. A session
 that applies the writing rules therefore routes to Claude Code or Codex.
 
@@ -1250,18 +1384,21 @@ inspection and `preview-session` show each gap that applies to a kind.
 | All | A handler that the harness cannot carry | `skill_hook_unsupported`. Route the kind to a harness that carries the handler, as [full skill support](#full-skill-support) states |
 | Claude Code, Codex and Gemini CLI | The owner's settings of the harness turn hooks off: `disableAllHooks` or the managed `allowManagedHooksOnly` on Claude Code, `features.hooks` on Codex, `hooksConfig.enabled` or a disabled hook name on Gemini CLI | The text of each applied skill arrives, and no hook runs. Ravel reads no settings of a harness, so nothing refuses, and Ravel never overrides the setting. Inspection shows this condition of full support. The owner turns hooks on, or routes the kind to an entry whose hooks run |
 | All | `after-write` sees no write through a shell command | The skill checks such files itself. Inspection shows the limit |
+| All | `question` runs only where the harness offers its question tool | The model asks in a text there, and the handlers of `reply` see that text. Inspection shows the limit |
 | All | A native skill with the same bare name stays visible | The bare-name map names the delivered skill. The owner removes the native copy to avoid the choice |
 | Claude Code | A native plugin with the name of a delivered namespace does not load | Inspection lists it. The owner renames the namespace or the native plugin |
 | Claude Code | Hooks run only after the owner accepts the workspace trust dialog | The owner accepts the dialog. Inspection shows the limit |
 | Claude Code | Over the budget of the skill listing, a delivered skill can lose its description there | The system file sends the agent to the catalogue of the record. The owner can raise `skillListingBudgetFraction`. Inspection shows the characters of the delivered descriptions |
 | Claude Code | A resume outside Ravel lacks the delivery options | A new session through Ravel |
 | Claude Code | A native plugin that also applies a delivered skill runs its hooks twice | The owner disables the native plugin |
+| Claude Code | The transcript can lack the last texts of a turn at `Stop` | Ravel adds `last_assistant_message` when the transcript lacks it. Inspection shows the limit |
 | Codex | A Codex release that changes the trust hash skips the hooks in silence | The opt-in Codex trial task finds it. A Ravel release then changes the adapter |
 | Codex | Codex runs each hook command through the owner's login shell, so a login profile that writes to standard output corrupts the hook output | The owner keeps the login profile silent on standard output, or gives the harness a `SHELL` whose login profile writes nothing |
 | Codex | A resume keeps the first developer message | A new session through Ravel |
 | Codex | A role or `multi_agent_v2.subagent_developer_instructions` replaces the developer message of a delegate | Ravel's own `SubagentStart` hook gives that delegate the delegate preamble, and the delegate reads the record |
 | Codex | The developer message is one argument, which the platform bounds | `skill_limit_exceeded` before the launch, with fewer applied skills as the remedy |
 | Codex | Codex lists its own native skills only | The catalogue in the developer message names each delivered skill |
+| Codex | Codex puts a block message of `reply` over about 2,500 tokens in a file, and the model receives the path | The skill keeps each block message short. Inspection shows the limit |
 | Gemini CLI | `run` on `session-start` or `delegate-start`, and any `delegate-reply` handler | `skill_hook_unsupported`. Route the kind to Claude Code or Codex |
 | Gemini CLI | An agent whose definition omits extension context receives no skill, and no delegate hook exists | Inspection shows the limit. The owner leaves the experimental auto memory off for a kind that needs its skills there |
 | Gemini CLI | `~/.agents/skills` does not load, because the session home replaces the home of Gemini CLI | Deliver such a skill through a skill source and the skill selection |
@@ -1271,6 +1408,8 @@ inspection and `preview-session` show each gap that applies to a kind.
 | Gemini CLI | The context file sends the `inject` text of `session-start` and of `delegate-start` to the session and to every delegate alike | The skill writes such a text so that it holds for both |
 | Gemini CLI | A resume outside Ravel lacks the extension, because Ravel removes the session home | A new session through Ravel |
 | Gemini CLI | A route with an effort | `route_unsupported`, as the Lua specification states |
+| Gemini CLI | The transcript holds each text without its HTML comments | A handler that needs the comments reads `reply`, which holds every text of the turn there. Inspection shows the limit |
+| Gemini CLI | The payload of a question in a delegate does not mark the delegate, so `delegateId` is `null` | Inspection shows the limit |
 | Other harnesses | No hook | `skill_hook_unsupported` for every handler of an applied skill. Route the kind to a supported harness, which can also use an API service |
 | Other harnesses | Compaction can remove the preamble | Place `ravel.preamble` in a system-level option of the harness |
 | Other harnesses | A delegate receives nothing | The obligation to forward the record. A trial measures obedience |
@@ -1298,6 +1437,8 @@ codes:
 | `skill_listing_budget` | Over the listing budget, a delivered skill can lose its description there | An available skill exists |
 | `resume_outside_ravel` | A resume outside Ravel lacks the delivery options | Always |
 | `native_plugin_hooks_twice` | A native plugin that also applies a delivered skill runs its hooks twice | An applied skill has a hook |
+| `question_tool_offered` | `question` runs only where Claude Code offers `AskUserQuestion` | An applied skill has a `question` handler |
+| `transcript_lag` | The transcript can lack the last texts of a turn at `Stop` | An applied skill has a `reply` handler |
 
 The message of `skill_listing_budget` states the characters of the delivered
 descriptions.
@@ -1316,6 +1457,8 @@ codes:
 | `delegate_developer_message` | A role or `multi_agent_v2.subagent_developer_instructions` replaces the developer message of a delegate | Always |
 | `developer_message_argument` | The developer message is one argument, which the platform bounds | Always |
 | `native_skills_only` | Codex lists its own native skills only | An available skill exists |
+| `question_tool_offered` | `question` runs only in Plan mode, where Codex offers `request_user_input` | An applied skill has a `question` handler |
+| `block_message_spill` | A block message of `reply` over about 2,500 tokens reaches the model as a file path | An applied skill has a `reply` handler |
 
 Ravel's own `SubagentStart` hook exists on every route to Codex, so each code
 of a hook applies also without a hook of a skill.
@@ -1325,7 +1468,7 @@ these codes:
 
 | Code | Gap | When it applies |
 |---|---|---|
-| `hooks_turned_off` | The setting `hooksConfig.enabled`, or a hook name in `hooksConfig.disabled`, can turn hooks off | An applied skill has a handler of `prompt`, `after-write` or `reply` |
+| `hooks_turned_off` | The setting `hooksConfig.enabled`, or a hook name in `hooksConfig.disabled`, can turn hooks off | An applied skill has a handler of `prompt`, `after-write`, `question` or `reply` |
 | `after_write_shell` | `after-write` sees no write through a shell command | An applied skill has an `after-write` handler |
 | `native_skill_shadowing` | A native skill with the same bare name stays visible | Always |
 | `extension_not_loaded` | An option `-e`, `admin.extensions.enabled` or `security.allowedExtensions` can keep `ravel-skills` from loading | Always |
@@ -1335,6 +1478,9 @@ these codes:
 | `hook_context_data` | Hook context counts as data, and Gemini CLI escapes its angle brackets | An applied skill has a handler of `prompt`, `after-write` or `reply` |
 | `inject_every_agent` | The `inject` text of `session-start` and of `delegate-start` reaches the session and every delegate alike | An applied skill has an `inject` handler of either event |
 | `resume_outside_ravel` | A resume outside Ravel lacks the extension | Always |
+| `question_tool_offered` | `question` runs only in the interactive mode, where Gemini CLI offers `ask_user` | An applied skill has a `question` handler |
+| `transcript_comments_removed` | `texts` holds each text without its HTML comments | An applied skill has a `reply` handler |
+| `delegate_question_unmarked` | A question in a delegate has `delegateId` `null` | An applied skill has a `question` handler |
 
 Gemini CLI has no delegate event, so Ravel declares no hook of its own there.
 A code of a hook therefore applies only when an applied skill declares a
@@ -1422,7 +1568,8 @@ The text output has these sections, in this order:
 5. **Namespaces.** Each namespace, the place that gives it and each conflict.
 6. **Skills.** Each skill with its identifier, file and form. Its
    description, and the source of that description. Its hooks, by event and
-   handler, and each key outside the form, marked as ignored.
+   handler, with each handler that can block marked as such. Each key outside
+   the form, marked as ignored.
 7. **Invalid entries.** Each invalid skill, and each entry that is not a skill
    or a namespace, with the reason.
 
@@ -1509,7 +1656,8 @@ The text output has these sections, in this order:
    result channel shows as `<result channel>`.
 3. **Delivery.** The path of the delivery record and the channel of each
    part. Each generated file with its path, and each hook with its native
-   event.
+   event and its matcher. A hook with a handler that can block is marked as
+   such.
 4. **Limitations.** Each gap that applies to this route, with its code and
    its alternative. Each warning follows. The warning
    `original_prompt_argument` names an argument that holds the whole
@@ -1567,7 +1715,8 @@ these members:
 - `applied`, `available` and `bareNames`: the identifiers and bare names.
 - `channel`: the adapter, or `prompt` for a command route.
 - `hooks`: for each form event with a handler, `event`, the native event and
-  the skills.
+  the skills. `canBlock` is `true` when a `run` handler of `question` or
+  `reply` exists for the event.
 - `limitations`: the code of each gap that applies.
 - `originalPrompt` and `prompt`: each with `bytes` and `sha256`.
 
@@ -2793,7 +2942,7 @@ delivery and inspection follow in the next table.
 | File and directory skills | An owner namespace with `commit-style.md` and `release-check/SKILL.md` gives `antony:commit-style` and `antony:release-check`. A dot entry, a directory without `SKILL.md` and a name outside the grammar give no skill and refuse nothing. A selection of the meant identifier refuses as `skill_not_found` |
 | Descriptions | A `description` key wins. Without it, the first paragraph after a heading and a `<!-- tc: on -->` line serves, with its white space collapsed. A folded YAML block works. 1,536 characters pass, and 1,537 make the skill invalid. A body that opens with a list gives no description |
 | Keys outside the form | `harnesses`, `paths`, `disable-model-invocation` and a misspelt `descripton` change nothing. A `name` that differs from the bare name, an anchor, a tag and a repeated key make the skill invalid |
-| Hooks | A directory skill with `inject` and `run` handlers is valid. `hooks` in a file skill, `inject` on `reply`, an unknown event and a missing program make the skill invalid. An available skill's hooks never run |
+| Hooks | A directory skill with `inject` and `run` handlers is valid, also with `run` on `question`. `hooks` in a file skill, `inject` on `question` or `reply`, an unknown event and a missing program make the skill invalid. An available skill's hooks never run |
 | Namespaces | Owner, installed and configured sources each give namespaces. `sources` adds to the installed sources, and `defaults: false` omits them. A namespace from two places refuses only a session that names it, as `skill_namespace_conflict`, and the refusal names both places |
 | Protection | A linked `skills`, a linked namespace and a link to `..` give no namespace and capture nothing. A link inside a namespace that leaves it refuses as `skill_resource_invalid`. No snapshot ever holds `config.lua`, `settings.json` or a Lua module. A configured source that overlaps the configuration directory refuses as `skill_access_unavailable` |
 | Settings versions | Lua with version 1 and Rhai with version 2 refuse as `settings_invalid` at `skills.schemaVersion`, exit 2. `mandatory` in version 2 refuses with a remedy that names `applied`. An absent `skills` key reads the installed sources and the owner skill directory |
@@ -2815,11 +2964,13 @@ cases of a real model and a real harness belong to the
 | Empty skill selection | No delivery record, no delivery option, no `RAVEL_SKILL_DELIVERY` and no session home. The prompt equals the original prompt byte for byte |
 | Delivery record | Two launches with the same skill selection over the same sources give the same record path. The record holds no caller byte, and its order of `applied` and `available` follows the selection |
 | Command route | `ravel.prompt` receives the whole preamble and the caller block. `ravel.original_prompt` receives the original bytes, and `ravel.preamble` the preamble alone. A route without a marker receives no skill text |
-| Claude Code | The fake receives `--append-system-prompt-file`, `--plugin-dir` and `--settings` after the directory options. Each session plugin carries its namespace as its name, and each native skill file holds only `name`, `description` and the pointer. The system file sends the agent to the catalogue of the record for a missing description. The settings declare `SubagentStart` also without a `delegate-start` handler |
-| Codex | The fake receives `-c developer_instructions` with the whole preamble, and one `-c hooks.EVENT` for each declared form event. `SubagentStart` is declared also without a `delegate-start` handler. Each entry of `-c hooks.state` has a key such as `/<session-flags>/config.toml:post_tool_use:0:0` and the hash of the normalised identity. A unit case matches one hash that Codex 0.172.0 reported for the same declaration |
-| Gemini CLI | `GEMINI_CLI_HOME` names a session home that holds only `.gemini`. That directory holds a link to each entry of a fixture `~/.gemini`, and `.gemini/extensions` holds the extension `ravel-skills`. The fake reads its settings at `$GEMINI_CLI_HOME/.gemini/settings.json` and finds the fixture settings. No file in the fixture changes. The session home is gone after the reap |
-| Hook refusal | An applied skill with `run` on `delegate-reply` refuses on a `gemini-cli` route and on a command route, as `skill_hook_unsupported`, before any launch. The remedy names a harness route that carries the handler, and it does not offer `available`. A fixture of the converted writing rules launches on `claude-code` and `codex` routes and refuses on a `gemini-cli` route. The same skill as available launches |
+| Claude Code | The fake receives `--append-system-prompt-file`, `--plugin-dir` and `--settings` after the directory options. Each session plugin carries its namespace as its name, and each native skill file holds only `name`, `description` and the pointer. The system file sends the agent to the catalogue of the record for a missing description. The settings declare `SubagentStart` also without a `delegate-start` handler. A `question` handler gives `PreToolUse` with the matcher `AskUserQuestion` |
+| Codex | The fake receives `-c developer_instructions` with the whole preamble, and one `-c hooks.EVENT` for each declared form event. A `question` handler gives `PreToolUse` with the matcher `request_user_input` and its own trust entry. `SubagentStart` is declared also without a `delegate-start` handler. Each entry of `-c hooks.state` has a key such as `/<session-flags>/config.toml:post_tool_use:0:0` and the hash of the normalised identity. A unit case matches one hash that Codex 0.172.0 reported for the same declaration |
+| Gemini CLI | `GEMINI_CLI_HOME` names a session home that holds only `.gemini`. That directory holds a link to each entry of a fixture `~/.gemini`, and `.gemini/extensions` holds the extension `ravel-skills`. The fake reads its settings at `$GEMINI_CLI_HOME/.gemini/settings.json` and finds the fixture settings. No file in the fixture changes. The session home is gone after the reap. A `question` handler gives `BeforeTool` with the matcher `^ask_user$` |
+| Hook refusal | An applied skill with `run` on `delegate-reply` refuses on a `gemini-cli` route and on a command route, as `skill_hook_unsupported`, before any launch. An applied skill with `run` on `question` launches on each harness route and refuses on a command route. The remedy names a harness route that carries the handler, and it does not offer `available`. A fixture of the converted writing rules launches on `claude-code` and `codex` routes and refuses on a `gemini-cli` route. The same skill as available launches |
 | Hook command | `ravel skills hook` gives each handler the hook object of the form from a recorded native payload of each adapter. Contexts join in the order of `applied`. A failing, slow or noisy handler adds nothing, and the exit status stays 0. A native source `fork` gives `resume`, `clear` stays `clear`, and an unknown source gives `null`. On Claude Code and Codex, `delegate-start` writes the delegate preamble before the contexts |
+| Blocks | A recorded payload of the question tool of each harness gives `questions` in the form's shape. A block of a `question` handler gives the native denial of each adapter, with Ravel's line and each skill identifier, in the order of `applied`. A block of a `reply` handler gives the native block. Every handler runs, also after a block. With `stop_hook_active` `true`, or on Gemini CLI with a `prompt` that opens with Ravel's line, `afterBlock` is `true`, each handler runs and no block is written. A failing, slow or noisy handler blocks nothing. `delegate-reply` writes nothing |
+| Texts of a turn | A transcript fixture of each harness gives `texts`, with a text before a tool call and without a thinking block. After a block, `texts` holds the correction alone. A Claude Code transcript without the last text gains `last_assistant_message`. A missing transcript, or a turn whose first entry lies before the last 8 MiB, gives `null` |
 | Full skill support | `inspect-config` and `preview-session` show the harness entry and the provider apart. A route that carries every handler shows full skill support, with the condition that the harness runs hooks. A route that lacks a handler shows the refusal and its remedy |
 | Argument bound | A developer message over the argument limit of the platform refuses as `skill_limit_exceeded` before the launch, and names the subject |
 | Environment | The managed process sees `RAVEL_SKILL_DELIVERY` and no `RAVEL_SKILL_DIRECTORIES`. A harness run of the evaluation sees neither |
@@ -2883,6 +3034,15 @@ Codex, it records whether the hooks run with the computed trust record. A
 delegate with a configured role shows whether it receives the delegate preamble.
 On Gemini CLI, it records whether the session home loads the owner's settings
 and extensions from its `.gemini` overlay, and whether `AfterAgent` fires.
+
+Each trial also observes the [blocks](#blocks). A probe skill blocks the first
+question and the first end of a turn. The trial observes that no question
+dialog appears, and that the model receives the message and asks again. It
+observes that the model receives the message of the stop, sends a correction,
+and that the next stop ends the turn. It records the `texts` of a turn in
+which the model wrote a text before a tool call. The question of the Codex
+trial runs in Plan mode, and the question of the Gemini CLI trial runs in the
+interactive mode.
 
 `task harness:trial:claude` runs the trial of the Claude Code adapter. It
 launches the real `ravel start-session` four times in a sandbox home with the
@@ -2967,7 +3127,13 @@ trials.
 - An override of an installed skill. If one ever arrives, it is an explicit
   mechanism, never a rule of precedence between equal names.
 - A skill pattern other than `NAMESPACE:*`.
-- A hook that blocks, denies or changes a tool call or a reply.
+- A hook that changes a tool call, or that blocks a tool other than the
+  question tool.
+- A block of `delegate-reply`, and a block of an event whose output is
+  context.
+- A second block of `reply` in one turn.
+- One form event before any tool, with a filter of tool kinds. The owner
+  chose the event `question` instead on 2026-12-05.
 - Hooks on a harness without an adapter, and the executable plugins of issue
   4. Issue 4 stays open for them.
 - A generic bridge that runs the hooks of a skill for a command route. The

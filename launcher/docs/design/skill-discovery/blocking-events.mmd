@@ -1,0 +1,17 @@
+flowchart TD
+  start["Start here: an applied skill<br/>declares a run handler"]:::start
+  ev{"Which event?"}
+  ctx["session-start, delegate-start,<br/>prompt or after-write:<br/>the handler adds context or nothing"]
+  obs["delegate-reply:<br/>the handler observes"]
+  blk["question or reply:<br/>the handler blocks or adds nothing"]
+  qout["A blocked question: the harness<br/>shows no dialog, and the model<br/>receives the message"]
+  rout["A blocked reply: the turn stays open,<br/>and the model receives the message.<br/>Ravel lets one block act in a turn"]
+  fail["A failure, a timeout or other output<br/>blocks nothing, and the event continues"]
+  start -->|"1. names"| ev
+  ev -->|"2. context event"| ctx
+  ev -->|"2. delegate reply"| obs
+  ev -->|"2. blocking event"| blk
+  blk -->|"3. on a question"| qout
+  blk -->|"3. on a reply"| rout
+  blk -.->|"3. on any failure"| fail
+  classDef start fill:#173451,color:#fff,stroke:#102a43,font-weight:bold
