@@ -287,12 +287,14 @@ receiver would read it. Apply all the checks above to it.
   agreement point, as the item on an agreement point states.
 - A question names the trade-off, recommends an answer and gives the evidence.
   Each option says what it changes for the person, now and later.
-- At an agreement point, the text asks the person to restate the decision in
-  their own words. It asks for the restatement together with the choice. An
-  example is "Choose, and say in a sentence what you expect it to change."
-  The person's words then show at once whether they understood the choice or
-  chose on trust. Mark an instruction that asks for the choice first and for
-  the restatement in a later step.
+- An agreement point is a decision that a spec or a decision record will
+  hold. Other decisions are not agreement points. At an agreement point, the
+  text asks the person to restate the decision in their own words. It asks
+  for the restatement together with the choice. An example is "Choose, and
+  say in a sentence what you expect it to change." The person's words then
+  show at once whether they understood the choice or chose on trust. Mark an
+  instruction that asks for the choice first and for the restatement in a
+  later step.
 - A rule that the agent must apply while it writes is short enough to hold at
   a glance. Mark a rule statement that a writer cannot apply without rereading
   it.

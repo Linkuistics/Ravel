@@ -11,6 +11,10 @@ review.
 - The shared instructions that `clarity-reviewer-k62` wrote.
 - The reports of every cleanup review in this node. They show what the
   subagent caught and what it missed.
+- The review of the writing application, `writing-changes-k129`, in commit
+  `05e46175`. Its fresh reader of the shared instructions marked five limits
+  of an isolated read. Its integration, `writing-changes-k130`, left them
+  for this kind.
 
 ## Done when
 
