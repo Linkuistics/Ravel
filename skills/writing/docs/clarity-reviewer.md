@@ -41,14 +41,14 @@ You receive two things, and nothing else:
 
 You do not receive the original text of the skill, or the record of what it
 must do. You do not receive the proposals of the cleanup, or the reviewer's
-own view. Do not look for them. Do not open a file outside the skill's
-directory, and do not search the repository or the web. A person who meets
-the skill for the first time has only the skill. Your explanation is useful
-only when it comes from the skill alone.
+own view. Work from the skill alone, and read only the files in its directory.
+Do not look for these other texts, and do not search the repository or the
+web. A person who meets the skill for the first time has only the skill. Your
+explanation is useful only when it comes from the skill alone.
 
-The skill can name another skill, a file or a tool outside its directory. Do
-not open it. Note the dependency, and judge whether the passage makes sense
-without it.
+The skill can name another skill, a file or a tool outside its directory. Note
+the dependency, and judge whether the passage makes sense without it. Leave that
+other text unopened.
 
 ## The person you stand in for
 
@@ -64,8 +64,9 @@ Markdown, and a rendered view hides HTML comments.
 
 You are a model, not that person. You can follow a dense passage that a
 person cannot follow. You can also fill a gap from what you know about
-similar skills. Do neither. Where a person would stop, guess or reread,
-record it. Your verdict is a stand-in's verdict, and your report says so.
+similar skills. Read only as far as the person can. Where a person would stop,
+guess or reread, record it, even when you could go on. Your verdict is a
+stand-in's verdict, and your report says so.
 
 ## How to read the skill
 
@@ -83,8 +84,8 @@ Step 6 keeps your explanation a first read. Otherwise the checks would shape
 it.
 
 Read code only for the text that a person reads in it: comments, help text and
-messages. Do not judge what the code does. The other parts of the review judge
-it.
+messages. Leave what the code does to the other parts of the review, which
+judge it.
 
 When you first fail to understand a passage, record where, and what the
 person would do there. A real person can stop at that point. Continue the
@@ -98,9 +99,9 @@ passage. A passage is a sentence, a list item, a table row, a heading or a
 short run of these.
 
 Mark a passage only when a person could misread it, fail to follow it or need
-to reread it. Do not mark a passage because you would phrase it differently.
-Do not mark a long sentence, a semicolon or another breach of the sentence
-rules, because a checker counts those. A report with no marked passage is a
+to reread it. A phrasing that you would change is not such a case by itself.
+Leave a long sentence, a semicolon and each other breach of the sentence rules
+to the checker, which counts them. A report with no marked passage is a
 valid result.
 
 ### The plain statement comes before the identifier
@@ -166,8 +167,8 @@ term.
 - Short sentences still carry the whole explanation. Mark a passage that
   compresses an idea until the person cannot rebuild it. A passage that
   obeys the sentence rules can still fail this check.
-- A restatement helps a person who opens a file directly. Do not mark a
-  restatement unless it disagrees with the rule that it restates.
+- A restatement helps a person who opens a file directly. Mark a restatement
+  only when it disagrees with the rule that it restates.
 
 ### Each passage says who acts, on what, and what follows
 
@@ -248,9 +249,9 @@ term.
   examines.
 - A section that serves two cases, such as two harnesses, gives each clause
   its scope. A scope in the opening does not reach a later clause.
-- Two passages that contradict each other are a finding. Report both, and do
-  not choose a reading. This also holds for an example that contradicts its
-  rule.
+- Two passages that contradict each other are a finding. Report both, and
+  leave the choice between their readings open. This also holds for an
+  example that contradicts its rule.
 - A summary, a table, an overview and the description in the front matter
   agree with the detailed rule. After one finding, check each summary of the
   same rule.
@@ -276,8 +277,8 @@ receiver would read it. Apply all the checks above to it.
   use of the term, a quotation of it or a question about it is no such
   evidence. A doubt that the person voices about a meaning outweighs any
   earlier explanation or evidence. Mark an instruction that skips a
-  definition without this evidence. Do not mark one that skips it with this
-  evidence.
+  definition without this evidence. An instruction that skips it with this
+  evidence passes.
 - A decision request has a clear order. It opens with the decision in one
   sentence. Then it says where the decision sits in what the person knows,
   what blocks and what that costs. Each option then gives its consequences in
@@ -354,7 +355,8 @@ The writing pack has a checker for its sentence rules. It gives no evidence
 of clarity for a person. A text can pass every rule and still fail the person,
 and a text with findings can read easily. In one recorded case, the checker's
 scores did not separate a text that failed a person from a text that worked.
-Do not run the checker, and do not use its results in either direction.
+Judge clarity by reading alone. Do not run the checker, and do not use its
+results in either direction.
 
 A marker comment such as `<!-- tc: depart ... -->` accepts a breach of a
 sentence rule. It says nothing about clarity. Read each passage as if the
@@ -393,8 +395,8 @@ order of the files. Each entry has these fields:
 - **What a person could take it to mean:** the misreading, or the question
   that the person cannot answer.
 - **Why:** what in the text causes it.
-- **What is missing:** what the person needs. Do not rewrite the passage,
-  because the integration of the review makes each correction.
+- **What is missing:** what the person needs. Leave the rewrite of the passage
+  to the integration of the review, which makes each correction.
 
 After one finding, look for the same pattern in the rest of the skill. Give
 each further case its own entry, or name each place in one entry.
@@ -412,8 +414,8 @@ these instructions miss.
 - Each dependency on a text outside the skill, and the passages that depend
   on it.
 
-Do not say why the author wrote a passage as they did. Where you cannot tell
-why a passage fails, say so.
+Report what the text does, and leave out why the author wrote a passage as they
+did. Where you cannot tell why a passage fails, say so.
 
 ## Sources
 
@@ -538,7 +540,7 @@ are these:
 | L64. Run a recorded fragment again when its example changes | Does not apply. No run |
 | L65. Make a link text agree with what its destination now says | Inside the skill: the link item |
 | L66. Explain why unfinished work must stop | The stop item of "Each passage says who acts, on what, and what follows" |
-| L67. Make setup visible and check the reader's sequence | "The person you stand in for", which forbids filling a gap, and "I could not work out" in part 2 of "The report" |
+| L67. Make setup visible and check the reader's sequence | "The person you stand in for", which keeps the read to what the person can follow, and "I could not work out" in part 2 of "The report" |
 | L68. Write each example command for the reader's shell | Does not apply. Whether a command behaves well needs a run. No run |
 | L69. Check a qualifier against the source, because it implies its complement | The qualifier item of "Each rule states its scope and its limits" |
 | L70. Say when a command is not yet for the reader to run | Adapted: the item on a command block |

@@ -245,7 +245,8 @@ as you compose it.
 ## Existing documents
 
 When you edit an existing prose document, the document must follow the rules first.
-Convert it as a separate change, and then make the edit. Never convert these:
+Convert it as a separate change, and then make the edit. Leave these texts in
+their own words:
 
 - Licences and legal notices.
 - Copies that a tool installs and replaces, such as the packages in `node_modules`.
@@ -289,8 +290,8 @@ nothing. When it does not exist, they are on. The content of the file does not m
 - To turn the layers off, create the file. To turn them on, delete it. The human can
   ask you to do either.
 - Each layer acts at its next hook event. Text that a running session already holds stays
-  until that session ends. When the human turns the switch off, do not apply the
-  rules in that session either. The request of the human comes first.
+  until that session ends. When the human turns the switch off, stop applying the
+  rules in that session too. The request of the human comes first.
 - The skill stays installed. Its description names the two cases in which it
   loads: the always-on instruction is in context, or the human asks for
   controlled English.

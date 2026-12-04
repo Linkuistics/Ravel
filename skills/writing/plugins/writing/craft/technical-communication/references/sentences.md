@@ -80,7 +80,8 @@ After: An input over 10 MB makes the parser run out of memory.
 ```
 
 Meaning comes first. When you do not know the value, state the direction, or say that
-the value is not known. Never add a number to make a sentence concrete.
+the value is not known. Give only a number that you know. A number added to make a
+sentence concrete is a new fact, and meaning forbids it.
 
 ## one-idea-per-sentence
 
@@ -104,8 +105,8 @@ type of text:
 The checker counts the words and reports `long-sentence` at the hard level. Safety
 text follows the instruction limit.
 
-To shorten a long sentence, cut it where the idea changes. Do not shorten it by
-dropping words, because `full-words` forbids that. A clause that starts with
+To shorten a long sentence, cut it where the idea changes. Keep every word that
+`full-words` asks for. A clause that starts with
 "which", "that" or "while" is often a second sentence.
 
 ```text
@@ -128,8 +129,9 @@ relate. The reader then follows the logic without guessing.
 - "also" adds a fact of the same kind.
 - "This" or "These" with a noun points back to the last sentence.
 
-Use one connector at the start of a sentence, not several. Do not join two
-sentences with a semicolon.
+Use one connector at the start of a sentence, not several. Separate two sentences
+with a full stop, and let the connector show the link. Do not join them with a
+semicolon.
 
 ```text
 Before: The cache holds each entry for an hour. Entries expire. The first request after expiry is slow.
@@ -151,9 +153,12 @@ each item says, and how you mark the list.
 - Each item completes the lead-in. Read the lead-in with each item to test this.
 - All items are at one level. When an item has parts, write a second list with its
   own lead-in, or give the parts their own sentence.
-- A list holds one type of text. Do not mix instructions and descriptions.
-- In a list of prohibitions, start each item with "Do not". A single "Do not" in
-  the lead-in is easy to miss.
+- A list holds one type of text: all instructions or all descriptions.
+- In text for a model, each item of a list of instructions says what to do. A
+  prohibition that must stay follows the positive action in its own item (see
+  `positive-instruction` in `practices.md`).
+- In text for a person, a list of prohibitions starts each item with "Do not". A
+  single "Do not" in the lead-in is easy to miss.
 
 **How to mark the list**
 

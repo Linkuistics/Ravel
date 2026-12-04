@@ -78,7 +78,8 @@ are two steps.
 ## notes-inform-only
 
 A note is background for the reader. It is descriptive text, so the rules of
-`descriptions.md` apply to it. A note never carries any of these:
+`descriptions.md` apply to it. A note carries background only. Move each of these out
+of the note:
 
 - An order. An imperative verb turns the note into a step.
 - A requirement, a limit or a result that the step must reach. Put these in the step.

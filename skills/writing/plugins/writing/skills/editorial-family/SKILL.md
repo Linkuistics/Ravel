@@ -64,11 +64,11 @@ the pipeline again at every step. `proof` cuts nothing in the ordinary case.
 Each stage cuts its successor late, as its last act. So it can write into the
 body of the new leaf the specific case that it just met.
 
-**Do not skip a stage because you judge it will find nothing.** A measurement
-decided which stages exist. A session that skips a stage grades that stage
-again, after the measurement already graded it. In this one point, the family
-differs from a review chain. In a review chain, the producer decides whether
-the next step is necessary.
+**Keep every stage in the chain, even when you judge that it will find
+nothing.** A measurement decided which stages exist. A session that skips a
+stage grades that stage again, after the measurement already graded it. In
+this one point, the family differs from a review chain. In a review chain, the
+producer decides whether the next step is necessary.
 
 To skip a stage differs from *finding it already queued*. Grove picks each
 session's leaf by a walk of the tree in order. A queued stage already stands
@@ -114,8 +114,8 @@ run, and these rules shape it:
 - The run contains a new leaf of your own stage, because the correction can
   change material that your charter covers. The rule for omission above
   applies to your own stage too.
-- The run **replaces** your ordinary last act. Do not cut your normal
-  successor a second time beside it.
+- The run **replaces** your ordinary last act. Cut the run in place of your
+  normal successor.
 
 Each stage cuts its successor late, so no leaf waits behind you. The order
 of your calls is then the order of the walk. `leaf-add` appends a leaf at the

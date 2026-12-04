@@ -55,8 +55,8 @@ on-call engineer. The lag rule fires after five minutes of delay.
 ```
 
 An abbreviation can be the short form. It comes from the documents of the project
-or of the field, and the first use gives the full name. Do not invent an
-abbreviation unless you define it where it first appears. A name of three words or
+or of the field, and the first use gives the full name. Define a new abbreviation
+where it first appears. A name of three words or
 fewer stays as it is. An abbreviation saves few words, and a reader who meets many
 of them in one text slows down.
 
@@ -82,10 +82,10 @@ A hyphen must show a true link. A wrong hyphen changes the meaning, as "small-ba
 job" and "small batch-job" do. When you are not sure that the words form one unit,
 unpack the cluster instead.
 
-- A hyphenated unit has two parts, and rarely three. Do not join a long cluster with
-  hyphens to make it look short. A string of four or five hyphenated words is as
-  hard to read as the cluster was.
-- Do not hyphenate a cluster that is already clear with three words or fewer.
+- A hyphenated unit has two parts, and rarely three. Unpack a longer cluster into a
+  phrase, because hyphens only make it look short. A string of four or five
+  hyphenated words is as hard to read as the cluster was.
+- Leave a clear cluster of three words or fewer without hyphens.
 - A name that the field or the project writes with a hyphen keeps its hyphen. A name
   that it writes without a hyphen stays without one.
 

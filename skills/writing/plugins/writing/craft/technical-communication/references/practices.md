@@ -40,8 +40,8 @@ identifier of its rule as its heading, in the order of the table. A last section
 
 ## rewrite-not-swap
 
-A rule often says that a word is wrong. Do not replace the word and continue. First
-test the result with three questions:
+A rule often says that a word is wrong. Replace the word, and then test the result
+with three questions before you continue:
 
 - Does the sentence still mean the same?
 - Does the new word do the same job?
@@ -79,8 +79,8 @@ sentence still uses.
 
 ## literal-sense
 
-A word of position, motion, sight or the body keeps its physical sense. Do not stretch
-it to say something abstract. The reader meets the picture first, and must then
+A word of position, motion, sight or the body keeps its physical sense. Use it for
+that sense only. The reader meets the picture first, and must then
 find the meaning. This also costs the reader who knows only the plain sense.
 For a state, a limit or a result, name the state, the limit or the result.
 
@@ -159,7 +159,8 @@ After: The deploy retries after a failure and restores the old config. This rest
 
 A reader of a reply or of a prompt may lack the context that the writer has. A pronoun
 that points to something only the conversation holds has no target. In text for another
-model, and in a long reply, name the thing. Never point a pronoun at another pronoun.
+model, and in a long reply, name the thing. Point each pronoun at a noun, not at
+another pronoun.
 `neutral-people` covers the pronouns for people.
 
 ## keep-that
@@ -198,10 +199,10 @@ sentence. A weak verb such as "use" or "perform" must not carry the action (see
 
 ## no-latin-abbreviation
 
-Do not use a Latin abbreviation in prose: "e.g.", "i.e.", "etc.", "cf.", "vs.",
-"viz." or "N.B.". A reader may not know it, and a reader may confuse "e.g." and
-"i.e.". Write the English: "for example", "that is", "and so on", "compare",
-"against", "namely" or "note".
+In prose, write the English words in place of each Latin abbreviation: "e.g.",
+"i.e.", "etc.", "cf.", "vs.", "viz." or "N.B.". A reader may not know it, and a
+reader may confuse "e.g." and "i.e.". Write the English: "for example", "that is",
+"and so on", "compare", "against", "namely" or "note".
 
 ```text
 Before: The linter reports style faults, e.g. long lines.
@@ -266,9 +267,9 @@ gendered pronoun. Try these four ways in order:
 3. Use the singular "they".
 4. Rewrite in the plural or in the imperative.
 
-When a person tells you their pronouns, use those. Never guess a person's gender
-from a name. When "they" could also point to a plural noun nearby, name the role again
-(see `clear-pronoun`).
+When a person tells you their pronouns, use those. Otherwise use the four ways
+above, even when a name seems to show a gender. When "they" could also point to a
+plural noun nearby, name the role again (see `clear-pronoun`).
 
 ```text
 Before: Ask the reviewer to approve the change after he reads the diff.

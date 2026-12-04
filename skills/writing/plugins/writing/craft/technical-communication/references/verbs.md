@@ -31,7 +31,7 @@ Use these forms:
 - The base form for a command, and after "to".
 - The past participle as an adjective (see `participle-adjective`).
 
-Do not use these forms:
+Replace each of these forms with one of the forms above:
 
 - The progressive, such as "is running" and "was waiting".
 - The past perfect, such as "had finished".
@@ -97,8 +97,8 @@ that false alarm.
 
 A word that ends in "-ing" has several jobs. It can name a thing, describe a noun, form
 part of a verb or start a long clause. The reader must decide which, and the
-sentences grow long. So do not use an "-ing" word as a verb, and do not start a
-clause with one. Use the simple tense, or start a
+sentences grow long. So write each verb in a simple tense. Where a clause starts
+with an "-ing" word, give the clause a subject and a simple verb, or make it a
 second sentence.
 
 ```text
@@ -154,16 +154,16 @@ sentence is. In a procedure, it is an instruction, so use the imperative. In a
 description, name the actor and use "must" or "can" with it.
 
 The passive stays when the actor is unknown or does not matter. "The commit was
-amended after the review" is right when nothing shows who did it. Never invent an
-actor only to avoid a passive, because a wrong actor changes the meaning. Meaning
-comes before this rule. When you find the real actor, write it.
+amended after the review" is right when nothing shows who did it. Name an actor
+only when the text or the subject shows who acts. A wrong actor changes the meaning,
+and meaning comes before this rule. When you find the real actor, write it.
 
 ## verb-for-action
 
-Name an action with a verb. Do not use a noun made from the verb with a weak verb
-beside it. "Make a decision" becomes "decide". "Make use of" becomes "use".
-"Provide a description of" becomes "describe". The noun form adds words and hides
-the actor.
+Name an action with a verb. Where a noun made from the verb has a weak verb beside
+it, write the verb itself. "Make a decision" becomes "decide". "Make use of" becomes
+"use". "Provide a description of" becomes "describe". The noun form adds words and
+hides the actor.
 
 A noun for an action as the subject has the same fault.
 Write "You must delete the lock", not "The deletion of the lock is required".

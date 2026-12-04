@@ -7,7 +7,7 @@
 #
 # Each owner is a file that this pack ships. A rule ID is unique across this
 # manifest and every manifest that a run supplies.
-art-works-in-the-contracts-medium	grove-art/SKILL.md	B	static({art})	Do not introduce a medium the contract does not name
+art-works-in-the-contracts-medium	grove-art/SKILL.md	B	static({art})	Use only a medium that the contract names
 figure-carries-the-relation-and-states-its-role	grove-art/SKILL.md	B	static({art})	Every figure states its role
 declined-figure-names-one-of-three-reasons	grove-art/SKILL.md	B	static({art})	a contract's medium is reopened by that record and by nothing else. A host that cannot render the admitted notation is a case of *the medium could not carry it*.
 art-meets-the-figure-contract	grove-art/SKILL.md	B	static({art})	Every figure drawn or kept meets `FIGURE-FORMAT.md`, and `art` owns source and rendering agreement.
@@ -32,7 +32,7 @@ editorial-stage-is-a-producer	editorial-family/SKILL.md	B	static({draft,copy-edi
 whole-document-one-charter	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	changes only what its own charter owns
 charter-overflow-is-passed-not-absorbed	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	recorded and passed on, **never absorbed**
 editorial-chain-is-lazy-and-mandatory	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	unless a live later sibling under this node already holds that stage
-no-stage-is-skipped-on-judgement	editorial-family/SKILL.md	B+S	static({draft,copy-edit,art,proof})	Do not skip a stage because you judge it will find nothing
+no-stage-is-skipped-on-judgement	editorial-family/SKILL.md	B+S	static({draft,copy-edit,art,proof})	Keep every stage in the chain, even when you judge that it will find nothing
 stage-leaf-carries-the-documents-stem	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	carries the document's bare stem as its whole slug
 handed-forward-list-is-in-the-node-brief	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	under a running `## Handed forward` list naming the owning stage
 send-back-is-a-contiguous-run	editorial-family/SKILL.md	B+S	static({draft,copy-edit,art,proof})	a **contiguous run** that begins at the owning stage and ends at `proof`

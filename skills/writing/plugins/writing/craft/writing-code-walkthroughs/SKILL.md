@@ -58,11 +58,11 @@ narrower field. Ask the follow-up that freezes each field below.
    independent technical review? Which claims need an independent editorial
    review?
 
-Do not ask the user to design the chapter sequence before the evidence is
-known. Freeze the answers as an authoring contract. The contract holds the
-eight fields, the policy for source changes and the acceptance checks. Treat a
-later change of scope as a change of the contract, not as an informal
-addition.
+Keep the design of the chapter sequence out of the questions to the user until
+you have the evidence. Freeze the answers as an authoring contract. The
+contract holds the eight fields, the policy for source changes and the
+acceptance checks. Treat a later change of scope as a change of the contract,
+not as an informal addition.
 
 ## Inventory evidence before choosing reader order
 
@@ -84,8 +84,8 @@ Use the strongest available evidence for each technical claim:
 
 When the walkthrough is large, build a claim ledger. Each entry holds a claim
 or invariant, its authoritative evidence, its owning section and its method of
-verification. Mark an unverified claim as `UNVERIFIED`. Never turn an
-inference into a fact about the source.
+verification. Mark an unverified claim as `UNVERIFIED`. State an inference as an
+inference, not as a fact about the source.
 
 Extract these facts from the codebase: its purpose, its vocabulary, its public
 seam and its representative operations. The public seam is the interface that

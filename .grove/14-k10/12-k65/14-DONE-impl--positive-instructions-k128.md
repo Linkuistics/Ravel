@@ -53,3 +53,34 @@ recast of the existing text.
   `references/safety.md` asks.
 
 ## Decisions (running log)
+
+**The recast reaches imperative prohibitions.** The sweep classed each line
+with "Do not", "Never" or "must not" in the files under
+`skills/writing/plugins/writing/` and in the clarity reviewer's instructions.
+An imperative prohibition in text for a model now states the positive action
+first.
+
+Three classes stay as they are. The first is a description of what a
+program or a rule does. The second is a mention of the words "do not". The
+third is the examples of safety text, which are text for a person.
+
+**A prohibition after its action stays.** Where an action already comes
+first and its prohibition adds an exact restriction, the prohibition stays.
+Examples are "Do not draft from the sources alone" in `grove-draft` and the
+pinned "never fixed here" in `grove-copy-edit`.
+
+**The namespace sentence stays.** Grove's prompt for a session and every other
+pack carry the sentence "Do not assume one" word for word. It already follows
+its positive action. A change in this pack alone would fork a shared
+sentence, so the writing skills keep it.
+
+**A prompt for another model gives the action before the warning.** The
+section of `safety.md` on a prompt for another model asked for a list of
+warnings alone. It now asks for the action first, then each warning, and its
+example gains the action. The rule `command-first` names the case. A warning
+for a person keeps "Do not" first.
+
+**The rule on a list of prohibitions splits by reader.** In text for a model,
+each item of a list of instructions says what to do. A needed prohibition
+follows the action in its item. In text for a person, a list of prohibitions
+still starts each item with "Do not".

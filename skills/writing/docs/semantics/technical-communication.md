@@ -10,8 +10,11 @@ The record describes the skill after the cleanup of both halves, and after the
 application `writing-changes-k79`. That application applied the proposals that
 the owner approved in the writing sitting, `writing-decisions-k78`. The node
 `hook-checks` builds the approved hook changes, so this record still describes
-the hooks of today. The sibling `positive-instructions-k128` recasts the
-existing instructions of the pack in positive form.
+the hooks of today. The second slice of the application,
+`positive-instructions-k128`, recast the instructions of the pack in positive
+form. The behaviour that this record states did not change, except in two
+places. A prompt for another model gives its action before its warnings, and
+the rule on a list of prohibitions applies to text for a person.
 
 ## Sources
 
@@ -258,8 +261,9 @@ enforces none of their rules except `long-sentence` and `long-paragraph`.
   sentence that starts with "Instead". Then the warning says what suffers, the
   result and, where the reader needs it, whether the harm can be undone. The
   warning goes before the step: above the command in a reply, or inside the
-  numbered step. A prompt for another model lists each forbidden action as a
-  warning with its reason. Each sentence of safety text has 20 words at most.
+  numbered step. A prompt for another model first gives the action that the
+  model takes. Then it lists each forbidden action as a warning with its
+  reason. Each sentence of safety text has 20 words at most.
 - **`safety.md`, after the step.** The agent reports two kinds of step after
   it takes them. One cannot be undone. The other deletes, overwrites, migrates
   or publishes. It reports in a description. It gives
@@ -503,7 +507,9 @@ beside the other rules.
   the step. Neither this file nor `procedures.md` sets a condition for it.
 - **Use a list for three or more items, or for several steps.** Each item
   completes the lead-in, and the items are at one level and of one type of
-  text. In a list of prohibitions, each item starts with "Do not". All items
+  text. In text for a model, each item of a list of instructions says what to
+  do. A needed prohibition follows the action in its item. In text for a
+  person, each item of a list of prohibitions starts with "Do not". All items
   have one marker: numbers or letters when the order matters, and bullets
   when it does not. Each item starts with a capital letter, and no item ends
   with a comma or a semicolon. The lead-in is a full sentence that ends with

@@ -1,0 +1,10 @@
+# Wordings removed from the rules of the writing pack.
+#
+# A phrase sweep cannot see a retired wording: each canonical wording in
+# `rules.tsv` reads clean over every row below. So the retired wordings are
+# pinned themselves.
+#
+# Three tab-separated columns: the rule, the file that held the wording, and
+# the retired wording. The wording must now appear in no shipped skill file.
+art-works-in-the-contracts-medium	grove-art/SKILL.md	Do not introduce a medium the contract does not name
+no-stage-is-skipped-on-judgement	editorial-family/SKILL.md	Do not skip a stage because you judge it will find nothing

@@ -32,8 +32,8 @@ Parentheses carry four kinds of extra information, and nothing else:
 
 The words in parentheses belong to the sentence, and they count in its limit (see
 `word-count`). A parenthesis that needs more than a few words is a sentence. Write it
-as one. Do not put one parenthesis inside another. Do not hide a hedge, a joke or a
-second point in parentheses, because the reader may skip it.
+as one. Use one level of parentheses. Put a hedge, a joke or a second point outside
+the parentheses. The reader may skip a parenthesis.
 
 ```text
 Before: The job retries (sometimes, when the queue is not full, and only if the owner turned retries on) before it fails.
@@ -56,15 +56,15 @@ the other jobs:
    "re-examine", so the reader does not see a different word.
 3. **A number that you write in words.** Join the two parts: "forty-two".
 4. **A verb that the field writes with a hyphen.** The field decides, as in
-   "cherry-pick" and "force-push". Do not make a new one (see `no-coined-words`
-   in `words.md`).
+   "cherry-pick" and "force-push". Hyphenate only a verb that the field already
+   writes with a hyphen (see `no-coined-words` in `words.md`).
 
-Do not hyphenate an adverb that ends in "-ly" and the word after it: write "a newly
-created file". Do not hyphenate a pair that is clear alone.
+Write an adverb that ends in "-ly" and the word after it as two words: "a newly
+created file". Leave a pair that is clear alone without a hyphen.
 
-Do not use a hyphen as a dash. A dash divides a sentence into two ideas, and each idea
-needs its own sentence (see `one-idea-per-sentence`). Never write a hyphen with
-spaces around it as a dash.
+Write two sentences where a dash would divide one sentence into two ideas. Each idea
+needs its own sentence (see `one-idea-per-sentence`). A hyphen with spaces around
+it reads as a dash, so split that sentence too.
 
 ```text
 Before: The retry logic is a best effort - it gives up after three tries.
@@ -126,8 +126,8 @@ in such a region (see "Existing documents").
 **What the count means for a reply or a document.** The limits apply to each sentence.
 A reply has no word limit, and a document has none. A text may be long and still
 follow every rule. The rules ask for short sentences, not a short text, and meaning
-comes before any rule (see the precedence order in `SKILL.md`). Never delete a
-needed fact to meet a count.
+comes before any rule (see the precedence order in `SKILL.md`). Keep every needed
+fact, and split a sentence to meet a count.
 
 The hooks of this skill keep a reply log, a file with one record for each reply of
 the model (see "The always-on layers" in `SKILL.md`). A record holds counts, not the

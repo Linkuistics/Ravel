@@ -51,7 +51,8 @@ Before: Be careful with this command.
 After: Warning: Do not run `git reset --hard` before you save your edits. The command deletes every change that you did not commit, and you cannot get these changes back.
 ```
 
-Do not label a step that is safe or easy to undo. A label on every step teaches the
+Label only a step that carries a risk at one of the two levels. A step that is safe
+or easy to undo stays without a label. A label on every step teaches the
 reader to skip every label. How a label looks is a matter of house style. Bold
 type, a quotation block and capital letters belong to house style, and this skill
 does not regulate them.
@@ -60,7 +61,9 @@ does not regulate them.
 
 Start the warning with the action that prevents the harm. Write a prohibition as
 "Do not" and the verb. Write a requirement as a command. The reader acts on the
-first words, so the first words are the instruction.
+first words, so the first words are the instruction. In a prompt for another model,
+the warning comes after the action that it limits (see "Where and when to write
+safety text").
 
 ```text
 Before: The production database holds the data of every customer, so be aware that a manual change is dangerous.
@@ -92,8 +95,9 @@ After: Warning: Do not delete the volume. It holds the only copy of the build lo
 
 State the real result and no more. "Can" says that the harm is possible. Use "will"
 only when it is certain. A hedge stays in a warning, because meaning comes first
-(see the precedence order in `SKILL.md`). Do not scare the reader, and do not
-understate the harm. When the harm can be undone, say how:
+(see the precedence order in `SKILL.md`). Match the words to the size of the harm,
+so that they neither scare the reader nor understate the harm. When the harm can be
+undone, say how:
 
 ```text
 Caution: Do not overwrite `config.toml` before you copy it. The new file replaces your settings. Restore them from the copy.
@@ -118,10 +122,13 @@ I deleted the `build/` folder. The next build creates it again, so nothing is lo
 I ran the migration on the staging database. The old column is gone. Restore it from the backup of 14:00.
 ```
 
-**In a prompt for another model.** List each forbidden action as a warning with its
-reason. The other model has no context and cannot guess what the damage is.
+**In a prompt for another model.** Give the action that the model takes first, as
+`positive-instruction` in `practices.md` asks. Then list each forbidden action as a
+warning with its reason. The other model has no context and cannot guess what the
+damage is.
 
 ```text
+Change only the files inside `src/`.
 Warning: Do not delete files outside `src/`. A deleted file in another folder cannot be restored, because that folder is not in version control.
 ```
 

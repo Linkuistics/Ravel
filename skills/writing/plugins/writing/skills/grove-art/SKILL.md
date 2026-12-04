@@ -46,7 +46,7 @@ the adjacent prose.**
 
 The contract can admit only the page's own bytes. Then a figure is a table, a
 list figure or a drawing inside a fenced block of plain text. No file sits
-beside the page. **Do not introduce a medium the contract does not name.**
+beside the page. **Use only a medium that the contract names.**
 
 ## Prefer a shared renderer when diagrams need a unified look
 
@@ -56,8 +56,9 @@ prefer **Typst/CeTZ** for the final drawing. Typst is a typesetting language,
 and CeTZ is its drawing package. This is a preference, not a requirement to
 migrate every diagram.
 
-Preserve the meaning of the notation. A common style must not erase
-distinctions such as kinds of arrow, boundaries or the order of a sequence.
+Preserve the meaning of the notation. Under a common style, keep each
+distinction of the notation, such as kinds of arrow, boundaries or the order of a
+sequence.
 
 Mermaid, PlantUML, Graphviz and similar tools may supply the layout. A
 pipeline that adopts their coordinates is a pipeline to prove, not a
@@ -108,8 +109,8 @@ possible, and each is a different finding:
 2. A rule in the contract that forbids the correction.
 3. *The medium could not carry it.*
 
-Only the third is evidence about the medium itself. Name it as such when it is
-true. Do not use it when the real reason is one of the other two. The reason
+Only the third is evidence about the medium itself. Name it only when it is
+true. When the real reason is one of the other two, give that reason. The reason
 matters: a contract's medium is reopened by that record and by nothing else.
 A host that cannot render the admitted notation is a case of *the medium could
 not carry it*.

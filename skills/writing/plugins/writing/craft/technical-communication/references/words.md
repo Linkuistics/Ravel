@@ -18,7 +18,7 @@ language. The reader may also be another model that has none of your context.
 | `word-class` | none | A word keeps its job: no noun as a verb, no verb as a noun |
 | `domain-terms` | none | A rare word stays only as a term of the field or the project. In text for the human, a project term stays only where the reader needs it |
 | `coded-reference` | advisory | In text for the human, an identifier comes only after the plain statement of what it names |
-| `no-coined-words` | none | Do not invent a word or a form |
+| `no-coined-words` | none | Use only words and forms that already exist |
 | `short-terms` | none | A name that you choose has three words at most |
 | `no-slang` | none | No slang, no regional word, no private jargon |
 | `synonym-rotation` | hard | One word for one thing or action, every time |
@@ -129,8 +129,7 @@ After: The patch reduces the lag.
 ```
 
 An ordinary word can be a domain term with a narrower sense, such as "branch",
-"leaf" or "lock". Use only the domain sense, and do not mix it with the ordinary
-sense in one text (see `one-meaning`).
+"leaf" or "lock". Use only the domain sense in that text (see `one-meaning`).
 
 ## coded-reference
 
@@ -150,10 +149,10 @@ whether a plain statement came first. Judge each candidate by reading.
 
 ## no-coined-words
 
-Do not make a word that the reader has never seen. Do not add a suffix to a noun
-to make a verb or an adjective. Do not make a new form of an old word. Irregular
-verbs keep their usual forms, so write "ran" and never "runned". Use a comparative
-or superlative form, such as "faster" or "fastest", only for a word that has one.
+Use words that already exist, in the forms that a dictionary gives. For a verb or an
+adjective, choose a word that has that job, not a noun with a new suffix. Irregular
+verbs keep their usual forms, so write "ran", not "runned". Use a comparative or
+superlative form, such as "faster" or "fastest", only for a word that has one.
 
 ```text
 Before: The rollout is unrevertable, so we pre-validated the schema twice.
@@ -176,10 +175,10 @@ file".
 
 ## no-slang
 
-Do not use slang, a regional word or a private jargon word, even when your team
-uses it. A reader from another team or country, or a model with no context, may not
-know the word. The word has no entry to look up. Idioms and figures of speech belong here
-too.
+Replace slang, a regional word or a private jargon word with a word that readers
+outside your team know. Do this even when your team uses the word. A reader from
+another team or country, or a model with no context, may not know the word. The word
+has no entry to look up. Idioms and figures of speech belong here too.
 
 ```text
 Before: Nuke the cache, then dogfood the build.
@@ -254,7 +253,7 @@ conditions hold:
   links to its definition.
 - In text for the human, the verb passes the test of need in `domain-terms`.
 
-When the glossary has no verb for a process, use plain words and do not invent a
+When the glossary has no verb for a process, use plain words instead of a new
 verb. For example, write "move the task under another parent". A project verb that is also an
 ordinary word follows `one-meaning`. The word "retire" in a text about the task
 tree does not also mean that a person leaves a job.
