@@ -72,3 +72,27 @@ beyond them.
   block need a record of its own?
 - Are the test cases at the right seam, and do they cover each decision of
   the writing sitting that the form must carry?
+
+## Decisions (running log)
+
+**The Gemini retry needs repair.** Reading the pinned Gemini CLI source
+shows that a stop-hook retry retains the first request in its hook state.
+The payload therefore keeps the human's prompt, including when the retry
+calls a tool and loses its retry flag. This contradicts the proposed rule
+for the one-block limit and for the texts after a block. The review records
+this as a material finding against the agreed hook contract.
+
+**The native declarations need reconciliation.** The adapter sections still
+say that only the post-tool event has a matcher. The Gemini section also
+allows a question-only skill to produce no native hook. These statements
+conflict with the new event table and acceptance cases. The review records
+one finding covering these related omissions.
+
+**The findings earn an integration.** Both findings directly affect the
+hook contract that the adapter implementation consumes. A sibling integration
+will triage them before that implementation. The review adds no second
+review round and changes no production code, test code or agreed design.
+
+The findings are in the section "Hook form design review" of
+`launcher/docs/skill-discovery-design-evidence.md`. The integration is
+`hook-form-k132`, placed before `hook-form-adapters-k81`.

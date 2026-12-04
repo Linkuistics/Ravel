@@ -1285,3 +1285,114 @@ checker on each changed document, with no hard finding. Ravel's
 none. A check of 206 local links and anchors in the changed documents found
 none broken, and a planted broken anchor failed it. The view manifest parses,
 and each new and changed view renders in a browser.
+
+## Hook form design review
+
+This is the findings-only review of `hook-form-k80`, by `hook-form-k131`.
+The reviewed change is `c1fb0362`, against its parent `b17e9b1f`. The
+contract is the hook-checks brief, the producer's agreement, and questions
+7, 8, 9 and 12 of the writing sitting. The review used the acceptance and
+material-risk threshold of the integration procedure.
+
+Two findings meet that threshold. The first affects the agreed limit of one
+correction and the separate scoring of the correction. The second leaves
+contradictory instructions for the adapter implementation. Neither finding
+changes an owner decision.
+
+### F1 — High: Gemini's retained prompt defeats the retry rule
+
+**Location:** `launcher/docs/specs/skill-discovery.md:1242`, the Gemini
+sources of `texts` and `afterBlock`, and lines 1252–1255. The same assumption
+is in the Gemini `AfterAgent` row of the hook form record above. The
+acceptance case at line 2972 tests a prompt beginning with Ravel's line.
+
+**Evidence:** The pinned Gemini source preserves `originalRequest` while
+resetting retry counters. `AfterAgent` reads that retained request. The
+tool-response continuation reuses the prompt identity and defaults to a
+false retry flag. These observations come from source inspection. See the pinned
+[hook-state creation and payload construction](https://github.com/google-gemini/gemini-cli/blob/7059de51/packages/core/src/core/client.ts#L162-L259),
+[block and cleanup paths](https://github.com/google-gemini/gemini-cli/blob/7059de51/packages/core/src/core/client.ts#L1014-L1111),
+and [tool-response continuation](https://github.com/google-gemini/gemini-cli/blob/7059de51/packages/cli/src/ui/hooks/useGeminiStream.ts#L2387-L2398).
+
+**Failing sequence:** A human prompt produces a reply, which Ravel blocks.
+The correction calls a tool, then ends. The next stop reports the original
+human prompt and a false retry flag. Neither proposed test for `afterBlock`
+detects the earlier block, so another block can act. Also, selecting texts
+after that original prompt includes the rejected reply in the correction's
+texts, even on a retry without a tool.
+
+**Weight:** This violates the owner's one-block limit and the contract that
+the hook scores each text separately after a block. It is a current mismatch
+in the pinned source, rather than an uncertainty that only a trial can
+settle. The question tool and native denial are not at issue here.
+
+**Smallest useful correction:** Replace the prompt-prefix inference with a
+source-supported rule for remembering an actual block and locating its
+correction. State who owns that state and when it resets. Reconcile the
+evidence and support claim. The adapter's existing command-line seam should
+cover both retries, with and without a tool, using the retained human prompt.
+The fixtures must not substitute the block message for the native prompt.
+
+### F2 — Medium: the native declaration rules omit the question event
+
+**Location:** `launcher/docs/specs/skill-discovery.md:955`, lines 976–978,
+lines 1080–1084, and lines 1095–1097.
+
+**Evidence:** The Claude Code and Codex sections say that only `PostToolUse`
+has a matcher. The Gemini section says the same for `AfterTool`. It also
+says that a skill without `prompt`, `after-write` or `reply` produces no
+hook. A skill with only `question` meets that condition. These statements
+conflict with the event mapping at line 1172 and the three adapter acceptance
+cases at lines 2967–2969. Those require a matched `PreToolUse` or
+`BeforeTool` declaration for the question tool.
+
+**Weight:** The implementation cannot satisfy both sets of instructions.
+Following the empty-hook rule omits the question check on Gemini. Omitting
+the matcher also allows unrelated tools to reach a handler whose input is
+defined for questions alone. This is a contract repair, rather than wording
+polish.
+
+**Smallest useful correction:** Reconcile the native declaration paragraphs
+and the empty-hook condition with the question mapping. Keep the
+question-only skill in the acceptance cases, including the absence of an
+event for an unrelated tool. No new test seam is needed.
+
+### Assessment of the other stated doubts
+
+| Question | Assessment against the agreed contract |
+| --- | --- |
+| Claude Code transcript lag | The spec explicitly records the gap and appends the final payload text when it is missing. That cannot recover every missing intermediate text. The owner agreed a design with the gap, and the real trial remains responsible for measuring it. This review makes no claim of complete text recovery. |
+| Codex text boundary | The pinned source supports turn attribution and a recorded stop-hook prompt. The spec still needs to be implemented and checked with source-derived fixtures. No separate material defect was established in this review. |
+| Modes without the question tool | The design declares the limitation and the reply check as its alternative. A plain-text question can already have reached the human before that check. The agreement includes the documented gaps, so this review does not turn universal pre-display checking into a new obligation. |
+| A failing handler blocks nothing | The producer's whole-design agreement explicitly includes this choice. Static refusal of an unsupported handler and failure of a handler that ran are different conditions. No conflict with that agreed choice was established. |
+| No metadata key for blocking | Both blocking events require `run`, and the supported routes carry native denial. The record names a concrete trigger for reopening the metadata choice. Another key is not needed for the present design. |
+| An owner's stop hook consumes the block | The spec states this consequence on Claude Code and Codex. It is a visible trade-off under the agreed common limit. |
+| Ravel's message line | It identifies the origin of feedback to the model. Its use as proof of a previous block is defective on Gemini, as F1 records. |
+| The ADR set | The form record owns the portable event and blocking policy. The native-channels record owns delivery and route capability. A third record would repeat these decisions without establishing a separate constraint. |
+| Acceptance seams and the diagram check | The command-line seam and separate real trials are appropriate. F1 and F2 identify the missing cases. Question 12's diagram check uses the existing write event and needs no additional portable hook. |
+
+### Review limits and handoff
+
+The review read the producer's diff, the cited contract, the changed Mermaid
+sources and the pinned harness sources. The design server returned HTTP 200
+through `mise exec -C launcher -- task docs:skills`, then was stopped. This
+review did not render the diagrams in a browser, run tests, build, lint,
+format, launch a harness or edit production or test code. The earlier
+document-check results above belong to the producer.
+
+Code discovery used the Tier 2 graph for this checkout, generation
+`2026-12-04T12:56:58Z`. The coverage check reported stale metadata for the
+spec and evidence, missing tracking for the new task files, and partial
+Mermaid coverage. The review read those sources directly, including the
+reported ranges. The graph was not used as proof of completeness. External
+harness sources were read directly at the commits recorded above.
+
+The optional lookup of Codex's former `core/src/codex.rs` returned HTTP 404.
+It supplied no evidence. The review used the available pinned session,
+hook-runtime and protocol sources instead. No finding depends on the
+unversioned Claude Code documentation proving behaviour of version 2.1.322.
+
+An `integrate-review-design` sibling will triage these findings before
+`hook-form-adapters-k81`. It owns any design repair and the decision whether
+a repair requires further owner input. The review introduces no additional
+review round.
