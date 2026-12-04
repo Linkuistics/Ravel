@@ -51,9 +51,10 @@ it yet. The present development state has these limits:
   [full skill support](#full-skill-support) and refuses the others. The
   leaf `gemini-cli-trial` runs the real trial of the adapter, after the owner
   signs in to Gemini CLI.
-- No adapter carries the event `question`, a block or the fields `texts`
-  and `afterBlock` yet. Grove's leaf `hook-form-adapters` implements them in
-  each adapter, after the review of the design.
+- Each of the three adapters carries the event `question`, both blocks and
+  the fields `texts` and `afterBlock`. Grove's leaf `hook-form-adapters`
+  implemented them, and tests at the command-line seam cover each adapter.
+  No real trial has observed a block yet.
 - `ravel preview-session` shows the decision of a kind by its outcome and
   its chosen name. It does not yet show the model's reason, because the Lua
   worker does not send that reason to the Ravel CLI.
@@ -1645,7 +1646,9 @@ problem there can stop any kind.
 `invalid`. Each member holds the facts of its text section. Each element of
 `kinds` holds `kind`, which is `null` for `otherwise`, and `from`, which says
 where the route value stands. It also holds `form` and the facts of that
-form.
+form. Each hook of an element of `skills` holds `event`, and `inject` or
+`run`. A `run` handler also holds `timeoutMs` and `blocks`, which is `true`
+when the handler can block.
 
 The `skills` member of a route gives the references, the skills that
 the route `delivers` and the `channels` of each part. A route to Claude Code
@@ -1713,8 +1716,11 @@ therefore draws its own nonce, and its other bytes equal the preview.
 `--json` writes one object with `schemaVersion` 1, the members `evaluation`,
 `commandLine`, `environment`, `delivery`, `limitations` and `prompt`, and the
 prompt texts as strings. The member `delivery` holds the `mode`, which is the
-channel of the route, the `parts`, the `generatedFiles` and the `hooks`. It
-also holds `fullSkillSupport`, with the same form as in `inspect-config`.
+channel of the route, the `parts`, the `generatedFiles` and the `hooks`. Each
+hook holds `event`, `native`, `matcher`, `skills` and `blocks`. `matcher` is
+`null` for a native event without a matcher. `blocks` is `true` when a handler
+of the hook can block. The member also holds `fullSkillSupport`, with the same
+form as in `inspect-config`.
 
 The status is 0 when `start-session` would launch. Otherwise the preview gives
 the refusal of `start-session`, with its code, its document and its exit

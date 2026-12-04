@@ -11,6 +11,9 @@ notes for installed users. Record how the outcome relates to issues 4, 5 and
 - The running log of `pack-shipping-k12`.
 - The decision record `a-caller-transition-publishes-a-versioned-formula-first`.
 - The existing Taskfile tasks under `release:`.
+- The hooks of the skill form, with the event `question` and the blocks. No
+  release holds the skill form yet, and the changelog holds no entry of it.
+  `hook-form-adapters-k81` left the migration notes to this leaf.
 
 ## Done when
 

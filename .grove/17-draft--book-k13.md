@@ -12,6 +12,9 @@ inspection and the migration from Rhai.
 - The specs `configuration-evaluation` and `skill-discovery`, and the decision
   records that this grove reworked.
 - The running log of `pack-shipping-k12`, on packaging and releases.
+- The hooks of the skill form, with the event `question`, the blocks and the
+  fields `texts` and `afterBlock`. `hook-form-adapters-k81` implemented them,
+  and the spec `skill-discovery` states them.
 
 ## Done when
 

@@ -67,18 +67,18 @@ impl Channel {
     }
 
     /// Whether the route carries the handler of `hook`. Claude Code and
-    /// Codex carry every handler of the six events. Gemini CLI has no
+    /// Codex carry every handler of the seven events. Gemini CLI has no
     /// compaction source of `SessionStart` and no delegate event, so it
     /// carries `inject` on `session-start` and `delegate-start` through the
-    /// context file, and every handler of `prompt`, `after-write` and `reply`
-    /// (docs/specs/skill-discovery.md#hooks-on-each-harness).
+    /// context file, and every handler of `prompt`, `after-write`, `question`
+    /// and `reply` (docs/specs/skill-discovery.md#hooks-on-each-harness).
     pub fn carries(self, hook: &Hook) -> bool {
         match self {
             Channel::Prompt => false,
             Channel::ClaudeCode | Channel::Codex => true,
             Channel::GeminiCli => match hook.event {
                 "session-start" | "delegate-start" => matches!(hook.handler, Handler::Inject(_)),
-                "prompt" | "after-write" | "reply" => true,
+                "prompt" | "after-write" | "question" | "reply" => true,
                 _ => false,
             },
         }
@@ -120,6 +120,9 @@ impl Channel {
                 "delegate-start" => ("SubagentStart", None),
                 "prompt" => ("UserPromptSubmit", None),
                 "after-write" => ("PostToolUse", Some("Write|Edit|NotebookEdit")),
+                // https://code.claude.com/docs/en/hooks, "PreToolUse": the
+                // question tool of Claude Code is `AskUserQuestion`.
+                "question" => ("PreToolUse", Some("AskUserQuestion")),
                 "reply" => ("Stop", None),
                 "delegate-reply" => ("SubagentStop", None),
                 _ => return None,
@@ -131,6 +134,9 @@ impl Channel {
                 "delegate-start" => ("SubagentStart", None),
                 "prompt" => ("UserPromptSubmit", None),
                 "after-write" => ("PostToolUse", Some("apply_patch")),
+                // codex-rs/core/src/tools/handlers/request_user_input_spec.rs
+                // at rust-v0.172.0 names the question tool.
+                "question" => ("PreToolUse", Some("request_user_input")),
                 "reply" => ("Stop", None),
                 "delegate-reply" => ("SubagentStop", None),
                 _ => return None,
@@ -142,6 +148,10 @@ impl Channel {
             Channel::GeminiCli => Some(match event {
                 "prompt" => ("BeforeAgent", None),
                 "after-write" => ("AfterTool", Some("write_file|replace")),
+                // packages/core/src/tools/ask-user.ts at v0.71.1 names the
+                // question tool. Gemini CLI reads a matcher as a regular
+                // expression, so the anchors keep every other tool out.
+                "question" => ("BeforeTool", Some("^ask_user$")),
                 "reply" => ("AfterAgent", None),
                 _ => return None,
             }),
@@ -166,8 +176,8 @@ pub const DEVELOPER_MESSAGE_CHANNEL: &str = "developer message";
 pub const CONTEXT_FILE_CHANNEL: &str = "extension context file";
 
 /// The native hook of one form event that a route declares: the event, its
-/// native event, the applied skills whose handlers run there, and the native
-/// timeout in milliseconds.
+/// native event, the applied skills whose handlers run there, the native
+/// timeout in milliseconds, and whether a handler there can block.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NativeHook {
     pub event: &'static str,
@@ -175,6 +185,7 @@ pub struct NativeHook {
     pub matcher: Option<&'static str>,
     pub skills: Vec<String>,
     pub timeout_ms: i64,
+    pub blocks: bool,
 }
 
 /// The slack that the native timeout adds to the timeouts of the handlers
@@ -195,11 +206,13 @@ pub fn hooks(channel: Channel, applied: &[(&str, &Facts)]) -> Vec<NativeHook> {
     for (event, _) in super::form::EVENTS {
         let mut skills: Vec<String> = Vec::new();
         let mut timeout_ms = 0;
+        let mut blocks = false;
         for (id, facts) in applied {
             for hook in facts.hooks.iter().filter(|hook| hook.event == event) {
                 if !skills.iter().any(|skill| skill == id) {
                     skills.push((*id).to_owned());
                 }
+                blocks |= hook.can_block();
                 if let Handler::Run {
                     timeout_ms: own, ..
                 } = hook.handler
@@ -220,6 +233,7 @@ pub fn hooks(channel: Channel, applied: &[(&str, &Facts)]) -> Vec<NativeHook> {
             matcher,
             skills,
             timeout_ms: timeout_ms + HOOK_SLACK_MS,
+            blocks,
         });
     }
     hooks
@@ -295,9 +309,18 @@ pub struct Shape {
     pub handlers: bool,
     /// Whether an applied skill declares a handler of `after-write`.
     pub after_write: bool,
+    /// Whether an applied skill declares a handler of `question`.
+    pub question: bool,
+    /// Whether an applied skill declares a handler of `reply`.
+    pub reply: bool,
     /// Whether an applied skill declares a handler of `prompt`,
-    /// `after-write` or `reply`, which Gemini CLI runs as a native hook.
+    /// `after-write`, `question` or `reply`, which Gemini CLI runs as a
+    /// native hook.
     pub turn_handlers: bool,
+    /// Whether an applied skill declares a handler of `prompt`,
+    /// `after-write` or `reply`, whose output reaches the model as hook
+    /// context or as a message on Gemini CLI.
+    pub context_handlers: bool,
     /// Whether an applied skill declares an `inject` handler of
     /// `session-start` or `delegate-start`, whose text the context file of
     /// Gemini CLI holds.
@@ -318,15 +341,11 @@ impl Shape {
                 })
                 .sum(),
             handlers: has_handlers(applied),
-            after_write: applied
-                .iter()
-                .any(|(_, facts)| facts.hooks.iter().any(|hook| hook.event == "after-write")),
-            turn_handlers: applied.iter().any(|(_, facts)| {
-                facts
-                    .hooks
-                    .iter()
-                    .any(|hook| matches!(hook.event, "prompt" | "after-write" | "reply"))
-            }),
+            after_write: declares(applied, &["after-write"]),
+            question: declares(applied, &["question"]),
+            reply: declares(applied, &["reply"]),
+            turn_handlers: declares(applied, &["prompt", "after-write", "question", "reply"]),
+            context_handlers: declares(applied, &["prompt", "after-write", "reply"]),
             context_injects: applied.iter().any(|(_, facts)| {
                 facts.hooks.iter().any(|hook| {
                     matches!(hook.event, "session-start" | "delegate-start")
@@ -335,6 +354,24 @@ impl Shape {
             }),
         }
     }
+}
+
+/// Whether an applied skill declares a handler of one of `events`.
+fn declares(applied: &[(&str, &Facts)], events: &[&str]) -> bool {
+    applied
+        .iter()
+        .any(|(_, facts)| facts.hooks.iter().any(|hook| events.contains(&hook.event)))
+}
+
+fn question_tool_offered(harness: &str, tool: &str, offered: &str) -> Gap {
+    Gap::new(
+        "question_tool_offered",
+        format!(
+            "question runs only where {harness} offers its question tool {tool}: {offered}; \
+             elsewhere the model asks in a text"
+        ),
+        "the handlers of reply see a question in a text",
+    )
 }
 
 /// The gaps of a delivery on `channel`, in the order of the gap table.
@@ -393,6 +430,22 @@ pub fn gaps(channel: Channel, shape: Shape) -> Vec<Gap> {
                     "a native plugin that also applies a delivered skill runs its hooks a second \
                      time",
                     "disable the native plugin",
+                ));
+            }
+            if shape.question {
+                gaps.push(question_tool_offered(
+                    "Claude Code",
+                    "AskUserQuestion",
+                    "in the interactive mode, in -p only with a host for permission prompts, and \
+                     never in a delegate",
+                ));
+            }
+            if shape.reply {
+                gaps.push(Gap::new(
+                    "transcript_lag",
+                    "Claude Code writes its transcript asynchronously, so the transcript can lack \
+                     the last texts of a turn at Stop",
+                    "Ravel adds last_assistant_message to texts when the transcript lacks it",
                 ));
             }
             gaps
@@ -456,6 +509,21 @@ fn codex_gaps(shape: Shape) -> Vec<Gap> {
             "the catalogue in the developer message names each delivered skill and its file",
         ));
     }
+    if shape.question {
+        gaps.push(question_tool_offered(
+            "Codex",
+            "request_user_input",
+            "in Plan mode, which /plan selects, and never in a delegate or in codex exec",
+        ));
+    }
+    if shape.reply {
+        gaps.push(Gap::new(
+            "block_message_spill",
+            "Codex puts a block message of reply over about 2,500 tokens in a file, and the model \
+             receives the path",
+            "keep each block message short",
+        ));
+    }
     gaps
 }
 
@@ -500,7 +568,7 @@ fn gemini_gaps(shape: Shape) -> Vec<Gap> {
          trusted folders, changes only in the session home, which Ravel removes after the session",
         "repeat that change in Gemini CLI alone",
     ));
-    if shape.turn_handlers {
+    if shape.context_handlers {
         gaps.push(Gap::new(
             "hook_context_data",
             "Gemini CLI frames hook context as data inside <hook_context> and escapes its angle \
@@ -523,6 +591,31 @@ fn gemini_gaps(shape: Shape) -> Vec<Gap> {
          removes the session home after the session",
         "start a new session through Ravel",
     ));
+    if shape.question {
+        gaps.push(question_tool_offered(
+            "Gemini CLI",
+            "ask_user",
+            "in the interactive mode, and never in -p or ACP",
+        ));
+    }
+    if shape.reply {
+        gaps.push(Gap::new(
+            "transcript_comments_removed",
+            "Gemini CLI removes HTML comments from each text in its transcript, so texts holds \
+             each text without them",
+            "a handler that needs the comments reads reply, which holds every text of the turn \
+             on Gemini CLI",
+        ));
+    }
+    if shape.question {
+        gaps.push(Gap::new(
+            "delegate_question_unmarked",
+            "the payload of a question in a delegate does not mark the delegate, so delegateId \
+             is null",
+            "a handler treats a question with a null delegateId as one that may come from a \
+             delegate",
+        ));
+    }
     gaps
 }
 
@@ -728,6 +821,7 @@ fn codex_label(native: &str) -> &'static str {
         "SessionStart" => "session_start",
         "SubagentStart" => "subagent_start",
         "UserPromptSubmit" => "user_prompt_submit",
+        "PreToolUse" => "pre_tool_use",
         "PostToolUse" => "post_tool_use",
         "Stop" => "stop",
         "SubagentStop" => "subagent_stop",
@@ -1011,7 +1105,56 @@ mod tests {
         );
         assert!(hooks[0].skills.is_empty());
         assert_eq!(hooks[1].skills, ["a:one"]);
+        assert_eq!(
+            hooks.iter().map(|hook| hook.blocks).collect::<Vec<_>>(),
+            [false, false, true]
+        );
         assert!(super::hooks(Channel::Prompt, &[("a:one", &one)]).is_empty());
+    }
+
+    /// A skill whose only handler is `question` gives the hook of the
+    /// question tool on each harness, with its matcher, and no other hook of
+    /// a skill, so no other tool reaches the handler.
+    #[test]
+    fn a_question_handler_gives_the_hook_of_the_question_tool_alone() {
+        let ask = facts(vec![Hook {
+            event: "question",
+            handler: Handler::Run {
+                argv: vec!["ask".to_owned()],
+                timeout_ms: 1_000,
+            },
+        }]);
+        for (channel, expected) in [
+            (
+                Channel::ClaudeCode,
+                vec![
+                    ("delegate-start", "SubagentStart", None),
+                    ("question", "PreToolUse", Some("AskUserQuestion")),
+                ],
+            ),
+            (
+                Channel::Codex,
+                vec![
+                    ("delegate-start", "SubagentStart", None),
+                    ("question", "PreToolUse", Some("request_user_input")),
+                ],
+            ),
+            (
+                Channel::GeminiCli,
+                vec![("question", "BeforeTool", Some("^ask_user$"))],
+            ),
+        ] {
+            let hooks = hooks(channel, &[("a:ask", &ask)]);
+            let shown: Vec<_> = hooks
+                .iter()
+                .map(|hook| (hook.event, hook.native, hook.matcher))
+                .collect();
+            assert_eq!(shown, expected, "{channel:?}");
+            assert!(hooks.last().unwrap().blocks, "{channel:?}");
+        }
+        let hash = codex_trust_hash("PreToolUse", Some("request_user_input"), "/bin/ravel", 6);
+        assert!(hash.starts_with("sha256:"), "{hash}");
+        assert_eq!(codex_label("PreToolUse"), "pre_tool_use");
     }
 
     #[test]
@@ -1022,6 +1165,7 @@ mod tests {
             matcher: Some("Write|Edit|NotebookEdit"),
             skills: vec!["a:one".to_owned()],
             timeout_ms: 7_500,
+            blocks: false,
         }];
         let settings: Value =
             serde_json::from_str(&claude_settings("/bin/ravel", "/r/delivery.json", &hooks))
@@ -1063,9 +1207,12 @@ mod tests {
             description_chars: 40,
             handlers: true,
             after_write: true,
+            question: true,
+            reply: true,
             ..Shape::default()
         });
-        assert_eq!(full.len(), 8, "{full:?}");
+        assert_eq!(full.len(), 10, "{full:?}");
+        assert_eq!(full[8..], ["question_tool_offered", "transcript_lag"]);
         let budget = gaps(
             Channel::ClaudeCode,
             Shape {
@@ -1145,6 +1292,7 @@ mod tests {
                 matcher: None,
                 skills: Vec::new(),
                 timeout_ms: 5_000,
+                blocks: false,
             },
             NativeHook {
                 event: "after-write",
@@ -1152,6 +1300,7 @@ mod tests {
                 matcher: Some("apply_patch"),
                 skills: vec!["a:one".to_owned()],
                 timeout_ms: 7_500,
+                blocks: false,
             },
         ];
         let options = codex_options("/bin/ravel", "/r/delivery.json", "P \"1\"\n", &hooks);
@@ -1215,11 +1364,20 @@ mod tests {
             description_chars: 4,
             handlers: true,
             after_write: true,
+            question: true,
+            reply: true,
             ..Shape::default()
         });
         assert_eq!(full[1], "after_write_shell");
-        assert_eq!(full.last(), Some(&"native_skills_only"));
-        assert_eq!(full.len(), 9, "{full:?}");
+        assert_eq!(
+            full[8..],
+            [
+                "native_skills_only",
+                "question_tool_offered",
+                "block_message_spill"
+            ]
+        );
+        assert_eq!(full.len(), 11, "{full:?}");
         assert_eq!(full_support(Channel::Codex, true).unwrap()["given"], true);
         assert!(full_support(Channel::Codex, false).is_none());
     }
@@ -1242,9 +1400,13 @@ mod tests {
             assert!(gemini.carries(&inject(event)), "{event}");
             assert!(!gemini.carries(&run(event)), "{event}");
         }
-        for event in ["prompt", "after-write", "reply"] {
+        for event in ["prompt", "after-write", "question", "reply"] {
             assert!(gemini.carries(&run(event)), "{event}");
         }
+        for channel in [Channel::ClaudeCode, Channel::Codex] {
+            assert!(channel.carries(&run("question")));
+        }
+        assert!(!Channel::Prompt.carries(&run("question")));
         assert!(!gemini.carries(&run("delegate-reply")));
         let route = Route::Harness {
             entry: "g",
@@ -1337,14 +1499,35 @@ mod tests {
         let full = codes(Shape {
             handlers: true,
             after_write: true,
+            question: true,
+            reply: true,
             turn_handlers: true,
+            context_handlers: true,
             context_injects: true,
             ..Shape::default()
         });
         assert_eq!(full[..2], ["hooks_turned_off", "after_write_shell"]);
         assert!(full.contains(&"hook_context_data"), "{full:?}");
         assert!(full.contains(&"inject_every_agent"), "{full:?}");
-        assert_eq!(full.len(), 10, "{full:?}");
+        assert_eq!(
+            full[10..],
+            [
+                "question_tool_offered",
+                "transcript_comments_removed",
+                "delegate_question_unmarked"
+            ]
+        );
+        assert_eq!(full.len(), 13, "{full:?}");
+        // A skill whose only handler is question turns hooks on, but it adds
+        // no hook context.
+        let question = codes(Shape {
+            handlers: true,
+            question: true,
+            turn_handlers: true,
+            ..Shape::default()
+        });
+        assert_eq!(question[0], "hooks_turned_off");
+        assert!(!question.contains(&"hook_context_data"), "{question:?}");
         let support = full_support(Channel::GeminiCli, true).unwrap();
         assert_eq!(support["given"], true);
         assert!(

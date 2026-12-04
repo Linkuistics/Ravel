@@ -426,7 +426,8 @@ fn a_claude_code_route_delivers_natively_and_runs_the_hooks_of_its_applied_skill
         json!({
             "schemaVersion": 1, "event": "session-start", "skill": "antony:rules",
             "skillDirectory": skill_directory, "harness": "claude-code", "sessionId": "s1",
-            "delegateId": null, "source": "resume", "cwd": cwd, "paths": [], "reply": null,
+            "delegateId": null, "source": "resume", "cwd": cwd, "paths": [], "questions": null, "reply": null, "texts": null,
+            "afterBlock": null,
             "model": "opus",
         })
     );

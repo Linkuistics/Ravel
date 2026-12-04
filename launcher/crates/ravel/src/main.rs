@@ -66,8 +66,8 @@ fn main() -> ExitCode {
 
     let matches = match Cli::command().try_get_matches_from(&arguments) {
         Ok(matches) => matches,
-        // A hook never blocks the harness, so a hook command line that does
-        // not parse ends with status 0 and no output
+        // A broken hook never stops the harness, so a hook command line that
+        // does not parse ends with status 0, no output and no block
         // (docs/specs/skill-discovery.md#ravel-skills-hook).
         Err(error)
             if !matches!(

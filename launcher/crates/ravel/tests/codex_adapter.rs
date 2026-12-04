@@ -478,7 +478,8 @@ fn a_codex_route_delivers_natively_and_runs_the_hooks_of_its_applied_skills() {
         json!({
             "schemaVersion": 1, "event": "session-start", "skill": "antony:rules",
             "skillDirectory": skill_directory, "harness": "codex", "sessionId": "s1",
-            "delegateId": null, "source": "clear", "cwd": cwd, "paths": [], "reply": null,
+            "delegateId": null, "source": "clear", "cwd": cwd, "paths": [], "questions": null, "reply": null, "texts": null,
+            "afterBlock": null,
             "model": "gpt-5.5",
         })
     );
@@ -577,7 +578,7 @@ fn a_codex_route_delivers_natively_and_runs_the_hooks_of_its_applied_skills() {
         "  mode: native, through the channels of Codex\n",
         "  applied skills, through the developer message: antony:rules\n",
         "  argument 6: \"developer_instructions=<skill-text>\"\n",
-        "  hook: after-write as the native event PostToolUse, for antony:rules\n",
+        "  hook: after-write as the native event PostToolUse with the matcher apply_patch, for antony:rules\n",
         "  full skill support: yes, because the adapter codex carries every handler",
         "  gap native_skills_only: ",
     ] {

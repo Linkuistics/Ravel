@@ -319,7 +319,8 @@ fn hooks_show_by_event_and_handler_and_a_broken_hook_is_invalid() {
     fixture.owner(
         "me/notes/SKILL.md",
         "---\ndescription: House rules.\nhooks:\n  session-start:\n    inject: rules/summary.md\n  \
-         after-write:\n    run: [scripts/check, write]\n    timeoutMs: 2000\n---\n",
+         after-write:\n    run: [scripts/check, write]\n    timeoutMs: 2000\n  question:\n    \
+         run: [scripts/check, question]\n---\n",
     );
     fixture.owner("me/notes/rules/summary.md", "The summary.\n");
     executable(&fixture.owner("me/notes/scripts/check", "#!/bin/sh\n"));
@@ -332,6 +333,11 @@ fn hooks_show_by_event_and_handler_and_a_broken_hook_is_invalid() {
         "---\ndescription: d\nhooks:\n  reply:\n    inject: a.md\n---\n",
     );
     fixture.owner("me/reply-inject/a.md", "a\n");
+    fixture.owner(
+        "me/question-inject/SKILL.md",
+        "---\ndescription: d\nhooks:\n  question:\n    inject: a.md\n---\n",
+    );
+    fixture.owner("me/question-inject/a.md", "a\n");
     fixture.owner(
         "me/unknown-event/SKILL.md",
         "---\ndescription: d\nhooks:\n  finish:\n    run: [x]\n---\n",
@@ -352,12 +358,16 @@ fn hooks_show_by_event_and_handler_and_a_broken_hook_is_invalid() {
         skill(&report, "me:notes")["hooks"],
         json!([
             {"event": "session-start", "inject": "rules/summary.md"},
-            {"event": "after-write", "run": ["scripts/check", "write"], "timeoutMs": 2000},
+            {"event": "after-write", "run": ["scripts/check", "write"], "timeoutMs": 2000,
+             "blocks": false},
+            {"event": "question", "run": ["scripts/check", "question"], "timeoutMs": 10000,
+             "blocks": true},
         ])
     );
     for (identifier, reason) in [
         ("me:file-hooks", "file skill with hooks"),
         ("me:reply-inject", "adds no context"),
+        ("me:question-inject", "adds no context"),
         ("me:unknown-event", "unknown event"),
         ("me:missing-program", "does not exist"),
         ("me:plain-program", "no executable bit"),
@@ -375,6 +385,12 @@ fn hooks_show_by_event_and_handler_and_a_broken_hook_is_invalid() {
     );
     assert!(
         text.contains("    hook: after-write run scripts/check write (timeout 2000 ms)\n"),
+        "{text}"
+    );
+    assert!(
+        text.contains(
+            "    hook: question run scripts/check question (timeout 10000 ms, can block)\n"
+        ),
         "{text}"
     );
 }

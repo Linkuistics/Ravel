@@ -827,8 +827,8 @@ fn check_hooks(identifier: &str, facts: &Facts, route: Route<'_>) -> Result<(), 
     let carrier = match (route, channel) {
         (Route::Harness { entry, .. }, Channel::GeminiCli) => format!(
             "the harness entry {entry:?} has the adapter gemini-cli, which carries inject on \
-             session-start and delegate-start and every handler of prompt, after-write and \
-             reply, but no other handler, because Gemini CLI has no compaction source of \
+             session-start and delegate-start and every handler of prompt, after-write, \
+             question and reply, but no other handler, because Gemini CLI has no compaction source of \
              SessionStart and no delegate event"
         ),
         (Route::Harness { entry, adapter }, _) => format!(

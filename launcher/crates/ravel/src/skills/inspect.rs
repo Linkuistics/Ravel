@@ -406,8 +406,9 @@ fn hook_text(hook: &Hook) -> String {
     match &hook.handler {
         Handler::Inject(path) => format!("{} inject {path}", hook.event),
         Handler::Run { argv, timeout_ms } => {
+            let blocks = if hook.can_block() { ", can block" } else { "" };
             format!(
-                "{} run {} (timeout {timeout_ms} ms)",
+                "{} run {} (timeout {timeout_ms} ms{blocks})",
                 hook.event,
                 argv.join(" ")
             )
@@ -620,8 +621,11 @@ fn origin_key(origin: super::form::Origin) -> &'static str {
 fn hook_json(hook: &Hook) -> Value {
     match &hook.handler {
         Handler::Inject(path) => json!({"event": hook.event, "inject": path}),
-        Handler::Run { argv, timeout_ms } => {
-            json!({"event": hook.event, "run": argv, "timeoutMs": timeout_ms})
-        }
+        Handler::Run { argv, timeout_ms } => json!({
+            "event": hook.event,
+            "run": argv,
+            "timeoutMs": timeout_ms,
+            "blocks": hook.can_block(),
+        }),
     }
 }

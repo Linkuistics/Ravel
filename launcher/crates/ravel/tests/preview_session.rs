@@ -252,7 +252,8 @@ fn a_harness_route_shows_each_section_and_launches_nothing() {
     assert_eq!(json["delivery"]["parts"][1]["channel"], "session plugins");
     assert_eq!(
         json["delivery"]["hooks"],
-        json!([{"event": "delegate-start", "native": "SubagentStart", "skills": []}])
+        json!([{"event": "delegate-start", "native": "SubagentStart", "matcher": null,
+                "skills": [], "blocks": false}])
     );
     assert_eq!(json["delivery"]["fullSkillSupport"], Value::Null);
     let generated = json["delivery"]["generatedFiles"].as_array().unwrap();

@@ -407,7 +407,9 @@ impl<'a> Preview<'a> {
                     "hooks": delivered.hooks.iter().map(|hook| json!({
                         "event": hook.event,
                         "native": hook.native,
+                        "matcher": hook.matcher,
                         "skills": hook.skills,
+                        "blocks": hook.blocks,
                     })).collect::<Vec<_>>(),
                     "fullSkillSupport": self.full_support(),
                 })
@@ -594,9 +596,18 @@ impl<'a> Preview<'a> {
                     } else {
                         hook.skills.join(", ")
                     };
+                    let matcher = hook
+                        .matcher
+                        .map(|matcher| format!(" with the matcher {matcher}"))
+                        .unwrap_or_default();
+                    let blocks = if hook.blocks {
+                        ", with a handler that can block"
+                    } else {
+                        ""
+                    };
                     let _ = writeln!(
                         text,
-                        "  hook: {} as the native event {}, for {skills}",
+                        "  hook: {} as the native event {}{matcher}, for {skills}{blocks}",
                         hook.event, hook.native
                     );
                 }

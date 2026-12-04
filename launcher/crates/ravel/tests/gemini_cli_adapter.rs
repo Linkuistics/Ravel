@@ -471,7 +471,8 @@ fn a_gemini_cli_route_delivers_natively_in_a_session_home_and_runs_its_hooks() {
             "schemaVersion": 1, "event": "after-write", "skill": "antony:gem",
             "skillDirectory": skill_directory, "harness": "gemini-cli", "sessionId": "s1",
             "delegateId": null, "source": null, "cwd": cwd,
-            "paths": [format!("{cwd}/notes.md")], "reply": null, "model": null,
+            "paths": [format!("{cwd}/notes.md")], "questions": null, "reply": null, "texts": null,
+            "afterBlock": null, "model": null,
         })
     );
     assert_eq!(object("reply")["reply"], "Done.");
@@ -578,7 +579,7 @@ fn a_gemini_cli_route_delivers_natively_in_a_session_home_and_runs_its_hooks() {
     for line in [
         "  mode: native, through the channels of Gemini CLI\n",
         "  applied skills, through the extension context file: antony:gem\n",
-        "  hook: after-write as the native event AfterTool, for antony:gem\n",
+        "  hook: after-write as the native event AfterTool with the matcher write_file|replace, for antony:gem\n",
         "  full skill support: yes, because the adapter gemini-cli carries every handler",
         "  gap extension_context_omitted: ",
         "  gap agents_skills_unloaded: ",

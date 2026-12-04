@@ -18,16 +18,23 @@ pub const TIMEOUT_MIN_MS: i64 = 1_000;
 pub const TIMEOUT_MAX_MS: i64 = 60_000;
 pub const TIMEOUT_DEFAULT_MS: i64 = 10_000;
 
-/// The six portable events, in the order of the spec, and whether a handler
+/// The seven portable events, in the order of the spec, and whether a handler
 /// of each adds context.
-pub const EVENTS: [(&str, bool); 6] = [
+pub const EVENTS: [(&str, bool); 7] = [
     ("session-start", true),
     ("delegate-start", true),
     ("prompt", true),
     ("after-write", true),
+    ("question", false),
     ("reply", false),
     ("delegate-reply", false),
 ];
+
+/// Whether a `run` handler of `event` can block it: `question` and `reply`
+/// (docs/specs/skill-discovery.md#blocks).
+pub fn blocks(event: &str) -> bool {
+    matches!(event, "question" | "reply")
+}
 
 /// The keys of the form. Every other key has no effect.
 const KEYS: [&str; 3] = ["description", "hooks", "name"];
@@ -81,6 +88,14 @@ pub enum Handler {
 pub struct Hook {
     pub event: &'static str,
     pub handler: Handler,
+}
+
+impl Hook {
+    /// Whether the handler can block its event: a `run` handler of
+    /// `question` or `reply`. An `inject` handler never blocks.
+    pub fn can_block(&self) -> bool {
+        blocks(self.event) && matches!(self.handler, Handler::Run { .. })
+    }
 }
 
 /// What a hook needs of a file of the skill.
@@ -523,8 +538,8 @@ mod tests {
     fn valid_hooks_are_read_in_their_order() {
         let facts = read_dir_skill(
             "---\ndescription: d\nhooks:\n  session-start:\n    inject: rules/summary.md\n  \
-             after-write:\n    run: [scripts/check, write]\n    timeoutMs: 1000\n  reply:\n    \
-             run: [scripts/log]\n---\n",
+             after-write:\n    run: [scripts/check, write]\n    timeoutMs: 1000\n  question:\n    \
+             run: [scripts/ask]\n  reply:\n    run: [scripts/log]\n---\n",
         );
         assert!(facts.problems.is_empty(), "{:?}", facts.problems);
         assert_eq!(
@@ -542,6 +557,13 @@ mod tests {
                     }
                 },
                 Hook {
+                    event: "question",
+                    handler: Handler::Run {
+                        argv: vec!["scripts/ask".into()],
+                        timeout_ms: TIMEOUT_DEFAULT_MS
+                    }
+                },
+                Hook {
                     event: "reply",
                     handler: Handler::Run {
                         argv: vec!["scripts/log".into()],
@@ -550,6 +572,8 @@ mod tests {
                 },
             ]
         );
+        let blocking: Vec<bool> = facts.hooks.iter().map(Hook::can_block).collect();
+        assert_eq!(blocking, [false, false, true, true]);
     }
 
     #[test]
@@ -563,6 +587,7 @@ mod tests {
         assert!(file.problems[0].contains("file skill with hooks"));
         for (hooks, what) in [
             ("reply:\n    inject: a.md", "adds no context"),
+            ("question:\n    inject: a.md", "adds no context"),
             ("delegate-reply:\n    inject: a.md", "adds no context"),
             ("finish:\n    run: [a]", "unknown event"),
             ("prompt:\n    inject: a.md\n    run: [a]", "exactly one"),

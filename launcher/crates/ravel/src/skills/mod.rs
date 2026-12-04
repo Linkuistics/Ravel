@@ -30,6 +30,7 @@ mod preamble;
 mod publication_tests;
 pub mod settings;
 mod snapshot;
+mod turn;
 pub mod watch;
 
 use std::borrow::Cow;

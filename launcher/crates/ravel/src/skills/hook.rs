@@ -4,9 +4,11 @@
 //! It reads the native payload of the harness on standard input, builds the
 //! hook object of the form, and runs each handler of the event in the order
 //! of `applied`. It joins the contexts with one blank line between them and
-//! writes them in the native output of the adapter. A hook never blocks: a
-//! missing record, a malformed payload and a failing handler add nothing, and
-//! the exit status is always 0.
+//! writes them in the native output of the adapter. For `question` and
+//! `reply`, it joins the blocks of the handlers into one message and writes
+//! the native block of the adapter (docs/specs/skill-discovery.md#blocks).
+//! A missing record, a malformed payload and a failing handler add nothing
+//! and block nothing, and the exit status is always 0.
 
 use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
 use std::os::unix::process::CommandExt as _;
@@ -19,6 +21,7 @@ use serde_json::{Value, json};
 
 use super::form::{EVENTS, INJECT_CHARS};
 use super::native::{self, Channel};
+use super::turn::{self, Turn};
 
 /// The bound of the native payload on standard input.
 const PAYLOAD_BYTES: u64 = 8 * 1024 * 1024;
@@ -26,6 +29,14 @@ const PAYLOAD_BYTES: u64 = 8 * 1024 * 1024;
 const RECORD_BYTES: u64 = super::delivery::RECORD_BYTES;
 /// The bound of the context that one handler adds, in characters.
 const CONTEXT_CHARS: usize = 10_000;
+/// The bound of the message of one block, in characters.
+const BLOCK_CHARS: usize = 10_000;
+/// Ravel's line before the messages of a blocked question.
+pub const QUESTION_LINE: &str = "Ravel: an applied skill blocked this question.";
+/// Ravel's line before the messages of a blocked reply. Gemini CLI records
+/// the message of a block as a user record, and this line marks it
+/// (docs/specs/skill-discovery.md#a-block-on-gemini-cli).
+pub const REPLY_LINE: &str = "Ravel: an applied skill held the end of this turn.";
 /// The bytes at the end of a Claude Code transcript that the command reads to
 /// find the model of a reply.
 const TRANSCRIPT_TAIL_BYTES: u64 = 1024 * 1024;
@@ -64,12 +75,29 @@ fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option
         _ => return None,
     };
     let &(event, adds_context) = EVENTS.iter().find(|(name, _)| *name == event)?;
+    let blocks = super::form::blocks(event);
     let payload: Value = serde_json::from_slice(payload).ok()?;
     let payload = payload.as_object()?;
+    // The matcher selects the question tool. A payload of another tool never
+    // reaches a handler of `question`.
+    if event == "question"
+        && let Some(tool) = payload.get("tool_name").and_then(Value::as_str)
+        && Some(tool) != question_tool(channel)
+    {
+        return None;
+    }
     let record = read_record(delivery)?;
-    let base = hook_object(channel, event, payload);
+    let mut base = hook_object(channel, event, payload);
+    // Each handler of `reply` receives the same `texts` and `afterBlock`,
+    // so the command reads the transcript once, before the handlers run.
+    let turn = (event == "reply").then(|| turn::read(channel, payload));
+    if let Some(Turn { texts, after_block }) = &turn {
+        base["texts"] = texts.as_ref().map_or(Value::Null, |texts| json!(texts));
+        base["afterBlock"] = json!(after_block);
+    }
 
     let mut contexts = Vec::new();
+    let mut messages: Vec<(String, String)> = Vec::new();
     if event == "delegate-start" {
         let path = delivery.to_str()?;
         contexts.push(native::delegate_preamble(path));
@@ -89,6 +117,13 @@ fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option
         let mut object = base.clone();
         object["skill"] = json!(skill);
         object["skillDirectory"] = directory;
+        let member = if adds_context {
+            Some(("context", CONTEXT_CHARS))
+        } else if blocks {
+            Some(("block", BLOCK_CHARS))
+        } else {
+            None
+        };
         let added = if let Some(file) = handler["inject"].as_str() {
             inject(Path::new(file))
         } else if let Some(argv) = handler["run"].as_array() {
@@ -97,14 +132,24 @@ fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option
                 .as_u64()
                 .unwrap_or(super::form::TIMEOUT_DEFAULT_MS as u64);
             argv.and_then(|argv| {
-                run_handler(&argv, &object, Duration::from_millis(timeout), adds_context)
+                run_handler(&argv, &object, Duration::from_millis(timeout), member)
             })
         } else {
             None
         };
-        if adds_context && let Some(text) = added {
-            contexts.push(text);
+        match added {
+            Some(text) if adds_context => contexts.push(text),
+            Some(text) if blocks => messages.push((skill.to_owned(), text)),
+            _ => {}
         }
+    }
+    if blocks {
+        // Ravel lets one block of `reply` act in each turn. After a block,
+        // each handler still runs, and Ravel ignores each block.
+        if messages.is_empty() || turn.is_some_and(|turn| turn.after_block) {
+            return None;
+        }
+        return Some(native_block(channel, event, &messages));
     }
     if !adds_context || contexts.is_empty() {
         return None;
@@ -119,6 +164,56 @@ fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option
             }
         })
     ))
+}
+
+/// The question tool of the harness of `channel`, which the matcher of
+/// `question` names (docs/specs/skill-discovery.md#hooks-on-each-harness).
+fn question_tool(channel: Channel) -> Option<&'static str> {
+    match channel {
+        Channel::ClaudeCode => Some("AskUserQuestion"),
+        Channel::Codex => Some("request_user_input"),
+        Channel::GeminiCli => Some("ask_user"),
+        Channel::Prompt => None,
+    }
+}
+
+/// The one message of a block: Ravel's line, then each message after a line
+/// that holds its skill identifier, in the order of `applied`.
+pub fn block_message(event: &str, messages: &[(String, String)]) -> String {
+    let mut message = if event == "question" {
+        QUESTION_LINE
+    } else {
+        REPLY_LINE
+    }
+    .to_owned();
+    for (skill, text) in messages {
+        message.push_str("\n\n");
+        message.push_str(skill);
+        message.push('\n');
+        message.push_str(text);
+    }
+    message
+}
+
+/// The native block of `event` on `channel`, with the joined message
+/// (docs/specs/skill-discovery.md, "The native block of each event"). A
+/// denial of `PreToolUse` on Claude Code and Codex names its event in
+/// `hookSpecificOutput`. A `Stop` block of Claude Code and Codex, and each
+/// block of Gemini CLI, is a top-level `decision` with its `reason`.
+fn native_block(channel: Channel, event: &str, messages: &[(String, String)]) -> String {
+    let message = block_message(event, messages);
+    let output = match (channel, event) {
+        (Channel::ClaudeCode | Channel::Codex, "question") => json!({
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "deny",
+                "permissionDecisionReason": message,
+            }
+        }),
+        (Channel::GeminiCli, _) => json!({"decision": "deny", "reason": message}),
+        _ => json!({"decision": "block", "reason": message}),
+    };
+    format!("{output}\n")
 }
 
 fn read_record(path: &Path) -> Option<Value> {
@@ -194,6 +289,11 @@ fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, 
             .collect(),
         _ => Vec::new(),
     };
+    let questions = if event == "question" {
+        questions(channel, input)
+    } else {
+        Value::Null
+    };
     let reply = match (event, channel) {
         ("reply", Channel::GeminiCli) => text("prompt_response"),
         ("reply" | "delegate-reply", _) => text("last_assistant_message"),
@@ -216,9 +316,65 @@ fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, 
         "source": source,
         "cwd": cwd,
         "paths": paths,
+        "questions": questions,
         "reply": reply,
+        "texts": Value::Null,
+        "afterBlock": Value::Null,
         "model": model,
     })
+}
+
+/// The questions of a call of the question tool, in the form's shape
+/// (docs/specs/skill-discovery.md#the-question-event). Each harness passes
+/// them as `tool_input.questions`. Only Claude Code gives an option a
+/// `preview`. A question without options gives an empty array. A malformed
+/// question makes the field `null`, as a field that the harness does not
+/// supply.
+fn questions(channel: Channel, input: Option<&Value>) -> Value {
+    let Some(items) = input
+        .and_then(|input| input.get("questions"))
+        .and_then(Value::as_array)
+    else {
+        return Value::Null;
+    };
+    let text = |value: &Value, name: &str| -> Value {
+        value
+            .get(name)
+            .and_then(Value::as_str)
+            .map_or(Value::Null, |text| json!(text))
+    };
+    let mut questions = Vec::with_capacity(items.len());
+    for item in items {
+        let Some(question) = item.get("question").and_then(Value::as_str) else {
+            return Value::Null;
+        };
+        let mut options = Vec::new();
+        for option in item
+            .get("options")
+            .and_then(Value::as_array)
+            .map_or(&[][..], Vec::as_slice)
+        {
+            let Some(label) = option.get("label").and_then(Value::as_str) else {
+                return Value::Null;
+            };
+            let preview = if channel == Channel::ClaudeCode {
+                text(option, "preview")
+            } else {
+                Value::Null
+            };
+            options.push(json!({
+                "label": label,
+                "description": text(option, "description"),
+                "preview": preview,
+            }));
+        }
+        questions.push(json!({
+            "header": text(item, "header"),
+            "question": question,
+            "options": options,
+        }));
+    }
+    json!(questions)
 }
 
 /// The model of the last assistant entry in the tail of the transcript of a
@@ -301,14 +457,16 @@ fn inject(path: &Path) -> Option<String> {
 }
 
 /// Run one `run` handler with the hook object on standard input, in the
-/// working directory of the event, in a process group of its own. It adds
-/// the member `context` of its output, or nothing: a status other than 0,
-/// a timeout or any other output adds nothing.
+/// working directory of the event, in a process group of its own. `member`
+/// names the one member of its output that counts, `context` or `block`,
+/// and the most characters of its string; `None` reads no output. The
+/// handler adds that string, or nothing: a status other than 0, a timeout or
+/// any other output adds nothing and blocks nothing.
 fn run_handler(
     argv: &[&str],
     object: &Value,
     timeout: Duration,
-    adds_context: bool,
+    member: Option<(&str, usize)>,
 ) -> Option<String> {
     let (program, args) = argv.split_first()?;
     let cwd = object["cwd"].as_str().unwrap_or_default();
@@ -363,7 +521,8 @@ fn run_handler(
     let _ = child.wait();
     let _ = writer.join();
     let (status, output) = (status?, output?);
-    if !status.success() || !adds_context || output.len() as u64 > OUTPUT_BYTES {
+    let (member, chars) = member?;
+    if !status.success() || output.len() as u64 > OUTPUT_BYTES {
         return None;
     }
     if output.iter().all(u8::is_ascii_whitespace) {
@@ -374,8 +533,9 @@ fn run_handler(
     if object.len() != 1 {
         return None;
     }
-    let context = object.get("context")?.as_str()?;
-    (context.chars().count() <= CONTEXT_CHARS).then(|| context.to_owned())
+    let text = object.get(member)?.as_str()?;
+    let count = text.chars().count();
+    (count <= chars && (member == "context" || count > 0)).then(|| text.to_owned())
 }
 
 #[cfg(test)]
@@ -550,6 +710,84 @@ mod tests {
         );
         assert_eq!(reply["reply"], "ok");
         assert_eq!(reply["delegateId"], "d2");
+    }
+
+    #[test]
+    fn the_questions_of_each_harness_take_the_shape_of_the_form() {
+        let input = json!({"tool_input": {"questions": [
+            {"header": "Scope", "question": "Which scope?", "multiSelect": false, "id": "q1",
+             "type": "choice",
+             "options": [{"label": "All", "description": "Every file", "preview": "p"},
+                         {"label": "One"}]},
+            {"question": "Why?", "type": "text"}
+        ]}});
+        for channel in [Channel::ClaudeCode, Channel::Codex, Channel::GeminiCli] {
+            let object = hook_object(channel, "question", &payload(input.clone()));
+            let preview = if channel == Channel::ClaudeCode {
+                json!("p")
+            } else {
+                Value::Null
+            };
+            assert_eq!(
+                object["questions"],
+                json!([
+                    {"header": "Scope", "question": "Which scope?", "options": [
+                        {"label": "All", "description": "Every file", "preview": preview},
+                        {"label": "One", "description": null, "preview": null}]},
+                    {"header": null, "question": "Why?", "options": []}
+                ]),
+                "{channel:?}"
+            );
+            assert_eq!(object["texts"], Value::Null);
+            assert_eq!(object["afterBlock"], Value::Null);
+        }
+        // A malformed question makes the field null, and another event has
+        // no questions.
+        let broken = hook_object(
+            Channel::ClaudeCode,
+            "question",
+            &payload(json!({"tool_input": {"questions": [{"header": "h"}]}})),
+        );
+        assert_eq!(broken["questions"], Value::Null);
+        let other = hook_object(Channel::ClaudeCode, "reply", &payload(input));
+        assert_eq!(other["questions"], Value::Null);
+    }
+
+    #[test]
+    fn a_block_joins_the_messages_after_ravels_line_in_each_native_form() {
+        let messages = [
+            ("a:one".to_owned(), "Fix the question.".to_owned()),
+            ("b:two".to_owned(), "Shorter.".to_owned()),
+        ];
+        assert_eq!(
+            block_message("question", &messages),
+            "Ravel: an applied skill blocked this question.\n\na:one\nFix the question.\n\n\
+             b:two\nShorter."
+        );
+        let reply = block_message("reply", &messages[..1]);
+        assert!(reply.starts_with(REPLY_LINE), "{reply}");
+        let parse = |text: String| -> Value { serde_json::from_str(&text).unwrap() };
+        for channel in [Channel::ClaudeCode, Channel::Codex] {
+            let denial = parse(native_block(channel, "question", &messages));
+            assert_eq!(denial["hookSpecificOutput"]["hookEventName"], "PreToolUse");
+            assert_eq!(denial["hookSpecificOutput"]["permissionDecision"], "deny");
+            assert_eq!(
+                denial["hookSpecificOutput"]["permissionDecisionReason"],
+                block_message("question", &messages)
+            );
+            let block = parse(native_block(channel, "reply", &messages));
+            assert_eq!(
+                block,
+                json!({"decision": "block", "reason": block_message("reply", &messages)})
+            );
+        }
+        for event in ["question", "reply"] {
+            let denial = parse(native_block(Channel::GeminiCli, event, &messages));
+            assert_eq!(
+                denial,
+                json!({"decision": "deny", "reason": block_message(event, &messages)})
+            );
+        }
     }
 
     #[test]
