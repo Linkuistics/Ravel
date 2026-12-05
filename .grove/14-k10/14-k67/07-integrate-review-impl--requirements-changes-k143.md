@@ -27,4 +27,4 @@ findings that meet the agreed acceptance and material-risk threshold.
 ## Notes
 
 Keep the owner's approved decisions as the acceptance bar. This task's body
-identifies the review; the findings stay in the review's commit.
+identifies the review. The findings stay in the review's commit.
