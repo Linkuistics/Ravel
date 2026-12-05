@@ -99,3 +99,37 @@ own subagent. Compare each explanation with its record.
 No skill of this folder is screened, so the review judges the text alone.
 
 The integration, if the review cuts one, owns each correction.
+
+## Decisions (running log)
+
+**The findings belong to this review's commit.** The review compared the four
+original files at `2136d0de` with the four conversion commits and the cleanup
+at `d4ca6702`. It read each record of intended semantics and each proposal.
+It ran no test, build, lint, format or sentence checker, and it changed no
+skill, record or proposal.
+
+**Each skill had its own fresh reader.** Four subagents each received one
+cleaned-up skill directory and the shared clarity instructions. They also
+received the pinned Ravel descriptor and mandatory operating guidance. They
+received no original, semantic record, proposal or conclusion of the parent.
+Each directory held one file. All four readers returned an explanation and
+marked passages. Their reports are model judgments for a person, not evidence
+from a person.
+
+**One interaction earns integration.** The new statements about human input
+can turn the usual unattended path into an absolute restriction. Grove's
+common skill expressly lets any kind stop and ask a person. The commit
+records the passages, the consequence and the related semantic records.
+The integration must classify the finding against the agreed contract; it
+need not accept the review's reading. An intended change of permission belongs
+among the owner's proposals rather than in a cleanup.
+
+**The other marks do not create repair obligations.** The commit separates
+the inherited gaps, the five pending proposals and the dependencies that the
+fresh readers left unopened. The report judges all three axes and records
+the limits of the producer's verification evidence.
+
+**The handoff stays beside the review.** One integration before the research
+sitting lets that sitting use the reviewed cleanup. It serves the root's
+requirement for a consistent corpus with owner decisions on policy changes.
+The research node and its ancestors still contain live work, so no node closes.
