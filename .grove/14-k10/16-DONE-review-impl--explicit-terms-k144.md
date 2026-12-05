@@ -65,3 +65,37 @@ A wrong statement here reaches each of those cleanups.
 - The report labels axis 1 as judged by a model that reads for a person, by
   lesson L41.
 - The report gives findings and no fixes.
+
+## Decisions (running log)
+
+**The review is inspection-only.** The producer is commit `d5428f1e`, directly
+before this session's empty change. The review compares its complete diff,
+the three changed texts and their surrounding rules with the owner's recorded
+direction. It runs no test, build, lint or format command and edits no skill,
+production code or test code.
+
+**The clarity read is separate.** A fresh subagent receives the changed words
+reference and the changed clarity instructions, without the original text,
+the semantics record or the producer's conclusions. Its explanation is model
+evidence, not evidence from a person. The parent compares it with the contract.
+
+**Current prose is the evidence.** The graph project for this workspace is
+ready at generation `2026-12-05T06:06:03Z`. Coverage reports no recorded gap
+for the three changed texts and the lessons record, but their metadata has
+changed. Direct reads of the current files and the committed diff therefore
+supply the evidence. The root context map places the component glossaries;
+there is no root `CONTEXT.md`.
+
+**One interaction needs triage.** The fresh reader found that the new
+replacement rule and the existing instruction that the code's word wins give
+opposite answers for an unclear internal name in prose. This affects the
+owner's rule, rather than optional polish. The review records it as F1 in its
+commit description. The other marks concern inherited rules or the limits of
+reading one reference without its enclosing skill; they do not earn repairs
+in this change.
+
+**The handoff stays beside this review.** A single integration task will run
+before the research cleanup. It will triage this review's committed findings
+against the owner's rule and perform any necessary repair and verification.
+This directly serves the root brief's requirement for a reviewed, consistent
+skill corpus. No new policy sitting or additional review round is prescribed.
