@@ -22,7 +22,8 @@ more explicit word, and it does not add a definition. Lesson L132 of
 `launcher/docs/documentation-lessons.md` holds it. The task
 `explicit-terms-k141` applied it to the rule `domain-terms`, and the record
 states the rule after that change. The rule now reaches skill files, because
-a person reads them too.
+a person reads them too. The integration `explicit-terms-k145` then put the
+rule before the code's word, in `synonym-rotation`.
 
 ## Sources
 
@@ -425,9 +426,12 @@ advisory level, and it never fails a check on them.
   on a past conversation fails too. The test is the size of the audience: a
   term that the whole field knows and the docs define is not jargon.
 - **Name one thing with one word.** One word names one thing or one action in
-  the whole text. The word that the code uses wins. Two words for two
-  different things stay, and the text makes the difference clear. A quotation
-  and an identifier keep their own words.
+  the whole text. Among synonyms, the word that the code uses wins. In text
+  that a person reads, the preference for a more explicit word comes first. An
+  unclear word of the code gives way to a more explicit word, which the text
+  then uses every time. Two words for two different things stay, and the text
+  makes the difference clear. A quotation and an identifier keep their own
+  words.
 - **Admit a domain verb by three tests.** The field names the process with
   this verb. No common verb says the same thing as exactly. The text uses the
   verb as a verb, in its domain sense. Business or fashion verbs, such as

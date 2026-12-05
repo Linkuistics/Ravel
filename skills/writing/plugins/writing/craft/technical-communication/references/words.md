@@ -224,8 +224,12 @@ things. The same holds for actions.
 The checker knows groups of verbs that models often rotate, such as "start",
 "launch" and "begin". It keeps the first word that it meets and flags each later
 member of the group. It does not know nouns, so read for them. A related rule,
-`repeat-key-terms` in `descriptions.md`, says the same for adjacent sentences. The word that the code uses wins. When the code calls a thing `queue`,
-the text says "queue".
+`repeat-key-terms` in `descriptions.md`, says the same for adjacent sentences.
+
+To choose the one word among synonyms, use the word that the code uses. When
+the code calls a thing `queue`, the text says "queue". In text that a person
+reads, `domain-terms` decides first. When a more explicit word can replace an
+unclear word of the code, use the explicit word every time.
 
 When two words name two different things, keep both and make the difference clear.
 A quotation and an identifier keep their own words, because they are outside the
