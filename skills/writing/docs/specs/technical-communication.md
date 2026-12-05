@@ -196,7 +196,9 @@ the file in one locked write. A delegate's reply is one text.
 **The series changed with version 2.** Version 1 wrote one record for the last
 text of a turn. Version 2 began with the hooks of the writing sitting of
 4 December 2026. The record of the last text carries `last`, so the marked
-records follow the shape of version 1. The blocked stop acts on the writing
+records follow the shape of version 1. Version 1 wrote no record for a reply
+without prose words, so its series is the marked records with `words` above 0.
+The blocked stop acts on the writing
 itself, so the two series do not measure the same thing, also through the
 marked records.
 
@@ -204,9 +206,9 @@ marked records.
 |---|---|
 | `seq` | The position of this text among this agent's reply records in the file, from 1 |
 | `since_start` | The position since this agent's last start record, from 1. It equals `seq` when there is no start record. A start record of another agent does not reset it |
-| `last` | `true` for the record of the last text of the turn. A last text with no prose words writes no record, so no record of that turn carries the mark |
+| `last` | `true` for the record of the last text of the turn that the human sees |
 | `after_block` | `true` when a block of the stop came before the text in its turn. Such a text is a correction |
-| `words` | Prose words scored. An exempt reply is scored too |
+| `words` | Prose words scored. An exempt reply is scored too. A text of code alone has 0 |
 | `hard`, `advisory` | Counts of findings at each level |
 | `per_100` | Hard findings per 100 words, to one decimal place |
 | `rules` | A count for each rule identifier, at both levels |
@@ -232,8 +234,10 @@ change may carry the old name.
 
 **The log stores no reply text and no matched fragment**, and not the reason in
 an exemption marker. To judge a false alarm, the human runs the checker on the
-reply again. A reply with no prose words writes no record, and a reply that
-only holds code and an `exempt` marker has no prose words.
+reply again. Each text that the human sees gets a record, as the owner
+decided in question 7 of the writing sitting. A text of code alone, or of code
+and an `exempt` marker, has 0 words and a `per_100` of 0.0. Only an empty
+text, or a text of white space alone, writes no record.
 
 **The writer** is the checker. It takes an exclusive `flock` on the session's
 file, counts the earlier records, appends one line and releases the lock. It
@@ -428,16 +432,21 @@ Advisory findings never reach the gate's message.
 **The check on diagram labels.** For a diagram source, the core reads only the
 text in the boxes and on the arrows. It also reads each fenced `d2` or
 `mermaid` block of a prose document, because a page shows that block as a
-diagram. The text of a box is its label, or its key when it has no label.
+diagram. The text of a box is its label, or its key when it has no label. In
+D2, a box without its own label shows the label of the last class that it
+applies. A class definition alone shows nothing.
 
 Each task handle and option code there is a finding, whatever the level of
 `coded-reference`. A symbol and a code span do not count. The findings join the
 gate's message, with a line that asks for plain words. These findings are the
 one exception to the rule that advisory findings never reach the gate.
 
-The reader of labels knows the syntax of D2, and of a Mermaid flowchart and a
-sequence diagram. In any other kind of Mermaid diagram, it reads each quoted
-string, each bracketed text and each text after a colon. The writing sitting
+The reader of labels knows the syntax of D2, and of a Mermaid flowchart, a
+sequence diagram and a state diagram. A quoted flowchart label ends at its
+closing quote, so a bracket inside the quotes does not end the box. A state
+shows its name, unless a description, an alias or the shape of a choice, a
+fork or a join replaces it. In any other kind of Mermaid diagram, the reader
+reads each quoted string, each bracketed text and each text after a colon. The writing sitting
 decided the check on 4 December 2026, and the owner's words were "diagrams I
 read stay plain".
 

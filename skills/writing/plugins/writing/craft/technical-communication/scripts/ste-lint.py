@@ -1335,30 +1335,31 @@ def log_start(harness, session, agent, source):
 
 def score_reply(text):
     """Score one reply. Returns the scoring fields of a reply record, or None
-    when the reply has no prose words."""
-    result = analyse(text, "<reply>", "auto", reply=True)
-    if not result["words"]:
+    when the reply is empty or holds only white space. A reply of code alone
+    scores 0 words and 0 findings."""
+    if not text.strip():
         return None
+    result = analyse(text, "<reply>", "auto", reply=True)
     rules = {}
     for finding in result["findings"]:
         rules[finding["rule"]] = rules.get(finding["rule"], 0) + 1
     hard = sum(1 for f in result["findings"] if f["level"] == HARD)
+    per_100 = round(hard * 100 / result["words"], 1) if result["words"] else 0.0
     return {"words": result["words"], "hard": hard,
-            "advisory": len(result["findings"]) - hard,
-            "per_100": round(hard * 100 / result["words"], 1),
+            "advisory": len(result["findings"]) - hard, "per_100": per_100,
             "rules": dict(sorted(rules.items())), "exempt": result["exempt"]}
 
 
 def log_turn(texts, harness, session, agent, model, after_block=False):
     """Score each text of a turn and append one reply record for each text
-    with prose words, in one locked write. The record of the last text carries
-    `last`, so an analysis can follow the series of version 1. `after_block`
-    says whether a block came before the texts. Returns True when written."""
-    final = len(texts) - 1
-    scored = [(index == final, score_reply(text)) for index, text in enumerate(texts)]
-    scored = [(last, score) for last, score in scored if score is not None]
-    if not scored:
+    that the human sees, in one locked write. Only an empty text, or a text of
+    white space alone, gets no record. The record of the last text that the
+    human sees carries `last`. `after_block` says whether the stop held the
+    end of the turn before these texts. Returns True when written."""
+    scores = [score for score in map(score_reply, texts) if score is not None]
+    if not scores:
         return False
+    scored = [(index == len(scores) - 1, score) for index, score in enumerate(scores)]
     digest = checker_digest()
     agent = agent or None
 
@@ -1549,9 +1550,11 @@ D2_BLOCK_STRING = re.compile(r"(\|+`*)\s*([A-Za-z0-9_+-]*)\s?(.*)$")
 D2_PROSE_TAGS = {"", "md", "markdown"}
 
 
-def _unquoted(text, chars):
-    """The index of the first character of chars outside quotes, or -1."""
+def _unquoted(text, chars, arrays=False):
+    """The index of the first character of chars outside quotes, or -1. With
+    `arrays`, a character inside square brackets does not count either."""
     quote = None
+    depth = 0
     for index, char in enumerate(text):
         if quote:
             if char == "\\":
@@ -1560,7 +1563,9 @@ def _unquoted(text, chars):
                 quote = None
         elif char in "\"'":
             quote = char
-        elif char in chars:
+        elif arrays and char in "[]":
+            depth = depth + 1 if char == "[" else max(depth - 1, 0)
+        elif char in chars and not depth:
             return index
     return -1
 
@@ -1575,7 +1580,11 @@ def _unquote(text):
 def _d2_labels(lines):
     """Each (line, text) that a D2 diagram shows in a box or on an arrow."""
     labels, shown, labelled = [], {}, set()
-    stack = []  # for each open block: a key path, "connection" or "ignore"
+    classes = {}  # the name of a class: the (line, text) of its label
+    applied = {}  # a key path: the names of the classes that it applies, in order
+    # for each open block: a key path, "connection", "ignore", or ("classes",)
+    # with the name of the class whose definition is open
+    stack = []
     block = None  # an open block string: [line, closing delimiter, lines, prose]
     for lineno, raw in enumerate(lines, 1):
         if block is not None:
@@ -1591,7 +1600,7 @@ def _d2_labels(lines):
         hash_at = _unquoted(raw, "#")
         line = (raw if hash_at < 0 else raw[:hash_at]).strip()
         while line:
-            cut = _unquoted(line, ";{}")
+            cut = _unquoted(line, ";{}", arrays=True)
             mark = line[cut] if cut >= 0 else ""
             statement, line = (line, "") if cut < 0 else (line[:cut], line[cut + 1:])
             statement = statement.strip()
@@ -1607,6 +1616,15 @@ def _d2_labels(lines):
             pushed = "ignore"
             if top == "ignore":
                 pass
+            elif isinstance(top, tuple) or (top == [] and key.split(".")[0] == "classes"):
+                # a class definition shows nothing, but its label reaches each
+                # box that applies the class
+                path = [_unquote(part) for part in key.split(".")]
+                path = list(top[1:]) + path if isinstance(top, tuple) else path[1:]
+                if len(path) == 2 and path[1] == "label" and value:
+                    classes[path[0]] = (lineno, _unquote(value))
+                if len(path) <= 1:
+                    pushed = ("classes",) + tuple(path)
             elif D2_ARROW.search(key) and _unquoted(key, "-<>") >= 0:
                 prefix = [] if top == "connection" else top
                 for end in D2_ARROW.split(key):
@@ -1633,6 +1651,9 @@ def _d2_labels(lines):
                     if attribute is None:
                         pushed = path
                     else:
+                        if parts[attribute] == "class" and value:
+                            names = value[1:-1].split(";") if value.startswith("[") else [value]
+                            applied[tuple(path)] = [_unquote(name) for name in names]
                         value = ""
                     for depth in range(1, len(path) + 1):
                         shown.setdefault(tuple(path[:depth]), lineno)
@@ -1656,7 +1677,9 @@ def _d2_labels(lines):
                 stack.pop()
     for path, lineno in shown.items():
         if path not in labelled:
-            labels.append((lineno, path[-1]))
+            # the last applied class with a label wins, and a key shows otherwise
+            inherited = [classes[name] for name in applied.get(path, []) if name in classes]
+            labels.append(inherited[-1] if inherited else (lineno, path[-1]))
     return labels
 
 
@@ -1694,7 +1717,12 @@ def _mermaid_flow(line, lineno, labels, shown, labelled):
                 start += 1
             for opening, closing in MERMAID_SHAPES:
                 if line.startswith(opening, start):
-                    end = line.find(closing, start + len(opening))
+                    # the closing string of a shape can stand inside a quoted label
+                    inner = start + len(opening)
+                    while inner < len(line) and line[inner] == " ":
+                        inner += 1
+                    quote_end = line.find('"', inner + 1) if line[inner:inner + 1] == '"' else -1
+                    end = line.find(closing, max(quote_end + 1, start + len(opening)))
                     if end >= 0:
                         labels.append((lineno, _unquote(line[start + len(opening):end])))
                         labelled.add(node.group(1))
@@ -1740,15 +1768,63 @@ def _mermaid_sequence(line, lineno, labels, shown, labelled):
             labels.append((lineno, message.group(3)))
 
 
+MERMAID_STATE_KEYWORDS = {"direction", "classDef", "class", "style", "click", "scale"}
+MERMAID_STATE_ALIAS = re.compile(r'"([^"]*)"\s+as\s+([A-Za-z0-9_][\w-]*)$')
+
+
+def _mermaid_state(line, lineno, labels, shown, labelled, note):
+    """Read one line of a state diagram. A state shows its name, unless a
+    description or an alias replaces it. `note` holds True while a note of
+    more than one line is open."""
+    if note[0]:
+        if line.lower() == "end note":
+            note[0] = False
+        else:
+            labels.append((lineno, line))
+        return
+    words = line.split(None, 1)
+    rest = words[1].strip() if len(words) > 1 else ""
+    if words[0] in MERMAID_STATE_KEYWORDS or line in ("{", "}", "--"):
+        return
+    if words[0].lower() == "note":
+        if ":" in rest:
+            labels.append((lineno, rest.partition(":")[2].strip()))
+        else:
+            note[0] = True
+        return
+    if words[0] == "state":
+        rest = rest.rstrip("{").strip()
+        alias = MERMAID_STATE_ALIAS.match(rest)
+        name, _, special = rest.partition("<<")
+        if alias:
+            labels.append((lineno, alias.group(1)))
+            labelled.add(alias.group(2))
+        elif special:
+            labelled.add(name.strip())  # a fork, a join or a choice shows no name
+        elif MERMAID_ID.fullmatch(name.strip()):
+            shown.setdefault(name.strip(), lineno)
+        return
+    statement, colon, text = re.sub(r":::[\w-]+", "", line).partition(":")
+    names = [name.strip() for name in statement.split("-->")]
+    for name in names:
+        if MERMAID_ID.fullmatch(name):  # the start and the end, [*], show no name
+            shown.setdefault(name, lineno)
+    if colon and text.strip():
+        labels.append((lineno, text.strip()))
+        if len(names) == 1:
+            labelled.add(names[0])  # the description replaces the name
+
+
 def _mermaid_labels(lines):
     """Each (line, text) that a Mermaid diagram shows in a box or on an arrow.
 
-    A flowchart and a sequence diagram are read by their syntax. Any other
-    kind gives its quoted strings, its bracketed text and each text after a
-    colon."""
+    A flowchart, a sequence diagram and a state diagram are read by their
+    syntax. Any other kind gives its quoted strings, its bracketed text and
+    each text after a colon."""
     labels, shown, labelled = [], {}, set()
     kind = None
     front = False
+    note = [False]
     for lineno, raw in enumerate(lines, 1):
         line = raw.strip()
         if line == "---":
@@ -1762,7 +1838,9 @@ def _mermaid_labels(lines):
             continue
         if kind is None:
             kind = line.split()[0].lower()
-            if kind not in ("flowchart", "graph", "sequencediagram"):
+            if kind in ("statediagram", "statediagram-v2"):
+                kind = "statediagram"
+            if kind not in ("flowchart", "graph", "sequencediagram", "statediagram"):
                 kind = "other"
                 line = line.split(None, 1)[1] if len(line.split(None, 1)) > 1 else ""
                 if not line:
@@ -1773,6 +1851,8 @@ def _mermaid_labels(lines):
             _mermaid_flow(line, lineno, labels, shown, labelled)
         elif kind == "sequencediagram":
             _mermaid_sequence(line, lineno, labels, shown, labelled)
+        elif kind == "statediagram":
+            _mermaid_state(line, lineno, labels, shown, labelled, note)
         else:
             found = re.findall(r'"([^"]*)"', line) + re.findall(r"\[([^\]]*)\]", line)
             if line.lower().startswith("title "):
@@ -2349,10 +2429,12 @@ def _selftest_log():
                     f"{long_line}\n\n<!-- tc: exempt because the human asked -->\n")
             exempt = records("pi--s.jsonl")[1]
             assert exempt["exempt"] is True and exempt["words"] == 30 and exempt["hard"] == 1, exempt
-            # a reply with no prose words writes no record
+            # an empty reply writes no record, and a reply of code alone scores no words
             for empty in ("", "\n", "```\ncode only\n```\n", "<!-- tc: exempt because x -->\n"):
                 run_log(["--log-reply", "--harness", "pi", "--session", "s"], empty)
-            assert len(records("pi--s.jsonl")) == 2
+            unworded = records("pi--s.jsonl")[2:]
+            assert [(r["words"], r["hard"], r["exempt"]) for r in unworded] == [
+                (0, 0, False), (0, 0, True)], unworded
             # a missing session is "unknown"
             run_log(["--log-start", "--harness", "claude-code", "--source", "resume"])
             assert records("claude-code--unknown.jsonl")[0]["session"] == "unknown"
@@ -2361,8 +2443,8 @@ def _selftest_log():
             with open(path, "ab") as fh:
                 fh.write(b'{"v":1,"kind":"rep')
             run_log(["--log-reply", "--harness", "pi", "--session", "s"], "A short line here.\n")
-            assert [r["seq"] for r in records("pi--s.jsonl")] == [1, 2, 3]
-            assert open(path, encoding="utf-8").read().count("\n") == 4
+            assert [r["seq"] for r in records("pi--s.jsonl")] == [1, 2, 3, 4, 5]
+            assert open(path, encoding="utf-8").read().count("\n") == 6
             # concurrent writers do not corrupt the file or repeat a seq
             threads = [threading.Thread(target=log_reply, args=(
                 "A short line here.\n", "pi", "race", None, None)) for _ in range(24)]
@@ -2525,6 +2607,48 @@ def _selftest_hooks():
                 "  Note over H: plan-k2 waits\n")
     found = diagram_findings(sequence, "mermaid")
     assert sorted(f["match"] for f in found) == ["B1", "K9", "plan-k2"], found
+
+    def matches(text, language):
+        return sorted(f["match"] for f in diagram_findings(text, language))
+    # a closing string of a shape inside a quoted flowchart label ends nothing
+    assert matches('flowchart LR\n  x["Use ] before A1"]\n', "mermaid") == ["A1"]
+    assert matches('flowchart LR\n  x(["a ]) b A1"]) --> B2\n', "mermaid") == ["A1", "B2"]
+    # a state shows its name, unless a description, an alias or a special shape
+    # replaces it. The start and the end show nothing.
+    state = ("stateDiagram-v2\n"
+             "  [*] --> A1\n"
+             "  A1 --> B2 : go to C3\n"
+             "  D4 : Waiting\n"
+             "  state \"Plain\" as E5\n"
+             "  state F6 <<choice>>\n"
+             "  state G7 {\n"
+             "    E5 --> F6\n"
+             "  }\n"
+             "  note right of A1\n"
+             "    see H8\n"
+             "  end note\n"
+             "  class B2 hot\n"
+             "  B2:::hot --> [*]\n")
+    assert matches(state, "mermaid") == ["A1", "B2", "C3", "G7", "H8"], matches(state, "mermaid")
+    assert matches("stateDiagram\n  A1\n", "mermaid") == ["A1"]
+    # a D2 box shows the label of the last class that it applies, and its own
+    # label wins. An unused class shows nothing.
+    d2_classes = ("classes: {\n"
+                  "  coded: {\n"
+                  "    label: A1\n"
+                  "  }\n"
+                  "  plain.label: Plain\n"
+                  "  unused: {label: C3}\n"
+                  "}\n"
+                  "x: {\n"
+                  "  class: coded\n"
+                  "}\n"
+                  "B2.class: [coded; plain]\n"
+                  "D4.class: coded\n"
+                  "D4.label: Own\n"
+                  "E5 -> x\n")
+    assert matches(d2_classes, "d2") == ["A1", "E5"], matches(d2_classes, "d2")
+    assert diagram_findings(d2_classes, "d2")[0]["line"] == 3
     assert diagram_findings("pie title Votes\n  \"Option A1\" : 3\n", "mermaid")[0][
         "match"] == "A1"
     assert [f["match"] for f in diagram_findings('a: "Plan\\nk7"\n', "d2")] == ["k7"]
@@ -2550,17 +2674,30 @@ def _selftest_hooks():
             assert log_turn(["First a look.", "```\ncode\n```", "Done now."],
                             "claude-code", "t", None, "m", False)
             assert log_turn(["A plain correction."], "claude-code", "t", None, "m", True)
-            assert not log_turn(["```\ncode\n```"], "claude-code", "t", None, "m", False)
+            assert not log_turn(["", " \n"], "claude-code", "t", None, "m", False)
             with open(os.path.join(tmp, "sessions", "claude-code--t.jsonl"),
                       encoding="utf-8") as fh:
                 got = [json.loads(line) for line in fh]
             assert [(r["seq"], r["since_start"], r["last"], r["after_block"]) for r in got] == [
-                (1, 1, False, False), (2, 2, True, False), (3, 3, True, True)], got
+                (1, 1, False, False), (2, 2, False, False), (3, 3, True, False),
+                (4, 4, True, True)], got
             assert {r["v"] for r in got} == {LOG_VERSION} and LOG_VERSION == 2, got
-            # a last text without prose words marks no record
-            assert log_turn(["Some prose here.", "```\ncode\n```"], "pi", "u", None, None, False)
+            # a text of code alone gets a record with no words
+            assert (got[1]["words"], got[1]["hard"], got[1]["per_100"]) == (0, 0, 0.0), got[1]
+            # a turn that the stop holds for its code alone keeps each text,
+            # and the plain correction after the block follows them
+            spans = ["First a look.", "`x` `x` `x` `x`"]
+            assert turn_block(spans)
+            assert log_turn(spans, "pi", "u", None, None, False)
+            assert log_turn(["Here is the plain correction."], "pi", "u", None, None, True)
+            assert log_turn(["`x` `x`"], "pi", "u", None, None, True)
+            # a last text of white space alone leaves the mark on the text before it
+            assert log_turn(["Some prose here.", "\n"], "pi", "u", None, None, False)
             with open(os.path.join(tmp, "sessions", "pi--u.jsonl"), encoding="utf-8") as fh:
-                assert [json.loads(line)["last"] for line in fh] == [False]
+                got = [json.loads(line) for line in fh]
+            assert [(r["seq"], r["last"], r["after_block"], r["words"] > 0) for r in got] == [
+                (1, False, False, True), (2, True, False, False), (3, True, True, True),
+                (4, True, True, False), (5, True, False, True)], got
     finally:
         if saved is None:
             os.environ.pop(STATE_DIR_VARIABLE, None)

@@ -315,7 +315,9 @@ behaviour, because the always-on layers depend on it.
 - **The diagram labels.** The gate also reads a file whose name ends in `.d2`,
   `.mmd` or `.mermaid`, and each fenced `d2` or `mermaid` block of a prose
   file. It reads only the text of the boxes and the arrows. A box shows its
-  label, or its key when it has no label. Each task handle and option code
+  label, or its key when it has no label. A D2 box can show the label of a
+  class that it applies. A Mermaid state shows its name, unless a description
+  or an alias replaces it. Each task handle and option code
   there is a finding, and the message asks for plain words. A symbol and a code
   span do not count.
 - **What the gate skips.** The gate skips a file over 1,000,000 bytes and a
@@ -331,7 +333,8 @@ behaviour, because the always-on layers depend on it.
   asks for the question again in plain words.
 - **At a reply.** The core scores each text of the turn with the checker, and
   it appends one reply record for each text. When Ravel cannot read the texts,
-  it scores the reply alone. A text with no prose words writes no record.
+  it scores the reply alone. A text of code alone gets a record with 0
+  words. Only an empty text writes no record, because the human sees nothing.
 - **At the stop.** Over all the texts of the turn, the core counts task
   handles, option codes and symbols. It counts a code span from its second
   appearance with the same text. A text with an `exempt` marker does not count.
@@ -590,7 +593,8 @@ The reply log counts the words of each reply in the same way. Its field
 `words` holds the prose words, and code and quoted text add none, within the
 same limit for a line break. Its field
 `per_100` is the hard findings times 100, divided by `words`, rounded to one
-decimal place. A reply with no prose words gets no record. The file tells the
+decimal place. A reply with no prose words gets a record with 0 words and a
+`per_100` of 0.0. The file tells the
 reader to read `per_100` beside `words`, because a short reply with one
 finding gives a high value.
 

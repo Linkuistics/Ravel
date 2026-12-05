@@ -154,7 +154,8 @@ the counts for one text that the model showed you. A turn with several texts
 gives several records.
 
 The log keeps scores and counts only. It stores no reply text and no matched
-fragment. A reply with no prose words writes no record.
+fragment. A text of code alone gets a record with 0 words, because you see
+it. Only an empty text writes no record.
 
 | Field | Meaning |
 |---|---|
@@ -162,7 +163,7 @@ fragment. A reply with no prose words writes no record.
 | `v` | The version of the log. Version 2 writes one record for each text, and version 1 wrote one record for the last text of a turn |
 | `seq` | The position of the text in the file |
 | `since_start` | The position of the text since the last start record. A compaction resets it |
-| `last` | `true` for the last text of a turn. Select these records to follow the series of version 1 |
+| `last` | `true` for the last text of a turn. Select these records with `words` above 0 to follow the series of version 1 |
 | `after_block` | `true` for a correction that the blocked stop asked for |
 | `words` | The prose words scored |
 | `hard`, `advisory` | The count of findings at each level |

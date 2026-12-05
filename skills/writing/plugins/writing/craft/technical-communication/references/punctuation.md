@@ -129,17 +129,17 @@ follow every rule. The rules ask for short sentences, not a short text, and mean
 comes before any rule (see the precedence order in `SKILL.md`). Keep every needed
 fact, and split a sentence to meet a count.
 
-The hooks of this skill keep a reply log, a file with one record for each reply of
-the model (see "The always-on layers" in `SKILL.md`). A record holds counts, not the
-text of the reply. The log counts the words of a whole reply in the same way as
-above. Its field `words` is the number of prose words in the reply. Code and quoted
+The hooks of this skill keep a reply log, a file with one record for each text that
+the model shows the human (see "The always-on layers" in `SKILL.md`). A record holds
+counts, not the text. The log counts the words of a whole text in the same way as
+above. Its field `words` is the number of prose words in the text. Code and quoted
 text add no words, with the same limit for a line break inside them.
 
 The field `per_100` gives the hard findings for each 100 prose words. It is the
 number of hard findings times 100, divided by `words`, rounded to one decimal place.
-So a short reply and a long reply are comparable. A reply with no prose words gets
-no record. A reply of mostly code has few words, so one finding gives a high
-`per_100`. Read `per_100` beside `words`.
+So a short text and a long text are comparable. A text with no prose words gets a
+record with 0 words and a `per_100` of 0.0. A text of mostly code has few words, so
+one finding gives a high `per_100`. Read `per_100` beside `words`.
 
 ## Coverage
 
