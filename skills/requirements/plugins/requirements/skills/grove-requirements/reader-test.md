@@ -35,8 +35,8 @@ that helps with a plus and each passage that hinders with a minus.
 ## What the record holds
 
 **Record the exact locations and entry surfaces that the reader reports.
-Coverage they did not report stays unknown, and a quoted passage does not
-establish a route.**
+Coverage they did not report stays unknown. A passage that the reader quotes
+does not show the path that they took through the document.**
 
 **Keep model-proxy results, mechanical checks, human acceptance and task
 performance apart. Label the proxy, and count probes that share one model

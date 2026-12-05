@@ -13,7 +13,8 @@ each of the two other files only on its condition. This record covers all
 three files.
 
 The record states the rules of the text after the application
-`requirements-changes-k85`. That text starts from the original, the snapshot
+`requirements-changes-k85` and its integration `requirements-changes-k143`.
+That text starts from the original, the snapshot
 that the section "Sources" names. The cleanup of `requirements-skills-k83`
 changed names but no rule. The owner then decided the cleanup's proposals in
 the sitting `requirements-decisions-k84`, and the application applied the
@@ -119,6 +120,7 @@ table explains it.
 | "bootstrap session" | "the session of the first leaf" | `SKILL.md`, the first leaf | Application |
 | "fresh grove" and "brand-new grove" | "new grove" | `SKILL.md` | Application |
 | "launches a session" | "starts a session" | `SKILL.md`, the first leaf | Application |
+| "a quoted passage does not establish a route" | "A passage that the reader quotes does not show the path that they took through the document" | `reader-test.md`, the record | Integration of the application |
 
 No skill states a rule by the name "bounded correction rule" now. The
 `editorial-family` skill states the rules of a correction run, which the
@@ -129,6 +131,13 @@ The integration `requirements-skills-k140` changed one more phrase. The
 opening of the interview file said "Above it", which can leave out exactly
 three questions. It now says "When the leaf meets the threshold", which
 includes three, as the rule of `SKILL.md` does.
+
+The integration `requirements-changes-k143` changed the last row of the
+table. The review `requirements-changes-k142` found that "route" had no plain
+meaning there. In the evidence, row X-29 of
+`looper/docs/research/documentation-evidence.md`, the route is the path that
+the reader took through the document. The new words state that path. The rule
+still limits what a quotation shows, and it grants no new evidence.
 
 The application changed no name that Grove's core uses, such as "leaf",
 "node", "kind", "driver" and "grove". "Reader checkpoint" names a part of
@@ -282,8 +291,10 @@ and then it is the procedure.
   of key terms or plus–minus marking. Liking is not the outcome. The counts of
   a guideline are not thresholds.
 - The record holds the exact locations and entry surfaces that the reader
-  reports. Coverage that the reader did not report stays unknown. A quoted
-  passage does not establish a route.
+  reports. Coverage that the reader did not report stays unknown. A passage
+  that the reader quotes does not show the path that the reader took through
+  the document. Row X-29 of `looper/docs/research/documentation-evidence.md`
+  records this basis.
 - The record keeps four classes of evidence apart: results of a model proxy,
   mechanical checks, human acceptance and task performance. The session labels
   the proxy. It counts probes that share one model context as one reader.

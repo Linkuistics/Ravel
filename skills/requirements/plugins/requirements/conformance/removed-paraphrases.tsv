@@ -1,0 +1,9 @@
+# Wordings removed from the rules of the requirements pack.
+#
+# A phrase sweep cannot see a retired wording: each canonical wording in
+# `rules.tsv` reads clean over every row below. So the retired wordings are
+# pinned themselves.
+#
+# Three tab-separated columns: the rule, the file that held the wording, and
+# the retired wording. The wording must now appear in no shipped skill file.
+record-locations-leave-unknowns	grove-requirements/reader-test.md	a quoted passage does not establish a route

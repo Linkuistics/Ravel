@@ -16,7 +16,7 @@ corrections-route-to-owners	grove-requirements/reader-test.md	B	on(this leaf hol
 early-failure-stops-the-read	grove-requirements/reader-test.md	B	on(this leaf holds a reader checkpoint) @ grove-requirements/SKILL.md	An early comprehension failure stops the read
 evidence-classes-stay-apart	grove-requirements/reader-test.md	B	on(this leaf holds a reader checkpoint) @ grove-requirements/SKILL.md	count probes that share one model context as one reader
 observe-outcomes-not-liking	grove-requirements/reader-test.md	B	on(this leaf holds a reader checkpoint) @ grove-requirements/SKILL.md	Liking is not the outcome, and a guideline's counts are not thresholds
-record-locations-leave-unknowns	grove-requirements/reader-test.md	B	on(this leaf holds a reader checkpoint) @ grove-requirements/SKILL.md	a quoted passage does not establish a route
+record-locations-leave-unknowns	grove-requirements/reader-test.md	B	on(this leaf holds a reader checkpoint) @ grove-requirements/SKILL.md	A passage that the reader quotes does not show the path that they took through the document
 agree-the-test-seams-while-the-human-is-here	grove-requirements/SKILL.md	B	static({requirements})	
 full-interview-threshold	grove-requirements/SKILL.md	B*	static({requirements})	
 pre-decided-is-not-an-interview-question	grove-requirements/SKILL.md	B	static({requirements})	
