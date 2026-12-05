@@ -12,11 +12,18 @@ the namespace under which `grove` is actually installed. Do not assume one. If
 you cannot find or read the `grove` skill, follow the launch prompt's rule for a
 missing kind skill.
 
-The five `review-*` kinds are one family with one procedure, and that file
-states it. It gives the goal, the deliverable, what a review may not do and
-what each of the five reads looks for. This skill states none of it a second
-time. The spine holds everything else: the constraints, the bootstrap, and the
-execute, decompose, retire and commit procedures.
+A kind is a type of Grove session, and each kind has its own skill. The five
+`review-*` kinds are one family with one procedure, and `references/review.md`
+states it. Each of them reads one artifact in a fresh context, inspects it
+only, and reports findings without fixes. The file gives the goal, the
+deliverable, what a review may not do and what each of the five reads looks
+for. This skill states none of it a second time.
 
-Your artifact is the requirements artifact that the `requirements` leaf beside
-this review produced.
+The `grove` skill, Grove's shared spine, holds everything else: the
+constraints, the bootstrap, and the execute, decompose, retire and commit
+procedures.
+
+Your artifact is the requirements artifact: the text in which the
+`requirements` leaf beside this review recorded what should be built. A leaf
+is one task file of Grove's task tree, and a review leaf sits next to the leaf
+that it reviews.

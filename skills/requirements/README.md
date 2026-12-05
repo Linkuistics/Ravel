@@ -33,11 +33,24 @@ those files, and each route resolves them in the `grove` skill.
 The source directory is `plugins/requirements`. It is the Ravel source
 directory, in Ravel's one skill form, with no harness manifest. Its only root is `skills`, which holds the
 three kind skills. The repository root holds the files that the pack does not
-deliver: this README, the licence and the Taskfile.
+deliver: this README, the licence, the Taskfile and the documents in `docs/`.
 
 Grove's external pack contract, `docs/specs/external-pack-contract.md` in the
 Grove repository, states the layout, the references between skills and the
 conformance rules.
+
+## Documents
+
+The corpus review of the Ravel repository wrote these documents. They record
+what each skill must make an agent do, and the changes that the review
+proposes.
+
+| Path | What it is |
+| --- | --- |
+| `docs/semantics/grove-requirements.md` | The record of the intended semantics of `grove-requirements`: what it makes an agent do, not do and be free to do |
+| `docs/semantics/grove-review-requirements.md` | The record of the intended semantics of `grove-review-requirements` |
+| `docs/semantics/grove-integrate-review-requirements.md` | The record of the intended semantics of `grove-integrate-review-requirements` |
+| `docs/semantics/proposals.md` | The substantive changes to the requirements skills that the corpus review proposes, for the owner to decide |
 
 ## Install
 
