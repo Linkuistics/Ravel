@@ -16,7 +16,7 @@ language. The reader may also be another model that has none of your context.
 | `plain-word` | none | Choose the word that more readers know at once |
 | `one-meaning` | none | Use a word in one sense in a text |
 | `word-class` | none | A word keeps its job: no noun as a verb, no verb as a noun |
-| `domain-terms` | none | A rare word stays only as a term of the field or the project. In text for the human, a project term stays only where the reader needs it |
+| `domain-terms` | none | A rare word stays only as a term of the field or the project. In text that a person reads, prefer a more explicit word to a defined term. An invented term stays only with a reason |
 | `coded-reference` | advisory | In text for the human, an identifier comes only after the plain statement of what it names |
 | `no-coined-words` | none | Use only words and forms that already exist |
 | `short-terms` | none | A name that you choose has three words at most |
@@ -100,20 +100,39 @@ three properties:
 Some projects keep a glossary, or a context file that defines the project's terms.
 When the project has such a file, its words are the domain terms. Use them as the
 file defines them. Read the file first, because a model does not
-remember it. When a reader outside the project may not know a term, define the
-term at its first use.
+remember it.
 
-In text for the human, a project term also needs a reason to stay. First
-describe the thing in plain, physical words: what it is, where it is and what it
-does. Keep the term only when the reader needs it. The reader needs it to follow
-the text, or to make the decision that the text asks for.
+A defined term asks the reader to learn it and to keep it in mind. A model can
+do that. A person who works in several fields at once cannot keep the defined
+terms of each field in mind. So in text that a person reads, prefer a more
+explicit word to a defined term. Text that a person reads includes replies,
+documents and skill files.
 
-To test the need, ask whether the reader could follow and act with the plain
-description alone. When they could, leave the term out. Where a term stays,
-explain it in plain words at its first use, and give an everyday example.
+An explicit word is a word or a short phrase that the reader already knows. It
+says what the thing is or what it does. When a project term or a term that you
+invented is unclear, replace it with a more explicit word. Do not keep the term
+and add a definition.
+
+To test a term, put the more explicit word in its place. When the text keeps
+its meaning without a definition, use the explicit word.
+
+```text
+Before: Each session loads the spine first. The spine is the skill that every session shares.
+After: Each session loads the common skill first.
+```
+
+Keep an invented term only when no explicit word does its job. For example, the
+reader types the term in a command, or meets it in the names of a tool. State
+the reason where the project records its terms, such as its glossary. Where a
+term stays, explain it in plain words at its first use, and give an everyday
+example.
+
+In text that only a model reads, a project term can stay as the glossary
+defines it. When the model may not know the term, define it at its first use.
 
 Prefer the name of the field to a description of the thing. A name that exists
-saves the reader a sentence.
+saves the reader a sentence. A name that the field uses and the reader knows is
+an explicit word.
 
 ```text
 Before: Wait until the thing that keeps the order of the incoming jobs is empty.
@@ -251,7 +270,8 @@ conditions hold:
 - The text uses it in the defined sense only, and as a verb.
 - A document for readers outside the project defines the verb at its first use or
   links to its definition.
-- In text for the human, the verb passes the test of need in `domain-terms`.
+- In text that a person reads, no more explicit word does the job of the verb.
+  `domain-terms` states this test.
 
 When the glossary has no verb for a process, use plain words instead of a new
 verb. For example, write "move the task under another parent". A project verb that is also an

@@ -16,6 +16,14 @@ form. The behaviour that this record states did not change, except in two
 places. A prompt for another model gives its action before its warnings, and
 the rule on a list of prohibitions applies to text for a person.
 
+The owner then gave a general rule on 5 December 2026, in the requirements
+sitting `requirements-decisions-k84`. A text replaces an unclear term with a
+more explicit word, and it does not add a definition. Lesson L132 of
+`launcher/docs/documentation-lessons.md` holds it. The task
+`explicit-terms-k141` applied it to the rule `domain-terms`, and the record
+states the rule after that change. The rule now reaches skill files, because
+a person reads them too.
+
 ## Sources
 
 - **The original text.** The snapshot commit `bfe85a9e` on `main` holds it, at
@@ -384,14 +392,20 @@ advisory level, and it never fails a check on them.
   a process of the reader's field or of the project. It is the name that the
   field or the project uses, and the text uses it in that sense only. The
   words of a project's glossary or context file are its domain terms, and the
-  agent reads that file first. The agent defines a term at its first use when
-  a reader outside the project may not know it.
-- **Keep a project term for the human only where the reader needs it.** In
-  text for the human, the agent first describes the thing in plain, physical
-  words. It keeps the term only when the reader needs it to follow the text or
-  to make the decision that the text asks for. A kept term gets a plain
-  explanation and an everyday example at its first use. Text for a model, and
-  a document that declares another reader, keep the rule above alone.
+  agent reads that file first.
+- **Prefer a more explicit word to a defined term, in text that a person
+  reads.** Such text includes replies, documents and skill files. An explicit
+  word is a word or a short phrase that the reader already knows. When a
+  project term or an invented term is unclear, the agent replaces it with a
+  more explicit word. It does not add a definition. The test puts the
+  explicit word in the term's place. An invented term stays only when no
+  explicit word does its job, and the project records the reason, such as in
+  its glossary. A kept term gets a plain explanation and an everyday example
+  at its first use. A name that the field uses and the reader knows is an
+  explicit word.
+- **Keep the glossary's terms in text that only a model reads.** There a
+  project term can stay as the glossary defines it. The agent defines it at
+  its first use when the model may not know it.
 - **State a thing plainly before its identifier.** `coded-reference` sits
   beside `domain-terms`, and the first half states it.
 - **Prefer the exact common name.** The name of the field wins over a
@@ -422,10 +436,10 @@ advisory level, and it never fails a check on them.
 - **Admit a project verb by four conditions.** The glossary or context file
   of the project defines it for a process of the project. The text uses it in
   that sense only, and as a verb. A document for readers outside the project
-  defines it at its first use, or links to its definition. In text for the
-  human, the verb also passes the test of need. When the glossary has no verb
-  for a process, the agent writes plain words and invents no
-  verb. A project verb that is also an ordinary word keeps one meaning.
+  defines it at its first use, or links to its definition. In text that a
+  person reads, no more explicit word does the job of the verb. When the
+  glossary has no verb for a process, the agent writes plain words and
+  invents no verb. A project verb that is also an ordinary word keeps one meaning.
 - **Delete a sales word, or give its measurement.** The rule covers an
   intensifier without a number, and the agent's praise of its own work.
 - **Spell in British English.** A user-interface string that the text quotes

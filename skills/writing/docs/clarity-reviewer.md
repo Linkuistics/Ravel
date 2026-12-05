@@ -120,22 +120,34 @@ before the plain statement of what it names. An identifier that the person
 must type or find can stay, such as a command or a file to open. It follows
 the plain statement of what it is.
 
-### A project term stays only where the person needs it
+### A more explicit word replaces a defined term
 
 A project term is a word that this project uses in its own sense, such as a
-word from a glossary. A defined term still costs the person effort. A text can
-define many terms correctly and still leave the person unable to act.
+word from a glossary. A defined term asks the person to learn it and to keep
+it in mind. A person who works in several fields at once cannot keep the
+defined terms of each field in mind. A text can define many terms correctly
+and still leave the person unable to act.
 
-Test each project term by need. Ask whether the person could follow the
-passage and act without the term. Where a plain description serves, the term
-is not needed. A needed term gets a plain explanation where each file first
+An explicit word is a word or a short phrase that the person already knows. It
+says what the thing is or what it does. For example, "the common skill" is
+more explicit than "the spine", for the one skill that every session loads
+first. A name that the field uses and the person knows, such as "queue", is an
+explicit word too.
+
+Test each defined term. Put a more explicit word in its place. When the
+passage keeps its meaning without the definition, the explicit word serves.
+An invented term stays only when no explicit word does its job. For example,
+the person types the term in a command, or meets it in the names of a tool.
+
+An invented term that stays gets a plain explanation where each file first
 uses it. An everyday example helps where the term is abstract. Another file's
 explanation does not count, because the person can open this file first.
 
-Mark a project term that the passage does not need. Mark a needed term that
-has no local explanation. The explanation of a term can be in a skill or file
-that the text names. That is a dependency. Mark it only when the passage
-cannot be followed without that other text.
+Mark a defined term that a more explicit word could replace. Mark it also when
+the text defines it correctly. Mark an invented term that stays without a
+local explanation. The explanation of a term can be in a skill or file that
+the text names. That is a dependency. Mark it only when the passage cannot be
+followed without that other text.
 
 ### The mechanism comes before its name
 
@@ -278,7 +290,8 @@ receiver would read it. Apply all the checks above to it.
   evidence. A doubt that the person voices about a meaning outweighs any
   earlier explanation or evidence. Mark an instruction that skips a
   definition without this evidence. An instruction that skips it with this
-  evidence passes.
+  evidence passes. An instruction that replaces the term with a more explicit
+  word also passes, because no term is left to define.
 - A decision request has a clear order. It opens with the decision in one
   sentence. Then it says where the decision sits in what the person knows,
   what blocks and what that costs. Each option then gives its consequences in
@@ -433,7 +446,7 @@ The file draws on these sources. Paths are relative to the root of the
 repository, and the commit is `c0b3465a` unless a source says otherwise.
 
 - The record of lessons about documents and communication,
-  `launcher/docs/documentation-lessons.md`, lessons L01 to L130.
+  `launcher/docs/documentation-lessons.md`, lessons L01 to L130, and L132.
 - The issue "Plain explanations for the human: reader rules and checks on
   every surface", <https://github.com/Linkuistics/Ravel/issues/8>, read on
   2026-11-29. Its findings 1 to 6 and its suggestions apply.
@@ -480,7 +493,7 @@ are these:
 | L02. Teach the current subject without an unnecessary migration story | The last item of "One name stays with one thing, in familiar words" |
 | L03. Open with the intended use and its reason | "The purpose comes first, and the explanation builds in order" |
 | L04. Introduce a technology at its first mention | "One name stays with one thing, in familiar words", the item on a tool, format or technology |
-| L05. Explain a term before each page needs it | "A project term stays only where the person needs it", the local explanation |
+| L05. Explain a term before each page needs it | Adapted: L132 narrows it to an invented term that stays. "A more explicit word replaces a defined term", the local explanation |
 | L06. Name the actor, action, destination and reader of an output | "Each passage says who acts, on what, and what follows", the item on what the agent writes |
 | L07. Explain the mechanism behind an abstract verb | "The mechanism comes before its name" |
 | L08. State the reader's goal before the capability | "The purpose comes first, and the explanation builds in order" |
@@ -606,20 +619,21 @@ are these:
 | L128. Write down a predicted failure before the measurement runs | Does not apply. It governs a handoff before a measurement |
 | L129. Let an instructed model read for a person, and label it as a stand-in | The whole file. Part 1 of "The report" gives the label |
 | L130. Convert upstream prose too, so that the skillset reads as one | Does not apply. It governs how the cleanup treats upstream text |
+| L132. Use a more explicit word instead of defining a new term | "A more explicit word replaces a defined term", and the question item on a term that needs no definition |
 
 ### Issue 8
 
 | Source | Where this file applies it, or why it does not apply |
 |---|---|
 | Finding 1. Sentence rules cannot see the reader | "The checker gives no evidence of clarity", and the three checks that the issue names |
-| Finding 2. The rule `domain-terms` admits internal vocabulary without a test of need | "A project term stays only where the person needs it" |
+| Finding 2. The rule `domain-terms` admits internal vocabulary without a test of need | "A more explicit word replaces a defined term" |
 | Finding 3. No hook checks the surfaces that the human reads | The surfaces apply: step 7 of "How to read the skill", "Text that the agent passes on works for its receiver" and the item on diagram boxes. The hooks do not apply, because they are mechanisms of a harness |
 | Finding 4. The always-on instruction points attention at sentence form only | Adapted: the opening of "The checks" points the reviewer at the person, not at sentence form |
 | Finding 5. A charter can force codes into the exchange | The items on forced codes and on a rule held at a glance |
 | Finding 6. The structure of the rewrite gave most of the improvement | The decision request item, and "The mechanism comes before its name" |
 | Suggestion: name the reader in the precedence order | The standard of the whole review: the person follows the text without decoding it. The change of the writing rules is a proposal of the writing cleanup |
 | Suggestion: a hard rule `coded-reference` | "The plain statement comes before the identifier", with its deletion test and its kinds of coded reference |
-| Suggestion: a test of need for `domain-terms` | "A project term stays only where the person needs it" |
+| Suggestion: a test of need for `domain-terms` | "A more explicit word replaces a defined term" |
 | Suggestion: a reference file for a decision request | The decision request item |
 | Suggestion: four reader lines in the always-on instruction | The first three lines: the three checks that the issue names, and "The purpose comes first, and the explanation builds in order". The fourth line: the question items |
 | Suggestion: score every assistant text of a turn | Does not apply. It changes a hook |
@@ -638,7 +652,7 @@ are these:
 |---|---|
 | Teaching: teach the model before the notation | "The purpose comes first, and the explanation builds in order" |
 | Teaching: establish the actors before a label | "Each passage says who acts, on what, and what follows", and "The mechanism comes before its name" |
-| Teaching: explain what this reader cannot infer | "A project term stays only where the person needs it", the compression item and the item on incidental detail |
+| Teaching: explain what this reader cannot infer | "A more explicit word replaces a defined term", the compression item and the item on incidental detail |
 | Teaching: compare, then state the principle, then name the limit | The item on a new distinction or a choice |
 | Teaching: one name for one entity | "One name stays with one thing, in familiar words" |
 | Teaching: keep the domain, the roles and the choices distinct | In part: "Three roles", and the item on a list of examples. Its judgement of a design's choices belongs to the review's read of purpose |
@@ -659,7 +673,7 @@ are these:
 | House style: voice | Does not apply. It is a rule of form. A missing actor is still a finding under "Each passage says who acts, on what, and what follows" |
 | House style: front-loading | The heading item |
 | House style: keywords with their BCP 14 meaning | The item on the force of a rule |
-| House style: terms from the glossary | "A project term stays only where the person needs it" |
+| House style: terms from the glossary | "A more explicit word replaces a defined term" |
 | House style: code font | Does not apply. It is a rule of form |
 | House style: example labels | The item on a complete example or a fragment |
 | House style: stock phrasing | The register item |
@@ -672,7 +686,7 @@ are these:
 |---|---|
 | Writing rules: the aim of one meaning on the first read | The standard of the whole review |
 | Writing rules: the core sentence rules | Does not apply. The checker and the writing rules own them. "The checks" tells the reviewer not to mark them |
-| Writing rules: `domain-terms` | "A project term stays only where the person needs it", which adds the test of need |
+| Writing rules: `domain-terms` | "A more explicit word replaces a defined term", which tests each defined term against a more explicit word |
 | Writing rules: `gradual-order` and `repeat-key-terms` | The item on one new fact in each sentence, and "One name stays with one thing, in familiar words" |
 | Writing rules: markers | The last paragraph of "The checker gives no evidence of clarity" |
 | Reader checkpoint: an early failure stops the read | Adapted: "How to read the skill" records the first failure and continues, so that the report covers the whole skill |
@@ -683,5 +697,5 @@ are these:
 | Writing sitting, question 1: the reader joins the precedence order | The standard of the whole review: the person follows the text without decoding it |
 | Writing sitting, question 2: `coded-reference` at the advisory level | "The plain statement comes before the identifier". The level of the checker does not apply, because the reviewer runs nothing |
 | Writing sitting, question 3: a restatement only for a spec or a decision record | The decision request item, and the item on an agreement point |
-| Writing sitting, question 4: the wider test of need | "A project term stays only where the person needs it", which tests whether the person could follow and act |
+| Writing sitting, question 4: the wider test of need | Adapted: L132 replaces the test of need. "A more explicit word replaces a defined term" tests whether the passage keeps its meaning with a more explicit word |
 | Writing sitting, question 10: an instruction for a model says what to do | The item on positive instructions, in "Text that the agent passes on works for its receiver" |
