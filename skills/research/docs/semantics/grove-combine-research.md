@@ -53,7 +53,7 @@ A session applies the skill when a Grove mandate names it, or when it runs a
 - It takes everything that the kind does not own from Grove's common skill:
   the constraints, the bootstrap, and the execute, decompose, retire and
   commit procedures.
-- It runs without a human. The original says "AFK".
+- It normally runs without a human. The original says "AFK".
 - It writes the union of the two surveys' coverage to
   `docs/research/<slug>.md`. The original calls that path "unadorned": it has
   no `-a` or `-b` suffix.
@@ -81,6 +81,10 @@ A session applies the skill when a Grove mandate names it, or when it runs a
   this gap.
 - It does not say how the session settles a disagreement. It asks only for a
   flag.
+- Like every Grove session, the session may stop and ask a person. The
+  original mark "AFK" does not forbid that. Grove's glossary in
+  `looper/CONTEXT.md` says that the mark predicts the usual path and does not
+  give or withhold permission.
 
 ## Reasons that the skill gives
 
@@ -99,7 +103,7 @@ rule on explicit words. Each pair names the same thing.
 | Original name | Name now | Where |
 |---|---|---|
 | "the shared spine" | "the common skill: the skill of every kind loads it first" | The paragraph on the `grove` skill |
-| "(AFK)" | "runs without a human: no person answers its questions while it runs" | "What the session writes" |
+| "(AFK)" | "normally runs without a human. Like every Grove session, it may still stop and ask a person" | "What the session writes" |
 | "union two surveys' coverage into" | "merges what the two surveys cover into one document" | "What the session writes" |
 | "the unadorned `docs/research/<slug>.md`" | "`docs/research/<slug>.md` ... the path of the two surveys without their suffixes `-a` and `-b`" | "What the session writes" |
 | "This kind, not either producer, carries the adversarial move" | "This session challenges the claims of the two surveys, and neither research session does" | "Why this session challenges the surveys" |

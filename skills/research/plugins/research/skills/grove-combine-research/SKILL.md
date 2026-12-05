@@ -26,8 +26,9 @@ follows belongs to `combine-research`, and no other file states it.
 
 ## What the session writes
 
-A `combine-research` session runs without a human: no person answers its
-questions while it runs. It merges what the two surveys cover into one
+A `combine-research` session normally runs without a human. Like every Grove
+session, it may still stop and ask a person, as the `grove` skill allows. It
+merges what the two surveys cover into one
 document, `docs/research/<slug>.md`. `<slug>` stands for the name that the
 leaves of the pair share. The path is the path of the two surveys without
 their suffixes `-a` and `-b`. The session flags every disagreement between the

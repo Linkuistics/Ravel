@@ -70,9 +70,10 @@ counts a changed description as substantive, so the owner decides it.
 **Original text.** `research-family/SKILL.md`, "What the two kinds do":
 
 ```text
-Both kinds run without a human: no person answers the session's questions
-while it runs. A research session does not interview a human, and it does not
-add leaves to the task tree.
+Both kinds normally run without a human. Like every Grove session, a session
+of either kind may still stop and ask a person, as the `grove` skill allows.
+A research session does not interview a human, and it does not add leaves to
+the task tree.
 ```
 
 **Proposed text.** Option A replaces the last sentence:

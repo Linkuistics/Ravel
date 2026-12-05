@@ -46,7 +46,7 @@ the same.
 
 ## What the skill makes the agent do
 
-- The session runs without a human. The original says "AFK".
+- The session normally runs without a human. The original says "AFK".
 - Each claim that a tool had a problem, a failure-mode claim, carries a
   citation: an issue link, a quotation from a thread or a post-mortem. The
   citations are primary sources. The original gives the reason: a later
@@ -80,6 +80,10 @@ the same.
 - It leaves the choice between one survey and a pair to the session that
   creates the leaves. A single survey that needs no second corpus is a
   `research-a` leaf.
+- Like every Grove session, the session may stop and ask a person. The
+  original mark "AFK" does not forbid that. Grove's glossary in
+  `looper/CONTEXT.md` says that the mark predicts the usual path and does not
+  give or withhold permission.
 
 ## Reasons that the skill gives
 
@@ -109,7 +113,7 @@ rule on explicit words. Each pair names the same thing.
 | Original name | Name now | Where |
 |---|---|---|
 | No heading | "The shared procedure of a research survey" | The heading of the file |
-| "(both AFK)" | "run without a human: no person answers the session's questions while it runs" | "What the two kinds do" |
+| "(both AFK)" | "normally run without a human. Like every Grove session, a session of either kind may still stop and ask a person" | "What the two kinds do" |
 | "No grilling" | "does not interview a human" | "What the two kinds do" |
 | "no tree growth" | "does not add leaves to the task tree" | "What the two kinds do" |
 | "the owner's policy" | "the owner's configuration" | "What the two kinds do" |

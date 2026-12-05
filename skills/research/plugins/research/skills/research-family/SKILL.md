@@ -19,9 +19,10 @@ a leaf runs, and each kind has its own skill. Two leaves of the kinds
 
 ## What the two kinds do
 
-Both kinds run without a human: no person answers the session's questions
-while it runs. A research session does not interview a human, and it does not
-add leaves to the task tree.
+Both kinds normally run without a human. Like every Grove session, a session
+of either kind may still stop and ask a person, as the `grove` skill allows.
+A research session does not interview a human, and it does not add leaves to
+the task tree.
 
 The two kinds follow one discipline. They differ only in what the owner's
 configuration starts for each kind, such as the harness and the model. So a
