@@ -13,12 +13,12 @@
      what a seam is and where the agreement is recorded in SPEC-FORMAT.md. This
      file points to them and does not restate them. -->
 
-# Grilling: the interview procedure of a `requirements` session
+# The full interview of a `requirements` session
 
 **This is a procedure reached on a condition, not a standing instruction.**
 A `requirements` session runs it to settle open questions with the human.
 This skill's `SKILL.md` decides whether this session's open questions meet the
-threshold for a full grilling. Read the threshold there. Below that
+threshold for the full interview. Read the threshold there. Below that
 threshold, nothing on this page runs. When the leaf meets the threshold, this
 is the procedure.
 
@@ -37,8 +37,10 @@ If you can find a *fact* by exploring the codebase, look it up instead of
 asking the human. The *decisions* belong to the human. Put each decision to
 the human, and wait for their answer.
 
-Commit decisions and add leaves to the task tree only after the human
-confirms that you share an understanding.
+Record each decision in the task file's running log as it settles, as Grove's
+common skill directs. Wait until the human confirms that you share an
+understanding. Only then write decisions into a spec, a decision record or a
+brief, and add leaves to the task tree.
 
 ## Discuss concrete scenarios
 

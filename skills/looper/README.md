@@ -81,9 +81,9 @@ exception.** Such a procedure is a file beside that kind's `SKILL.md`, and the
 single-kind rules stay inline. A session that never meets the condition never
 loads the file, so the kind's loaded path stays lean.
 
-- `grove-requirements` carries two such procedures. It reaches `grilling.md`
-  when the grilling threshold is met. It reaches `reader-test.md` when the leaf
-  holds a reader checkpoint.
+- `grove-requirements` carries two such procedures. It reaches
+  `interview.md` when the threshold for the full interview is met. It
+  reaches `reader-test.md` when the leaf holds a reader checkpoint.
 - `grove-design` carries its visual design reference,
   `references/visual-design-discussion.md`, which it reaches for a visual
   design discussion. That reference cites the viewer asset
@@ -95,7 +95,7 @@ predicate. The runner then asserts the edge from the `SKILL.md` to the file.
 No kind in core carries a file beside its `SKILL.md`. The one such file was
 `grove-impl/LICENSES/addyosmani-agent-skills.LICENSE`, which only that skill's
 provenance comment cites, and it moved with `grove-impl` to EngineeringSkills.
-The interview procedure `grilling.md` moved with
+The interview procedure, now `interview.md`, moved with
 `grove-requirements` to RequirementsSkills. The visual design procedure and its
 diagram viewer moved with `grove-design` to DesignSkills.
 

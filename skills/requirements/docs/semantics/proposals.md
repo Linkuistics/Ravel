@@ -8,6 +8,18 @@ every proposal of this folder in one sitting, `requirements-decisions-k84`. A
 later step, `requirements-changes-k85`, applies the approved proposals and
 nothing else.
 
+The owner decided every proposal below on 5 December 2026, in the
+requirements sitting `requirements-decisions-k84`. Its running log holds each
+decision in the owner's words. The owner approved each proposal and chose the
+recommended option of each. The sitting worded the plain description again in
+explicit words. It also added a sentence that counts a chain as one group.
+
+The application `requirements-changes-k85` applied the approved changes. By
+the owner's rule on explicit words, it also replaced the coined terms of the
+skills, such as "grilling", "fog" and "spine". The skills now say "the full
+interview", and the file `grilling.md` is now `interview.md`. This file keeps
+the proposals as the cleanups wrote them.
+
 Each proposal gives four things:
 
 - **Original text:** the text as it stands, with its file.

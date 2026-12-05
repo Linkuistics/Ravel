@@ -10,8 +10,11 @@ The rules in this record are the rules of the original text, the snapshot
 that the section "Sources" names. The cleanup of `requirements-skills-k83`
 added explanations of Grove's terms. It changed no rule and no name that this
 record uses, and the integration `requirements-skills-k140` checked that
-against the snapshot. The application `requirements-changes-k85` brings the
-record into line with the proposals that the owner approves.
+against the snapshot. The owner approved no proposal for this skill. The
+application `requirements-changes-k85` replaced the name "Grove's shared
+spine" in the skill with "the common skill that every kind loads", by the
+owner's rule on explicit words. That change names the same skill, and it
+changes no rule.
 
 ## Sources
 
@@ -28,10 +31,10 @@ record into line with the proposals that the owner approves.
 - **Changes before this cleanup.** The move from `packs/` to `skills/`
   renamed the file, and it changed no byte. Then `requirements-skills-k83`
   converted the text by the writing rules, in its own commit.
-- **Dependencies.** The skill loads the `grove` skill, Grove's spine in
-  `skills/looper`. It sends the session to `references/integrate-review.md` in
-  that skill, which holds the procedure of the five `integrate-review-*`
-  kinds.
+- **Dependencies.** The skill loads the `grove` skill, Grove's common skill
+  in `skills/looper`. It sends the session to
+  `references/integrate-review.md` in that skill, which holds the procedure
+  of the five `integrate-review-*` kinds.
 
 ## Purpose and when the skill applies
 
@@ -54,8 +57,8 @@ A session applies the skill when a Grove mandate names it, or when it runs an
   file gives the goal and the shared triage. It says where the findings are
   read from, what each of the five may change and what is too large for this
   session.
-- It takes everything else from the spine: the constraints, the bootstrap, and
-  the execute, decompose, retire and commit procedures.
+- It takes everything else from the common skill: the constraints, the
+  bootstrap, and the execute, decompose, retire and commit procedures.
 - The review that it integrates is the `review-requirements` leaf that its
   task body names by handle.
 

@@ -63,3 +63,9 @@ Each cleanup leaf inserts its review before the sitting.
   the explicit word for each thing, and a new term needs a reason.
 - A new command name changes the product. So the sitting of this node puts
   each new command name to the owner.
+- The requirements skills no longer say "grilling". They say "the full
+  interview", and `grilling.md` is now `interview.md`. Grove's core still says
+  "grilling" in `SPEC-FORMAT.md`, `references/decompose.md` and
+  `references/driver.md`, and the provenance comment of `CONTEXT-FORMAT.md`
+  names `grilling.md`. The running log of `requirements-changes-k85` lists
+  the explicit words of the requirements skills.

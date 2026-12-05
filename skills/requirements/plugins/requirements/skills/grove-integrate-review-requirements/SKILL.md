@@ -20,9 +20,9 @@ shared triage. It says where the session reads the findings, what each of the
 five may change and what is too large for this session. This skill states none
 of it a second time.
 
-The `grove` skill, Grove's shared spine, holds everything else: the
-constraints, the bootstrap, and the execute, decompose, retire and commit
-procedures.
+The `grove` skill, the common skill that every kind loads, holds everything
+else: the constraints, the bootstrap, and the execute, decompose, retire and
+commit procedures.
 
 The review that you integrate is a `review-requirements` leaf, one task file of
 Grove's task tree. Your task body names that leaf by its handle. A handle is

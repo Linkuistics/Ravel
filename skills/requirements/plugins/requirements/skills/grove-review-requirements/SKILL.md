@@ -19,9 +19,9 @@ only, and reports findings without fixes. The file gives the goal, the
 deliverable, what a review may not do and what each of the five reads looks
 for. This skill states none of it a second time.
 
-The `grove` skill, Grove's shared spine, holds everything else: the
-constraints, the bootstrap, and the execute, decompose, retire and commit
-procedures.
+The `grove` skill, the common skill that every kind loads, holds everything
+else: the constraints, the bootstrap, and the execute, decompose, retire and
+commit procedures.
 
 Your artifact is the requirements artifact: the text in which the
 `requirements` leaf beside this review recorded what should be built. A leaf

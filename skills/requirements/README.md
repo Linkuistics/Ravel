@@ -2,30 +2,30 @@
 
 RequirementsSkills is the requirements pack of
 [Grove](https://github.com/Linkuistics/grove). It ships Grove's requirements
-session kinds as agent skills. Grove's core supplies the spine that each kind
-loads.
+session kinds as agent skills. Grove's core supplies the common skill, `grove`,
+that each kind loads.
 
 ## Kinds
 
 | Kind | Skill | Purpose |
 | --- | --- | --- |
-| `requirements` | `grove-requirements` | Establishes what to build, in the human's own words, and decides whether the open questions need a full interview |
+| `requirements` | `grove-requirements` | Establishes what to build, in the human's own words, and decides whether the open questions need the full interview |
 | `review-requirements` | `grove-review-requirements` | Reads one requirements artifact adversarially and writes findings, not fixes |
 | `integrate-review-requirements` | `grove-integrate-review-requirements` | Triages the findings of one `review-requirements` leaf and applies the real ones |
 
-`grove-requirements/grilling.md` holds the interview procedure. It is a
-resource of the `grove-requirements` skill, not a kind.
+`grove-requirements/interview.md` holds the procedure of the full interview.
+It is a resource of the `grove-requirements` skill, not a kind.
 `grove-requirements/reader-test.md` holds the procedure of a reader
 checkpoint. The skill reaches it only when the leaf holds a reader
 checkpoint. It is not a kind either.
 
 The review and integration kinds belong to families whose members ship in
-several packs. Their family procedures therefore stay in Grove's spine, as
-`references/review.md` and `references/integrate-review.md`. Each of the two
+several packs. Their family procedures therefore stay in Grove's common
+skill, as `references/review.md` and `references/integrate-review.md`. Each of the two
 kinds loads the `grove` skill and then reads its family file there.
 
-The ADR, spec and glossary formats also stay in Grove's core, in the spine's
-`ADR-FORMAT.md`, `SPEC-FORMAT.md` and `CONTEXT-FORMAT.md`. The moved text names
+The ADR, spec and glossary formats also stay in Grove's core, in the common
+skill's `ADR-FORMAT.md`, `SPEC-FORMAT.md` and `CONTEXT-FORMAT.md`. The moved text names
 those files, and each route resolves them in the `grove` skill.
 
 ## Layout
@@ -43,14 +43,14 @@ conformance rules.
 
 The corpus review of the Ravel repository wrote these documents. They record
 what each skill must make an agent do, and the changes that the review
-proposes.
+proposed.
 
 | Path | What it is |
 | --- | --- |
 | `docs/semantics/grove-requirements.md` | The record of the intended semantics of `grove-requirements`: what it makes an agent do, not do and be free to do |
 | `docs/semantics/grove-review-requirements.md` | The record of the intended semantics of `grove-review-requirements` |
 | `docs/semantics/grove-integrate-review-requirements.md` | The record of the intended semantics of `grove-integrate-review-requirements` |
-| `docs/semantics/proposals.md` | The substantive changes to the requirements skills that the corpus review proposes, for the owner to decide |
+| `docs/semantics/proposals.md` | The substantive changes to the requirements skills that the corpus review proposed, which the owner decided |
 
 ## Install
 
@@ -112,7 +112,7 @@ check needs no checkout and no network.
 The root task `check:pack-form` of the Ravel repository checks that the pack
 uses Ravel's one skill form, through a development build of Ravel.
 
-Grove's spine in `skills/looper` holds the document contract and the reader
+Grove's common skill in `skills/looper` holds the document contract and the reader
 checkpoint, and `grove-requirements` reads them. The pack passes alone, and
 the aggregate reads each requirements skill and each moved rule once.
 
@@ -128,7 +128,7 @@ at these paths:
 
 Grove keeps the full history of these files. This repository imports none of
 it. The move changed the opening paragraph of each kind skill and changed no
-other text.
+other text. The corpus review later renamed `grilling.md` to `interview.md`.
 
 Grove commit `302f85429e4b8f8ada02be594687155109dfbf6b` removed Grove's copies
 of these files. Grove's core in `skills/looper` keeps that removal, so the
@@ -137,7 +137,7 @@ aggregate check reads each requirements skill once.
 `grove-requirements` adapts and bundles passages of
 [mattpocock/skills](https://github.com/mattpocock/skills), which uses the MIT
 licence. `grove-requirements/LICENSES/mattpocock-skills.LICENSE` holds that
-licence text. It is a copy of the file in Grove's spine, so the skill's
+licence text. It is a copy of the file in Grove's common skill, so the skill's
 pointers resolve inside the skill.
 
 ## Licence
