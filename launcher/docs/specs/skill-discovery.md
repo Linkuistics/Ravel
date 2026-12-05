@@ -1201,7 +1201,9 @@ message of [blocks](#blocks) as MESSAGE in the native output of its adapter:
 
 A denied question tool returns the message to the model as a failed call.
 Claude Code 2.1.322 opens that result with `PreToolUse:AskUserQuestion hook
-error:`, and its real trial saw the model ask again. Each harness denies the
+error:`, and its real trial saw the model ask again. Codex 0.172.0 returns
+`Tool call blocked by PreToolUse hook: MESSAGE. Tool: request_user_input`.
+Its real trial also saw the model ask again. Each harness denies the
 call before its permission check, so the denial holds in every permission or
 approval mode. A blocked `Stop`, or a rejected response of
 `AfterAgent`, sends the message to the model as a new user message.
@@ -3115,12 +3117,12 @@ its report outside the repository and exits 1 when a check fails.
 `task check`.
 
 `task harness:trial:codex` runs the trial of the Codex adapter. It launches
-the real `ravel start-session` three times in a sandbox home with the
+the real `ravel start-session` four times in a sandbox home with the
 owner's sign-in. The first session takes the task, a compaction, a question,
 a clear and a question. The task asks for a delegate without a role and for
 a delegate of the role `auditor`, which the sandbox's `config.toml` declares
-with its own developer message. The other launches resume the first thread
-and fork it.
+with its own developer message. The next launches resume the first thread
+and fork it. The last launch runs the probe of the blocks in one turn.
 
 The interactive Codex is a client of its own app-server and needs a
 terminal. So the harness entry of the trial names a wrapper. The wrapper
@@ -3129,6 +3131,18 @@ unchanged, and turns `--model` into `-c model`. Its client sends Ravel's
 prompt as the first turn and follows the plan of the launch over the
 app-server protocol. The interactive `/clear` is a `thread/start` with the
 source `clear`, so the plan reaches each source of `SessionStart`.
+
+The probe turn runs in Plan mode, because Codex offers `request_user_input`
+only there. The client selects the mode in `turn/start.collaborationMode`.
+That field is experimental, so the client of the probe launch opts in to the
+experimental API. The instructions of Plan mode are a section of their own,
+and the developer message of the launch stays.
+
+The client answers each question request of the app-server, `item/tool/requestUserInput`. Each request
+therefore stands for a question dialog, and a blocked question sends none.
+The app-server sends no item for the result of a tool call. So the trial
+reads the result of the blocked call from the rollout that the payload of
+`Stop` names.
 
 Before the first launch, the trial asks `hooks/list` for the hash of each
 probe hook in the sandbox's `config.toml` and trusts it there. The probes

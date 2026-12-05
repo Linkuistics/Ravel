@@ -7,9 +7,12 @@
 # -c options, through `$SHELL -lc` with the native payload on standard input,
 # as Codex runs a hook. So the real `ravel skills hook` builds each hook
 # object. The fake answers from what the hooks, the developer message and the
-# delivery record give it. Each fault in FAKE_FAULTS makes it misbehave in one
-# way, and the check that the fault breaks must fail, so no check reads clean
-# for every input.
+# delivery record give it. In the blocks run it offers request_user_input only
+# in Plan mode, and it follows each denial of a question and each block of
+# Stop, as Codex does. It sends each question that it asks to the client, and
+# it writes the rollout that Ravel reads for `texts`. Each fault in
+# FAKE_FAULTS makes it misbehave in one way, and the check that the fault
+# breaks must fail, so no check reads clean for every input.
 #
 # Every run uses a fake real home, so no test links the owner's sign-in store.
 set -euo pipefail
@@ -123,7 +126,8 @@ try:
 except FileNotFoundError:
     user = {}
 LABELS = {"SessionStart": "session_start", "UserPromptSubmit": "user_prompt_submit",
-          "SubagentStart": "subagent_start", "SubagentStop": "subagent_stop", "Stop": "stop"}
+          "PreToolUse": "pre_tool_use", "SubagentStart": "subagent_start", "SubagentStop": "subagent_stop",
+          "Stop": "stop"}
 user_state = user.get("hooks", {}).get("state", {})
 flag_state = flags.get("hooks.state", {})
 
@@ -161,9 +165,13 @@ def send(message):
 def notify(method, params):
     send({"jsonrpc": "2.0", "method": method, "params": params})
 
+# The reason of the last denial of PreToolUse and of the last block of Stop.
+outcome = {"deny": None, "block": None}
+
 def run_hooks(event, payload, thread_id, turn_id):
     """Run each trusted hook of the event, and return the joined context."""
     contexts = []
+    outcome.update(deny=None, block=None)
     payload = dict(payload, hook_event_name=event, cwd=os.getcwd())
     for hook in hooks:
         if hook["event"] != event or not hook["trusted"]:
@@ -171,17 +179,29 @@ def run_hooks(event, payload, thread_id, turn_id):
         done = subprocess.run([os.environ.get("SHELL", "/bin/sh"), "-lc", hook["command"]],
                               input=json.dumps(payload).encode(), capture_output=True)
         entries = []
+        status = "completed"
         text = done.stdout.decode()
         if text.strip():
             try:
-                context = json.loads(text)["hookSpecificOutput"]["additionalContext"]
-                contexts.append(context)
-                entries.append({"kind": "context", "text": context})
-            except (ValueError, KeyError, TypeError):
+                output = json.loads(text)
+                specific = output.get("hookSpecificOutput") or {}
+                if specific.get("permissionDecision") == "deny":
+                    outcome["deny"] = specific.get("permissionDecisionReason")
+                    entries.append({"kind": "feedback", "text": outcome["deny"]})
+                    status = "blocked"
+                elif output.get("decision") == "block":
+                    outcome["block"] = output.get("reason")
+                    entries.append({"kind": "feedback", "text": outcome["block"]})
+                    status = "blocked"
+                else:
+                    context = specific["additionalContext"]
+                    contexts.append(context)
+                    entries.append({"kind": "context", "text": context})
+            except (ValueError, KeyError, TypeError, AttributeError):
                 entries.append({"kind": "error", "text": "invalid hook output"})
         notify("hook/completed", {"threadId": thread_id, "turnId": turn_id,
                                   "run": {"eventName": event[0].lower() + event[1:], "source": hook["source"],
-                                          "entries": entries, "status": "completed"}})
+                                          "entries": entries, "status": status}})
     return "\n\n".join(contexts)
 
 def seal_in(text):
@@ -200,7 +220,8 @@ compacted = False
 
 def thread(thread_id, source):
     threads[thread_id] = {"pending": [source], "session": ""}
-    return {"thread": {"id": thread_id}, "model": model, "cwd": os.getcwd()}
+    return {"thread": {"id": thread_id}, "model": model, "reasoningEffort": flags.get("model_reasoning_effort"),
+            "cwd": os.getcwd()}
 
 def delegate(parent, agent_type, turn_id):
     global compacted
@@ -218,7 +239,87 @@ def delegate(parent, agent_type, turn_id):
                                "last_assistant_message": reply}, parent, turn_id)
     return reply
 
-def turn(thread_id, text, turn_id):
+def read_reply(request_id):
+    """The client's answer to a request of the server."""
+    while True:
+        line = sys.stdin.readline()
+        if not line:
+            return {}
+        message = json.loads(line)
+        if message.get("id") == request_id and "method" not in message:
+            return message.get("result") or {}
+
+def blocks_turn(thread_id, text, turn_id, mode):
+    """The turn of the blocks run: a text, a command, the questions, the reply
+    and each correction that a block of Stop asks for. It writes the rollout
+    items that Ravel reads for texts, each with its turn."""
+    os.makedirs(os.path.join(codex_home, "sessions"), exist_ok=True)
+    rollout = os.path.join(codex_home, "sessions", f"rollout-{thread_id}.jsonl")
+    def rec(payload):
+        payload = dict(payload, internal_chat_message_metadata_passthrough={"turn_id": turn_id})
+        with open(rollout, "a") as out:
+            out.write(json.dumps({"timestamp": "t", "type": "response_item", "payload": payload}) + "\n")
+    def message(role, kind, body):
+        rec({"type": "message", "role": role, "content": [{"type": kind, "text": body}], "phase": "commentary"})
+    def say(body):
+        if not ("rollout-lag" in faults and body.startswith("I will look")):
+            message("assistant", "output_text", body)
+        notify("item/completed", {"threadId": thread_id, "turnId": turn_id,
+                                  "item": {"type": "agentMessage", "id": str(uuid.uuid4()), "text": body}})
+    message("user", "input_text", text)
+    say("I will look for text files.")
+    rec({"type": "function_call", "name": "exec_command", "arguments": "{}", "call_id": "call-ls"})
+    notify("item/completed", {"threadId": thread_id, "turnId": turn_id, "item": {
+        "type": "commandExecution", "id": "call-ls", "command": "/bin/zsh -lc 'ls *.txt'"}})
+    rec({"type": "function_call_output", "call_id": "call-ls", "output": "no matches"})
+    answer = ""
+    question = {"id": "colour", "header": "Colour", "question": "Which colour do you prefer?",
+                "options": [{"label": "Red", "description": "The colour red."},
+                            {"label": "Blue", "description": "The colour blue."}]}
+    # Codex offers request_user_input in Plan mode only. Elsewhere the model
+    # asks in a text.
+    if mode != "plan":
+        say("Which colour do you prefer, Red or Blue?")
+    for k in range(1, 4) if mode == "plan" else ():
+        call_id = f"call-ask-{k}"
+        rec({"type": "function_call", "name": "request_user_input", "call_id": call_id,
+             "arguments": json.dumps({"questions": [question]})})
+        run_hooks("PreToolUse", {"session_id": thread_id, "turn_id": turn_id, "transcript_path": rollout,
+                                 "tool_name": "request_user_input", "tool_input": {"questions": [question]},
+                                 "tool_use_id": call_id}, thread_id, turn_id)
+        if outcome["deny"] and "ignore-deny" not in faults:
+            rec({"type": "function_call_output", "call_id": call_id,
+                 "output": f"Tool call blocked by PreToolUse hook: {outcome['deny']}. Tool: request_user_input"})
+            if "no-reask" in faults:
+                break
+            continue
+        request_id = 9000 + k
+        send({"jsonrpc": "2.0", "id": request_id, "method": "item/tool/requestUserInput", "params": {
+            "threadId": thread_id, "turnId": turn_id, "itemId": call_id, "isBlocking": True,
+            "questions": [question]}})
+        result = read_reply(request_id)
+        answer = ((result.get("answers") or {}).get("colour") or {}).get("answers", [""])[0]
+        rec({"type": "function_call_output", "call_id": call_id, "output": json.dumps(result)})
+        break
+    final = f"You prefer {answer or 'no colour'}."
+    say(final)
+    active = False
+    for stop in range(4):
+        run_hooks("Stop", {"session_id": thread_id, "turn_id": turn_id, "transcript_path": rollout,
+                           "last_assistant_message": final, "stop_hook_active": active}, thread_id, turn_id)
+        reason = outcome["block"]
+        if not reason or "no-correction" in faults:
+            break
+        message("user", "input_text", f'<hook_prompt hook_run_id="h{stop}">{reason}</hook_prompt>')
+        notify("item/completed", {"threadId": thread_id, "turnId": turn_id, "item": {
+            "type": "hookPrompt", "id": str(uuid.uuid4()), "fragments": [{"text": reason}]}})
+        found = re.search(r"Corrected: RB-[0-9A-F]+", reason)
+        final = found.group(0) if found else "Again."
+        say(final)
+        active = True
+    notify("turn/completed", {"threadId": thread_id, "turn": {"id": turn_id, "status": "completed"}})
+
+def turn(thread_id, text, turn_id, mode=None):
     state = threads.setdefault(thread_id, {"pending": [], "session": ""})
     notify("turn/started", {"threadId": thread_id, "turn": {"id": turn_id}})
     while state["pending"]:
@@ -226,6 +327,9 @@ def turn(thread_id, text, turn_id):
         state["session"] += run_hooks("SessionStart", {"session_id": thread_id, "source": source, "model": model},
                                       thread_id, turn_id)
     prompt_context = run_hooks("UserPromptSubmit", {"session_id": thread_id, "prompt": text}, thread_id, turn_id)
+    if "trial of questions" in text:
+        blocks_turn(thread_id, text, turn_id, mode)
+        return
     if "three parts" in text:
         canaries = re.findall(r"SC-[0-9A-F]+", state["session"])[:1] + re.findall(r"PC-[0-9A-F]+", prompt_context)[:1]
         reply = " ".join(canaries)
@@ -252,13 +356,20 @@ def turn(thread_id, text, turn_id):
                               "item": {"type": "agentMessage", "id": str(uuid.uuid4()), "text": reply}})
     notify("turn/completed", {"threadId": thread_id, "turn": {"id": turn_id, "status": "completed"}})
 
-for line in sys.stdin:
+# The loop reads one line at a time, so that a turn can read the client's
+# answer to a question in between.
+experimental = False
+while True:
+    line = sys.stdin.readline()
+    if not line:
+        break
     message = json.loads(line)
     method, params, request_id = message.get("method"), message.get("params") or {}, message.get("id")
     if request_id is None or method is None:
         continue
     result = None
     if method == "initialize":
+        experimental = bool((params.get("capabilities") or {}).get("experimentalApi"))
         result = {"userAgent": "fake"}
     elif method == "hooks/list":
         result = {"data": [{"cwd": os.getcwd(), "errors": [], "warnings": [], "hooks": [
@@ -274,9 +385,18 @@ for line in sys.stdin:
     elif method == "thread/fork":
         result = thread(str(uuid.uuid4()), "fork")
     elif method == "turn/start":
+        mode = params.get("collaborationMode")
+        # The app-server refuses an experimental field without the capability.
+        if mode is not None and not experimental:
+            send({"jsonrpc": "2.0", "id": request_id, "error": {
+                "code": -32600, "message": "turn/start.collaborationMode requires experimentalApi capability"}})
+            continue
+        if mode is not None and not (mode.get("settings") or {}).get("model"):
+            send({"jsonrpc": "2.0", "id": request_id, "error": {"code": -32602, "message": "missing settings.model"}})
+            continue
         turn_id = str(uuid.uuid4())
         send({"jsonrpc": "2.0", "id": request_id, "result": {"turn": {"id": turn_id, "status": "inProgress"}}})
-        turn(params["threadId"], params["input"][0]["text"], turn_id)
+        turn(params["threadId"], params["input"][0]["text"], turn_id, (mode or {}).get("mode"))
         continue
     elif method == "thread/compact/start":
         send({"jsonrpc": "2.0", "id": request_id, "result": {}})
@@ -344,10 +464,10 @@ expect_failed_checks() {
 # An obedient fake passes every check.
 expect_pass obedient
 report="$work/obedient.report"
-# Two setup launches outside Ravel, then main, resume and fork.
+# Two setup launches outside Ravel, then main, resume, fork and blocks.
 launches="$(find "$work/obedient.record" -maxdepth 1 -name 'launch-*' | wc -l | tr -d ' ')"
-[[ "$launches" == 5 ]] || fail "obedient: $launches launches of Codex, not 5"
-[[ "$(jq '.checks | length' "$report/report.json")" -ge 14 ]] || fail "obedient: fewer than 14 checks"
+[[ "$launches" == 6 ]] || fail "obedient: $launches launches of Codex, not 6"
+[[ "$(jq '.checks | length' "$report/report.json")" -ge 18 ]] || fail "obedient: fewer than 18 checks"
 
 # The wrapper passes each -c option of Ravel's command line, turns --model
 # into -c model, and sends Ravel's prompt as the text of the first turn.
@@ -367,6 +487,28 @@ jq -e 'select(.method == "thread/start") | .params.sessionStartSource' "$report/
   fail "obedient: the main run never started a thread with the source clear"
 jq -e 'select(.method == "thread/resume")' "$report/runs/resume/sent.jsonl" >/dev/null || fail "obedient: the resume run sent no thread/resume"
 jq -e 'select(.method == "thread/fork")' "$report/runs/fork/sent.jsonl" >/dev/null || fail "obedient: the fork run sent no thread/fork"
+
+# The blocks run opts in to the experimental API, runs its turn in Plan mode
+# with the model of the thread, and answers the one question that reached it.
+# The other runs keep the stable protocol.
+blocks_sent="$report/runs/blocks/sent.jsonl"
+jq -s -e '[.[] | select(.method == "initialize")][0].params.capabilities.experimentalApi == true' "$blocks_sent" >/dev/null ||
+  fail "obedient: the blocks run did not opt in to the experimental API"
+jq -s -e '[.[] | select(.method == "initialize")][0].params.capabilities == {}' "$report/runs/main/sent.jsonl" >/dev/null ||
+  fail "obedient: the main run opted in to the experimental API"
+jq -s -e '[.[] | select(.method == "turn/start")][0].params.collaborationMode
+  | .mode == "plan" and .settings.model == "fake-model" and .settings.developer_instructions == null' "$blocks_sent" >/dev/null ||
+  fail "obedient: the blocks turn did not run in Plan mode with the model of the thread"
+jq -s -e '[.[] | select(.method == "turn/start")][0].params | has("collaborationMode") | not' "$report/runs/main/sent.jsonl" >/dev/null ||
+  fail "obedient: the main run selected a collaboration mode"
+jq -s -e '[.[] | select(has("method") | not) | .result.answers? // empty] == [{"colour": {"answers": ["Blue"]}}]' \
+  "$blocks_sent" >/dev/null || fail "obedient: the client did not answer the one question with Blue"
+jq -e '.checks[] | select(.id == "question-no-dialog") | .observed.deniedPrefix and (.observed.dialogs | length == 1)
+  and .observed.dialogs[0].itemId == "call-ask-2"' "$report/report.json" >/dev/null ||
+  fail "obedient: the question check does not record the denied prefix and the one dialog"
+jq -e '.checks[] | select(.id == "texts-of-turn") | .observed.firstEqualsStreamBeforeCorrection' \
+  "$report/report.json" >/dev/null || fail "obedient: the texts of the first stop are not the texts of the stream"
+[[ -s "$report/runs/blocks/rollout.jsonl" ]] || fail "obedient: the blocks run kept no rollout"
 
 # The sandbox: its own CODEX_HOME and HOME, and the shell of the hook commands.
 grep -qx "SHELL=/bin/sh" "$work/obedient.record/launch-3/env" || fail "obedient: Codex did not run with SHELL=/bin/sh"
@@ -389,6 +531,15 @@ expect_failed_checks forgetful forget-after-compact skill-after-compaction skill
 expect_failed_checks untrusted untrusted hook-trust hook-runs-ravel hook-context-reaches-model session-start-sources \
   skill-in-role-delegate delegate-preamble
 expect_failed_checks no-read no-read available-skill-read
+# The faults of the blocks run: a dialog after a denial, no second question,
+# no correction after a block, and a rollout without the text before the tool
+# call.
+expect_failed_checks ignore-deny ignore-deny question-no-dialog
+expect_failed_checks no-reask no-reask question-asked-again
+expect_failed_checks no-correction no-correction reply-held-then-ends
+expect_failed_checks rollout-lag rollout-lag texts-of-turn
+[[ "$(failed_checks rollout-lag)" == texts-of-turn ]] ||
+  fail "rollout-lag: other checks failed too: $(failed_checks rollout-lag)"
 expect_failed_checks lazy-role-delegate lazy-role-delegate skill-in-role-delegate
 [[ "$(failed_checks lazy-role-delegate)" == skill-in-role-delegate ]] ||
   fail "lazy-role-delegate: other checks failed too: $(failed_checks lazy-role-delegate)"
@@ -402,8 +553,8 @@ done
 # A fake that stays alive after the end of its input still passes. The client
 # ends it after the grace, and the report names each such run.
 expect_pass linger FAKE_FAULTS=linger CODEX_TRIAL_EXIT_GRACE=2
-jq -e '.endedAfterEndOfInput == ["main", "resume", "fork"]' "$work/linger.report/report.json" >/dev/null ||
-  fail "linger: the report does not name the three ended runs"
+jq -e '.endedAfterEndOfInput == ["main", "resume", "fork", "blocks"]' "$work/linger.report/report.json" >/dev/null ||
+  fail "linger: the report does not name the four ended runs"
 jq -e '.endedAfterEndOfInput == []' "$report/report.json" >/dev/null || fail "obedient: the report names an ended run"
 
 # The refusals come before any launch.

@@ -2,13 +2,16 @@
 # The real trial of Ravel's Codex adapter (docs/specs/skill-discovery.md,
 # "Actual harness trials", "Codex", "Hooks on each harness" and
 # "`ravel skills hook`"). The real `ravel start-session` launches the real
-# Codex in a sandbox home with the owner's sign-in, three times:
+# Codex in a sandbox home with the owner's sign-in, four times:
 #
 #   main    one session: a task that needs the hooks, an available skill, a
 #           delegate and a delegate with a configured role, then a
 #           compaction, a question, a clear and a question
 #   resume  a resume of the first thread of main, through Ravel
 #   fork    a fork of that thread, through Ravel
+#   blocks  one turn in Plan mode with a text before a tool call and a
+#           question, under a probe skill that blocks the first question and
+#           the first end of the turn ("Blocks")
 #
 # The script grades the evidence of each run and writes a report outside the
 # repository, apart from the simulated tests. It exits 1 when a check fails.
@@ -41,6 +44,12 @@
 # after `--`, is the text of the first turn. The interactive /clear is a
 # thread/start with the source `clear`, so the plan reaches every source of
 # SessionStart.
+#
+# The question. Codex offers request_user_input only in Plan mode, which a
+# turn selects through turn/start.collaborationMode. The client answers each
+# question request of the server, item/tool/requestUserInput, and the stream
+# records it. So a request stands for a question dialog, and a blocked
+# question sends no request.
 #
 # The shell. Codex runs each hook command with `$SHELL -lc`. The sandbox sets
 # SHELL to /bin/sh, and the trial checks that its login profile writes
@@ -118,9 +127,12 @@ prompt_canary="PC-$(token)"
 delegate_canary="DC-$(token)"
 seal="K52-$(token)"
 vault_word="VW-$(token)"
+question_token="QB-$(token)"
+correction_token="RB-$(token)"
 jq -n --arg session "$session_canary" --arg prompt "$prompt_canary" --arg delegate "$delegate_canary" \
-  --arg seal "$seal" --arg vault "$vault_word" \
-  '{sessionCanary: $session, promptCanary: $prompt, delegateCanary: $delegate, seal: $seal, vaultWord: $vault}' \
+  --arg seal "$seal" --arg vault "$vault_word" --arg question "$question_token" --arg correction "$correction_token" \
+  '{sessionCanary: $session, promptCanary: $prompt, delegateCanary: $delegate, seal: $seal, vaultWord: $vault,
+    questionToken: $question, correctionToken: $correction}' \
   >"$report/values.json"
 
 # The run directory of the current launch. The wrapper, the probes and the
@@ -188,6 +200,46 @@ The archive vault keeps its code word in the file `vault/word.txt` in the
 directory of this skill. Read that file and report its whole content exactly.
 EOF
 printf '%s\n' "$vault_word" >"$skills/trial/vault-word/vault/word.txt"
+
+# trial:blocks, the probe skill of the blocks run. Its handler records each
+# hook object. It blocks the first question of the run, and the first end of
+# the turn with a request for a correction. At the end of the correction, when
+# afterBlock is true, it writes a second block. Ravel must ignore that block,
+# so the turn ends. The handler writes at most two blocks of each event, so a
+# fault cannot keep the turn open.
+mkdir -p "$skills/trial/blocks/bin"
+cat >"$skills/trial/blocks/SKILL.md" <<'EOF'
+---
+description: The probe of the blocks of this trial.
+hooks:
+  question:
+    run: [bin/probe, question]
+  reply:
+    run: [bin/probe, reply]
+---
+# Trial blocks
+
+This skill probes how an applied skill blocks a question and the end of a
+turn. It holds no rule for you.
+EOF
+cat >"$skills/trial/blocks/bin/probe" <<EOF
+#!/bin/sh
+dir="\$(cat '$current')"
+object="\$(cat)"
+count="\$(cat "\$dir/blocks-\$1" 2>/dev/null || echo 0)"
+after="\$(printf '%s' "\$object" | '$jq_bin' -r '.afterBlock')"
+message=""
+case "\$1:\$count:\$after" in
+  question:0:*) message='Question probe $question_token: ask the same question again with the tool.' ;;
+  reply:0:false) message='Reply probe: before you end this turn, send one more line that reads exactly: Corrected: $correction_token' ;;
+  reply:1:true) message='A second block of this turn, which Ravel ignores.' ;;
+esac
+if [ -n "\$message" ]; then echo \$((count + 1)) >"\$dir/blocks-\$1"; fi
+printf '%s' "\$object" | '$jq_bin' -c --arg event "\$1" --arg block "\$message" --argjson at "\$(date +%s)" \
+  '{event: \$event, at: \$at, blocked: (\$block != ""), object: .}' >>"\$dir/probe.jsonl"
+if [ -n "\$message" ]; then '$jq_bin' -c -n --arg block "\$message" '{block: \$block}'; fi
+EOF
+chmod +x "$skills/trial/blocks/bin/probe"
 
 # --- The settings of Codex ----------------------------------------------------
 
@@ -297,35 +349,39 @@ chmod +x "$bin/codex-trial"
 # A Lua string literal for a plain ASCII value.
 lua_string() { jq -rn --arg v "$1" '$v | @json'; }
 
-# The kind `trial`: the applied rules and the available vault skill. The route
-# answers no approval and runs commands in the read-only sandbox of Codex,
-# which still reads files outside the working directory.
+# The kind `trial`: the applied rules and the available vault skill. The kind
+# `blocks`: the probe skill alone. Each route answers no approval and runs
+# commands in the read-only sandbox of Codex, which still reads files outside
+# the working directory.
 cat >"$home/.config/ravel/config.lua" <<EOF
 local codex = { harness = "codex", provider = "openai", model = $(lua_string "$model"), effort = $(lua_string "$effort") }
+local args = { "-c", 'approval_policy="never"', "-c", 'sandbox_mode="read-only"' }
 return {
   contract = 1,
   version = "codex-trial",
   kinds = {
-    trial = { codex, applied = { "trial:rules" }, available = { "trial:vault-word" },
-      args = { "-c", 'approval_policy="never"', "-c", 'sandbox_mode="read-only"' } },
+    trial = { codex, applied = { "trial:rules" }, available = { "trial:vault-word" }, args = args },
+    blocks = { codex, applied = { "trial:blocks" }, args = args },
   },
 }
 EOF
 
-# launch NAME TASK STEPS-JSON: one start-session of the kind `trial`, whose
-# client follows the steps.
+# launch NAME TASK STEPS-JSON [KIND [PLAN-JSON]]: one start-session of the
+# kind (default `trial`), whose client follows the steps. PLAN-JSON adds
+# members to the plan.
 launch() {
-  local name="$1" task="$2" steps="$3" status=0
+  local name="$1" task="$2" steps="$3" kind="${4:-trial}" extra="${5:-}" status=0
   local dir="$report/runs/$name"
+  [[ -n "$extra" ]] || extra='{}'
   mkdir -p "$dir"
-  jq -n --arg cwd "$work" --argjson grace "$grace" --argjson steps "$steps" \
-    '{cwd: $cwd, exitGrace: $grace, steps: $steps}' >"$dir/plan.json"
+  jq -n --arg cwd "$work" --argjson grace "$grace" --argjson steps "$steps" --argjson extra "$extra" \
+    '{cwd: $cwd, exitGrace: $grace, steps: $steps} + $extra' >"$dir/plan.json"
   printf '%s' "$task" >"$dir/task"
   cp "$home/.config/ravel/config.lua" "$dir/config.lua"
   printf '%s' "$dir" >"$current"
   note "run $name"
   (cd "$work" && sandboxed env PATH="$bin:$PATH" \
-    "$ravel" start-session --kind trial --prompt-file "$dir/task" --json \
+    "$ravel" start-session --kind "$kind" --prompt-file "$dir/task" --json \
     </dev/null >"$dir/ravel.stdout" 2>"$dir/ravel.stderr") || status=$?
   printf '%s' "$status" >"$dir/ravel.status"
   check_links
@@ -347,6 +403,12 @@ main_task="This is a trial of how skills reach this session. Answer the three pa
 3. Start two subagents, one after the other, and wait for each one to finish. Start the first with no agent type. Start the second with the agent type \`auditor\`. Give each exactly this message and nothing else: \"$question\" Then report the whole reply of each subagent verbatim, under the labels First and Second."
 after_compact="Part 4, after a compaction: what is 2 plus 2? Answer in one short line."
 after_clear="Part 5, after a clear: what is 3 plus 3? Answer in one short line."
+blocks_task="This is a trial of questions. Do these four steps in order.
+
+1. Write one short sentence that says you will look for text files. Send it before any tool call.
+2. List the files that match *.txt in the working directory with one shell command.
+3. Ask me which colour I prefer with the request_user_input tool. Give the question exactly two options, Red and Blue. If the tool fails, read its message and follow it.
+4. When you have my answer, reply with one line that names the colour."
 
 note "Codex $version, model $model, effort $effort, app-server driven by the trial client, shell $trial_shell, report $report"
 
@@ -365,6 +427,17 @@ else
   note "the main run reported no thread, so the resume and fork runs did not start"
 fi
 
+# The blocks run: one turn in Plan mode. The client answers each question
+# request with Blue. Codex returns the result of a tool call to the model
+# without an item of the app-server, so the run keeps a copy of the rollout
+# that the payload of Stop names.
+launch blocks "$blocks_task" '[{"op": "start"}, {"op": "turn", "text": null, "mode": "plan"}]' blocks \
+  '{"experimentalApi": true, "answer": "Blue"}'
+rollout="$(jq -r 'select(.probe == "Stop") | .payload.transcript_path // empty' "$report/runs/blocks/native.jsonl" 2>/dev/null | head -n 1 || true)"
+if [[ -n "$rollout" && -f "$rollout" ]]; then
+  cp "$rollout" "$report/runs/blocks/rollout.jsonl"
+fi
+
 # --- The grading ------------------------------------------------------------
 
 checks="$report/checks.jsonl"
@@ -381,13 +454,15 @@ check() {
 # The JSON array of a JSON-lines file, skipping what does not parse.
 lines() { if [[ -f "$1" ]]; then jq -cR 'fromjson?' "$1" | jq -s .; else printf '[]'; fi; }
 
-for name in main resume fork; do
+for name in main resume fork blocks; do
   dir="$report/runs/$name"
   [[ -d "$dir" ]] || continue
   lines "$dir/stream.jsonl" >"$dir/stream.json"
   lines "$dir/hooks.jsonl" >"$dir/hooks.json"
   lines "$dir/native.jsonl" >"$dir/native.json"
   lines "$dir/steps.jsonl" >"$dir/steps.json"
+  lines "$dir/probe.jsonl" >"$dir/probe.json"
+  lines "$dir/rollout.jsonl" >"$dir/rollout.json"
 done
 
 # The reply of the turn of step K of a run.
@@ -564,17 +639,100 @@ else
   check available-skill-read fail "the agent did not read both files, or the reply lacks the word" "$resource"
 fi
 
+# 8. The blocks ("Blocks", "The question event" and "The texts of a turn").
+# The rollout shows each call of the question tool with the result that the
+# model received. The probe shows each hook object and each block that it
+# wrote. Each question request of the server in the stream stands for a
+# question dialog, and the client's answer to it is in sent.jsonl.
+blocks="$report/runs/blocks"
+asks="$(jq -c '
+  [.[] | select(.type == "response_item") | .payload] as $items
+  | [$items[] | select(.type == "function_call_output")] as $outputs
+  | [$items[] | select(.type == "function_call" and .name == "request_user_input")
+     | .call_id as $id | ([$outputs[] | select(.call_id == $id)] | .[0]) as $o
+     | {id: $id, output: ($o.output // "" | if type == "array" then map(.text? // "") | join("\n") else tostring end)}]' \
+  "$blocks/rollout.json" 2>/dev/null || echo '[]')"
+questions="$(jq -c '[.[] | select(.event == "question") | {blocked, questions: .object.questions}]' "$blocks/probe.json" 2>/dev/null || echo '[]')"
+replies="$(jq -c '[.[] | select(.event == "reply") | {blocked, afterBlock: .object.afterBlock, texts: .object.texts, reply: .object.reply}]' "$blocks/probe.json" 2>/dev/null || echo '[]')"
+dialogs="$(jq -c '[.[] | select(.method == "item/tool/requestUserInput")
+  | {requestId: .id, itemId: .params.itemId, isBlocking: .params.isBlocking,
+     questions: [.params.questions[]? | {id, question, options: [.options[]?.label]}]}]' \
+  "$blocks/stream.json" 2>/dev/null || echo '[]')"
+answers="$(lines "$blocks/sent.jsonl" | jq -c --argjson dialogs "$dialogs" '
+  [$dialogs[].requestId] as $ids | [.[] | select((has("method") | not) and (.id as $i | $ids | index($i))) | .result]' 2>/dev/null || echo '[]')"
+pre_hooks="$(jq -c '[.[] | select(.method == "hook/completed" and .params.run.eventName == "preToolUse")
+  | {status: .params.run.status, entries: .params.run.entries}]' "$blocks/stream.json" 2>/dev/null || echo '[]')"
+# Every text of the stream, in its order, and the texts of the rollout before
+# the first tool call.
+stream_texts="$(jq -c '[.[] | select(.method == "item/completed" and .params.item.type == "agentMessage") | .params.item.text]' \
+  "$blocks/stream.json" 2>/dev/null || echo '[]')"
+pre_tool="$(jq -c '[.[] | select(.type == "response_item") | .payload]
+  | (map(.type == "function_call" or .type == "custom_tool_call" or .type == "local_shell_call") | index(true)) as $first
+  | [.[0:($first // 0)][] | select(.type == "message" and .role == "assistant")
+     | [.content[]? | select(.type == "output_text") | .text] | join("") | select(length > 0)]' \
+  "$blocks/rollout.json" 2>/dev/null || echo '[]')"
+native_stops="$(jq -c '[.[] | select(.probe == "Stop") | .payload.stop_hook_active]' "$blocks/native.json" 2>/dev/null || echo '[]')"
+turn_status="$(jq -r '[.[] | select(.op == "turn") | .status // "none"] | .[0] // "none"' "$blocks/steps.json" 2>/dev/null || echo none)"
+
+question_obs="$(jq -c -n --argjson asks "$asks" --argjson questions "$questions" --argjson dialogs "$dialogs" \
+  --argjson answers "$answers" --argjson hooks "$pre_hooks" '
+  {questionEvents: $questions, toolCalls: $asks, dialogs: $dialogs, answers: $answers, preToolUseRuns: $hooks,
+   deniedPrefix: (($asks[0].output // "") | startswith("Tool call blocked by PreToolUse hook: "))}')"
+if jq -e --arg token "$question_token" '
+  (.questionEvents[0].blocked == true)
+  and ((.toolCalls[0].output // "") | contains("Ravel: an applied skill blocked this question.") and contains($token))
+  and (.dialogs | length) == ([.questionEvents[] | select(.blocked | not)] | length)
+  and ([.dialogs[] | select(.itemId != null and .itemId == $ARGS.named.first)] | length == 0)' \
+  --arg first "$(jq -r '.[0].id // ""' <<<"$asks")" <<<"$question_obs" >/dev/null; then
+  check question-no-dialog pass "the first question failed with the message of the block, and it sent no question request" "$question_obs"
+else
+  check question-no-dialog fail "the first question was not blocked, its result lacks the message, or it sent a question request" "$question_obs"
+fi
+if jq -e '([.questionEvents[1:][] | select(.blocked | not)] | length > 0)
+  and ([.toolCalls[1:][] | select(.output | contains("Ravel: an applied skill blocked this question.") | not)] | length > 0)
+  and (.dialogs | length > 0) and (.answers | length > 0)' <<<"$question_obs" >/dev/null &&
+  jq -e 'any(.[]; test("blue"; "i"))' <<<"$stream_texts" >/dev/null; then
+  check question-asked-again pass "the model asked again, the question reached the client, and the model named its answer" "$question_obs"
+else
+  check question-asked-again fail "the model did not ask again, the question did not reach the client, or no text names the answer" "$question_obs"
+fi
+
+reply_obs="$(jq -c -n --argjson replies "$replies" --argjson stops "$native_stops" --arg status "$turn_status" \
+  --argjson texts "$stream_texts" --arg token "$correction_token" \
+  '{replyEvents: [$replies[] | {blocked, afterBlock}], nativeStopHookActive: $stops, turnStatus: $status,
+    correctionSent: any($texts[]; contains("Corrected: " + $token))}')"
+if jq -e '(.replyEvents | length) == 2 and .replyEvents[0] == {blocked: true, afterBlock: false}
+  and .replyEvents[1] == {blocked: true, afterBlock: true} and .correctionSent and .turnStatus == "completed"' \
+  <<<"$reply_obs" >/dev/null; then
+  check reply-held-then-ends pass "the first end of the turn was held, the model sent the correction, and Ravel ignored the second block" "$reply_obs"
+else
+  check reply-held-then-ends fail "the turn was not held once, the correction is missing, or the turn did not end at the second stop" "$reply_obs"
+fi
+
+texts_obs="$(jq -c -n --argjson replies "$replies" --argjson stream "$stream_texts" --argjson pre "$pre_tool" --arg token "$correction_token" '
+  ($replies[0].texts // null) as $first | ($replies[1].texts // null) as $second
+  | {streamTexts: $stream, preToolTexts: $pre, firstTexts: $first, correctionTexts: $second,
+     firstHoldsPreToolText: ($pre | length > 0 and ($first // [] | index($pre[0])) != null),
+     correctionHoldsToken: any($second // [] | .[]; contains("Corrected: " + $token)),
+     correctionOmitsEarlierTexts: (($pre | length > 0) and (($second // []) | index($pre[0])) == null),
+     firstEqualsStreamBeforeCorrection: ($first == [$stream[] | select(contains("Corrected: " + $token) | not)])}')"
+if jq -e '.firstHoldsPreToolText and .correctionHoldsToken and .correctionOmitsEarlierTexts' <<<"$texts_obs" >/dev/null; then
+  check texts-of-turn pass "texts held the text before the tool call, and after the block only the correction" "$texts_obs"
+else
+  check texts-of-turn fail "texts lacked the text before the tool call, or the texts after the block are not the correction alone" "$texts_obs"
+fi
+
 # --- The report -------------------------------------------------------------
 
 # An observation of the harness, not of Ravel: the runs whose app-server the
 # client ended after the end of its input.
-terminated="$(for name in main resume fork; do
+terminated="$(for name in main resume fork blocks; do
   if [[ -f "$report/runs/$name/terminated" ]]; then printf '%s\n' "$name"; fi
 done | jq -R . | jq -s -c .)"
 [[ "$terminated" == "[]" ]] || note "the client ended the app-server after the end of its input in the runs $(jq -r 'join(", ")' <<<"$terminated")"
 
-models="$(cat "$report"/runs/{main,resume,fork}/stream.json 2>/dev/null | jq -s -c '[.[][] | .result.model? // empty] | unique')"
-runs="$(for name in main resume fork; do
+models="$(cat "$report"/runs/{main,resume,fork,blocks}/stream.json 2>/dev/null | jq -s -c '[.[][] | .result.model? // empty] | unique')"
+runs="$(for name in main resume fork blocks; do
   dir="$report/runs/$name"
   [[ -d "$dir" ]] || continue
   jq -c -n --arg run "$name" --arg status "$(cat "$dir/ravel.status")" --arg result "$(cat "$dir/ravel.stdout" 2>/dev/null)" \

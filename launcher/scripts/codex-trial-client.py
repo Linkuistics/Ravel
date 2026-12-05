@@ -13,7 +13,12 @@ reach every source of `SessionStart` without a terminal.
 RUN_DIR/plan.json holds the plan:
 
     {"cwd": "/abs", "turnTimeout": 900, "exitGrace": 60,
+     "experimentalApi": false, "answer": "Blue",
      "steps": [{"op": "start"}, {"op": "turn", "text": null}, ...]}
+
+"experimentalApi" opts the connection in to the experimental fields, which a
+turn in Plan mode needs. "answer" is the label that the client gives to each
+question of the model.
 
 Each step is one of these:
 
@@ -24,7 +29,9 @@ Each step is one of these:
     resume   thread/resume of "threadId"
     fork     thread/fork of "threadId"; the fork is current
     turn     turn/start on the current thread, then wait for turn/completed.
-             A null "text" sends RUN_DIR/prompt, which holds Ravel's prompt
+             A null "text" sends RUN_DIR/prompt, which holds Ravel's prompt.
+             "mode": "plan" runs the turn in Plan mode, where Codex offers
+             request_user_input
     compact  thread/compact/start, then wait for the turn that it runs
 
 The client writes these files into RUN_DIR:
@@ -38,8 +45,10 @@ The client writes these files into RUN_DIR:
     terminated      present when the client had to end the app-server
 
 The protocol shapes come from `codex app-server generate-json-schema` of the
-pinned Codex. The client answers each approval request with a refusal, and
-any other request of the server with an error, so no request waits.
+pinned Codex. The client answers each approval request with a refusal. It
+answers each question request, item/tool/requestUserInput, with the label of
+"answer", and the stream records that request. Without "answer", and for any
+other request of the server, it answers with an error, so no request waits.
 
 The exit status is the exit status of the app-server, or 1 when it never
 started.
@@ -68,8 +77,9 @@ class StepFailed(Exception):
 
 
 class Client:
-    def __init__(self, run_dir, argv):
+    def __init__(self, run_dir, argv, answer=None):
         self.run_dir = run_dir
+        self.answer = answer
         self.stream = open(os.path.join(run_dir, "stream.jsonl"), "a", encoding="utf-8")
         self.sent = open(os.path.join(run_dir, "sent.jsonl"), "a", encoding="utf-8")
         self.lines = 0
@@ -150,6 +160,13 @@ class Client:
         method = message["method"]
         if method in REFUSALS:
             self._write({"jsonrpc": "2.0", "id": message["id"], "result": REFUSALS[method]})
+        elif method == "item/tool/requestUserInput" and self.answer is not None:
+            # The answer maps each question id to its labels
+            # (codex-rs/app-server/tests/suite/v2/request_user_input.rs at
+            # rust-v0.172.0).
+            questions = (message.get("params") or {}).get("questions") or []
+            answers = {q.get("id", ""): {"answers": [self.answer]} for q in questions}
+            self._write({"jsonrpc": "2.0", "id": message["id"], "result": {"answers": answers}})
         else:
             self._write(
                 {
@@ -203,16 +220,22 @@ def main():
     steps_file = open(os.path.join(run_dir, "steps.jsonl"), "a", encoding="utf-8")
 
     try:
-        client = Client(run_dir, [codex, "app-server", *args])
+        client = Client(run_dir, [codex, "app-server", *args], plan.get("answer"))
     except OSError as error:
         steps_file.write(json.dumps({"op": "launch", "error": str(error)}) + "\n")
         return 1
 
     thread_id = None
+    # The model and the effort of the current thread, which the settings of a
+    # collaboration mode must name.
+    thread_settings = {}
+    # turn/start.collaborationMode needs the capability experimentalApi
+    # (codex-rs/app-server-protocol/src/protocol/v2/turn.rs at rust-v0.172.0).
+    capabilities = {"experimentalApi": True} if plan.get("experimentalApi") else {}
     try:
         client.request(
             "initialize",
-            {"clientInfo": {"name": "ravel-codex-trial", "version": "1"}, "capabilities": {}},
+            {"clientInfo": {"name": "ravel-codex-trial", "version": "1"}, "capabilities": capabilities},
         )
         client.notify("initialized")
     except StepFailed as error:
@@ -236,19 +259,33 @@ def main():
                 source = "startup" if op == "start" else "clear"
                 result = client.request("thread/start", {"cwd": cwd, "sessionStartSource": source})
                 thread_id = result["thread"]["id"]
+                thread_settings = {"model": result.get("model"), "effort": result.get("reasoningEffort")}
             elif op in ("resume", "fork"):
                 result = client.request(f"thread/{op}", {"threadId": step["threadId"], "cwd": cwd})
                 thread_id = result["thread"]["id"]
+                thread_settings = {"model": result.get("model"), "effort": result.get("reasoningEffort")}
             elif op == "turn":
                 text = step.get("text")
                 if text is None:
                     with open(os.path.join(run_dir, "prompt"), encoding="utf-8") as handle:
                         text = handle.read()
                 client.backlog = []
-                result = client.request(
-                    "turn/start",
-                    {"threadId": thread_id, "input": [{"type": "text", "text": text, "text_elements": []}]},
-                )
+                params = {"threadId": thread_id, "input": [{"type": "text", "text": text, "text_elements": []}]}
+                if step.get("mode"):
+                    # A collaboration mode overrides the model and the effort, so
+                    # it names those of the thread. A null developer_instructions
+                    # selects the built-in instructions of the mode. They are a
+                    # section of their own, beside the developer message of the
+                    # configuration (codex-rs/core/src/session/world_state.rs).
+                    params["collaborationMode"] = {
+                        "mode": step["mode"],
+                        "settings": {
+                            "model": thread_settings.get("model"),
+                            "reasoning_effort": thread_settings.get("effort"),
+                            "developer_instructions": None,
+                        },
+                    }
+                result = client.request("turn/start", params)
                 turn_id = result["turn"]["id"]
                 record["turnId"] = turn_id
                 done = client.wait(

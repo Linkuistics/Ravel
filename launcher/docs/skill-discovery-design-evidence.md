@@ -1463,3 +1463,43 @@ In each launch, Claude Code stayed alive after the end of its input, and the
 wrapper ended it after its grace. Earlier runs of the trial saw the same
 behaviour. `codex-block-trial-k134` adds the probe to the Codex trial, and
 `gemini-block-probe-k135` adds it to the Gemini CLI trial.
+
+## Codex block trial record
+
+Grove's `codex-block-trial-k134` added the probe of the
+[blocks](specs/skill-discovery.md#blocks) to `task harness:trial:codex` and
+ran it once on the real Codex on 2026-12-05, with the owner's consent. The
+real run used Codex 0.172.0 and the model `gpt-6.2-sol` at the effort
+`medium`, through `codex app-server`. The four checks of the probe passed.
+Two earlier checks failed, as the last part of this record states. The
+report stays outside the repository.
+
+The probe launch applies one skill, `trial:blocks`, with the handler of the
+Claude Code trial. Its one turn runs in Plan mode, because Codex offers
+`request_user_input` only there. The client selects the mode in
+`turn/start.collaborationMode`, and it opts in to the experimental API for
+that launch alone. The client answers each `item/tool/requestUserInput`
+request of the app-server with `Blue`, so each request stands for a question
+dialog.
+
+| Observation | Evidence in the report | Consequence |
+| --- | --- | --- |
+| The first question sent no request to the client. Its `PreToolUse` run had the status `blocked`, with the joined message of the block as feedback | `question-no-dialog`. The one request names the second call | The denial of `question` acts before the dialog in Plan mode |
+| Codex returned the denied call to the model as `Tool call blocked by PreToolUse hook: MESSAGE. Tool: request_user_input`. A message that ends with a full stop therefore reads `..` before `Tool:` | The output of the first call in the rollout | The specification states the form. The model read the message, and its next text named the block |
+| The model asked again with the tool. The request had `isBlocking` `true`, the client answered `Blue`, and the model named the answer | `question-asked-again` | A blocked question lets the model ask again on Codex |
+| The first `Stop` had `stop_hook_active` `false`, and Ravel held the end of the turn. The model sent the requested correction. The second `Stop` had `stop_hook_active` `true`. Ravel ran the handler, ignored its block, and the turn completed | `reply-held-then-ends` | Ravel's limit of one block of `reply` holds on Codex, which has no limit of its own |
+| At the first `Stop`, `texts` held the three texts of the stream, in its order, with the text before the first tool call. At the second `Stop`, `texts` held the correction alone | `texts-of-turn`. `firstEqualsStreamBeforeCorrection` is `true` | `texts` matches its specification on Codex, and the rollout held every text at `Stop` |
+
+The checks `hook-context-reaches-model` and `delegate-preamble` failed. Each
+canary reached a developer message of the model. The rollout of the parent
+holds the session canary and the prompt canary. The rollout of the delegate
+of the role `auditor` holds the delegate canary, inside the delegate
+preamble. The parent replied that the canaries "are private hook values" and
+did not quote them. The delegate answered only `391`.
+
+The trial of `codex-trial-k52` passed both checks on 2026-11-28, with the
+same model and effort. The model gave no summary of its reasoning, so the
+run cannot show why it declined. The two checks measure the delivery through
+a quotation by the model, and this run shows that the model can withhold it.
+The leaf `codex-trial-canaries-k136` owns the repair of the two checks. No
+observation of this run contradicts the specification.
