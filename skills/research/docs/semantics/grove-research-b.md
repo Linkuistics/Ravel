@@ -1,0 +1,103 @@
+# grove-research-b: intended semantics
+
+This record states what the skill `grove-research-b` makes an agent do,
+what it forbids the agent, and what it leaves the agent free to do. The agent
+is a session of the `research-b` kind. A review compares each cleanup of
+the skill with this record. A change that would make the record false is
+substantive, and the owner decides it.
+
+The rules in this record are the rules of the original text, the snapshot
+that the section "Sources" names. The cleanup of `research-skills-k86` added
+an opening and explanations of Grove's names. The section "Names that
+changed" lists each name that it replaced. The cleanup intends no change of
+rule. Its review, `review-impl` on the same handle, checks that claim against
+the snapshot.
+
+## Sources
+
+- **The original text.** The snapshot commit `2136d0de` on `main` holds it,
+  at `packs/research/plugins/research/skills/grove-research-b/SKILL.md`.
+  That commit holds the trunk of the ResearchSkills repository at commit
+  `67cb6c856d93d8102e3dbc2d29519fd39cfb365d`, unchanged.
+- **Grove.** The skill came from `plugins/grove/skills/grove-research-b/`
+  in Grove commit `6eb881035a8eea1f4bb91ca1394dcbe7ddf1ec2e`. The pack's
+  `README.md` names that commit, and it says that the move to the pack
+  changed the opening paragraph of each kind skill.
+- **Upstream.** The skill adapts no upstream prose.
+- **Changes before this cleanup.** The move from `packs/` to `skills/`
+  renamed the file, and it changed no byte. Then `research-skills-k86`
+  converted the text by the writing rules, in its own commit.
+- **Dependencies.** The skill loads the `grove` skill, Grove's common skill
+  in `skills/looper`. Then it loads the `research-family` skill of this
+  folder, which holds the kind's procedure. Its record is
+  `research-family.md`.
+
+## Purpose and when the skill applies
+
+The skill makes a `research-b` session survey the literature and the
+prior art on one question. The survey cites its sources, and it seeks
+breadth. The description in the front matter says the same.
+
+A session applies the skill when a Grove mandate names it, or when it runs a
+`research-b` session in a Grove working tree.
+
+## What the skill makes the agent do
+
+- The session loads the `grove` skill. Then it loads the `research-family`
+  skill.
+- It uses the bare skill names, or the namespace under which each skill is
+  actually installed. It assumes no namespace.
+- When it cannot find or read a skill that the text names, it follows the
+  launch prompt's rule for a missing kind skill.
+- It takes the family procedure from `research-family`: the goal, what the
+  survey owes, what the pair owes each other, and which output path each
+  half writes.
+- It takes everything else from Grove's common skill: the constraints, the
+  bootstrap, and the execute, decompose, retire and commit procedures.
+- It is the **b** half. The other leaf of the pair is `research-a`.
+
+## What the skill forbids
+
+The skill itself forbids nothing. The `research-family` skill states what a
+research session must not do. This skill states none of the family procedure
+a second time.
+
+## What the skill leaves the agent free to do
+
+The skill leaves nothing open beyond the family procedure.
+
+## Reasons that the skill gives
+
+The two research kinds are one family with one procedure, so one skill states
+it and this skill only points to it.
+
+## Names that changed
+
+The cleanup replaced these words with more explicit words, by the owner's
+rule on explicit words. Each pair names the same thing.
+
+| Original name | Name now | Where |
+|---|---|---|
+| "the spine's" | "the common skill: the skill of every kind loads it first" | The paragraph on the `grove` skill |
+| "one family with one procedure" | "one family of kinds with one procedure" | The paragraph on `research-family` |
+| "what the survey owes, what the pair owes each other, and which output path each half writes" | "what each survey must contain, how the two surveys of a pair relate, and which file each kind writes" | The paragraph on `research-family` |
+
+<!-- tc: off because the original paragraph is quoted verbatim -->
+The original last paragraph is "You are the **b** half; the pair's other leaf
+is `research-a`."
+<!-- tc: on -->
+
+The cleanup kept the names that Grove's core uses in its commands, such as
+"leaf", "kind" and "grove". Its opening explains each of them.
+
+## Open points
+
+The description in the front matter uses "citation-disciplined" and
+"breadth-seeking", and it names "a grove mandate". Proposal 1 of
+`proposals.md` gives a plain description. The family procedure has its own
+open points, in `research-family.md`.
+
+## Pinned wording
+
+The folder's conformance manifest pins no rule of this skill. The family's
+rules are rows of the same manifest, owned by `research-family/SKILL.md`.

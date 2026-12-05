@@ -22,11 +22,26 @@ skill.
 The source directory is `plugins/research`. It is the Ravel source directory,
 in Ravel's one skill form, with no harness manifest. Its only root is `skills`, which holds the
 three kind skills and the family skill. The repository root holds the files
-that the pack does not deliver: this README, the licence and the Taskfile.
+that the pack does not deliver: this README, the licence, the Taskfile and the
+documents in `docs/`.
 
 Grove's external pack contract, `docs/specs/external-pack-contract.md` in the
 Grove repository, states the layout, the references between skills and the
 conformance rules.
+
+## Documents
+
+The corpus review of the Ravel repository wrote these documents. They record
+what each skill must make an agent do, and the changes that the review
+proposed.
+
+| Path | What it is |
+| --- | --- |
+| `docs/semantics/research-family.md` | The record of the intended semantics of `research-family`: what it makes an agent do, not do and be free to do |
+| `docs/semantics/grove-research-a.md` | The record of the intended semantics of `grove-research-a` |
+| `docs/semantics/grove-research-b.md` | The record of the intended semantics of `grove-research-b` |
+| `docs/semantics/grove-combine-research.md` | The record of the intended semantics of `grove-combine-research` |
+| `docs/semantics/proposals.md` | The substantive changes to the research skills that the corpus review proposed, for the owner's decision |
 
 ## Install
 

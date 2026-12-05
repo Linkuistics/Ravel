@@ -3,38 +3,64 @@ name: research-family
 description: The procedure that the research-a and research-b session kinds share — what a survey owes and what the pair owes each other. Use when the grove-research-a or grove-research-b skill directs you here.
 harnesses: [any]
 ---
-- **research-a** and **research-b** (both AFK) — a survey of literature and
-  prior art that cites its sources and seeks breadth. The session does no
-  grilling, and it does not grow the tree. The two kinds follow one
-  discipline. They differ only in what the owner's policy launches for each.
-  So a single survey that needs no second corpus is `research-a`.
 
-## What the survey owes
+# The shared procedure of a research survey
 
-- **A citation per failure-mode claim.** "That tool had this problem", without
-  an issue link, a thread quote or a post-mortem, is mood, not evidence. Cite
-  primary sources. A later ADR builds its rationale from those citations.
-- **A walk-away check per system.** For each prior tool, answer this question:
-  with the tool uninstalled, what is still legible? It is the cheapest
-  invariant to demand, and the most revealing. It separates the architectures
-  that can be borrowed from the ones that cannot.
-- **An explicit note where the search found silence.** "No primary source
-  found" is a finding. The absence is a confidence signal. Its record stops a
-  later reader from running the same fruitless search again.
+This skill holds the procedure that two Grove session kinds share:
+**research-a** and **research-b**. A session of either kind surveys the
+literature and the prior art on one question. Its survey cites its sources,
+and it looks for breadth. This skill states what each survey must contain,
+how the two surveys of a pair relate, and which file each kind writes.
 
-## What the pair owes each other
+Grove keeps a workstream, a grove, as a tree of task files. A leaf is one task
+file, and one session does its whole work. A kind is the type of session that
+a leaf runs, and each kind has its own skill. Two leaves of the kinds
+`research-a` and `research-b` form a pair when they survey the same question.
 
-**Both researchers get the same brief.** The pair buys breadth. Breadth comes
-from the difference between the corpora, not between the questions. Two briefs
-produce two surveys that you cannot union.
+## What the two kinds do
 
-**Neither researcher is adversarial.** If you frame the second researcher as
-"find what the first got wrong", you discard the breadth that you paid for.
-You also bias the second survey toward the frame of the first. Both
-researchers seek breadth. The adversarial move belongs to `combine-research`.
+Both kinds run without a human: no person answers the session's questions
+while it runs. A research session does not interview a human, and it does not
+add leaves to the task tree.
 
-**The kind decides where you write.** The two leaves of a pair share one slug,
-and without this rule they would clobber each other. `research-a` writes
-`docs/research/<slug>-a.md`, and `research-b` writes
-`docs/research/<slug>-b.md`. A solo `research-a` still writes `-a.md`, and a
-`-b` survey added later renames nothing.
+The two kinds follow one discipline. They differ only in what the owner's
+configuration starts for each kind, such as the harness and the model. So a
+single survey that needs no second body of knowledge is a `research-a` leaf.
+
+## What each survey must contain
+
+- **A citation for each claim about how a tool fails.** A claim such as "that
+  tool had this problem" needs a link to an issue, a quotation from a
+  discussion thread or a post-mortem. Without one, the claim is an impression,
+  not evidence. Cite primary sources. A later architecture decision record
+  (ADR) builds its reasons from those citations.
+- **A check of what stays readable without each tool.** For each earlier tool
+  that the survey covers, answer this question: with the tool uninstalled,
+  what is still readable? Readability without the tool is the cheapest
+  property to require, and it reveals the most. It separates the designs that
+  can be borrowed from the designs that cannot.
+- **A note where the search found nothing.** "No primary source found" is a
+  finding. The absence tells a reader how much confidence a claim deserves.
+  The note also stops a later reader from running the same fruitless search
+  again.
+
+## How the two surveys of a pair relate
+
+**Both researchers get the same task text.** A pair exists to widen the
+search. The width comes from the difference between the knowledge that the
+two researchers bring, not from different questions. Two different task texts
+produce two surveys that the combining session cannot merge into one.
+
+**Neither researcher looks for the other's errors.** Suppose that the second
+researcher's task is "find what the first got wrong". That task loses the
+breadth that the pair pays for. It also pulls the second survey toward the way
+that the first survey framed the question. Both researchers look for breadth.
+The challenge of the surveys' claims belongs to the session that combines
+them, of the kind `combine-research`.
+
+**The kind decides the file that you write.** The two leaves of a pair have
+the same name, which the paths below show as `<slug>`. Without this rule, each
+survey would overwrite the other's file. A `research-a` session writes
+`docs/research/<slug>-a.md`, and a `research-b` session writes
+`docs/research/<slug>-b.md`. A `research-a` leaf without a pair still writes
+the `-a.md` file, and a `-b` survey added later renames no file.
