@@ -1424,3 +1424,42 @@ integration read the cited Gemini CLI source again at commit `7059de51`, from
 
 Gemini CLI therefore still carries both blocks. These are source checks only.
 No test, build or harness ran, and no product code changed.
+
+## Block trial record
+
+Grove's `block-trials-k133` added the probe of the [blocks](specs/skill-discovery.md#blocks)
+to `task harness:trial:claude` and ran it once on the real Claude Code on
+2026-12-05, with the owner's consent. The real run used Claude Code 2.1.322
+and the model `claude-sonnet-5-5`, in `-p` with stream-json input and output.
+All 17 checks of the trial passed. The report stays outside the repository.
+
+The probe launch applies one skill, `trial:blocks`. Its handler blocks the
+first question and the first end of the turn. At the end of the correction
+it writes a second block, which Ravel must ignore. A `-p` run offers
+`AskUserQuestion` only with a permission host, so the launch names the MCP
+tool of `scripts/claude-code-trial-host.py` in `--permission-prompt-tool`.
+Claude Code runs the hooks before that host, so each call of the tool stands
+for a question dialog.
+
+| Observation | Evidence in the report | Consequence |
+| --- | --- | --- |
+| The first question never reached the permission host. Its tool call failed, and the model received the joined message of the block | `question-no-dialog`. The host recorded one call, with the identity of the second tool call | The denial of `question` acts before the dialog in `-p` |
+| Claude Code opens the result of the denied call with `PreToolUse:AskUserQuestion hook error:`, then the message | The result of the first tool call in the stream | The specification states the prefix. The model still read the message |
+| The model asked again with the tool. The host answered, and the model named the answer | `question-asked-again` | A blocked question lets the model ask again |
+| The first `Stop` had `stop_hook_active` `false`, and Ravel held the end of the turn. The model sent the requested correction. The second `Stop` had `stop_hook_active` `true`. Ravel ran the handler, ignored its block, and the turn ended | `reply-held-then-ends`. Two reply events and one result | Ravel's limit of one block of `reply` holds on Claude Code |
+| At the first `Stop`, `texts` held the text before the tool call and the last text, in the order of the stream. A thinking block was not a text. At the second `Stop`, `texts` held the correction alone | `texts-of-turn` | `texts` matches its specification on Claude Code |
+| The transcript records the message of a block as a user entry with `isMeta` `true`, whose content opens with `Stop hook feedback:` and a line break | The kept transcript of the probe launch | The boundary of `texts` after a block holds |
+| The permission host received the arguments `tool_name`, `input` and `tool_use_id` | `hostCalls` of `question-no-dialog` | The documentation does not name them. The host records them |
+
+Two open points of the [hook form record](#hook-form-record) stay open. The
+run cannot show whether the transcript itself held the last text at `Stop`.
+Ravel adds `last_assistant_message` when the transcript lacks it, and the
+transcript timestamps record when Claude Code created an entry, not when it
+wrote the entry. The gap `transcript_lag` therefore stays. A `-p` run has no
+terminal, so the run shows the result of the denied call in the stream, not
+what an interactive terminal shows.
+
+In each launch, Claude Code stayed alive after the end of its input, and the
+wrapper ended it after its grace. Earlier runs of the trial saw the same
+behaviour. `codex-block-trial-k134` adds the probe to the Codex trial, and
+`gemini-block-probe-k135` adds it to the Gemini CLI trial.

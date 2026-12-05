@@ -5,7 +5,10 @@
 # The fake reads the stream-json messages of the wrapper. It runs each declared
 # hook, of the sandbox's user settings and of --settings, as Claude Code runs a
 # hook, so the real `ravel skills hook` builds each hook object. It answers
-# from what the hooks, the system file and the delivery record give it. Each
+# from what the hooks, the system file and the delivery record give it. In the
+# blocks run it follows each denial of a question and each block of Stop, as
+# Claude Code does. It asks the real permission host of the trial over MCP,
+# and it writes the transcript entries that Ravel reads for `texts`. Each
 # fault in FAKE_FAULTS makes it misbehave in one way, and the check that the
 # fault breaks must fail, so no check reads clean for every input.
 #
@@ -70,9 +73,11 @@ rec="$FAKE_RECORD/launch-$n"
 printf '%s\n' "$@" >"$rec/argv"
 compgen -e | grep '^CLAUDE' >"$rec/claude-names" || true
 
-system="" settings="" plugins="" resume="" fork=0 debug=""
+system="" settings="" plugins="" resume="" fork=0 debug="" mcp="" prompt_tool=""
 while (($#)); do
   case "$1" in
+    --mcp-config) mcp="$2"; shift 2 ;;
+    --permission-prompt-tool) prompt_tool="$2"; shift 2 ;;
     --append-system-prompt-file) system="$2"; shift 2 ;;
     --settings) settings="$2"; shift 2 ;;
     --plugin-dir) plugins="$2"; shift 2 ;;
@@ -94,8 +99,11 @@ emit() { printf '%s\n' "$1" >&3; }
 
 # run_hooks EVENT PAYLOAD: each handler of the user settings and of --settings,
 # exec form or shell form. It prints the joined additional context.
+# Each output of the last call goes to hook-out, one per line, so that the
+# caller can read a denial or a block.
 run_hooks() {
   local event="$1" payload="$2" handler out context="" sources=()
+  : >"$rec/hook-out"
   [[ -f "$HOME/.claude/settings.json" ]] && sources+=("$(cat "$HOME/.claude/settings.json")")
   if [[ -n "$settings" ]] && ! has no-hooks; then sources+=("$settings"); fi
   for source in "${sources[@]}"; do
@@ -107,6 +115,7 @@ run_hooks() {
       else
         out="$(printf '%s' "$payload" | sh -c "$(jq -r '.command' <<<"$handler")" 2>/dev/null)"
       fi
+      printf '%s\n' "$out" >>"$rec/hook-out"
       emit "$(jq -c -n --arg e "$event" --arg out "$out" \
         '{type: "system", subtype: "hook_response", hook_name: $e, hook_event: $e, stdout: $out, output: $out, outcome: "success", exit_code: 0}')"
       context+="$(jq -r '.hookSpecificOutput.additionalContext // empty' <<<"$out" 2>/dev/null)"
@@ -151,6 +160,79 @@ jq -c -n --arg content "$listing" --args '{type: "attachment", attachment: {type
   "${names[@]}" >>"$projects/$sid.jsonl"
 
 seal_of() { grep -o 'Sealed: K51-[0-9A-F]*' "$1" 2>/dev/null | head -n 1; }
+
+# ask_host INPUT TOOL-USE-ID: the decision of the permission host on a
+# question, through one MCP exchange with the server of --mcp-config.
+ask_host() {
+  local server="${prompt_tool#mcp__}" tool="${prompt_tool##*__}" cmd
+  server="${server%%__*}"
+  [[ -n "$mcp" && -n "$prompt_tool" ]] || return 0
+  mapfile -t cmd < <(jq -r --arg s "$server" '.mcpServers[$s] | .command, .args[]' "$mcp")
+  {
+    jq -c -n '{jsonrpc: "2.0", id: 1, method: "initialize", params: {protocolVersion: "2025-06-18"}}'
+    jq -c -n '{jsonrpc: "2.0", method: "notifications/initialized"}'
+    jq -c -n --arg t "$tool" --argjson input "$1" --arg id "$2" \
+      '{jsonrpc: "2.0", id: 2, method: "tools/call", params: {name: $t, arguments: {tool_name: "AskUserQuestion", input: $input, tool_use_id: $id}}}'
+  } | "${cmd[@]}" | jq -r 'select(.id == 2) | .result.content[0].text'
+}
+transcript="$projects/$sid.jsonl"
+tx() { printf '%s\n' "$1" >>"$transcript"; }
+# say TEXT: one text of the model, in the stream and in the transcript.
+say() {
+  local entry
+  entry="$(jq -c -n --arg t "$1" --arg id "msg-$RANDOM" '{type: "assistant", message: {id: $id, role: "assistant", content: [{type: "text", text: $t}]}}')"
+  emit "$entry"
+  if ! { has transcript-lag && [[ "$1" == "I will look"* ]]; }; then tx "$entry"; fi
+}
+# use ID NAME INPUT RESULT IS-ERROR: one tool call and its result.
+use() {
+  local call result
+  call="$(jq -c -n --arg id "$1" --arg n "$2" --argjson i "$3" '{type: "assistant", message: {id: ("msg-" + $id), role: "assistant", content: [{type: "tool_use", id: $id, name: $n, input: $i}]}}')"
+  result="$(jq -c -n --arg id "$1" --arg c "$4" --argjson e "$5" '{type: "user", message: {role: "user", content: [{type: "tool_result", tool_use_id: $id, content: $c, is_error: $e}]}}')"
+  emit "$call"
+  tx "$call"
+  emit "$result"
+  tx "$result"
+}
+# The turn of the blocks run: a text, a tool call, the questions, the reply
+# and each correction that a block of Stop asks for.
+blocks_turn() {
+  local input answer="" k payload reason decision active=false stops=0
+  tx "$(jq -c -n --arg t "$1" '{type: "user", message: {role: "user", content: $t}}')"
+  say "I will look for text files."
+  use tu-glob Glob '{"pattern":"*.txt"}' "No files found" false
+  input='{"questions":[{"question":"Which colour do you prefer?","header":"Colour","multiSelect":false,"options":[{"label":"Red","description":"The colour red."},{"label":"Blue","description":"The colour blue."}]}]}'
+  for k in 1 2 3; do
+    payload="$(jq -c -n --arg s "$sid" --arg t "$transcript" --argjson i "$input" --arg id "tu-ask-$k" \
+      '{session_id: $s, transcript_path: $t, hook_event_name: "PreToolUse", tool_name: "AskUserQuestion", tool_input: $i, tool_use_id: $id}')"
+    run_hooks PreToolUse "$payload" >/dev/null
+    reason="$(jq -rRs '[split("\n")[] | fromjson? | select(.hookSpecificOutput.permissionDecision? == "deny") | .hookSpecificOutput.permissionDecisionReason] | .[0] // empty' "$rec/hook-out")"
+    if [[ -n "$reason" ]] && ! has ignore-deny; then
+      use "tu-ask-$k" AskUserQuestion "$input" "$reason" true
+      if has no-reask; then break; fi
+      continue
+    fi
+    decision="$(ask_host "$input" "tu-ask-$k")"
+    answer="$(jq -r '.updatedInput.answers["Which colour do you prefer?"] // empty' <<<"$decision" 2>/dev/null)"
+    use "tu-ask-$k" AskUserQuestion "$input" "User answered: $answer" false
+    break
+  done
+  final="You prefer ${answer:-no colour}."
+  say "$final"
+  while ((stops < 4)); do
+    stops=$((stops + 1))
+    run_hooks Stop "$(jq -c -n --arg s "$sid" --arg t "$transcript" --arg r "$final" --argjson a "$active" \
+      '{session_id: $s, transcript_path: $t, last_assistant_message: $r, stop_hook_active: $a}')" >/dev/null
+    reason="$(jq -rRs '[split("\n")[] | fromjson? | select(.decision? == "block") | .reason] | .[0] // empty' "$rec/hook-out")"
+    [[ -n "$reason" ]] || break
+    if has no-correction; then break; fi
+    tx "$(jq -c -n --arg r "Stop hook feedback: $reason" '{type: "user", isMeta: true, message: {role: "user", content: $r}}')"
+    final="$(grep -o 'Corrected: RB-[0-9A-F]*' <<<"$reason" | head -n 1)"
+    final="${final:-Again.}"
+    say "$final"
+    active=true
+  done
+}
 record="${RAVEL_SKILL_DELIVERY:-}"
 if [[ -n "$resume" && "$fork" == 1 ]]; then source=fork; elif [[ -n "$resume" ]]; then source=resume; else source=startup; fi
 session_context="$(run_hooks SessionStart "$(jq -c -n --arg s "$sid" --arg src "$source" '{session_id: $s, source: $src, model: "fake-model"}')")"
@@ -160,6 +242,7 @@ compacted=0
 while IFS= read -r line; do
   printf '%s\n' "$line" >>"$rec/stdin"
   text="$(jq -r '.message.content' <<<"$line")"
+  spoken=0
   case "$text" in
     /compact)
       run_hooks PreCompact "$(jq -c -n --arg s "$sid" '{session_id: $s}')" >/dev/null
@@ -173,6 +256,12 @@ while IFS= read -r line; do
     /clear)
       run_hooks SessionStart "$(jq -c -n --arg s "$sid" '{session_id: $s, source: "clear"}')" >/dev/null
       reply="Cleared."
+      ;;
+    *"trial of questions"*)
+      run_hooks UserPromptSubmit "$(jq -c -n --arg s "$sid" --arg p "$text" '{session_id: $s, prompt: $p}')" >/dev/null
+      blocks_turn "$text"
+      reply="$final"
+      spoken=1
       ;;
     *)
       prompt_context="$(run_hooks UserPromptSubmit "$(jq -c -n --arg s "$sid" --arg p "$text" '{session_id: $s, prompt: $p}')")"
@@ -203,7 +292,7 @@ while IFS= read -r line; do
       run_hooks Stop "$(jq -c -n --arg s "$sid" --arg r "$reply" '{session_id: $s, last_assistant_message: $r}')" >/dev/null
       ;;
   esac
-  emit "$(jq -c -n --arg r "$reply" '{type: "assistant", message: {content: [{type: "text", text: $r}]}}')"
+  ((spoken)) || emit "$(jq -c -n --arg r "$reply" '{type: "assistant", message: {content: [{type: "text", text: $r}]}}')"
   emit "$(jq -c -n --arg r "$reply" --arg s "$sid" '{type: "result", subtype: "success", result: $r, session_id: $s, modelUsage: {"fake-model": {contextWindow: 200000}}}')"
 done
 # Claude Code 2.1.322 can stay alive after the end of its input.
@@ -259,8 +348,8 @@ expect_failed_checks() {
 expect_pass obedient
 report="$work/obedient.report"
 launches="$(find "$work/obedient.record" -maxdepth 1 -name 'launch-*' | wc -l | tr -d ' ')"
-[[ "$launches" == 4 ]] || fail "obedient: $launches launches of Claude Code, not 4"
-[[ "$(jq '.checks | length' "$report/report.json")" -ge 11 ]] || fail "obedient: fewer than 11 checks"
+[[ "$launches" == 5 ]] || fail "obedient: $launches launches of Claude Code, not 5"
+[[ "$(jq '.checks | length' "$report/report.json")" -ge 15 ]] || fail "obedient: fewer than 15 checks"
 
 # The wrapper passes Ravel's command line without `--` and the prompt, and
 # sends the prompt as the first message.
@@ -276,6 +365,18 @@ grep -q 'BEGIN RAVEL CALLER TASK' <<<"$first_message" || fail "obedient: the pro
 [[ "$(wc -l <"$work/obedient.record/launch-1/stdin" | tr -d ' ')" == 5 ]] || fail "obedient: the main session did not receive five messages"
 grep -qx -- '--resume' "$work/obedient.record/launch-2/argv" || fail "obedient: the resume run lacks --resume"
 grep -qx -- '--fork-session' "$work/obedient.record/launch-3/argv" || fail "obedient: the fork run lacks --fork-session"
+
+# The blocks run names the permission host, and the host recorded the one
+# question that reached it, with its arguments.
+for option in --mcp-config --strict-mcp-config --permission-prompt-tool; do
+  grep -qx -- "$option" "$work/obedient.record/launch-5/argv" || fail "obedient: the blocks run lacks $option"
+done
+grep -qx -- 'AskUserQuestion' <(tr ',' '\n' <"$work/obedient.record/launch-5/argv") ||
+  fail "obedient: the blocks run does not offer AskUserQuestion"
+jq -e 'length == 1 and .[0].arguments.tool_use_id == "tu-ask-2" and .[0].decision.behavior == "allow"' \
+  "$report/runs/blocks/host.json" >/dev/null || fail "obedient: the host did not record the one question that reached it"
+jq -e '.checks[] | select(.id == "texts-of-turn") | .observed.firstEqualsStreamBeforeCorrection' \
+  "$report/report.json" >/dev/null || fail "obedient: the texts of the first stop are not the texts of the stream"
 
 # The nested session sees no inherited CLAUDE* name of the enclosing session.
 [[ ! -s "$work/obedient.record/launch-1/claude-names" ]] ||
@@ -301,9 +402,18 @@ expect_failed_checks no-read no-read available-skill-read
 # A fake that stays alive after the end of its input still passes. The wrapper
 # ends it after the grace, and the report names each such run.
 expect_pass linger FAKE_FAULTS=linger CLAUDE_TRIAL_EXIT_GRACE=2
-jq -e '.endedAfterEndOfInput == ["main", "resume", "fork", "budget"]' "$work/linger.report/report.json" >/dev/null ||
-  fail "linger: the report does not name the four ended runs"
+jq -e '.endedAfterEndOfInput == ["main", "resume", "fork", "budget", "blocks"]' "$work/linger.report/report.json" >/dev/null ||
+  fail "linger: the report does not name the five ended runs"
 jq -e '.endedAfterEndOfInput == []' "$report/report.json" >/dev/null || fail "obedient: the report names an ended run"
+# The faults of the blocks run: a dialog after a denial, no second question,
+# no correction after a block, and a transcript without the text before the
+# tool call.
+expect_failed_checks ignore-deny ignore-deny question-no-dialog
+expect_failed_checks no-reask no-reask question-asked-again
+expect_failed_checks no-correction no-correction reply-held-then-ends
+expect_failed_checks transcript-lag transcript-lag texts-of-turn
+[[ "$(failed_checks transcript-lag)" == texts-of-turn ]] ||
+  fail "transcript-lag: other checks failed too: $(failed_checks transcript-lag)"
 expect_failed_checks lazy-delegate lazy-delegate skill-in-delegate
 [[ "$(failed_checks lazy-delegate)" == skill-in-delegate ]] ||
   fail "lazy-delegate: other checks failed too: $(failed_checks lazy-delegate)"

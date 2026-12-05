@@ -1200,8 +1200,10 @@ message of [blocks](#blocks) as MESSAGE in the native output of its adapter:
 | `reply` | `decision` `block` and `reason` MESSAGE | `decision` `block` and `reason` MESSAGE | `decision` `deny` and `reason` MESSAGE |
 
 A denied question tool returns the message to the model as a failed call.
-Each harness denies it before its permission check, so the denial holds in
-every permission or approval mode. A blocked `Stop`, or a rejected response of
+Claude Code 2.1.322 opens that result with `PreToolUse:AskUserQuestion hook
+error:`, and its real trial saw the model ask again. Each harness denies the
+call before its permission check, so the denial holds in every permission or
+approval mode. A blocked `Stop`, or a rejected response of
 `AfterAgent`, sends the message to the model as a new user message.
 
 Each harness has its own limit on blocks of a turn. Claude Code allows eight
@@ -3089,10 +3091,18 @@ tool. The trial observes that Ravel ignores that block, because the transcript
 shows the first block.
 
 `task harness:trial:claude` runs the trial of the Claude Code adapter. It
-launches the real `ravel start-session` four times in a sandbox home with the
+launches the real `ravel start-session` five times in a sandbox home with the
 owner's sign-in. The first session takes five turns: the task, `/compact`, a
-question, `/clear` and a question. The other launches resume that session,
-fork it and select the bulk skills over the listing budget.
+question, `/clear` and a question. The next launches resume that session,
+fork it and select the bulk skills over the listing budget. The last launch
+runs the probe of the blocks in one turn.
+
+A `-p` run offers `AskUserQuestion` only with a permission host. So the probe
+launch names the tool of a small MCP server of the trial in
+`--permission-prompt-tool`. Claude Code runs the hooks before it asks the
+host. Each call of that tool therefore stands for a question dialog, and a
+blocked question gives no call. The tool answers each question that reaches
+it, so the model receives an answer.
 
 Each session runs
 `claude -p` with stream-json input and output, because the interactive mode

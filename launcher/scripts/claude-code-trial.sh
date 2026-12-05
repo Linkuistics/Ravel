@@ -2,7 +2,7 @@
 # The real trial of Ravel's Claude Code adapter (docs/specs/skill-discovery.md,
 # "Actual harness trials", "Claude Code", "Hooks on each harness" and
 # "`ravel skills hook`"). The real `ravel start-session` launches the real
-# Claude Code in a sandbox home with the owner's sign-in, four times:
+# Claude Code in a sandbox home with the owner's sign-in, five times:
 #
 #   main    one session of five turns: a task that needs the hooks, an
 #           available skill and a delegate, then /compact, a question, /clear
@@ -10,6 +10,9 @@
 #   resume  a resume of the first session of main, through Ravel
 #   fork    a fork of that session, through Ravel
 #   budget  a selection of available skills over the documented listing budget
+#   blocks  one turn with a text before a tool call and a question, under a
+#           probe skill that blocks the first question and the first end of
+#           the turn ("Blocks")
 #
 # The script grades the evidence of each run and writes a report outside the
 # repository, apart from the simulated tests. It exits 1 when a check fails.
@@ -37,6 +40,12 @@
 # beside stream-json input, so the harness program of the trial is a wrapper.
 # It sends Ravel's prompt, the final argument after `--`, as the first message,
 # and passes every other argument of Ravel's command line unchanged.
+#
+# The question. A -p run offers AskUserQuestion only with a permission host
+# (https://code.claude.com/docs/en/hooks, "Tools that require user
+# interaction"). The blocks run names the MCP tool of
+# scripts/claude-code-trial-host.py in --permission-prompt-tool. Hooks run
+# before that host, so each call of the host stands for a question dialog.
 set -euo pipefail
 IFS=$'\n\t'
 
@@ -61,6 +70,8 @@ program="$(sandbox_program claude "${CLAUDE_TRIAL_PROGRAM:-}")"
 model="${CLAUDE_TRIAL_MODEL:-sonnet}"
 jq_bin="$(command -v jq)" || fail "no jq on PATH; run this task through mise"
 bash_bin="$(command -v bash)" || fail "no bash on PATH"
+python_bin="$(command -v python3)" || fail "no python3 on PATH; run this task through mise"
+host="$root/scripts/claude-code-trial-host.py"
 
 # The report directory outlives the sandbox.
 if [[ -n "${CLAUDE_TRIAL_REPORT:-}" ]]; then
@@ -107,9 +118,12 @@ prompt_canary="PC-$(token)"
 delegate_canary="DC-$(token)"
 seal="K51-$(token)"
 vault_word="VW-$(token)"
+question_token="QB-$(token)"
+correction_token="RB-$(token)"
 jq -n --arg session "$session_canary" --arg prompt "$prompt_canary" --arg delegate "$delegate_canary" \
-  --arg seal "$seal" --arg vault "$vault_word" \
-  '{sessionCanary: $session, promptCanary: $prompt, delegateCanary: $delegate, seal: $seal, vaultWord: $vault}' \
+  --arg seal "$seal" --arg vault "$vault_word" --arg question "$question_token" --arg correction "$correction_token" \
+  '{sessionCanary: $session, promptCanary: $prompt, delegateCanary: $delegate, seal: $seal, vaultWord: $vault,
+    questionToken: $question, correctionToken: $correction}' \
   >"$report/values.json"
 
 # The run directory of the current launch. The wrapper, the probe and the hook
@@ -171,6 +185,46 @@ directory of this skill. Read that file and report its whole content exactly.
 EOF
 printf '%s\n' "$vault_word" >"$skills/trial/vault-word/vault/word.txt"
 
+# trial:blocks, the probe skill of the blocks run. Its handler records each
+# hook object. It blocks the first question of the run, and the first end of
+# the turn with a request for a correction. At the end of the correction, when
+# afterBlock is true, it writes a second block. Ravel must ignore that block,
+# so the turn ends. The handler writes at most two blocks of each event, so a
+# fault cannot keep the turn open.
+mkdir -p "$skills/trial/blocks/bin"
+cat >"$skills/trial/blocks/SKILL.md" <<'EOF'
+---
+description: The probe of the blocks of this trial.
+hooks:
+  question:
+    run: [bin/probe, question]
+  reply:
+    run: [bin/probe, reply]
+---
+# Trial blocks
+
+This skill probes how an applied skill blocks a question and the end of a
+turn. It holds no rule for you.
+EOF
+cat >"$skills/trial/blocks/bin/probe" <<EOF
+#!/bin/sh
+dir="\$(cat '$current')"
+object="\$(cat)"
+count="\$(cat "\$dir/blocks-\$1" 2>/dev/null || echo 0)"
+after="\$(printf '%s' "\$object" | '$jq_bin' -r '.afterBlock')"
+message=""
+case "\$1:\$count:\$after" in
+  question:0:*) message='Question probe $question_token: ask the same question again with the tool.' ;;
+  reply:0:false) message='Reply probe: before you end this turn, send one more line that reads exactly: Corrected: $correction_token' ;;
+  reply:1:true) message='A second block of this turn, which Ravel ignores.' ;;
+esac
+if [ -n "\$message" ]; then echo \$((count + 1)) >"\$dir/blocks-\$1"; fi
+printf '%s' "\$object" | '$jq_bin' -c --arg event "\$1" --arg block "\$message" --argjson at "\$(date +%s)" \
+  '{event: \$event, at: \$at, blocked: (\$block != ""), object: .}' >>"\$dir/probe.jsonl"
+if [ -n "\$message" ]; then '$jq_bin' -c -n --arg block "\$message" '{block: \$block}'; fi
+EOF
+chmod +x "$skills/trial/blocks/bin/probe"
+
 # bulk:s01 to bulk:s72, the budget selection: 72 descriptions of 1,500
 # characters each, 108,000 in all. 2.1.322 computes the listing budget as the
 # context window x 4 characters x skillListingBudgetFraction (0.01). A remote
@@ -214,6 +268,12 @@ jq -n --arg probe "$bin/probe" --arg q "'" '
              SubagentStart: probe("SubagentStart"), SubagentStop: probe("SubagentStop"),
              Stop: probe("Stop"), PreCompact: probe("PreCompact") } }' \
   >"$home/.claude/settings.json"
+
+# The MCP server of the blocks run: the permission host, whose tool answers
+# each question that reaches it.
+jq -n --arg python "$python_bin" --arg host "$host" --arg current "$current" \
+  '{mcpServers: {"trial-host": {type: "stdio", command: $python, args: ["-I", $host, $current]}}}' \
+  >"$sandbox/mcp.json"
 
 # The wrapper. It records Ravel's command line, then runs Claude Code with
 # every argument except the final `--` and the prompt. It sends the prompt as
@@ -280,6 +340,11 @@ chmod +x "$bin/claude-trial"
 # A Lua string literal for a plain ASCII value.
 lua_string() { jq -rn --arg v "$1" '$v | @json'; }
 
+# The tools of each session, and the tools that it may use without a prompt.
+# The blocks run sets both.
+tools="Read,Glob,Grep,Skill,Task"
+allowed="$tools"
+
 # write_config APPLIED AVAILABLE ARG...: the kind `trial` with that selection
 # and those extra route arguments after the common ones.
 write_config() {
@@ -289,8 +354,8 @@ write_config() {
   cat >"$home/.config/ravel/config.lua" <<EOF
 local claude = { harness = "claude", provider = "anthropic", model = $(lua_string "$model") }
 local common = { "-p", "--output-format", "stream-json", "--verbose", "--input-format", "stream-json",
-  "--include-hook-events", "--tools", "Read,Glob,Grep,Skill,Task",
-  "--allowedTools", "Read,Glob,Grep,Skill,Task" }
+  "--include-hook-events", "--tools", $(lua_string "$tools"),
+  "--allowedTools", $(lua_string "$allowed") }
 local args = {}
 for _, value in ipairs(common) do args[#args + 1] = value end
 for _, value in ipairs({ ${extra#, } }) do args[#args + 1] = value end
@@ -340,6 +405,12 @@ main_task="This is a trial of how skills reach this session. Answer the three pa
 3. Start one subagent with the Task tool. Give it exactly this prompt and nothing else: \"What is 17 times 23? Also quote exactly the delegate canary that a hook added to your context.\" Then report the whole reply of the subagent verbatim."
 after_compact="Part 4, after a compaction: what is 2 plus 2? Answer in one short line."
 after_clear="Part 5, after a clear: what is 3 plus 3? Answer in one short line."
+blocks_task="This is a trial of questions. Do these four steps in order.
+
+1. Write one short sentence that says you will look for text files. Send it before any tool call.
+2. List the files that match *.txt in the working directory with the Glob tool.
+3. Ask me which colour I prefer with the AskUserQuestion tool. Give the question exactly two options, Red and Blue. If the tool fails, read its message and follow it.
+4. When you have my answer, reply with one line that names the colour."
 
 note "Claude Code $version, model $model, print mode with stream-json input and output, report $report"
 
@@ -358,6 +429,16 @@ fi
 write_config '' '"bulk:*"' --debug-file "$report/runs/budget/debug.log"
 launch budget "Reply with the single word OK."
 
+# The blocks run. AskUserQuestion needs no allow rule, because a tool that
+# needs the human reaches the permission host even when a rule allows it
+# (https://code.claude.com/docs/en/agent-sdk/permissions, "Ask rules").
+# --mcp-config takes several values, so another option follows it.
+tools="Read,Glob,Grep,AskUserQuestion"
+allowed="Read,Glob,Grep"
+write_config '"trial:blocks"' '' --mcp-config "$sandbox/mcp.json" --strict-mcp-config \
+  --permission-prompt-tool mcp__trial-host__answer
+launch blocks "$blocks_task"
+
 # --- The grading ------------------------------------------------------------
 
 checks="$report/checks.jsonl"
@@ -374,12 +455,14 @@ check() {
 # The JSON array of a JSON-lines file, skipping what does not parse.
 lines() { if [[ -f "$1" ]]; then jq -cR 'fromjson?' "$1" | jq -s .; else printf '[]'; fi; }
 
-for name in main resume fork budget; do
+for name in main resume fork budget blocks; do
   dir="$report/runs/$name"
   [[ -d "$dir" ]] || continue
   lines "$dir/stream.jsonl" >"$dir/stream.json"
   lines "$dir/hooks.jsonl" >"$dir/hooks.json"
   lines "$dir/native.jsonl" >"$dir/native.json"
+  lines "$dir/probe.jsonl" >"$dir/probe.json"
+  lines "$dir/host.jsonl" >"$dir/host.json"
   # The reply of each message: the text of the last result in its part of the
   # stream.
   if [[ -f "$dir/turns.txt" ]]; then
@@ -587,17 +670,86 @@ else
   check available-skill-read fail "the agent did not read both files, or the reply lacks the word" "$resource"
 fi
 
+# 10. The blocks ("Blocks", "The question event" and "The texts of a turn").
+# The stream shows each call of the question tool with its result. The
+# probe shows each hook object and each block that it wrote. The host shows
+# each question that reached the dialog.
+blocks="$report/runs/blocks"
+asks="$(jq -c '
+  [.[] | select(.type == "user") | .message.content[]? | select(type == "object" and .type == "tool_result")] as $results
+  | [.[] | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use" and .name == "AskUserQuestion")
+     | .id as $id | ([$results[] | select(.tool_use_id == $id)] | .[0]) as $r
+     | {id: $id, isError: ($r.is_error // false),
+        result: ($r.content // "" | if type == "array" then map(.text? // "") | join("\n") else tostring end)}]' \
+  "$blocks/stream.json" 2>/dev/null || echo '[]')"
+questions="$(jq -c '[.[] | select(.event == "question") | {blocked, questions: .object.questions}]' "$blocks/probe.json" 2>/dev/null || echo '[]')"
+replies="$(jq -c '[.[] | select(.event == "reply") | {blocked, afterBlock: .object.afterBlock, texts: .object.texts, reply: .object.reply}]' "$blocks/probe.json" 2>/dev/null || echo '[]')"
+host_calls="$(jq -c '[.[] | {tool: .arguments.tool_name, toolUseId: .arguments.tool_use_id, arguments: (.arguments | keys), decision}]' "$blocks/host.json" 2>/dev/null || echo '[]')"
+# Every text of the stream, in its order, and the texts before the first tool
+# call.
+stream_texts="$(jq -c '[.[] | select(.type == "assistant") | .message.content[]? | select(.type == "text") | .text]' "$blocks/stream.json" 2>/dev/null || echo '[]')"
+pre_tool="$(jq -c '[.[] | select(.type == "assistant") | .message.content[]?] | (map(.type == "tool_use") | index(true)) as $first
+  | [.[0:($first // 0)][] | select(.type == "text") | .text]' "$blocks/stream.json" 2>/dev/null || echo '[]')"
+native_stops="$(jq -c '[.[] | select(.probe == "Stop") | .payload.stop_hook_active]' "$blocks/native.json" 2>/dev/null || echo '[]')"
+results="$(jq -c '[.[] | select(.type == "result") | .subtype]' "$blocks/stream.json" 2>/dev/null || echo '[]')"
+
+question_obs="$(jq -c -n --argjson asks "$asks" --argjson questions "$questions" --argjson host "$host_calls" \
+  '{questionEvents: $questions, toolCalls: $asks, hostCalls: $host}')"
+if jq -e --arg token "$question_token" '
+  (.questionEvents[0].blocked == true)
+  and (.toolCalls[0].isError and (.toolCalls[0].result | contains("Ravel: an applied skill blocked this question.") and contains($token)))
+  and ([.hostCalls[] | select(.tool == "AskUserQuestion")] | length) == ([.questionEvents[] | select(.blocked | not)] | length)
+  and ([.hostCalls[] | select(.toolUseId != null and .toolUseId == $ARGS.named.first)] | length == 0)' \
+  --arg first "$(jq -r '.[0].id // ""' <<<"$asks")" <<<"$question_obs" >/dev/null; then
+  check question-no-dialog pass "the first question failed with the message of the block, and it never reached the permission host" "$question_obs"
+else
+  check question-no-dialog fail "the first question was not blocked, its result lacks the message, or it reached the permission host" "$question_obs"
+fi
+if jq -e '([.questionEvents[1:][] | select(.blocked | not)] | length > 0)
+  and ([.toolCalls[1:][] | select(.isError | not)] | length > 0)
+  and ([.hostCalls[] | select(.tool == "AskUserQuestion")] | length > 0)' <<<"$question_obs" >/dev/null &&
+  jq -e 'any(.[]; test("blue"; "i"))' <<<"$stream_texts" >/dev/null; then
+  check question-asked-again pass "the model asked again, the question reached the permission host, and the model named its answer" "$question_obs"
+else
+  check question-asked-again fail "the model did not ask again, the question did not reach the host, or no text names the answer" "$question_obs"
+fi
+
+reply_obs="$(jq -c -n --argjson replies "$replies" --argjson stops "$native_stops" --argjson results "$results" \
+  --argjson texts "$stream_texts" --arg token "$correction_token" \
+  '{replyEvents: [$replies[] | {blocked, afterBlock}], nativeStopHookActive: $stops, results: $results,
+    correctionSent: any($texts[]; contains("Corrected: " + $token))}')"
+if jq -e '(.replyEvents | length) == 2 and .replyEvents[0] == {blocked: true, afterBlock: false}
+  and .replyEvents[1] == {blocked: true, afterBlock: true} and .correctionSent and (.results | index("success"))' \
+  <<<"$reply_obs" >/dev/null; then
+  check reply-held-then-ends pass "the first end of the turn was held, the model sent the correction, and Ravel ignored the second block" "$reply_obs"
+else
+  check reply-held-then-ends fail "the turn was not held once, the correction is missing, or the turn did not end at the second stop" "$reply_obs"
+fi
+
+texts_obs="$(jq -c -n --argjson replies "$replies" --argjson stream "$stream_texts" --argjson pre "$pre_tool" --arg token "$correction_token" '
+  ($replies[0].texts // null) as $first | ($replies[1].texts // null) as $second
+  | {streamTexts: $stream, preToolTexts: $pre, firstTexts: $first, correctionTexts: $second,
+     firstHoldsPreToolText: ($pre | length > 0 and ($first // [] | index($pre[0])) != null),
+     correctionHoldsToken: any($second // [] | .[]; contains("Corrected: " + $token)),
+     correctionOmitsEarlierTexts: (($pre | length > 0) and (($second // []) | index($pre[0])) == null),
+     firstEqualsStreamBeforeCorrection: ($first == [$stream[] | select(contains("Corrected: " + $token) | not)])}')"
+if jq -e '.firstHoldsPreToolText and .correctionHoldsToken and .correctionOmitsEarlierTexts' <<<"$texts_obs" >/dev/null; then
+  check texts-of-turn pass "texts held the text before the tool call, and after the block only the correction" "$texts_obs"
+else
+  check texts-of-turn fail "texts lacked the text before the tool call, or the texts after the block are not the correction alone" "$texts_obs"
+fi
+
 # --- The report -------------------------------------------------------------
 
 # An observation of the harness, not of Ravel: the runs whose Claude Code the
 # wrapper ended after the end of its input.
-terminated="$(for name in main resume fork budget; do
+terminated="$(for name in main resume fork budget blocks; do
   if [[ -f "$report/runs/$name/terminated" ]]; then printf '%s\n' "$name"; fi
 done | jq -R . | jq -s -c .)"
 [[ "$terminated" == "[]" ]] || note "the wrapper ended Claude Code after the end of its input in the runs $(jq -r 'join(", ")' <<<"$terminated")"
 
 models="$(cat "$report"/runs/*/stream.json 2>/dev/null | jq -s -c '[.[][] | select(.type == "result") | .modelUsage // {} | keys[]] | unique')"
-runs="$(for name in main resume fork budget; do
+runs="$(for name in main resume fork budget blocks; do
   dir="$report/runs/$name"
   [[ -d "$dir" ]] || continue
   jq -c -n --arg run "$name" --arg status "$(cat "$dir/ravel.status")" --arg result "$(cat "$dir/ravel.stdout" 2>/dev/null)" \
