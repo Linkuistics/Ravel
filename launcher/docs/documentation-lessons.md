@@ -2669,6 +2669,32 @@ meaning, such as "when decisions become binding".
 **Check:** Read each quoted fragment alone. If it can be read as another part
 of speech, quote more of its sentence, or replace it with its meaning.
 
+### L135. Set each old phrase beside the plain words that replace it
+
+A plain rewrite can drop part of what an old phrase said. A reader of the new
+text alone cannot see the loss, because nothing marks it. So set each old
+phrase beside the words that replace it. Then name what the old words carry
+and the new ones do not. Restore each loss, or record why it goes. L12 gives
+the remedy when a substitution loses meaning, and this lesson gives a way to
+find the loss.
+
+**Source:** Session evidence, `research-decisions-k87`, on 2026-12-06. The
+cleanup `research-skills-k86` proposed plain descriptions for the four
+research skills, and its review `research-skills-k146` flagged no loss. A
+fresh subagent that read the decision question found two losses. "Merges"
+replaced "union", which says that the combined document drops nothing. The
+plain description of `grove-research-b` dropped "literature and prior art".
+The owner chose the recommended option: the plain descriptions, with both
+meanings restored.
+
+**Ravel application:** The question on the descriptions listed each old
+phrase beside its plain counterpart. The application `research-changes-k88`
+writes the restored descriptions, and a review reads them.
+
+**Check:** For each phrase that a rewrite replaces, write the old phrase and
+the new one side by side. Name what the old phrase says and the new one does
+not. Restore that meaning, or record why it goes.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
