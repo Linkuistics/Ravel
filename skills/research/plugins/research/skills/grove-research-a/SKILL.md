@@ -13,10 +13,11 @@ you cannot find or read a skill named here, follow the launch prompt's rule for
 a missing kind skill.
 
 `research-a` and `research-b` are one family with one procedure, and the
-`research-family` skill is it: the goal, what the survey owes, what the pair
-owes each other, and which output path each half writes. This skill states none
-of it a second time. Everything else — the constraints, the bootstrap, and the
-execute, decompose, retire and commit procedures — is the spine's.
+`research-family` skill states it. That skill holds the goal, what the survey
+owes, what the pair owes each other, and which output path each half writes.
+This skill states none of it a second time. Everything else — the
+constraints, the bootstrap, and the execute, decompose, retire and commit
+procedures — is the spine's.
 
-You are the **a** half; the pair's other leaf, where the brief bought one,
+You are the **a** half. Where the brief bought a pair, the pair's other leaf
 is `research-b`.
