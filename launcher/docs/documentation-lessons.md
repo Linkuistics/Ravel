@@ -2587,6 +2587,88 @@ from a prompt of the human to an end that no block holds. After a block,
 **Check:** For each limit of one item in each unit, find the definition of
 the unit. The item must not open a new unit.
 
+### L132. Use a more explicit word instead of defining a new term
+
+A defined term asks the reader to learn it and to keep it in mind. A person who
+works in several domains at once cannot keep each domain's defined terms in
+mind, as a model can. So when a term is unclear, replace it with a more
+explicit word that the reader already knows. Do not resolve it with a
+definition. Keep a coined term only when no explicit word does its job, and
+give the reason. This lesson narrows L05: a local explanation serves only a
+term that has no explicit word.
+
+**Source:** Owner, `requirements-decisions-k84`, on 2026-12-05. A question to
+the owner used the name "Grove's spine". The owner wrote three messages:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> Spine is not a common usage for most readers.
+
+> We should in general resolve ambiguous or unclear terms not by defining
+> them, but by using more explicit and obvious terminology.
+
+> The idea that better, more explicit terms are superior to defining new
+> terms is a general rule. I know DDD focuses on term definitions, but for
+> software engineers usings LLMs to build systems, we tend to work over a
+> number of domains concurrently, and humans, unlike machines, are not good
+> at remembering context apply defined terms. Better to not require new
+> terms.
+<!-- tc: on -->
+
+For the spine, the owner suggested "common skills". The session used the
+singular, "the common skill", because the spine is one skill.
+
+**Ravel application:** The application of the requirements sitting replaces
+the coined terms of the requirements skills with explicit words. Examples are
+"the common skill" for "the shared spine" and "the full interview" for "a
+full grilling". The task `explicit-terms-k141` changes the clarity reviewer's
+instructions and the writing rule on project terms before the cleanup of the
+research skills. The cleanup protocol of the corpus review carries the rule
+to every later cleanup. The cleanup of Grove's core applies it to Grove's own
+coined names, and the owner decides each new command name.
+
+**Check:** For each term that a text defines, try a more explicit word in its
+place. If the text keeps its meaning without the definition, use that word.
+
+### L133. Put what a decision needs where the person will see it
+
+A dialog can fail to show part of a question. In the requirements sitting,
+the summary that the owner had to agree sat in the preview of an option. The
+owner reported that the preview was not shown. So put everything that the
+person must read to decide in the question text or in the message. A preview
+can repeat that content, but it must not carry it alone.
+
+**Source:** Owner, `requirements-decisions-k84`, on 2026-12-05: "preview not
+shown". The session then showed the summary as text in its message, and the
+owner agreed.
+
+**Ravel application:** The requirements sitting showed its summary for
+agreement as text in its message.
+
+**Check:** Remove every preview from the question. The person can still
+decide from what remains.
+
+### L134. Quote a phrase with the grammar that it had in its sentence
+
+A phrase that you lift out of its sentence can change its grammar. The
+interview of `grove-requirements` said "Commit decisions and add leaves to the
+task tree only after …", with "commit" as a verb. Quoted alone as "commit
+decisions", the phrase read as if "commit" described the decisions. Quote
+enough of the sentence to keep its grammar. Or name the phrase by its
+meaning, such as "when decisions become binding".
+
+**Source:** Owner, `requirements-decisions-k84`, on 2026-12-05:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> yes, although I'm not happy with "commit decisions" - commit seems like an
+> adjective, whereas I think you mean "committed decisions"?
+<!-- tc: on -->
+
+**Ravel application:** The approved text of the interview drops the word
+"commit". It names what waits instead: a spec, a decision record or a brief.
+
+**Check:** Read each quoted fragment alone. If it can be read as another part
+of speech, quote more of its sentence, or replace it with its meaning.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

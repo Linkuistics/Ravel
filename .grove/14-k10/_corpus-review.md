@@ -49,7 +49,10 @@ harness mechanics Ravel now owns, so the review can remove them from the text.
 8. The node `hook-checks` changes the skill form for the two hook checks of
    Linkuistics/Ravel#8, and then builds the checks.
 9. The nodes `requirements-review`, `research-review` and
-   `engineering-review` review those folders, in that order.
+   `engineering-review` review those folders, in that order. Between the
+   first two, `explicit-terms` changes the clarity reviewer's instructions
+   and the writing rule on project terms. It applies the owner's rule on
+   explicit words.
 10. `screen-run` runs the regression screen on the final text of the four
     screened skills, and reports. When the rule move of `looper-review`
     later changes a screened skill, `looper-changes` cuts a run of that
@@ -109,6 +112,14 @@ read and understand. Passing the sentence rules is not enough.
 Meaning wins over a rule. Meaning includes the behaviour that the skill
 produces. Where a rule would weaken that behaviour, keep the wording and mark
 a departure.
+
+**Explicit words instead of defined terms.** The owner's general rule of
+5 December 2026 binds every cleanup. When a term is unclear, a cleanup
+replaces it with a more explicit word, and it does not add a definition. It
+keeps a coined term only when no explicit word does the job, and the record
+states the reason. Names that Grove's core uses in its commands, such as
+"leaf" and "node", change only in the cleanup of Grove's core. Lesson L132 of
+`launcher/docs/documentation-lessons.md` holds the rule and the owner's words.
 
 **The review body** names the cleanup's handle under `**Reviews:**`. It gives
 the original text (the snapshot commit and path), the cleaned-up text, the

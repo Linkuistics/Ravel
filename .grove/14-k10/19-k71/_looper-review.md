@@ -54,3 +54,12 @@ Each cleanup leaf inserts its review before the sitting.
   skill, `looper-changes` cuts a run of that skill's part of the screen.
 - The design folder's review comes after this node. When the receiving skill
   is in the design folder, its cleanup and sitting cover the moved rules.
+- The owner's rule on explicit words, lesson L132, reaches Grove's core. This
+  node applies it to the rule for questions in `references/execute.md`, to
+  the glossary rules in `CONTEXT-FORMAT.md` and to Grove's coined names.
+- The owner's word for the spine is "the common skill". The running log of
+  `requirements-decisions-k84` holds the owner's words.
+- The session's reading, which the owner did not correct: a glossary records
+  the explicit word for each thing, and a new term needs a reason.
+- A new command name changes the product. So the sitting of this node puts
+  each new command name to the owner.
