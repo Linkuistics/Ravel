@@ -13,6 +13,21 @@ tests.
 - The trial reports of `claude-code-adapter-k25` and `codex-adapter-k26` show
   the expected shape of a report.
 - The reworked spec `launcher/docs/specs/skill-discovery.md`, for the documented gaps.
+- The probe of the blocks, which `gemini-block-probe-k135` added as the
+  fourth launch, `blocks`. It runs the interactive mode through the driver
+  `launcher/scripts/gemini-cli-trial-terminal.py`, on a pseudo-terminal. Its
+  five checks are `question-no-dialog`, `question-asked-again`,
+  `reply-held-then-ends`, `block-from-transcript` and `texts-of-turn`. The
+  section "Actual harness trials" of the spec states the probe.
+- Record each observation of the probe in the running log, beside the checks.
+  The run directory `runs/blocks` keeps the screen in `terminal.txt`, each
+  answered dialog in `dialogs.jsonl` and the chat record in
+  `transcript.jsonl`. Three open points need a real reading. Does
+  `AfterAgent` fire? Does the correction that calls a tool report
+  `stop_hook_active` `false`? Does each dialog show the footer `Enter to
+  select`, and no other screen show it? The driver ends a turn after a quiet
+  terminal of 120 seconds when the probe shows no end. `driver.jsonl` then
+  records `idle`.
 
 ## Done when
 

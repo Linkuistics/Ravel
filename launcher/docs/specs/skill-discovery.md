@@ -3156,7 +3156,7 @@ and exits 1 when a check fails. `task harness:trial:codex:test` tests the
 task against a fake Codex in `task check`.
 
 `task harness:trial:gemini` runs the trial of the Gemini CLI adapter. It
-launches the real `ravel start-session` three times in a sandbox home with the
+launches the real `ravel start-session` four times in a sandbox home with the
 owner's sign-in. The first launch takes the task in the headless mode. The
 task asks for the canaries, the code word of an available skill, a file write
 and a delegate of the user agent `trial-auditor`. The second launch resumes
@@ -3164,12 +3164,27 @@ that session with a compression threshold of 0.001, so a compaction precedes
 its question. The third launch runs in a folder that the sandbox's
 `trustedFolders.json` marks `DO_NOT_TRUST`.
 
+The last launch runs the probe of the blocks in one interactive turn. The
+probe asks for a correction that calls a tool.
+
 Gemini CLI 0.71.1 has two modes without a terminal. The headless mode fires
 `SessionStart` and `AfterTool`, but it refuses an untrusted folder. The ACP
 mode reaches an untrusted folder, but it fires neither event. So the harness
 entry of the trial names a wrapper. The wrapper replaces
 `--prompt-interactive` with the headless prompt, or with `--acp` and a client
 that sends Ravel's prompt.
+
+Neither mode offers `ask_user`, so the probe launch runs the interactive mode
+on a pseudo-terminal. The wrapper keeps Ravel's command line whole, and a
+driver of the trial runs Gemini CLI on that terminal. Gemini CLI runs
+`BeforeTool` before it shows the dialog of `ask_user`, so a denied question
+shows no dialog. A question dialog shows the footer `Enter to select`. The
+driver answers each such footer with Enter, so each answer stands for a
+question dialog. After the last end of the turn, the driver ends the session
+with two Ctrl-C presses.
+
+The trial copies the chat record that the `AfterAgent` payload names, and it
+reads each call of `ask_user` and each block record there.
 
 Probe hooks in the sandbox's settings record the native payloads. The probe
 of `BeforeModel` shows whether a model request holds the reply that a

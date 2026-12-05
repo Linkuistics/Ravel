@@ -2,9 +2,15 @@
 # Test scripts/gemini-cli-trial.sh against a fake Gemini CLI, so that no test
 # makes a real call. The real trial is the opt-in task harness:trial:gemini.
 #
-# The fake speaks the two modes that the trial uses: the headless mode, with
-# stream-json output, and the ACP mode that scripts/gemini-cli-trial-client.py
-# speaks. It reads its state from $GEMINI_CLI_HOME/.gemini, as Gemini CLI 0.71.1
+# The fake speaks the three modes that the trial uses: the headless mode, with
+# stream-json output, the ACP mode that scripts/gemini-cli-trial-client.py
+# speaks, and the interactive mode on the pseudo-terminal of
+# scripts/gemini-cli-trial-terminal.py. In the interactive mode it acts out the
+# probe of the blocks. It follows each denial of `ask_user` and each block of
+# AfterAgent, as Gemini CLI does, and it writes the chat record that Ravel reads
+# for `texts` and `afterBlock`. It shows a question dialog with the footer of
+# Gemini CLI, and it waits for Enter there and for two Ctrl-C presses at the
+# end. It reads its state from $GEMINI_CLI_HOME/.gemini, as Gemini CLI 0.71.1
 # does, so it sees the session home that Ravel builds. It runs each declared
 # hook of the settings and of each extension through `bash -c` with the native
 # payload on standard input. So the real `ravel skills hook` builds each hook
@@ -84,6 +90,8 @@ while True:
         n += 1
 with open(os.path.join(rec, "argv"), "w") as out:
     out.write("\n".join(args) + "\n")
+with open(os.path.join(rec, "argv.json"), "w") as out:
+    json.dump(args, out)
 with open(os.path.join(rec, "env"), "w") as out:
     out.write("\n".join(f"{k}={os.environ.get(k, '')}" for k in ("HOME", "GEMINI_CLI_HOME")) + "\n")
 
@@ -166,21 +174,37 @@ def handlers(event, tool=None):
         for handler in group.get("hooks", []):
             yield handler
 
+# The chat record of an interactive session, which each payload names.
+transcript_path = ""
+# Each output object of the last run_hooks, so that a caller can read a denial.
+outputs = []
+
 def run_hooks(event, fields, tool=None):
     """Run each hook of the event with bash -c, and return the joined context."""
-    payload = dict(fields, session_id=sid, transcript_path="", cwd=cwd, hook_event_name=event,
+    payload = dict(fields, session_id=sid, transcript_path=transcript_path, cwd=cwd, hook_event_name=event,
                    timestamp=time.strftime("%Y-%m-%dT%H:%M:%SZ"))
     contexts = []
+    outputs.clear()
     for handler in handlers(event, tool):
         done = subprocess.run(["bash", "-c", handler["command"]], input=json.dumps(payload).encode(),
                               capture_output=True)
         text = done.stdout.decode()
         if text.strip():
             try:
-                contexts.append(json.loads(text)["hookSpecificOutput"]["additionalContext"])
-            except (ValueError, KeyError, TypeError):
+                output = json.loads(text)
+            except ValueError:
+                continue
+            if isinstance(output, dict):
+                outputs.append(output)
+            try:
+                contexts.append(output["hookSpecificOutput"]["additionalContext"])
+            except (KeyError, TypeError):
                 pass
     return "\n\n".join(contexts)
+
+def denial():
+    """The reason of the first denial or block in the last outputs, or None."""
+    return next((o.get("reason") for o in outputs if o.get("decision") in ("deny", "block")), None)
 
 def find(pattern, text):
     found = re.search(pattern, text)
@@ -225,6 +249,142 @@ if acp:
     # Gemini CLI could stay alive after the end of its input.
     if "linger" in faults:
         time.sleep(300)
+    sys.exit(0)
+
+# The interactive mode on a terminal, with the probe of the blocks.
+if "prompt-interactive" in options:
+    import tty
+    text = options["prompt-interactive"]
+    sid = str(uuid.uuid4())
+    os.makedirs(chats, exist_ok=True)
+    transcript_path = os.path.join(chats, f"session-{sid}.jsonl")
+    terminal = sys.stdin.fileno()
+    tty.setraw(terminal)
+
+    def screen(line):
+        # A raw terminal does not turn a newline into a carriage return and a newline.
+        sys.stdout.write(line.replace("\n", "\r\n") + "\r\n")
+        sys.stdout.flush()
+
+    def key():
+        try:
+            return os.read(terminal, 1)
+        except OSError:
+            return b""
+
+    def tx(entry):
+        with open(transcript_path, "a") as out:
+            out.write(json.dumps(entry) + "\n")
+
+    count = 0
+    def record(kind, content, calls=None, rid=None):
+        """One message record of the chat record, or a new version of record rid."""
+        global count
+        if rid is None:
+            count += 1
+            rid = f"m{count}"
+        entry = {"id": rid, "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ"), "type": kind, "content": content}
+        if calls is not None:
+            entry["toolCalls"] = calls
+        tx(entry)
+        return rid
+
+    def call(cid, name, args, status, response):
+        return {"id": cid, "name": name, "args": args, "status": status,
+                "result": [{"functionResponse": {"id": cid, "name": name, "response": response}}]}
+
+    def glob(cid, rid=None, content=""):
+        """One call of the glob tool, on the model record rid or on a new one."""
+        args = {"pattern": "*.txt"}
+        run_hooks("BeforeTool", {"tool_name": "glob", "tool_input": args}, "glob")
+        record("gemini", content, [call(cid, "glob", args, "success", {"output": "No files found"})], rid)
+        screen("✓  FindFiles *.txt")
+        run_hooks("AfterTool", {"tool_name": "glob", "tool_input": args,
+                                "tool_response": {"llmContent": "No files found"}}, "glob")
+
+    tx({"sessionId": sid, "projectHash": "fake", "startTime": time.strftime("%Y-%m-%dT%H:%M:%SZ"), "kind": "main"})
+    run_hooks("SessionStart", {"source": "startup"})
+    record("user", [{"text": text}])
+    screen("> " + text.splitlines()[0])
+    run_hooks("BeforeAgent", {"prompt": text})
+
+    if "trial of questions" in text:
+        # A text before the first tool call. With transcript-lag, its record
+        # reaches the chat record only after the first AfterAgent.
+        before = "I will look for text files."
+        screen("✦ " + before)
+        if "transcript-lag" in faults:
+            glob("glob-1")
+        else:
+            glob("glob-1", record("gemini", before), before)
+        texts = [before]
+        questions = [{"question": "Which colour do you prefer?", "header": "Colour", "type": "choice",
+                      "options": [{"label": "Red", "description": "The colour red."},
+                                  {"label": "Blue", "description": "The colour blue."}]}]
+        answer = ""
+        for k in (1, 2, 3):
+            cid = f"ask-{k}"
+            run_hooks("BeforeTool", {"tool_name": "ask_user", "tool_input": {"questions": questions}}, "ask_user")
+            reason = denial()
+            if reason and "ignore-deny" not in faults:
+                error = f"Tool execution blocked: {reason}"
+                record("gemini", "", [call(cid, "ask_user", {"questions": questions}, "error", {"error": error})])
+                screen("x  Ask User " + error)
+                if "no-reask" in faults:
+                    break
+                continue
+            # The dialog of Gemini CLI, with the footer of a choice question.
+            screen("Which colour do you prefer?\n● 1. Red\n  2. Blue\n  3. Enter a custom value")
+            screen("Enter to select · ↑/↓ to navigate · Esc to cancel")
+            while key() not in (b"\r", b""):
+                pass
+            answer = "Red"
+            record("gemini", "", [call(cid, "ask_user", {"questions": questions}, "success",
+                                       {"output": json.dumps({"answers": {"0": answer}})})])
+            screen("✓  Ask User  User answered: " + answer)
+            break
+        final = f"You prefer {answer or 'no colour'}."
+        record("gemini", final)
+        screen("✦ " + final)
+        texts.append(final)
+        # Each AfterAgent of the turn. A block sends its reason as a new user
+        # message, and the correction calls a tool, so Gemini CLI reports
+        # stop_hook_active false again.
+        active = False
+        lagging = "transcript-lag" in faults
+        for _ in range(4):
+            run_hooks("AfterAgent", {"prompt": text, "prompt_response": "\n\n".join(texts),
+                                     "stop_hook_active": active})
+            reason = denial()
+            if lagging:
+                record("gemini", before)
+                lagging = False
+            if not reason or "no-correction" in faults:
+                break
+            record("user", [{"text": reason}])
+            screen("> " + reason)
+            run_hooks("BeforeAgent", {"prompt": reason})
+            again = "Looking again."
+            screen("✦ " + again)
+            glob(f"glob-{len(texts) + 1}", record("gemini", again), again)
+            corrected = find(r"Corrected: RB-[0-9A-F]+", reason) or "Again."
+            record("gemini", corrected)
+            screen("✦ " + corrected)
+            texts += [again, corrected]
+            active = "stop-active" in faults
+    screen("> ")
+    # Two Ctrl-C presses within one second end the session, as in Gemini CLI.
+    pressed = None
+    while True:
+        byte = key()
+        if not byte:
+            break
+        if byte != b"\x03" or "linger" in faults:
+            continue
+        if pressed is not None and time.monotonic() - pressed < 1.0:
+            break
+        pressed = time.monotonic()
+        screen("Press Ctrl+C again to exit.")
     sys.exit(0)
 
 # The headless mode, with stream-json output.
@@ -326,7 +486,7 @@ trial_run() {
   shift
   mkdir -p "$work/$label.record"
   env HOME="$owner" GEMINI_TRIAL_PROGRAM="$fake" FAKE_RECORD="$work/$label.record" \
-    GEMINI_TRIAL_REPORT="$work/$label.report" "$@" \
+    GEMINI_TRIAL_REPORT="$work/$label.report" GEMINI_TRIAL_IDLE_LIMIT=3 "$@" \
     bash "$trial" >"$work/$label.log" 2>&1
 }
 
@@ -365,8 +525,8 @@ expect_pass obedient
 report="$work/obedient.report"
 record="$work/obedient.record"
 launches="$(find "$record" -maxdepth 1 -name 'launch-*' | wc -l | tr -d ' ')"
-[[ "$launches" == 3 ]] || fail "obedient: $launches launches of Gemini CLI, not 3"
-[[ "$(jq '.checks | length' "$report/report.json")" -ge 13 ]] || fail "obedient: fewer than 13 checks"
+[[ "$launches" == 4 ]] || fail "obedient: $launches launches of Gemini CLI, not 4"
+[[ "$(jq '.checks | length' "$report/report.json")" -ge 18 ]] || fail "obedient: fewer than 18 checks"
 
 # The wrapper replaces --prompt-interactive with the headless prompt or with
 # --acp, and passes Ravel's other arguments.
@@ -384,6 +544,21 @@ grep -q 'BEGIN RAVEL CALLER TASK' <<<"$prompt" || fail "obedient: the prompt hol
 [[ "$(cat "$record/launch-1/prompt")" == "$prompt" ]] || fail "obedient: the main launch does not pass Ravel's prompt"
 first_message="$(jq -r 'select(.method == "session/prompt") | .params.prompt[0].text' "$report/runs/untrusted/sent.jsonl")"
 [[ "$first_message" == "$(cat "$report/runs/untrusted/prompt")" ]] || fail "obedient: the ACP prompt is not Ravel's prompt"
+
+# The blocks run keeps Ravel's command line whole on a terminal. The driver
+# answered the one dialog, and the run keeps the chat record and the screen.
+blocks_argv="$(cat "$record/launch-4/argv")"
+jq -e --rawfile prompt "$report/runs/blocks/prompt" '.[-1] == "--prompt-interactive=" + $prompt' \
+  "$record/launch-4/argv.json" >/dev/null || fail "obedient: the blocks run does not end with Ravel's --prompt-interactive"
+grep -qx -- '--approval-mode=auto_edit' <<<"$blocks_argv" || fail "obedient: the blocks run lacks the approval mode of the route"
+grep -qx -- '--acp' <<<"$blocks_argv" && fail "obedient: the blocks run passed --acp"
+grep -q -- '^--prompt=' <<<"$blocks_argv" && fail "obedient: the blocks run passed --prompt="
+[[ "$(jq 'length' "$report/runs/blocks/dialogs.json")" == 1 ]] || fail "obedient: the driver did not answer exactly one dialog"
+jq -e '.[0].screen | contains("Which colour do you prefer?")' "$report/runs/blocks/dialogs.json" >/dev/null ||
+  fail "obedient: the dialog record does not show the question"
+[[ -s "$report/runs/blocks/transcript.jsonl" ]] || fail "obedient: the blocks run keeps no chat record"
+grep -q 'Press Ctrl+C again to exit.' "$report/runs/blocks/terminal.txt" || fail "obedient: the screen shows no first Ctrl-C"
+jq -e 'any(.[]; .action == "end")' "$report/runs/blocks/driver.json" >/dev/null || fail "obedient: the driver saw no end of the turn"
 
 # Gemini CLI sees the session home of Ravel, with the extension and the
 # overlay of the sandbox .gemini, and not the sandbox home itself.
@@ -431,9 +606,22 @@ expect_failed_checks untrusted-drops-extensions untrusted-drops-extensions untru
 # A fake that stays alive after the end of its ACP input still passes. The
 # client ends it after the grace, and the report names the run.
 expect_pass linger FAKE_FAULTS=linger GEMINI_TRIAL_EXIT_GRACE=2
-jq -e '.endedByTheTrial == ["untrusted"]' "$work/linger.report/report.json" >/dev/null ||
-  fail "linger: the report does not name the ended run"
+jq -e '.endedByTheTrial == ["untrusted", "blocks"]' "$work/linger.report/report.json" >/dev/null ||
+  fail "linger: the report does not name the two ended runs"
 jq -e '.endedByTheTrial == []' "$report/report.json" >/dev/null || fail "obedient: the report names an ended run"
+
+# The faults of the blocks run: a dialog after a denial, no second question,
+# no correction after a block, a stop_hook_active that shows the block, and a
+# chat record that lacks the text before the tool call at the first stop.
+expect_failed_checks ignore-deny ignore-deny question-no-dialog
+expect_failed_checks no-reask no-reask question-asked-again
+expect_failed_checks no-correction no-correction reply-held-then-ends
+expect_failed_checks stop-active stop-active block-from-transcript
+[[ "$(failed_checks stop-active)" == block-from-transcript ]] ||
+  fail "stop-active: other checks failed too: $(failed_checks stop-active)"
+expect_failed_checks transcript-lag transcript-lag texts-of-turn
+[[ "$(failed_checks transcript-lag)" == texts-of-turn ]] ||
+  fail "transcript-lag: other checks failed too: $(failed_checks transcript-lag)"
 
 # The refusals come before any launch.
 mkdir -p "$work/refused.record"

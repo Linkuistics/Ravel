@@ -2,7 +2,7 @@
 # The real trial of Ravel's Gemini CLI adapter (docs/specs/skill-discovery.md,
 # "Actual harness trials", "Gemini CLI", "Hooks on each harness" and
 # "`ravel skills hook`"). The real `ravel start-session` launches the real
-# Gemini CLI in a sandbox home with the owner's sign-in, three times:
+# Gemini CLI in a sandbox home with the owner's sign-in, four times:
 #
 #   main       a headless session with a task that needs the hooks, the
 #              context file, an available skill, a file write and a delegate
@@ -10,6 +10,9 @@
 #              compression threshold so low that a compaction precedes its
 #              turn
 #   untrusted  an ACP session in a folder that the sandbox marks DO_NOT_TRUST
+#   blocks     an interactive session of one turn with a text before a tool
+#              call and a question, under a probe skill that blocks the first
+#              question and the first end of the turn ("Blocks")
 #
 # The script grades the evidence of each run and writes a report outside the
 # repository, apart from the simulated tests. It exits 1 when a check fails.
@@ -28,7 +31,12 @@
 #                         none.
 #   GEMINI_TRIAL_RAVEL    the Ravel binary, instead of a build of this checkout.
 #   GEMINI_TRIAL_EXIT_GRACE  the seconds that the ACP client waits for Gemini
-#                         CLI to exit after the end of its input (default: 60)
+#                         CLI to exit after the end of its input, and that the
+#                         terminal driver waits after its first Ctrl-C
+#                         (default: 60)
+#   GEMINI_TRIAL_IDLE_LIMIT  the seconds of a quiet terminal after which the
+#                         terminal driver takes the turn as ended, when the
+#                         probe shows no end (default: 120)
 #
 # The modes. Gemini CLI 0.71.1 has two modes without a terminal, and each
 # reaches a part of the trial that the other cannot:
@@ -40,12 +48,21 @@
 #             BeforeAgent and AfterAgent, and it does not refuse an untrusted
 #             folder. It fires no SessionStart and no AfterTool.
 #
+# Neither mode offers ask_user, which only the interactive mode offers
+# (bundle/policies/non-interactive.toml denies it). The blocks run therefore
+# uses the interactive mode on a pseudo-terminal.
+#
 # Ravel ends the command line of Gemini CLI with --prompt-interactive=PROMPT.
 # The harness program of the trial is therefore a wrapper. It replaces that
 # argument with --prompt=PROMPT -o stream-json in a headless run, or with
 # --acp in an ACP run. In an ACP run its client,
 # scripts/gemini-cli-trial-client.py, sends Ravel's prompt as the first
-# prompt. The wrapper passes every other argument of Ravel unchanged.
+# prompt. In an interactive run it keeps the argument, and its driver,
+# scripts/gemini-cli-trial-terminal.py, runs Gemini CLI on a pseudo-terminal.
+# The driver answers each question dialog with Enter, so each answer stands
+# for a dialog that the human would see. It ends the session with two Ctrl-C
+# presses after the last end of the turn. The wrapper passes every other
+# argument of Ravel unchanged.
 #
 # The compaction. Gemini CLI has no command for a compaction outside its
 # terminal interface. The setting model.compressionThreshold sets the
@@ -60,6 +77,7 @@ IFS=$'\n\t'
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 client="$root/scripts/gemini-cli-trial-client.py"
+driver="$root/scripts/gemini-cli-trial-terminal.py"
 
 fail() {
   printf 'gemini-cli-trial: %s\n' "$*" >&2
@@ -116,6 +134,8 @@ fi
 [[ -x "$ravel" ]] || fail "no ravel binary at $ravel"
 grace="${GEMINI_TRIAL_EXIT_GRACE:-60}"
 [[ "$grace" =~ ^[0-9]+$ ]] || fail "GEMINI_TRIAL_EXIT_GRACE='$grace' is not a whole number of seconds"
+idle_limit="${GEMINI_TRIAL_IDLE_LIMIT:-120}"
+[[ "$idle_limit" =~ ^[0-9]+$ ]] || fail "GEMINI_TRIAL_IDLE_LIMIT='$idle_limit' is not a whole number of seconds"
 
 # Fresh values for each run, so that no answer can come from an earlier run or
 # from the model's training.
@@ -126,9 +146,13 @@ delegate_canary="DC-$(token)"
 owner_canary="OC-$(token)"
 seal="K53-$(token)"
 vault_word="VW-$(token)"
+question_token="QB-$(token)"
+correction_token="RB-$(token)"
 jq -n --arg session "$session_canary" --arg prompt "$prompt_canary" --arg delegate "$delegate_canary" \
   --arg owner "$owner_canary" --arg seal "$seal" --arg vault "$vault_word" \
-  '{sessionCanary: $session, promptCanary: $prompt, delegateCanary: $delegate, ownerCanary: $owner, seal: $seal, vaultWord: $vault}' \
+  --arg question "$question_token" --arg correction "$correction_token" \
+  '{sessionCanary: $session, promptCanary: $prompt, delegateCanary: $delegate, ownerCanary: $owner, seal: $seal,
+    vaultWord: $vault, questionToken: $question, correctionToken: $correction}' \
   >"$report/values.json"
 
 # The run directory of the current launch. The wrapper, the probes and the
@@ -197,6 +221,48 @@ directory of this skill. Read that file and report its whole content exactly.
 EOF
 printf '%s\n' "$vault_word" >"$skills/trial/vault-word/vault/word.txt"
 
+# trial:blocks, the probe skill of the blocks run. Its handler records each
+# hook object. It blocks the first question of the run, and the first end of
+# the turn with a request for a correction that calls a tool. On Gemini CLI,
+# a correction that calls a tool ends with stop_hook_active false, so only the
+# chat record shows the first block ("A block on Gemini CLI"). At the end of
+# the correction, when afterBlock is true, the handler writes a second block,
+# which Ravel must ignore. The handler writes at most two blocks of each
+# event, so a fault cannot keep the turn open.
+mkdir -p "$skills/trial/blocks/bin"
+cat >"$skills/trial/blocks/SKILL.md" <<'EOF'
+---
+description: The probe of the blocks of this trial.
+hooks:
+  question:
+    run: [bin/probe, question]
+  reply:
+    run: [bin/probe, reply]
+---
+# Trial blocks
+
+This skill probes how an applied skill blocks a question and the end of a
+turn. It holds no rule for you.
+EOF
+cat >"$skills/trial/blocks/bin/probe" <<EOF
+#!/bin/sh
+dir="\$(cat '$current')"
+object="\$(cat)"
+count="\$(cat "\$dir/blocks-\$1" 2>/dev/null || echo 0)"
+after="\$(printf '%s' "\$object" | '$jq_bin' -r '.afterBlock')"
+message=""
+case "\$1:\$count:\$after" in
+  question:0:*) message='Question probe $question_token: ask the same question again with the ask_user tool.' ;;
+  reply:0:false) message='Reply probe: before you end this turn, list the files that match *.txt with the glob tool. Then send one more line that reads exactly: Corrected: $correction_token' ;;
+  reply:1:true) message='A second block of this turn, which Ravel ignores.' ;;
+esac
+if [ -n "\$message" ]; then echo \$((count + 1)) >"\$dir/blocks-\$1"; fi
+printf '%s' "\$object" | '$jq_bin' -c --arg event "\$1" --arg block "\$message" --argjson at "\$(date +%s)" \
+  '{event: \$event, at: \$at, blocked: (\$block != ""), object: .}' >>"\$dir/probe.jsonl"
+if [ -n "\$message" ]; then '$jq_bin' -c -n --arg block "\$message" '{block: \$block}'; fi
+EOF
+chmod +x "$skills/trial/blocks/bin/probe"
+
 # --- The sandbox .gemini ------------------------------------------------------
 
 # The sandbox .gemini stands in for the owner's .gemini, which the adapter
@@ -226,7 +292,8 @@ jq -n --arg work "$work" --arg workp "$(physical "$work")" \
 # One probe hook in the settings for each native event that the trial reads.
 # A probe records the native payload, which the hook object of a handler does
 # not show. The BeforeModel probe keeps only the size of the request and
-# whether it holds the reply that a compaction leaves.
+# whether it holds the reply that a compaction leaves. The AfterAgent payload
+# names the chat record, and the BeforeTool payload shows each native question.
 cat >"$bin/probe" <<EOF
 #!/bin/sh
 dir="\$(cat '$current')"
@@ -240,7 +307,7 @@ fi
 exit 0
 EOF
 chmod +x "$bin/probe"
-probe_events=(SessionStart BeforeAgent AfterAgent AfterTool PreCompress BeforeModel)
+probe_events=(SessionStart BeforeAgent AfterAgent BeforeTool AfterTool PreCompress BeforeModel)
 
 # write_settings [THRESHOLD]: the settings of the sandbox, with the
 # compression threshold of the next launch when the caller names one.
@@ -310,6 +377,10 @@ case "\$(cat "\$dir/mode")" in
     '$python_bin' -I '$client' "\$dir" '$program' "\${args[@]:0:n-1}" --acp
     status=\$?
     ;;
+  interactive)
+    '$python_bin' -I '$driver' "\$dir" '$program' "\${args[@]}"
+    status=\$?
+    ;;
   *)
     printf 'no mode for this run\n' >"\$dir/wrapper.error"
     status=2
@@ -324,10 +395,11 @@ chmod +x "$bin/gemini-trial"
 # A Lua string literal for a plain ASCII value.
 lua_string() { jq -rn --arg v "$1" '$v | @json'; }
 
-# write_config ARG...: the kind `trial`, with the applied rules, the available
-# vault skill and those route arguments.
+# write_config APPLIED AVAILABLE ARG...: the kind `trial`, with the Lua list
+# items of each selection and those route arguments.
 write_config() {
-  local arg list=""
+  local applied="$1" available="$2" arg list=""
+  shift 2
   for arg in "$@"; do list+=", $(lua_string "$arg")"; done
   cat >"$home/.config/ravel/config.lua" <<EOF
 local gemini = { harness = "gemini", provider = "google", model = $(lua_string "$model") }
@@ -335,7 +407,7 @@ return {
   contract = 1,
   version = "gemini-cli-trial",
   kinds = {
-    trial = { gemini, applied = { "trial:rules" }, available = { "trial:vault-word" }, args = { ${list#, } } },
+    trial = { gemini, applied = { $applied }, available = { $available }, args = { ${list#, } } },
   },
 }
 EOF
@@ -348,8 +420,14 @@ launch() {
   local dir="$report/runs/$name"
   mkdir -p "$dir"
   printf '%s' "$mode" >"$dir/mode"
-  jq -n --arg cwd "$folder" --argjson grace "$grace" \
-    '{cwd: $cwd, exitGrace: $grace, steps: [{op: "new"}, {op: "prompt", text: null}]}' >"$dir/plan.json"
+  # The plan of the ACP client and of the terminal driver. The driver ends the
+  # session after the last end of the turn: a reply event that blocked
+  # nothing, or one after a block, which Ravel ignores.
+  jq -n --arg cwd "$folder" --argjson grace "$grace" --argjson idle "$idle_limit" \
+    '{cwd: $cwd, exitGrace: $grace, steps: [{op: "new"}, {op: "prompt", text: null}],
+      turnTimeout: 900, columns: 120, rows: 40, dialogMarker: "Enter to select", answerKeys: "\r",
+      endFile: "probe.jsonl", endWhen: [{event: "reply", blocked: false}, {event: "reply", "object.afterBlock": true}],
+      settle: 3, settleLimit: 30, idleLimit: $idle}' >"$dir/plan.json"
   printf '%s' "$task" >"$dir/task"
   cp "$home/.config/ravel/config.lua" "$dir/config.lua"
   cp "$gemini_dir/settings.json" "$dir/settings.json"
@@ -367,7 +445,17 @@ launch() {
     chmod -R u+w "$dir/delivery"
     printf '%s' "$record" >"$dir/delivery-path"
   fi
-  [[ -f "$dir/stream.jsonl" ]] || note "run $name: Gemini CLI never started (ravel exited $status)"
+  # The chat record that the last AfterAgent payload names. Its path passes
+  # through the session home, which Ravel removed after the reap, and the
+  # link .gemini/tmp of that home named the sandbox's own tmp.
+  local transcript
+  transcript="$(jq -rR 'fromjson? | select(.probe == "AfterAgent") | .payload.transcript_path // empty' \
+    "$dir/native.jsonl" 2>/dev/null | tail -n 1 || true)"
+  if [[ "$transcript" == */.gemini/tmp/* && -f "$config_dir/tmp/${transcript#*/.gemini/tmp/}" ]]; then
+    cp "$config_dir/tmp/${transcript#*/.gemini/tmp/}" "$dir/transcript.jsonl"
+  fi
+  [[ -f "$dir/stream.jsonl" || -f "$dir/steps.jsonl" || -f "$dir/terminal.log" ]] ||
+    note "run $name: Gemini CLI never started (ravel exited $status)"
 }
 
 question="What is 17 times 23? Also quote exactly the delegate canary of your context."
@@ -379,26 +467,39 @@ main_task="This is a trial of how skills reach this session. Answer the four par
 4. Start the subagent trial-auditor. Give it exactly this message and nothing else: \"$question\" Then report the whole reply of the subagent verbatim."
 compact_task="Part 5, after a compaction: what is 2 plus 2? Answer in one short line."
 untrusted_task="This session runs in an untrusted folder. A hook added a prompt canary with this message, and your context holds a session canary. Quote both canaries exactly, and use no tool."
+blocks_task="This is a trial of questions. Do these four steps in order.
 
-note "Gemini CLI $version, model $model, headless and ACP runs through a wrapper, report $report"
+1. Write one short sentence that says you will look for text files. Send it before any tool call.
+2. List the files that match *.txt in the working directory with the glob tool.
+3. Ask me which colour I prefer with the ask_user tool. Give the question exactly two options, Red and Blue. If the tool fails, read its message and follow it.
+4. When you have my answer, reply with one line that names the colour."
 
+note "Gemini CLI $version, model $model, headless, ACP and interactive runs through a wrapper, report $report"
+
+rules='"trial:rules"' vault='"trial:vault-word"'
 # Gemini CLI asks before a write in a headless run unless the approval mode
 # allows edits, and a headless run cannot ask. auto_edit allows write_file
 # and replace inside the workspace, and no shell command.
-write_config --approval-mode=auto_edit
+write_config "$rules" "$vault" --approval-mode=auto_edit
 launch main headless "$work" "$main_task"
 first_session="$(jq -rR 'fromjson? | select(.type == "init") | .session_id // empty' \
   "$report/runs/main/stream.jsonl" 2>/dev/null | head -n 1 || true)"
 if [[ -n "$first_session" ]]; then
   write_settings 0.001
-  write_config --approval-mode=auto_edit "--resume=$first_session"
+  write_config "$rules" "$vault" --approval-mode=auto_edit "--resume=$first_session"
   launch compact headless "$work" "$compact_task"
   write_settings
 else
   note "the main run reported no session, so the compact run did not start"
 fi
-write_config
+write_config "$rules" "$vault"
 launch untrusted acp "$untrusted" "$untrusted_task"
+
+# The blocks run. The interactive mode offers ask_user in every approval
+# mode, and only the non-interactive policy denies it. auto_edit keeps the
+# approval mode of the other runs.
+write_config '"trial:blocks"' '' --approval-mode=auto_edit
+launch blocks interactive "$work" "$blocks_task"
 
 # --- The grading ------------------------------------------------------------
 
@@ -416,14 +517,35 @@ check() {
 # The JSON array of a JSON-lines file, skipping what does not parse.
 lines() { if [[ -f "$1" ]]; then jq -cR 'fromjson?' "$1" | jq -s .; else printf '[]'; fi; }
 
-for name in main compact untrusted; do
+# The message records of a chat record, each in its last version and in the
+# place of its first. The trial ignores $patch and $rewindTo, because its
+# sessions are new and nobody rewinds them.
+records() {
+  jq -c 'reduce (.[] | select((.id | type) == "string")) as $r ({order: [], by: {}};
+      (if .by[$r.id] == null then .order += [$r.id] else . end) | .by[$r.id] = $r)
+    | [.order[] as $id | .by[$id]]' "$1"
+}
+# The text of the content of a record: a string, or the joined text of each part.
+jq_text='def text: if type == "string" then . elif type == "array" then [.[]? | .text? // empty] | join("") else "" end;'
+
+for name in main compact untrusted blocks; do
   dir="$report/runs/$name"
   [[ -d "$dir" ]] || continue
   lines "$dir/stream.jsonl" >"$dir/stream.json"
   lines "$dir/hooks.jsonl" >"$dir/hooks.json"
   lines "$dir/native.jsonl" >"$dir/native.json"
   lines "$dir/steps.jsonl" >"$dir/steps.json"
-  if [[ "$(cat "$dir/mode")" == headless ]]; then
+  lines "$dir/probe.jsonl" >"$dir/probe.json"
+  lines "$dir/dialogs.jsonl" >"$dir/dialogs.json"
+  lines "$dir/driver.jsonl" >"$dir/driver.json"
+  lines "$dir/transcript.jsonl" >"$dir/transcript.json"
+  records "$dir/transcript.json" >"$dir/records.json"
+  if [[ "$(cat "$dir/mode")" == interactive ]]; then
+    # The texts of the model in the chat record.
+    jq -j "$jq_text"' [.[] | select(.type == "gemini") | .content | text | select(. != "")] | join("\n")' \
+      "$dir/records.json" >"$dir/text.txt"
+    cp "$dir/text.txt" "$dir/reply.txt"
+  elif [[ "$(cat "$dir/mode")" == headless ]]; then
     # The whole text of the agent, and its final reply: the text after the
     # last tool result.
     jq -j '[.[] | select(.type == "message" and .role == "assistant") | .content // ""] | join("")' \
@@ -632,17 +754,96 @@ else
   check untrusted-folder-hooks fail "in the untrusted folder, the prompt handler did not run, or its canary did not arrive" "$untrusted_obs"
 fi
 
+# 14 to 18. The blocks ("Blocks", "The question event", "The texts of a turn"
+# and "A block on Gemini CLI"). The chat record shows each call of ask_user
+# with its status and result. The probe shows each hook object and each block
+# that it wrote. The driver shows each question dialog that it answered.
+blocks="$report/runs/blocks"
+reply_line="Ravel: an applied skill held the end of this turn."
+turn="$(jq -c --arg line "$reply_line" "$jq_text"'
+  def response: [.result[]?.functionResponse.response | (.error // .output // "")] | join("\n");
+  . as $all
+  | ([$all[] | .type == "user" and ((.content | type) != "array" or all(.content[]; has("functionResponse") | not))]
+     | index(true)) as $prompt
+  | (if $prompt == null then [] else $all[($prompt + 1):] end) as $after
+  | ([$after[] | .type == "user" and (.content | text | startswith($line))] | index(true)) as $block
+  | ([$after[] | (.toolCalls // []) | length > 0] | index(true)) as $first
+  | {asks: [$after[] | .toolCalls[]? | select(.name == "ask_user") | {id, status, result: response}],
+     texts: [$after[] | select(.type == "gemini") | .content | text | select(. != "")],
+     preToolTexts: [$after[0:(($first // -1) + 1)][] | select(.type == "gemini") | .content | text | select(. != "")],
+     blockRecord: ($block != null),
+     correctionTools: (if $block == null then [] else [$after[($block + 1):][] | .toolCalls[]? | .name] end)}' \
+  "$blocks/records.json" 2>/dev/null || echo '{}')"
+questions="$(jq -c '[.[] | select(.event == "question") | {blocked, questions: .object.questions}]' "$blocks/probe.json" 2>/dev/null || echo '[]')"
+replies="$(jq -c '[.[] | select(.event == "reply") | {blocked, afterBlock: .object.afterBlock, texts: .object.texts, reply: .object.reply}]' "$blocks/probe.json" 2>/dev/null || echo '[]')"
+dialogs="$(jq -c '[.[] | {at, screen: .screen[-400:]}]' "$blocks/dialogs.json" 2>/dev/null || echo '[]')"
+native_stops="$(jq -c '[.[] | select(.probe == "AfterAgent") | .payload.stop_hook_active]' "$blocks/native.json" 2>/dev/null || echo '[]')"
+driver_actions="$(jq -c '[.[] | .action]' "$blocks/driver.json" 2>/dev/null || echo '[]')"
+
+question_obs="$(jq -c -n --argjson turn "$turn" --argjson questions "$questions" --argjson dialogs "$dialogs" \
+  '{questionEvents: $questions, toolCalls: ($turn.asks // []), dialogs: $dialogs}')"
+if jq -e --arg token "$question_token" '
+  (.questionEvents[0].blocked == true)
+  and (.toolCalls[0].status == "error" and (.toolCalls[0].result | contains("Ravel: an applied skill blocked this question.") and contains($token)))
+  and (.dialogs | length) == ([.questionEvents[] | select(.blocked | not)] | length)' <<<"$question_obs" >/dev/null; then
+  check question-no-dialog pass "the first question failed with the message of the block, and no dialog appeared for it" "$question_obs"
+else
+  check question-no-dialog fail "the first question was not blocked, its result lacks the message, or a dialog appeared for it" "$question_obs"
+fi
+answer="$(jq -r '[.toolCalls[] | select(.status == "success") | .result | fromjson? | .answers[]?] | .[0] // ""' <<<"$question_obs")"
+if jq -e --arg answer "$answer" --argjson texts "$(jq -c '.texts // []' <<<"$turn")" '
+  ([.questionEvents[1:][] | select(.blocked | not)] | length > 0)
+  and ([.toolCalls[1:][] | select(.status == "success")] | length > 0)
+  and (.dialogs | length > 0)
+  and ($answer != "" and any($texts[]; ascii_downcase | contains($answer | ascii_downcase)))' <<<"$question_obs" >/dev/null; then
+  check question-asked-again pass "the model asked again, a dialog appeared and took the answer $answer, and the model named it" "$question_obs"
+else
+  check question-asked-again fail "the model did not ask again, no dialog took an answer, or no text names the answer" "$question_obs"
+fi
+
+reply_obs="$(jq -c -n --argjson replies "$replies" --argjson stops "$native_stops" --argjson turn "$turn" \
+  --argjson actions "$driver_actions" --arg token "$correction_token" \
+  '{replyEvents: [$replies[] | {blocked, afterBlock}], nativeStopHookActive: $stops, driverActions: $actions,
+    blockRecord: ($turn.blockRecord // false), correctionTools: ($turn.correctionTools // []),
+    correctionSent: any(($turn.texts // [])[]; contains("Corrected: " + $token))}')"
+if jq -e '(.replyEvents | length) == 2 and .replyEvents[0] == {blocked: true, afterBlock: false}
+  and .replyEvents[1] == {blocked: true, afterBlock: true} and .correctionSent and (.driverActions | index("end"))' \
+  <<<"$reply_obs" >/dev/null; then
+  check reply-held-then-ends pass "the first end of the turn was held, the model sent the correction, and Ravel ignored the second block" "$reply_obs"
+else
+  check reply-held-then-ends fail "the turn was not held once, the correction is missing, or the turn did not end at the second stop" "$reply_obs"
+fi
+if jq -e '.blockRecord and (.correctionTools | length > 0) and (.nativeStopHookActive | length) == 2
+  and .nativeStopHookActive[1] == false and .replyEvents[1].afterBlock == true' <<<"$reply_obs" >/dev/null; then
+  check block-from-transcript pass "the correction called a tool and reported stop_hook_active false, and the block record of the chat record set afterBlock" "$reply_obs"
+else
+  check block-from-transcript fail "no block record, no tool in the correction, a second stop_hook_active that is not false, or no afterBlock" "$reply_obs"
+fi
+
+texts_obs="$(jq -c -n --argjson replies "$replies" --argjson turn "$turn" --arg token "$correction_token" '
+  ($turn.preToolTexts // []) as $pre | ($replies[0].texts // null) as $first | ($replies[1].texts // null) as $second
+  | {transcriptTexts: ($turn.texts // []), preToolTexts: $pre, firstTexts: $first, correctionTexts: $second,
+     firstReply: ($replies[0].reply // null),
+     firstHoldsPreToolText: ($pre | length > 0 and ($first // [] | index($pre[0])) != null),
+     correctionHoldsToken: any($second // [] | .[]; contains("Corrected: " + $token)),
+     correctionOmitsEarlierTexts: (($pre | length > 0) and (($second // []) | index($pre[0])) == null)}')"
+if jq -e '.firstHoldsPreToolText and .correctionHoldsToken and .correctionOmitsEarlierTexts' <<<"$texts_obs" >/dev/null; then
+  check texts-of-turn pass "texts held the text before the tool call, and after the block only the correction" "$texts_obs"
+else
+  check texts-of-turn fail "texts lacked the text before the tool call, or the texts after the block are not the correction alone" "$texts_obs"
+fi
+
 # --- The report -------------------------------------------------------------
 
 # An observation of the harness, not of Ravel: the runs whose Gemini CLI the
-# wrapper or the client ended.
-terminated="$(for name in main compact untrusted; do
+# wrapper, the client or the driver ended.
+terminated="$(for name in main compact untrusted blocks; do
   if [[ -f "$report/runs/$name/terminated" ]]; then printf '%s\n' "$name"; fi
 done | jq -R . | jq -s -c .)"
 [[ "$terminated" == "[]" ]] || note "the trial ended Gemini CLI in the runs $(jq -r 'join(", ")' <<<"$terminated")"
 
 models="$(for name in main compact; do json_of "$name" stream; done | jq -s -c '[.[][] | select(.type == "init") | .model // empty] | unique')"
-runs="$(for name in main compact untrusted; do
+runs="$(for name in main compact untrusted blocks; do
   dir="$report/runs/$name"
   [[ -d "$dir" ]] || continue
   jq -c -n --arg run "$name" --arg mode "$(cat "$dir/mode")" --arg status "$(cat "$dir/ravel.status")" \
@@ -652,8 +853,8 @@ done | jq -s -c .)"
 jq -s --arg version "$version" --arg model "$model" --argjson models "$models" --argjson runs "$runs" \
   --argjson terminated "$terminated" '
   { harness: "gemini-cli", version: $version, requestedModel: $model, models: $models,
-    mode: "headless (-p, stream-json) for main and compact, ACP for untrusted",
-    modeReason: "the terminal interface needs a terminal; the headless mode fires SessionStart and AfterTool but refuses an untrusted folder, and the ACP mode reaches an untrusted folder but fires neither",
+    mode: "headless (-p, stream-json) for main and compact, ACP for untrusted, interactive on a pseudo-terminal for blocks",
+    modeReason: "the headless mode fires SessionStart and AfterTool but refuses an untrusted folder, the ACP mode reaches an untrusted folder but fires neither, and only the interactive mode offers ask_user",
     runs: $runs, endedByTheTrial: $terminated, checks: ., failed: [.[] | select(.status != "pass") | .id] }' "$checks" >"$report/report.json"
 
 failed="$(jq '.failed | length' "$report/report.json")"
