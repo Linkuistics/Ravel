@@ -6,9 +6,12 @@ agent is a session of the `review-requirements` kind. A review compares each
 cleanup of the skill with this record. A change that would make the record
 false is substantive, and the owner decides it.
 
-The record describes the skill after the cleanup of `requirements-skills-k83`.
-The application `requirements-changes-k85` brings the record into line with
-the proposals that the owner approves.
+The rules in this record are the rules of the original text, the snapshot
+that the section "Sources" names. The cleanup of `requirements-skills-k83`
+added explanations of Grove's terms. It changed no rule and no name that this
+record uses, and the integration `requirements-skills-k140` checked that
+against the snapshot. The application `requirements-changes-k85` brings the
+record into line with the proposals that the owner approves.
 
 ## Sources
 

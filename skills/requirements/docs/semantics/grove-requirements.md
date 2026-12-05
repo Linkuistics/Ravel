@@ -12,9 +12,13 @@ to every `requirements` session. `grilling.md` holds the full interview, and
 each of the two other files only on its condition. This record covers all
 three files.
 
-The record describes the skill after the cleanup of `requirements-skills-k83`.
-The application `requirements-changes-k85` brings the record into line with
-the proposals that the owner approves.
+The rules in this record are the rules of the original text, the snapshot
+that the section "Sources" names. The record states them with the names of
+the text after the cleanup of `requirements-skills-k83`. Where the cleanup
+changed a name, the section "Names that the cleanup changed" gives the
+original name. The open points below are open in the original text too. The
+application `requirements-changes-k85` brings the record into line with the
+proposals that the owner approves.
 
 ## Sources
 
@@ -47,6 +51,38 @@ the proposals that the owner approves.
   `DOCUMENT-CONTRACT-FORMAT.md`. `reader-test.md` cites the rules of a
   correction run, which the `editorial-family` skill of the writing folder
   states.
+
+## Names that the cleanup changed
+
+The cleanup added explanations of Grove's terms. It also changed the names
+below. The integration `requirements-skills-k140` checked each pair against
+the snapshot, and each pair names the same thing. The last row also changes
+the owner that the text names for the rule. The paragraph after the table
+explains it.
+
+| Original name | Name after the cleanup | Where |
+|---|---|---|
+| "Whether the journey needs a map" | "Whether the work needs a task tree" | Heading of `SKILL.md` |
+| "The threshold for a full grilling" | "When to run a full grilling" | Heading of `SKILL.md` |
+| "The fresh grove's bootstrap leaf" | "The bootstrap leaf of a fresh grove" | Heading of `SKILL.md` |
+| "a brief chain and a relaunch cycle" | "a chain of briefs or a fresh session for each leaf" | `SKILL.md`, the early exit for "no fog" |
+| "the increment covers code that will be tested" | "the work that this session specifies covers code that tests will exercise" | `SKILL.md`, the seam check |
+| "cut" and "minted", for the creation of a leaf | "created" | `SKILL.md` and `reader-test.md` |
+| "a full interview" | "a full grilling" | `grilling.md`, the opening |
+| "grow the tree" | "add leaves to the task tree" | `grilling.md`, the interview |
+| "the user" | "the human" | `grilling.md`, the scenarios |
+| "Confirm that figures load" | "Check that figures load" | `reader-test.md`, before the read |
+| "the bounded correction rule", stated by "the document's editorial stages" | "the rules of a correction run", stated by the `editorial-family` skill | `reader-test.md`, after the read |
+
+No skill states a rule by the name "bounded correction rule" now. The
+`editorial-family` skill states the rules of a correction run, which the
+editorial stages load. The review `requirements-skills-k139` found that the
+new name grants no new correction allowance.
+
+The integration `requirements-skills-k140` changed one more phrase. The
+opening of `grilling.md` said "Above it", which can leave out exactly three
+questions. It now says "When the leaf meets the threshold", which includes
+three, as the rule of `SKILL.md` does.
 
 ## Purpose and when the skill applies
 
@@ -161,7 +197,12 @@ and then it is the procedure.
   mechanical checks, human acceptance and task performance. The session labels
   the proxy. It counts probes that share one model context as one reader.
 - The session does not infer which stage caused a verdict. Agreement between
-  independent readers is the signal of validity.
+  independent readers is the signal of validity. The agreement is on a
+  specific criticism of the document, and it shows that the criticism is
+  valid. It does not show that the document works for its intended reader.
+  Row PR-12 of `looper/docs/research/documentation-evidence.md` records this
+  basis. Rows PR-15 and PR-28 keep a model proxy apart from human
+  comprehension and acceptance.
 - After the read, the session routes each correction to the owner of its
   class, with the reader's words attached. The rules of a correction run
   govern the route. The session schedules the next read before dependent
@@ -245,8 +286,11 @@ and then it is the procedure.
 - **The threshold's count.** "Three or more of this leaf's open questions
   have interdependent answers" fits two readings. One is three questions that
   each depend on some other question. The other is one group of three or more
-  questions that depend on one another. The cleanup kept the wording. No
-  proposal resolves it.
+  questions that depend on one another. Four questions in two separate pairs
+  meet the threshold under the first reading only. The cleanup kept the
+  wording, and a proposal puts the two readings to the owner. Both files
+  include exactly three: `SKILL.md` says "three or more", and `grilling.md`
+  says "When the leaf meets the threshold".
 
 ## Pinned wording
 

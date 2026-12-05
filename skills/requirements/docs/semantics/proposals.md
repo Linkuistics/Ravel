@@ -19,9 +19,10 @@ Each proposal gives four things:
 
 Some proposals also state a **cost** or the **alternatives**. A path without a
 folder is relative to the skill's directory,
-`plugins/requirements/skills/grove-requirements/`. The original text is the
-text after the cleanup of `requirements-skills-k83`. The snapshot text at
-commit `b0db3827` has the same meaning.
+`plugins/requirements/skills/grove-requirements/`. Each original text quotes
+the text after the cleanup of `requirements-skills-k83`. The record of each
+skill states the rules of the snapshot text at commit `b0db3827`. It also
+lists each name that the cleanup changed.
 
 ## grove-requirements
 
@@ -48,13 +49,14 @@ option in its own words.
 
 Compare that statement with what you mean the question to ask. The rehearsal
 fails when the statement misses the decision, or misses or changes a
-consequence of an option. When a rehearsal fails, rewrite the question. Then
-rehearse the new text with another fresh subagent.
+consequence of an option. After the first failed rehearsal, rewrite the
+question. Then rehearse the new text with another fresh subagent.
 
-Ask the human only after a rehearsal passes. After two failed rehearsals of
-one question, ask it anyway, and tell the human which part the rehearsals
-misread. If the harness cannot start a subagent, tell the human that the
-question had no rehearsal.
+Ask the human after a rehearsal passes, or after the second failed rehearsal
+of one question. After the second failure, do not rewrite the question again.
+Ask the text that the second rehearsal tested, and tell the human which part
+the rehearsals misread. If the harness cannot start a subagent, ask the
+question, and tell the human that it had no rehearsal.
 ```
 
 The application also adds a row for the new rule to the folder's manifest,
@@ -74,14 +76,24 @@ grilling.
 **Axis.** Good for its purpose: the human decides from a question that they
 understand. It also serves clear for a person, for the question's reader.
 
-**Cost.** Each question to the human costs one subagent, or more after a
+**Cost.** Each question to the human costs one subagent, or two after a
 failed rehearsal, and the time to compare. A rehearsal tests the words of the
 question only. It cannot show that the human shares the session's context.
+
+A pass is a check of communication only. It does not show that the
+recommendation is right, or that the human understood. A subagent without
+context can explain the options and still miss a consequence that neither
+the question nor its author stated. The limit of two controls the cost, and
+it does not prove that the question is clear. The note to the human without
+a subagent keeps the session moving, but it checks nothing.
 
 **Alternatives.**
 
 - No limit on the rehearsals. The proposed limit of two keeps a question from
-  holding the session. Grove guides, and it does not gate.
+  holding the session. Grove guides, and it does not gate. Nothing in Grove's
+  spine fixes the number two, so the number is the owner's choice.
+- After the second failure, rewrite the question once more and ask that text
+  without a rehearsal.
 - Rehearse only a question at an agreement point: a decision that a spec or a
   decision record will hold. That costs less, and it leaves most questions
   untested.
@@ -107,7 +119,55 @@ reader can take it to mean that the session decides the open questions itself.
 The kind's aim is what should be built in the human's own words, and that aim
 is unconditional. The proposed text states the reading that the aim implies.
 
+**Scope.** The next paragraph of the section, on pre-decided questions, stays
+as it is. A pre-decided question is not an open question, so the session
+records its answer and does not ask the human again.
+
 **Axis.** Clear for a person, and good for its purpose.
+
+### Say how the threshold counts its questions
+
+**Original text.** `SKILL.md`, section "When to run a full grilling":
+
+```text
+It runs **only when three or more of this leaf's open questions have
+interdependent answers**. Two answers are interdependent when the answer to
+one changes the answer to the other.
+```
+
+**Proposed text.** The same sentences, then two new sentences:
+
+```text
+It runs **only when three or more of this leaf's open questions have
+interdependent answers**. Two answers are interdependent when the answer to
+one changes the answer to the other. The three or more questions form one
+group that such answers link together. Two separate pairs of linked
+questions do not meet the threshold.
+```
+
+**Reason.** The rule says when two answers are interdependent. It does not
+say how to count the questions.
+
+Take four open questions in two separate
+pairs, with dependence inside each pair only. One reading counts four
+questions with interdependent answers, and the full interview runs. The
+other reading needs one linked group of three or more, and the interview
+does not run. So the reading decides whether the human gets the full
+interview. The review `requirements-skills-k139` raised this point, and its
+fresh reader found the same doubt.
+
+The proposed text takes the group reading. Inside a pair, the rule that asks
+the foundational question first already orders the two questions. The
+interview walks a tree of decisions, which needs three or more linked
+questions.
+
+**Axis.** Clear for a person, effective for the model, and good for its
+purpose.
+
+**Alternatives.** The count reading: "Count each open question whose answer
+depends on the answer to another open question. Two separate pairs of linked
+questions meet the threshold." The full interview then runs more often, and
+it costs more of the human's attention.
 
 ### Say whether the seam check needs the full grilling
 
@@ -149,10 +209,15 @@ fog, say so and do the work directly. No real fog means that the path to done
 is already clear, and that the whole work fits one sitting. Such work does not
 need a tree, a chain of briefs or a fresh session for each leaf. Do not wrap it
 in them.
+
+Running `grove` with no arguments scaffolds a tree and creates a first leaf in
+any working tree that has no tree yet. That mechanical fact is not the signal
+to keep a tree. The signal is fog from session to session: work whose shape
+you cannot see past the next session or two.
 ```
 
-**Proposed text.** The same section, with a new first paragraph and a new
-last sentence:
+**Proposed text.** The whole section, with a new first paragraph and a new
+last paragraph. The middle two paragraphs stay as they are:
 
 ```text
 This section applies to the bootstrap leaf of a fresh grove. In a later leaf,
@@ -163,6 +228,11 @@ fog, say so and do the work directly. No real fog means that the path to done
 is already clear, and that the whole work fits one sitting. Such work does not
 need a tree, a chain of briefs or a fresh session for each leaf. Do not wrap it
 in them.
+
+Running `grove` with no arguments scaffolds a tree and creates a first leaf in
+any working tree that has no tree yet. That mechanical fact is not the signal
+to keep a tree. The signal is fog from session to session: work whose shape
+you cannot see past the next session or two.
 
 When you finish the work, retire this leaf. The driver then starts the finish
 of the grove, because no live leaf remains.
@@ -228,14 +298,19 @@ running a `requirements` session in a grove working tree.
 The `requirements` session kind. It works with a human to establish what
 should be built, in the human's own words. It interviews the human one
 question at a time when three or more open questions depend on one another.
-It also runs a reader checkpoint on a finished document. Use when a Grove
-mandate names this skill, or when running a `requirements` session in a Grove
-working tree.
+When a leaf holds a reader checkpoint, it runs that read of a finished
+document. Use when a Grove mandate names this skill, or when running a
+`requirements` session in a Grove working tree.
 ```
+
+**Dependency.** The phrase "three or more open questions depend on one
+another" follows the owner's decision in the proposal "Say how the threshold
+counts its questions". The application words the phrase by that decision.
 
 **Reason.** "Grilling" means nothing to a person who has not read the skill.
 The description also omits the reader checkpoint, which is a whole procedure
-of the skill. A harness shows the description when it chooses a skill, so the
+of the skill. The proposed text names it only for a leaf that holds one,
+because the body reaches that procedure on that condition. A harness shows the description when it chooses a skill, so the
 person reads it first. Question 9 of `review-method-k29` counts a changed
 description as substantive.
 

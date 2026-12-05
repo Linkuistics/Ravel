@@ -19,7 +19,8 @@
 A `requirements` session runs it to settle open questions with the human.
 This skill's `SKILL.md` decides whether this session's open questions meet the
 threshold for a full grilling. Read the threshold there. Below that
-threshold, nothing on this page runs. Above it, this is the procedure.
+threshold, nothing on this page runs. When the leaf meets the threshold, this
+is the procedure.
 
 ## The interview
 

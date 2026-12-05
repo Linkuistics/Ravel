@@ -45,6 +45,11 @@ between independent readers is the validity signal.** A model-proxy result
 comes from a model that stands in for the reader, and a probe is one read by
 such a model.
 
+Here, agreement means that independent readers report the same specific
+criticism of the document. Independent readers are separate people, or probes
+in separate model contexts. Their agreement shows that the criticism is valid.
+It does not show that the document works for its intended reader.
+
 ## After the read
 
 **Route each correction to the owner of its class by the rules of a correction
