@@ -17,14 +17,14 @@ integration procedure and the corpus cleanup protocol.
   `packs/requirements/plugins/requirements/skills/`.
 - The semantic records and proposals are in
   `skills/requirements/docs/semantics/`.
-- The owner sitting is `requirements-decisions-k84`; the application of its
+- The owner sitting is `requirements-decisions-k84`. The application of its
   approved proposals is `requirements-changes-k85`.
 
 ## Done when
 
 - Each finding is verified and classified under the integration procedure's
   acceptance and material-risk threshold.
-- Accepted repairs are made and verified; changes of policy remain proposals
+- Accepted repairs are made and verified. Changes of policy remain proposals
   for the owner rather than being applied without a decision.
 - The semantic records and proposals reflect the accepted outcome, and the
   next sitting can decide the remaining questions.
@@ -33,7 +33,7 @@ integration procedure and the corpus cleanup protocol.
 
 ## Notes
 
-This leaf owns the corrections; the review changed no reviewed file. Read
+This leaf owns the corrections. The review changed no reviewed file. Read
 its report in full, including the three-axis assessment, proposal critiques
 and limits. The report is evidence to triage, not this task's list of required
-fixes. No further review is implied by this integration.
+repairs. No further review is implied by this integration.
