@@ -1,6 +1,6 @@
 ---
 name: grove-requirements
-description: The `requirements` session kind — establish what should be built, in the human's own words, and decide whether the open questions meet the threshold for a full grilling. Use when a grove mandate names this skill, or when running a `requirements` session in a grove working tree.
+description: The `requirements` session kind. It establishes what should be built, in the human's own words. It decides whether the open questions meet the threshold for a full grilling. Use when a grove mandate names this skill, or when running a `requirements` session in a grove working tree.
 harnesses: [any]
 ---
 
@@ -11,51 +11,55 @@ harnesses: [any]
 
 # requirements
 
-**Load the `grove` skill now.** It is the shared spine and holds everything
-this kind does not own: the constraints, the bootstrap, and the execute,
-decompose, retire and commit procedures. `grove` is the bare skill name. If your
+**Load the `grove` skill now.** `grove` is the bare skill name. If your
 harness requires a plugin namespace, use the namespace under which `grove` is
 actually installed. Do not assume one. If you cannot find or read the `grove`
-skill, follow the launch prompt's rule for a missing kind skill. What follows is
-`requirements`'s, and is stated nowhere else.
+skill, follow the launch prompt's rule for a missing kind skill.
 
-**requirements** (HITL) — establish *what* should be built, in the human's own
-words. That is unconditional; the interview below is not.
+The `grove` skill is the shared spine. It holds everything that this kind does
+not own: the constraints, the bootstrap, and the execute, decompose, retire and
+commit procedures. What follows belongs to `requirements`, and no other file
+states it.
+
+**requirements** (HITL) establishes *what* should be built, in the human's own
+words. That aim is unconditional. The interview below is not.
 
 ## Whether the journey needs a map
 
-If this session surfaces no real fog — the path to done is already clear and the
-whole thing fits one sitting — say so and do the work directly, rather than
-wrapping it in a tree, a brief chain and a relaunch cycle it does not need. Bare
-`grove` scaffolds a tree and mints a first leaf in any rootless working tree;
-that mechanical fact is not the signal to keep one. Session-to-session fog —
-work whose shape you cannot see past the next session or two — is.
+If this session finds no real fog, say so and do the work directly. No real
+fog means that the path to done is already clear, and that the whole work fits
+one sitting. Do not wrap such work in a tree, a brief chain and a relaunch
+cycle that it does not need. Bare `grove` scaffolds a tree and mints a first
+leaf in any working tree without a root. That mechanical fact is not the signal
+to keep a tree. The signal is fog from session to session: work whose shape
+you cannot see past the next session or two.
 
 ## The threshold for a full grilling
 
-The **full one-question-at-a-time procedure**, which `grilling.md` carries, runs
+`grilling.md` holds the **full procedure, one question at a time**. It runs
 **only when three or more of this leaf's open questions have interdependent
 answers**. Below that threshold, record the decisions and proceed.
 
-Staging an interrogation over settled ground costs a human's attention and
-returns nothing, so a pre-decided question is not a grilling question: if you
-already know the answer and only want it executed, record it and move on. If the
-brief's questions are *all* pre-decided, say so — the work standing behind them
-is an `impl` leaf.
+An interrogation over settled ground costs a human's attention and returns
+nothing. So a pre-decided question is not a grilling question. If you already
+know the answer and only want it executed, record it and continue. If the
+brief's questions are *all* pre-decided, say so. The work behind them is an
+`impl` leaf.
 
-When the threshold is met, `grilling.md` is the procedure, and one move makes that
-interview productive rather than ceremonial. **Never put two questions in one
-prompt**, even closely related ones: the answers conflate. Where two truly
-interdepend, ask the *foundational* one first, wait, and carry its answer into
-the *derived* one, which is only meaningful once the foundation is settled.
+When the leaf meets the threshold, `grilling.md` is the procedure. One move
+makes that interview productive rather than ceremonial. **Never put two
+questions in one prompt**, even closely related ones, because the answers
+conflate. Where two questions truly interdepend, ask the *foundational* one
+first, and wait. Then carry its answer into the *derived* one. The derived
+question is only meaningful once the human settles the foundation.
 
 ## Agree the test seams while the human is here
 
-When the increment covers code that will be tested, sketch the seams the work
-will be tested through and put them to the human *before* the design is
+When the increment covers code that tests will exercise, sketch the seams that
+the tests will go through. Put them to the human *before* the design is
 committed: "these are the seams — do they match what you expected?" That check
-is a grilling move, and this is the session with a human in the loop to make it.
-`SPEC-FORMAT.md` says where the agreement is recorded.
+is a grilling move. This session has a human in the loop, so it makes the
+check. `SPEC-FORMAT.md` says where to record the agreement.
 
 ## A leaf that holds a reader checkpoint
 
@@ -66,9 +70,10 @@ leaf without a reader checkpoint, do not read that file.
 
 ## The fresh grove's bootstrap leaf
 
-A brand-new grove's first leaf is a `requirements` leaf the driver minted before
-any agent existed, and its only input is the human's own words — nothing else is
-on disk yet. A **small** workstream's bootstrap session may resolve
-requirements, design and planning in that one leaf and cut the leaves itself; a
-larger one records what it settled and adds a `planning` leaf for a fresh
-session to decompose (fresh-grove-start-contract).
+The first leaf of a brand-new grove is a `requirements` leaf. The driver
+minted it before any agent existed. Its only input is the human's own words,
+because nothing else is on disk yet. The bootstrap session of a **small**
+workstream may resolve requirements, design and planning in that one leaf, and
+cut the leaves itself. The bootstrap session of a larger workstream records
+what it settled. It then adds a `planning` leaf, which a fresh session
+decomposes (`fresh-grove-start-contract`).
