@@ -35,6 +35,6 @@ instructions.
 
 This is one bounded integration beside the review, before the research node.
 Its purpose is the root brief's consistent, reviewed skill corpus. Rejecting
-a finding is an ordinary outcome; the charter does not require accepting the
+a finding is an ordinary outcome. The charter does not require accepting the
 reviewer's interpretation. A new policy sitting or another adversarial round
 needs a substantive reason of its own.
