@@ -24,9 +24,15 @@ write: "Each prose-file write" {
   c -> h: "findings beside the tool result\n(nothing when clean)"
 }
 
-reply: "Each finished reply" {
-  h -> c: "stop (final reply text)"
-  c -> k: "score the prose"
-  k -> l: "append {kind: reply, scores}"
-  c -> h: "nothing; exit 0"
+question: "Each question dialog" {
+  h -> c: "question (its text, header, options, previews)"
+  c -> k: "look for task handles and option codes"
+  c -> h: "a block with the findings, or nothing;\nthe model asks again in plain words"
+}
+
+reply: "Each end of a turn" {
+  h -> c: "reply (every text of the turn)"
+  c -> k: "score each text, and count the codes"
+  k -> l: "append one {kind: reply} for each text"
+  c -> h: "a block with the findings at 3 codes or more,\nor nothing; Ravel lets one block act in a turn"
 }

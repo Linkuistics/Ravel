@@ -13,6 +13,8 @@ hooks:
   after-write:
     run: [scripts/tc-hook]
     timeoutMs: 15000
+  question:
+    run: [scripts/tc-hook]
   reply:
     run: [scripts/tc-hook]
   delegate-reply:
@@ -199,12 +201,24 @@ none of these layers.
   text of `always-on/reminder.md`.
 - **The document gate.** After the harness's own file tools write a prose file,
   a hook runs the checker on the whole file. It adds the hard findings, up to
-  ten, to the result of the write. The write stays on disk. The gate skips some
-  files, such as licences, generated files and files in a temporary directory.
-- **The reply log.** After each reply of the model, a hook scores the reply with
-  the checker. It appends the counts to a log file in the state directory that
-  "The switch" names. The log stores no reply text, and nothing goes back to the
-  model.
+  ten, to the result of the write. The write stays on disk. For a diagram source
+  in D2 or Mermaid, the gate checks only the text in the boxes and on the
+  arrows. It reports each task handle and option code there, also in a fenced
+  diagram inside a prose file. The gate skips some files, such as licences,
+  generated files and files in a temporary directory.
+- **The question check.** Before the harness shows a question dialog to the
+  human, a hook reads the question, its header, its options and their previews.
+  When it finds a task handle or an option code, it refuses the call and
+  returns the findings. Ask the question again in plain words.
+- **The reply log.** After each turn of the model, a hook scores each text that
+  the model showed the human in that turn, with the checker. A text before a
+  tool call counts too. The hook appends one record for each text to a log file
+  in the state directory that "The switch" names. The log stores no reply text.
+- **The blocked stop.** When the texts of a turn hold 3 or more coded
+  references, the reply hook holds the end of the turn and returns the
+  findings. Task handles, option codes and symbols count, and a code span counts
+  from its second appearance in the turn. Send the human a plain correction at
+  once. The hook holds a turn at most once.
 
 "The switch" at the end of this file turns every layer off.
 
@@ -238,9 +252,9 @@ The gate checks only the files that the harness's own file tools write. If no ga
 message came in this session, run the checker yourself on each prose file that you
 write.
 
-Nothing checks a reply before the human sees it, and no gate stops a reply. The
-reply log scores each reply after the model sends it. Write each reply by the rules
-as you compose it.
+Nothing checks a reply before the human sees it. The reply log and the blocked
+stop act after the model sends it, as "The always-on layers" states. Write each
+reply by the rules as you compose it.
 
 ## Existing documents
 

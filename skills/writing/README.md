@@ -44,7 +44,7 @@ matter.
 
 The always-on layers of `technical-communication` run as hooks. A hook is a
 command that runs at an event of the session, such as its start. The skill
-declares one handler for each of the six events of Ravel's skill form, in the
+declares one handler for each of the seven events of Ravel's skill form, in the
 front matter of its `SKILL.md`. Each handler is `run: [scripts/tc-hook]`.
 
 Ravel runs those hooks in each session that applies the skill, on Claude Code
@@ -84,7 +84,7 @@ corpus review of the Ravel repository wrote those.
 | `docs/TECHNICAL-COMMUNICATION.md` | The user guide of `technical-communication` |
 | `docs/design/technical-communication/` | The design views of the specification. `task design:technical-communication` serves them |
 | `docs/adr/the-off-file-is-the-only-switch.md` | The decision that one off file turns off every always-on layer |
-| `docs/adr/documents-are-gated-replies-are-measured.md` | The decision that each document write is checked and each reply is only scored |
+| `docs/adr/documents-and-questions-are-gated-replies-are-measured-and-sent-back.md` | The decision on the four hooks: the document gate, the question check, the log of each text and the blocked stop |
 | `docs/adr/technical-communication-carries-no-standard-text.md` | The decision that the skill carries no text of the standard |
 | `docs/adr/behavioral-acceptance-is-closed-unmet.md` | The decision that closes the behavioural acceptance of `writing-code-walkthroughs` as unmet |
 | `docs/technical-communication-publication-review.md` | The check of the skill's text against the notice of the standard |

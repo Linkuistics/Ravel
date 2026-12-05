@@ -1069,8 +1069,9 @@ trusted, does a user-settings hook run (source says no) and an extension hook
 The design adopted these findings. Two of its decisions are decision records:
 
 - Findings 6 and 7 are in
-  [documents are gated, and replies are measured](../adr/documents-are-gated-replies-are-measured.md).
-  The document gate uses the quiet channel, and no hook holds back a reply.
+  [documents and questions are gated, and replies are measured and sent back](../adr/documents-and-questions-are-gated-replies-are-measured-and-sent-back.md).
+  The document gate uses the quiet channel. Since the writing sitting of
+  4 December 2026, the stop can hold a turn once.
 - Finding 9 is in
   [the off file is the only switch](../adr/the-off-file-is-the-only-switch.md).
 
@@ -1114,9 +1115,8 @@ evidence each rests on.
 
 ## Where these findings landed
 
-- [Documents are gated, and replies are measured](../adr/documents-are-gated-replies-are-measured.md)
-  rests on findings 6 and 7. The gate uses the quiet channel, and the reply log
-  prints nothing.
+- [Documents and questions are gated, and replies are measured and sent back](../adr/documents-and-questions-are-gated-replies-are-measured-and-sent-back.md)
+  rests on findings 6 and 7. The gate uses the quiet channel.
 - [The off file is the only switch](../adr/the-off-file-is-the-only-switch.md)
   rests on finding 9.
 - The spec [`technical-communication`](../specs/technical-communication.md)

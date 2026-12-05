@@ -11,15 +11,18 @@ The check fails in each of these cases:
 - A pack holds a harness manifest or a native hook file.
 - Ravel finds an invalid skill, or a namespace without a skill.
 - A skill other than the writing rules declares a hook.
-- The writing rules lack a `run` handler on one of the six events.
+- The writing rules lack a `run` handler on one of the seven events.
 - Static inspection refuses the Claude Code or the Codex route, or a bare
   name of a pack skill does not name that skill.
 - The Gemini CLI route or the command route does not refuse the writing
   rules as `skill_hook_unsupported`, or the remedy names no capable route.
 - A handler writes inside its skill directory, gives other output from a
   read-only copy, or acts while the off file exists.
+- A handler does not block a question or a turn with coded references, or
+  blocks a plain one.
 - A session on a fake Claude Code does not run the hooks that Ravel declares,
-  or the reply log lacks a record or a model.
+  does not deny a coded question or hold a coded turn, or the reply log lacks
+  a record, a model or the marks of a text.
 
 The work folder lies in the ignored `skills/.cache`, because the document gate
 skips every file below a temporary root such as `/var/folders`.
@@ -29,7 +32,7 @@ Usage:
   pack-form.py RAVEL --controls
 
 RAVEL is the `ravel` executable. With --controls, the check also runs against
-six mutated copies of the packs and requires each copy to fail.
+seven mutated copies of the packs and requires each copy to fail.
 """
 
 from __future__ import annotations
@@ -48,8 +51,8 @@ from pathlib import Path
 PACKS = ("looper", "requirements", "engineering", "research", "writing", "design")
 RULES = "writing:technical-communication"
 RULES_DIR = Path("writing/plugins/writing/craft/technical-communication")
-EVENTS = ("session-start", "delegate-start", "prompt", "after-write", "reply",
-          "delegate-reply")
+EVENTS = ("session-start", "delegate-start", "prompt", "after-write", "question",
+          "reply", "delegate-reply")
 CONTEXT_EVENTS = ("session-start", "delegate-start", "prompt", "after-write")
 HANDLER = ["scripts/tc-hook"]
 
@@ -60,6 +63,18 @@ MANIFEST_FILES = {"plugin.json", "hooks.json", "marketplace.json", "gemini-exten
 INSTRUCTION_MARK = "writes its natural language by the `technical-communication` skill"
 REMINDER_MARK = "The human's message arrives in a session"
 GATE_MARK = "technical-communication check of the files you wrote"
+QUESTION_MARK = "technical-communication stopped this question"
+STOP_MARK = "technical-communication held the end of this turn"
+# A question with two option codes, and a plain question. Each is a list in
+# the shape of the form's event `question`.
+CODED_QUESTION = [{"header": "Path", "question": "Take B1 or B2?",
+                   "options": [{"label": "B1", "description": None, "preview": None}]}]
+PLAIN_QUESTION = [{"header": "Order", "question": "Which order should the review use?",
+                   "options": [{"label": "All at once", "description": "One step.",
+                                "preview": None}]}]
+# The texts of a turn with three task handles, and a plain correction.
+CODED_TEXTS = ["We keep plan-k1 open.", "Then plan-k2 and plan-k3 follow."]
+CORRECTION = "The plan stays open, and the two next steps follow it."
 DOCUMENT = "notes.md"
 # One semicolon is a hard finding of the checker.
 DOCUMENT_TEXT = "The gate reads this line; it has a semicolon.\n"
@@ -236,7 +251,7 @@ def inspect(sandbox: Sandbox) -> dict:
         raise CheckError(f"the skills with hooks are {hooked}, not only {RULES}")
     handlers = {hook["event"]: hook for hook in skills[RULES]["hooks"]}
     if sorted(handlers) != sorted(EVENTS):
-        raise CheckError(f"{RULES} has handlers on {sorted(handlers)}, not on the six events")
+        raise CheckError(f"{RULES} has handlers on {sorted(handlers)}, not on the seven events")
     for event, hook in handlers.items():
         if hook.get("run") != HANDLER:
             raise CheckError(f"{RULES}: the handler of {event} is not run: {HANDLER}")
@@ -278,21 +293,30 @@ def hook_object(event: str, work: Path, **fields: object) -> dict:
     data = {"schemaVersion": 1, "event": event, "skill": RULES, "skillDirectory": None,
             "harness": "claude-code", "sessionId": f"direct-{event}", "delegateId": None,
             "source": "startup" if event == "session-start" else None, "cwd": str(work),
-            "paths": [], "reply": None, "model": None}
+            "paths": [], "questions": None, "reply": None, "texts": None,
+            "afterBlock": None, "model": None}
     if event == "after-write":
         data["paths"] = [str(work / DOCUMENT)]
+    if event == "question":
+        data["questions"] = PLAIN_QUESTION
     if event in ("reply", "delegate-reply"):
         data["reply"] = REPLY
+    if event == "reply":
+        data["texts"] = [REPLY]
+        data["afterBlock"] = False
     data.update(fields)
     return data
 
 
-def run_handlers(skill: Path, sandbox: Sandbox, tag: str) -> dict[str, str]:
+def run_handlers(skill: Path, sandbox: Sandbox, tag: str,
+                 **fields: object) -> dict[str, str]:
     """Run the handler of each event in skill. Returns the output of each."""
     outputs = {}
     for event in EVENTS:
         data = hook_object(event, sandbox.work, sessionId=f"{tag}-{event}",
                            skillDirectory=str(skill))
+        data.update({name: value for name, value in fields.items()
+                     if data.get(name) is not None})
         try:
             result = subprocess.run([str(skill / HANDLER[0])], input=json.dumps(data),
                                     capture_output=True, text=True, cwd=sandbox.work,
@@ -329,17 +353,28 @@ def writes(packs: Path, sandbox: Sandbox) -> None:
     for event in CONTEXT_EVENTS:
         if '"context"' not in written[event]:
             raise CheckError(f"{event}: the handler adds no context: {written[event][:200]!r}")
-    for event in ("reply", "delegate-reply"):
+    for event in ("question", "reply", "delegate-reply"):
         if written[event].strip():
-            raise CheckError(f"{event}: the handler prints output for a reply event")
+            raise CheckError(f"{event}: the handler blocks a plain text: {written[event][:200]!r}")
+    coded = run_handlers(writable, sandbox, "coded", questions=CODED_QUESTION,
+                         texts=CODED_TEXTS, reply=CODED_TEXTS[-1])
+    for event, mark in (("question", QUESTION_MARK), ("reply", STOP_MARK)):
+        block = json.loads(coded[event] or "{}").get("block", "")
+        if mark not in block:
+            raise CheckError(f"{event}: the handler does not block coded text: "
+                             f"{coded[event][:200]!r}")
+    if coded["delegate-reply"].strip():
+        raise CheckError("delegate-reply: the handler prints output")
     off = sandbox.state() / "off"
     log_before = log_text(sandbox)
     off.write_text("", encoding="utf-8")
     try:
         silent = run_handlers(writable, sandbox, "off")
+        silent_coded = run_handlers(writable, sandbox, "off-coded", questions=CODED_QUESTION,
+                                    texts=CODED_TEXTS, reply=CODED_TEXTS[-1])
     finally:
         off.unlink()
-    if any(silent.values()) or log_text(sandbox) != log_before:
+    if any(silent.values()) or any(silent_coded.values()) or log_text(sandbox) != log_before:
         raise CheckError("a handler acts while the off file exists")
 
 
@@ -362,75 +397,124 @@ def launch(sandbox: Sandbox, skills: list[str]) -> None:
     payloads.mkdir(parents=True)
     work = str(sandbox.work)
     transcript = sandbox.work / "session.jsonl"
+    corrected = sandbox.work / "corrected.jsonl"
     agent_transcript = sandbox.work / "agent.jsonl"
-    for path, model in ((transcript, SESSION_MODEL), (agent_transcript, DELEGATE_MODEL)):
-        path.write_text(json.dumps({"type": "assistant", "message": {"model": model}}) + "\n",
+    agent_transcript.write_text(json.dumps({"type": "assistant", "message": {
+        "model": DELEGATE_MODEL}}) + "\n", encoding="utf-8")
+
+    def entry(kind: str, content: object, **more: object) -> dict:
+        return {"type": kind, **more, "message": {"role": kind, "model": SESSION_MODEL,
+                                                  "content": content}}
+    turn = [entry("user", "Write the notes."),
+            entry("assistant", [{"type": "text", "text": CODED_TEXTS[0]}]),
+            entry("assistant", [{"type": "tool_use", "id": "t1", "name": "Bash"}]),
+            entry("user", [{"type": "tool_result", "tool_use_id": "t1", "content": "ok"}]),
+            entry("assistant", [{"type": "text", "text": CODED_TEXTS[1]}])]
+    feedback = [entry("user", "Stop hook feedback: Ravel: an applied skill held the end of "
+                      "this turn.", isMeta=True),
+                entry("assistant", [{"type": "text", "text": CORRECTION}])]
+    for path, entries in ((transcript, turn), (corrected, turn + feedback)):
+        path.write_text("".join(json.dumps(item) + "\n" for item in entries),
                         encoding="utf-8")
     claude = {"session_id": "cc", "cwd": work, "transcript_path": str(transcript)}
+
+    def ask(questions: list) -> dict:
+        native = [{"question": q["question"], "header": q["header"],
+                   "options": [{"label": o["label"], "description": o["description"] or ""}
+                               for o in q["options"]]} for q in questions]
+        return {"tool_input": {"questions": native}}
     codex = {"session_id": "cx", "cwd": work, "model": CODEX_MODEL}
     patch = f"*** Begin Patch\n*** Update File: {DOCUMENT}\n@@\n-a\n+b\n*** End Patch\n"
-    events = {
-        "claude-code--SessionStart": {**claude, "source": "startup"},
-        "claude-code--SubagentStart": {**claude, "agent_id": "d1"},
-        "claude-code--UserPromptSubmit": {**claude, "prompt": "Write the notes."},
-        "claude-code--PostToolUse": {**claude, "tool_name": "Write",
-                                     "tool_input": {"file_path": str(sandbox.work / DOCUMENT)}},
-        "claude-code--Stop": {**claude, "last_assistant_message": REPLY},
-        "claude-code--SubagentStop": {**claude, "agent_id": "d1", "last_assistant_message": REPLY,
-                                      "agent_transcript_path": str(agent_transcript)},
-        "codex--session-start": {**codex, "source": "startup"},
-        "codex--delegate-start": {**codex, "agent_id": "d2"},
-        "codex--prompt": {**codex, "prompt": "Write the notes."},
-        "codex--after-write": {**codex, "tool_input": {"command": patch}},
-        "codex--reply": {**codex, "last_assistant_message": REPLY},
-        "codex--delegate-reply": {**codex, "agent_id": "d2", "last_assistant_message": REPLY},
-    }
-    files = {}
-    for index, (name, payload) in enumerate(events.items()):
-        files[name] = f"{index:02d}--{name}.json"
-        (payloads / files[name]).write_text(json.dumps(payload), encoding="utf-8")
+    # Each event: its name, its native payload, and what its output must hold.
+    # An expectation is ("context", MARK), ("deny", MARK), ("block", MARK) or
+    # None for no output.
+    events = [
+        ("claude-code--SessionStart", {**claude, "source": "startup"},
+         ("context", INSTRUCTION_MARK)),
+        ("claude-code--SubagentStart", {**claude, "agent_id": "d1"},
+         ("context", INSTRUCTION_MARK)),
+        ("claude-code--UserPromptSubmit", {**claude, "prompt": "Write the notes."},
+         ("context", REMINDER_MARK)),
+        ("claude-code--PostToolUse", {**claude, "tool_name": "Write",
+                                      "tool_input": {"file_path": str(sandbox.work / DOCUMENT)}},
+         ("context", GATE_MARK)),
+        ("claude-code--PreToolUse", {**claude, "tool_name": "AskUserQuestion",
+                                     **ask(CODED_QUESTION)}, ("deny", QUESTION_MARK)),
+        ("claude-code--PreToolUse", {**claude, "tool_name": "AskUserQuestion",
+                                     **ask(PLAIN_QUESTION)}, None),
+        ("claude-code--Stop", {**claude, "last_assistant_message": CODED_TEXTS[1]},
+         ("block", STOP_MARK)),
+        ("claude-code--Stop", {**claude, "transcript_path": str(corrected),
+                               "stop_hook_active": True,
+                               "last_assistant_message": CORRECTION}, None),
+        ("claude-code--SubagentStop", {**claude, "agent_id": "d1",
+                                       "last_assistant_message": REPLY,
+                                       "agent_transcript_path": str(agent_transcript)}, None),
+        ("codex--session-start", {**codex, "source": "startup"}, ("context", INSTRUCTION_MARK)),
+        ("codex--delegate-start", {**codex, "agent_id": "d2"}, ("context", INSTRUCTION_MARK)),
+        ("codex--prompt", {**codex, "prompt": "Write the notes."}, ("context", REMINDER_MARK)),
+        ("codex--after-write", {**codex, "tool_input": {"command": patch}},
+         ("context", GATE_MARK)),
+        ("codex--question", {**codex, "tool_name": "request_user_input",
+                             **ask(CODED_QUESTION)}, ("deny", QUESTION_MARK)),
+        ("codex--reply", {**codex, "last_assistant_message": REPLY}, None),
+        ("codex--delegate-reply", {**codex, "agent_id": "d2", "last_assistant_message": REPLY},
+         None),
+    ]
+    files = []
+    for index, (name, payload, _) in enumerate(events):
+        files.append(f"{index:02d}--{name}.json")
+        (payloads / files[-1]).write_text(json.dumps(payload), encoding="utf-8")
     result = sandbox.ravel_run("start-session", "--kind", "claude", "--json",
                                "--prompt", "Load the grove-impl skill.")
     if result.returncode != 0:
         raise CheckError(f"start-session: exit {result.returncode}: "
                          f"{(result.stdout + result.stderr)[:400]}")
-    marks = {"SessionStart": INSTRUCTION_MARK, "SubagentStart": INSTRUCTION_MARK,
-             "UserPromptSubmit": REMINDER_MARK, "PostToolUse": GATE_MARK,
-             "session-start": INSTRUCTION_MARK, "delegate-start": INSTRUCTION_MARK,
-             "prompt": REMINDER_MARK, "after-write": GATE_MARK}
-    for name in events:
-        path = record / f"out--{files[name]}"
+    for (name, _, expected), file in zip(events, files):
+        path = record / f"out--{file}"
         if not path.exists():
-            raise CheckError(f"the fake Claude Code did not run {name}")
+            raise CheckError(f"the fake Claude Code did not run {name} ({file})")
         outputs = json.loads(path.read_text(encoding="utf-8"))
-        mark = marks.get(name.split("--")[1])
-        if mark is None:
+        if expected is None:
             if outputs != [""]:
-                raise CheckError(f"{name}: a reply event gives output: {outputs}")
+                raise CheckError(f"{name} ({file}): the event gives output: {outputs}")
             continue
         if len(outputs) != 1:
             raise CheckError(f"{name}: Ravel declares {len(outputs)} hooks, not one")
-        context = json.loads(outputs[0] or "{}").get("hookSpecificOutput", {})
-        if mark not in context.get("additionalContext", ""):
-            raise CheckError(f"{name}: the context lacks {mark!r}: {outputs[0][:200]!r}")
+        native = json.loads(outputs[0] or "{}")
+        specific = native.get("hookSpecificOutput", {})
+        kind, mark = expected
+        if kind == "context":
+            text = specific.get("additionalContext", "")
+        elif kind == "deny":
+            text = (specific.get("permissionDecisionReason", "")
+                    if specific.get("permissionDecision") == "deny" else "")
+        else:
+            text = native.get("reason", "") if native.get("decision") == "block" else ""
+        if mark not in text:
+            raise CheckError(f"{name} ({file}): the {kind} lacks {mark!r}: {outputs[0][:200]!r}")
     system = (record / "system").read_text(encoding="utf-8")
     for identifier in skills:
         name = identifier.split(":", 1)[1]
         if f'- "{name}" names "{identifier}".' not in system:
             raise CheckError(f"the system file does not map the bare name {name}")
+    # Each row: kind, agent, source, model, last and after_block. The coded
+    # turn gives one record for each of its two texts.
     expected = {
-        ("claude-code", "cc"): [("start", None, "startup", None),
-                                ("start", "d1", "subagent", None),
-                                ("reply", None, None, SESSION_MODEL),
-                                ("reply", "d1", None, DELEGATE_MODEL)],
-        ("codex", "cx"): [("start", None, "startup", None),
-                          ("start", "d2", "subagent", None),
-                          ("reply", None, None, CODEX_MODEL),
-                          ("reply", "d2", None, CODEX_MODEL)],
+        ("claude-code", "cc"): [("start", None, "startup", None, None, None),
+                                ("start", "d1", "subagent", None, None, None),
+                                ("reply", None, None, SESSION_MODEL, False, False),
+                                ("reply", None, None, SESSION_MODEL, True, False),
+                                ("reply", None, None, SESSION_MODEL, True, True),
+                                ("reply", "d1", None, DELEGATE_MODEL, True, False)],
+        ("codex", "cx"): [("start", None, "startup", None, None, None),
+                          ("start", "d2", "subagent", None, None, None),
+                          ("reply", None, None, CODEX_MODEL, True, False),
+                          ("reply", "d2", None, CODEX_MODEL, True, False)],
     }
     for (harness, session), rows in expected.items():
-        found = [(r["kind"], r["agent"], r.get("source"), r.get("model"))
-                 for r in log_records(sandbox, harness, session)]
+        found = [(r["kind"], r["agent"], r.get("source"), r.get("model"), r.get("last"),
+                  r.get("after_block")) for r in log_records(sandbox, harness, session)]
         if found != rows:
             raise CheckError(f"the reply log of {harness} holds {found}, not {rows}")
 
@@ -451,7 +535,9 @@ def check(packs: Path, scratch: Path, ravel: Path) -> list[str]:
             f"pass   {RULES} has a run handler on each of the {len(rules['hooks'])} events",
             "pass   Gemini CLI and a command route refuse the writing rules with a remedy",
             "pass   no handler writes inside its skill, and the off file stops each one",
-            "pass   a launch on a fake Claude Code runs the hooks and logs each model"]
+            "pass   the handlers block a coded question and a coded turn, and pass plain text",
+            "pass   a launch on a fake Claude Code runs the hooks, denies a coded question, "
+            "holds a coded turn and logs each text"]
 
 
 def mutate(packs: Path, target: Path, name: str) -> str:
@@ -475,7 +561,7 @@ def mutate(packs: Path, target: Path, name: str) -> str:
         if hook not in text:
             raise CheckError("the control is stale: no delegate-reply handler where it expects")
         skill_file.write_text(text.replace(hook, ""), encoding="utf-8")
-        return "not on the six events"
+        return "not on the seven events"
     if name == "inject":
         hook = "  session-start:\n    run: [scripts/tc-hook]\n"
         if hook not in text:
@@ -496,13 +582,22 @@ def mutate(packs: Path, target: Path, name: str) -> str:
         guard.write_text(guard_text.replace('"$python" -I -B ', '"$python" -I '))
         core.write_text(core_text.replace(setting, ""))
         return "wrote inside the writable copy"
+    if name == "no-block":
+        core = rules / "scripts/tc_hook.py"
+        core_text = core.read_text()
+        output = "    if output and output[1]:\n"
+        if output not in core_text:
+            raise CheckError("the control is stale: the output of the core is not where it expects")
+        core.write_text(core_text.replace(
+            output, '    if output and output[0] == "context" and output[1]:\n'))
+        return "does not block coded text"
     raise CheckError(f"no mutation {name}")
 
 
 def controls(packs: Path, scratch: Path, ravel: Path) -> list[str]:
     notes = []
     for name in ("manifest", "no-execute-bit", "lost-event", "inject", "bare-name-clash",
-                 "bytecode"):
+                 "bytecode", "no-block"):
         target = scratch / f"mutant-{name}"
         expected = mutate(packs, target / "skills", name)
         try:
@@ -520,7 +615,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
     parser.add_argument("ravel", type=Path)
     parser.add_argument("--controls", action="store_true",
-                        help="also require six mutated copies to fail")
+                        help="also require seven mutated copies to fail")
     args = parser.parse_args()
     ravel = args.ravel.resolve()
     packs = Path(__file__).resolve().parent.parent

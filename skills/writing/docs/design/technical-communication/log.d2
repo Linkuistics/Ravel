@@ -8,7 +8,7 @@ file: "Start here:\none JSON Lines file per session\nsessions/<harness>--<sessio
 
 startrec: "start record" {
   shape: sql_table
-  v: "1"
+  v: "2"
   kind: "start"
   ts: "UTC time"
   harness: "claude-code | codex | pi | gemini"
@@ -19,23 +19,25 @@ startrec: "start record" {
 
 replyrec: "reply record" {
   shape: sql_table
-  v: "1"
+  v: "2"
   kind: "reply"
   ts: "UTC time"
   harness: "claude-code | codex | pi | gemini"
   model: "model id, or null"
   session: "harness session id"
   agent: "subagent id, or null"
-  seq: "nth reply of this agent here"
-  since_start: "replies since the last start"
+  seq: "nth text of this agent here"
+  since_start: "texts since the last start"
+  last: "true for the last text of the turn"
+  after_block: "true for a correction after a block"
   words: "prose words scored"
   hard: "hard findings"
   advisory: "advisory findings"
   per_100: "hard findings per 100 words"
   rules: "{rule id: count}"
-  exempt: "null, or the reason"
+  exempt: "true when marked exempt"
   checker: "checker digest"
 }
 
 file -> startrec: "1. at each start"
-file -> replyrec: "2. at each reply"
+file -> replyrec: "2. for each text of a turn"

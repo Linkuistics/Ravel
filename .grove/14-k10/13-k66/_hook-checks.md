@@ -17,7 +17,7 @@ writing pack.
   the human sees it.
 - The check at the stop blocks the stop above its threshold, with its
   findings, and the model then sends a plain correction.
-- The record `documents-are-gated-replies-are-measured` matches what the
+- The record `documents-and-questions-are-gated-replies-are-measured-and-sent-back` matches what the
   owner decided in the writing sitting.
 - The other hook changes that the writing sitting approved work.
 
@@ -38,7 +38,7 @@ decisions, which the folder reviews do not need.
 - The record `a-skill-has-one-form` in `launcher/docs/adr/`. This node reopens
   its hook contract.
 - The spec `launcher/docs/specs/skill-discovery.md`.
-- The record `documents-are-gated-replies-are-measured` in the writing folder.
+- The record `documents-and-questions-are-gated-replies-are-measured-and-sent-back` in the writing folder.
 - The section "Hooks" of Linkuistics/Ravel#8.
 - The running log of the writing sitting, `writing-decisions`.
 

@@ -10,7 +10,7 @@
     {
       "id": "behaviour",
       "title": "Behaviour",
-      "description": "The four events, the precedence order with its markers, and lazy conversion."
+      "description": "The events, the precedence order with its markers, and lazy conversion."
     },
     {
       "id": "switch-log",
@@ -51,11 +51,11 @@
     {
       "id": "events",
       "group": "behaviour",
-      "title": "The four events",
+      "title": "The events",
       "renderer": "svg",
       "source": "events.d2",
       "rendered": "events.svg",
-      "caption": "Start and prompt add context. A write returns findings beside the tool result, which is the quiet channel on every harness: the write stays on disk and no extra turn starts. A reply is scored and the hook prints nothing, because any output from a stop hook continues the turn. Every path exits 0."
+      "caption": "Start and prompt add context. A write returns findings beside the tool result, which is the quiet channel on every harness: the write stays on disk and no extra turn starts. A question with a task handle or an option code is refused before the human sees it. At the end of a turn, each text is scored, and 3 or more codes hold the turn once for a plain correction. Every path exits 0."
     },
     {
       "id": "precedence",
@@ -91,7 +91,7 @@
       "renderer": "svg",
       "source": "log.d2",
       "rendered": "log.svg",
-      "caption": "No reply text and no matched fragments are stored. seq and since_start answer 'does compliance fade'; since_start resets at a compaction, which re-sends the instruction. harness and model answer 'do harnesses differ'. checker is a digest of the checker file, so a score from an older rule set is visible as such."
+      "caption": "No reply text and no matched fragments are stored. seq and since_start answer 'does compliance fade'; since_start resets at a compaction, which re-sends the instruction. harness and model answer 'do harnesses differ'. checker is a digest of the checker file, so a score from an older rule set is visible as such. Version 2 writes one reply record for each text of a turn: last marks the last text, and after_block marks a correction."
     },
     {
       "id": "harness-map",

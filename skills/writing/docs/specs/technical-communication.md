@@ -18,16 +18,21 @@ The skill has five layers. Two are text and three are code.
 |---|---|---|
 | Skill | `SKILL.md` and its references: every rule, the procedures, the switch | When the model loads it |
 | Always-on text | A short instruction and a shorter reminder, independent of any harness | Session start, and each prompt |
-| Checker | The vendored `ste-lint.py`, extended: lint, markers, scoring, log | Each write of a prose document, each reply, and on request |
+| Checker | The vendored `ste-lint.py`, extended: lint, markers, scoring, log, the reader checks of the hooks | Each write of a prose document or a diagram, each question, each turn, and on request |
 | Hook core | One script that reads the off file, then serves the harness's events | On every hook event |
 | Harness entries | One thin, stable file for each harness that maps its events to the core | Loaded by the harness |
 
-The always-on layer makes four things happen. The instruction reaches each new
+The always-on layer makes six things happen. The instruction reaches each new
 session and subagent. The reminder qualifies each prompt. The document gate
-checks each prose file that the model writes. The reply log scores each reply.
+checks each prose file and diagram that the model writes.
 
-[Documents are gated, and replies are measured](../adr/documents-are-gated-replies-are-measured.md)
-records why replies are never gated. [The off file is the only
+The question check
+refuses a question dialog with task handles or option codes before the human
+sees it. The reply log scores each text of a turn. The blocked stop sends a
+turn with coded references back to the model once.
+
+[Documents and questions are gated, and replies are measured and sent back](../adr/documents-and-questions-are-gated-replies-are-measured-and-sent-back.md)
+records the four hooks that check what the human reads. [The off file is the only
 switch](../adr/the-off-file-is-the-only-switch.md) records the switch. The
 skill carries no text from the standard
 ([technical-communication carries no text from the standard](../adr/technical-communication-carries-no-standard-text.md)).
@@ -65,7 +70,7 @@ plugins/writing/
     └── LICENSES/                    the vendored checker's MIT notice
 ```
 
-- **The front matter declares one handler for each of the six events of the
+- **The front matter declares one handler for each of the seven events of the
   form.** Each handler is `run: [scripts/tc-hook]`. The handler of `prompt`
   has a timeout of 5 seconds, and the handler of `after-write` has 15 seconds.
   The other handlers keep the default of 10 seconds. Ravel's
@@ -168,7 +173,7 @@ subagent writes into its parent's file, because the harness gives it the
 parent's session identifier, and its records carry its own `agent`. To read the
 whole log: `cat sessions/*.jsonl | jq …`.
 
-Each record is one line. Every record has `v` (1), `kind`, `ts` (UTC, ISO 8601,
+Each record is one line. Every record has `v` (2), `kind`, `ts` (UTC, ISO 8601,
 to the second), `harness`, `session` and `agent` (null for the main thread).
 `harness` is `claude-code` or `codex`, and records from before the skill form
 can also hold `pi`. The record keeps the session identifier as the harness
@@ -180,13 +185,27 @@ gave it. Only the file name is cleaned. A missing `harness` or
   hook object, or `subagent` for a delegate. Ravel gives a forked session the
   source `resume`, and an unknown native source `null`.
 - **A reply record** (`kind: "reply"`) adds `model` (null when the harness does
-  not give it), `seq`, `since_start`, `words`, `hard`, `advisory`, `per_100`,
-  `rules`, `exempt` and `checker`.
+  not give it), `seq`, `since_start`, `last`, `after_block`, `words`, `hard`,
+  `advisory`, `per_100`, `rules`, `exempt` and `checker`.
+
+**One record for each text.** After a turn, the core scores each text in the
+`texts` of the hook object. A text before a tool call counts. When Ravel cannot
+read the texts, the core scores `reply` alone. The records of one turn go into
+the file in one locked write. A delegate's reply is one text.
+
+**The series changed with version 2.** Version 1 wrote one record for the last
+text of a turn. Version 2 began with the hooks of the writing sitting of
+4 December 2026. The record of the last text carries `last`, so the marked
+records follow the shape of version 1. The blocked stop acts on the writing
+itself, so the two series do not measure the same thing, also through the
+marked records.
 
 | Field | Meaning |
 |---|---|
-| `seq` | The position of this reply among this agent's reply records in the file, from 1 |
+| `seq` | The position of this text among this agent's reply records in the file, from 1 |
 | `since_start` | The position since this agent's last start record, from 1. It equals `seq` when there is no start record. A start record of another agent does not reset it |
+| `last` | `true` for the record of the last text of the turn. A last text with no prose words writes no record, so no record of that turn carries the mark |
+| `after_block` | `true` when a block of the stop came before the text in its turn. Such a text is a correction |
 | `words` | Prose words scored. An exempt reply is scored too |
 | `hard`, `advisory` | Counts of findings at each level |
 | `per_100` | Hard findings per 100 words, to one decimal place |
@@ -195,7 +214,8 @@ gave it. Only the file name is cleaned. A missing `harness` or
 | `checker` | The first 12 hex digits of the SHA-256 of `ste-lint.py`, so scores from a changed rule set are visible as such |
 
 These fields answer the experiment's questions. `seq` and `since_start` show
-whether compliance fades within a session, and a compaction resets
+whether compliance fades within a session, and `after_block` separates the
+corrections, and a compaction resets
 `since_start` because it sends the instruction again. `harness` and `model`
 show whether harnesses differ. `ts` and `checker` show whether replies improve
 over time and across versions of the rules. Advisory findings (passive voice,
@@ -373,7 +393,8 @@ numbering or name.
 ### The document gate and conversion
 
 **Which files the gate checks.** A prose document is a file whose name ends in
-`.md`, `.markdown` or `.txt`, in any letter case. The gate skips these files:
+`.md`, `.markdown` or `.txt`, in any letter case. A diagram source is a file
+whose name ends in `.d2`, `.mmd` or `.mermaid`. The gate skips these files:
 
 - A path inside a temporary directory (`$TMPDIR`, `/tmp`, `/private/tmp`,
   `/var/folders`), or inside `.git` or `.jj`.
@@ -403,6 +424,22 @@ line tells the model to fix the findings, or to mark a justified departure,
 before it finishes. The same line says to convert the document first if nobody
 converted it. A file with no unaccepted hard findings gives no message.
 Advisory findings never reach the gate's message.
+
+**The check on diagram labels.** For a diagram source, the core reads only the
+text in the boxes and on the arrows. It also reads each fenced `d2` or
+`mermaid` block of a prose document, because a page shows that block as a
+diagram. The text of a box is its label, or its key when it has no label.
+
+Each task handle and option code there is a finding, whatever the level of
+`coded-reference`. A symbol and a code span do not count. The findings join the
+gate's message, with a line that asks for plain words. These findings are the
+one exception to the rule that advisory findings never reach the gate.
+
+The reader of labels knows the syntax of D2, and of a Mermaid flowchart and a
+sequence diagram. In any other kind of Mermaid diagram, it reads each quoted
+string, each bracketed text and each text after a colon. The writing sitting
+decided the check on 4 December 2026, and the owner's words were "diagrams I
+read stay plain".
 
 No harness's gate sees a file that the shell writes, so the skill tells the
 model to check such a file itself.
@@ -472,6 +509,55 @@ requirements.
 The explanatory output style and its insight blocks are house style. The rules
 govern the words inside them, and nothing in that plugin changes.
 
+### The question check and the blocked stop
+
+Two hooks act on what the human reads, before the model moves on. Each acts on
+coded references alone. The checker finds `passive-voice` by word shape, so a
+block on it would act on false alarms.
+
+**The question check.** The event `question` happens before the harness shows
+a question dialog. The core reads the text of each question, its header, and
+each option's label, description and preview. Each task handle and option code
+is a finding.
+
+The core masks each part as it masks a reply. So a code in a code span, a link
+target or a quotation does not count. A symbol and a code span do not count
+either.
+
+One finding refuses the call: the core answers `{"block": MESSAGE}`. The
+message lists up to ten findings, each with its place, and it asks for the question again in plain words. The owner chose
+these counts on 4 December 2026: "code previews still work".
+
+**The blocked stop.** At `reply`, the core counts over all the texts of the
+turn. Each task handle, option code and symbol counts. A code span counts from
+its second appearance with the same text in the turn. A text with an `exempt`
+marker does not count, because the human asked for it in another form.
+
+<!-- tc: depart synonym-rotation because "correction" is the owner's name for the second text, and the gate's findings are fixed -->
+With 3 or more, the core answers `{"block": MESSAGE}`. The message lists up to ten
+findings, each with the number of its text, and it asks for a short plain
+correction at once. The owner's words were "a text that reasons with codes gets
+corrected".
+
+**Each message says what to write instead.** The owner decided this on
+4 December 2026: an instruction for a model states the action, and a needed
+prohibition follows it. The self-test runs the checker on the prose of each
+message.
+
+**Ravel owns the limits.** Ravel lets one block of `reply` act in each turn,
+and it ignores a second one. The core therefore needs no guard. It still logs
+each correction, with `after_block`. Ravel sets no limit on the rewrites of a
+question, because the model makes each call. `delegate-reply` never blocks.
+
+**The question tool exists only in some modes.** Claude Code offers it in the
+interactive mode, and Codex in Plan mode. Elsewhere the model asks in a text,
+and the blocked stop sees that text. Ravel's specification names the
+conditions in the section "Hooks on each harness".
+
+**False alarms.** The patterns cannot tell a code from a name of the same
+shape. "D2", the name of a diagram language, matches the option code. Such a
+question costs one more call, and the owner accepted that cost.
+
 ### Harness mapping
 
 Ravel maps each form event to a native event of each harness. Each native
@@ -483,7 +569,8 @@ names the native events on the two routes that carry every handler.
 | Instruction | `session-start`, `delegate-start` | `SessionStart`, `SubagentStart` | `SessionStart`, `SubagentStart` |
 | Reminder | `prompt` | `UserPromptSubmit` | `UserPromptSubmit` |
 | Document gate | `after-write` | `PostToolUse` on `Write`, `Edit` and `NotebookEdit` | `PostToolUse` on `apply_patch` |
-| Reply log | `reply`, `delegate-reply` | `Stop`, `SubagentStop` | `Stop`, `SubagentStop` |
+| Question check | `question` | `PreToolUse` on `AskUserQuestion` | `PreToolUse` on `request_user_input` |
+| Reply log and blocked stop | `reply`, `delegate-reply` | `Stop`, `SubagentStop` | `Stop`, `SubagentStop` |
 
 - **A session that applies the skill runs on Claude Code or Codex.** Gemini
   CLI carries no `run` handler on `session-start` or `delegate-start`, and no
@@ -494,18 +581,22 @@ names the native events on the two routes that carry every handler.
   section "Full skill support".
 - **The core reads one object on every harness.** Ravel gives each handler
   the hook object of the form on standard input. The core serves the event
-  that the object names. It answers with `{"context": TEXT}` or nothing, and
-  Ravel places the text in the native output of the harness. The core reads
+  that the object names. It answers with `{"context": TEXT}`, with
+  `{"block": MESSAGE}` for `question` and `reply`, or with nothing. Ravel
+  places the text in the native output of the harness. The core reads
   no native payload.
 - **Ravel fills the fields of the object.** On Codex, Ravel reads the paths of
-  the gate from the headers of the patch. On Claude Code, a reply event takes
+  the gate from the headers of the patch. On each harness, Ravel reads the texts
+  of a turn from the transcript, and it gives the questions of a dialog in one
+  shape. On Claude Code, a reply event takes
   the model from the transcript. A forked session reaches the core with the
   source `resume`.
 - **Every handler fails open and quietly.** The core prints at most one
-  complete JSON object, written once, and only when it adds context. For a
-  reply event it prints nothing. It exits 0 on every path: when `python3`, the
-  checker or the state directory is missing, and on any error. Ravel also
-  treats a failed handler as no context, so no hook blocks.
+  complete JSON object, written once, and only when it adds context or blocks.
+  For `delegate-reply` it prints nothing. It exits 0 on every path: when
+  `python3`, the checker or the state directory is missing, and on any error.
+  Ravel also treats a failed handler as no output, so a broken handler blocks
+  nothing.
 - **No handler writes inside the source.** Ravel digests every file of a
   source, and it runs each handler from a snapshot of the source. The core
   writes only in the state directory. `tc-hook` runs Python with `-I -B`, and
@@ -587,24 +678,34 @@ results go into its running log, with no text from the standard.
 
 ## Verification
 
-No tests are built beyond the checker's own self-test, which runs in
-`task check:tc-checker` (the human's decision in `plan-k1`). Each leaf shows its
-behaviour by running it. The checker leaves run it on real documents and
+The checker's own self-test runs in `task check:tc-checker`. The human decided
+in the first plan of the skill that no other tests are built. Each leaf shows
+its behaviour by running it. The checker leaves run it on real documents and
 replies. Each always-on leaf runs a real session and shows each layer and the
 switch working.
 
+The self-test also covers the hooks of the writing sitting. It tests the
+question check, the count at the stop, the reader of diagram labels and the log
+of each text. It replays the evidence of Linkuistics/Ravel#8 as a
+reconstruction. The question check refuses a dialog with 16 option codes, and
+its plain rewrite passes.
+
 The root task `check:pack-form` checks the skill form through Ravel, with no
 model quota. It reads each skill of the four packs through `ravel
-inspect-config`, and it requires the six `run` handlers. It runs each handler
+inspect-config`, and it requires the seven `run` handlers. It runs each handler
 against a read-only and a writable copy, also with the off file present. A
 session on a fake Claude Code runs the hooks that Ravel declares, and Ravel's
-hook command runs with Codex payloads too. Six mutation controls must each fail
-the check. It checks that the hooks run, not how well the skill works.
+hook command runs with Codex payloads too. The session denies a coded question,
+holds a coded turn, passes the plain ones and logs each text with its marks.
+
+Seven mutation controls must each fail the check. It checks that the hooks run,
+not how well the skill works.
 
 ## Out of scope
 
-- **A reply gate.** See [Documents are gated, and replies are
-  measured](../adr/documents-are-gated-replies-are-measured.md).
+- **A second block in one turn.** Ravel lets one block of the stop act in each
+  turn. See [Documents and questions are gated, and replies are measured and
+  sent back](../adr/documents-and-questions-are-gated-replies-are-measured-and-sent-back.md).
 - **The layers on Gemini CLI, Pi and other harnesses.** Ravel refuses a
   session there that applies the skill, as *Harness mapping* states. A kind on
   such a route can still offer the skill as available, without any layer.

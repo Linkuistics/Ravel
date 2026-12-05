@@ -26,18 +26,20 @@ the model uses it.
 The skill leaves code, commands, tool output, quotations, file names and
 identifiers alone. Licences and released history stay as they are.
 
-Four layers run in each session that Ravel starts with the skill applied.
+Six layers run in each session that Ravel starts with the skill applied.
 
 | Layer | What it does |
 |---|---|
 | Instruction | Tells each new session and each subagent to write by the skill |
 | Reminder | Marks each prompt as one that the skill covers |
-| Document gate | Checks each prose file the model writes, and reports findings to the model |
-| Reply log | Scores each reply and appends the counts to a log |
+| Document gate | Checks each prose file the model writes, and reports findings to the model. In a D2 or Mermaid diagram, it reports each task handle and option code in the boxes and on the arrows |
+| Question check | Refuses a question dialog that holds a task handle or an option code, before you see it. The model then asks again in plain words |
+| Reply log | Scores each text that the model shows you in a turn, and appends the counts to a log |
+| Blocked stop | Holds the end of a turn whose texts hold 3 or more coded references. The model then sends you a plain correction at once |
 
-The gate checks documents only. No layer holds a reply back. You see a reply
-before any check can run on it, and a gate would change what the log measures.
-The log scores replies instead.
+You see a reply before any check can run on it. So the blocked stop cannot
+hide a coded reply. It makes the model send a second, plain text instead. It
+holds a turn at most once.
 
 ## Where each harness stands
 
@@ -148,7 +150,8 @@ The log is in the state directory, with one file for each session:
 
 A subagent writes into its parent's file. Each line is one JSON record. A
 *start* record marks each time a harness sends the instruction. A *reply* record holds
-the counts for one reply.
+the counts for one text that the model showed you. A turn with several texts
+gives several records.
 
 The log keeps scores and counts only. It stores no reply text and no matched
 fragment. A reply with no prose words writes no record.
@@ -156,8 +159,11 @@ fragment. A reply with no prose words writes no record.
 | Field | Meaning |
 |---|---|
 | `harness`, `model`, `session`, `agent` | Where the reply came from. `agent` is null for the main thread |
-| `seq` | The position of the reply in the file |
-| `since_start` | The position of the reply since the last start record. A compaction resets it |
+| `v` | The version of the log. Version 2 writes one record for each text, and version 1 wrote one record for the last text of a turn |
+| `seq` | The position of the text in the file |
+| `since_start` | The position of the text since the last start record. A compaction resets it |
+| `last` | `true` for the last text of a turn. Select these records to follow the series of version 1 |
+| `after_block` | `true` for a correction that the blocked stop asked for |
 | `words` | The prose words scored |
 | `hard`, `advisory` | The count of findings at each level |
 | `per_100` | Hard findings for each 100 words |
@@ -165,8 +171,10 @@ fragment. A reply with no prose words writes no record.
 | `exempt` | `true` when you asked for another form |
 | `checker` | A short hash of the checker, so a changed rule set is visible |
 
-Advisory findings are passive voice and compound tenses. They match word
-shapes, not grammar, so `per_100` leaves them out.
+Advisory findings are passive voice, compound tenses and coded references.
+They match word shapes and patterns, not grammar, so `per_100` leaves them out.
+The blocked stop changes the writing that the log measures. So version 2 does
+not compare with version 1, also through the records with `last`.
 
 These commands answer the questions of the experiment. They need `jq`.
 
@@ -184,6 +192,10 @@ cat $LOG/*.jsonl | jq -s '[.[] | select(.kind=="reply")]
   | group_by(.since_start)
   | map({since_start: .[0].since_start, replies: length,
          hard_per_100: ((map(.hard) | add) * 100 / (map(.words) | add))})'
+
+# The last text of each turn, as in version 1, without the corrections
+cat $LOG/*.jsonl | jq -s '[.[] | select(.kind=="reply" and .v==2 and .last
+  and (.after_block | not))] | length'
 
 # Which rules fail most?
 cat $LOG/*.jsonl | jq -s '[.[] | select(.kind=="reply") | .rules | to_entries[]]

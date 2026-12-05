@@ -8,9 +8,9 @@ substantive, and the owner decides it.
 
 The record describes the skill after the cleanup of both halves, and after the
 application `writing-changes-k79`. That application applied the proposals that
-the owner approved in the writing sitting, `writing-decisions-k78`. The node
-`hook-checks` builds the approved hook changes, so this record still describes
-the hooks of today. The second slice of the application,
+the owner approved in the writing sitting, `writing-decisions-k78`. The leaf
+`reply-checks-k82` then built the approved hook changes, and "The hooks" below
+describes them. The second slice of the application,
 `positive-instructions-k128`, recast the instructions of the pack in positive
 form. The behaviour that this record states did not change, except in two
 places. A prompt for another model gives its action before its warnings, and
@@ -128,6 +128,12 @@ formatting, and the rules govern the words inside it.
   session, run the checker on each prose file that the agent writes.
 - **Write each reply by the rules.** Nothing checks a reply before the human
   sees it, so the agent applies the rules as it composes the reply.
+- **Act on a refused question.** When the question check refuses a question,
+  ask it again in plain words. Describe each option by what it does and what
+  it changes for the human.
+- **Act on a held turn.** When the stop holds the turn, send the human a short
+  plain correction at once. State what each code names, and give a code after
+  that only as a pointer.
 - **Convert an existing document before an edit.** A prose document that the
   agent edits must follow the rules first. The agent first runs the checker on
   the whole document. When the check is clean, or a departure accepts each
@@ -286,9 +292,9 @@ The scripts are code, outside the writing rules. This section records their
 behaviour, because the always-on layers depend on it.
 
 - **The declaration.** The front matter of `SKILL.md` declares a handler for
-  six events of Ravel's skill form. They are the start of a session, the start
-  of a delegate, a prompt, a write, a reply and the reply of a delegate. Each
-  handler runs `scripts/tc-hook`. The prompt handler has a timeout of 5,000 ms,
+  seven events of Ravel's skill form. They are the start of a session or of a
+  delegate, a prompt, a write, a question, a reply and the reply of a delegate.
+  Each handler runs `scripts/tc-hook`. The prompt handler has a timeout of 5,000 ms,
   and the write handler has one of 15,000 ms.
 - **The guard.** `scripts/tc-hook` finds `python3` on the path or in three
   fixed places. It runs `scripts/tc_hook.py` with the options that ignore the
@@ -296,8 +302,8 @@ behaviour, because the always-on layers depend on it.
   status 0 on every path, so a failed hook never blocks a turn.
 - **The core.** `scripts/tc_hook.py` first looks for the off file, and does
   nothing when it exists. It reads the hook object of the form, version 1, from
-  standard input. It prints at most one JSON object, and only when it adds
-  context.
+  standard input. It prints at most one JSON object. The object adds context,
+  or at a question or a reply it blocks with a message for the model.
 - **At a start.** At the start of a session or a delegate, the core writes a
   start record to the reply log. It returns the text of the instruction.
 - **At a prompt.** The core returns the text of the reminder.
@@ -305,22 +311,41 @@ behaviour, because the always-on layers depend on it.
   `auto` mode, and keeps the hard findings. Its message lists at most 10
   findings in at most 1,500 characters. It ends with an order to fix them or
   mark a departure, and to convert an unconverted document first. A file
-  with no hard finding gets no message.
-- **What the gate skips.** The gate skips a file over 1,000,000 bytes, a file
-  that is not UTF-8, and a file whose name does not end in `.md`, `.markdown` or
-  `.txt`. It skips a file in a temporary directory, or inside `.git`, `.jj`,
+  with no finding gets no message.
+- **The diagram labels.** The gate also reads a file whose name ends in `.d2`,
+  `.mmd` or `.mermaid`, and each fenced `d2` or `mermaid` block of a prose
+  file. It reads only the text of the boxes and the arrows. A box shows its
+  label, or its key when it has no label. Each task handle and option code
+  there is a finding, and the message asks for plain words. A symbol and a code
+  span do not count.
+- **What the gate skips.** The gate skips a file over 1,000,000 bytes and a
+  file that is not UTF-8. It skips a file that is neither a prose file nor a
+  diagram source. It skips a file in a temporary directory, or inside `.git`, `.jj`,
   `LICENSES`, `vendor`, `third_party` or `node_modules`. It also skips a licence
   file, a finished Grove task file, and a file with a mark of generation in its
   first five lines.
-- **At a reply.** The core scores the reply with the checker, and it appends a
-  reply record to the log. It returns nothing, so no finding reaches the model.
-  A reply with no prose words writes no record.
+- **At a question.** The core reads the question, its header, and each
+  option's label, description and preview. It counts task handles and option
+  codes, masked as in a reply. A symbol and a code span do not count. One
+  finding refuses the question, and the message lists up to 10 findings. It
+  asks for the question again in plain words.
+- **At a reply.** The core scores each text of the turn with the checker, and
+  it appends one reply record for each text. When Ravel cannot read the texts,
+  it scores the reply alone. A text with no prose words writes no record.
+- **At the stop.** Over all the texts of the turn, the core counts task
+  handles, option codes and symbols. It counts a code span from its second
+  appearance with the same text. A text with an `exempt` marker does not count.
+  With 3 or more, the core holds the end of the turn, and its message asks for
+  a plain correction at once. Ravel lets one block act in each turn. A
+  delegate's reply is logged as one text, and it never blocks.
 - **The reply log.** The log has one file for each session, under `sessions/`
   in the state directory. A delegate writes into the file of its parent. A
   reply record holds counts, not text. They are the words, the hard and the
   advisory findings, the hard findings for each 100 words, and a count for each
-  rule. The record also holds the exempt flag, the position of the reply, the
-  model and a digest of the checker. A failure of any kind writes nothing.
+  rule. The record also holds the exempt flag, the position of the text, the
+  model and a digest of the checker. The mark `last` names the record of the
+  last text of the turn, and `after_block` says whether a block came before the
+  text. The log is at version 2. A failure of any kind writes nothing.
 - **The state directory.** It is `technical-communication` in
   `$XDG_STATE_HOME`, by default `~/.local/state`. The variable
   `TECHNICAL_COMMUNICATION_STATE_DIR` moves the whole directory, and it is not

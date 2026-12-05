@@ -73,6 +73,11 @@ ADVISORY = "advisory"
 CODED_REFERENCE_MESSAGE = (
     "Possible coded reference '{match}'. State in plain words what it names, "
     "and then give the identifier only as a pointer.")
+# The three patterns of coded-reference: a task handle, an option code and a
+# symbol. A symbol has one underscore or more, and its parts may hold digits.
+TASK_HANDLE = re.compile(r"\b(?:[a-z0-9]+-)*k\d+\b")
+OPTION_CODE = re.compile(r"\b[A-Z]\d\b")
+SYMBOL = re.compile(r"\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\b")
 
 RULES = [
     ("semicolon", HARD,
@@ -95,17 +100,10 @@ RULES = [
      re.compile(r"(?<!\bmay )(?<!\bmight )(?<!\bcould )(?<!\bshould )(?<!\bwould )(?<!\bmust )\b(has|have|had)\s+(?:been\s+)?(?:\w+(?:ed|en)|" + IRREGULAR_PARTICIPLES + r")\b", re.I),
      "Compound tense ('{match}'). Use the simple past or present, unless the link to now is the point."),
     # The three patterns of coded-reference. They run on masked prose, so a
-    # code span, a link target and a quotation never match. A symbol has one
-    # underscore or more, and its parts may hold digits.
-    ("coded-reference", ADVISORY,
-     re.compile(r"\b(?:[a-z0-9]+-)*k\d+\b"),
-     CODED_REFERENCE_MESSAGE),
-    ("coded-reference", ADVISORY,
-     re.compile(r"\b[A-Z]\d\b"),
-     CODED_REFERENCE_MESSAGE),
-    ("coded-reference", ADVISORY,
-     re.compile(r"\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\b"),
-     CODED_REFERENCE_MESSAGE),
+    # code span, a link target and a quotation never match.
+    ("coded-reference", ADVISORY, TASK_HANDLE, CODED_REFERENCE_MESSAGE),
+    ("coded-reference", ADVISORY, OPTION_CODE, CODED_REFERENCE_MESSAGE),
+    ("coded-reference", ADVISORY, SYMBOL, CODED_REFERENCE_MESSAGE),
 ]
 # A reply also counts each code span as a candidate. Masking keeps the two
 # backticks of a code span and blanks its content.
@@ -1236,7 +1234,9 @@ def report_markers(entries, as_json):
 # ours: begin the reply log
 STATE_DIR_VARIABLE = "TECHNICAL_COMMUNICATION_STATE_DIR"
 LOCK_WAIT_SECONDS = 2.0
-LOG_VERSION = 1
+# Version 2 writes one reply record for each text of a turn, with the marks
+# `last` and `after_block`. Version 1 wrote one record for the last text.
+LOG_VERSION = 2
 
 
 def state_dir():
@@ -1271,8 +1271,8 @@ def _append_record(path, build):
     """Append one record to a session file under an exclusive lock.
 
     build(earlier) receives the earlier records that parse and returns the new
-    record. Returns True when the line was written. A failure of any kind writes
-    nothing: the caller has no error to handle.
+    record, or a list of new records. Returns True when the lines were written.
+    A failure of any kind writes nothing: the caller has no error to handle.
     """
     import fcntl
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -1302,10 +1302,12 @@ def _append_record(path, build):
                 continue
             if isinstance(record, dict):
                 earlier.append(record)
-        record = build(earlier)
-        if record is None:
+        built = build(earlier)
+        if not built:
             return False
-        line = json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n"
+        built = built if isinstance(built, list) else [built]
+        line = "".join(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n"
+                       for record in built)
         # a crashed writer may have left a line without its newline
         if data and not data.endswith(b"\n"):
             line = "\n" + line
@@ -1347,10 +1349,15 @@ def score_reply(text):
             "rules": dict(sorted(rules.items())), "exempt": result["exempt"]}
 
 
-def log_reply(text, harness, session, agent, model):
-    """Score a reply and append a reply record. Returns True when written."""
-    score = score_reply(text)
-    if score is None:
+def log_turn(texts, harness, session, agent, model, after_block=False):
+    """Score each text of a turn and append one reply record for each text
+    with prose words, in one locked write. The record of the last text carries
+    `last`, so an analysis can follow the series of version 1. `after_block`
+    says whether a block came before the texts. Returns True when written."""
+    final = len(texts) - 1
+    scored = [(index == final, score_reply(text)) for index, text in enumerate(texts)]
+    scored = [(last, score) for last, score in scored if score is not None]
+    if not scored:
         return False
     digest = checker_digest()
     agent = agent or None
@@ -1361,11 +1368,20 @@ def log_reply(text, harness, session, agent, model):
         last_start = max((i for i, r in enumerate(mine) if r.get("kind") == "start"),
                          default=-1)
         since = sum(1 for r in mine[last_start + 1:] if r.get("kind") == "reply")
-        record = _base_record("reply", harness, session, agent)
-        record.update(model=model or None, seq=replies + 1, since_start=since + 1,
-                      **score, checker=digest)
-        return record
+        records = []
+        for offset, (last, score) in enumerate(scored, 1):
+            record = _base_record("reply", harness, session, agent)
+            record.update(model=model or None, seq=replies + offset,
+                          since_start=since + offset, last=last,
+                          after_block=bool(after_block), **score, checker=digest)
+            records.append(record)
+        return records
     return _append_record(_session_file(harness, session), build)
+
+
+def log_reply(text, harness, session, agent, model):
+    """Score one reply as a turn of one text. Returns True when written."""
+    return log_turn([text], harness, session, agent, model)
 
 
 class _QuietParser(argparse.ArgumentParser):
@@ -1395,6 +1411,428 @@ def log_main(argv):
     return 0
 # ours: end
 
+
+
+# ours: begin the reader checks of the hooks
+# The hooks of the question dialog, of the stop and of the document gate act on
+# coded references, as the writing sitting decided on 4 December 2026. The
+# question check and the diagram check count task handles and option codes.
+# The stop also counts symbols, and a code span from its second appearance.
+STOP_THRESHOLD = 3
+LISTED_CODES = 10
+FENCED_DIAGRAM = re.compile(r"^ {0,3}(`{3,}|~{3,})\s*(d2|mermaid)\s*$")
+
+
+def _coded_matches(text, kinds):
+    """The coded references of a text whose kind is in kinds, in order.
+
+    Each is (kind, match). The kinds are "handle", "option", "symbol" and
+    "span". A text with an exempt marker gives none. The text is masked as a
+    reply is, so a handle inside a code span counts only as that span."""
+    result = analyse(text, "<text>", "auto", reply=True)
+    if result["exempt"]:
+        return []
+    found = []
+    for finding in result["findings"]:
+        if finding["rule"] != "coded-reference":
+            continue
+        match = finding["match"]
+        if match.startswith("`"):
+            kind = "span"
+        elif TASK_HANDLE.fullmatch(match):
+            kind = "handle"
+        elif OPTION_CODE.fullmatch(match):
+            kind = "option"
+        else:
+            kind = "symbol"
+        if kind in kinds:
+            found.append((kind, match))
+    return found
+
+
+def _question_parts(questions):
+    """Each (place, text) of a question dialog in the form's shape."""
+    if not isinstance(questions, list):
+        return
+    for number, question in enumerate(questions, 1):
+        if not isinstance(question, dict):
+            continue
+        yield f"the text of question {number}", question.get("question")
+        yield f"the header of question {number}", question.get("header")
+        options = question.get("options")
+        for index, option in enumerate(options if isinstance(options, list) else [], 1):
+            if not isinstance(option, dict):
+                continue
+            for part in ("label", "description", "preview"):
+                yield f"the {part} of option {index} of question {number}", option.get(part)
+
+
+def question_findings(questions):
+    """Each task handle and option code in a question dialog: place and match."""
+    found = []
+    for place, text in _question_parts(questions):
+        if isinstance(text, str) and text:
+            found.extend({"place": place, "match": match}
+                         for _, match in _coded_matches(text, ("handle", "option")))
+    return found
+
+
+def _listed(lines, total):
+    if total > LISTED_CODES:
+        lines.append(f"{total - LISTED_CODES} more are not listed.")
+    return lines
+
+
+def question_block(questions):
+    """The message that refuses a question dialog, or None when it is plain."""
+    found = question_findings(questions)
+    if not found:
+        return None
+    lines = ["technical-communication stopped this question before the human saw it. "
+             f"It holds {len(found)} task handles or option codes, and the human "
+             "cannot follow them:"]
+    lines += [f'- "{f["match"]}" in {f["place"]}' for f in found[:LISTED_CODES]]
+    _listed(lines, len(found))
+    lines.append("Ask the question again in plain words. Describe each option by what "
+                 "it does and what it changes for the human. Name each task by its "
+                 "purpose. The check refuses each task handle and option code in the "
+                 "question, its header, its options and their previews.")
+    return "\n".join(lines)
+
+
+def turn_findings(texts):
+    """The coded references of a turn that count at the stop: text and match.
+
+    A task handle, an option code and a symbol count each time. A code span
+    counts from its second appearance with the same text in the turn."""
+    found = []
+    seen = set()
+    for number, text in enumerate(texts if isinstance(texts, list) else [], 1):
+        if not isinstance(text, str):
+            continue
+        for kind, match in _coded_matches(text, ("handle", "option", "symbol", "span")):
+            if kind == "span":
+                if match not in seen:
+                    seen.add(match)
+                    continue
+                found.append({"text": number, "match": match, "again": True})
+            else:
+                found.append({"text": number, "match": match, "again": False})
+    return found
+
+
+def turn_block(texts):
+    """The message that holds the end of a turn, or None under the threshold."""
+    found = turn_findings(texts)
+    if len(found) < STOP_THRESHOLD:
+        return None
+    lines = ["technical-communication held the end of this turn. Its texts reason "
+             f"with {len(found)} codes that the human cannot follow:"]
+    lines += [f'- "{f["match"]}"{" again" if f["again"] else ""} in text {f["text"]}'
+              for f in found[:LISTED_CODES]]
+    _listed(lines, len(found))
+    lines.append("Send the human a short correction now. In it, state in plain words "
+                 "what each code names and what follows for the human. After that "
+                 "plain statement, a code can follow once as a pointer.")
+    return "\n".join(lines)
+
+
+# --- the labels of a diagram ---------------------------------------------------
+D2_TEXT_KEYS = {"label", "tooltip"}
+D2_ATTRIBUTE_KEYS = {"shape", "style", "icon", "near", "width", "height", "direction",
+                     "link", "class", "constraint", "top", "left", "grid-rows",
+                     "grid-columns", "grid-gap", "vertical-gap", "horizontal-gap",
+                     "source-arrowhead", "target-arrowhead", "filled"}
+D2_DEFINITION_KEYS = {"vars", "classes", "layers", "scenarios", "steps"}
+D2_ARROW = re.compile(r"\s*(?:<->|<-|->|--)\s*")
+D2_BLOCK_STRING = re.compile(r"(\|+`*)\s*([A-Za-z0-9_+-]*)\s?(.*)$")
+D2_PROSE_TAGS = {"", "md", "markdown"}
+
+
+def _unquoted(text, chars):
+    """The index of the first character of chars outside quotes, or -1."""
+    quote = None
+    for index, char in enumerate(text):
+        if quote:
+            if char == "\\":
+                continue
+            if char == quote:
+                quote = None
+        elif char in "\"'":
+            quote = char
+        elif char in chars:
+            return index
+    return -1
+
+
+def _unquote(text):
+    text = text.strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+        return text[1:-1]
+    return text
+
+
+def _d2_labels(lines):
+    """Each (line, text) that a D2 diagram shows in a box or on an arrow."""
+    labels, shown, labelled = [], {}, set()
+    stack = []  # for each open block: a key path, "connection" or "ignore"
+    block = None  # an open block string: [line, closing delimiter, lines, prose]
+    for lineno, raw in enumerate(lines, 1):
+        if block is not None:
+            if raw.rstrip().endswith(block[1]):
+                block[2].append(raw.rstrip()[:-len(block[1])])
+                first = next((i for i, part in enumerate(block[2]) if part.strip()), 0)
+                if block[3]:
+                    labels.append((block[0] + first, "\n".join(block[2][first:]).strip()))
+                block = None
+            else:
+                block[2].append(raw)
+            continue
+        hash_at = _unquoted(raw, "#")
+        line = (raw if hash_at < 0 else raw[:hash_at]).strip()
+        while line:
+            cut = _unquoted(line, ";{}")
+            mark = line[cut] if cut >= 0 else ""
+            statement, line = (line, "") if cut < 0 else (line[:cut], line[cut + 1:])
+            statement = statement.strip()
+            opens = mark == "{"
+            if not statement and not opens:
+                if mark == "}" and stack:
+                    stack.pop()
+                continue
+            top = stack[-1] if stack else []
+            colon = _unquoted(statement, ":")
+            key, value = ((statement, "") if colon < 0
+                          else (statement[:colon].strip(), statement[colon + 1:].strip()))
+            pushed = "ignore"
+            if top == "ignore":
+                pass
+            elif D2_ARROW.search(key) and _unquoted(key, "-<>") >= 0:
+                prefix = [] if top == "connection" else top
+                for end in D2_ARROW.split(key):
+                    path = tuple(prefix + [_unquote(part) for part in end.split(".")])
+                    if path and path[-1]:
+                        shown.setdefault(path, lineno)
+                if value:
+                    labels.append((lineno, _unquote(value)))
+                pushed = "connection"
+            else:
+                parts = [_unquote(part) for part in key.split(".")]
+                prefix = [] if top == "connection" else top
+                if parts[-1] in D2_TEXT_KEYS:
+                    if value:
+                        labels.append((lineno, _unquote(value)))
+                        if top != "connection" and parts[:-1] + prefix:
+                            labelled.add(tuple(prefix + parts[:-1]))
+                elif top == "connection" or parts[0] in D2_DEFINITION_KEYS:
+                    pass
+                else:
+                    attribute = next((index for index, part in enumerate(parts)
+                                      if part in D2_ATTRIBUTE_KEYS), None)
+                    path = prefix + parts[:attribute]
+                    if attribute is None:
+                        pushed = path
+                    else:
+                        value = ""
+                    for depth in range(1, len(path) + 1):
+                        shown.setdefault(tuple(path[:depth]), lineno)
+                    string = D2_BLOCK_STRING.match(value) if value.startswith("|") else None
+                    if string:
+                        labelled.add(tuple(path))
+                        closing = string.group(1)[::-1]
+                        prose = string.group(2) in D2_PROSE_TAGS
+                        rest = string.group(3)
+                        if rest.rstrip().endswith(closing):
+                            if prose:
+                                labels.append((lineno, rest.rstrip()[:-len(closing)].strip()))
+                        else:
+                            block = [lineno, closing, [rest], prose]
+                    elif value and value != "null":
+                        labelled.add(tuple(path))
+                        labels.append((lineno, _unquote(value)))
+            if opens:
+                stack.append(pushed)
+            if mark == "}" and stack:
+                stack.pop()
+    for path, lineno in shown.items():
+        if path not in labelled:
+            labels.append((lineno, path[-1]))
+    return labels
+
+
+MERMAID_SHAPES = [("(((", ")))"), ("([", "])"), ("[[", "]]"), ("[(", ")]"), ("[/", "/]"),
+                  ("[\\", "\\]"), ("((", "))"), ("{{", "}}"), ("[", "]"), ("(", ")"),
+                  ("{", "}"), (">", "]")]
+MERMAID_NODE = re.compile(r"([A-Za-z0-9_][\w-]*)\s*(?=[\[({>])")
+MERMAID_EDGE_TEXT = re.compile(
+    r"\|([^|]*)\||--\s+(.+?)\s+-{2,}[>ox]?|-\.\s*(.+?)\s*\.-+>?|==\s+(.+?)\s+={2,}>?")
+MERMAID_LINK = re.compile(r"\s*(?:[<ox]?[-.=]{2,}[>ox]?|&)\s*")
+MERMAID_FLOW_KEYWORDS = {"classDef", "class", "style", "linkStyle", "click", "direction",
+                         "end"}
+MERMAID_ID = re.compile(r"[A-Za-z0-9_][\w-]*")
+MERMAID_MESSAGE = re.compile(r"^(.+?)\s*(?:<<)?-{1,2}(?:>>|>|x|\))\s*[+-]?(.+?)\s*:\s*(.*)$")
+MERMAID_BLOCK_WORDS = {"loop", "alt", "else", "opt", "par", "and", "critical", "break",
+                       "box", "title"}
+
+
+def _mermaid_flow(line, lineno, labels, shown, labelled):
+    words = line.split(None, 1)
+    if words[0] in MERMAID_FLOW_KEYWORDS:
+        return
+    if words[0] == "subgraph":
+        rest = words[1].strip() if len(words) > 1 else ""
+        bracket = re.search(r"\[(.*)\]\s*$", rest)
+        labels.append((lineno, _unquote(bracket.group(1) if bracket else rest)))
+        return
+    rest = ""
+    position = 0
+    while position < len(line):
+        node = MERMAID_NODE.match(line, position)
+        if node:
+            start = node.end()
+            while start < len(line) and line[start] == " ":
+                start += 1
+            for opening, closing in MERMAID_SHAPES:
+                if line.startswith(opening, start):
+                    end = line.find(closing, start + len(opening))
+                    if end >= 0:
+                        labels.append((lineno, _unquote(line[start + len(opening):end])))
+                        labelled.add(node.group(1))
+                        rest += node.group(1) + " "
+                        position = end + len(closing)
+                        break
+            else:
+                rest += line[position]
+                position += 1
+            continue
+        rest += line[position]
+        position += 1
+    for match in MERMAID_EDGE_TEXT.finditer(rest):
+        text = next(group for group in match.groups() if group is not None)
+        labels.append((lineno, _unquote(text)))
+    rest = MERMAID_EDGE_TEXT.sub(" -- ", rest)
+    for token in MERMAID_LINK.split(rest):
+        token = token.strip().rstrip(";").split(":::")[0]
+        if MERMAID_ID.fullmatch(token):
+            shown.setdefault(token, lineno)
+
+
+def _mermaid_sequence(line, lineno, labels, shown, labelled):
+    words = line.split(None, 1)
+    first = words[0].lower()
+    rest = words[1].strip() if len(words) > 1 else ""
+    if first in ("participant", "actor"):
+        name, _, alias = rest.partition(" as ")
+        if alias:
+            labelled.add(name.strip())
+            labels.append((lineno, alias.strip()))
+        else:
+            shown.setdefault(name.strip(), lineno)
+    elif first == "note":
+        labels.append((lineno, rest.partition(":")[2].strip()))
+    elif first in MERMAID_BLOCK_WORDS:
+        labels.append((lineno, rest))
+    else:
+        message = MERMAID_MESSAGE.match(line)
+        if message:
+            for name in (message.group(1), message.group(2)):
+                shown.setdefault(name.strip(), lineno)
+            labels.append((lineno, message.group(3)))
+
+
+def _mermaid_labels(lines):
+    """Each (line, text) that a Mermaid diagram shows in a box or on an arrow.
+
+    A flowchart and a sequence diagram are read by their syntax. Any other
+    kind gives its quoted strings, its bracketed text and each text after a
+    colon."""
+    labels, shown, labelled = [], {}, set()
+    kind = None
+    front = False
+    for lineno, raw in enumerate(lines, 1):
+        line = raw.strip()
+        if line == "---":
+            front = not front
+            continue
+        if front:
+            if line.startswith("title:"):
+                labels.append((lineno, _unquote(line[len("title:"):])))
+            continue
+        if not line or line.startswith("%%"):
+            continue
+        if kind is None:
+            kind = line.split()[0].lower()
+            if kind not in ("flowchart", "graph", "sequencediagram"):
+                kind = "other"
+                line = line.split(None, 1)[1] if len(line.split(None, 1)) > 1 else ""
+                if not line:
+                    continue
+            else:
+                continue
+        if kind in ("flowchart", "graph"):
+            _mermaid_flow(line, lineno, labels, shown, labelled)
+        elif kind == "sequencediagram":
+            _mermaid_sequence(line, lineno, labels, shown, labelled)
+        else:
+            found = re.findall(r'"([^"]*)"', line) + re.findall(r"\[([^\]]*)\]", line)
+            if line.lower().startswith("title "):
+                found.append(line[len("title "):])
+            elif not found and ":" in line:
+                found.append(line.partition(":")[2])
+            labels.extend((lineno, text.strip()) for text in found)
+    for name, lineno in shown.items():
+        if name not in labelled:
+            labels.append((lineno, name))
+    return labels
+
+
+def diagram_labels(text, language):
+    """Each (line, text) that a D2 or Mermaid diagram shows, in line order."""
+    lines = text.split("\n")
+    labels = _d2_labels(lines) if language == "d2" else _mermaid_labels(lines)
+    return sorted(((line, label) for line, label in labels if label),
+                  key=lambda item: item[0])
+
+
+def diagram_findings(text, language):
+    """Each task handle and option code in the labels of a diagram.
+
+    A code span inside a label does not count. Each finding has line, col,
+    match and label."""
+    lines = text.split("\n")
+    found = []
+    for lineno, label in diagram_labels(text, language):
+        # D2 writes a line break in a label as the two characters \n.
+        plain = INLINE_CODE.sub(lambda m: " " * len(m.group(0)), label).replace("\\n", "  ")
+        source = lines[lineno - 1] if lineno <= len(lines) else ""
+        for pattern in (TASK_HANDLE, OPTION_CODE):
+            for line_offset, part in enumerate(plain.split("\n")):
+                for match in pattern.finditer(part):
+                    line = lineno + line_offset
+                    row = lines[line - 1] if line <= len(lines) else source
+                    col = row.find(match.group(0))
+                    found.append({"line": line, "col": col + 1 if col >= 0 else 1,
+                                  "match": match.group(0), "label": label})
+    found.sort(key=lambda f: (f["line"], f["col"]))
+    return found
+
+
+def markdown_diagrams(text):
+    """Each fenced d2 or mermaid block of a prose document: (language, first
+    line of the body, body)."""
+    lines = text.split("\n")
+    index = 0
+    while index < len(lines):
+        opening = FENCED_DIAGRAM.match(lines[index])
+        if opening:
+            fence = opening.group(1)
+            end = index + 1
+            while end < len(lines) and not lines[end].strip().startswith(fence):
+                end += 1
+            yield opening.group(2), index + 2, "\n".join(lines[index + 1:end])
+            index = end
+        index += 1
+# ours: end
 
 def selftest():
     # ours: the upstream assertions follow, with the renamed rule and level
@@ -1601,6 +2039,9 @@ def selftest():
     # ours: end
     # ours: begin assertions for the reply log
     _selftest_log()
+    # ours: end
+    # ours: begin assertions for the reader checks of the hooks
+    _selftest_hooks()
     # ours: end
     print("selftest OK")
 
@@ -1888,7 +2329,7 @@ def _selftest_log():
             assert next(r for r in got if r["agent"] == "sub1" and r["kind"] == "reply"
                         )["seq"] == 1
             first = replies[0]
-            assert first["v"] == 1 and first["model"] == "m1" and first["session"] == "a/b c", first
+            assert first["v"] == LOG_VERSION and first["model"] == "m1" and first["session"] == "a/b c", first
             assert first["words"] == 4 and first["hard"] == 0 and first["rules"] == {}, first
             assert first["exempt"] is False and first["checker"] == checker_digest(), first
             assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", first["ts"]), first
@@ -1970,6 +2411,162 @@ def _selftest_log():
                 os.environ[name] = value
 # ours: end
 
+
+
+# ours: begin
+def _issue_8_dialog():
+    """A question dialog in the shape of the evidence of issue 8: 16 option
+    codes over the question, the header, the labels, the descriptions and the
+    previews. It is a reconstruction, and it quotes no text of that session."""
+    return [{"header": "Path B1",
+             "question": "Which path should the review take for items A1, A2 and A3?",
+             "options": [
+                 {"label": "B1 (Recommended)",
+                  "description": "Apply A1 and A2 now, and defer A3 to C1.",
+                  "preview": "A1 -> B1\nA2 -> B1\nA3 -> C1"},
+                 {"label": "B2", "description": "Apply every item at once.",
+                  "preview": None}]}]
+
+
+def _issue_8_rewrite():
+    """The plain rewrite of the same dialog."""
+    return [{"header": "Review order",
+             "question": "Which order should the review use for the three changes "
+                         "to the reply log?",
+             "options": [
+                 {"label": "Two now, one later (Recommended)",
+                  "description": "Apply the change to scoring and the new mark now. "
+                                 "Move the change of version to the next release.",
+                  "preview": "scoring change  -> now\nnew mark        -> now\n"
+                             "version change  -> next release"},
+                 {"label": "All at once", "description": "Apply every change in one step.",
+                  "preview": None}]}]
+
+
+def _selftest_hooks():
+    # the question check: the evidence of issue 8 is refused, and its rewrite passes
+    found = question_findings(_issue_8_dialog())
+    assert len(found) == 16, found
+    assert {f["match"] for f in found} == {"A1", "A2", "A3", "B1", "B2", "C1"}, found
+    assert found[0] == {"place": "the text of question 1", "match": "A1"}, found[0]
+    assert {"place": "the header of question 1", "match": "B1"} in found, found
+    assert {"place": "the preview of option 1 of question 1", "match": "C1"} in found, found
+    message = question_block(_issue_8_dialog())
+    assert message.startswith("technical-communication stopped this question"), message
+    assert "16 task handles or option codes" in message and "6 more" in message, message
+    assert "Describe each option by what it does" in message, message
+    assert question_block(_issue_8_rewrite()) is None
+    # a task handle counts, and a symbol, a code span, a link and a quotation do not
+    assert question_findings([{"question": "Is plan-k1 done?", "header": None,
+                               "options": []}]) == [
+        {"place": "the text of question 1", "match": "plan-k1"}]
+    assert question_block([{"question": "Set max_retries in `plan-k1`, see "
+                            "[the plan](plan-k1.md), or answer \"B2\"?", "header": None,
+                            "options": [{"label": "Yes", "description": "Edit `B2`.",
+                                         "preview": "```\nB2 = plan-k1\n```"}]}]) is None
+    # malformed questions give no finding and no failure
+    assert question_findings(None) == [] and question_findings([None, {"options": 3}]) == []
+    # each message obeys the rules that it enforces
+    for message in (question_block(_issue_8_dialog()),
+                    turn_block(["plan-k1, plan-k2 and plan-k3."])):
+        prose = "\n\n".join(line for line in message.split("\n") if not line.startswith("- "))
+        assert not [f for f in analyse(prose)["findings"] if f["level"] == HARD], prose
+
+    # the count at the stop: handles, option codes and symbols count, and a code
+    # span counts from its second appearance over all the texts of the turn
+    texts = ["We keep plan-k1 open, and `max_retries` stays.",
+             "Option B2 raises `max_retries`. Set `depth` once."]
+    found = turn_findings(texts)
+    assert [(f["text"], f["match"]) for f in found] == [
+        (1, "plan-k1"), (2, "B2"), (2, "`max_retries`")], found
+    message = turn_block(texts)
+    assert message.startswith("technical-communication held the end of this turn"), message
+    assert '"`max_retries`" again in text 2' in message, message
+    assert "Send the human a short correction now." in message, message
+    assert turn_block(texts[:1]) is None and turn_block([]) is None
+    assert [f["match"] for f in turn_findings(["See utf_8 and last_assistant_message."])] == [
+        "utf_8", "last_assistant_message"]
+    # a text with an exempt marker does not count
+    exempt = "plan-k1, plan-k2 and plan-k3.\n<!-- tc: exempt because the human asked -->"
+    assert turn_findings([exempt]) == [] and turn_block([exempt, "Plain."]) is None
+    assert turn_block(["plan-k1, plan-k2 and plan-k3."]) is not None
+
+    # the reader of diagram labels: a box shows its label, or its key without one
+    d2 = ("k: Checker\n"
+          "plan-k1 -> k: \"uses B2\"\n"
+          "review: {\n"
+          "  label: Review of A1\n"
+          "  shape: rectangle\n"
+          "}\n"
+          "x.style.fill: \"#A1B2C3\"\n"
+          "# a comment names k9\n"
+          "note: |md\n"
+          "  Choose C3 or `D4`\n"
+          "|\n")
+    labels = [label for _, label in diagram_labels(d2, "d2")]
+    assert sorted(labels) == sorted(["Checker", "uses B2", "Review of A1",
+                                     "Choose C3 or `D4`", "plan-k1", "x"]), labels
+    found = diagram_findings(d2, "d2")
+    assert [(f["line"], f["match"]) for f in found] == [
+        (2, "plan-k1"), (2, "B2"), (4, "A1"), (10, "C3")], found
+    assert found[1]["col"] == d2.splitlines()[1].index("B2") + 1, found
+    flowchart = ("flowchart LR\n"
+                 "  %% a comment names A9\n"
+                 "  A1[Start here] --> B2\n"
+                 "  B2 -->|picks C3| D[\"Done with plan-k4\"]\n"
+                 "  B2 -- reads E5 --> D\n"
+                 "  classDef hot fill:#f00\n")
+    found = diagram_findings(flowchart, "mermaid")
+    assert sorted(f["match"] for f in found) == ["B2", "C3", "E5", "plan-k4"], found
+    sequence = ("sequenceDiagram\n"
+                "  participant H as Harness\n"
+                "  participant K9\n"
+                "  H->>K9: send B1\n"
+                "  Note over H: plan-k2 waits\n")
+    found = diagram_findings(sequence, "mermaid")
+    assert sorted(f["match"] for f in found) == ["B1", "K9", "plan-k2"], found
+    assert diagram_findings("pie title Votes\n  \"Option A1\" : 3\n", "mermaid")[0][
+        "match"] == "A1"
+    assert [f["match"] for f in diagram_findings('a: "Plan\\nk7"\n', "d2")] == ["k7"]
+    # a symbol and a code span in a label do not count
+    assert diagram_findings("a: \"max_retries and `B2`\"\n", "d2") == []
+    # a fenced diagram in a prose document
+    fenced = list(markdown_diagrams("Text.\n\n```mermaid\nflowchart LR\n  A --> B2\n```\n"))
+    assert fenced == [("mermaid", 4, "flowchart LR\n  A --> B2")], fenced
+    # the design views of this pack hold no code that the check reports
+    design = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "..",
+                          "..", "..", "docs", "design", "technical-communication")
+    if os.path.isdir(design):
+        for name in sorted(os.listdir(design)):
+            if name.endswith(".d2"):
+                with open(os.path.join(design, name), encoding="utf-8") as fh:
+                    assert diagram_findings(fh.read(), "d2") == [], name
+
+    # the log of a turn: one record for each text, and a mark on the last
+    saved = os.environ.get(STATE_DIR_VARIABLE)
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ[STATE_DIR_VARIABLE] = tmp
+            assert log_turn(["First a look.", "```\ncode\n```", "Done now."],
+                            "claude-code", "t", None, "m", False)
+            assert log_turn(["A plain correction."], "claude-code", "t", None, "m", True)
+            assert not log_turn(["```\ncode\n```"], "claude-code", "t", None, "m", False)
+            with open(os.path.join(tmp, "sessions", "claude-code--t.jsonl"),
+                      encoding="utf-8") as fh:
+                got = [json.loads(line) for line in fh]
+            assert [(r["seq"], r["since_start"], r["last"], r["after_block"]) for r in got] == [
+                (1, 1, False, False), (2, 2, True, False), (3, 3, True, True)], got
+            assert {r["v"] for r in got} == {LOG_VERSION} and LOG_VERSION == 2, got
+            # a last text without prose words marks no record
+            assert log_turn(["Some prose here.", "```\ncode\n```"], "pi", "u", None, None, False)
+            with open(os.path.join(tmp, "sessions", "pi--u.jsonl"), encoding="utf-8") as fh:
+                assert [json.loads(line)["last"] for line in fh] == [False]
+    finally:
+        if saved is None:
+            os.environ.pop(STATE_DIR_VARIABLE, None)
+        else:
+            os.environ[STATE_DIR_VARIABLE] = saved
+# ours: end
 
 RULE_IDS = {rule_id for rule_id, *_ in RULES} | {
     # ours: the new rules

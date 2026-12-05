@@ -9,8 +9,9 @@ event to the native event of each harness, so the core reads one object on
 every harness.
 
 The core checks the off file first. Every path ends in exit 0, and the core
-prints at most one JSON object, and only when it adds context. A reply event
-prints nothing.
+prints at most one JSON object. That object adds context, or for the events
+`question` and `reply` it blocks with a message for the model. The event
+`delegate-reply` prints nothing.
 """
 
 import importlib.util
@@ -34,6 +35,7 @@ GATE_FINDING_LIMIT = 10
 GATE_FILE_LIMIT = 1_000_000  # bytes; a larger file is not worth the delay
 
 PROSE_SUFFIXES = (".md", ".markdown", ".txt")
+DIAGRAM_SUFFIXES = {".d2": "d2", ".mmd": "mermaid", ".mermaid": "mermaid"}
 TEMP_ROOTS = ("/tmp", "/private/tmp", "/var/folders", "/private/var/folders")
 SKIPPED_DIRECTORIES = {".git", ".jj", "LICENSES", "vendor", "third_party",
                        "node_modules"}
@@ -58,17 +60,18 @@ FORM_EVENTS = {"session-start": "session-start",
                "delegate-start": "subagent-start",
                "prompt": "prompt",
                "after-write": "write",
+               "question": "question",
                "reply": "reply",
-               "delegate-reply": "reply"}
+               "delegate-reply": "delegate-reply"}
 
 
 class Form:
     """The hook object of the form, schema version 1.
 
     The object holds event, harness, sessionId, delegateId, source, cwd, paths,
-    reply and model. A field that the harness does not supply is null, or an
-    empty list for paths. Ravel places the context of the output in the native
-    output of the harness.
+    questions, reply, texts, afterBlock and model. A field that the harness
+    does not supply is null, or an empty list for paths. Ravel places the
+    context or the block of the output in the native output of the harness.
     """
 
     def __init__(self, hook):
@@ -80,6 +83,15 @@ class Form:
         self.model = self.text("model")
         self.reply = self.text("reply") or ""
         self.cwd = self.text("cwd") or os.getcwd()
+        self.questions = hook.get("questions")
+        self.after_block = hook.get("afterBlock") is True
+
+    def texts(self):
+        """The texts of the turn, or the reply alone when Ravel cannot read them."""
+        texts = self.hook.get("texts")
+        if isinstance(texts, list) and all(isinstance(text, str) for text in texts):
+            return texts
+        return [self.reply]
 
     def text(self, field):
         value = self.hook.get(field)
@@ -112,6 +124,11 @@ def is_temporary(path):
     return any(under(candidate, root) for candidate in candidates for root in roots)
 
 
+def diagram_language(path):
+    """The diagram language of a file name, or None."""
+    return DIAGRAM_SUFFIXES.get(os.path.splitext(path)[1].lower())
+
+
 def never_gated(path, text):
     """True for a file in a class that the gate skips.
 
@@ -119,7 +136,7 @@ def never_gated(path, text):
     Upstream prose that a project adapts as its own converts, also inside
     `vendor` or `third_party`, although the gate does not check it there.
     """
-    if not path.lower().endswith(PROSE_SUFFIXES):
+    if not path.lower().endswith(PROSE_SUFFIXES) and diagram_language(path) is None:
         return True
     if is_temporary(path):
         return True
@@ -151,13 +168,17 @@ def gate_message(entries):
     closing = ("The skill expects these findings fixed, or a justified departure "
                "marked, before you finish. If this document was not converted "
                "before your edit, convert it first, as its own change.")
+    if all(f["rule"] == DIAGRAM_RULE for _, found in entries for f in found):
+        closing = DIAGRAM_CLOSING
+    elif any(f["rule"] == DIAGRAM_RULE for _, found in entries for f in found):
+        closing += " " + DIAGRAM_CLOSING
     total = sum(len(found) for _, found in entries)
     listed = min(GATE_FINDING_LIMIT, total)
     while True:
         lines = ["technical-communication check of the files you wrote:"]
         remaining = listed
         for name, found in entries:
-            lines.append(f"{name}: {len(found)} hard findings")
+            lines.append(f"{name}: {len(found)} finding{'' if len(found) == 1 else 's'}")
             for finding in found[:remaining]:
                 lines.append(f"  {finding['line']}:{finding['col']} "
                              f"{finding['rule']}: {finding['message']}")
@@ -169,6 +190,23 @@ def gate_message(entries):
         if len(message) <= GATE_MESSAGE_LIMIT or listed == 0:
             return message[:GATE_MESSAGE_LIMIT]
         listed -= 1
+
+
+DIAGRAM_RULE = "coded-reference"
+DIAGRAM_CLOSING = ("Write the text of each box and arrow in plain words: say what "
+                   "the part does for the reader.")
+
+
+def diagram_findings(checker, language, text, first_line=1):
+    """The findings of the diagram check, in the shape of the checker's findings.
+
+    The writing sitting of 4 December 2026 decided that the gate reports each
+    task handle and option code in a diagram label, whatever the level of
+    coded-reference."""
+    return [{"line": first_line + f["line"] - 1, "col": f["col"], "rule": DIAGRAM_RULE,
+             "message": f"The diagram text '{f['label'][:60]}' holds the code "
+                        f"'{f['match']}'."}
+            for f in checker.diagram_findings(text, language)]
 
 
 def gate(checker, paths, cwd):
@@ -183,9 +221,16 @@ def gate(checker, paths, cwd):
             continue
         if never_gated(path, text):
             continue
-        result = checker.analyse(text, path, "auto", reply=False)
-        hard = [f for f in result["findings"] if f["level"] == checker.HARD]
-        entries.append((display_path(path, cwd), hard))
+        language = diagram_language(path)
+        if language is not None:
+            found = diagram_findings(checker, language, text)
+        else:
+            result = checker.analyse(text, path, "auto", reply=False)
+            found = [f for f in result["findings"] if f["level"] == checker.HARD]
+            for fenced, first_line, body in checker.markdown_diagrams(text):
+                found += diagram_findings(checker, fenced, body, first_line)
+            found.sort(key=lambda f: (f["line"], f["col"]))
+        entries.append((display_path(path, cwd), found))
     return gate_message(entries)
 
 
@@ -195,20 +240,27 @@ def always_on_text(name):
 
 
 def handle(hook, event, checker):
-    """Serve one event. Returns the context to send, or None."""
+    """Serve one event. Returns ("context", TEXT), ("block", MESSAGE) or None."""
     if event in ("session-start", "subagent-start"):
         text = always_on_text("instruction.md")
         source = "subagent" if event == "subagent-start" else hook.source
         checker.log_start(hook.harness, hook.session, hook.agent, source)
-        return text
+        return "context", text
     if event == "prompt":
-        return always_on_text("reminder.md")
+        return "context", always_on_text("reminder.md")
     if event == "write":
-        return gate(checker, hook.written_paths(), hook.cwd)
+        return "context", gate(checker, hook.written_paths(), hook.cwd)
+    if event == "question":
+        return "block", checker.question_block(hook.questions)
     if event == "reply":
-        checker.log_reply(hook.reply, hook.harness, hook.session, hook.agent,
-                          hook.model)
-        return None
+        # Ravel ignores a second block in a turn, so the core needs no guard.
+        texts = hook.texts()
+        checker.log_turn(texts, hook.harness, hook.session, hook.agent, hook.model,
+                         hook.after_block)
+        return "block", checker.turn_block(texts)
+    if event == "delegate-reply":
+        checker.log_turn([hook.reply], hook.harness, hook.session, hook.agent,
+                         hook.model)
     return None
 
 
@@ -232,10 +284,10 @@ def main(argv):
     event = FORM_EVENTS.get(hook.get("event"))
     if event is None:
         return 0
-    context = handle(Form(hook), event, checker)
-    if context:
+    output = handle(Form(hook), event, checker)
+    if output and output[1]:
         # one complete object, written once; ASCII escapes survive any locale
-        data = json.dumps({"context": context}) + "\n"
+        data = json.dumps({output[0]: output[1]}) + "\n"
         sys.stdout.buffer.write(data.encode("ascii"))
         sys.stdout.buffer.flush()
     return 0
