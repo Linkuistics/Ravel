@@ -7,8 +7,9 @@ harnesses: [any]
 # review-impl
 
 A `review-impl` session reads one implementation in a fresh context, without the
-conversation that produced it, and tries to break it. It inspects the
-implementation only, and it reports findings without fixes.
+conversation that produced it, and tries to break it. It inspects without
+changing anything, and it reports findings without fixes.
+`references/review.md` names what it reads.
 
 **Load the `grove` skill now**, and read `references/review.md` in it.
 `grove` is the bare skill name. If your harness requires a plugin namespace, use

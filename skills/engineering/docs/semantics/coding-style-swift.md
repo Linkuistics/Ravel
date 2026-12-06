@@ -70,7 +70,8 @@ The default rules follow, in the order of the skill's sections.
   deviation from the existing project pins needs a justification.
 - **Testing.** The agent writes the test first, as a failing test for a new
   behaviour or a bug fix. New code uses swift-testing, with `@Test` and
-  `#expect`. Tests must run in parallel.
+  `#expect`. Tests must be parallelisable: safe to run in parallel. The rule
+  does not require that every test run executes in parallel.
 
 ## What the skill forbids
 

@@ -34,8 +34,13 @@ rule.
 ## Purpose and when the skill applies
 
 The skill makes a `review-impl` session read one implementation adversarially, in a
-fresh context. The session inspects the implementation only, and it produces findings
-and no fixes. The description in the front matter says the same.
+fresh context. The session inspects without changing anything, and it
+produces findings and no fixes. The description in the front matter says the
+same, with the words "inspection-only adversarial read".
+
+The skill restricts no evidence. `references/review.md` names what the session reads: the
+producer's committed changes, the source, the requirements or specifications
+and the recorded verification evidence.
 
 A session applies the skill when a Grove mandate names it, or when it runs a
 `review-impl` session in a Grove working tree.

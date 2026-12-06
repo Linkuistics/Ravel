@@ -56,9 +56,9 @@ grove-impl: The skill for a Grove `impl` session. The session produces code, doc
 
 grove-prototype: The skill for a Grove `prototype` session. The session builds a cheap, deliberately throwaway artifact for a person to react to. The person's reaction is the deliverable. Use when the launch prompt names this skill, or when running a `prototype` session in a Grove working tree.
 
-grove-review-impl: The skill for a Grove `review-impl` session. The session reads one implementation in a fresh context and tries to break it. It inspects the implementation only, and it reports findings without fixes. Use when the launch prompt names this skill, or when running a `review-impl` session in a Grove working tree.
+grove-review-impl: The skill for a Grove `review-impl` session. The session reads one implementation in a fresh context and tries to break it. It inspects without changing anything, and it reports findings without fixes. Use when the launch prompt names this skill, or when running a `review-impl` session in a Grove working tree.
 
-grove-review-prototype: The skill for a Grove `review-prototype` session. The session reads one prototype in a fresh context and tries to break it. It inspects the prototype only, and it reports findings without fixes. Use when the launch prompt names this skill, or when running a `review-prototype` session in a Grove working tree.
+grove-review-prototype: The skill for a Grove `review-prototype` session. The session reads one prototype in a fresh context and challenges it. It inspects without changing anything, and it reports findings without fixes. Use when the launch prompt names this skill, or when running a `review-prototype` session in a Grove working tree.
 
 grove-integrate-review-impl: The skill for a Grove `integrate-review-impl` session. The session checks each finding of one `review-impl` session, and it applies the findings that are real. Use when the launch prompt names this skill, or when running an `integrate-review-impl` session in a Grove working tree.
 
@@ -181,16 +181,39 @@ classes, and modules are no longer evaluated eagerly." They add that this
 holds "except if `from __future__ import annotations` is used"
 (<https://docs.python.org/3/whatsnew/3.14.html>). The notes of 3.12 show no
 change to the future import (<https://docs.python.org/3/whatsnew/3.12.html>).
-So the boundary 3.12 matches no release, and a library that supports 3.12 or
-3.13 loses the import that it still needs.
 
-**Cost.** The fetch read the passage of the 3.14 notes on the deprecation of
-the future import only as a summary. The application reads that passage in
-full before it applies the change. If the import is deprecated, the
-alternative below may serve better.
+So the boundary 3.12 matches no release. Under the original rule, a library
+that supports 3.12 or 3.13 does not get the import by default.
+
+<!-- tc: depart spelling because the sentence quotes the Python reference verbatim -->
+The import is optional on every version. The `__future__` reference lists
+its mandatory release as "Never". The footnote says that the change "was
+delayed and ultimately canceled"
+(<https://docs.python.org/3.14/library/__future__.html#future.annotations>).
+A library needs the import only when its annotations or the tools that read
+them need postponed evaluation. That last point is an inference from the
+documented optional semantics, not a quotation.
+
+**Cost.** The import is deprecated. The versioned 3.14 notes, read in full
+on 6 December 2026, say that the statement "is now deprecated". They say
+that its removal "will not happen until after Python 3.13 reaches its end of
+life in 2029"
+(<https://docs.python.org/3.14/whatsnew/3.14.html#from-future-import-annotations>).
+The proposed text would therefore recommend a deprecated statement to every
+library that supports 3.13.
+
+<!-- tc: depart spelling because the sentence quotes the Python notes verbatim -->
+The import also keeps its old meaning. The same notes say: "In Python 3.14,
+the behavior of code using `from __future__ import annotations` is
+unchanged." The statement still turns annotations into strings. That differs
+from the deferred evaluation that 3.14 gives by default. So the import does
+not give a library on 3.12 or 3.13 the behaviour of 3.14.
 
 **Alternatives.** Remove the rule, and let each library choose. Or add that
-code which needs only Python 3.14 or later omits the import.
+code which needs only Python 3.14 or later omits the import. The porting
+section of the 3.14 notes supports the second alternative. It says that a
+project "may well be able to remove that import once you support only Python
+3.14 and newer".
 
 The regression screen runs `coding-style-python`, and its simplified variant
 takes the text of `HEAD`. An approved change therefore reaches the screen.

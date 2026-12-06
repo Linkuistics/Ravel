@@ -34,8 +34,15 @@ rule.
 ## Purpose and when the skill applies
 
 The skill makes a `review-prototype` session read one prototype adversarially, in a
-fresh context. The session inspects the prototype only, and it produces findings
-and no fixes. The description in the front matter says the same.
+fresh context. The session inspects without changing anything, and it
+produces findings and no fixes. The description in the front matter says the
+same, with the words "inspection-only adversarial read".
+
+The skill restricts no evidence. `references/review.md` names what the session reads: the
+producer's committed changes, the source, the requirements or specifications
+and the recorded verification evidence. That file also asks whether the
+prototype probes the question that it was built for. It says that the review
+is not a code review.
 
 A session applies the skill when a Grove mandate names it, or when it runs a
 `review-prototype` session in a Grove working tree.

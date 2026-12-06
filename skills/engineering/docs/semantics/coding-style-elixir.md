@@ -85,12 +85,13 @@ The default rules follow, in the order of the skill's sections.
 ## What the skill forbids
 
 - No bare `spawn`.
-- No deeply nested `case`, where `with` can chain the calls.
-- No runtime monkey-patching in tests.
+- The agent avoids deeply nested `case`.
+- The agent avoids runtime monkey-patching in tests.
 
 ## What the skill leaves the agent free to do
 
-- A test opts out of `async: true` when shared mutable state requires it.
+- A test opts out of `async: true` only when shared mutable state requires
+  it.
 - Each rule yields to the repository's own configuration.
 
 ## Reasons that the skill gives
