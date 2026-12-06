@@ -7,13 +7,14 @@ and [`docs/candidate-lessons.md`](https://github.com/Linkuistics/grove/blob/main
 Read this file when you want to know how hard a figure leans, or whether it
 transfers. Nothing here changes what you do. The body carries the rules.
 
-**One grove, one subject matter, one operator**, in a repository whose whole
-purpose was rigour about evidence. **The rates are rates there.** What
-transfers is the structure that they expose, not the numbers.
+**One Grove task tree, one subject matter, one operator**, in a repository
+whose whole purpose was rigour about evidence. **The rates are rates there.**
+What transfers is the structure that they expose, not the numbers.
 
 ## Two channels, two instruments
 
-- **Tree-level (`T`):** nine chains of a `review-*` leaf and its
+- **Tree-level (`T`):** nine chains. Each chain is a review session, a
+  `review-*` leaf, and the session that acted on its findings, an
   `integrate-review-*` leaf. This channel is derived. It extracts every heading,
   top-level list item and table row from the eighteen review and integration
   bodies, by their Markdown block structure. The counting rule was set before
@@ -31,7 +32,7 @@ comparison across instruments.
 
 | Count | Tree-level | In-session |
 |---|---:|---:|
-| readers | 9 chains | 3 spends |
+| readers | 9 chains | 3 in-session reviewers |
 | findings raised | 45 | 24 |
 | real issue / actionable | 43 | 17 |
 | contract stated unclearly | 2 | 3 |
@@ -51,21 +52,25 @@ was the same list restated as obligations.
 
 Counter-evidence exists, and it is partial. Four late integrations state that
 they verified against the artifacts rather than the summary of the review. One
-of them found that the defect was **worse** than the review knew. A Quint
-invariant was true by construction, so no mutation could have moved it. One
-in-session reviewer **falsified** a finding that an integration had raised
-itself. Both downgrades for an unclear contract are real gradings.
+of them found that the defect was **worse** than the review knew. An invariant
+of a Quint specification was true by construction, so no mutation could have
+moved it. One in-session reviewer **falsified** a finding that an integration
+had raised itself. Both downgrades for an unclear contract are real gradings.
 
 Nine chains cannot separate the structural reading from reviewers who were
 simply right every time. That is why the response is the cheap structural one,
 and not a claim about anyone's accuracy.
 
-## The three spends and the five declines
+## The three in-session reviewers and the five declines
+
+At that time, Grove allowed each producer leaf one fresh-context reviewer of
+its own. This section calls it the allowance. Grove no longer has it: an
+adversarial review is now a separate `review-*` leaf.
 
 All three sessions that spent the allowance were **changed** by it, and not
 one got a second opinion back:
 
-- One reviewer broke a disposition that its session had already landed. That
+- One reviewer broke a decision that its session had already landed. That
   forced a reversal across nine artifacts.
 - One swept all **63** invariants of a library against the candidate's module.
   It found two violated, and nobody was looking for one of them.
@@ -107,7 +112,7 @@ of **3.5**. Four reasons show that this is not decay:
 
 1. **The gap is inside the noise.** Take Poisson variation at this mean,
    *before any confound*. Against it, the difference of 2.7 findings is about
-   **1.8σ**. To reach **3σ on that effect**, each group would need roughly
+   **1.8 standard deviations (1.8σ)**. To reach **3σ on that effect**, each group would need roughly
    twelve chains. That is about **25 chains of matched subject size**. The 25
    is a target for that specific effect at that specific confidence. It is
    not a general threshold of sample size.
@@ -116,9 +121,9 @@ of **3.5**. Four reasons show that this is not decay:
    read incremental decisions on an artifact that had already had two to five
    reviews.
 3. **The rate of review rose while the yield fell.** 42% of `design` leaves
-   earned a review, against 13% of `prototype` leaves. The loop reached
-   further down its own value curve, and every review at the margin still
-   found something.
-4. **The unit is elastic.** The sub-corrections per finding run from **1.0 to
-   3.3**, and no count captures the consequence. Two whole reversals of a
+   earned a review, against 13% of `prototype` leaves. So the loop also reviewed work
+   that it valued less, and every review at the margin still found something.
+4. **The unit is elastic.** One finding can hold one correction or several.
+   The sub-corrections per finding run from **1.0 to 3.3**, and no count
+   captures the consequence. Two whole reversals of a
    verdict count the same as a corrected count of transitions.

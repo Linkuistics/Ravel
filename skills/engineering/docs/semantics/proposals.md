@@ -290,3 +290,155 @@ routine verification, so this alternative needs a change of Grove's common
 skill first.
 
 **Axis.** Effective for the model.
+
+## doubt-driven-development
+
+The cleanup of `doubt-driven-k90` wrote the proposals in this section. Each
+path is relative to `craft/doubt-driven-development/`.
+
+### A plain description for doubt-driven-development
+
+**Original text.** The description in the front matter of `SKILL.md`. The
+conversion split it into sentences, and the cleanup did not change it.
+
+```text
+In-flight adversarial verification for non-trivial decisions. It materialises a fresh-context reviewer biased to *disprove* a decision before it stands, instead of a post-hoc gate on finished work. Use when about to commit non-trivial code, to make an architectural call under uncertainty, or to work in unfamiliar code. Use when about to assert a property that the compiler cannot verify. Examples are thread safety, idempotence, ordering and an invariant. Use it whenever a confident output would be cheaper to verify now than to debug later.
+```
+
+**Proposed text.**
+
+```text
+Test a non-trivial decision while the work is in progress. A fresh subagent that has not seen your reasoning tries to disprove the decision before it stands, unlike a review of finished work. Use when about to commit non-trivial code, to make an architectural call under uncertainty, or to work in unfamiliar code. Use when about to assert a property that the compiler cannot verify. Examples are thread safety, idempotence, ordering and an invariant. Use it whenever a confident output would be cheaper to verify now than to debug later.
+```
+
+**Reason.** A harness shows the description when it lists the skills. A
+person and a model read it to decide whether the skill applies. The original
+opens with "In-flight", "materialises" and "post-hoc gate", which the body no
+longer uses.
+
+The proposed description says what the agent does in the words of the
+cleaned-up body. The cases of use stay the same. Question 9 of
+`review-method-k29` counts a changed description as substantive.
+
+**Axis.** Clear for a person.
+
+### Make cross-model review optional in the file of spawn commands
+
+**Original text.** `references/harness-spawns.md`, the second paragraph:
+
+```text
+The discipline (ARTIFACT and CONTRACT, never the CLAIM) is the same on every
+harness. Only the mechanics of the spawn differ. Cross-model review is
+preferred. A model of a different family that reviews the author's output
+catches failure modes that self-review cannot catch.
+```
+
+**Proposed text.**
+
+```text
+The discipline (ARTIFACT and CONTRACT, never the CLAIM) is the same on every
+harness. Only the mechanics of the spawn differ. A model of a different family
+that reviews the author's output catches failure modes that self-review cannot
+catch. A cross-model read stays optional, and it keeps the four safety
+properties of `SKILL.md`, step 3.
+```
+
+**Reason.** `SKILL.md` says that cross-model review is optional, only for an
+interactive session, and opt-in for each cycle. It must never be the default.
+The reference file says that it is preferred. An agent that opens the
+reference file can take cross-model review as the default, and that breaks
+the first safety property. The proposed text keeps the reason for a second
+model, and it defers to the body.
+
+**Alternatives.** Remove the paragraph, and let the body carry the rule
+alone. The next proposal replaces the whole file, and it includes this
+change.
+
+**Axis.** Effective for the model.
+
+### Replace the owner's own spawn commands with a general instruction
+
+**Original text.** `references/harness-spawns.md`, from the heading "From a
+Codex session" to the end. The file gives the owner's commands for pi with
+the model `kimi-coding/k3` and for Codex with the profile `sol-xhigh`. It
+names `~/.zshenv` and two files in `~/.codex/`. The snapshot marked the
+skill with the key `assumes-personal-setup: true`, and the cleanup removed
+that key.
+
+**Proposed text.** Option A replaces the whole file:
+
+```text
+# Starting the reviewer on each harness
+
+This file tells you how to start the fresh-context reviewer of step 3 on
+each harness. A harness is the program that runs the agent, such as Claude
+Code, Codex or pi.
+
+On every harness, start a fresh subagent through the harness's built-in
+subagent tool, and give it the adversarial prompt. Pass ARTIFACT and CONTRACT
+only.
+
+For a cross-model read, start a second harness headless on another model,
+with the same prompt. Keep the four safety properties of `SKILL.md`, step 3.
+Take the exact command, the model and the flags from your installed tool and
+your own configuration. They differ across tools, versions and machines.
+```
+
+The owner's commands move to the owner's own skills, outside the corpus,
+such as PersonalSkills. Option B keeps the file, with the previous proposal
+applied.
+
+**Reason.** Ravel ships this skill to every user. The commands work only with
+the owner's subscriptions, profiles and shell files. Another user who follows
+them gets an error, or a command for a model that they cannot use. The body
+already says to take the exact flags from the installed tool. Option A is
+the recommendation.
+
+**Cost.** The owner loses the commands from the shipped skill. A skill of the
+owner's own must carry them, and Ravel must deliver that skill to the owner's
+sessions.
+
+**Axis.** Good for its purpose.
+
+### Scope the rule on nested dispatch to the harness
+
+**Original text.** `SKILL.md`, section "Run this skill from the main session",
+the first item and the opening of the second:
+
+```text
+- **Do not list it in a subagent's own skills.** A subagent that reached step 3
+  would try to spawn another subagent. The harness forbids that nested
+  dispatch.
+- **If you apply it from inside a subagent**, prefer to tell the user that
+  doubt-driven development cannot run nested.
+```
+
+**Proposed text.**
+
+```text
+- **On a harness that forbids nested dispatch, do not list it in a subagent's
+  own skills.** A subagent that reached step 3 would try to spawn another
+  subagent, and the harness forbids that. Where the harness allows nested
+  dispatch, a subagent can apply the skill, within the depth that the harness
+  allows.
+- **Inside a subagent on a harness that forbids nested dispatch**, prefer to
+  tell the user that doubt-driven development cannot run nested.
+```
+
+**Reason.** The skill states as a fact for every harness that a subagent
+cannot spawn a subagent. The Claude Code note of the Superpowers skills in
+this session's skill directories says otherwise. It says that Claude Code
+supports nested subagents, three layers below the main conversation by
+default, and that `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` adjusts the depth.
+The cleanup did not read Claude Code's official documentation, so check the
+claim before you rely on it. On such a harness, the rule forces the degraded
+fallback where a real fresh-context review is possible.
+
+**Cost.** A subagent that applies the skill spends more of the depth that
+the harness allows. The heading "Run this skill from the main session" would
+need a scope too.
+
+**Alternatives.** Keep the rule for every harness, and change only its
+reason: the main session owns the decision. Or leave the text as it is.
+
+**Axis.** Good for its purpose.

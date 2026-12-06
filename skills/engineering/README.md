@@ -46,7 +46,7 @@ A craft skill is guidance that a session of any kind can use. No Grove mandate
 names it.
 
 `doubt-driven-development` has a section, "Composition with Grove", that yields
-to Grove's review allowance inside a Grove leaf. The doubt check below compares
+to Grove's review routing inside a Grove leaf. The doubt check below compares
 that section with Grove's text.
 
 ## Layout
@@ -87,6 +87,7 @@ proposed.
 | `docs/semantics/grove-prototype.md` | The record of the intended semantics of `grove-prototype` |
 | `docs/semantics/grove-review-prototype.md` | The record of the intended semantics of `grove-review-prototype` |
 | `docs/semantics/grove-integrate-review-prototype.md` | The record of the intended semantics of `grove-integrate-review-prototype` |
+| `docs/semantics/doubt-driven-development.md` | The record of the intended semantics of `doubt-driven-development` |
 | `docs/semantics/proposals.md` | The substantive changes to the engineering skills that the corpus review proposed, for the owner to decide |
 
 ## Install
