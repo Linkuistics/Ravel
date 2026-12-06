@@ -8,6 +8,27 @@ every proposal of this folder in one sitting, `research-decisions-k87`. A
 later step, `research-changes-k88`, applies the approved proposals and
 nothing else.
 
+The owner decided every proposal below on 6 December 2026, in the research
+sitting `research-decisions-k87`. Its running log holds each decision in the
+owner's words and the full text of each approved change. The owner approved
+each proposal and chose the recommended option of each. The sitting changed
+four texts before the owner approved them:
+
+- The split of a question that is too big for one session gained a sentence.
+  Every part adds to the one file that its kind writes.
+- The note for each case where the search found no primary source gained a
+  new label. It also gained a known item for each place that the search
+  looked in.
+- The three labels for the independence of an agreement became a record of
+  sources. The record names the sources that each survey gives, and it says
+  how far they are independent.
+- Three of the plain descriptions gained repairs. They restored "literature
+  and prior art" for `research-b` and the sense of "union" for the combining
+  skill. They also replaced "beside".
+
+The application `research-changes-k88` applied the approved changes. This
+file keeps the proposals as the cleanup wrote them.
+
 Each proposal gives four things:
 
 - **Original text:** the text as it stands, with its file.

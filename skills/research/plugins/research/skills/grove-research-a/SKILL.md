@@ -1,6 +1,6 @@
 ---
 name: grove-research-a
-description: The `research-a` session kind — a citation-disciplined, breadth-seeking literature and prior-art survey. Use when a grove mandate names this skill, or when running a `research-a` session in a grove working tree.
+description: The skill for a Grove `research-a` session. The session surveys the literature and the prior art on one question. Its survey cites its sources and looks for breadth. A `research-b` session can make a second survey of the same question. Use when the launch prompt names this skill, or when running a `research-a` session in a Grove working tree.
 harnesses: [any]
 ---
 

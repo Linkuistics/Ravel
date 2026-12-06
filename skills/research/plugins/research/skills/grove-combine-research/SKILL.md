@@ -1,6 +1,6 @@
 ---
 name: grove-combine-research
-description: The `combine-research` session kind — union two surveys' coverage into one research document, flag every disagreement, and carry the adversarial move neither survey can perform on itself. Use when a grove mandate names this skill, or when running a `combine-research` session in a grove working tree.
+description: The skill for a Grove `combine-research` session. The session merges everything that the two surveys of a research pair cover into one document, and it flags each disagreement between them. It counts an agreement as weak evidence unless the two surveys reached it through different primary sources. Use when the launch prompt names this skill, or when running a `combine-research` session in a Grove working tree.
 harnesses: [any]
 ---
 
@@ -31,8 +31,9 @@ session, it may still stop and ask a person, as the `grove` skill allows. It
 merges what the two surveys cover into one
 document, `docs/research/<slug>.md`. `<slug>` stands for the name that the
 leaves of the pair share. The path is the path of the two surveys without
-their suffixes `-a` and `-b`. The session flags every disagreement between the
-two surveys.
+their suffixes `-a` and `-b`. The session lists every disagreement between
+the two surveys in the combined document, with the evidence that each survey
+gives.
 
 ## Why this session challenges the surveys
 
@@ -47,4 +48,6 @@ independent confirmation.
 confirmation.** For each claim on which the two surveys agree, ask whether
 they reached it through *different* primary sources. If they cite the same
 blog post, or neither cites anything, that agreement is worth less than a
-disagreement.
+disagreement. Record the answer beside each agreed claim in the combined
+document. Name the sources that each survey gives for the claim, and say how
+far they are independent of each other.

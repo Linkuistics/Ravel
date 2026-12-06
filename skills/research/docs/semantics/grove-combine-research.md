@@ -6,12 +6,14 @@ is a session of the `combine-research` kind. A review compares each cleanup
 of the skill with this record. A change that would make the record false is
 substantive, and the owner decides it.
 
-The rules in this record are the rules of the original text, the snapshot
-that the section "Sources" names. The cleanup of `research-skills-k86` added
-an opening, two headings and explanations of Grove's names. It replaced some
-words with more explicit words. The section "Names that changed" lists each
-of them. The cleanup intends no change of rule. Its review, `review-impl` on
-the same handle, checks that claim against the snapshot.
+The record states the rules of the text after the application
+`research-changes-k88`. That text comes from the original, the snapshot that
+the section "Sources" names. The cleanup of `research-skills-k86` added an
+opening, two headings and explanations of Grove's names, and it changed no
+rule. The owner then decided the cleanup's proposals in the sitting
+`research-decisions-k87`, and the application applied the approved ones. The
+section "Changes that the owner approved" lists them. The section "Names that
+changed" gives the original name of each name that the cleanup changed.
 
 ## Sources
 
@@ -25,9 +27,10 @@ the same handle, checks that claim against the snapshot.
   that commit, and it says that the move to the pack changed the opening
   paragraph of each kind skill.
 - **Upstream.** The skill adapts no upstream prose.
-- **Changes before this cleanup.** The move from `packs/` to `skills/`
+- **Changes before the application.** The move from `packs/` to `skills/`
   renamed the file, and it changed no byte. Then `research-skills-k86`
-  converted the text by the writing rules, in its own commit.
+  converted the text by the writing rules, in its own commit, and cleaned it
+  up.
 - **Dependencies.** The skill loads the `grove` skill, Grove's common skill
   in `skills/looper`. It does not load `research-family`. The surveys that it
   merges follow that skill, whose record is `research-family.md`.
@@ -38,10 +41,14 @@ The skill makes a `combine-research` session merge the coverage of two
 surveys into one research document. The session flags every disagreement
 between the surveys. It also makes the one adversarial check that neither
 survey can make on itself. The description in the front matter says the
-same.
+same in plain words. It says that the session merges everything that the two
+surveys cover. It also says that the session counts an agreement as weak
+evidence unless the two surveys reached it through different primary
+sources.
 
-A session applies the skill when a Grove mandate names it, or when it runs a
-`combine-research` session in a Grove working tree.
+A session applies the skill when the launch prompt names it, or when it runs
+a `combine-research` session in a Grove working tree. The original said "a
+grove mandate" for the launch prompt.
 
 ## What the skill makes the agent do
 
@@ -57,12 +64,16 @@ A session applies the skill when a Grove mandate names it, or when it runs a
 - It writes the union of the two surveys' coverage to
   `docs/research/<slug>.md`. The original calls that path "unadorned": it has
   no `-a` or `-b` suffix.
-- It flags every disagreement between the two surveys.
+- It lists every disagreement between the two surveys in the combined
+  document, with the evidence that each survey gives.
 - It carries the adversarial move. For each claim on which the surveys agree,
   it asks whether they reached the claim through different primary sources.
 - It treats agreement without independent primary sources as a red flag, not
   as a confirmation. When both surveys cite the same blog post, or neither
   cites anything, that agreement is worth less than a disagreement.
+- It records the answer beside each agreed claim in the combined document. It
+  names the sources that each survey gives for the claim, and it says how far
+  they are independent of each other.
 
 ## What the skill forbids
 
@@ -75,12 +86,12 @@ A session applies the skill when a Grove mandate names it, or when it runs a
 
 ## What the skill leaves the agent free to do
 
-- The skill sets no form for the combined document.
-- It does not say where the session records a disagreement, or the answer to
-  its question about independent sources. The section "Open points" names
-  this gap.
-- It does not say how the session settles a disagreement. It asks only for a
-  flag.
+- The skill sets no form for the combined document, beyond the list of
+  disagreements and the record beside each agreed claim. It does not say
+  whether the record is a section of its own or a note at each claim.
+- It sets no labels for how far the sources are independent.
+- It does not say how the session settles a disagreement. It asks only that
+  the session lists it with the evidence of each survey.
 - Like every Grove session, the session may stop and ask a person. The
   original mark "AFK" does not forbid that. Grove's glossary in
   `looper/CONTEXT.md` says that the mark predicts the usual path and does not
@@ -94,6 +105,21 @@ A session applies the skill when a Grove mandate names it, or when it runs a
   purely confirmatory merge then raises confidence exactly where it should
   lower it. The original calls the result "a correlated error laundered as
   corroboration".
+
+## Changes that the owner approved
+
+The owner approved two changes on 6 December 2026. The running log of
+`research-decisions-k87` holds each decision in the owner's words.
+
+1. The session lists every disagreement in the combined document, with the
+   evidence that each survey gives. The original said only "flag every
+   disagreement". The session also records, beside each agreed claim, the
+   sources that each survey gives and how far they are independent. The
+   original asked the question and did not say that the session keeps the
+   answer.
+2. The description in the front matter says what the session does, in plain
+   words. The original used "union", "the adversarial move" and "a grove
+   mandate".
 
 ## Names that changed
 
@@ -121,21 +147,15 @@ skill. It still comes before the kind's own rules.
 
 ## Open points
 
-- **Where the checks go.** The skill makes the session ask, for each agreed
-  claim, whether the sources are independent. It does not say that the
-  session records the answer, or where it flags a disagreement. Each combined
-  document in this repository records both, each in a section of its own.
-  Examples are `launcher/docs/research/harness-delivery.md` and
-  `looper/docs/research/specification-capture.md`. Proposal 5 of
-  `proposals.md` writes that practice into the skill.
-- **The description.** The description in the front matter uses "union",
-  "the adversarial move" and "a grove mandate". Proposal 1 gives a plain
-  description.
+The owner's decisions closed the two open points of the cleanup: where the
+checks go, and the description. No open point remains.
 
 ## Pinned wording
 
 The folder's conformance manifest, `plugins/research/conformance/rules.tsv`,
-owns two rules of this skill. They are
-`agreement-without-independent-primary-sourcing-is-a-red-flag` and
-`combine-writes-the-union`. No row pins a phrase, so the cleanup changed no
-row.
+owns three rules of this skill. They are
+`agreement-without-independent-primary-sourcing-is-a-red-flag`,
+`combine-records-the-sources-of-each-agreement` and
+`combine-writes-the-union`. The application added the row
+`combine-records-the-sources-of-each-agreement`. No row pins a phrase, so no
+reworded statement changed a row.

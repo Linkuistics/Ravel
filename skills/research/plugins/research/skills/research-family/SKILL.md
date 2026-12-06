@@ -1,6 +1,6 @@
 ---
 name: research-family
-description: The procedure that the research-a and research-b session kinds share — what a survey owes and what the pair owes each other. Use when the grove-research-a or grove-research-b skill directs you here.
+description: The procedure that the research-a and research-b session kinds share. It states what each survey must contain, how the two surveys of a pair relate, and which file each kind writes. Use when the grove-research-a or grove-research-b skill directs you here.
 harnesses: [any]
 ---
 
@@ -21,8 +21,10 @@ a leaf runs, and each kind has its own skill. Two leaves of the kinds
 
 Both kinds normally run without a human. Like every Grove session, a session
 of either kind may still stop and ask a person, as the `grove` skill allows.
-A research session does not interview a human, and it does not add leaves to
-the task tree.
+A research session does not interview a human. It does not create leaves for
+new work that it finds. When its question proves too big for one session, it
+decomposes its own leaf, as Grove's common skill directs. Every part adds to
+the one file that its kind writes.
 
 The two kinds follow one discipline. They differ only in what the owner's
 configuration starts for each kind, such as the harness and the model. So a
@@ -40,10 +42,13 @@ single survey that needs no second body of knowledge is a `research-a` leaf.
   what is still readable? Readability without the tool is the cheapest
   property to require, and it reveals the most. It separates the designs that
   can be borrowed from the designs that cannot.
-- **A note where the search found nothing.** "No primary source found" is a
-  finding. The absence tells a reader how much confidence a claim deserves.
-  The note also stops a later reader from running the same fruitless search
-  again.
+- **A note for each case where the search found no primary source.** "No
+  primary source found" is a finding. Name the places that the search looked
+  in and the terms that it used. For each place, also name a known item that
+  the same search method found there. Those items show that the search could
+  find a match. The absence tells a reader how much confidence a claim
+  deserves. With the places and the terms, the note also stops a later reader
+  from running the same fruitless search again.
 
 ## How the two surveys of a pair relate
 
@@ -58,6 +63,12 @@ breadth that the pair pays for. It also pulls the second survey toward the way
 that the first survey framed the question. Both researchers look for breadth.
 The challenge of the surveys' claims belongs to the session that combines
 them, of the kind `combine-research`.
+
+**Each researcher builds its survey from its own search.** Do not open the
+other survey's file, even when it is already in the working tree. This rule
+also holds for a `-b` survey that a later leaf adds after the `-a` survey
+exists. A survey that starts from the other survey takes on its frame and its
+sources. The pair then loses its breadth.
 
 **The kind decides the file that you write.** The two leaves of a pair have
 the same name, which the paths below show as `<slug>`. Without this rule, each

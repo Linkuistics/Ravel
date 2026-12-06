@@ -9,9 +9,9 @@ loads.
 
 | Kind | Skill | Purpose |
 | --- | --- | --- |
-| `research-a` | `grove-research-a` | One half of a citation-disciplined survey of literature and prior art |
-| `research-b` | `grove-research-b` | The other half of the survey pair, with the same brief |
-| `combine-research` | `grove-combine-research` | Unites the two surveys and flags each disagreement |
+| `research-a` | `grove-research-a` | Surveys the literature and the prior art on one question, with a source for each claim |
+| `research-b` | `grove-research-b` | Writes a second survey of the same question, from the same task text |
+| `combine-research` | `grove-combine-research` | Merges everything that the two surveys cover into one document, and flags each disagreement |
 
 The `research-family` skill holds the procedure that `research-a` and
 `research-b` share. It is not a kind. Each half loads it after Grove's `grove`
@@ -41,7 +41,7 @@ proposed.
 | `docs/semantics/grove-research-a.md` | The record of the intended semantics of `grove-research-a` |
 | `docs/semantics/grove-research-b.md` | The record of the intended semantics of `grove-research-b` |
 | `docs/semantics/grove-combine-research.md` | The record of the intended semantics of `grove-combine-research` |
-| `docs/semantics/proposals.md` | The substantive changes to the research skills that the corpus review proposed, for the owner's decision |
+| `docs/semantics/proposals.md` | The substantive changes to the research skills that the corpus review proposed, which the owner decided |
 
 ## Install
 

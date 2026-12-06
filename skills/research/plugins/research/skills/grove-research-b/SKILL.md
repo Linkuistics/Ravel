@@ -1,6 +1,6 @@
 ---
 name: grove-research-b
-description: The `research-b` session kind — a citation-disciplined, breadth-seeking literature and prior-art survey. Use when a grove mandate names this skill, or when running a `research-b` session in a grove working tree.
+description: The skill for a Grove `research-b` session. The session surveys the literature and the prior art on the same question as a `research-a` session, from the same task text. It writes a second survey, which cites its sources and looks for breadth. Use when the launch prompt names this skill, or when running a `research-b` session in a Grove working tree.
 harnesses: [any]
 ---
 

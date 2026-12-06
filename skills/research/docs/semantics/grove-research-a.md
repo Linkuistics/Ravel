@@ -6,12 +6,13 @@ is a session of the `research-a` kind. A review compares each cleanup of
 the skill with this record. A change that would make the record false is
 substantive, and the owner decides it.
 
-The rules in this record are the rules of the original text, the snapshot
-that the section "Sources" names. The cleanup of `research-skills-k86` added
-an opening and explanations of Grove's names. The section "Names that
-changed" lists each name that it replaced. The cleanup intends no change of
-rule. Its review, `review-impl` on the same handle, checks that claim against
-the snapshot.
+The record states the rules of the text after the application
+`research-changes-k88`. That text comes from the original, the snapshot that
+the section "Sources" names. The cleanup of `research-skills-k86` added an
+opening and explanations of Grove's names, and it changed no rule. The
+section "Names that changed" lists each name that it replaced. The owner then
+approved one change for this skill, a plain description. The section
+"Changes that the owner approved" states it.
 
 ## Sources
 
@@ -24,9 +25,10 @@ the snapshot.
   `README.md` names that commit, and it says that the move to the pack
   changed the opening paragraph of each kind skill.
 - **Upstream.** The skill adapts no upstream prose.
-- **Changes before this cleanup.** The move from `packs/` to `skills/`
+- **Changes before the application.** The move from `packs/` to `skills/`
   renamed the file, and it changed no byte. Then `research-skills-k86`
-  converted the text by the writing rules, in its own commit.
+  converted the text by the writing rules, in its own commit, and cleaned it
+  up.
 - **Dependencies.** The skill loads the `grove` skill, Grove's common skill
   in `skills/looper`. Then it loads the `research-family` skill of this
   folder, which holds the kind's procedure. Its record is
@@ -36,10 +38,12 @@ the snapshot.
 
 The skill makes a `research-a` session survey the literature and the
 prior art on one question. The survey cites its sources, and it seeks
-breadth. The description in the front matter says the same.
+breadth. The description in the front matter says the same. It adds that a
+`research-b` session can make a second survey of the same question.
 
-A session applies the skill when a Grove mandate names it, or when it runs a
-`research-a` session in a Grove working tree.
+A session applies the skill when the launch prompt names it, or when it runs
+a `research-a` session in a Grove working tree. The original said "a grove
+mandate" for the launch prompt.
 
 ## What the skill makes the agent do
 
@@ -72,6 +76,14 @@ The skill leaves nothing open beyond the family procedure.
 The two research kinds are one family with one procedure, so one skill states
 it and this skill only points to it.
 
+## Changes that the owner approved
+
+The owner approved one change on 6 December 2026, in the sitting
+`research-decisions-k87`. Its running log holds the decision in the owner's
+words. The description in the front matter now says what the session does,
+in plain words. The original used "citation-disciplined" and
+"breadth-seeking", and it named "a grove mandate".
+
 ## Names that changed
 
 The cleanup replaced these words with more explicit words, by the owner's
@@ -94,10 +106,8 @@ The cleanup kept the names that Grove's core uses in its commands, such as
 
 ## Open points
 
-The description in the front matter uses "citation-disciplined" and
-"breadth-seeking", and it names "a grove mandate". Proposal 1 of
-`proposals.md` gives a plain description. The family procedure has its own
-open points, in `research-family.md`.
+The owner's decision closed the open point of the cleanup, the description.
+The family procedure has its own open points, in `research-family.md`.
 
 ## Pinned wording
 

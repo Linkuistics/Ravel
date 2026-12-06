@@ -8,9 +8,11 @@
 # Each owner is a file that this pack ships. A rule ID is unique across this
 # manifest and every manifest that a run supplies.
 agreement-without-independent-primary-sourcing-is-a-red-flag	grove-combine-research/SKILL.md	B+S	static({combine-research})	
+combine-records-the-sources-of-each-agreement	grove-combine-research/SKILL.md	B	static({combine-research})	
 combine-writes-the-union	grove-combine-research/SKILL.md	B	static({combine-research})	
 both-researchers-get-one-brief	research-family/SKILL.md	B	static({research-a,research-b})	
 citation-per-failure-mode-claim	research-family/SKILL.md	B	static({research-a,research-b})	
+each-researcher-builds-from-its-own-search	research-family/SKILL.md	B	static({research-a,research-b})	
 research-output-path-per-kind	research-family/SKILL.md	B	static({research-a,research-b})	
 researchers-are-not-adversarial	research-family/SKILL.md	B	static({research-a,research-b})	
 silence-is-a-finding	research-family/SKILL.md	B	static({research-a,research-b})	
