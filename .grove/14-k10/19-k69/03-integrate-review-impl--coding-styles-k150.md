@@ -16,7 +16,7 @@ threshold. Settle this review chain before the engineering sitting.
   under `packs/engineering/plugins/engineering/`.
 - The engineering brief and inherited cleanup protocol govern policy
   changes. The sitting `engineering-decisions-k92` owns the owner's
-  decisions; `engineering-changes-k93` applies the approved proposals.
+  decisions. `engineering-changes-k93` applies the approved proposals.
 - Grove's common `references/integrate-review.md` owns classification,
   acceptance, trade-offs and the boundary of this integration.
 
