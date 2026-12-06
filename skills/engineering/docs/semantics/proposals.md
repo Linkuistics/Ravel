@@ -561,3 +561,197 @@ the doubt step for what the agent decides.
 instructions that the user already settled. Or leave the text as it is.
 
 **Axis.** Clear for a person, and effective for the model.
+
+## simplify-project
+
+The cleanup of `project-tools-k91` wrote the proposals in this section and
+the next. Each path in this section is relative to `craft/simplify-project/`.
+
+### Say who approves a change of the contract
+
+**Original text.** `SKILL.md`, "Design the target state", the fifth item:
+
+```text
+- Every approved observable difference.
+```
+
+`SKILL.md`, "Prove the result", the first condition of completion:
+
+```text
+- Every contract difference has approval.
+```
+
+**Proposed text.**
+
+```text
+- Every observable difference that the contract owner approved.
+```
+
+```text
+- The contract owner approved every contract difference.
+```
+
+**Reason.** The skill names an authorised contract owner for the condition of
+a deletion. It also warns that the requester may lack that authority. But it
+does not say who approves an observable difference. An agent can take the
+request, or its own judgement, as the approval.
+
+The proposed text names the same owner in both places. The record of intended
+semantics would change, because the rule then names the approver.
+
+**Alternatives.** Accept the approval of the requester or of the contract
+owner. Or leave the text as it is.
+
+**Axis.** Effective for the model, and good for its purpose.
+
+### A plain description for simplify-project
+
+**Original text.** The description in the front matter of `SKILL.md`. The
+conversion split it into sentences, and the cleanup did not change it.
+
+```text
+Contract-preserving project simplification. Consolidate current-state documentation, and delete proven-dead code and artifacts. Shrink the dependency and directory surface, and reconcile every consumer. Use it on a mature repository that accumulated duplicate docs, historical plans, stale experiments or compatibility scaffolding. Use it also for structure that no longer earns its maintenance cost.
+```
+
+**Proposed text.**
+
+```text
+Simplify a mature repository, and keep every behaviour that its consumers rely on. Consolidate current documentation, and delete code and artifacts that are proven dead. Reduce the dependencies and directories, and make every consumer agree with the change. Use it on a repository that accumulated duplicate docs, historical plans, stale experiments or compatibility scaffolding. Use it also for structure that costs more to maintain than it gives.
+```
+
+**Reason.** A harness shows the description when it lists the skills. A
+person and a model read it to decide whether the skill applies. The cleaned-up
+body states the contract as what a consumer can observe and rely on. The
+proposed description uses those words. Question 9 of `review-method-k29`
+counts a changed description as substantive.
+
+This table sets each old phrase beside its replacement.
+
+| Old phrase | New phrase | What the old phrase says and the new one does not |
+|---|---|---|
+| "Contract-preserving project simplification" | "Simplify a mature repository, and keep every behaviour that its consumers rely on" | The word "contract". The body explains it in the same words |
+| "current-state documentation" | "current documentation" | Nothing |
+| "proven-dead" | "proven dead" | Nothing |
+| "Shrink the dependency and directory surface" | "Reduce the dependencies and directories" | Nothing |
+| "reconcile every consumer" | "make every consumer agree with the change" | Nothing |
+| "a mature repository" | "a mature repository", in the first sentence | Nothing |
+| "no longer earns its maintenance cost" | "costs more to maintain than it gives" | Nothing |
+
+**Axis.** Clear for a person.
+
+## using-codebase-memory
+
+Each path in this section is relative to `craft/using-codebase-memory/`.
+
+### A plain description for using-codebase-memory
+
+**Original text.** The description in the front matter of `SKILL.md`. The
+conversion split it into sentences, and the cleanup did not change it.
+
+```text
+Query a codebase knowledge graph from any shell through the codebase-memory-mcp CLI, with search_graph, query_graph (Cypher), trace_path and get_code_snippet. The skill also covers the silent failure modes that make its output lie. Use it to find symbols by pattern, or to trace callers or callees. Use it to assess the blast radius of a change, or to hunt dead code or high fan-in. Use it to compose several graph queries into one answer, or in a harness that has no MCP.
+```
+
+**Proposed text.**
+
+```text
+Query a knowledge graph of a codebase from any shell, through the command line of codebase-memory-mcp. Search for symbols, run Cypher queries, trace callers and callees, and read the source of a symbol. The tools are search_graph, query_graph, trace_path and get_code_snippet. The skill also covers the silent failures that make a well-formed answer wrong. Use it to find symbols by pattern, or to trace callers or callees. Use it to assess what a change affects, or to find dead code or symbols with many callers. Use it to compose several graph queries into one answer, or in a harness that has no MCP.
+```
+
+**Reason.** The original names four tools before it says what they do. It
+also uses two metaphors, "make its output lie" and "blast radius". The
+proposed text says what each tool does, and it keeps the names, because a
+person or a model can match a tool name. Question 9 of `review-method-k29`
+counts a changed description as substantive.
+
+This table sets each old phrase beside its replacement.
+
+| Old phrase | New phrase | What the old phrase says and the new one does not |
+|---|---|---|
+| "a codebase knowledge graph" | "a knowledge graph of a codebase" | Nothing |
+| "the codebase-memory-mcp CLI" | "the command line of codebase-memory-mcp" | Nothing |
+| "with search_graph, query_graph (Cypher), trace_path and get_code_snippet" | "Search for symbols, run Cypher queries, trace callers and callees, and read the source of a symbol", then the four names | Nothing |
+| "the silent failure modes that make its output lie" | "the silent failures that make a well-formed answer wrong" | Nothing |
+| "the blast radius of a change" | "what a change affects" | The image of effects that spread outward. "What a change affects" includes the indirect effects, but it does not stress them |
+| "hunt dead code or high fan-in" | "find dead code or symbols with many callers" | Nothing |
+
+**Axis.** Clear for a person.
+
+### Check the behaviour notes against the current release
+
+**Original text.** `SKILL.md`, the note under the opening:
+
+```text
+> The behaviour was checked against `codebase-memory-mcp 0.8.1`. On a newer
+> build, check the stream and truncation rules again before you trust a script
+> to them.
+```
+
+`references/reading-the-graph.md`, the second paragraph after the opening:
+
+```text
+The behaviour was checked against `codebase-memory-mcp 0.8.1`.
+```
+
+Both files also say "fourteen tools", and the reference file lists them.
+
+**Proposed text.** None yet. A later `impl` session would check each rule of
+both files against the current release. The rule of `grove-impl` on a
+version-dependent claim governs that check. The session would then name that
+release in both notes, and it would change the table of tools and each rule
+that changed.
+
+**Reason.** On 6 December 2026, the installed release was 0.10.6. That
+session's tool list had a fifteenth tool, `check_index_coverage`. The text is
+true of 0.8.1, and it tells the agent to check the rules again on a newer
+build. So each session that applies the skill must check the rules itself, or
+trust rules that may have changed. One check in the repository serves every
+later session.
+
+**Cost.** One session, with the program installed and an indexed codebase.
+The numbers of the examples come from one measured codebase. A new check
+gives new numbers, so the examples change too.
+
+**Alternatives.** Keep the note on 0.8.1, which tells each agent to check the
+rules again.
+
+**Axis.** Effective for the model, and good for its purpose.
+
+### Say that a loop always uses the wrapper
+
+**Original text.** `SKILL.md`, "Invoking the CLI", the paragraph after the
+wrapper:
+
+```text
+Read that stderr, and do not discard it. For an unknown project, it carries
+`hint` and the full `available_projects` list. Use a blanket `2>/dev/null` only
+after you know that a call works.
+```
+
+`references/reading-the-graph.md`, "Compose across tools, not within one":
+
+```text
+Use the
+`cm` wrapper from `SKILL.md`, never a blanket `2>/dev/null`.
+```
+
+**Proposed text.** For `SKILL.md`:
+
+```text
+Read that stderr, and do not discard it. For an unknown project, it carries
+`hint` and the full `available_projects` list. Use a blanket `2>/dev/null` only
+after you know that a call works, and never inside a loop. In a loop, call
+every tool through `cm`.
+```
+
+**Reason.** The two files give two rules for one case: a call that is known
+to work, inside a loop. `SKILL.md` allows a blanket `2>/dev/null` there, and
+the reference file forbids it. A loop is where a failed call does the most
+damage, because it becomes one fewer row of a plausible answer. The proposed
+text puts the stricter rule in `SKILL.md` too, so that both files agree.
+
+**Alternatives.** Let the rule of `SKILL.md` win. The "never" of the reference
+file then covers only a call that is not yet known to work. Or leave the text
+as it is.
+
+**Axis.** Clear for a person, and effective for the model.

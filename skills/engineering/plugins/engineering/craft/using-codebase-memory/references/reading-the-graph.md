@@ -1,10 +1,13 @@
-# Reading the graph without being lied to
+# Reading graph answers that can mislead
 
 The calling mechanics — which surface, the `project` parameter, `jq -n` argument
 building, and the `cm` guard wrapper — are in `using-codebase-memory`'s
-`SKILL.md`. This file is what stands between a well-formed response and a wrong
-answer. The examples assume that `P` holds the project name and that `cm` is
-defined.
+`SKILL.md`. This file shows how a well-formed response can still give a wrong
+answer, and how to detect each case. The examples assume that `P` holds the
+project name and that the wrapper function `cm` of `SKILL.md` is defined.
+
+The counts in this file come from one indexed codebase, the measured codebase.
+Its graph has about 23,000 nodes.
 
 The behaviour was checked against `codebase-memory-mcp 0.8.1`.
 
@@ -17,9 +20,9 @@ The behaviour was checked against `codebase-memory-mcp 0.8.1`.
 | `index_status` | `{project, nodes, edges, status}` |
 | `detect_changes` | files changed since the index, and the symbols they touch |
 | `delete_project` | drop an index |
-| `search_graph` | find symbols — the workhorse |
+| `search_graph` | find symbols — the main search tool |
 | `search_code` | text search over the corpus (results under `total_results`) |
-| `query_graph` | Cypher, with aggregation and `ORDER BY` |
+| `query_graph` | Cypher, the query language of the graph, with aggregation and `ORDER BY` |
 | `trace_path` | callers, callees, data flow, cross-service |
 | `get_code_snippet` | a symbol's `source` plus its metrics, by `qualified_name` |
 | `get_graph_schema` | node labels, their properties, and edge types with counts |
@@ -27,7 +30,7 @@ The behaviour was checked against `codebase-memory-mcp 0.8.1`.
 | `manage_adr` | decision records held in the graph |
 | `ingest_traces` | accepts runtime traces — see below before relying on it |
 
-`ingest_traces` does **not** currently change the graph. It accepts a payload and
+In version 0.8.1, `ingest_traces` does **not** change the graph. It accepts a payload and
 says so: `{"status":"accepted", "traces_received":0, "note": "Runtime edge
 creation from traces not yet implemented"}`. Read the `note`. `status: "accepted"`
 alone reads like success.
@@ -41,10 +44,12 @@ alone reads like success.
 
 `search_graph` selects rows in three ways:
 
-- `query`: BM25 full-text search, which splits camelCase. It is best for
+- `query`: full-text search, ranked by BM25, a standard ranking of text
+  matches. It splits camelCase names into words, and it is best for
   natural-language discovery.
 - `name_pattern` and `qn_pattern`: a regex over the name or the qualified name.
-- `semantic_query`: an **array** of keywords, for vector search.
+- `semantic_query`: an **array** of keywords, for vector search, which matches
+  by meaning.
 
 `label`, `file_pattern`, `min_degree` and `max_degree` narrow the selection.
 
@@ -89,10 +94,13 @@ tell you which". When the exact set matters, count it in Cypher.
 
 ## Degree filters are not directional
 
-`min_degree` gates on **total** degree, `in_degree + out_degree`. When you add
+A node's degree is its number of edges. Its in-degree counts the edges that
+point to it, and its out-degree counts the edges that leave it.
+
+`min_degree` filters on **total** degree, `in_degree + out_degree`. When you add
 `relationship` and `direction`, the filter does not become directional. Those
 two narrow the candidate set by whether a node takes part in that edge type at
-all. At `min_degree:10` on a graph of 23k nodes, they removed 2 rows out of
+all. At `min_degree:10` on the measured codebase, they removed 2 rows out of
 2460.
 
 ```bash
@@ -101,8 +109,9 @@ cm search_graph "$(jq -nc --arg p "$P" '{project:$p, label:"Function", min_degre
 # in=0 out=11 above_pane_sets_autoscroll_up   <- in_degree 0, past a min_degree of 10
 ```
 
-Exactly half the rows that filter returned on the fixture had `in_degree: 0`. So
-"find high fan-in functions" is not a `search_graph` call. It is a Cypher query.
+Exactly half the rows that filter returned on the measured codebase had
+`in_degree: 0`. So "find high fan-in functions", the functions with many
+callers, is not a `search_graph` call. It is a Cypher query.
 
 `in_degree` also counts **every** edge type, not just `CALLS` — `USAGE`,
 `DEFINES`, `DECORATES` and a dozen more all contribute (`get_graph_schema` lists
@@ -115,12 +124,12 @@ them with counts). A symbol with `in_degree: 40` whose inbound edges are all
 to none of them. You get an empty `callers` array and exit `0`, which reads
 exactly like "nothing calls this". Check `total` from `search_graph` before you
 trust a bare name. Pass the `qualified_name` instead, because `trace_path`
-accepts one. On the fixture, the same query then returned 67 callers instead of
+accepts one. On the measured codebase, the same query then returned 67 callers instead of
 0.
 
 Two more `trace_path` defaults shape the answer. First, `include_tests` is
 **false**, so the tool drops callers in test files. On a symbol that tests call
-heavily, that is most of its callers. One fixture symbol reports **1** caller by
+heavily, that is most of its callers. One symbol of the measured codebase reports **1** caller by
 default and **100** with `include_tests: true`. Nothing but the flag tells
 "barely used" from "used everywhere in the suite". Second, the response key
 follows the direction: `callers` for `inbound`, and `callees` for `outbound`.
@@ -158,7 +167,7 @@ cy "MATCH (f:Function)<-[:CALLS]-() WHERE f.qualified_name = '$QN' RETURN count(
 # [["123"]]   <- the true count
 ```
 
-Every high-fan-in symbol on the fixture returns exactly `10` in the first form.
+Every high-fan-in symbol of the measured codebase returns exactly `10` in the first form.
 There is no `has_more`, and `total` counts the rows *returned*, so the response
 looks complete. Worse, the two forms **agree** whenever the true result is under
 10. So the first form passes every small test case, and it is wrong on every
@@ -167,15 +176,16 @@ worth remembering: always write `WHERE`.
 
 ## Compose across tools, not within one
 
-Cypher covers everything that one query can express. Bash earns its place for
-the shape that Cypher cannot reach: **fanning a second tool over the first
-tool's results**. Each intermediate result stays in the shell instead of
-passing through the conversation. A loop is also where the silent-failure trap
-does the most damage. A failed call contributes nothing to stdout, so the loop
+Cypher covers everything that one query can express. Bash serves the one shape
+of question that Cypher cannot express: **running a second tool on each result
+of the first tool**. Each intermediate result stays in the shell instead of
+passing through the conversation. A loop is also where a silent failure does
+the most damage. A failed call contributes nothing to stdout, so the loop
 iterates fewer times, and the output looks like a smaller true answer. Use the
 `cm` wrapper from `SKILL.md`, never a blanket `2>/dev/null`.
 
-Disambiguate, then trace — the two-step that turns a name into real callers:
+First find each symbol that has the name, then trace each one. These two steps
+turn a name into its real callers:
 
 ```bash
 cm search_graph "$(jq -nc --arg p "$P" '{project:$p, label:"Function", name_pattern:"^wait_for_socket$"}')" \
@@ -187,8 +197,8 @@ cm search_graph "$(jq -nc --arg p "$P" '{project:$p, label:"Function", name_patt
     done
 ```
 
-Rank in Cypher, then pull each hit's source — one script instead of a round-trip
-per symbol:
+Rank in Cypher, then get the source of each hit. One script does this, instead
+of one turn of the conversation for each symbol:
 
 ```bash
 cm query_graph "$(jq -nc --arg p "$P" '{project:$p, query:

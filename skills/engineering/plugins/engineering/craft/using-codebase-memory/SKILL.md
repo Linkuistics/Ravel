@@ -6,11 +6,23 @@ harnesses: [any]
 
 # Using codebase-memory from the shell
 
-`codebase-memory-mcp` indexes a codebase into a knowledge graph. It serves
-fourteen tools in two ways: over MCP, and over a CLI. The tool set is
-identical. Only the calling convention differs. The CLI reaches every harness
-that has a shell. With it, one question becomes one script instead of a round
-trip for each call.
+This skill makes an agent query a graph of a codebase through the program
+`codebase-memory-mcp`. It also makes the agent read each answer without
+trusting one that is silently wrong. Apply it to find symbols, to trace callers
+or callees, or to measure what a change affects. Apply it to find dead code or
+functions with many callers. Apply it also to combine several queries in one
+answer, or in a harness that has no MCP.
+
+`codebase-memory-mcp` indexes a codebase into a knowledge graph: a database of
+the code's symbols, such as functions, and the relations between them, such as
+calls. It serves fourteen tools in two ways: over MCP, and over a command line
+interface (CLI). MCP, the Model Context Protocol, lets a harness call the tools
+of a server directly. A harness is the program that runs the agent, such as
+Claude Code.
+
+The tool set is identical on both. Only the calling convention differs. The
+CLI reaches every harness that has a shell. With it, one question becomes one
+script, instead of one turn of the conversation for each call.
 
 > The behaviour was checked against `codebase-memory-mcp 0.8.1`. On a newer
 > build, check the stream and truncation rules again before you trust a script
@@ -22,11 +34,12 @@ corrupt an *answer* are all silent. A truncated page, an ignored filter, an
 unresolved name and a capped traversal all return well-formed JSON and exit
 `0`. Each one reads exactly like a smaller true answer. (A call that fails
 outright is loud: empty stdout, an error on stderr and exit `1`. Guard for it
-as the sections below show.)
+as "Guard every call" below shows.)
 
 That file carries the fourteen tools and the search modes, and it says which
 modes silently override the others. It also carries the two truncation caps,
-the Cypher rules and how to compose several calls into one script.
+of `search_graph` and of `trace_path`. It gives the rules for Cypher, the query
+language of the graph, and how to compose several calls into one script.
 
 ## Which surface to use
 
@@ -37,7 +50,8 @@ batch calls, or when those tools are not available.
 In Claude Code, MCP tools are [deferred by default][toolsearch]. A deferred tool
 is absent from the base tool list until you load it. So an absent
 `mcp__codebase-memory-mcp__*` tool means "not yet loaded", not "server not
-running". Load what you need first:
+running". Load what you need first, with Claude Code's tool `ToolSearch`. This
+call loads two of the tools:
 
     ToolSearch("select:mcp__codebase-memory-mcp__search_graph,mcp__codebase-memory-mcp__trace_path")
 
@@ -78,7 +92,8 @@ unindexed project *or* a quoting mistake.
 **Guard every call.** On failure, stdout is empty, the error goes to stderr and
 the exit status is `1`. So a bare `| jq` sees nothing, and it reports the exit
 `0` of `jq` itself. In a loop, a failed call then becomes one fewer row of a
-plausible answer. Two lines fix this for a whole script:
+plausible answer. Two additions fix this for a whole script: `set -o pipefail`,
+and a wrapper function `cm` for every call:
 
 ```bash
 set -o pipefail
@@ -107,7 +122,7 @@ codebase-memory-mcp cli index_repository "$(jq -nc --arg r "$PWD" '{repo_path:$r
   | jq -c '{project, status, nodes, edges, excluded: .excluded.dirs}'
 ```
 
-Or fall back to Grep. Say which of the two you did.
+Or fall back to a text search with Grep. Say which of the two you did.
 
 The `fast` mode skips similarity and semantic edges, and it filters the file
 set. Where it dropped directories, it names them under `excluded`. Check those

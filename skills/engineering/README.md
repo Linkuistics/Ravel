@@ -88,6 +88,8 @@ proposed.
 | `docs/semantics/grove-review-prototype.md` | The record of the intended semantics of `grove-review-prototype` |
 | `docs/semantics/grove-integrate-review-prototype.md` | The record of the intended semantics of `grove-integrate-review-prototype` |
 | `docs/semantics/doubt-driven-development.md` | The record of the intended semantics of `doubt-driven-development` |
+| `docs/semantics/simplify-project.md` | The record of the intended semantics of `simplify-project` |
+| `docs/semantics/using-codebase-memory.md` | The record of the intended semantics of `using-codebase-memory` |
 | `docs/semantics/proposals.md` | The substantive changes to the engineering skills that the corpus review proposed, for the owner to decide |
 
 ## Install
