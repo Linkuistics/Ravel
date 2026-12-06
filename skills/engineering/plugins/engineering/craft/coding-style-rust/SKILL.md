@@ -7,34 +7,34 @@ paths: "**/*.rs"
 
 # Rust Coding Style Guidelines
 
-**The repo's own configuration wins.** `rustfmt.toml`, `clippy.toml`, the workspace `Cargo.toml`, `.editorconfig`, and the lint flags CI actually runs are the authority wherever they exist. What follows is the default for a repo that has not decided.
+**The repository's own configuration wins.** `rustfmt.toml`, `clippy.toml`, the workspace `Cargo.toml`, `.editorconfig`, and the lint flags CI actually runs are the authority wherever they exist. What follows is the default for a repository that has not decided.
 
 ## Formatting (rustfmt)
 - **Edition:** 2021
-- **Import Grouping:** Group imports as StdExternalCrate (stdlib, external crates, then local)
+- **Import Grouping:** Group imports as StdExternalCrate (the standard library, external crates, then local modules)
 - **Import Granularity:** Crate level (merge imports from the same crate)
-- **Field Init Shorthand:** Always use field init shorthand when variable name matches field name
+- **Field Init Shorthand:** Always use field init shorthand when a variable name matches the field name
 
 ### Function Parameters
 - **Maximum arguments:** 20 parameters
-- If approaching this limit, consider refactoring into a configuration struct
+- When a function approaches this limit, consider refactoring its parameters into a configuration struct
 
 ## Error Handling
-- Use `thiserror` (`#[derive(Error)]`) for library error types; `anyhow` for application-level handling
-- Return `Result` for fallible functions; avoid `unwrap`/`expect`/`panic!` in production code
+- Use `thiserror` (`#[derive(Error)]`) for library error types. Use `anyhow` for application-level handling
+- Return `Result` for fallible functions. Avoid `unwrap`, `expect` and `panic!` in production code
 - Propagate with the `?` operator
 - Make error messages descriptive and actionable, carrying enough context to debug
 
 ## Async Code
-- Use Tokio runtime
+- Use the Tokio runtime
 - Prefer bounded channels over unbounded
 - Avoid blocking operations in async contexts
 
 ## Testing
-- **Write the test first.** A new behaviour or a bugfix starts as a failing test; implement until it passes.
-- Unit tests in a `#[cfg(test)] mod tests` beside the code; integration tests under `tests/`
+- **Write the test first.** A new behaviour or a bug fix starts as a failing test. Implement until the test passes.
+- Put unit tests in a `#[cfg(test)] mod tests` beside the code. Put integration tests under `tests/`
 
 ## Dependencies
 - Use workspace dependency versions to maintain consistency
 - Justify any deviation from workspace versions
-- Avoid unnecessary dependencies; prefer standard library and existing workspace dependencies when possible
+- Avoid unnecessary dependencies. Prefer the standard library and existing workspace dependencies when possible
