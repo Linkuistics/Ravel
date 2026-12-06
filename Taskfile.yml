@@ -42,12 +42,35 @@ tasks:
       # environment.
       - mise exec -C launcher -- cargo build --locked -p ravel
       - mise exec -C skills/scripts/regression-screen -- python3 -I harness_test.py ../../../launcher/target/debug/ravel ../../../launcher/scripts/codex-trial-client.py
+      - mise exec -C skills/scripts/regression-screen -- python3 -I judge_test.py
 
   regression-screen:
     desc: "Opt-in, spends subscription usage: run the regression screen on the real Claude Code and Codex with the owner's sign-in, and write its report outside the repository (the SCREEN_ variables in skills/scripts/regression-screen/harness.py)"
+    vars:
+      # The screen's frozen mise.toml pins no harness program. So the run takes
+      # the versions that the launcher pins, which the review of the runner
+      # checked, and not the program that PATH finds first.
+      CLAUDE_PIN:
+        sh: mise -C launcher current claude
+      CODEX_PIN:
+        sh: mise -C launcher current codex
     cmds:
       - mise exec -C launcher -- cargo build --locked -p ravel
-      - mise exec -C skills/scripts/regression-screen -- python3 -I harness.py run --ravel ../../../launcher/target/debug/ravel --codex-client ../../../launcher/scripts/codex-trial-client.py
+      - mise exec -C skills/scripts/regression-screen "claude@{{.CLAUDE_PIN}}" "codex@{{.CODEX_PIN}}" -- python3 -I harness.py run --ravel ../../../launcher/target/debug/ravel --codex-client ../../../launcher/scripts/codex-trial-client.py
+
+  regression-screen:judge:
+    desc: "Opt-in, spends subscription usage: run one blind judge of a regression screen on its packets (REPORT, JUDGE, HARNESS, MODEL, EFFORT, and TASKS to judge only some packets)"
+    requires:
+      vars: [REPORT, JUDGE, HARNESS, MODEL, EFFORT]
+    vars:
+      # The judges run the same harness versions as the screen's sessions.
+      CLAUDE_PIN:
+        sh: mise -C launcher current claude
+      CODEX_PIN:
+        sh: mise -C launcher current codex
+      TASKS: '{{.TASKS | default ""}}'
+    cmds:
+      - mise exec -C skills/scripts/regression-screen "claude@{{.CLAUDE_PIN}}" "codex@{{.CODEX_PIN}}" -- python3 -I judge.py "{{.REPORT}}" "{{.JUDGE}}" "{{.HARNESS}}" "{{.MODEL}}" "{{.EFFORT}}" {{.TASKS}}
 
   regression-screen:report:
     desc: Write the summary of a regression screen again, after the judges fill their verdicts (REPORT, the absolute path of the report directory)

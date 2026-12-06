@@ -2789,6 +2789,30 @@ open point.
 **Check:** For each field name or parameter that a document quotes, run one
 call that shows it. If the call and the description disagree, quote the call.
 
+### L140. Keep a settled dispute visible in the report that it changes
+
+When a person settles a dispute, the report must still show that the dispute
+existed. The runner of the regression screen first counted each settled
+verdict and then dropped it from the list of disagreements. So after the
+owner settled 11 disagreements of the two judges, the report said "The judges
+agree on each verdict". That sentence was false, and it hid the owner's
+decisions from every later reader.
+
+So list each settled item with the positions of both sides and the
+settlement. A sentence about the state after the settlement says that no
+dispute is open. It does not say that the sides agreed.
+
+**Source:** Session evidence, `screen-run-k70`, on 2026-12-07. The session
+saw the sentence in the regenerated report after it wrote the owner's
+settlement.
+
+**Ravel application:** `harness.py report` lists each settled verdict with
+the verdicts of both judges and the owner's answer. Then it says "No
+disagreement of the judges is open". `harness_test.py` checks both lines.
+
+**Check:** After a settlement, read the report's summary of the dispute. Each
+settled item appears with both positions, and no sentence calls it agreement.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

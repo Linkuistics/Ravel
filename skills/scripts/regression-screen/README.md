@@ -50,8 +50,9 @@ rules do not govern them, and they carry no marker, because a marker would
 give the session a hint.
 
 `selftest/` and `screen_test.py` hold the controls of the scorer.
-`harness.py` runs the screen, and `harness_test.py` tests it. The manifest
-does not cover these files.
+`harness.py` runs the screen, and `harness_test.py` tests it. `judge.py` runs
+one judge, and `judge_test.py` tests it. `reports/` holds the summary report
+of each real run, by date. The manifest does not cover these files.
 
 ### The facts of a task
 
@@ -155,7 +156,9 @@ SCREEN_CODEX_MODEL=<model> task regression-screen
 ```
 
 The root task builds Ravel, and it passes the path of the build and of the
-launcher's Codex client to `harness.py`. The header of `harness.py` lists the
+launcher's Codex client to `harness.py`. It runs the versions of Claude Code
+and Codex that `launcher/mise.toml` pins, because the frozen `mise.toml` of
+this folder pins no harness program. The header of `harness.py` lists the
 variables that choose the report directory, the number of sessions, the tasks,
 the harnesses, the models and the efforts.
 
@@ -248,19 +251,34 @@ Each judge has one packet for each task with judged criteria. A packet holds
 the outputs of every complete session of that task, in an order and with labels
 of that judge alone.
 
-1. Give each judge its own folder, and nothing else of the report directory.
-2. Let each judge replace each `null` in its verdict files with `true` or
-   `false`.
-3. Write the summary again:
+1. Run each judge with the task `regression-screen:judge`. Give it the
+   report, the judge, the harness, the model and the effort:
+
+   ```sh
+   task regression-screen:judge REPORT=/absolute/path/of/the/report \
+     JUDGE=judge-1 HARNESS=claude MODEL=claude-opus-5-5 EFFORT=high
+   ```
+
+   `judge.py` starts one session for each packet, in a sandbox home of the
+   runner. The working directory of that session holds only the judges'
+   README and the one packet. The judge replaces each `null` in the verdict
+   file with `true` or `false`. The script accepts the verdicts only when each
+   label and each criterion has `true` or `false`, and it never overwrites a
+   verdict. Rejected verdicts stay `null`, and the summary counts them as
+   unknown.
+
+   The output of each judge session goes to `judge-runs/JUDGE/`. `TASKS`
+   limits the run to some packets.
+2. Write the summary again:
 
    ```sh
    task regression-screen:report REPORT=/absolute/path/of/the/report
    ```
 
-4. When the judges disagree, the report lists each disagreement by name. Let
+3. When the judges disagree, the report lists each disagreement by name. Let
    the owner settle each one in `judges/settled.json`, with the name as the key
    and `true` or `false` as the value.
-5. Write the summary again.
+4. Write the summary again.
 
 ### The summary report
 

@@ -520,7 +520,12 @@ def test_run(ravel: Path, client: Path, root: Path, folder: Path) -> None:
         [sys.executable, "-I", str(HARNESS), "report", str(report)], cwd=HERE, env=env, check=True, capture_output=True
     )
     report_text = (report / "report.md").read_text()
-    check("The judges agree on each verdict" in report_text, "the settlement of the owner ends the disagreement")
+    check("No disagreement of the judges is open" in report_text, "the settlement of the owner ends the disagreement")
+    check(
+        f"- `{name}`: the judges said yes, no. The owner settled it as yes." in report_text
+        and "The judges agree on each verdict" not in report_text,
+        "the report keeps the settled disagreement with both verdicts",
+    )
     summary = json.loads((report / "summary.json").read_text())
     readme = next(r for r in summary["rows"] if r["harness"] == "claude" and r["criterion"] == "section-added")
     check(

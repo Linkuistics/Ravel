@@ -1028,6 +1028,7 @@ def summarise(report: Path) -> dict[str, Any]:
     }
     rows: list[dict[str, Any]] = []
     disagreements: list[dict[str, Any]] = []
+    settlements: list[dict[str, Any]] = []
     pending = 0
     for harness in run_record["harnesses"]:
         for task in run_record["tasks"]:
@@ -1052,6 +1053,10 @@ def summarise(report: Path) -> dict[str, Any]:
                         verdicts = judged.get((task, criterion["id"], record["session"]), [])
                         if name in settled:
                             value = bool(settled[name])
+                            # The report keeps each settled verdict with the
+                            # judges' own verdicts, so that the settlement
+                            # stays visible after it ends the disagreement.
+                            settlements.append({"name": name, "verdicts": verdicts, "settled": value})
                         elif len(verdicts) == len(JUDGES) and None not in verdicts and len(set(verdicts)) == 1:
                             value = verdicts[0]
                         else:
@@ -1084,6 +1089,7 @@ def summarise(report: Path) -> dict[str, Any]:
     return {
         "rows": rows,
         "disagreements": disagreements,
+        "settlements": settlements,
         "pendingVerdicts": pending,
         "verdictProblems": problems,
         "incomplete": incomplete,
@@ -1201,8 +1207,19 @@ def write_report(report: Path) -> dict[str, Any]:
         for item in summary["disagreements"]:
             lines.append(f"- `{item['name']}`")
         lines.append("")
-    elif not summary["pendingVerdicts"]:
+    elif not summary["pendingVerdicts"] and not summary["settlements"]:
         lines.append("The judges agree on each verdict.\n")
+    if summary["settlements"]:
+        lines.append(
+            "The owner settled these verdicts in `judges/settled.json`. Each line gives the verdicts of the judges, in their order, and then the settlement.\n"
+        )
+        shown = {True: "yes", False: "no", None: "none"}
+        for item in summary["settlements"]:
+            judges = ", ".join(shown[v] for v in item["verdicts"]) or "none"
+            lines.append(f"- `{item['name']}`: the judges said {judges}. The owner settled it as {shown[item['settled']]}.")
+        lines.append("")
+    if not summary["disagreements"] and not summary["pendingVerdicts"]:
+        lines.append("No disagreement of the judges is open.\n")
     for problem in summary["verdictProblems"]:
         lines.append(f"- A problem in the verdicts: {problem}")
     lines.append("## The incomplete sessions\n")
