@@ -10,40 +10,44 @@ harnesses: [any]
 
 # impl
 
-**Load the `grove` skill now.** It is the shared spine and holds everything
-this kind does not own: the constraints, the bootstrap, and the execute,
+**Load the `grove` skill now.** It is the shared spine. It holds everything
+that this kind does not own: the constraints, the bootstrap, and the execute,
 decompose, retire and commit procedures. `grove` is the bare skill name. If your
 harness requires a plugin namespace, use the namespace under which `grove` is
-actually installed. Do not assume one. If you cannot find or read the `grove`
-skill, follow the launch prompt's rule for a missing kind skill. What follows is
-`impl`'s, and is stated nowhere else.
+actually installed. Do not assume one.
 
-**impl** (AFK) — produces code, docs, or tests. The deliverable is an artifact
+If you cannot find or read the `grove` skill, follow the launch prompt's rule
+for a missing kind skill. What follows belongs to `impl`, and no other skill
+states it.
+
+**impl** (AFK) produces code, docs or tests. The deliverable is an artifact
 that ships.
 
 ## Verify a framework decision against the source, not your memory
 
-Where correctness depends on the **version** of a framework or library, training
-data is not evidence: an API you remember may have been deprecated two releases
-ago. Version-invariant logic, renames and plumbing are exempt; for the rest —
+Sometimes correctness depends on the **version** of a framework or library.
+Then training data is not evidence. An API that you remember may have been
+deprecated two releases ago. Version-invariant logic, renames and plumbing are
+exempt. For the rest, follow these steps:
 
-- **Read the manifest first.** `Cargo.toml`, `package.json`, `pyproject.toml`,
-  `go.mod` — whatever pins the version. The version decides which pattern is
-  correct, so guessing it defeats the exercise.
-- **Fetch the official source.** The project's own docs or changelog for that
-  version — Context7 (`resolve-library-id` → `query-docs`) or your harness's
-  web-fetch tool. Official docs outrank Stack Overflow, blog posts and training
-  data. This is reading, not running: constraint 2 is satisfied.
-- **Cite at the decision site.** A one-line comment carrying the source URL,
-  beside the non-obvious call, so the next reader can check it without you. A
-  citation that lives only in the chat evaporates; one in the code is
-  walk-away-able.
-- **Flag what you could not verify.** "No official source found; based on
-  training data, verify before relying on it" beats false confidence, and the
+- **Read the manifest first.** That is `Cargo.toml`, `package.json`,
+  `pyproject.toml`, `go.mod` or whatever pins the version. The version decides
+  which pattern is correct, so a guess defeats the exercise.
+- **Fetch the official source.** That is the project's own docs or changelog
+  for that version. Use Context7 (`resolve-library-id` → `query-docs`) or your
+  harness's web-fetch tool. Official docs outrank Stack Overflow, blog posts
+  and training data. This step reads and runs nothing, so it satisfies
+  constraint 2.
+- **Cite at the decision site.** Put a one-line comment with the source URL
+  beside the non-obvious call. The next reader can then verify it without
+  you. A citation that lives only in the chat is lost. A citation in the code
+  is walk-away-able.
+- **Flag what you could not verify.** "No official source found. Based on
+  training data, verify before relying on it" beats false confidence. The
   absence is itself a finding.
 
 **When the decision is also hard to reverse, cite the source *and* have a fresh
-context try to break it.** That is one of the occasions the leaf-wide review
-allowance in `references/execute.md` exists for; the citation says what the API
-is, the doubt pass says whether the call built on it survives an adversarial
-read.
+context try to break it.** That case is one of the occasions for the leaf-wide
+review allowance in `references/execute.md`. The citation says what the API
+is. The doubt pass says whether the call that builds on it survives an
+adversarial read.
