@@ -12,12 +12,12 @@ namespace, use the namespace under which `grove` is actually installed. Do not
 assume one. If you cannot find or read the `grove` skill, follow the launch
 prompt's rule for a missing kind skill.
 
-The five `integrate-review-*` kinds are one family with one procedure, and that
-file is it: the goal, the shared triage, where the findings are read from, what
-each of the five may change, and what is too large for this session. This skill
-states none of it a second time. Everything else — the constraints, the
-bootstrap, and the execute, decompose, retire and commit procedures — is the
-spine's.
+The five `integrate-review-*` kinds are one family with one procedure, and
+that file states it. It gives the goal and the shared triage. It says where the
+session reads the findings, what each of the five may change and what is too
+large for this session. This skill states none of it a second time. The spine
+holds everything else: the constraints, the bootstrap, and the execute,
+decompose, retire and commit procedures.
 
-The review you are integrating is the `review-impl` leaf named by handle
-in your task body.
+The review that you integrate is the `review-impl` leaf that your task
+body names by its handle.
