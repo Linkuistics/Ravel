@@ -80,7 +80,9 @@ The default rules follow, in the order of the skill's sections.
   severity, so that any finding fails the run. shfmt formats with an indent of
   two spaces and indented case branches. The settings go in `.editorconfig`,
   or the agent passes `-i 2 -ci`. Where `.editorconfig` holds shfmt settings,
-  the agent passes no flag, because a flag makes shfmt ignore `.editorconfig`.
+  the agent passes no parser or printer flag, such as `-i` or `-ci`, because
+  such a flag makes shfmt ignore `.editorconfig`. The flags `-d`, `-l` and
+  `-w` are not parser or printer flags, so they keep `.editorconfig`.
 - **Style.** The agent quotes every variable expansion, such as `"$var"`,
   `"$@"` and `"${array[@]}"`. It prefers `[[ ... ]]` to `[ ... ]`, and it uses
   `(( ... ))` for arithmetic. Under `set -e`, it writes no bare `(( ... ))`
@@ -114,7 +116,7 @@ The default rules follow, in the order of the skill's sections.
 - A function does not pass data through global variables.
 - Under `set -e`, no bare `(( ... ))` can evaluate to 0.
 - No `local` declaration assigns a command substitution on the same line.
-- No shfmt flag where `.editorconfig` holds shfmt settings.
+- No shfmt parser or printer flag where `.editorconfig` holds shfmt settings.
 
 ## What the skill leaves the agent free to do
 
@@ -128,7 +130,7 @@ The default rules follow, in the order of the skill's sections.
   `PATH`.
 - `-E` makes functions and subshells inherit the ERR trap.
   `inherit_errexit` makes command substitutions inherit `set -e`.
-- A flag makes shfmt ignore `.editorconfig`.
+- A parser or printer flag makes shfmt ignore `.editorconfig`.
 - A bare `(( ... ))` that evaluates to 0 has the exit code 1, and the script
   stops.
 - `local x=$(cmd)` hides the exit code of `cmd`.
@@ -191,10 +193,14 @@ official source on that day, and each quotation below comes from that read.
   that the exit code is 1 when a scan finds issues, and that the default
   severity is "style", the lowest.
 - **shfmt.** The settings can now live in `.editorconfig`, and the agent
-  passes no flag where they do. The shfmt manual for v3.15.0 says: "If any
-  parser or printer flags are given to the tool, no EditorConfig formatting
-  options will be used." So the old flags overrode the repository's own
-  configuration, against the style's first rule.
+  passes no parser or printer flag where they do. The shfmt manual for
+  v3.15.0 says: "If any parser or printer flags are given to the tool, no
+  EditorConfig formatting options will be used." So the old flags overrode
+  the repository's own configuration, against the style's first rule. The
+  manual lists `-d`, `-l` and `-w` as generic flags, apart from the parser
+  and printer flags. So the check and write commands keep `.editorconfig`.
+  The review `current-coding-styles-k159` found that the first text forbade
+  every flag, and `current-coding-styles-k160` narrowed it.
 - **Arithmetic under `set -e`.** A new item forbids a bare `(( ... ))` that
   can evaluate to 0. The manual says that the return status is 1 when the
   value of the expression is 0.

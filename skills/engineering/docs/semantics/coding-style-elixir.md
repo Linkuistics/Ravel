@@ -103,8 +103,11 @@ The default rules follow, in the order of the skill's sections.
   agent reviews every transitive dependency that a change adds.
 - **Web framework.** A web-facing project uses Phoenix with LiveView.
   Phoenix Contexts wrap business logic, and controllers and LiveViews stay
-  thin. A context function takes the current scope as its first argument, as
-  the Phoenix generators do.
+  thin. A scope holds the facts of the current request or session that limit
+  data access, such as the current user. The application can configure a
+  default scope. Then a context function that reads or changes scoped data
+  takes the current scope as its first argument, as the Phoenix generators do.
+  `mix phx.gen.auth` configures a default scope.
 - **Testing.** The agent writes the test first, as a failing test for a new
   behaviour or a bug fix. ExUnit runs with `async: true` by default. Mox does
   behaviour-based mocking. StreamData does property-based tests of parsing and
@@ -185,8 +188,12 @@ official source on that day, and each quotation below comes from that read.
   "we have completed our first development milestone which is to perform type
   inference and gradually type check every Elixir program". The compiler
   reports its findings as warnings. The help of Elixir 1.20.5 documents the
-  flag. No official source tells a project to run the flag in CI, so the item
-  is the style's choice.
+  flag. Phoenix's project generator, in `installer/templates/phx_single/mix.exs`
+  at tag v1.8.1, writes the alias `precommit` into every new project. Its
+  first step is `compile --warning-as-errors`. So the framework's own
+  generated practice fails on a compiler warning. No official source names CI
+  as the place for the check. CI is the style's choice, and it matches the
+  style's other checks.
 - **Guard checks.** The predicate item gains the exception for `is_`. The
   naming conventions, at <https://elixir.hexdocs.pm/naming-conventions.html>,
   say: "A trailing question mark should not be used in combination with the
@@ -207,6 +214,13 @@ official source on that day, and each quotation below comes from that read.
   scope through all the context functions like list_posts(scope)". The guide
   at <https://phoenix.hexdocs.pm/scopes.html> says: "Your database CRUD
   operations must be properly scoped to the current user/team/organization."
+  The guide also says: "If a default scope is defined in your application's
+  config, the generators will build scoped resources by default." So the
+  item applies when the application configures a default scope, and to
+  functions that reach scoped data. The review `current-coding-styles-k159`
+  found that the first text bound every context function and left the scope
+  unexplained. `current-coding-styles-k160` added the condition and the
+  explanation.
 - **The description** names Elixir 1.20, type checks and Phoenix 1.8.
 
 These rules stay, and no official source settles them:

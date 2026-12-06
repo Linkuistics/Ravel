@@ -33,7 +33,8 @@ you write or refactor Python code.
 - Catch the narrowest exception class that applies. Never write a bare `except:`. Catch `Exception` only in a handler that logs the traceback, or that cleans up and re-raises
 - Always chain: `raise NewError("...") from e` to preserve traceback context
 - Define domain exceptions as a small hierarchy rooted at one project base class
-- Do not use exceptions for control flow. Return values, sentinels or `None` instead
+- Do not raise an exception to steer the normal flow of your own code. Return values, sentinels or `None` instead
+- A `try` around one operation that can fail is ordinary handling, not control flow. An example is a dictionary lookup that catches `KeyError`
 
 ## Async Code
 - Use `asyncio` with `async/await`

@@ -77,8 +77,8 @@ The default rules follow, in the order of the skill's sections.
   is the default runtime, unless `engines` names another.
 - **Formatting and linting.** Biome formats and lints. Code uses ESM. The
   tsconfig baseline is `strict: true`, `noUncheckedIndexedAccess: true`,
-  `exactOptionalPropertyTypes: true`, `verbatimModuleSyntax: true` and
-  `erasableSyntaxOnly: true`. Code that Node runs uses
+  `exactOptionalPropertyTypes: true` and `verbatimModuleSyntax: true`. Code
+  that Node runs uses
   `module: "nodenext"`, and code that a bundler or Bun runs uses
   `module: "preserve"`. `types` lists the global type packages, such as
   `["node"]`. The agent prefers named imports.
@@ -86,9 +86,10 @@ The default rules follow, in the order of the skill's sections.
   boundaries. The agent prefers `interface` for public object shapes, and
   `type` for unions and computed types. `readonly` and `as const` mark
   immutable data, aggressively. External data is validated at the boundary
-  with a schema library, such as zod or valibot. Code uses no syntax that
-  needs a transform, such as `enum`, a `namespace` with runtime code or a
-  parameter property.
+  with a schema library, such as zod or valibot. When Node runs the `.ts`
+  files directly, the tsconfig sets `erasableSyntaxOnly: true`. That code
+  uses no syntax that needs a transform, such as `enum`, a `namespace` with
+  runtime code or a parameter property.
 - **Error handling.** Code throws only at system boundaries: entry points,
   the network and parsing. Domain failures use discriminated unions or a
   `Result` type, `{ ok: true, value } | { ok: false, error }`. Errors are
@@ -122,7 +123,8 @@ The default rules follow, in the order of the skill's sections.
 - Code never throws a plain string or object.
 - The agent avoids `try/catch` as control flow.
 - The agent avoids `Promise.race` for timeouts.
-- No `enum`, no `namespace` with runtime code and no parameter property.
+- When Node runs the `.ts` files directly, no `enum`, no `namespace` with
+  runtime code and no parameter property.
 - The agent avoids `@types/*` packages when the library ships its own types.
 
 ## What the skill leaves the agent free to do
@@ -136,8 +138,8 @@ The default rules follow, in the order of the skill's sections.
 - TypeScript 7 ships no compiler API, so a tool that needs it keeps
   TypeScript 6.0.
 - Since TypeScript 6.0, `types` is empty by default.
-- Node runs TypeScript by removing its types alone, so code uses no syntax
-  that needs a transform.
+- Node runs TypeScript by removing its types alone, so code that Node runs
+  directly uses no syntax that needs a transform.
 - The skill gives no reason for the other rules.
 
 ## Changes that the owner approved
@@ -189,11 +191,9 @@ official source on that day, and each quotation below comes from that read.
   default runtime. The page <https://nodejs.org/en/download> lists 26, 24 and
   22 as LTS lines. The original named no version. The rule on `engines` and
   `tsconfig.target` still decides where the project commits to a version.
-- **The tsconfig baseline.** `verbatimModuleSyntax` and `erasableSyntaxOnly`
-  joined it. `tsc --init`, from TypeScript 5.9, writes `verbatimModuleSyntax`
-  among its recommended options. The notes of TypeScript 5.8 say of
-  `erasableSyntaxOnly`: "Typically, you will want to combine this flag with
-  the `--verbatimModuleSyntax`". `strict: true` stays explicit, although
+- **The tsconfig baseline.** `verbatimModuleSyntax` joined it. `tsc --init`,
+  from TypeScript 5.9, writes `verbatimModuleSyntax` among its recommended
+  options. `strict: true` stays explicit, although
   TypeScript 6.0 made it the default, because `tsc --init` still writes it.
 - **The module setting.** A new item chooses `nodenext` or `preserve`. The
   TSConfig reference, at <https://www.typescriptlang.org/tsconfig/>, says:
@@ -203,12 +203,23 @@ official source on that day, and each quotation below comes from that read.
   announcement of TypeScript 6.0, at
   <https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/>,
   says: "In TypeScript 6.0, the default `types` value will be `[]`".
-- **Syntax that needs a transform.** A new item forbids `enum`, a `namespace`
-  with runtime code and parameter properties. Node's TypeScript page, at
-  <https://nodejs.org/api/typescript.html>, says that type stripping is
-  stable from v24.12.0. It lists these features among those that "require
-  transformation". The rule that code runs on Node, Bun and Deno needs the
-  item.
+- **Syntax that needs a transform.** A new item applies when Node runs the
+  `.ts` files directly. It sets `erasableSyntaxOnly`, and it forbids `enum`,
+  a `namespace` with runtime code and parameter properties. Node's
+  TypeScript page, at <https://nodejs.org/api/typescript.html>, says that
+  type stripping is stable from v24.12.0. It lists these features among
+  those that "require transformation". The notes of TypeScript 5.8 say of
+  `erasableSyntaxOnly`: "Typically, you will want to combine this flag with
+  the `--verbatimModuleSyntax`".
+- **Why the item has a condition.** The first text put `erasableSyntaxOnly`
+  in the baseline and forbade the syntax everywhere. It argued that code
+  runs on Node, Bun and Deno only without that syntax. The review
+  `current-coding-styles-k159` showed that the argument does not hold.
+  Node's page also documents full TypeScript support through a loader, and
+  compiled JavaScript runs on each runtime. So the source supports the rule
+  only where Node strips the types itself. `current-coding-styles-k160` made
+  the item conditional. A ban for every build would be a new policy, and
+  only the owner can choose it.
 - **Floating promises.** The item names Biome's rule `noFloatingPromises`
   and typescript-eslint's rule `no-floating-promises`. The cleanup's record
   noted that the original named only the ESLint rule. Biome's page, at

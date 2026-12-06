@@ -26,8 +26,8 @@ you write or refactor Swift code.
 - Use untyped `throws` by default
 - Use typed `throws` only in three cases:
   - An error that stays inside one module, and that callers always handle
-  - Generic code that passes errors through
-  - Code for constrained environments, such as Embedded Swift
+  - Generic code that throws no error of its own, and only passes through the errors of the components that its callers supply
+  - Code for a constrained environment, such as Embedded Swift or code that cannot allocate memory. The code has no dependencies, and it throws only its own errors
 - Define domain errors as `enum: Error` with descriptive cases and associated values
 - Avoid `try!` and `try?` outside tests. Use `do/catch`, and give actionable messages
 - Convert error types at module boundaries. Do not leak third-party errors through public APIs
@@ -48,6 +48,7 @@ you write or refactor Swift code.
 
 ## Testing
 - **Write the test first.** A new behaviour or a bug fix starts as a failing test. Implement until the test passes.
-- Use **Swift Testing** (`@Test`, `#expect`) for new tests
+- Use **Swift Testing** (`@Test`, `#expect`) for new unit tests
+- Use XCTest for UI automation tests and performance tests. Swift Testing has no API for them
 - XCTest is acceptable in existing tests. XCTest and Swift Testing can share a target
 - Tests must be parallelisable. Avoid shared mutable global state

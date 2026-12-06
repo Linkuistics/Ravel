@@ -48,7 +48,7 @@ you write or refactor Elixir code.
 ## Web Framework
 - When the project is web-facing, use **Phoenix with LiveView**
 - Phoenix Contexts wrap business logic. Controllers and LiveViews stay thin
-- Context functions take the current scope as their first argument, as the Phoenix generators do
+- A scope holds the facts of the current request or session that limit data access, such as the current user. When the application configures a default scope, do as the Phoenix generators do. A context function that reads or changes scoped data takes the current scope as its first argument. `mix phx.gen.auth` configures a default scope
 
 ## Testing
 - **Write the test first.** A new behaviour or a bug fix starts as a failing test. Implement until the test passes.

@@ -20,7 +20,7 @@ you write or refactor a Bash script.
 
 ## Formatting & Linting
 - **Linter:** ShellCheck. Run it in CI with its default severity, so that any finding fails the run
-- **Formatter:** shfmt with a 2-space indent and indented case branches. Put these settings in `.editorconfig` (`indent_size = 2`, `case_indent = true`), or pass `-i 2 -ci`. A flag makes shfmt ignore `.editorconfig`, so do not pass flags when `.editorconfig` holds shfmt settings
+- **Formatter:** shfmt with a 2-space indent and indented case branches. Put these settings in `.editorconfig` (`indent_size = 2`, `case_indent = true`), or pass `-i 2 -ci`. A parser or printer flag, such as `-i` or `-ci`, makes shfmt ignore `.editorconfig`. When `.editorconfig` holds shfmt settings, pass no parser or printer flag. `-d`, `-l` and `-w` are not parser or printer flags, so they keep `.editorconfig`
 
 ## Style
 - Always quote variable expansions: `"$var"`, `"$@"`, `"${array[@]}"`

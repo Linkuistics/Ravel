@@ -19,7 +19,7 @@ you write or refactor TypeScript code.
 ## Formatting & Linting
 - **Tool:** Biome, one tool that formats and lints. Fall back to Prettier and ESLint in a repository that already uses them
 - **Modules:** ESM only. Write no CommonJS in new code
-- **TS config baseline:** `strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true`, `verbatimModuleSyntax: true`, `erasableSyntaxOnly: true`
+- **TS config baseline:** `strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true`, `verbatimModuleSyntax: true`
 - **Module setting:** `module: "nodenext"` for code that Node runs, and `module: "preserve"` for code that a bundler or Bun runs
 - **Global types:** List the global type packages in `types`, such as `["node"]`. Since TypeScript 6.0, `types` is empty by default
 - **Imports:** Prefer named imports. Avoid default exports for non-component modules
@@ -29,7 +29,7 @@ you write or refactor TypeScript code.
 - Prefer `interface` for public object shapes, `type` for unions and computed types
 - Use `readonly` and `as const` wherever data does not change
 - Validate external data with a schema library (zod, valibot) at the boundary, not via type assertions
-- Write no syntax that needs a transform: no `enum`, no `namespace` with runtime code, no parameter properties. Node runs TypeScript by removing its types alone
+- When Node runs the `.ts` files directly, set `erasableSyntaxOnly: true`. Then write no syntax that needs a transform: no `enum`, no `namespace` with runtime code, no parameter properties. Node runs TypeScript by removing its types alone
 
 ## Error Handling
 - Throw only at system boundaries (entrypoints, network, parsing)

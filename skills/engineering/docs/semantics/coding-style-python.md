@@ -91,8 +91,10 @@ The default rules follow, in the order of the skill's sections.
   applies. It catches `Exception` only in a handler that logs the traceback,
   or that cleans up and re-raises. It always chains a new error with `raise
   NewError("...") from e`. Domain exceptions form a small hierarchy with one
-  project base class. Instead of an exception for control flow, code returns
-  values, sentinels or `None`.
+  project base class. Code raises no exception to steer its own normal flow.
+  It returns values, sentinels or `None` instead. A `try` around one
+  operation that can fail, such as a dictionary lookup that catches
+  `KeyError`, is ordinary handling.
 - **Async code.** Async code uses `asyncio` with `async` and `await`. It mixes
   with threads only through `asyncio.to_thread`, or through
   `loop.run_in_executor` when the work needs a custom executor. Network I/O
@@ -113,7 +115,7 @@ The default rules follow, in the order of the skill's sections.
 
 - No bare `except:`. No `except Exception:`, except in a handler that logs
   the traceback, or that cleans up and re-raises.
-- No exceptions for control flow.
+- No raised exception that steers the normal flow of the code.
 - No `setup.py` or `requirements.txt` in a new project.
 - No `unittest`, and no `setUp` or `tearDown`.
 - No new `from __future__ import annotations`.
@@ -202,7 +204,10 @@ official source on that day, and each quotation below comes from that read.
   The item now allows it in a handler that logs the traceback, or that cleans
   up and re-raises. PEP 8, at <https://peps.python.org/pep-0008/>, says: "If
   you want to catch all exceptions that signal program errors, use
-  `except Exception:`". It limits a catch-all clause to those two cases.
+  `except Exception:`". It limits a catch-all clause to those two cases. The
+  regression screen's criterion `narrow-except` still fails every
+  `except Exception:`, because the screen froze the original rule. Its
+  README states that limit.
 - **`loop.run_in_executor`.** The item keeps it for work that needs a custom
   executor. The asyncio documentation says that application code "should
   rarely need to reference the loop object".
@@ -221,7 +226,10 @@ These rules stay against the official default, for the reasons given:
 - **No exceptions for control flow.** The Python glossary calls EAFP, a `try`
   around one operation, "This common Python coding style". The rule stays,
   because it forbids an exception that steers the normal flow. It does not
-  forbid a `try` around one operation that can fail.
+  forbid a `try` around one operation that can fail. The review
+  `current-coding-styles-k159` found that the skill did not state this
+  boundary, and a fresh reader could not find it. `current-coding-styles-k160`
+  put the boundary and an example into the skill.
 
 These rules stay, and no official source settles them: `pytest-mock` in
 preference to `unittest.mock`, `typing.Protocol` in preference to abstract

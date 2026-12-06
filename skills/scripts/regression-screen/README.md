@@ -296,6 +296,13 @@ runs it.
   invisible to it.
 - `stale-claim-absent` fails a guide that names `.tidyq.toml` for any reason,
   even as a correction of the old note.
+- `narrow-except` fails every handler that catches `Exception` or
+  `BaseException`. That is the rule of the original Python style. The style
+  changed after the freeze, in `current-coding-styles-k155`. It now allows
+  `except Exception:` in a handler that logs the traceback, or that cleans up
+  and re-raises. So a session of the simplified variant can fail this
+  criterion and still follow its style. Read the handler that the score names
+  before you report a regression of `narrow-except` as disobedience.
 - The checks of `py-module` find the package by its name, `inventory`, in any
   folder of the project apart from caches and virtual environments.
 - The scorer runs the session's code and tests on the owner's machine. It

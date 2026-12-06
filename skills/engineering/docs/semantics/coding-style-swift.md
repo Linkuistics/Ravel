@@ -81,8 +81,11 @@ The default rules follow, in the order of the skill's sections.
 - **Error handling.** A function that can fail uses untyped `throws` by
   default. Typed `throws` is for three cases only. The first is an error that
   stays inside one module and that callers always handle. The second is
-  generic code that passes errors through. The third is code for constrained
-  environments, such as Embedded Swift. Domain errors are an `enum: Error`
+  generic code that throws no error of its own, and only passes through the
+  errors of the components that its callers supply. The third is code for a
+  constrained environment, such as Embedded Swift or code that cannot
+  allocate memory. That code has no dependencies, and it throws only its own
+  errors. Domain errors are an `enum: Error`
   with descriptive cases and associated values. Outside tests, code uses
   `do/catch` with actionable messages. Error types convert at module
   boundaries. `Result<Success, Failure>` is only for integration with
@@ -97,8 +100,9 @@ The default rules follow, in the order of the skill's sections.
   `Package.resolved`, which pins the resolved versions. A
   deviation from the existing project pins needs a justification.
 - **Testing.** The agent writes the test first, as a failing test for a new
-  behaviour or a bug fix. New tests use Swift Testing, with `@Test` and
-  `#expect`. Tests must be parallelisable: safe to run in parallel. The rule
+  behaviour or a bug fix. New unit tests use Swift Testing, with `@Test` and
+  `#expect`. UI automation tests and performance tests use XCTest, because
+  Swift Testing has no API for them. Tests must be parallelisable: safe to run in parallel. The rule
   does not require that every test run executes in parallel.
 
 ## What the skill forbids
@@ -183,7 +187,12 @@ official source on that day, and each quotation below comes from that read.
   <https://github.com/swiftlang/swift-evolution/blob/main/proposals/0413-typed-throws.md>,
   says: "the existing (untyped) `throws` remains the better default
   error-handling mechanism for most Swift code." It names the three cases
-  that the item lists.
+  that the item lists. Its second case is "generic code that never produces
+  its own errors, but only passes through errors that come from user
+  components." Its third case is dependency-free code for a constrained
+  environment that "will only ever produce its own errors." The review
+  `current-coding-styles-k159` found that the first text dropped these
+  limits. `current-coding-styles-k160` restored them.
 - **Default isolation.** The item on `@MainActor` adds a default isolation of
   `MainActor` for an app or executable target. Proposal SE-0466, at
   <https://github.com/swiftlang/swift-evolution/blob/main/proposals/0466-control-default-actor-isolation.md>,
@@ -203,7 +212,12 @@ official source on that day, and each quotation below comes from that read.
   migration guide says: "A single source file can contain tests written with
   XCTest as well as other tests written with the testing library." The
   announcement of Swift 6.4 says that XCTest's assertions and `#expect` now
-  work in each other's tests.
+  work in each other's tests. The XCTest overview, at
+  <https://developer.apple.com/documentation/xctest/>, tells a project to
+  keep XCTest for UI tests and performance tests. Swift Testing has no API
+  for UI automation or for performance metrics. So the style names XCTest
+  for those tests. The review `current-coding-styles-k159` found that the
+  first text left no framework for a new test of either kind.
 - **The description** names Swift 6.4, error handling with throws and Swift
   Testing.
 
