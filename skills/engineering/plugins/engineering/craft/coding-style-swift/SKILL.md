@@ -1,6 +1,6 @@
 ---
 name: coding-style-swift
-description: Swift coding standards — swift-format, typed throws, structured concurrency, SwiftPM, swift-testing. Use when writing or refactoring Swift code.
+description: The default coding style for Swift code. It covers swift-format, typed throws, structured concurrency, SwiftPM and swift-testing. The repository's own configuration wins. Use when writing or refactoring Swift code.
 harnesses: [any]
 ---
 

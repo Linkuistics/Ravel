@@ -1,6 +1,6 @@
 ---
 name: grove-impl
-description: The `impl` session kind — produce code, docs, or tests that ship, verifying framework decisions against the source rather than memory. Use when a grove mandate names this skill, or when running an `impl` session in a grove working tree.
+description: The skill for a Grove `impl` session. The session produces code, documents or tests that ship. It verifies each framework decision that depends on a version against the official source, not against memory. Use when the launch prompt names this skill, or when running an `impl` session in a Grove working tree.
 harnesses: [any]
 ---
 
@@ -58,7 +58,17 @@ and plumbing are exempt. For the rest, follow these steps:
   note beats false confidence. The absence of a source is itself a finding.
 
 **When the decision is also hard to reverse, cite the source *and* have a fresh
-context try to break it.** That case is one of the occasions for the leaf-wide
-review allowance in `references/execute.md`. The citation says what the API
-is. The attempt to break the decision says whether the call that builds on the
-API survives.
+context try to break it.** That fresh context is a separate `review-impl`
+leaf. The section "Review ownership inside a picked leaf" of
+`references/execute.md` sends every adversarial review to such a leaf.
+
+<!-- tc: depart synonym-rotation because the owner approved "started" in engineering-decisions-k92, and "launch prompt" names a fixed input -->
+When the work reaches a reviewable boundary, cut the leaf as
+`references/decompose.md` directs. Write the decision, its citation and your
+specific doubt into its body. When this leaf already cuts a `review-impl`
+leaf, add the doubt to that leaf's body. When no Grove driver started this
+session for a selected task, a fresh subagent in this session can make the
+attempt instead.
+
+The citation says what the API is. The review says whether the call that
+builds on the API survives an attempt to break it.

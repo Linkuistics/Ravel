@@ -1,6 +1,6 @@
 ---
 name: doubt-driven-development
-description: In-flight adversarial verification for non-trivial decisions. It materialises a fresh-context reviewer biased to *disprove* a decision before it stands, instead of a post-hoc gate on finished work. Use when about to commit non-trivial code, to make an architectural call under uncertainty, or to work in unfamiliar code. Use when about to assert a property that the compiler cannot verify. Examples are thread safety, idempotence, ordering and an invariant. Use it whenever a confident output would be cheaper to verify now than to debug later.
+description: Test a non-trivial decision while the work is in progress. A fresh subagent that has not seen your reasoning tries to disprove the decision before it stands, unlike a review of finished work. Use when about to commit non-trivial code, to make an architectural call under uncertainty, or to work in unfamiliar code. Use when about to assert a property that the compiler cannot verify. Examples are thread safety, idempotence, ordering and an invariant. Use it whenever a confident output would be cheaper to verify now than to debug later.
 harnesses: [any]
 ---
 
@@ -47,8 +47,8 @@ already rests on the wrong direction.
 > `references/measured-workstream.md` gives the provenance, the limits and the
 > full tables.
 
-`references/harness-spawns.md` gives the commands that start a reviewer from
-Codex, pi and Claude Code, including a reviewer on a different model.
+`references/harness-spawns.md` tells you how to start the reviewer on each
+harness, including a reviewer on a different model.
 
 ## When to use
 
@@ -73,7 +73,9 @@ Apply the skill when you are about to do one of these things:
 **When NOT to use.** These cases need no doubt step:
 
 - Mechanical edits, such as a rename, a format or a file move.
-- Following a clear, unambiguous instruction.
+- Following a clear, unambiguous instruction, where the instruction itself
+  settles the decision. A choice that the instruction leaves to you is still
+  a decision, and the list above applies to it.
 - Reading or summarising code.
 - One-line changes whose correctness is obvious.
 - Pure tooling, such as running tests or listing files.
@@ -106,21 +108,24 @@ reasons are legitimate. Three are judgements, and one is a constraint:
 
 A decline recorded as *not needed* is the skip that this skill exists to catch.
 
-## Run this skill from the main session
+## Run this skill from a session that can start a subagent
 
-Step 3 (DOUBT) **spawns a fresh-context subagent**. So this skill runs from the
-**main session**, which can dispatch one.
+Step 3 (DOUBT) **spawns a fresh-context subagent**. So this skill runs from a
+session that can dispatch one: the **main session**, or a subagent that its
+harness still lets start another subagent.
 
-- **Do not list it in a subagent's own skills.** A subagent that reached step 3
-  would try to spawn another subagent. The harness forbids that nested
-  dispatch.
-- **If you apply it from inside a subagent**, prefer to tell the user that
-  doubt-driven development cannot run nested. Let the main session handle it.
-  As a last resort only, question yourself instead, and treat the result as
-  *degraded*. Rewrite ARTIFACT and CONTRACT as a fresh prompt to yourself, with
-  a hard separator from your earlier reasoning. Then walk the steps. This is
-  **not** a fresh-context review, because you carry your own context, so flag
-  the result as degraded.
+- **On a harness that forbids nested dispatch, do not list it in a subagent's
+  own skills.** A subagent that reached step 3 would try to spawn another
+  subagent, and the harness forbids that. Where the harness allows nested
+  dispatch, a subagent can apply the skill, within the depth that the harness
+  allows.
+- **Inside a subagent on a harness that forbids nested dispatch**, prefer to
+  tell the user that doubt-driven development cannot run nested. Let the main
+  session handle it. As a last resort only, question yourself instead, and
+  treat the result as *degraded*. Rewrite ARTIFACT and CONTRACT as a fresh
+  prompt to yourself, with a hard separator from your earlier reasoning. Then
+  walk the steps. This is **not** a fresh-context review, because you carry
+  your own context, so flag the result as degraded.
 
 ## Composition with Grove
 
@@ -234,7 +239,9 @@ history of how you got there*.
 - Code: the diff or the function, not the whole file.
 - Decision: the proposal in 3 to 5 sentences, plus the constraints that it must
   satisfy.
-- Assertion: the claim, plus the evidence that supposedly supports it.
+- Assertion: the evidence that supposedly supports the claim, as the
+  artifact. State the property that must hold as the contract, without your
+  verdict that it holds.
 
 **Strip your reasoning.** Bias control starts here. If you hand over your
 conclusions, you get back a validation of your conclusions. The unit must be
@@ -260,9 +267,11 @@ ARTIFACT: <paste>
 CONTRACT: <paste>
 ```
 
-**Pass ARTIFACT and CONTRACT only. Never pass the CLAIM.** Your conclusion
-biases the reviewer toward agreement. It must judge independently whether the
-artifact satisfies the contract.
+**Pass ARTIFACT and CONTRACT only. Never pass the CLAIM.** For an assertion,
+the property under test is the contract. Your verdict that it holds, and your
+reason for it, are the CLAIM. Your conclusion biases the reviewer toward
+agreement. It must judge independently whether the artifact satisfies the
+contract.
 
 You may reuse an agent in the style of `code-reviewer` whose default output is
 a *balanced* verdict. Then paste the adversarial prompt verbatim, so that it
@@ -390,8 +399,8 @@ obstacle.
 - Treating reviewer output as authoritative without re-reading the artifact.
 - Looping past 3 cycles without escalating to the user.
 - Prompting the reviewer with "is this good?" instead of "find issues".
-- Spawning a reviewer again on an **unchanged** artifact. The findings stay
-  the same, and you are stalling.
+- Spawning a reviewer again when neither the artifact nor the contract
+  changed. The findings stay the same, and you are stalling.
 - Skipping doubt under time pressure on a high-stakes decision.
 - Passing the CLAIM, or your reasoning, to the reviewer, which biases it
   toward agreement.

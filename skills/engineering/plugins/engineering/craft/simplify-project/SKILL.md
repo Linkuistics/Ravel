@@ -1,6 +1,6 @@
 ---
 name: simplify-project
-description: Contract-preserving project simplification. Consolidate current-state documentation, and delete proven-dead code and artifacts. Shrink the dependency and directory surface, and reconcile every consumer. Use it on a mature repository that accumulated duplicate docs, historical plans, stale experiments or compatibility scaffolding. Use it also for structure that no longer earns its maintenance cost.
+description: Simplify a mature repository, and keep every behaviour that its consumers rely on. Consolidate current documentation, and delete code and artifacts that are proven dead. Reduce the dependencies and directories, and update or preserve every reference that a consumer uses. Use it on a repository that accumulated duplicate docs, historical plans, stale experiments or compatibility scaffolding. Use it also for structure that costs more to maintain than it gives.
 harnesses: [any]
 ---
 
@@ -127,7 +127,7 @@ Before you delete anything, write down these five things:
 - The canonical owner of each retained fact.
 - A map from each old path and anchor to its new one.
 - The evidence for each deletion.
-- Every approved observable difference.
+- Every observable difference that the contract owner approved.
 
 Prefer fewer, deeper documents and modules over one giant document or a
 prettier folder tree. Consolidation succeeds when a reader or a caller has
@@ -174,7 +174,7 @@ end.
 
 The work is complete when all of these are true:
 
-- Every contract difference has approval.
+- The contract owner approved every contract difference.
 - Every deletion has evidence.
 - Every retained fact has one canonical owner.
 - Live references resolve.

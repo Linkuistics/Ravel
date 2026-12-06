@@ -1,6 +1,6 @@
 ---
 name: using-codebase-memory
-description: Query a codebase knowledge graph from any shell through the codebase-memory-mcp CLI, with search_graph, query_graph (Cypher), trace_path and get_code_snippet. The skill also covers the silent failure modes that make its output lie. Use it to find symbols by pattern, or to trace callers or callees. Use it to assess the blast radius of a change, or to hunt dead code or high fan-in. Use it to compose several graph queries into one answer, or in a harness that has no MCP.
+description: Query a knowledge graph of a codebase from any shell, through the command line of codebase-memory-mcp. Search for symbols, run Cypher queries, trace callers and callees, and read the source of a symbol. The tools are search_graph, query_graph, trace_path and get_code_snippet. The skill also covers the silent failures that make a well-formed answer wrong. Use it to find symbols by pattern, or to trace callers or callees. Use it to assess the direct and indirect effects of a change, or to find dead code or symbols with many callers. Use it to compose several graph queries into one answer, or in a harness that has no MCP.
 harnesses: [any]
 ---
 
@@ -110,7 +110,8 @@ cm() {  # cm <tool> <json>  — JSON on stdout, or a loud failure and exit 1
 
 Read that stderr, and do not discard it. For an unknown project, it carries
 `hint` and the full `available_projects` list. Use a blanket `2>/dev/null` only
-after you know that a call works.
+after you know that a call works, and never inside a loop. In a loop, call
+every tool through `cm`.
 
 ## When the graph has no answer
 

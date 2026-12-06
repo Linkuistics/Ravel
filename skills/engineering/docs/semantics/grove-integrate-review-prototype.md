@@ -6,12 +6,16 @@ The agent is a session of the `integrate-review-prototype` kind. A review compar
 each cleanup of the skill with this record. A change that would make the
 record false is substantive, and the owner decides it.
 
-The rules in this record are the rules of the original text, the snapshot
-that the section "Sources" names. The cleanup of `coding-styles-k89`
-converted the text by the writing rules, with the wording of the converted
+The record states the rules of the text after the application
+`engineering-changes-k93`. That text comes from the original, the snapshot
+that the section "Sources" names. The cleanup of `coding-styles-k89` converted
+the text by the writing rules, with the wording of the converted
 `grove-integrate-review-requirements`. Then it added an opening and
-explanations of Grove's names, as the cleanup of that sibling did. The
-cleanup changed no rule.
+explanations of Grove's names, as the cleanup of that sibling did. The cleanup
+changed no rule.
+
+The owner then approved one change for this skill, a plain description. The
+section "Changes that the owner approved" states it.
 
 ## Sources
 
@@ -26,8 +30,9 @@ cleanup changed no rule.
   that commit, and it says that the move changed the opening paragraph of
   each kind skill.
 - **Upstream.** The skill adapts no upstream prose.
-- **Changes before this cleanup.** The move from `packs/` to `skills/`
-  renamed the file, and it changed no byte.
+- **Changes before the application.** The move from `packs/` to `skills/`
+  renamed the file, and it changed no byte. Then `coding-styles-k89` converted
+  the text by the writing rules, and it cleaned the text up.
 - **Dependencies.** The skill loads the `grove` skill, Grove's common skill in
   `skills/looper`. It sends the session to `references/integrate-review.md` in
   that skill, which holds the procedure of the five `integrate-review-*`
@@ -35,12 +40,14 @@ cleanup changed no rule.
 
 ## Purpose and when the skill applies
 
-The skill makes an `integrate-review-prototype` session triage the findings of one
-`review-prototype` leaf, and apply the real ones. The description in the front
-matter says the same.
+The skill makes an `integrate-review-prototype` session triage the findings of
+one `review-prototype` leaf, and apply the real ones. The description in the
+front matter says the same in plain words. The session checks each finding of
+one `review-prototype` session, and it applies the findings that are real.
 
-A session applies the skill when a Grove mandate names it, or when it runs an
-`integrate-review-prototype` session in a Grove working tree.
+A session applies the skill when the launch prompt names it, or when it runs
+an `integrate-review-prototype` session in a Grove working tree. The original
+said "a grove mandate" for the launch prompt.
 
 ## What the skill makes the agent do
 
@@ -74,6 +81,13 @@ The skill leaves nothing open beyond the family procedure.
 The five `integrate-review-*` kinds share one procedure, so one file states
 it and this skill only points to it.
 
+## Changes that the owner approved
+
+The owner approved one change on 6 December 2026, in the sitting
+`engineering-decisions-k92`. Its running log holds the decision in the owner's
+words. The description in the front matter now says what the session does, in
+plain words. The original used "session kind", "triage" and "a grove mandate".
+
 ## Names that changed
 
 | Original name | Name now | Where |
@@ -93,5 +107,5 @@ Grove's core. The review of the folder `skills/looper` covers it.
 ## Pinned wording
 
 The folder's conformance manifest pins no rule of this skill. The family's
-rules are rows of Grove's core manifest, and the cleanup changed none of
-them.
+rules are rows of Grove's core manifest, and the cleanup and the
+application changed none of them.

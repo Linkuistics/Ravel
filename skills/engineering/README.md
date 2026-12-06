@@ -10,18 +10,18 @@ each kind loads.
 
 | Kind | Skill | Purpose |
 | --- | --- | --- |
-| `impl` | `grove-impl` | Produces code, documents or tests that ship, and checks each framework decision against the source |
-| `review-impl` | `grove-review-impl` | Reads one implementation adversarially and writes findings, not fixes |
-| `integrate-review-impl` | `grove-integrate-review-impl` | Triages the findings of one `review-impl` leaf and applies the real ones |
-| `prototype` | `grove-prototype` | Builds a cheap, throwaway artifact whose deliverable is the human reaction to it |
-| `review-prototype` | `grove-review-prototype` | Reads one prototype adversarially and writes findings, not fixes |
-| `integrate-review-prototype` | `grove-integrate-review-prototype` | Triages the findings of one `review-prototype` leaf and applies the real ones |
+| `impl` | `grove-impl` | Produces code, documents or tests that ship, and verifies each framework decision that depends on a version against the official source |
+| `review-impl` | `grove-review-impl` | Reads one implementation without the conversation that produced it, tries to break it, and reports findings without fixes |
+| `integrate-review-impl` | `grove-integrate-review-impl` | Checks each finding of one `review-impl` session and applies the findings that are real |
+| `prototype` | `grove-prototype` | Builds a cheap, deliberately throwaway artifact for a person to react to. The reaction is the deliverable |
+| `review-prototype` | `grove-review-prototype` | Reads one prototype without the conversation that produced it, challenges it, and reports findings without fixes |
+| `integrate-review-prototype` | `grove-integrate-review-prototype` | Checks each finding of one `review-prototype` session and applies the findings that are real |
 
 `grove-impl` adapts a passage of
 [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills). Its own
 `LICENSES/addyosmani-agent-skills.LICENSE` holds that licence text.
-`grove-impl` also names the spine's `references/execute.md`, which states the
-leaf-wide review allowance.
+`grove-impl` also names the common skill's `references/execute.md`, which
+sends an adversarial review to a separate `review-impl` leaf.
 
 The review and integration kinds belong to families whose members ship in
 several packs. Their family procedures therefore stay in Grove's spine, as
@@ -32,15 +32,15 @@ kinds loads the `grove` skill and then reads its family file there.
 
 | Skill | Purpose |
 | --- | --- |
-| `coding-style-bash` | Bash coding standards |
-| `coding-style-elixir` | Elixir coding standards |
-| `coding-style-python` | Python coding standards |
-| `coding-style-rust` | Rust coding standards |
-| `coding-style-swift` | Swift coding standards |
-| `coding-style-typescript` | TypeScript coding standards |
-| `using-codebase-memory` | Queries a codebase knowledge graph through the `codebase-memory-mcp` command line |
+| `coding-style-bash` | The default coding style for Bash scripts. The repository's own configuration wins |
+| `coding-style-elixir` | The default coding style for Elixir code. The repository's own configuration wins |
+| `coding-style-python` | The default coding style for Python code. The repository's own configuration wins |
+| `coding-style-rust` | The default coding style for Rust code. The repository's own configuration wins |
+| `coding-style-swift` | The default coding style for Swift code. The repository's own configuration wins |
+| `coding-style-typescript` | The default coding style for TypeScript code. The repository's own configuration wins |
+| `using-codebase-memory` | Queries a knowledge graph of a codebase through the command line of `codebase-memory-mcp` |
 | `simplify-project` | Simplifies a mature repository and keeps each contract that its consumers use |
-| `doubt-driven-development` | Gives a non-trivial decision to a fresh-context reviewer that tries to disprove it |
+| `doubt-driven-development` | Tests a non-trivial decision while the work is in progress. A fresh subagent that has not seen the agent's reasoning tries to disprove it |
 
 A craft skill is guidance that a session of any kind can use. No Grove mandate
 names it.
@@ -90,7 +90,7 @@ proposed.
 | `docs/semantics/doubt-driven-development.md` | The record of the intended semantics of `doubt-driven-development` |
 | `docs/semantics/simplify-project.md` | The record of the intended semantics of `simplify-project` |
 | `docs/semantics/using-codebase-memory.md` | The record of the intended semantics of `using-codebase-memory` |
-| `docs/semantics/proposals.md` | The substantive changes to the engineering skills that the corpus review proposed, for the owner to decide |
+| `docs/semantics/proposals.md` | The substantive changes to the engineering skills that the corpus review proposed. The owner decided each of them |
 
 ## Install
 

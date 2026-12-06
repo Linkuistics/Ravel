@@ -1,6 +1,6 @@
 ---
 name: grove-review-prototype
-description: The `review-prototype` session kind — a fresh-context, inspection-only adversarial read of one prototype, producing findings and no fixes. Use when a grove mandate names this skill, or when running a `review-prototype` session in a grove working tree.
+description: The skill for a Grove `review-prototype` session. The session reads one prototype without the conversation that produced it, and challenges it. It inspects without changing anything, and it reports findings without fixes. Use when the launch prompt names this skill, or when running a `review-prototype` session in a Grove working tree.
 harnesses: [any]
 ---
 

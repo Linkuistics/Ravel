@@ -6,10 +6,14 @@ is any session that writes or refactors Python code. A review compares each
 cleanup of the skill with this record. A change that would make the record
 false is substantive, and the owner decides it.
 
-The rules in this record are the rules of the original text, the snapshot
-that the section "Sources" names. The cleanup of `coding-styles-k89`
-converted the text by the writing rules, and then it made the edits that the
-section "Edits of the cleanup" lists. Those edits change no rule.
+The record states the rules of the text after the application
+`engineering-changes-k93`. That text comes from the original, the snapshot
+that the section "Sources" names. The cleanup of `coding-styles-k89` converted
+the text by the writing rules, and then it made the edits that the section
+"Edits of the cleanup" lists. Those edits change no rule.
+
+The owner then approved two changes for this skill. The section "Changes that
+the owner approved" states them.
 
 ## Sources
 
@@ -23,8 +27,9 @@ section "Edits of the cleanup" lists. Those edits change no rule.
   that commit, and it says that the move changed no file of this skill.
 - **Upstream.** The skill adapts no upstream prose. The pack's `PROVENANCE.md`
   gives the coding styles no section.
-- **Changes before this cleanup.** The move from `packs/` to `skills/` renamed
-  the file, and it changed no byte.
+- **Changes before the application.** The move from `packs/` to `skills/`
+  renamed the file, and it changed no byte. Then `coding-styles-k89` converted
+  the text by the writing rules, and it cleaned the text up.
 - **Dependencies.** The skill loads no other skill and has no other file. It
   names these tools: Python, uv, Ruff, pyright, mypy, pytest and pytest-mock,
   with poetry and pip-tools in existing projects.
@@ -32,8 +37,9 @@ section "Edits of the cleanup" lists. Those edits change no rule.
 ## Purpose and when the skill applies
 
 The skill gives the default coding style for Python code. The description in
-the front matter lists the main subjects: Ruff, pyright in strict mode, type
-hints, asyncio, uv and pytest. It says to use the skill when writing or
+the front matter says the same. It lists the main subjects: Ruff, pyright in
+strict mode, type hints, asyncio, uv and pytest. It says that the repository's
+own configuration wins, and it says to use the skill when writing or
 refactoring Python code.
 
 The original front matter also had a `paths` key, with the glob `**/*.py`.
@@ -58,11 +64,11 @@ The default rules follow, in the order of the skill's sections.
   line length is 100 characters. Ruff sorts the imports with its `I` rules,
   and the agent prefers absolute imports.
 - **Type hints.** Every public function signature and every class attribute
-  has a type hint. A library that targets Python before 3.12 uses
-  `from __future__ import annotations`. The agent prefers `pathlib.Path` to
-  `str` for filesystem paths, and `typing.Protocol` to abstract base classes
-  for structural typing. Plain data uses `dataclasses` or `attrs`, and
-  `pydantic` is only for data that needs validation.
+  has a type hint. The agent does not add
+  `from __future__ import annotations`. The agent prefers `pathlib.Path` to `str` for filesystem
+  paths, and `typing.Protocol` to abstract base classes for structural typing.
+  Plain data uses `dataclasses` or `attrs`, and `pydantic` is only for data
+  that needs validation.
 - **Error handling.** The agent catches the narrowest exception class that
   applies. It always chains a new error with `raise NewError("...") from e`.
   Domain exceptions form a small hierarchy with one project base class.
@@ -90,6 +96,7 @@ The default rules follow, in the order of the skill's sections.
 - No exceptions for control flow.
 - No `setup.py` or `requirements.txt` in a new project.
 - No `unittest`, and no `setUp` or `tearDown`.
+- No new `from __future__ import annotations`.
 
 ## What the skill leaves the agent free to do
 
@@ -101,7 +108,29 @@ The default rules follow, in the order of the skill's sections.
 ## Reasons that the skill gives
 
 - Chaining preserves the traceback context.
+- Python 3.14 defers the evaluation of annotations, so code needs no
+  `from __future__ import annotations` for that.
 - The skill gives no reason for the other rules.
+
+## Changes that the owner approved
+
+The owner approved two changes on 6 December 2026, in the sitting
+`engineering-decisions-k92`. Its running log holds each decision in the
+owner's words and the full text of each approved change.
+
+- **A description that says that the repository's own configuration wins.**
+  The description now calls the skill the default coding style for Python
+  code, and it ends with that rule. The original called the rules "coding
+  standards". So a model could take the listed tools as mandatory before it
+  read the first rule of the body. The sitting dropped the cleanup's phrase
+  "for a repository that has not chosen its own". With that phrase, a model
+  could skip the whole style in a configured repository.
+- **No new `from __future__ import annotations`.** The item now tells the
+  agent not to add the statement, because Python 3.14 defers the evaluation of
+  annotations. The original told a library that targets Python before 3.12 to
+  use it. The owner's rule on the latest release settled the direction, and
+  the sitting derived the text from that rule. The owner accepted the text
+  with the sitting's summary.
 
 ## Edits of the cleanup
 
@@ -121,9 +150,13 @@ absolute imports.
 
 ## Open points
 
-- The boundary "Python <3.12" for `from __future__ import annotations`
-  matches no release that the official notes show. Python 3.14 made lazy
-  annotations the default. `proposals.md` holds a proposal.
+- **The owner's rule on the latest release.** In the sitting
+  `engineering-decisions-k92`, the owner set a rule for the six coding styles.
+  Each style targets the latest stable release of its language and that
+  language's current best practices. The first rule of each style stays: the
+  repository's own configuration wins. The task `current-coding-styles-k155`
+  compares this style with that rule, with an official source for each version
+  claim.
 - The regression screen runs this skill. Its simplified variant takes the
   text of `HEAD`, so the screen reads this cleanup and any approved change.
 

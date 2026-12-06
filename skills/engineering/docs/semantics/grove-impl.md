@@ -6,12 +6,16 @@ session of the `impl` kind. A review compares each cleanup of the skill with
 this record. A change that would make the record false is substantive, and
 the owner decides it.
 
-The rules in this record are the rules of the original text, the snapshot
+The record states the rules of the text after the application
+`engineering-changes-k93`. That text comes from the original, the snapshot
 that the section "Sources" names. The cleanup of `coding-styles-k89`
 converted the text by the writing rules. Then it added an opening and
 explanations of Grove's names, and it replaced some words with more explicit
 ones. The section "Names that changed" lists them. The cleanup changed no
 rule.
+
+The owner then approved two changes for this skill. The section "Changes
+that the owner approved" states them.
 
 ## Sources
 
@@ -28,14 +32,15 @@ rule.
   `source-driven-development` of addyosmani/agent-skills, at commit
   `13e43f23`, under the MIT licence. The provenance comment at the top of the
   file says so, and `LICENSES/addyosmani-agent-skills.LICENSE` holds the
-  licence text. The cleanup kept both unchanged. The comment already said
-  "adapted".
-- **Changes before this cleanup.** The move from `packs/` to `skills/`
-  renamed the file, and it changed no byte.
+  licence text. The cleanup and the application kept both unchanged. The
+  comment already said "adapted".
+- **Changes before the application.** The move from `packs/` to `skills/`
+  renamed the file, and it changed no byte. Then `coding-styles-k89`
+  converted the text by the writing rules, and it cleaned the text up.
 - **Dependencies.** The skill loads the `grove` skill, Grove's common skill in
-  `skills/looper`. It names `references/execute.md` in that skill, Context7
-  with its tools `resolve-library-id` and `query-docs`, and the harness's
-  web-fetch tool.
+  `skills/looper`. It names `references/execute.md` and
+  `references/decompose.md` in that skill, Context7 with its tools
+  `resolve-library-id` and `query-docs`, and the harness's web-fetch tool.
 
 ## Purpose and when the skill applies
 
@@ -44,8 +49,9 @@ The session verifies each framework decision that depends on a version
 against the official source, not against its memory. The description in the
 front matter says the same.
 
-A session applies the skill when a Grove mandate names it, or when it runs an
-`impl` session in a Grove working tree.
+A session applies the skill when the launch prompt names it, or when it runs
+an `impl` session in a Grove working tree. The original said "a grove
+mandate" for the launch prompt.
 
 ## What the skill makes the agent do
 
@@ -73,9 +79,15 @@ A session applies the skill when a Grove mandate names it, or when it runs an
   4. It flags what it could not verify, with a note such as "No official
      source found. Based on training data, verify before relying on it".
 - When the decision is also hard to reverse, it cites the source and has a
-  fresh context try to break the decision. The skill calls that case one of
-  the occasions for "the leaf-wide review allowance in
-  `references/execute.md`".
+  fresh context try to break the decision. That fresh context is a separate
+  `review-impl` leaf. The skill says that the section "Review ownership
+  inside a picked leaf" of `references/execute.md` sends every adversarial
+  review to such a leaf.
+- The session cuts that leaf when the work reaches a reviewable boundary, as
+  `references/decompose.md` directs. It writes the decision, its citation and
+  its specific doubt into the leaf's body.
+- When the session's leaf already cuts a `review-impl` leaf, the session adds
+  the doubt to that leaf's body, and it cuts no second leaf.
 
 ## What the skill forbids
 
@@ -89,6 +101,11 @@ A session applies the skill when a Grove mandate names it, or when it runs an
 - Logic that does not depend on a version, renames and plumbing are exempt
   from the four steps.
 - The session chooses between Context7 and the harness's web-fetch tool.
+<!-- tc: depart synonym-rotation because the item quotes the skill's approved "started", and "launch prompt" names a fixed input -->
+- The skill names one exception to the review leaf. It applies "when no
+  Grove driver started this session for a selected task". Then a fresh
+  subagent in the session can try to break the hard-to-reverse decision, and
+  the session need not cut a `review-impl` leaf for it.
 
 ## Reasons that the skill gives
 
@@ -101,8 +118,29 @@ A session applies the skill when a Grove mandate names it, or when it runs an
   citation "walk-away-able", the name of Grove's sixth constraint.
 - A note of what the session could not verify beats false confidence, and
   the absence of a source is itself a finding.
-- The citation says what the API is. The attempt to break the decision says
-  whether the call that builds on the API survives an adversarial read.
+- The citation says what the API is. The review says whether the call that
+  builds on the API survives an attempt to break it.
+
+## Changes that the owner approved
+
+The owner approved two changes on 6 December 2026, in the sitting
+`engineering-decisions-k92`. Its running log holds each decision in the
+owner's words and the full text of each approved change.
+
+- **A hard-to-reverse decision goes to a review leaf.** The original called
+  that case one of the occasions for "the leaf-wide review allowance in
+  `references/execute.md`". Grove's common skill has no such allowance any
+  more. Its section "Review ownership inside a picked leaf" sends every
+  adversarial review to a separate `review-<producer>` leaf. The new last
+  paragraphs state that route. The sitting added the sentence on a session
+  that no Grove driver started.
+- **A plain description.** The description in the front matter now says
+  what the session does, in plain words. The original said "session kind"
+  and "a grove mandate".
+
+The folder's `README.md` changed with the first change. Its section "Kinds"
+now says that `references/execute.md` sends an adversarial review to a
+separate `review-impl` leaf.
 
 ## Names that changed
 
@@ -117,7 +155,7 @@ rule on explicit words. Each pair names the same thing.
 | "docs" | "documentation" | The opening and the list |
 | "constraint 2 is satisfied" | "it keeps the second constraint of the `grove` skill: read, do not run" | The item on the official source |
 | "evaporates" and "walk-away-able" | "is lost with the chat" and "stays with the code, and a reader needs neither this session nor Grove to find it" | The item on the citation |
-| "the doubt pass" and "an adversarial read" | "The attempt to break the decision" | The last paragraph |
+| "the doubt pass" and "an adversarial read" | "The review" and "an attempt to break it" | The last paragraph |
 
 The cleanup also added an opening paragraph, an explanation of a grove, a
 leaf and a kind, and a short statement of Context7. It kept "leaf", "kind"
@@ -125,21 +163,13 @@ and "grove", the names that Grove's core uses in its commands.
 
 ## Open points
 
-- **The section that the last paragraph names is gone.** Grove's core in
-  `skills/looper` has no "leaf-wide review allowance". Its
-  `references/execute.md` now has "Review ownership inside a picked leaf".
-  That section sends an adversarial review to a separate `review-<producer>`
-  leaf, and it forbids an in-session adversarial reviewer. The installed
-  Grove v22.15.0 has the same section. So the skill tells the agent to use an
-  allowance that its common skill forbids. `proposals.md` holds a proposal.
-- **The folder's `README.md` repeats the name.** Its section "Kinds" says
-  that `grove-impl` names "the spine's `references/execute.md`, which states
-  the leaf-wide review allowance". The proposal covers that sentence too.
+The owner's decisions closed both open points of the cleanup: the section
+that the last paragraph named, and the README sentence that repeated it.
 
 ## Pinned wording
 
 The folder's conformance manifest pins two phrases of this skill. The
-cleanup kept both, word for word.
+cleanup and the application kept both, word for word.
 
 - `cite-framework-decisions-to-source`: "Cite at the decision site".
 - `hard-to-reverse-pairs-with-doubt`: "cite the source *and* have a fresh

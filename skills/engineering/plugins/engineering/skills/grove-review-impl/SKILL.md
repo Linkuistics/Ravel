@@ -1,6 +1,6 @@
 ---
 name: grove-review-impl
-description: The `review-impl` session kind — a fresh-context, inspection-only adversarial read of one implementation, producing findings and no fixes. Use when a grove mandate names this skill, or when running a `review-impl` session in a grove working tree.
+description: The skill for a Grove `review-impl` session. The session reads one implementation without the conversation that produced it, and tries to break it. It inspects without changing anything, and it reports findings without fixes. Use when the launch prompt names this skill, or when running a `review-impl` session in a Grove working tree.
 harnesses: [any]
 ---
 

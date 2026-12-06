@@ -1,6 +1,6 @@
 ---
 name: coding-style-typescript
-description: TypeScript coding standards — Biome, strict tsconfig, no any, Result types, async hygiene, vitest. Use when writing or refactoring TypeScript code.
+description: The default coding style for TypeScript code. It covers Biome, a strict tsconfig, no `any`, Result types, careful async code and vitest. The repository's own configuration wins. Use when writing or refactoring TypeScript code.
 harnesses: [any]
 ---
 

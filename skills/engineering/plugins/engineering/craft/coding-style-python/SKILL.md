@@ -1,6 +1,6 @@
 ---
 name: coding-style-python
-description: Python coding standards — Ruff, pyright strict, type hints, asyncio, uv, pytest. Use when writing or refactoring Python code.
+description: The default coding style for Python code. It covers Ruff, pyright in strict mode, type hints, asyncio, uv and pytest. The repository's own configuration wins. Use when writing or refactoring Python code.
 harnesses: [any]
 ---
 
@@ -19,7 +19,7 @@ you write or refactor Python code.
 
 ## Type Hints
 - Required on all public function signatures and class attributes
-- Use `from __future__ import annotations` in libraries targeting Python <3.12
+- Do not add `from __future__ import annotations`. Python 3.14 defers the evaluation of annotations
 - Prefer `pathlib.Path` over `str` for filesystem paths
 - Use `typing.Protocol` over abstract base classes for structural typing
 - Use `dataclasses` or `attrs` for plain data. Use `pydantic` only when the data needs validation

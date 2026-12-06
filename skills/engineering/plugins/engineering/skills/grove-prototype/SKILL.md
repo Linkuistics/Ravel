@@ -1,6 +1,6 @@
 ---
 name: grove-prototype
-description: The `prototype` session kind — build a cheap, deliberately throwaway artifact whose deliverable is the human reaction it provokes. Use when a grove mandate names this skill, or when running a `prototype` session in a grove working tree.
+description: The skill for a Grove `prototype` session. The session builds a cheap, deliberately throwaway artifact for a person to react to. The person's reaction is the deliverable. Use when the launch prompt names this skill, or when running a `prototype` session in a Grove working tree.
 harnesses: [any]
 ---
 

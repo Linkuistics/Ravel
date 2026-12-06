@@ -1,6 +1,6 @@
 ---
 name: coding-style-bash
-description: Bash coding standards — strict mode, shellcheck/shfmt, quoting, local-scoped functions, bats-core testing. Use when writing or refactoring Bash scripts.
+description: The default coding style for Bash scripts. It covers strict mode, ShellCheck and shfmt, quoting, functions with local variables, and bats-core tests. The repository's own configuration wins. Use when writing or refactoring Bash scripts.
 harnesses: [any]
 ---
 

@@ -6,12 +6,15 @@ session of the `prototype` kind. A review compares each cleanup of the skill
 with this record. A change that would make the record false is substantive,
 and the owner decides it.
 
-The rules in this record are the rules of the original text, the snapshot
-that the section "Sources" names. The cleanup of `coding-styles-k89`
-converted the text by the writing rules. Then it added an opening and
-explanations of Grove's names, and it replaced some words with more explicit
-ones. The section "Names that changed" lists them. The cleanup changed no
-rule.
+The record states the rules of the text after the application
+`engineering-changes-k93`. That text comes from the original, the snapshot
+that the section "Sources" names. The cleanup of `coding-styles-k89` converted
+the text by the writing rules. Then it added an opening and explanations of
+Grove's names, and it replaced some words with more explicit ones. The section
+"Names that changed" lists them. The cleanup changed no rule.
+
+The owner then approved one change for this skill, a plain description. The
+section "Changes that the owner approved" states it.
 
 ## Sources
 
@@ -24,8 +27,9 @@ rule.
   `README.md` names that commit, and it says that the move changed the
   opening paragraph of each kind skill.
 - **Upstream.** The skill adapts no upstream prose.
-- **Changes before this cleanup.** The move from `packs/` to `skills/`
-  renamed the file, and it changed no byte.
+- **Changes before the application.** The move from `packs/` to `skills/`
+  renamed the file, and it changed no byte. Then `coding-styles-k89` converted
+  the text by the writing rules, and it cleaned the text up.
 - **Dependencies.** The skill loads the `grove` skill, Grove's common skill in
   `skills/looper`.
 
@@ -35,8 +39,9 @@ The skill makes a `prototype` session build a cheap, deliberately throwaway
 artifact. A human reacts to the artifact, and the reaction is the
 deliverable. The description in the front matter says the same.
 
-A session applies the skill when a Grove mandate names it, or when it runs a
-`prototype` session in a Grove working tree.
+A session applies the skill when the launch prompt names it, or when it runs a
+`prototype` session in a Grove working tree. The original said "a grove
+mandate" for the launch prompt.
 
 ## What the skill makes the agent do
 
@@ -70,6 +75,14 @@ A session applies the skill when a Grove mandate names it, or when it runs a
 
 - The reaction that the artifact provokes is the deliverable. So polish
   spends effort that the deliverable does not need.
+
+## Changes that the owner approved
+
+The owner approved one change on 6 December 2026, in the sitting
+`engineering-decisions-k92`. Its running log holds the decision in the owner's
+words. The description in the front matter now says what the session does, in
+plain words. The original used "session kind", "the human reaction it
+provokes" and "a grove mandate".
 
 ## Names that changed
 

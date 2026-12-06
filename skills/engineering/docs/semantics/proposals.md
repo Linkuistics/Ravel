@@ -8,6 +8,45 @@ every proposal of this folder in one sitting, `engineering-decisions-k92`. A
 later step, `engineering-changes-k93`, applies the approved proposals and
 nothing else.
 
+The owner decided every proposal below on 6 December 2026, in the
+engineering sitting `engineering-decisions-k92`. Its running log holds each
+decision in the owner's words and the full text of each approved change. The
+owner approved each proposal that the sitting put, with the recommended
+option of each. The owner did not choose an option for the three proposals
+on the coding styles. Instead the owner set a rule: each style targets the
+latest stable release of its language and its current best practices.
+
+That rule settled two proposals. The Rust default edition became 2024, as
+proposed. The Python style stopped recommending
+`from __future__ import annotations`. The sitting derived that text from the
+rule, and the owner accepted it with the sitting's summary. The proposal on
+the style descriptions went back to the owner, who approved it.
+
+The sitting changed these texts before the owner approved them:
+
+- The paragraph of `grove-impl` on a hard-to-reverse decision gained a
+  sentence. It covers a session outside a Grove driver's selected task. There,
+  a fresh subagent in the session can make the attempt to break the decision.
+- The descriptions of the two review kinds say "without the conversation
+  that produced it" in place of "in a fresh context".
+- The six style descriptions dropped the phrase "for a repository that has
+  not chosen its own". The Rust description says "writing tests first".
+- The new file of spawn instructions of `doubt-driven-development` opens its
+  last paragraph with the sitting's sentences. They keep a cross-model read
+  optional and keep the reason for one. The pointer in `SKILL.md` to that
+  file follows the new file.
+- The section on the session that runs `doubt-driven-development` has the
+  sitting's heading and first paragraph.
+- The description of `using-codebase-memory` says "the direct and indirect
+  effects of a change".
+
+The application `engineering-changes-k93` applied the approved changes. Two
+later tasks make the other changes that the sitting approved.
+`current-coding-styles-k155` brings the six styles in line with the owner's
+rule. `codebase-memory-release-k156` checks `using-codebase-memory` against
+the installed release of its program. This file keeps the proposals as the
+cleanup wrote them.
+
 Each proposal gives four things:
 
 - **Original text:** the text as it stands, with its file.

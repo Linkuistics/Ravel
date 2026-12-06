@@ -6,10 +6,14 @@ is any session that writes or refactors TypeScript code. A review compares
 each cleanup of the skill with this record. A change that would make the
 record false is substantive, and the owner decides it.
 
-The rules in this record are the rules of the original text, the snapshot
-that the section "Sources" names. The cleanup of `coding-styles-k89`
-converted the text by the writing rules, and then it made the edits that the
-section "Edits of the cleanup" lists. Those edits change no rule.
+The record states the rules of the text after the application
+`engineering-changes-k93`. That text comes from the original, the snapshot
+that the section "Sources" names. The cleanup of `coding-styles-k89` converted
+the text by the writing rules, and then it made the edits that the section
+"Edits of the cleanup" lists. Those edits change no rule.
+
+The owner then approved one change for this skill, a new description. The
+section "Changes that the owner approved" states it.
 
 ## Sources
 
@@ -23,8 +27,9 @@ section "Edits of the cleanup" lists. Those edits change no rule.
   that commit, and it says that the move changed no file of this skill.
 - **Upstream.** The skill adapts no upstream prose. The pack's `PROVENANCE.md`
   gives the coding styles no section.
-- **Changes before this cleanup.** The move from `packs/` to `skills/` renamed
-  the file, and it changed no byte.
+- **Changes before the application.** The move from `packs/` to `skills/`
+  renamed the file, and it changed no byte. Then `coding-styles-k89` converted
+  the text by the writing rules, and it cleaned the text up.
 - **Dependencies.** The skill loads no other skill and has no other file. It
   names these tools: TypeScript, Biome, Prettier, ESLint, zod or valibot,
   pnpm, bun, vitest and jest.
@@ -32,9 +37,10 @@ section "Edits of the cleanup" lists. Those edits change no rule.
 ## Purpose and when the skill applies
 
 The skill gives the default coding style for TypeScript code. The description
-in the front matter lists the main subjects: Biome, a strict tsconfig, no
-`any`, Result types, hygiene of async code and vitest. It says to use the
-skill when writing or refactoring TypeScript code.
+in the front matter says the same. It lists the main subjects: Biome, a strict
+tsconfig, no `any`, Result types, careful async code and vitest. It says that
+the repository's own configuration wins, and it says to use the skill when
+writing or refactoring TypeScript code.
 
 The original front matter also had a `paths` key, with the globs `**/*.ts` and
 `**/*.tsx`. Ravel reads no such key, and no delivery passes it to a harness,
@@ -104,6 +110,21 @@ The default rules follow, in the order of the skill's sections.
 
 The skill gives no reason for a rule.
 
+## Changes that the owner approved
+
+The owner approved one change on 6 December 2026, in the sitting
+`engineering-decisions-k92`. Its running log holds each decision in the
+owner's words and the full text of each approved change.
+
+- **A description that says that the repository's own configuration wins.**
+  The description now calls the skill the default coding style for TypeScript
+  code, and it ends with that rule. The original called the rules "coding
+  standards". So a model could take the listed tools as mandatory before it
+  read the first rule of the body. The sitting dropped the cleanup's phrase
+  "for a repository that has not chosen its own". With that phrase, a model
+  could skip the whole style in a configured repository. It also says "careful
+  async code" where the original said "async hygiene".
+
 ## Edits of the cleanup
 
 The cleanup made these edits after the conversion. Each keeps the rule that
@@ -125,6 +146,13 @@ signal" became "pass the signal".
 
 ## Open points
 
+- **The owner's rule on the latest release.** In the sitting
+  `engineering-decisions-k92`, the owner set a rule for the six coding styles.
+  Each style targets the latest stable release of its language and that
+  language's current best practices. The first rule of each style stays: the
+  repository's own configuration wins. The task `current-coding-styles-k155`
+  compares this style with that rule, with an official source for each version
+  claim.
 - The rule names the lint rule `no-floating-promises`, which is the ESLint
   name. The skill does not say which rule enforces it under Biome, the
   default tool.

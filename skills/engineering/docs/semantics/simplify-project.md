@@ -6,7 +6,8 @@ any session that simplifies a mature repository. A review compares each
 cleanup of the skill with this record. A change that would make the record
 false is substantive, and the owner decides it.
 
-The rules in this record are the rules of the original text, the snapshot
+The record states the rules of the text after the application
+`engineering-changes-k93`. That text comes from the original, the snapshot
 that the section "Sources" names. The cleanup of `project-tools-k91`
 converted the skill by the writing rules. Then it added an opening and plain
 statements of the skill's names, and it replaced some words with more
@@ -15,6 +16,9 @@ explicit ones. The section "Names that changed" lists them.
 Three of those word swaps changed a rule. The integration
 `project-tools-k154` restored the three rules in plain words. After that
 integration, the cleanup changes no rule.
+
+The owner then approved two changes for this skill. The section "Changes
+that the owner approved" states them.
 
 ## Sources
 
@@ -29,8 +33,10 @@ integration, the cleanup changes no rule.
 - **Upstream.** The skill adapts no upstream text. `plugins/engineering/PROVENANCE.md`
   says that it had no section in Grove's provenance file, and it has none
   there.
-- **Changes before this cleanup.** The move from `packs/` to `skills/` renamed
-  the file and changed no byte.
+- **Changes before the application.** The move from `packs/` to `skills/`
+  renamed the file and changed no byte. Then `project-tools-k91` converted
+  the file and cleaned it up, and `project-tools-k154` integrated its
+  review.
 - **Dependencies.** The skill names the deletion test of the skill
   `codebase-design` and the skill `decision-records`. Both are in
   `skills/design/`.
@@ -43,7 +49,10 @@ line count. The agent must not hide a change of behaviour inside that work.
 
 The skill applies to a mature repository that accumulated duplicate documents,
 historical plans, stale experiments or compatibility scaffolding. It applies
-also to structure that no longer earns its maintenance cost.
+also to structure that no longer earns its maintenance cost. The
+description in the front matter says the same in plain words. It tells the
+agent to simplify a mature repository and to keep every behaviour that its
+consumers rely on.
 
 The contract that the work preserves is wider than runtime logic. It covers
 commands, help text, configuration, persisted formats, installer paths,
@@ -132,7 +141,7 @@ integration points.
   - The canonical owner of each retained fact.
   - A map from each old path and anchor to its new one.
   - The evidence for each deletion.
-  - Every approved observable difference.
+  - Every observable difference that the contract owner approved.
 - **It prefers fewer, deeper documents and modules.** It prefers them over
   one giant document or a prettier folder tree.
 - **It works in five ordered steps:**
@@ -172,8 +181,8 @@ integration points.
     and contradictions between canonical guides.
   - It inspects the final diff and the version control status for unrelated
     files and tool-generated residue.
-- **It finishes only when six conditions hold.** Every contract difference is
-  approved. Every deletion has evidence. Every retained fact has one
+- **It finishes only when six conditions hold.** The contract owner approved
+  every contract difference. Every deletion has evidence. Every retained fact has one
   canonical owner. Live references resolve. Supported migrations still work.
   The repository has fewer concepts to maintain.
 - **It applies the seven corrections of the table "Common mistakes".** It
@@ -238,6 +247,27 @@ integration points.
 - An old compatibility adapter can still carry a supported input, a persisted
   format or a downstream consumer.
 
+## Changes that the owner approved
+
+The owner approved two changes on 6 December 2026, in the sitting
+`engineering-decisions-k92`. Its running log holds each decision in the
+owner's words and the full text of each approved change.
+
+- **The contract owner approves each visible difference.** The skill named
+  an authorised contract owner for the condition of a deletion. It did not
+  say who approves an observable difference, so an agent could take the
+  request or its own judgement as the approval. Now the target state lists
+  "Every observable difference that the contract owner approved". The first
+  condition of completion reads "The contract owner approved every contract
+  difference".
+- **A plain description.** The description in the front matter now says
+  what the skill does, in the words of the body. The original said
+  "Contract-preserving project simplification", "surface", "reconcile every
+  consumer" and "earns its maintenance cost". The new phrase "update or
+  preserve every reference that a consumer uses" names the concrete action.
+  The preservation ledger of the body still covers every other way that a
+  consumer meets the change.
+
 ## Names that changed
 
 The cleanup replaced these words with more explicit words, by the owner's
@@ -279,13 +309,9 @@ text now explains each one where it first appears.
 
 ## Open points
 
-- **Who approves a contract difference.** The skill requires approval of each
-  observable difference, but it does not say who approves. It names an
-  authorised contract owner only for the condition of a deletion.
-  `proposals.md` holds a proposal.
-- **The description keeps the old words.** The description in the front
-  matter keeps "Contract-preserving", "surface" and "earns its maintenance
-  cost". `proposals.md` holds a proposal.
+The owner's decisions closed two open points of the cleanup: who approves a
+contract difference, and the old words of the description. Two points stay.
+
 - **The reading of "Ask them".** The original says "Ask them when their
   answer would change a removal's disposition". The sentence before it names
   the requester and an authorised contract owner. The cleanup reads "them" as

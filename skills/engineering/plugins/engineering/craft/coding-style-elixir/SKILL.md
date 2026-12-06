@@ -1,6 +1,6 @@
 ---
 name: coding-style-elixir
-description: Elixir coding standards — mix format, Credo, OTP supervision, tagged-tuple error handling, ExUnit, Phoenix. Use when writing or refactoring Elixir code.
+description: The default coding style for Elixir code. It covers mix format, Credo, OTP supervision, error handling with tagged tuples, ExUnit and Phoenix. The repository's own configuration wins. Use when writing or refactoring Elixir code.
 harnesses: [any]
 ---
 

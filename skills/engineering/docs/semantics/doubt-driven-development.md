@@ -6,8 +6,10 @@ agent is any session that makes a non-trivial decision. A review compares
 each cleanup of the skill with this record. A change that would make the
 record false is substantive, and the owner decides it.
 
-The rules in this record are the rules of the original text, the snapshot
-that the section "Sources" names. One section is an exception. On
+The record states the rules of the text after the application
+`engineering-changes-k93`. That text comes from the original, the snapshot
+that the section "Sources" names. One section of the original is an
+exception. On
 29 November 2026 the owner aligned the section "Composition with Grove" with
 Grove's current review routing, and this record states that aligned rule.
 The section "Changes before this cleanup" gives the snapshot's rule.
@@ -18,6 +20,9 @@ statements of the tools. It replaced some words with more explicit ones. The
 section "Names that changed" lists them. The cleanup changed no rule. The
 integration of its review, `doubt-driven-k152`, changed the text in seven
 places, and the section "Changes after the review" lists them.
+
+The owner then approved six changes for this skill. The section "Changes
+that the owner approved" states them.
 
 ## Sources
 
@@ -39,17 +44,20 @@ places, and the section "Changes after the review" lists them.
   `plugins/engineering/PROVENANCE.md` names the source. The licence text is in
   `LICENSES/addyosmani-agent-skills.LICENSE`. The cleanup kept the note, the
   provenance section and the licence. The note already said "adapted".
-- **Changes before this cleanup.** The move from `packs/` to `skills/` renamed
-  the files and changed no byte. Then `looper-skills-k58` rewrote the section
+- **Changes before the application.** The move from `packs/` to `skills/`
+  renamed the files and changed no byte. Then `looper-skills-k58` rewrote the section
   "Composition with Grove" and one item of the checklist "Verification". The
-  section below gives the snapshot's rule.
+  section "Changes before this cleanup" gives the snapshot's rule. Then
+  `doubt-driven-k90` converted the files and cleaned them up, and
+  `doubt-driven-k152` integrated its review.
 - **Dependencies.** The skill names Grove's `grove` skill, with its
   `references/execute.md`, `references/decompose.md` and
   `references/integrate-review.md`, and the command `grove-llm leaf-add`. It
   names `/code-review` and the skills `requesting-code-review`,
   `receiving-code-review`, `test-driven-development` and
-  `systematic-debugging`. `references/harness-spawns.md` names pi, Codex,
-  Claude Code and the owner's configuration files.
+  `systematic-debugging`. `references/harness-spawns.md` names Claude Code,
+  Codex and pi as examples of a harness, and it names no personal
+  configuration.
 
 ## Purpose and when the skill applies
 
@@ -80,24 +88,29 @@ applies it also when it works in code that it does not fully understand.
   already has the task of contesting the verdict. A fresh read cannot settle
   the doubt. The fourth is a constraint: the harness forbids the spawn.
   Then the agent schedules the fresh read where it can happen.
-- It runs the skill from the main session, because step 3 spawns a subagent.
-- Inside a subagent, it prefers to tell the user that the skill cannot run
-  nested, and it lets the main session handle it. As a last resort it
-  questions itself, with a fresh prompt that holds ARTIFACT and CONTRACT and
-  a hard separator from its earlier reasoning. It flags that result as
-  degraded.
+- It runs the skill from a session that can start a subagent, because step 3
+  spawns one. That session is the main session, or a subagent that its
+  harness still lets start another subagent.
+- Inside a subagent on a harness that forbids nested dispatch, it prefers to
+  tell the user that the skill cannot run nested. It lets the main session
+  handle it. As a last resort it questions itself, with a fresh prompt that
+  holds ARTIFACT and CONTRACT and a hard separator from its earlier
+  reasoning. It flags that result as degraded.
 - It follows five steps, and it copies the checklist when it applies the
   skill:
   1. **CLAIM.** It names the decision in two or three lines, with why it
      matters.
   2. **EXTRACT.** It isolates the artifact and the contract, and it strips its
      own reasoning. Code gives the diff or the function. A decision gives the
-     proposal in 3 to 5 sentences with its constraints. An assertion gives the
-     claim with its evidence. A unit too large for one read, such as a change
-     of 500 lines, is decomposed first.
+     proposal in 3 to 5 sentences with its constraints. An assertion gives
+     the evidence for the claim as the artifact. The property that must hold
+     is the contract, without the agent's verdict that it holds. A unit too
+     large for one read, such as a change of 500 lines, is decomposed first.
   3. **DOUBT.** It dispatches a fresh subagent with the adversarial prompt of
-     the skill. It passes ARTIFACT and CONTRACT only. When it reuses an agent
-     whose default is a balanced verdict, it pastes the prompt verbatim.
+     the skill. It passes ARTIFACT and CONTRACT only. For an assertion, the
+     property under test is the contract. The agent's verdict that it holds,
+     and its reason for it, are the CLAIM. When it reuses an agent whose
+     default is a balanced verdict, it pastes the prompt verbatim.
   4. **RECONCILE.** It re-reads the artifact against each finding. It
      classifies each finding in a precedence order, and the first match
      wins. The order is contract misread, valid and actionable, valid
@@ -109,10 +122,17 @@ applies it also when it works in code that it does not fully understand.
   5. **STOP.** It stops when the next cycle returns only trivial findings or
      findings that it already considered. It stops after 3 cycles and
      escalates to the user. It stops when the user says "ship it".
+- It starts the reviewer with the harness's subagent tool, where the harness
+  has one. Without such a tool, it starts a new headless run of the harness
+  with the same prompt. It passes the prompt through a file, and it runs the
+  harness read-only. When it cannot do both, it treats the harness as one
+  that forbids the spawn.
 - When it offers a cross-model reviewer, it keeps four safety properties. The
   review is opt-in for each cycle. Each call is authorised again, with the
   exact command. The external tool runs in a read-only sandbox. It receives
   ARTIFACT and CONTRACT only, through standard input or a temporary file.
+  For such a read, it starts a second harness headless on another model, with
+  the same prompt.
 - When a decision can fail in several independent ways, it may spawn N
   reviewers, each on one named concern.
 - It counts a reviewer that it aimed as one aimed reader. A reader is aimed
@@ -177,10 +197,13 @@ Inside it, Grove's `references/execute.md` owns the route of every review:
   is fresh.
 - It does not loop past 3 cycles without escalating. It does not lift the
   bound when the artifact is large. It decomposes the artifact instead.
-- It does not spawn a reviewer again on an unchanged artifact.
+- It does not spawn a reviewer again when neither the artifact nor the
+  contract changed. After a fix of the contract alone, a new cycle is
+  allowed, and it counts toward the bound of 3 cycles.
 - It does not record a decline as "not needed".
 - It does not skip the fresh read when the harness forbids the spawn.
-- It does not list the skill in a subagent's own skills.
+- On a harness that forbids nested dispatch, it does not list the skill in a
+  subagent's own skills.
 - It never makes cross-model review the default, and never skips it silently
   in an interactive session. It never interpolates the artifact into a
   shell-quoted argument.
@@ -195,14 +218,20 @@ Inside it, Grove's `references/execute.md` owns the route of every review:
 
 ## What the skill leaves the agent free to do
 
-- Mechanical edits, a clear instruction, reading code, obvious one-line
-  changes and pure tooling need no doubt step. The user can choose speed over
-  verification.
+- Mechanical edits, reading code, obvious one-line changes and pure tooling
+  need no doubt step. The user can choose speed over verification.
+- A clear, unambiguous instruction needs no doubt step for the decision that
+  the instruction itself settles. A choice that the instruction leaves to the
+  agent is still a decision, and the list of non-trivial decisions applies
+  to it.
+- Where the harness allows nested dispatch, a subagent can apply the skill,
+  within the depth that the harness allows.
 - The agent chooses a generic subagent or an agent in the style of
   `code-reviewer`.
 - Cross-model review is optional, and only in an interactive session. Outside
   one, the agent skips it and announces the skip. The agent takes the exact
-  flags from its installed tool.
+  command, the model and the flags from its installed tool and its own
+  configuration.
 - Several reviewers, one for each concern, are optional and advanced.
 - The agent aims a reviewer deliberately when it wants to.
 
@@ -212,6 +241,9 @@ Inside it, Grove's `references/execute.md` owns the route of every review:
   blind spot hides.
 - A review of finished work runs after other work rests on the decision.
 - A conclusion handed to the reviewer biases it toward agreement.
+- A model of a different family that reviews the author's output catches
+  failure modes that self-review cannot catch.
+- The exact command of a spawn differs across tools, versions and machines.
 - A reader whose task statement is the finding list cannot reject a finding.
   In the measured workstream, all 45 tree-level findings of nine chains
   survived verification, and the reviewer wrote that task statement in five
@@ -224,6 +256,43 @@ Inside it, Grove's `references/execute.md` owns the route of every review:
 - A falling count confounds with unmatched subjects, with a rising rate of
   review and with an elastic unit.
 - The figures come from one workstream, and only their structure transfers.
+
+## Changes that the owner approved
+
+The owner approved six changes on 6 December 2026, in the sitting
+`engineering-decisions-k92`. Its running log holds each decision in the
+owner's words and the full text of each approved change.
+
+- **A general file of spawn instructions.** `references/harness-spawns.md`
+  gave the owner's commands for pi and Codex, with the owner's models,
+  profiles and shell files. It also said "Cross-model review is preferred",
+  where the body makes that review optional. The new file tells the agent how
+  to start the reviewer on any harness. Its last paragraph keeps a
+  cross-model read optional, and it keeps the reason for a model of another
+  family. The sitting wrote that paragraph's opening sentences. The pointer in
+  `SKILL.md` now says that the file "tells you how to start the reviewer on
+  each harness". The repository's history keeps the owner's commands.
+- **A subagent may apply the skill where its harness allows it.** The skill
+  said that every harness forbids a nested subagent. The section now tells
+  the agent to run the skill from a session that can start a subagent. The
+  rule against listing the skill in a subagent's own skills holds on a
+  harness that forbids nested dispatch. The sitting wrote the new heading and
+  the section's first paragraph.
+- **An assertion gives the property as the contract.** EXTRACT gave an
+  assertion's claim to the reviewer, and step 3 forbade the agent to pass the
+  CLAIM. Now the evidence is the artifact, and the property that must hold is
+  the contract. The agent's verdict and its reason stay out, as the CLAIM.
+- **A new reviewer may follow a change of the contract alone.** The red flag
+  forbade a new spawn on an unchanged artifact. RECONCILE fixes the contract
+  of a misread and classifies again in the next cycle. The red flag now
+  forbids a new spawn only when neither the artifact nor the contract
+  changed.
+- **A clear instruction exempts what it settles.** The original did not say
+  whether a clear instruction or the list of non-trivial decisions wins. Now
+  the instruction exempts only the decision that it settles itself.
+- **A plain description.** The description in the front matter now says what
+  the agent does, in plain words. The original said "In-flight",
+  "materialises" and "post-hoc gate".
 
 ## Names that changed
 
@@ -244,7 +313,7 @@ rule on explicit words. Each pair names the same thing.
 | "different instrument" | "new kind of check" | The section on spending a reviewer, and the checklist |
 | "Spend a reviewer when it is a *different instrument*" | "Ask what a reviewer would see that you did not" | That section's heading |
 | "discharge" a doubt | "settle" a doubt | The reasons to decline |
-| "This is a main-session orchestrator skill" | "Run this skill from the main session" | That section's heading |
+| "This is a main-session orchestrator skill" | "Run this skill from the main session". The owner later approved "Run this skill from a session that can start a subagent" | That section's heading |
 | "charter" and "the reconciler's contract" | "task statement" and "the task statement of whoever acts on the findings" | "Composition with Grove", RECONCILE, the red flags and the checklist |
 | "Reconcilers" | "Each reader that acted on the findings" | The checklist |
 | "surface" | "name" or "report" | CLAIM, STOP, the red flags and "Interaction with other skills" |
@@ -259,7 +328,7 @@ rule on explicit words. Each pair names the same thing.
 | "scale-free" | "does not depend on the number of findings" | The red flags |
 | "counting enumeration style" | "you count how the reviewer chose to list its findings" | The red flags |
 | "Pre-register a severity scale" | "Set a severity scale in advance" | The red flags |
-| "Task subagent (built in)" | "a fresh subagent through the harness's built-in subagent tool" | `references/harness-spawns.md` |
+| "Task subagent (built in)" | "a fresh subagent through the harness's built-in subagent tool". The approved new file says "a subagent tool" | `references/harness-spawns.md` |
 | "disposition" | "decision" | `references/measured-workstream.md` |
 | "value curve" | "work that it valued less" | `references/measured-workstream.md` |
 
@@ -268,8 +337,9 @@ The cleanup also added these explanations:
 - An opening paragraph that says what the skill makes the agent do.
 - A statement of a fresh-context reviewer, of Grove, a leaf, a mandate and a
   `review-*` leaf.
-- A statement of a harness, of Codex and of pi, in
-  `references/harness-spawns.md`.
+- A statement of a harness, in `references/harness-spawns.md`. The cleanup
+  also stated Codex and pi there. The approved new file names them only as
+  examples of a harness.
 - In `references/measured-workstream.md`, a statement of the allowance of one
   in-session reviewer that Grove then gave each producer. It also explains a
   chain, a Quint invariant, the sign σ and the elastic unit.
@@ -308,10 +378,11 @@ The review `doubt-driven-k151` reported nine findings. Its integration,
   `superpowers-G4` reached the rule "do not bias the reviewer". `wshobson-G2`
   is the preset teams of reviewers, which the paragraph on several reviewers
   credits. The note and `PROVENANCE.md` now name two projects for the rule.
-- **The spawn commands.** `references/harness-spawns.md` now points to the
-  four safety properties, and it warns against a quoted argument. Its
-  commands read the prompt from a file, and the reviewer cannot edit files or
-  run commands.
+- **The spawn commands.** The integration made
+  `references/harness-spawns.md` point to the four safety properties and warn
+  against a quoted argument. Its commands read the prompt from a file, and
+  the reviewer could not edit files or run commands. The application then
+  replaced the file, as the section "Changes that the owner approved" states.
 - **The checklist "Verification".** Its stop conditions now include findings
   that the agent already considered, as STOP does.
 
@@ -334,37 +405,23 @@ budget.
 
 ## Open points
 
-- **The file of spawn commands prefers cross-model review.** The body says
-  that cross-model review is optional, only for an interactive session, and
-  opt-in for each cycle. `references/harness-spawns.md` says "Cross-model
-  review is preferred". `proposals.md` holds a proposal.
-- **The file of spawn commands holds the owner's own setup.** It names the
-  owner's models, profiles and `~/.zshenv`. The removed key
-  `assumes-personal-setup` marked that. `proposals.md` holds a proposal.
-- **Nested dispatch.** The skill says that the harness forbids a nested
-  subagent. Claude Code now allows nested subagents. `proposals.md` holds a
-  proposal.
-- **An assertion and the CLAIM.** EXTRACT gives an assertion's claim to the
-  reviewer, and step 3 forbids the agent to pass the CLAIM. The original
-  holds both rules. `proposals.md` holds a proposal.
-- **A changed contract and the red flag on an unchanged artifact.** RECONCILE
-  fixes the contract of a misread, and it classifies the finding again in the
-  next cycle. The red flag calls a new spawn on an unchanged artifact
-  stalling. The original holds both rules. `proposals.md` holds a proposal.
-- **A clear instruction and the triggers.** A clear instruction needs no
-  doubt step, but the same instruction can introduce branching logic, which
-  makes a decision non-trivial. The original does not say which list wins.
-  `proposals.md` holds a proposal.
-- **The description uses the old words.** The description in the front matter
-  keeps "materialises", "post-hoc" and "In-flight". `proposals.md` holds a
-  proposal.
+The owner's decisions closed the seven open points of the cleanup and its
+integration.
+
+- **Grove's glossary names the removed key.** The glossary of Grove's core,
+  `looper/plugins/CONTEXT.md`, says in its entry "Personal-setup assumption"
+  that this skill carries the key `assumes-personal-setup` for
+  `references/harness-spawns.md`. The cleanup removed the key, and the new
+  file names no personal setup. The glossary belongs to Grove's core, so the
+  review of `skills/looper` owns that entry.
 
 ## Pinned wording
 
 The folder's conformance manifest pins no phrase of this skill. The doubt
 check, `scripts/doubt-composition.sh`, pins phrases of `SKILL.md` and reads
-the matching phrases of Grove's core. The cleanup kept each pinned phrase word
-for word, so the check and its controls needed no change. The pinned phrases
+the matching phrases of Grove's core. The cleanup and the application kept
+each pinned phrase word for word, so the check and its controls needed no
+change. The pinned phrases
 include the heading "Composition with Grove", "Routine checks have no
 per-leaf quota", "Do not spawn an in-session adversarial reviewer instead",
 "Outside that predicate", "3 cycles" and "retire the producer, then". The

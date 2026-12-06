@@ -6,12 +6,16 @@ session of the `review-impl` kind. A review compares each cleanup of the skill
 with this record. A change that would make the record false is substantive,
 and the owner decides it.
 
-The rules in this record are the rules of the original text, the snapshot
-that the section "Sources" names. The cleanup of `coding-styles-k89`
-converted the text by the writing rules, with the wording of the converted
+The record states the rules of the text after the application
+`engineering-changes-k93`. That text comes from the original, the snapshot
+that the section "Sources" names. The cleanup of `coding-styles-k89` converted
+the text by the writing rules, with the wording of the converted
 `grove-review-requirements`. Then it added an opening and explanations of
 Grove's names, as the cleanup of that sibling did. The cleanup changed no
 rule.
+
+The owner then approved one change for this skill, a plain description. The
+section "Changes that the owner approved" states it.
 
 ## Sources
 
@@ -25,25 +29,28 @@ rule.
   `README.md` names that commit, and it says that the move changed the
   opening paragraph of each kind skill.
 - **Upstream.** The skill adapts no upstream prose.
-- **Changes before this cleanup.** The move from `packs/` to `skills/`
-  renamed the file, and it changed no byte.
+- **Changes before the application.** The move from `packs/` to `skills/`
+  renamed the file, and it changed no byte. Then `coding-styles-k89` converted
+  the text by the writing rules, and it cleaned the text up.
 - **Dependencies.** The skill loads the `grove` skill, Grove's common skill in
   `skills/looper`. It sends the session to `references/review.md` in that
   skill, which holds the procedure of the five `review-*` kinds.
 
 ## Purpose and when the skill applies
 
-The skill makes a `review-impl` session read one implementation adversarially, in a
-fresh context. The session inspects without changing anything, and it
+The skill makes a `review-impl` session read one implementation adversarially,
+in a fresh context. The session inspects without changing anything, and it
 produces findings and no fixes. The description in the front matter says the
-same, with the words "inspection-only adversarial read".
+same in plain words. The session reads the implementation without the
+conversation that produced it, and it tries to break it.
 
 The skill restricts no evidence. `references/review.md` names what the session reads: the
 producer's committed changes, the source, the requirements or specifications
 and the recorded verification evidence.
 
-A session applies the skill when a Grove mandate names it, or when it runs a
-`review-impl` session in a Grove working tree.
+A session applies the skill when the launch prompt names it, or when it runs a
+`review-impl` session in a Grove working tree. The original said "a grove
+mandate" for the launch prompt.
 
 ## What the skill makes the agent do
 
@@ -74,6 +81,14 @@ The skill leaves nothing open beyond the family procedure.
 The five `review-*` kinds share one procedure, so one file states it and this
 skill only points to it.
 
+## Changes that the owner approved
+
+The owner approved one change on 6 December 2026, in the sitting
+`engineering-decisions-k92`. Its running log holds the decision in the owner's
+words. The description in the front matter now says what the session does, in
+plain words. The original used "session kind", "a fresh-context,
+inspection-only adversarial read" and "a grove mandate".
+
 ## Names that changed
 
 | Original name | Name now | Where |
@@ -93,5 +108,5 @@ The review of the folder `skills/looper` covers it.
 ## Pinned wording
 
 The folder's conformance manifest pins no rule of this skill. The family's
-rules are rows of Grove's core manifest, and the cleanup changed none of
-them.
+rules are rows of Grove's core manifest, and the cleanup and the
+application changed none of them.

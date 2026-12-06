@@ -1,6 +1,6 @@
 ---
 name: coding-style-rust
-description: Rust coding standards — rustfmt settings, thiserror/anyhow error handling, Tokio async, test-first testing, workspace dependencies. Use when writing or refactoring Rust code.
+description: The default coding style for Rust code. It covers rustfmt settings, error handling with thiserror and anyhow, Tokio for async code, writing tests first and workspace dependencies. The repository's own configuration wins. Use when writing or refactoring Rust code.
 harnesses: [any]
 ---
 
@@ -12,7 +12,7 @@ you write or refactor Rust code.
 **The repository's own configuration wins.** `rustfmt.toml`, `clippy.toml`, the workspace `Cargo.toml`, `.editorconfig`, and the lint flags CI actually runs are the authority wherever they exist. The rules below are the default for a repository that has not chosen its own.
 
 ## Formatting (rustfmt)
-- **Edition:** 2021
+- **Edition:** 2024
 - **Import Grouping:** Group imports as StdExternalCrate (the standard library, external crates, then local modules)
 - **Import Granularity:** Crate level (merge imports from the same crate)
 - **Field Init Shorthand:** Always use field init shorthand when a variable name matches the field name

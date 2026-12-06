@@ -7,12 +7,17 @@ is any session that queries a graph of a codebase through the program
 record. A change that would make the record false is substantive, and the
 owner decides it.
 
-The rules in this record are the rules of the original text, the snapshot
+The record states the rules of the text after the application
+`engineering-changes-k93`. That text comes from the original, the snapshot
 that the section "Sources" names. The cleanup of `project-tools-k91`
 converted the two files by the writing rules. Then it added an opening and
 plain statements of the tools and terms, and it replaced some words with more
 explicit ones. The section "Names that changed" lists them. The cleanup
 changed no rule.
+
+The owner then approved two changes for this skill. The section "Changes
+that the owner approved" states them. The owner also approved a check of the
+skill against the installed release, in a later task.
 
 ## Sources
 
@@ -28,8 +33,10 @@ changed no rule.
 - **Upstream.** The skill adapts no upstream text.
   `plugins/engineering/PROVENANCE.md` says that it had no section in Grove's
   provenance file, and it has none there.
-- **Changes before this cleanup.** The move from `packs/` to `skills/` renamed
-  the files and changed no byte.
+- **Changes before the application.** The move from `packs/` to `skills/`
+  renamed the files and changed no byte. Then `project-tools-k91` converted
+  the files and cleaned them up, and `project-tools-k154` integrated its
+  review.
 - **Dependencies.** The skill describes `codebase-memory-mcp` 0.8.1. Its
   scripts need Bash and `jq`. It names Claude Code's tool `ToolSearch`, the
   setting `ENABLE_TOOL_SEARCH`, the server flag `alwaysLoad` and a page of
@@ -37,16 +44,19 @@ changed no rule.
 
 ## Purpose and when the skill applies
 
-The skill makes an agent query a codebase knowledge graph through the command
-line of `codebase-memory-mcp`. It also makes the agent detect the silent
+The skill makes an agent query a knowledge graph of a codebase through the
+command line of `codebase-memory-mcp`. It also makes the agent detect the silent
 failure modes that make a well-formed answer wrong. The skill names the
 failure that it exists to prevent: a report of "no results found" from an
 index that was never built.
 
-The agent applies the skill to find symbols by pattern, to trace callers or
-callees, or to assess what a change affects. It applies it also to find dead
-code or high fan-in, or to compose several graph queries into one answer. It
-applies it in a harness that has no MCP too.
+The agent applies the skill to find symbols by pattern, or to trace callers
+or callees. It applies it to assess the direct and indirect effects of a
+change. It applies
+it also to find dead code or symbols with many callers, or to compose several
+graph queries into one answer. It applies it in a harness that has no MCP
+too. The description in the front matter says the same, and it names the
+four main tools.
 
 ## What the skill makes the agent do
 
@@ -82,7 +92,8 @@ applies it in a harness that has no MCP too.
   prints the error and returns 1.
 - **It reads stderr.** For an unknown project, stderr carries `hint` and the
   full `available_projects` list. The agent uses a blanket `2>/dev/null` only
-  after it knows that a call works.
+  after it knows that a call works, and never inside a loop. In a loop, it
+  calls every tool through `cm`.
 - **It handles an unindexed project.** When `list_projects` does not name the
   repository, the agent either indexes it or falls back to Grep. It says which
   of the two it did. The skill's example indexes in the mode `fast`.
@@ -178,6 +189,28 @@ applies it in a harness that has no MCP too.
   10. So the map passes every small test case, and it is wrong on every large
   one.
 
+## Changes that the owner approved
+
+The owner approved two changes on 6 December 2026, in the sitting
+`engineering-decisions-k92`. Its running log holds each decision in the
+owner's words and the full text of each approved change.
+
+- **A loop never discards error output.** `SKILL.md` allowed a blanket
+  `2>/dev/null` once a call was known to work. The reference file forbade one
+  in a loop. Now `SKILL.md` forbids one inside a loop too, and it tells the
+  agent to call every tool in a loop through `cm`. So both files agree.
+- **A plain description.** The description in the front matter now says
+  what each tool does, and it keeps the tool names. The original said "make
+  its output lie", "blast radius" and "hunt dead code or high fan-in". The
+  sitting wrote the sentence on "the direct and indirect effects of a
+  change", so that the description keeps the indirect effects that "blast
+  radius" stressed.
+
+The approved description keeps two findings of the writing checker. It has
+seven sentences, and the sentence on effects has 22 words. No marker can
+accept a finding in front matter, and no project task runs the checker on a
+description. The words are the owner's, so they stay.
+
 ## Names that changed
 
 The cleanup replaced these words with more explicit words, by the owner's
@@ -220,26 +253,25 @@ agent types them.
 
 ## Open points
 
+The owner's decisions closed two open points of the cleanup: the two rules
+for a blanket `2>/dev/null`, and the old words of the description. Three
+points stay.
+
 - **The installed release is newer.** On 6 December 2026, the installed
   `codebase-memory-mcp` was 0.10.6. That session's tool list showed a
   fifteenth tool, `check_index_coverage`. The skill states the behaviour of
-  0.8.1, and it tells the agent to check its rules again on a newer build. The
-  cleanup checked no rule against 0.10.6. `proposals.md` holds a proposal.
-- **Two rules for a blanket `2>/dev/null`.** `SKILL.md` allows one after a
-  call is known to work. The reference file forbids one in a loop. The text
-  does not say which rule wins for a known call in a loop. `proposals.md`
-  holds a proposal.
-- **The description uses the old words.** The description in the front
-  matter keeps the tool names, "make its output lie" and "blast radius".
-  `proposals.md` holds a proposal.
+  0.8.1, and it tells the agent to check its rules again on a newer build.
+  The owner approved a check in a new task, `codebase-memory-release-k156`.
+  That task checks each rule of both files against the installed release.
 - **The facts about Claude Code.** The skill says that Claude Code defers MCP
   tools by default, and it names three conditions that load them at once. The
   cleanup did not read Claude Code's documentation, so it did not check those
   facts.
 - **Parameter names without the schemas.** The skill tells the agent to read
   the parameter names from the MCP tool schemas where it can reach them. It
-  does not say where to find them otherwise. The proposal on the current
-  release in `proposals.md` covers this gap.
+  does not say where to find them otherwise. The task
+  `codebase-memory-release-k156` finds a source of the parameter names that
+  a shell can reach, or it gives the agent a next step.
 
 ## Pinned wording and other documents
 
