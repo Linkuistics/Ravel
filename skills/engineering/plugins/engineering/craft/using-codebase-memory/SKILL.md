@@ -1,43 +1,50 @@
 ---
 name: using-codebase-memory
-description: Query a codebase knowledge graph from any shell via the codebase-memory-mcp CLI — search_graph, query_graph (Cypher), trace_path, get_code_snippet — and the silent failure modes that make its output lie. Use when finding symbols by pattern, tracing callers or callees, assessing the blast radius of a change, hunting dead code or high fan-in, composing several graph queries into one answer, or working in a harness that has no MCP.
+description: Query a codebase knowledge graph from any shell through the codebase-memory-mcp CLI, with search_graph, query_graph (Cypher), trace_path and get_code_snippet. The skill also covers the silent failure modes that make its output lie. Use it to find symbols by pattern, or to trace callers or callees. Use it to assess the blast radius of a change, or to hunt dead code or high fan-in. Use it to compose several graph queries into one answer, or in a harness that has no MCP.
 harnesses: [any]
 ---
 
 # Using codebase-memory from the shell
 
-`codebase-memory-mcp` indexes a codebase into a knowledge graph and serves
-fourteen tools two ways — over MCP, and over a CLI. The tool set is identical;
-only the calling convention differs. The CLI reaches every harness that has a
-shell, and lets one question become one script instead of a round-trip per call.
+`codebase-memory-mcp` indexes a codebase into a knowledge graph. It serves
+fourteen tools in two ways: over MCP, and over a CLI. The tool set is
+identical. Only the calling convention differs. The CLI reaches every harness
+that has a shell. With it, one question becomes one script instead of a round
+trip for each call.
 
-> Behaviour verified against `codebase-memory-mcp 0.8.1`. Re-check the stream and
-> truncation rules against a newer build before trusting a script to them.
+> The behaviour was checked against `codebase-memory-mcp 0.8.1`. On a newer
+> build, check the stream and truncation rules again before you trust a script
+> to them.
 
 **Read [`references/reading-the-graph.md`](references/reading-the-graph.md) before
-treating any output as an answer about the codebase.** The failure modes that
-corrupt an *answer* are all silent — a truncated page, an ignored filter, an
-unresolved name and a capped traversal all return well-formed JSON and exit `0`,
-and each one reads exactly like a smaller true answer. (A call that fails outright
-is loud: empty stdout, an error on stderr, exit `1` — guard for it as below.) That file carries the fourteen tools, the
-search modes and which of them silently override the others, the two truncation
-caps, the Cypher rules, and how to compose several calls into one script.
+you treat any output as an answer about the codebase.** The failure modes that
+corrupt an *answer* are all silent. A truncated page, an ignored filter, an
+unresolved name and a capped traversal all return well-formed JSON and exit
+`0`. Each one reads exactly like a smaller true answer. (A call that fails
+outright is loud: empty stdout, an error on stderr and exit `1`. Guard for it
+as the sections below show.)
+
+That file carries the fourteen tools and the search modes, and it says which
+modes silently override the others. It also carries the two truncation caps,
+the Cypher rules and how to compose several calls into one script.
 
 ## Which surface to use
 
-If the MCP graph tools are available to you, prefer them for single queries —
-typed arguments, no shell quoting. Use the CLI when composing, batching, or when
-those tools are not available.
+If the MCP graph tools are available to you, prefer them for single queries.
+They take typed arguments and need no shell quoting. Use the CLI to compose or
+batch calls, or when those tools are not available.
 
-In Claude Code, MCP tools are [deferred by default][toolsearch] — absent from the
-base tool list until loaded, so an absent `mcp__codebase-memory-mcp__*` tool means
-"not yet loaded", not "server not running". Load what you need first:
+In Claude Code, MCP tools are [deferred by default][toolsearch]. A deferred tool
+is absent from the base tool list until you load it. So an absent
+`mcp__codebase-memory-mcp__*` tool means "not yet loaded", not "server not
+running". Load what you need first:
 
     ToolSearch("select:mcp__codebase-memory-mcp__search_graph,mcp__codebase-memory-mcp__trace_path")
 
-Deferral is the default, not a guarantee: `ENABLE_TOOL_SEARCH=false`, an
-unsupported endpoint, or a server marked `alwaysLoad` all put the tools in the
-base list instead, where they are simply callable.
+Deferral is the default, not a guarantee. Three conditions put the tools in
+the base list instead, where you can call them without a load. They are
+`ENABLE_TOOL_SEARCH=false`, an unsupported endpoint and a server marked
+`alwaysLoad`.
 
 [toolsearch]: https://code.claude.com/docs/en/mcp#scale-with-mcp-tool-search
 
@@ -45,32 +52,33 @@ base list instead, where they are simply callable.
 
     codebase-memory-mcp cli <tool> '<json>'
 
-There is no per-tool help — `cli --help` is read as a tool name and fails.
-Parameter names live in the MCP tool schemas; where those are reachable
-(`ToolSearch` in Claude Code) read them there.
+There is no help for each tool. The CLI reads `cli --help` as a tool name, and
+the call fails. The parameter names live in the MCP tool schemas. Where you can
+reach those schemas, read the names there. In Claude Code, `ToolSearch` reaches
+them.
 
-**Skip the `--json` flag.** It wraps the payload in an MCP envelope
-(`.content[0].text`, a JSON *string* needing a second parse) and returns exit `0`
-even on failure — the failure signal moves inside the envelope, to
-`"isError": true`, where a shell `if` will not see it. Plain `cli` gives clean
+**Skip the `--json` flag.** It wraps the payload in an MCP envelope:
+`.content[0].text`, a JSON *string* that needs a second parse. It also returns
+exit `0` even on failure. The failure signal moves inside the envelope, to
+`"isError": true`, where a shell `if` does not see it. Plain `cli` gives clean
 stdout and an honest exit status.
 
 **Pass `project` on every call.** The CLI does not infer it from the working
-directory; running inside an indexed repo without it still fails. Names are
-path-derived — list them with `codebase-memory-mcp cli list_projects`. The two
-exceptions: `list_projects` takes no arguments, and `index_repository` takes
-`repo_path`.
+directory. A call without it fails, even inside an indexed repo. Project names
+come from paths. List them with `codebase-memory-mcp cli list_projects`. There
+are two exceptions: `list_projects` takes no arguments, and `index_repository`
+takes `repo_path`.
 
-**Build the argument with `jq -n` whenever it interpolates anything.** A JSON
-argument that does not parse is silently replaced by an empty argument set, and
-you are then told about the *missing* `project` — the same message an unknown
-project produces. So "project not found" reads as *either* an unindexed project
-*or* a quoting mistake.
+**Build the argument with `jq -n` whenever it interpolates anything.** The CLI
+silently replaces a JSON argument that does not parse with an empty argument
+set. The error then reports the *missing* `project`, which is the same message
+that an unknown project produces. So "project not found" reads as *either* an
+unindexed project *or* a quoting mistake.
 
-**Guard every call.** On failure stdout is empty, the error goes to stderr, and
-exit is `1` — so a bare `| jq` sees nothing and reports `jq`'s own exit `0`. In a
-loop that turns a failed call into one fewer row of a plausible-looking answer.
-Two lines fix it for a whole script:
+**Guard every call.** On failure, stdout is empty, the error goes to stderr and
+the exit status is `1`. So a bare `| jq` sees nothing, and it reports the exit
+`0` of `jq` itself. In a loop, a failed call then becomes one fewer row of a
+plausible answer. Two lines fix this for a whole script:
 
 ```bash
 set -o pipefail
@@ -85,26 +93,28 @@ cm() {  # cm <tool> <json>  — JSON on stdout, or a loud failure and exit 1
 }
 ```
 
-Read that stderr rather than discarding it: for an unknown project it carries
-`hint` and the full `available_projects` list. Reach for a blanket `2>/dev/null`
-only after a call is known to work.
+Read that stderr, and do not discard it. For an unknown project, it carries
+`hint` and the full `available_projects` list. Use a blanket `2>/dev/null` only
+after you know that a call works.
 
 ## When the graph has no answer
 
 An unindexed project is not an empty graph. If `list_projects` does not name the
-repo you are in, either index it —
+repo that you are in, do one of two things. Index it with this command:
 
 ```bash
 codebase-memory-mcp cli index_repository "$(jq -nc --arg r "$PWD" '{repo_path:$r, mode:"fast"}')" \
   | jq -c '{project, status, nodes, edges, excluded: .excluded.dirs}'
 ```
 
-— or fall back to Grep, and say which you did. `fast` skips similarity and
-semantic edges and filters the file set; where it dropped directories it names
-them under `excluded`, so check them before concluding a symbol is absent. The key
-is **absent entirely** when nothing was dropped, so `.excluded.dirs` yielding
-`null` means "nothing excluded", not "field missing". `full` and `moderate` index
-more and cost more.
+Or fall back to Grep. Say which of the two you did.
 
-Reporting "no results found" from an index that was never built is the failure
-mode this skill exists to prevent.
+The `fast` mode skips similarity and semantic edges, and it filters the file
+set. Where it dropped directories, it names them under `excluded`. Check those
+directories before you conclude that a symbol is absent. When the mode dropped
+nothing, the key is **absent entirely**. So when `.excluded.dirs` yields
+`null`, it means "nothing excluded", not "field missing". The `full` and
+`moderate` modes index more and cost more.
+
+A report of "no results found" from an index that was never built is the
+failure mode that this skill exists to prevent.
