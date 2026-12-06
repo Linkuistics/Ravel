@@ -9,16 +9,16 @@ paths:
 
 # TypeScript Coding Style Guidelines
 
-**The repo's own configuration wins.** `biome.json`, `.eslintrc*`, `.prettierrc*`, `tsconfig.json`, the `packageManager` field and lockfile, and the lint flags CI actually runs are the authority wherever they exist. What follows is the default for a repo that has not decided.
+**The repository's own configuration wins.** `biome.json`, `.eslintrc*`, `.prettierrc*`, `tsconfig.json`, the `packageManager` field and lockfile, and the lint flags CI actually runs are the authority wherever they exist. What follows is the default for a repository that has not decided.
 
 ## Formatting & Linting
-- **Tool:** Biome (single tool for format + lint); fall back to Prettier + ESLint in repos already using them
-- **Modules:** ESM only; no CommonJS in new code
+- **Tool:** Biome, one tool that formats and lints. Fall back to Prettier and ESLint in a repository that already uses them
+- **Modules:** ESM only. Write no CommonJS in new code
 - **TS config baseline:** `strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true`
-- **Imports:** prefer named imports; avoid default exports for non-component modules
+- **Imports:** Prefer named imports. Avoid default exports for non-component modules
 
 ## Type System
-- No `any`; use `unknown` and narrow at boundaries
+- Do not use `any`. Use `unknown`, and narrow it at boundaries
 - Prefer `interface` for public object shapes, `type` for unions and computed types
 - Use `readonly` and `as const` aggressively for immutable data
 - Validate external data with a schema library (zod, valibot) at the boundary, not via type assertions
@@ -26,27 +26,27 @@ paths:
 ## Error Handling
 - Throw only at system boundaries (entrypoints, network, parsing)
 - Use discriminated unions or a `Result` type for domain failures: `{ ok: true, value } | { ok: false, error }`
-- Define error subclasses; never throw plain strings or objects
+- Define error subclasses. Never throw plain strings or objects
 - Preserve causes: `throw new MyError("...", { cause: e })`
-- Avoid `try/catch` as control flow; let errors bubble to a single handler per layer
+- Avoid `try/catch` as control flow. Let errors rise to a single handler in each layer
 
 ## Async Code
-- Always `await` Promises; lint with `no-floating-promises`
-- Use `AbortController` for cancellation; thread the signal through every async API
-- `Promise.all` for parallel work; `Promise.allSettled` when individual failures are tolerable
-- Avoid `Promise.race` for timeouts; use a timeout combinator with explicit cleanup
+- Always `await` Promises. Lint with `no-floating-promises`
+- Use `AbortController` for cancellation. Pass the signal through every async API
+- Use `Promise.all` for parallel work. Use `Promise.allSettled` when the work tolerates individual failures
+- Avoid `Promise.race` for timeouts. Use a timeout combinator with explicit cleanup
 
 ## Runtime
 - Runtime-agnostic by default (Node, Bun, Deno) — flag any runtime-specific API explicitly
 - Target the minimum runtime version the project commits to in `engines` and `tsconfig.target`
 
 ## Dependencies
-- Use the package manager already configured; default to **pnpm** for new projects, **bun** when speed is a priority
+- Use the package manager that the project already configures. For new projects, default to **pnpm**, or to **bun** when speed is a priority
 - Lockfile must be committed
 - Avoid `@types/*` packages when the library ships its own types
 
 ## Testing
-- **Write the test first.** A new behaviour or a bugfix starts as a failing test; implement until it passes.
-- **vitest** for new projects; jest is acceptable in existing repos
+- **Write the test first.** A new behaviour or a bug fix starts as a failing test. Implement until the test passes.
+- **vitest** for new projects. Jest is acceptable in existing repositories
 - Co-locate tests as `*.test.ts` next to source
 - Prefer dependency injection over module-resolution mocking
