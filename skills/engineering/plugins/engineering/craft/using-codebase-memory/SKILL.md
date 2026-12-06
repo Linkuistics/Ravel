@@ -168,10 +168,28 @@ cut. When the mode dropped nothing, the key is **absent entirely**. So when
 `.excluded` yields `null`, it means "nothing excluded", not "field missing".
 
 Before you conclude that a symbol is absent, check that the index covers the
-files where it would be. Call `check_index_coverage` with `paths`
-or `scopes`, which are paths relative to the root of the repository. For each
-one, it reports a `status` and a `recommended_action`. For a file in an
-excluded directory, it reports `excluded` and `read_source_and_reindex`.
+files where it would be. Call `check_index_coverage` with `paths`, a list of
+files, or `scopes`, a list of directory prefixes. Both take paths relative to
+the root of the repository, and `.` names the root. The two answer in
+different shapes:
+
+- Each item of `paths` has a `status`, a `freshness` and a
+  `recommended_action`. For a file in an excluded directory, the status is
+  `excluded` and the action is `read_source_and_reindex`.
+- Each item of `scopes` has a `status` and a list of `entries`, and it has no
+  action. Each entry names a file or directory that the index does not fully
+  cover, with its `kind`, such as `not_indexed_dir` or `parse_partial`. When
+  `has_more` is `true`, call again with `scope_offset` set to `next_offset`.
+
+Then finish the claim. A path is covered only when its action is
+`use_graph_with_best_effort_caveat`. A scope is covered only when its status
+is `no_recorded_issue`. For each file or directory that is not covered, search
+its source with Grep. Or index the project again, and check its coverage
+again. Until you do, report the absence as unconfirmed, and name the files
+that the graph does not cover.
+
+Even full coverage is a best-effort signal, not proof, and the response says
+so in its `caveat`.
 
 A report of "no results found" from an index that was never built is the
 failure mode that this skill exists to prevent.

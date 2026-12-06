@@ -19,7 +19,7 @@ The behaviour was checked against `codebase-memory-mcp 0.10.6`.
 | `list_projects` | what is indexed (no arguments) |
 | `index_repository` | index a repo — `repo_path`, optional `mode` |
 | `index_status` | `{project, nodes, edges, status}`, and the files that the index could not fully cover |
-| `check_index_coverage` | whether the index covers given files or path prefixes, and what to do when it does not |
+| `check_index_coverage` | whether the index covers given files or path prefixes, and for a file what to do when it does not |
 | `detect_changes` | the files of a Git diff, and the symbols that the change can affect |
 | `delete_project` | drop an index |
 | `search_graph` | find symbols — the main search tool |
@@ -80,7 +80,7 @@ cm search_graph "$(jq -nc --arg p "$P" '{project:$p, label:"Function", name_patt
   rows. A call with `semantic_query` alone lists every node of the graph in
   its main rows, and `total` counts them all.
 
-`label`, `file_pattern`, `min_degree` and `max_degree` narrow the selection.
+`label`, `file_pattern`, `min_degree` and `max_degree` narrow the main rows.
 
 **`query` overrides `name_pattern`, `qn_pattern`, `semantic_query`, `label`,
 `min_degree` and `max_degree`, silently.** Send it with any of them, and the
@@ -99,7 +99,30 @@ each return the same 265 rows. `file_pattern` is the exception: it does narrow
 a `query` search, and a pattern that matches nothing returns no rows. Treat
 `query` as a whole search, not as one clause of a search. Use it alone or with
 `file_pattern`. Or drop it, and express the constraint in the modes that *do*
-compose. The other selectors and filters narrow each other as you would expect.
+compose.
+
+Without `query`, the other selectors and filters narrow the main rows
+as you would expect. None of them narrows the semantic matches.
+
+## Filters do not narrow semantic matches
+
+The matches of `semantic_query` ignore `label`, `file_pattern`,
+`name_pattern`, `qn_pattern`, `min_degree` and `max_degree`. Only `limit`
+bounds their number. On the measured codebase, one call sent `semantic_query`
+with a nonexistent `label` and a `file_pattern` that matched nothing. Its
+`total` was 0 and its main rows were empty. Its `semantic.rows` still held a
+function.
+
+So filter the semantic matches yourself. `semantic.cols` names their columns:
+`qn`, `label`, `file` and `score`. This call keeps the functions in a `src`
+directory and prints their qualified names:
+
+```bash
+cm search_graph "$(jq -nc --arg p "$P" '{project:$p, semantic_query:["socket"], limit:20, format:"json"}')" \
+  | jq -r '.semantic.cols as $c | .semantic.rows[]
+           | select(.[$c|index("label")] == "Function" and (.[$c|index("file")] | test("/src/")))
+           | .[$c|index("qn")]'
+```
 
 ## Results are truncated by default
 
@@ -126,8 +149,8 @@ carries `truncated: true` and `next_cursor`. Pass `next_cursor` back as
 `cursor`, with every other argument unchanged, to get the next page. Or raise
 `limit`.
 
-On the measured codebase, one symbol with 165 callers returned 100 rows and
-`callers_total: 165`. With `limit:500`, it returned all 165 rows. Read
+On the measured codebase, one symbol with 165 callers, traced with
+`include_tests: true`, returned 100 rows and `callers_total: 165`. With `limit:500`, it returned all 165 rows. Read
 `callers_total`, not the number of rows.
 
 ## Degree filters are not directional
@@ -181,11 +204,27 @@ call heavily, that is most of its callers. One helper in a test file of the
 measured codebase reports **0** callers by default and **188** with
 `include_tests: true`.
 
-On the measured codebase, the default also dropped callers that are not tests,
-and the cause is not known. One function reported 0 callers by default and 8
-with `include_tests: true`. Two of those 8 were ordinary functions outside any
-test. So when the default reports few or no callers, run the trace again with
-`include_tests: true`. Compare the two answers before you conclude.
+An edge of the graph is not always a real call. The program resolves some
+calls by a heuristic match of names, and that match can name the wrong
+function.
+
+On the measured codebase, a helper inside a test module reported 0
+callers by default and 8 with `include_tests: true`. Six were tests. The
+other two were functions outside the tests. Their source called a different
+function with the same short name, so those two links were false.
+`include_evidence: true` marked them `heuristic`, with confidence 0.55.
+
+When the default reports few or no callers, check each caller before you
+conclude:
+
+1. Run the trace again with `include_tests: true` and `include_evidence: true`.
+2. Read the columns `strategy` and `confidence` of each row.
+3. For each row whose `strategy` is `heuristic` or `unresolved`, read the
+   caller's source with `get_code_snippet`.
+4. Count that row as a caller only when its source calls the traced symbol.
+
+Report the callers in tests apart from the other callers. A row is a candidate,
+not a caller, until its strategy or its source shows the call.
 
 Second, `direction` defaults to `both`. The response key follows the
 direction: `callers` for `inbound`, `callees` for `outbound`, and both keys
@@ -220,7 +259,8 @@ Release 0.8.1 silently capped a traversal off a node pinned with an inline
 property map at 10 rows. An example of such a pin is
 `(f:Function {qualified_name: '…'})`. Release 0.10.6 does not cap it. On the
 measured codebase, both forms below counted 165 callers of one symbol. Write
-`WHERE`, which gives the true count on both releases:
+`WHERE`, which gives the true count on both releases. In the example, `QN`
+holds the qualified name of that symbol:
 
 ```bash
 cy() { cm query_graph "$(jq -nc --arg p "$P" --arg q "$1" '{project:$p, query:$q, format:"json"}')"; }

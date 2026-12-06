@@ -8,7 +8,7 @@ record. A change that would make the record false is substantive, and the
 owner decides it.
 
 The record states the rules of the text after the task
-`codebase-memory-release-k156`. That text comes from the original, the snapshot
+`codebase-memory-release-k162`. That text comes from the original, the snapshot
 that the section "Sources" names. The cleanup of `project-tools-k91`
 converted the two files by the writing rules. Then it added an opening and
 plain statements of the tools and terms, and it replaced some words with more
@@ -20,6 +20,9 @@ that the owner approved" states them. The owner also approved a check of the
 skill against the installed release. The task `codebase-memory-release-k156`
 checked both files against release 0.10.6, and it changed each rule that no
 longer held. The section "Changes for release 0.10.6" states them.
+
+The task `codebase-memory-release-k162` integrated the review of that check. The
+section "Corrections after the review" states its changes.
 
 ## Sources
 
@@ -41,7 +44,8 @@ longer held. The section "Changes for release 0.10.6" states them.
   review. Then `engineering-changes-k93` applied the owner's two changes.
 - **The check against the release.** `codebase-memory-release-k156` changed
   both files for release 0.10.6. Its running log holds its method and its
-  decisions.
+  decisions. `codebase-memory-release-k161` reviewed that change, and
+  `codebase-memory-release-k162` integrated the review.
 - **Dependencies.** The skill describes `codebase-memory-mcp` 0.10.6. Its
   scripts need Bash and `jq`. It names Claude Code's tool `ToolSearch`, the
   setting `ENABLE_TOOL_SEARCH`, the server flag `alwaysLoad` and a page of
@@ -123,8 +127,17 @@ four main tools.
   `excluded.dirs` can be cut short, so the agent reads `excluded.count` and
   `excluded.truncated`. When `.excluded` yields `null`, nothing was excluded.
 - **It checks coverage before it concludes that a symbol is absent.** It calls
-  `check_index_coverage` with `paths` or `scopes`. The tool reports a `status`
-  and a `recommended_action` for each one.
+  `check_index_coverage` with `paths`, a list of files, or `scopes`, a list of
+  directory prefixes. An item of `paths` has a `status`, a `freshness` and a
+  `recommended_action`. An item of `scopes` has a `status` and a list of
+  `entries`, and no action. The agent pages the entries with `scope_offset`.
+- **It finishes or qualifies an absence claim.** A path is covered only when
+  its action is `use_graph_with_best_effort_caveat`. A scope is covered only
+  when its status is `no_recorded_issue`. For each item that is not covered,
+  the agent searches the source with Grep, or it indexes the project again
+  and checks again. Until then, it reports the absence as unconfirmed and
+  names the files that the graph does not cover. Full coverage is a
+  best-effort signal, not proof.
 - **It checks the rules again on a newer build.** The behaviour was checked
   against 0.10.6 on 6 December 2026. On a newer build, the agent checks the
   stream, format and truncation rules again before it trusts a script to
@@ -146,10 +159,14 @@ four main tools.
 - **It uses `query` alone or with `file_pattern`.** In `search_graph`,
   `query` silently overrides `name_pattern`, `qn_pattern`, `semantic_query`,
   `label`, `min_degree` and `max_degree`. `file_pattern` narrows a `query`
-  search. The other selectors and filters narrow each other as expected.
-- **It reads semantic matches apart.** The matches of `semantic_query` arrive
-  under `semantic.rows`. With `semantic_query` alone, the main rows and
-  `total` cover every node.
+  search. Without `query`, the other selectors and filters narrow the main
+  rows as expected.
+- **It reads semantic matches apart, and it filters them itself.** The
+  matches of `semantic_query` arrive under `semantic.rows`. With
+  `semantic_query` alone, the main rows and `total` cover every node. No
+  selector or filter narrows the semantic matches, and only `limit` bounds
+  them. The agent filters them by their columns `qn`, `label`, `file` and
+  `score`. The file gives an example.
 - **It pages a truncated result.** `search_graph` returns at most `limit`
   rows, by default 50. The agent reads `total` and `has_more`. It pages with
   `offset` until `has_more` is false, or it moves the question into
@@ -167,11 +184,14 @@ four main tools.
   `status: "ambiguous"` with suggestions and exit `0` in `trace_path` and
   `get_code_snippet`. The agent checks `.status`, or it passes the
   `qualified_name`.
-- **It compares two traces when the default finds few callers.**
-  `include_tests` is false by default, so callers in test files drop out. On
-  the measured codebase, the default also dropped callers that are not tests,
-  for a reason that the skill does not know. So the agent runs the trace
-  again with `include_tests: true`, and it compares the two answers.
+- **It checks each caller when the default finds few callers.**
+  `include_tests` is false by default, so callers in test files drop out. An
+  edge can also be a false link from a heuristic match of names. So the agent
+  runs the trace again with `include_tests: true` and
+  `include_evidence: true`. For each row whose `strategy` is `heuristic` or
+  `unresolved`, it reads the caller's source with `get_code_snippet`. It
+  counts that row only when the source calls the traced symbol. It reports
+  the callers in tests apart from the others.
 - **It knows the keys of a trace.** `direction` defaults to `both`. The key
   is `callers` for `inbound`, `callees` for `outbound` and both keys for
   `both`.
@@ -201,14 +221,19 @@ four main tools.
 - It does not read text on stderr as a failure.
 - It does not discard stderr with a blanket `2>/dev/null` before it knows
   that the call works. In a loop, it never uses one.
+- It does not report an absence for files that the coverage check did not
+  cover, unless it marks the absence as unconfirmed.
 - It does not send `query` with another selector or filter, except
   `file_pattern`.
+- It does not read `semantic.rows` as narrowed by a selector or filter.
 - It does not sort or aggregate a truncated page client-side.
 - It does not read the number of rows of a trace page as the count of
   callers.
 - It does not use `min_degree` to find high fan-in.
 - It does not trust a short name in `trace_path` without a check of
   `.status`.
+- It does not count a `heuristic` or `unresolved` row of a trace as a caller
+  before its source shows the call.
 - It does not group a count by the bare `name`.
 - It does not pin a node with an inline property map. It writes `WHERE`.
 
@@ -244,6 +269,11 @@ four main tools.
 - An ambiguous short name exits `0` and has no `callers_total`, so a script
   that counts rows reads "nothing calls this".
 - `WHERE` gives the true count on release 0.8.1 and on 0.10.6.
+- A heuristic match of names can link a call to the wrong function. Two
+  callers of a test helper were such false links.
+- A call with an impossible `label` and `file_pattern` returned no main rows
+  and one semantic match.
+- `no_recorded_issue` is a best-effort signal, and a scope reports no action.
 
 ## Changes that the owner approved
 
@@ -320,7 +350,8 @@ callers.
   `include_tests: true` and compares the answers.
 
 The check added these rules because each closes a silent failure of 0.10.6.
-The review of the task reads them.
+The review of the task reads them. The section "Corrections after the review"
+changes the rule on coverage and the rule on few callers.
 
 ### Rules that held
 
@@ -337,6 +368,36 @@ unknown mode still runs as `full`, and `cross-repo-intelligence` still refuses
 without `target_projects`. `ingest_traces` still changes nothing, and
 `relationship` still narrows only by participation. A count grouped by the
 bare name still merges symbols.
+
+## Corrections after the review
+
+The review `codebase-memory-release-k161` found three rules of the check that
+did not hold. The task `codebase-memory-release-k162` tested each finding with
+real calls on 6 December 2026, and it corrected each rule. Its running log
+holds the evidence.
+
+- **Semantic matches.** The text said that the other selectors and filters
+  narrow each other. No selector or filter narrows `semantic.rows`, and only
+  `limit` bounds them. The reference file now limits the claim to the main
+  rows. A new section, "Filters do not narrow semantic matches", tells the
+  agent to filter the semantic matches by their columns.
+- **Callers that the default dropped.** The text said that the default trace
+  dropped two callers that are not tests. Those two callers called a
+  different function with the same short name, so their links were false.
+  The trace marks such a link `heuristic` when the call asks for
+  `include_evidence: true`. The reference file now states the false links,
+  and it gives the steps that check each caller by its strategy or its
+  source.
+- **The coverage check.** The text said that each item reports a `status` and
+  a `recommended_action`. An item of `scopes` has no action. `SKILL.md` now
+  describes both shapes, and it says when a path or a scope is covered. It
+  also says what the agent does for an item that is not covered, and how it
+  reports the absence until then.
+
+Two smaller corrections came with them. The example of an inline property map
+now says what `QN` holds. The trace of 165 callers now names
+`include_tests: true`, because the default trace of that symbol returned no
+callers.
 
 ## Names that changed
 
@@ -383,17 +444,13 @@ agent types them.
 The owner's decisions closed two open points of the cleanup: the two rules
 for a blanket `2>/dev/null`, and the old words of the description. The task
 `codebase-memory-release-k156` closed two more: the newer release, and the
-parameter names without the schemas. These points stay.
+parameter names without the schemas. The task
+`codebase-memory-release-k162` closed the test filter of `trace_path`: the
+two callers that the default dropped were false links. These points stay.
 
 - **The facts about Claude Code.** The skill says that Claude Code defers MCP
   tools by default, and it names three conditions that load them at once. No
   task read Claude Code's documentation to check those facts.
-- **The test filter of `trace_path`.** On the measured codebase, the default
-  `include_tests: false` dropped callers that are not tests. For one
-  function, the default reported 0 callers, and `include_tests: true`
-  reported 8, with two ordinary functions among them. A small Python
-  repository did not show the fault, and the cause is not known. The skill
-  states the measurement and a cross-check.
 - **The program's own descriptions.** The skill follows the program's
   behaviour where its descriptions differ. No help lists `format` for
   `query_graph` or `search_code`, but both accept it. The description of
