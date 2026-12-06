@@ -9,11 +9,11 @@ paths:
 
 # Bash Coding Style Guidelines
 
-**The repo's own configuration wins.** `.shellcheckrc`, `.editorconfig`, an `shfmt` invocation in CI or a `Makefile`, and the existing scripts' own shebang and strict-mode conventions are the authority wherever they exist. What follows is the default for a repo that has not decided.
+**The repository's own configuration wins.** `.shellcheckrc`, `.editorconfig`, an `shfmt` invocation in CI or a `Makefile`, and the existing scripts' own shebang and strict-mode conventions are the authority wherever they exist. What follows is the default for a repository that has not decided.
 
 ## Header
-- **Shebang:** `#!/usr/bin/env bash` — bash 4+ assumed; do not target POSIX sh
-- **Strict mode:** every script begins with `set -euo pipefail` and `IFS=$'\n\t'`
+- **Shebang:** `#!/usr/bin/env bash` — the style assumes bash 4 or later. Do not target POSIX sh
+- **Strict mode:** every script starts with `set -euo pipefail` and `IFS=$'\n\t'`
 
 ## Formatting & Linting
 - **Linter:** shellcheck — gate in CI, treat warnings as errors
@@ -21,15 +21,15 @@ paths:
 
 ## Style
 - Always quote variable expansions: `"$var"`, `"$@"`, `"${array[@]}"`
-- Use `[[ ... ]]` over `[ ... ]`; use `(( ... ))` for arithmetic
+- Use `[[ ... ]]` over `[ ... ]`. Use `(( ... ))` for arithmetic
 - Use `$(...)` over backticks for command substitution
-- Prefer `mapfile -t` over `read` loops for slurping command output
+- Prefer `mapfile -t` over `read` loops to read command output into an array
 - Lowercase variable names except for exported environment variables
 
 ## Functions
 - Declare every variable inside a function with `local`
-- Communicate via exit codes (0 success, non-zero failure); do not echo-and-parse status
-- Pass data through stdin and arguments, not global variables
+- Communicate through exit codes: 0 for success, non-zero for failure. Do not echo a status and parse it
+- Pass data through stdin and arguments, not through global variables
 - Name functions verb-first: `fetch_repo`, not `repo`
 
 ## Error Handling
@@ -38,9 +38,9 @@ paths:
 - Write user-facing errors to stderr (`>&2`) and exit with a non-zero code
 
 ## Testing
-- **Write the test first.** A new behaviour or a bugfix starts as a failing test; implement until it passes.
+- **Write the test first.** A new behaviour or a bug fix starts as a failing test. Implement until the test passes.
 - Use **bats-core** for any script with non-trivial logic
 - Trivial one-liners do not need tests
 
 ## When to Stop Using Bash
-- If a script exceeds ~100 lines, or needs structured data (JSON, multi-dimensional state, etc.), rewrite in Python or Rust
+- If a script exceeds about 100 lines, or needs structured data such as JSON or multi-dimensional state, rewrite it in Python or Rust
