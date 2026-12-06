@@ -9,7 +9,7 @@ harnesses: [any]
 This skill gives an agent the default coding style for Python code. Apply it when
 you write or refactor Python code.
 
-**The repository's own configuration wins.** `pyproject.toml` (`[tool.ruff]`, `[tool.pyright]`, `[tool.pytest]`), `setup.cfg`, `.editorconfig`, and the lint flags CI actually runs are the authority wherever they exist. The rules below are the default for a repository that has not chosen its own.
+**The repository's own configuration wins.** `pyproject.toml` (`[tool.ruff]`, `[tool.pyright]`, `[tool.pytest]`), `setup.cfg`, `.editorconfig`, and the lint flags CI actually runs are the authority wherever they exist. Each rule below is the default on a point where the repository has not chosen its own. A choice on one point does not remove the defaults on the other points.
 
 ## Formatting & Linting
 - **Formatter & Linter:** Ruff (replaces black, isort, flake8)

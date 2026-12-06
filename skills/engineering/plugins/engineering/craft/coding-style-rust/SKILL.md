@@ -9,7 +9,7 @@ harnesses: [any]
 This skill gives an agent the default coding style for Rust code. Apply it when
 you write or refactor Rust code.
 
-**The repository's own configuration wins.** `rustfmt.toml`, `clippy.toml`, the workspace `Cargo.toml`, `.editorconfig`, and the lint flags CI actually runs are the authority wherever they exist. The rules below are the default for a repository that has not chosen its own.
+**The repository's own configuration wins.** `rustfmt.toml`, `clippy.toml`, the workspace `Cargo.toml`, `.editorconfig`, and the lint flags CI actually runs are the authority wherever they exist. Each rule below is the default on a point where the repository has not chosen its own. A choice on one point does not remove the defaults on the other points.
 
 ## Formatting (rustfmt)
 - **Edition:** 2024

@@ -9,7 +9,7 @@ harnesses: [any]
 This skill gives an agent the default coding style for Bash scripts. Apply it when
 you write or refactor a Bash script.
 
-**The repository's own configuration wins.** `.shellcheckrc`, `.editorconfig`, an `shfmt` invocation in CI or a `Makefile`, and the existing scripts' own shebang and strict-mode conventions are the authority wherever they exist. The rules below are the default for a repository that has not chosen its own.
+**The repository's own configuration wins.** `.shellcheckrc`, `.editorconfig`, an `shfmt` invocation in CI or a `Makefile`, and the existing scripts' own shebang and strict-mode conventions are the authority wherever they exist. Each rule below is the default on a point where the repository has not chosen its own. A choice on one point does not remove the defaults on the other points.
 
 ## Header
 - **Shebang:** `#!/usr/bin/env bash` — the style assumes bash 4 or later. Do not target POSIX sh

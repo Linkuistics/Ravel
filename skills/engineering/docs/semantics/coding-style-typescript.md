@@ -7,13 +7,17 @@ each cleanup of the skill with this record. A change that would make the
 record false is substantive, and the owner decides it.
 
 The record states the rules of the text after the application
-`engineering-changes-k93`. That text comes from the original, the snapshot
-that the section "Sources" names. The cleanup of `coding-styles-k89` converted
-the text by the writing rules, and then it made the edits that the section
-"Edits of the cleanup" lists. Those edits change no rule.
+`engineering-changes-k93` and its integration `engineering-changes-k158`. That
+text comes from the original, the snapshot that the section "Sources" names.
+The cleanup of `coding-styles-k89` converted the text by the writing rules, and
+then it made the edits that the section "Edits of the cleanup" lists. Those
+edits change no rule.
 
 The owner then approved one change for this skill, a new description. The
 section "Changes that the owner approved" states it.
+
+The integration `engineering-changes-k158` then made the wording of the first
+rule exact. The section "The change of the integration" states it.
 
 ## Sources
 
@@ -52,10 +56,11 @@ a decision.
 The first rule decides when every other rule applies.
 
 - **The repository's own configuration wins.** `biome.json`, `.eslintrc*`,
-  `.prettierrc*`, `tsconfig.json`, the `packageManager` field and the
-  lockfile, and the lint flags that CI actually runs are the authority
-  wherever they exist. The other rules are the default for a repository that
-  has not decided.
+  `.prettierrc*`, `tsconfig.json`, the `packageManager` field and the lockfile,
+  and the lint flags that CI actually runs are the authority wherever they
+  exist. Each other rule is the default on a point where the repository has not
+  chosen its own. A choice on one point does not remove the defaults on the
+  other points.
 
 The default rules follow, in the order of the skill's sections.
 
@@ -124,6 +129,20 @@ owner's words and the full text of each approved change.
   "for a repository that has not chosen its own". With that phrase, a model
   could skip the whole style in a configured repository. It also says "careful
   async code" where the original said "async hygiene".
+
+## The change of the integration
+
+The integration `engineering-changes-k158` changed the first rule of the body
+on 6 December 2026. The rule said that the other rules are "the default for a
+repository that has not chosen its own". The review `engineering-changes-k157`
+found that this sentence kept the reading that the sitting removed from the
+description. With that reading, a model could skip the whole style in a
+configured repository.
+
+The rule now says that each other rule is the default on a point where the
+repository has not chosen its own. A choice on one point does not remove the
+defaults on the other points. The owner's reason in question 5 of the sitting
+settles this reading, so the change adds no policy.
 
 ## Edits of the cleanup
 
