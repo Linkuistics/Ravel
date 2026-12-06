@@ -1,105 +1,125 @@
 ---
 name: doubt-driven-development
-description: In-flight adversarial verify for non-trivial decisions — materialise a fresh-context reviewer biased to *disprove* a decision before it stands, instead of a post-hoc gate on finished work. Use when about to commit non-trivial code, make an architectural call under uncertainty, assert a property the compiler can't check (thread-safety, idempotence, ordering, an invariant), or work in unfamiliar code — any time a confident output would be cheaper to verify now than to debug later.
+description: In-flight adversarial verification for non-trivial decisions. It materialises a fresh-context reviewer biased to *disprove* a decision before it stands, instead of a post-hoc gate on finished work. Use when about to commit non-trivial code, to make an architectural call under uncertainty, or to work in unfamiliar code. Use when about to assert a property that the compiler cannot verify. Examples are thread safety, idempotence, ordering and an invariant. Use it whenever a confident output would be cheaper to verify now than to debug later.
 harnesses: [any]
 assumes-personal-setup: true
 ---
 
 # Doubt-Driven Development
 
-A confident answer is not a correct one. Long sessions accumulate context that
-quietly turns assumptions into "facts" without anyone noticing, and the moment
-you feel most certain is exactly when a blind spot is hiding. Doubt-driven
-development is the discipline of **materialising a fresh-context reviewer —
-biased to disprove, not approve — before any non-trivial decision stands**.
+A confident answer is not a correct one. A long session accumulates context,
+and that context quietly turns assumptions into "facts" without anyone
+noticing. The moment you feel most certain is exactly when a blind spot hides.
+Doubt-driven development is the discipline of **materialising a fresh-context
+reviewer, biased to disprove and not to approve, before any non-trivial
+decision stands**.
 
-This is **not** `/code-review`, and not superpowers' `requesting-code-review` /
-`receiving-code-review`. Those are *post-hoc*: a verdict on finished work, at PR
-time. This is *in-flight*: a non-trivial decision gets cross-examined **while
-course-correction is still cheap** — before you build on top of it. By the time
-a post-hoc gate runs, the wrong direction is already load-bearing.
+This is **not** `/code-review`, and it is not superpowers'
+`requesting-code-review` or `receiving-code-review`. Those are *post-hoc*: they
+give a verdict on finished work, at the time of the pull request. This is
+*in-flight*: a non-trivial decision gets cross-examined **while a change of
+direction is still cheap**, before you build on top of it. By the time a post-hoc
+gate runs, the wrong direction is already load-bearing.
 
-> The discipline below is adapted from `addyosmani/agent-skills`'
-> `doubt-driven-development` (MIT; source and snapshot in
-> [`../../PROVENANCE.md`](../../PROVENANCE.md)). It is **convergent** — `gstack-G2`,
-> `superpowers-G4`, and `wshobson-G2` independently reached the
-> don't-bias-the-reviewer rule. The core that transfers is the *discipline*, not
-> the upstream's ecosystem scaffolding.
+> The discipline below is adapted from the skill `doubt-driven-development` of
+> `addyosmani/agent-skills` (MIT). [`../../PROVENANCE.md`](../../PROVENANCE.md)
+> gives the source and the snapshot. The discipline is **convergent**:
+> `gstack-G2`, `superpowers-G4` and `wshobson-G2` reached the rule "do not bias
+> the reviewer" independently. What transfers is the *discipline*, not the
+> ecosystem scaffolding of the upstream.
 
-> **Measurements.** Every figure below comes from one workstream, counted by two
-> different instruments. **The rates are rates *there*** — port the structure they
-> expose, never the numbers. Provenance, limits and the full tables:
-> `references/measured-workstream.md`.
+> **Measurements.** Every figure below comes from one workstream, and two
+> different instruments counted it. **The rates are rates *there***. Port the
+> structure that they expose, and never the numbers.
+> `references/measured-workstream.md` gives the provenance, the limits and the
+> full tables.
 
-Harness-specific spawn commands (codex ↔ pi ↔ claude, cross-model):
-see `references/harness-spawns.md`.
+For the spawn commands of each harness (codex, pi and claude, cross-model), see
+`references/harness-spawns.md`.
 
 ## When to use
 
-A decision is **non-trivial** when at least one is true:
+A decision is **non-trivial** when at least one of these is true:
 
 - It introduces or modifies branching logic.
 - It crosses a module or service boundary.
-- It asserts a property the type system or compiler cannot verify — thread
-  safety, idempotence, ordering, an invariant.
-- Its correctness depends on context a future reader cannot see.
-- Its blast radius is irreversible — production deploy, data migration, public
-  API change.
+- It asserts a property that the type system or compiler cannot verify, such
+  as thread safety, idempotence, ordering or an invariant.
+- Its correctness depends on context that a future reader cannot see.
+- Its blast radius is irreversible, as in a production deploy, a data
+  migration or a change to a public API.
 
-Apply it when about to make an architectural call under uncertainty, commit
-non-trivial code, assert a non-obvious fact ("this is safe", "this scales",
-"this matches the spec"), or work in code you don't fully understand.
+Apply the skill when you are about to do one of these things:
 
-**When NOT to use** — mechanical edits (rename, format, file move); following a
-clear unambiguous instruction; reading or summarising code; one-line changes
-with obvious correctness; pure tooling (running tests, listing files); or when
-the user has explicitly chosen speed over verification. **If you doubt every
-keystroke, you ship nothing** — this is for non-trivial decisions only.
+- Make an architectural call under uncertainty.
+- Commit non-trivial code.
+- Assert a non-obvious fact, such as "this is safe", "this scales" or "this
+  matches the spec".
+- Work in code that you do not fully understand.
+
+**When NOT to use.** These cases need no doubt step:
+
+- Mechanical edits, such as a rename, a format or a file move.
+- Following a clear, unambiguous instruction.
+- Reading or summarising code.
+- One-line changes whose correctness is obvious.
+- Pure tooling, such as running tests or listing files.
+- The user has explicitly chosen speed over verification.
+
+**If you doubt every keystroke, you ship nothing.** This skill is for
+non-trivial decisions only.
 
 ### Spend a reviewer when it is a *different instrument*
 
-A reader who reads what you read, the way you read it, returns a **second
-opinion**. One that reads something you did not — another corpus, another
-representation, your artifact swept against a library of claims you never
-checked it against — returns a **different instrument**. That is the question to
-put to a candidate reviewer before spawning it.
+<!-- tc: depart synonym-rotation because "check" and "verify" are both pinned: the doubt check pins "Routine checks", and "survived verification" names a category of the measurement -->
+A reader who reads what you read, in the way that you read it, returns a
+**second opinion**. A reader who reads something that you did not read returns
+a **different instrument**. Examples are another corpus, another
+representation, or your artifact swept against a library of claims that you
+never checked it against. Ask that question about a candidate reviewer before
+you spawn it.
 
 **Declining is a real answer, and the reason is what makes it one.** Four
-reasons are legitimate — three judgements and one constraint:
+reasons are legitimate. Three are judgements, and one is a constraint:
 
-- **Executable evidence beats a fresh read of the same prose.** Spend tests that
-  would break if the central claim were wrong instead.
-- **A later step is already chartered to contest the verdict**, so a reviewer
+- **Executable evidence beats a fresh read of the same prose.** Spend tests
+  instead, tests that would break if the central claim were wrong.
+- **A later step already has a charter to contest the verdict.** A reviewer
   here buys the same read twice.
-- **The doubt is one a fresh read cannot discharge** — the control you would
-  hand over is itself part of what needs challenging.
-- **The harness forbids the spawn** — a constraint, and the only one of the four
-  that is not a judgement. Then schedule the fresh-context read where it *can*
-  happen; do not skip it.
+- **The doubt is one that a fresh read cannot discharge.** The control that you
+  would hand over is itself part of what needs a challenge.
+- **The harness forbids the spawn.** This is a constraint, and the only one of
+  the four that is not a judgement. Then schedule the fresh-context read where
+  it *can* happen. Do not skip it.
 
-A decline recorded as *not needed* is the skip this skill exists to catch.
+A decline recorded as *not needed* is the skip that this skill exists to catch.
 
 ## This is a main-session orchestrator skill
 
-Step 3 (DOUBT) **spawns a fresh-context subagent**, so this skill runs from the
+Step 3 (DOUBT) **spawns a fresh-context subagent**. So this skill runs from the
 **main session**, which owns the ability to dispatch one.
 
-- **Don't list it in a subagent's own skills.** A subagent that reached Step 3
-  would try to spawn another subagent — nested dispatch the harness forbids.
-- **If you find yourself applying it from inside a subagent**, prefer to surface
-  to the user that doubt-driven can't run nested and let the main session handle
-  it. Last resort only: a *degraded* self-questioning fallback — rewrite ARTIFACT
-  + CONTRACT as a fresh self-prompt with a hard separator from your prior
-  reasoning, then walk the steps. This is **not** fresh-context review (you carry
-  your own context), so flag the result as degraded.
+- **Do not list it in a subagent's own skills.** A subagent that reached step 3
+  would try to spawn another subagent. The harness forbids that nested
+  dispatch.
+- **If you apply it from inside a subagent**, prefer to tell the user that
+  doubt-driven development cannot run nested. Let the main session
+  handle it. As a last resort only, use a *degraded* fallback of
+  self-questioning. Rewrite ARTIFACT and CONTRACT as a fresh prompt to
+  yourself, with a hard separator from your earlier reasoning. Then walk the
+  steps. This is **not** a fresh-context review, because you carry your own
+  context, so flag the result as degraded.
 
 ## Composition with Grove
 
-Grove owns review escalation only when the Grove driver launched this exact
-session with a selected-leaf mandate in its prompt and the session adopted that
-mandate by running Grove's **Bootstrap**. A `.grove/` directory or an inherited
-Grove control variable is not enough. Outside that predicate, use the standalone
-process below unchanged.
+Grove owns review escalation only when both of these are true:
+
+- The Grove driver started this exact session with a selected-leaf mandate in
+  its prompt.
+- The session adopted that mandate by running Grove's **Bootstrap**.
+
+A `.grove/` directory or an inherited Grove control variable is not enough.
+Outside that predicate, use the standalone process below unchanged.
 
 Inside it, Grove's `references/execute.md` owns the route of every review in
 the picked leaf. The rules here replace the in-session doubt cycles of the
@@ -108,7 +128,7 @@ standalone process:
 - **Routine checks stay in the session.** Checking a named requirement,
   comparing an implementation with its contract, checking sources, running
   tests and verifying a fix are ordinary work, not doubt cycles. Routine checks
-  have no per-leaf quota.
+  have no per-leaf quota. <!-- tc: depart synonym-rotation because "correct" in this skill is the quality of an answer, not an action, and "fix" is the action -->
 - **A doubt need becomes a review leaf.** An independent attempt to break a
   load-bearing decision is an adversarial review. Run
   `grove-llm leaf-add <parent> <stem> --kind review-<producer>`, with the
@@ -116,51 +136,54 @@ standalone process:
   adversarial reviewer instead. Do not relabel the doubt as routine
   verification to avoid the leaf. Trivial findings, noise, visible accepted
   trade-offs, and fixes that an executable test seam covers need no leaf.
-- A producer that already has a `review-*` leaf beside it invokes none: that
-  scheduled leaf supplies the fresh context. A `review-*` leaf invokes none
-  because it is already the adversarial read and must produce findings, not
+- A producer that already has a `review-*` leaf beside it invokes none. That
+  scheduled leaf supplies the fresh context. A `review-*` leaf invokes none,
+  because it is already the adversarial read. It must produce findings, not
   fixes.
 - An `integrate-review-*` leaf verifies its fixes in the session. Substantial
   redesign needs a producer step, and a new review leaf only when independent
   challenge is warranted again.
-- `research-a`, `research-b` and `combine-research` invoke none. The pair supplies independent
-  corpora and the combiner supplies the adversarial move; put a load-bearing
-  derived decision in its own reviewed producer chain.
+- `research-a`, `research-b` and `combine-research` invoke none. The pair
+  supplies independent corpora, and the combiner supplies the adversarial
+  move. Put a load-bearing derived decision in its own reviewed producer chain.
 
-**Grove owns the tree-level form of RECONCILE's contract rule, and it binds
-without this skill.** Do not read it here: follow the `grove` skill's own
+**Grove owns the tree-level form of RECONCILE's contract rule, and that form
+binds without this skill.** Do not read it here. Follow the `grove` skill's own
 `references/decompose.md` and `references/integrate-review.md`, which state it
-canonically. RECONCILE adds only the same rule for a doubt cycle's own handoffs,
-which Grove does not cover — and outside a Grove mandate there is no leaf body to
-write, so nothing is lost in the other direction either.
+canonically. RECONCILE adds only the same rule for the handoffs of a doubt
+cycle itself, which Grove does not cover. Outside a Grove mandate there is no
+leaf body to write, so nothing is lost in the other direction either.
 
-Writing the specific doubt into a new review leaf's body, above, is the
-compatible case and not an exception: that is the producer's own doubt
-**aiming** a reader, not a reviewer's finding list becoming somebody's charter.
-Aiming is what the escalated leaf is *for* — so aim it deliberately, and then
-count what comes back as **one aimed reader**, not as an independent second
-sample ([*Independent means unaimed*](#independent-means-unaimed)).
+The specific doubt written into the body of a new review leaf, above, is the
+compatible case and not an exception. It is the producer's own doubt
+**aiming** a reader. It is not a reviewer's finding list that becomes somebody's
+charter. Aiming is what the escalated leaf is *for*. So aim it deliberately,
+and then count what comes back as **one aimed reader**, not as an independent
+second sample ([*Independent means unaimed*](#independent-means-unaimed)).
 
-After cutting that leaf, finish only to a coherent reviewable boundary, **retire
-the producer, then** commit the artifact, the new leaf and that retirement
-together under the producer's own handle, and end the session as the prompt directs. The order matters: the `DONE` rename is part of this task, so a
-commit taken before it either leaves the rename uncommitted or seals it into the
-next task's change. Do not spawn another doubt reviewer. Nothing about the
-producer's leaf moves, so its handle and bytes are preserved by construction;
-retirement is the filename `DONE` transition alone, recording nothing about the
-session that just ran and leaving the review task untouched, because the review
+After cutting that leaf, finish only to a coherent reviewable boundary. Next,
+**retire the producer, then** commit the artifact, the new leaf and that
+retirement together, under the producer's own handle. End the session as the
+prompt directs. The order matters, because the `DONE` rename is part of this
+task. A commit taken before the rename leaves it uncommitted, or it seals the
+rename into the change of the next task.
+
+Do not spawn another doubt reviewer. Nothing about the producer's leaf moves,
+so its handle and its bytes stay preserved by construction. Retirement is the
+`DONE` transition of the filename alone. It records nothing about the session
+that just ran, and it leaves the review task untouched, because the review
 reads the committed artifact.
 
-Grove owns the escalated route from there. It launches the scheduled `review-*`
-with the command the owner's Ravel policy selects for that kind, and
-whether that reaches a different harness or model from the producer's is that
-owner's policy — Grove compares no targets and raises no notice, so there is
-none to wait for or consume. Do not reconstruct that history, and do not start
+Grove owns the escalated route from there. It starts the scheduled `review-*`
+with the command that the owner's Ravel policy selects for that kind. That
+policy also decides whether the review reaches a different harness or model
+from the producer's. Grove compares no targets and raises no notice, so there is
+none to wait for or consume. Do not reconstruct that history. Do not add
 another review cycle to compensate for its absence.
 
-## The process — CLAIM → EXTRACT → DOUBT → RECONCILE → STOP
+## The process: CLAIM → EXTRACT → DOUBT → RECONCILE → STOP
 
-Copy this checklist when applying the skill:
+Copy this checklist when you apply the skill:
 
 ```
 Doubt cycle:
@@ -171,35 +194,38 @@ Doubt cycle:
 - [ ] STOP      — met a stop condition (trivial findings, 3 cycles, or override)
 ```
 
-### 1. CLAIM — surface what stands
+### 1. CLAIM: surface what stands
 
-Name the decision in two or three lines, plus why it matters:
+Name the decision in two or three lines, and say why it matters:
 
 ```
 CLAIM: The new caching layer is thread-safe under the read-heavy workload.
 WHY:   A race here corrupts user data and is invisible in QA.
 ```
 
-If you can't write the claim that compactly, you have a vibe, not a decision.
-Surface it before scrutinising it.
+If you cannot write the claim that compactly, you have a vague feeling, not a
+decision. Surface it before you scrutinise it.
 
-### 2. EXTRACT — the smallest reviewable unit
+### 2. EXTRACT: the smallest reviewable unit
 
-A fresh-context reviewer needs the **artifact** and the **contract** — *not the
+A fresh-context reviewer needs the **artifact** and the **contract**, *not the
 journey*.
 
-- Code → the diff or the function, not the whole file.
-- Decision → the proposal in 3–5 sentences plus the constraints it must satisfy.
-- Assertion → the claim plus the evidence that supposedly supports it.
+- Code: the diff or the function, not the whole file.
+- Decision: the proposal in 3 to 5 sentences, plus the constraints that it must
+  satisfy.
+- Assertion: the claim, plus the evidence that supposedly supports it.
 
-**Strip your reasoning.** Bias control starts here: if you hand over your
-conclusions, you get back validation of your conclusions. The unit must be small
-enough to hold in one read — if it's a 500-line change, decompose first.
+**Strip your reasoning.** Bias control starts here. If you hand over your
+conclusions, you get back a validation of your conclusions. The unit must be
+small enough to hold in one read. If it is a change of 500 lines, decompose it
+first.
 
-### 3. DOUBT — spawn the fresh-context reviewer
+### 3. DOUBT: spawn the fresh-context reviewer
 
-Dispatch a **fresh subagent** (a generic one, or a `code-reviewer`-style agent)
-with an **adversarial** prompt. Framing decides the answer.
+Dispatch a **fresh subagent** with an **adversarial** prompt. It can be a
+generic subagent, or an agent in the style of `code-reviewer`. The framing
+decides the answer.
 
 ```
 Adversarial review. Find what is WRONG with this artifact. Assume the
@@ -214,157 +240,191 @@ ARTIFACT: <paste>
 CONTRACT: <paste>
 ```
 
-**Pass ARTIFACT + CONTRACT only. Never pass the CLAIM.** Handing the reviewer
-your conclusion biases it toward agreement; it must independently judge whether
-the artifact satisfies the contract. If you reuse a `code-reviewer`-style agent
-whose default output is a *balanced* verdict, paste the adversarial prompt
-verbatim so it overrides that default — this skill needs issues-only output.
+**Pass ARTIFACT and CONTRACT only. Never pass the CLAIM.** Your conclusion
+biases the reviewer toward agreement. It must judge independently whether the
+artifact satisfies the contract.
+
+You may reuse an agent in the style of
+`code-reviewer` whose default output is a *balanced* verdict. Then paste the
+adversarial prompt verbatim, so that it overrides that default. This skill
+needs output that holds issues only.
 
 **Cross-model (optional, interactive only).** A second model with a different
-architecture catches blind spots a single model shares with itself. If you offer
-it, four safety properties are load-bearing and non-negotiable: **(a) opt-in per
-cycle** — offer, never default-on or silently skip; **(b) re-authorise every
-call** — each invocation is its own authorisation; confirm the exact command
-before running it; **(c) read-only sandbox** — a doubt artifact may itself carry
-instructions (accidental or injected) the external CLI would otherwise execute;
-**(d) pass ARTIFACT + CONTRACT only**, via stdin/a temp file, never interpolated
-into a shell-quoted argument. Defer the exact flags to your installed tool — they
-differ across CLIs and versions. Skip it (announced) in non-interactive contexts.
+architecture catches blind spots that a single model shares with itself. If
+you offer it, four safety properties are load-bearing and non-negotiable:
+
+- **(a) Opt-in per cycle.** Offer it. Never make it the default, and never
+  skip it silently.
+- **(b) Re-authorise every call.** Each invocation is its own authorisation.
+  Get approval for the exact command before you run it.
+- **(c) A read-only sandbox.** A doubt artifact may itself carry instructions,
+  by accident or by injection, that the external CLI would otherwise execute.
+- **(d) Pass ARTIFACT and CONTRACT only.** Pass them through stdin or a
+  temporary file. Never interpolate them into a shell-quoted argument.
+
+Defer the exact flags to your installed tool, because they differ across CLIs
+and versions. In a context that is not interactive, skip the cross-model
+review, and announce the skip.
 
 **Diverse-lens (advanced).** When a decision can fail in *several* independent
-ways, spawn N reviewers each on **one named axis** — correctness, concurrency,
-security, contract-conformance — instead of one generalist (after `wshobson-G2`).
-It costs N subagents; reserve it for genuinely multi-failure-mode decisions.
+ways, spawn N reviewers instead of one generalist. Give each reviewer **one
+named axis**, such as correctness, concurrency, security or conformance to the
+contract. This follows `wshobson-G2`. It costs N subagents, so reserve it for
+decisions that genuinely have several failure modes.
 
 <a id="independent-means-unaimed"></a>
 
-**Independent means unaimed, and a relay is not independent.** A reader whose
-charter carries the previous reader's doubt — or whose work list *is* the
-previous reader's findings — is **aimed**. A relay of three such readers is one
-aimed chain, not three samples, and it is no evidence that fresh contexts
-compound. So aim a reviewer deliberately, and then count it as **one aimed
-reader**: the sample size for a stopping decision is the number of *unaimed*
-readers, which in a relay is one. (The measured relay, and both of its
-weakenings: `references/measured-workstream.md`.)
+**Independent means unaimed, and a relay is not independent.** A reader is
+**aimed** when its charter carries the doubt of the previous reader, or when
+its work list *is* the previous reader's findings. A relay
+of three such readers is one aimed chain, not three samples, and it is no
+evidence that fresh contexts compound. So aim a reviewer deliberately, and then
+count it as **one aimed reader**. The sample size for a stopping decision is
+the number of *unaimed* readers, and in a relay that number is one.
+(`references/measured-workstream.md` gives the measured relay, and both of its
+weakenings.)
 
-### 4. RECONCILE — fold findings back
+### 4. RECONCILE: bring the findings back
 
-**Never let the reviewer author the reconciler's contract** — step 3's bias rule
-has a mirror on this side. A reader graded against a finding list it did not
-write can reject a finding; a reader whose charter **is** the finding list
-cannot, because rejecting one means rejecting its own task. So wherever
-reconciliation passes to something with a charter — a follow-up task, a ticket,
-a session you hand off to — write **the pointer to the review, not its findings
-transcribed as obligations**, and let the reconciler read them from the review's
-own record.
+**Never let the reviewer author the reconciler's contract.** The bias rule of
+step 3 has a mirror on this side. A reader graded against a finding list that
+it did not write can reject a finding. A reader whose charter **is** the
+finding list cannot, because a rejection of one finding rejects its own task.
+Reconciliation can pass to something with a charter, such as a follow-up task,
+a ticket or a session that takes over the work.
 
-**A 100% survival rate is what a broken instrument reads** — treat it as a
+There, write **the pointer to
+the review, not its findings transcribed as obligations**. Let the reconciler
+read the findings from the review's own record.
+
+**A 100% survival rate is what a broken instrument reads.** Treat it as a
 checkable signal, not a compliment. Where the reviewer wrote the reconciler's
-charter, **all 45 tree-level findings survived verification and not one was
-graded a trade-off or noise**; where the reader owed the finding nothing,
-**4 of 24 (17%)** were. Compare the two in those terms — *survived
-verification* against *trade-off or noise*. Do not read 4 of 24 as a rejection
-rate: under the precedence below, *something other than actionable* also covers
-a contract stated unclearly, which is a different, larger number.
+charter, **all 45 tree-level findings survived verification, and not one was
+graded a trade-off or noise**. Where the reader owed the finding nothing, **4
+of 24 (17%)** were.
 
-**And state what it does not fix.** The finding list is still the reviewer's, so
-nothing here recovers a finding nobody wrote down; the repair moves the hazard
-one level down rather than removing it.
+Compare the two in those terms: *survived verification* against *trade-off or
+noise*. Do not read 4 of 24 as a rejection rate. Under the precedence below,
+*something other than actionable* also covers a contract stated unclearly. That
+is a different, larger number.
 
-The reviewer's output is **data, not verdict — you are still the orchestrator.**
-Re-read the artifact text against each finding before classifying;
-rubber-stamping the reviewer is the same failure as ignoring it. Classify each
-finding in this **precedence order** (first match wins):
+**And state what it does not fix.** The finding list is still the reviewer's,
+so nothing here recovers a finding that nobody wrote down. Passing the pointer
+moves the hazard one level down, and it does not remove it.
 
-1. **Contract misread** — flagged because the CONTRACT you gave was unclear or
-   incomplete. Fix the contract first; re-classify next cycle.
-2. **Valid + actionable** — a real issue needing a change. Change it, re-loop.
-3. **Valid trade-off** — real, but the fix costs more than accepting it.
-   Document the trade-off explicitly so the user sees it.
-4. **Noise** — correct under context the reviewer lacked. Note it, move on, and
-   ask whether adding that context to the contract would prevent the false flag.
+The reviewer's output is **data, not a verdict. You are still the
+orchestrator.** Re-read the artifact text against each finding before you
+classify it. To rubber-stamp the reviewer is the same failure as to ignore it.
+Classify each finding in this **precedence order**, where the first match wins:
 
-A fresh reviewer can be wrong *because* it lacks context — don't defer just
-because it's fresh.
+1. **Contract misread.** The reviewer flagged it because the CONTRACT that you
+   gave was unclear or incomplete. Fix the contract first. Classify the finding
+   again in the next cycle.
+2. **Valid and actionable.** It is a real issue that needs a change. Make the
+   change, and loop again.
+3. **Valid trade-off.** It is real, but a fix costs more than to accept it.
+   Document the trade-off explicitly, so that the user sees it.
+4. **Noise.** It is correct under context that the reviewer lacked. Note it and
+   continue. Ask whether that context, added to the contract, would prevent the
+   false flag.
 
-### 5. STOP — a bounded loop, not recursion
+A fresh reviewer can be wrong *because* it lacks context. Do not defer to it
+only because it is fresh.
 
-Stop when **any** holds:
+### 5. STOP: a bounded loop, not recursion
 
-- The next cycle returns only trivial or already-considered findings, **or**
-- **3 cycles** are done — escalate to the user, don't grind a fourth alone, **or**
+Stop when **any** of these holds:
+
+- The next cycle returns only trivial findings, or findings that you already
+  considered.
+- **3 cycles** are done. Escalate to the user, and do not grind a fourth cycle
+  alone.
 - The user explicitly says "ship it".
 
-If after 3 cycles the reviewer still surfaces substantive issues, that is
-information about the artifact — surface it, don't keep looping. And **if 3
-cycles feels "obviously insufficient" because the artifact is large: the artifact
-is too big. Return to EXTRACT and decompose. Do not lift the bound.** (This rhymes
-exactly with breaking a too-big task into smaller pieces — the bound is a
-forcing function, not an obstacle.)
+If the reviewer still surfaces substantive issues after 3 cycles, that is
+information about the artifact. Surface it, and do not keep looping.
 
-## Common rationalizations
+**3 cycles
+can feel "obviously insufficient" because the artifact is large. Then the
+artifact is too big. Return to EXTRACT and decompose. Do not lift the bound.**
+This matches exactly the way that you break a task that is too big into smaller
+pieces. The bound is a forcing function, not an obstacle.
 
-| Rationalization | Reality |
+## Common rationalisations
+
+| Rationalisation | Reality |
 |---|---|
 | "I'm confident, skip the doubt step." | Confidence correlates poorly with correctness on novel problems. Certainty is exactly when blind spots hide. |
-| "I'll just review it myself." | Self-review runs in the context that produced the error, carrying the same confidence. The point is a *fresh* context that never saw your reasoning. |
-| "Spawning a reviewer is expensive." | The check is bounded; the production bug isn't. Debugging a wrong commit costs more. |
-| "The reviewer will just nitpick." | Only if unscoped. Constrain it to "issues that make this fail under the contract." |
-| "I'll do doubt at the end with `/code-review`." | That's a final gate. Doubt-driven catches wrong *directions* early, while course-correction is cheap. By PR time it's too late. |
-| "If I doubt every step I'll never ship." | It applies to non-trivial decisions, not every keystroke. Re-read *When NOT to use*. |
-| "The reviewer disagreed, so I was wrong." | It lacks your context — disagreement is data, not verdict. Re-read the artifact, classify, then decide. |
+| "I'll just review it myself." | Self-review runs in the context that produced the error, and it carries the same confidence. The point is a *fresh* context that never saw your reasoning. |
+| "Spawning a reviewer is expensive." | The check is bounded, and the production bug is not. To debug a wrong commit costs more. |
+| "The reviewer will just nitpick." | Only if it has no scope. Constrain it to "issues that make this fail under the contract". |
+| "I'll do doubt at the end with `/code-review`." | That is a final gate. Doubt-driven development catches wrong *directions* early, while a change of direction is still cheap. At the time of the pull request it is too late. |
+| "If I doubt every step I'll never ship." | It applies to non-trivial decisions, not to every keystroke. Re-read *When NOT to use*. |
+| "The reviewer disagreed, so I was wrong." | It lacks your context. Disagreement is data, not a verdict. Re-read the artifact, classify, and then decide. |
 
-## Red flags — stop and check yourself
+## Red flags: stop and check yourself
 
 - Spawning a reviewer for a one-line rename or a formatting change.
 - Treating reviewer output as authoritative without re-reading the artifact.
 - Looping past 3 cycles without escalating to the user.
 - Prompting the reviewer with "is this good?" instead of "find issues".
-- Re-spawning a reviewer on an **unchanged** artifact (same findings — you're stalling).
+- Spawning a reviewer again on an **unchanged** artifact. The findings stay
+  the same, and you are stalling.
 - Skipping doubt under time pressure on a high-stakes decision.
-- Passing the CLAIM, or your reasoning, to the reviewer (biases it toward agreement).
+- Passing the CLAIM, or your reasoning, to the reviewer, which biases it
+  toward agreement.
 - Stripping the contract from the reviewer's input.
-- Handing a reconciler the finding list **as its charter** — a task, ticket or
-  session graded against findings it did not write has nowhere to stand to
-  reject one. Pass the pointer; let it read them from the review.
-- **Doubt theater (checkable signal):** across 2+ cycles where the reviewer
-  surfaced substantive findings, **zero** were classified actionable. You are
-  validating, not doubting. Stop and escalate.
-  **Read it on zero-actionable, which is scale-free — never on the count going
-  down.** A falling count is not decay: it confounds with unmatched subjects and
-  with a rising review rate, and the unit is elastic, so without a severity scale
-  fixed **before** the reviewer starts you are counting enumeration style. So
-  more cycles is the weaker fix; **pre-register a severity scale** and have the
-  reviewer apply it. (What one workstream measured, and why nine chains could not
-  separate flat from falling: `references/measured-workstream.md`.)
+- Handing a reconciler the finding list **as its charter**. A task, ticket or
+  session graded against findings that it did not write has nowhere to stand
+  to reject one. Pass the pointer, and let it read the findings from the
+  review.
+- **Doubt theatre (a checkable signal).** Across 2 or more cycles in which the
+  reviewer surfaced substantive findings, **zero** were classified actionable.
+  You are validating, not doubting. Stop and escalate.
+
+  **Read the signal on zero actionable findings, which is free of scale. Never
+  read it on a falling count.** A falling count is not decay. It is confounded
+  with unmatched subjects and with a rising rate of review. The unit is also
+  elastic.
+
+  Without a severity scale fixed **before** the reviewer starts, you count a
+  style of enumeration. So more cycles is the weaker fix. **Pre-register a
+  severity scale**, and have the reviewer apply it.
+  (`references/measured-workstream.md` gives what one workstream measured, and
+  why nine chains could not separate flat from falling.)
 
 ## Interaction with other skills
 
-- **`/code-review`, `requesting-code-review`, `receiving-code-review`** —
-  complementary, *post-hoc*. Those are the final-gate verdict on finished work;
-  doubt-driven is the in-flight per-decision check. Use both.
-- **`test-driven-development`** — TDD's RED step *is* doubt made concrete: a
-  failing test is a disproof attempt. When TDD applies, that failing test
-  satisfies the doubt step for behavioural claims.
-- **`systematic-debugging`** — when the reviewer surfaces a real failure mode,
-  drop into systematic debugging to localise and fix it.
+- **`/code-review`, `requesting-code-review` and `receiving-code-review`.**
+  They are complementary and *post-hoc*. They give the final verdict on
+  finished work. Doubt-driven development is the in-flight check of each
+  decision. Use both.
+- **`test-driven-development`.** The RED step of TDD *is* doubt made concrete:
+  a failing test is an attempt at disproof. When TDD applies, that failing
+  test satisfies the doubt step for behavioural claims.
+- **`systematic-debugging`.** When the reviewer surfaces a real failure mode,
+  use systematic debugging to localise and fix it.
 
 ## Verification
 
 - [ ] Every non-trivial decision was named as a CLAIM before it stood.
-- [ ] Outside a Grove-owned picked leaf, at least one fresh-context review per
-      non-trivial artifact (a TDD RED test satisfies this for behavioural
-      claims). Inside one, a `review-*` leaf owns the adversarial read.
-- [ ] The reviewer received ARTIFACT + CONTRACT — **not** the CLAIM, not your reasoning.
+- [ ] Outside a Grove-owned picked leaf, each non-trivial artifact had at
+      least one fresh-context review. A RED test of TDD satisfies this for
+      behavioural claims. Inside such a leaf, a `review-*` leaf owns the
+      adversarial read.
+- [ ] The reviewer received ARTIFACT and CONTRACT, **not** the CLAIM and not
+      your reasoning.
 - [ ] The reviewer's prompt was adversarial ("find issues"), not validating.
-- [ ] Findings were classified against the artifact text using the precedence:
-      contract-misread / actionable / trade-off / noise.
-- [ ] Nothing downstream was graded against a finding list it would have to
-      reject: reconcilers got the pointer to the review, not its findings
+- [ ] Each finding was classified against the artifact text by the
+      precedence: contract misread, actionable, trade-off, noise.
+- [ ] Nothing downstream was graded against a finding list that it would have
+      to reject. Reconcilers got the pointer to the review, not its findings
       restated as their obligations.
-- [ ] A reviewer that was declined was declined **with its reason** — the better
-      instrument, the better place for the same one, or the constraint that
-      moved it somewhere it can happen.
-- [ ] A stop condition was met (trivial findings, 3 cycles, or user override).
-- [ ] Any cross-model invocation was opt-in, re-authorised, read-only-sandboxed,
-      and given ARTIFACT + CONTRACT only.
+- [ ] Each declined reviewer was declined **with its reason**. The reason
+      is the better instrument, or the better place for the same reviewer.
+      Or it is the constraint that moved the reviewer to a place where it can
+      happen.
+- [ ] A stop condition was met: trivial findings, 3 cycles, or an override by
+      the user.
+- [ ] Each cross-model invocation was opt-in, re-authorised, sandboxed
+      read-only, and given ARTIFACT and CONTRACT only.
