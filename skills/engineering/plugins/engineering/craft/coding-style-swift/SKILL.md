@@ -7,7 +7,7 @@ paths: "**/*.swift"
 
 # Swift Coding Style Guidelines
 
-**The repo's own configuration wins.** `.swift-format`, `.swiftlint.yml`, `Package.swift`'s tools version and pins, `.editorconfig`, and the checks CI actually runs are the authority wherever they exist. What follows is the default for a repo that has not decided.
+**The repository's own configuration wins.** `.swift-format`, `.swiftlint.yml`, `Package.swift`'s tools version and pins, `.editorconfig`, and the checks CI actually runs are the authority wherever they exist. What follows is the default for a repository that has not decided.
 
 ## Formatting
 - **Formatter:** swift-format (Apple's official tool)
@@ -19,15 +19,15 @@ paths: "**/*.swift"
 ## Error Handling
 - Use typed `throws` (Swift 6) for functions that can fail
 - Define domain errors as `enum: Error` with descriptive cases and associated values
-- Avoid `try!` and `try?` outside tests; use `do/catch` and provide actionable messages
-- Convert error types at module boundaries; do not leak third-party errors through public APIs
+- Avoid `try!` and `try?` outside tests. Use `do/catch`, and give actionable messages
+- Convert error types at module boundaries. Do not leak third-party errors through public APIs
 - Use `Result<Success, Failure>` only when integrating with callback-based APIs
 
 ## Concurrency
 - Use Swift structured concurrency: `async/await`, `Task`, `TaskGroup`
-- Use `actor` for shared mutable state; mark concurrency-safe types `Sendable`
+- Use `actor` for shared mutable state. Mark concurrency-safe types `Sendable`
 - Avoid GCD (`DispatchQueue`) in new code
-- Avoid `Task.detached` unless lifetime is genuinely independent of the caller
+- Avoid `Task.detached` unless the task's lifetime is genuinely independent of the caller
 - Annotate UI work with `@MainActor`
 
 ## Dependencies
@@ -37,7 +37,7 @@ paths: "**/*.swift"
 - Justify any deviation from existing project pins
 
 ## Testing
-- **Write the test first.** A new behaviour or a bugfix starts as a failing test; implement until it passes.
+- **Write the test first.** A new behaviour or a bug fix starts as a failing test. Implement until the test passes.
 - Use **swift-testing** (`@Test`, `#expect`) for new code
-- XCTest is acceptable in legacy targets; do not mix frameworks in the same test target
-- Tests must be parallelizable; avoid shared mutable global state
+- XCTest is acceptable in legacy targets. Do not mix frameworks in the same test target
+- Tests must be parallelisable. Avoid shared mutable global state
