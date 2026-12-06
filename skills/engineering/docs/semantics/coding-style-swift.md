@@ -19,6 +19,11 @@ section "Changes that the owner approved" states it.
 The integration `engineering-changes-k158` then made the wording of the first
 rule exact. The section "The change of the integration" states it.
 
+The task `current-coding-styles-k155` then applied the owner's rule on the
+latest release. It brought the text up to the latest stable release of Swift
+and the current official guidance of its tools. The section "Changes under
+the owner's rule" states each change and its source.
+
 ## Sources
 
 - **The original text.** The snapshot commit `9d1911bf` on `main` holds it, at
@@ -34,15 +39,18 @@ rule exact. The section "The change of the integration" states it.
 - **Changes before the application.** The move from `packs/` to `skills/`
   renamed the file, and it changed no byte. Then `coding-styles-k89` converted
   the text by the writing rules, and it cleaned the text up.
+- **Official sources.** The section "Changes under the owner's rule" names
+  the official source of each version claim and of each changed rule.
 - **Dependencies.** The skill loads no other skill and has no other file. It
   names these tools: Swift and SwiftPM, with swift-format, SwiftLint,
-  swift-testing and XCTest.
+  Swift Testing and XCTest.
 
 ## Purpose and when the skill applies
 
 The skill gives the default coding style for Swift code. The description in
-the front matter says the same. It lists the main subjects: swift-format,
-typed throws, structured concurrency, SwiftPM and swift-testing. It says that
+the front matter says the same. It lists the main subjects: Swift 6.4,
+swift-format, error handling with throws, structured concurrency, SwiftPM and
+Swift Testing. It says that
 the repository's own configuration wins, and it says to use the skill when
 writing or refactoring Swift code.
 
@@ -64,23 +72,32 @@ The first rule decides when every other rule applies.
 
 The default rules follow, in the order of the skill's sections.
 
-- **Formatting.** swift-format formats, and SwiftLint lints with the
-  project's `.swiftlint.yml`. The language mode is Swift 6 where the
-  toolchain supports it. The line length is 120 characters, and the indent
-  is 4 spaces.
-- **Error handling.** A function that can fail uses typed `throws`, from
-  Swift 6. Domain errors are an `enum: Error` with descriptive cases and
-  associated values. Outside tests, code uses `do/catch` with actionable
-  messages. Error types convert at module boundaries. `Result<Success,
-  Failure>` is only for integration with callback-based APIs.
+- **The version.** The style targets Swift 6.4, the latest stable release,
+  and the Swift 6 language mode, the newest language mode.
+- **Formatting.** swift-format formats, and the Swift toolchain includes it
+  as `swift format`. SwiftLint lints with the project's `.swiftlint.yml`. The
+  line length is 120 characters, and the indent is 4 spaces. `.swift-format`
+  sets both, because swift-format defaults to 100 characters and 2 spaces.
+- **Error handling.** A function that can fail uses untyped `throws` by
+  default. Typed `throws` is for three cases only. The first is an error that
+  stays inside one module and that callers always handle. The second is
+  generic code that passes errors through. The third is code for constrained
+  environments, such as Embedded Swift. Domain errors are an `enum: Error`
+  with descriptive cases and associated values. Outside tests, code uses
+  `do/catch` with actionable messages. Error types convert at module
+  boundaries. `Result<Success, Failure>` is only for integration with
+  callback-based APIs.
 - **Concurrency.** Code uses structured concurrency: `async/await`, `Task` and
   `TaskGroup`. Shared mutable state lives in an `actor`. Concurrency-safe
-  types are marked `Sendable`. UI work is annotated `@MainActor`.
-- **Dependencies.** Dependencies use SwiftPM. An app pins exact versions in
-  `Package.swift`, and a library uses semver ranges with `from:`. A
+  types are marked `Sendable`. UI work is annotated `@MainActor`. An app or
+  executable target can make `MainActor` its default isolation instead, and a
+  library keeps the default, `nonisolated`.
+- **Dependencies.** Dependencies use SwiftPM. Every package declares its
+  dependencies with semver ranges, with `from:`. An app commits
+  `Package.resolved`, which pins the resolved versions. A
   deviation from the existing project pins needs a justification.
 - **Testing.** The agent writes the test first, as a failing test for a new
-  behaviour or a bug fix. New code uses swift-testing, with `@Test` and
+  behaviour or a bug fix. New tests use Swift Testing, with `@Test` and
   `#expect`. Tests must be parallelisable: safe to run in parallel. The rule
   does not require that every test run executes in parallel.
 
@@ -91,19 +108,23 @@ The default rules follow, in the order of the skill's sections.
 - New code avoids GCD (`DispatchQueue`).
 - The agent avoids `Task.detached`, unless the task's lifetime is genuinely
   independent of the caller.
-- One test target does not mix test frameworks.
+- No exact version requirement in `Package.swift`.
 - Tests avoid shared mutable global state.
 
 ## What the skill leaves the agent free to do
 
-- XCTest is acceptable in legacy targets.
+- XCTest is acceptable in existing tests, and it can share a target with
+  Swift Testing.
+- An app or executable target can make `MainActor` its default isolation.
 - A justified deviation from the project pins is allowed.
 - Each rule yields to the repository's own configuration.
 
 ## Reasons that the skill gives
 
-The skill gives no reason for a rule. It calls swift-format "Apple's official
-tool".
+- `.swift-format` sets the line length and the indentation, because
+  swift-format defaults to 100 characters and 2 spaces.
+- `Package.resolved` pins the resolved versions of an app.
+- The skill gives no reason for the other rules.
 
 ## Changes that the owner approved
 
@@ -133,6 +154,74 @@ repository has not chosen its own. A choice on one point does not remove the
 defaults on the other points. The owner's reason in question 5 of the sitting
 settles this reading, so the change adds no policy.
 
+## Changes under the owner's rule
+
+The task `current-coding-styles-k155` made these changes on 6 December 2026.
+The owner's rule in the sitting `engineering-decisions-k92` asks for the
+latest version and the best practices of each language. A helper read each
+official source on that day, and each quotation below comes from that read.
+
+- **The version.** A new section names Swift 6.4, the latest stable release,
+  and the Swift 6 language mode. The announcement is
+  <https://www.swift.org/blog/swift-6.4-released/>, and
+  <https://www.swift.org/install/macos/> offers 6.4.3. The compiler's
+  `LanguageModes.def` at tag `swift-6.4.3-RELEASE` makes 6 the last language
+  mode. The original said "Swift 6 where supported".
+- **swift-format.** "Apple's official tool" became "which the Swift toolchain
+  includes". The project's README, at
+  <https://github.com/swiftlang/swift-format>, says: "Swift 6 (included with
+  Xcode 16) and above include swift-format in the toolchain." The repository
+  belongs to the Swift project's `swiftlang` organisation.
+- **The line length and the indentation.** The values stay, and a new item
+  sets them in `.swift-format`. swift-format's `Configuration.md` gives the
+  defaults `100` and `{ "spaces": 2 }`. Without the file, swift-format would
+  undo the style's own values. SwiftLint's default warning for line length is
+  120, so it agrees with the style.
+- **Typed `throws`.** "Use typed `throws` (Swift 6) for functions that can
+  fail" became untyped `throws` by default, with typed `throws` for three
+  cases. Proposal SE-0413, at
+  <https://github.com/swiftlang/swift-evolution/blob/main/proposals/0413-typed-throws.md>,
+  says: "the existing (untyped) `throws` remains the better default
+  error-handling mechanism for most Swift code." It names the three cases
+  that the item lists.
+- **Default isolation.** The item on `@MainActor` adds a default isolation of
+  `MainActor` for an app or executable target. Proposal SE-0466, at
+  <https://github.com/swiftlang/swift-evolution/blob/main/proposals/0466-control-default-actor-isolation.md>,
+  says that `MainActor` "is the wrong default for many kinds of modules,
+  including libraries". The announcement of Swift 6.2, at
+  <https://www.swift.org/blog/swift-6.2-released/>, calls the option "ideal
+  for scripts, UI code, and other executable targets".
+- **Version requirements.** "Apps: pin to exact versions in `Package.swift`"
+  became semver ranges for every package, with `Package.resolved` committed
+  in an app. SwiftPM's `PackageDependency.swift` at tag
+  `swift-6.4.3-RELEASE` says: "Specifying exact version requirements are not
+  recommended". SwiftPM's documentation, in `ResolvingPackageVersions.md`,
+  says that an app can "keep a `Package.resolved` file in source control".
+- **Swift Testing.** The name "swift-testing" became "Swift Testing", the
+  name that the project uses at <https://github.com/swiftlang/swift-testing>.
+  "Do not mix frameworks in the same test target" is gone. The project's
+  migration guide says: "A single source file can contain tests written with
+  XCTest as well as other tests written with the testing library." The
+  announcement of Swift 6.4 says that XCTest's assertions and `#expect` now
+  work in each other's tests.
+- **The description** names Swift 6.4, error handling with throws and Swift
+  Testing.
+
+These rules stay, and no official source settles them:
+
+- **No GCD in new code.** The task found no official source that advises
+  against `DispatchQueue`.
+- **SwiftLint beside swift-format.** SwiftLint 0.65.1 of August 2026 is
+  maintained. No official source compares the two.
+- **`Result` only for callback-based APIs, and no `try!` or `try?` outside
+  tests.**
+
+The item on `Task.detached` matches the documentation of the standard
+library.
+
+> Don't use a detached unstructured task if it's possible to model
+> the operation using structured concurrency features like child tasks.
+
 ## Edits of the cleanup
 
 The cleanup made these edits after the conversion. Each keeps the rule that
@@ -150,13 +239,9 @@ The conversion also replaced words that the writing rules reject.
 
 ## Open points
 
-**The owner's rule on the latest release.** In the sitting
-`engineering-decisions-k92`, the owner set a rule for the six coding styles.
-Each style targets the latest stable release of its language and that
-language's current best practices. The first rule of each style stays: the
-repository's own configuration wins. The task `current-coding-styles-k155`
-compares this style with that rule, with an official source for each version
-claim.
+- **A version claim ages.** Swift 6.4 is the latest stable release on
+  6 December 2026. A later release makes the claim false. The HTML comment
+  beside the claim names its source and the day of the read.
 
 ## Pinned wording
 

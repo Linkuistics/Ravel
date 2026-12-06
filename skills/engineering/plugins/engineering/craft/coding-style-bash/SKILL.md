@@ -1,6 +1,6 @@
 ---
 name: coding-style-bash
-description: The default coding style for Bash scripts. It covers strict mode, ShellCheck and shfmt, quoting, functions with local variables, and bats-core tests. The repository's own configuration wins. Use when writing or refactoring Bash scripts.
+description: The default coding style for Bash scripts. It covers Bash 5.3, strict mode, ShellCheck and shfmt, quoting, functions with local variables, and bats-core tests. The repository's own configuration wins. Use when writing or refactoring Bash scripts.
 harnesses: [any]
 ---
 
@@ -11,30 +11,35 @@ you write or refactor a Bash script.
 
 **The repository's own configuration wins.** `.shellcheckrc`, `.editorconfig`, an `shfmt` invocation in CI or a `Makefile`, and the existing scripts' own shebang and strict-mode conventions are the authority wherever they exist. Each rule below is the default on a point where the repository has not chosen its own. A choice on one point does not remove the defaults on the other points.
 
+## Version
+- **Bash:** 5.3, the latest stable release <!-- source: https://ftp.gnu.org/gnu/bash/ (bash-5.3, 2025-07-30), checked 2026-12-06 -->
+
 ## Header
-- **Shebang:** `#!/usr/bin/env bash` — the style assumes bash 4 or later. Do not target POSIX sh
-- **Strict mode:** every script starts with `set -euo pipefail` and `IFS=$'\n\t'`
+- **Shebang:** `#!/usr/bin/env bash`. macOS still ships Bash 3.2 as `/bin/bash`, so `env` finds the newer Bash on `PATH`. Do not target POSIX sh
+- **Strict mode:** every script starts with `set -Eeuo pipefail`, `shopt -s inherit_errexit` and `IFS=$'\n\t'`. `-E` makes functions and subshells inherit the ERR trap. `inherit_errexit` makes command substitutions inherit `set -e`
 
 ## Formatting & Linting
-- **Linter:** shellcheck. Run it in CI so that a finding fails the run, and treat warnings as errors
-- **Formatter:** shfmt with `-i 2 -ci` (2-space indent, indent case branches)
+- **Linter:** ShellCheck. Run it in CI with its default severity, so that any finding fails the run
+- **Formatter:** shfmt with a 2-space indent and indented case branches. Put these settings in `.editorconfig` (`indent_size = 2`, `case_indent = true`), or pass `-i 2 -ci`. A flag makes shfmt ignore `.editorconfig`, so do not pass flags when `.editorconfig` holds shfmt settings
 
 ## Style
 - Always quote variable expansions: `"$var"`, `"$@"`, `"${array[@]}"`
 - Use `[[ ... ]]` over `[ ... ]`. Use `(( ... ))` for arithmetic
+- Under `set -e`, do not use a bare `(( ... ))` that can evaluate to 0, such as `(( i++ ))`. Its exit code is then 1, and the script stops
 - Use `$(...)` over backticks for command substitution
 - Prefer `mapfile -t` over `read` loops to read command output into an array
 - Lowercase variable names except for exported environment variables
 
 ## Functions
 - Declare every variable inside a function with `local`
+- Declare a local variable on one line, and assign a command substitution to it on the next. `local x=$(cmd)` hides the exit code of `cmd`
 - Communicate through exit codes: 0 for success, non-zero for failure. Do not echo a status and parse it
 - Pass data through stdin and arguments, not through global variables
 - Name functions verb-first: `fetch_repo`, not `repo`
 
 ## Error Handling
 - Trap errors: `trap 'echo "Error on line $LINENO" >&2' ERR`
-- When `set -e` is locally suppressed, check return codes explicitly
+- `set -e` does not act in an `if` or `while` test, in a `&&` or `||` list before its last command, or after `!`. Check return codes explicitly there
 - Write user-facing errors to stderr (`>&2`) and exit with a non-zero code
 
 ## Testing

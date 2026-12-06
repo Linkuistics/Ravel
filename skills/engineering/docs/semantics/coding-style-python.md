@@ -19,6 +19,11 @@ the owner approved" states them.
 The integration `engineering-changes-k158` then made the wording of the first
 rule exact. The section "The change of the integration" states it.
 
+The task `current-coding-styles-k155` then applied the owner's rule on the
+latest release. It brought the text up to the latest stable release of Python
+and the current official guidance of its tools. The section "Changes under
+the owner's rule" states each change and its source.
+
 ## Sources
 
 - **The original text.** The snapshot commit `9d1911bf` on `main` holds it, at
@@ -34,6 +39,8 @@ rule exact. The section "The change of the integration" states it.
 - **Changes before the application.** The move from `packs/` to `skills/`
   renamed the file, and it changed no byte. Then `coding-styles-k89` converted
   the text by the writing rules, and it cleaned the text up.
+- **Official sources.** The section "Changes under the owner's rule" names
+  the official source of each version claim and of each changed rule.
 - **Dependencies.** The skill loads no other skill and has no other file. It
   names these tools: Python, uv, Ruff, pyright, mypy, pytest and pytest-mock,
   with poetry and pip-tools in existing projects.
@@ -41,10 +48,10 @@ rule exact. The section "The change of the integration" states it.
 ## Purpose and when the skill applies
 
 The skill gives the default coding style for Python code. The description in
-the front matter says the same. It lists the main subjects: Ruff, pyright in
-strict mode, type hints, asyncio, uv and pytest. It says that the repository's
-own configuration wins, and it says to use the skill when writing or
-refactoring Python code.
+the front matter says the same. It lists the main subjects: Python 3.15, Ruff,
+pyright in strict mode, type hints, asyncio, uv and pytest. It says that the
+repository's own configuration wins, and it says to use the skill when writing
+or refactoring Python code.
 
 The original front matter also had a `paths` key, with the glob `**/*.py`.
 Ravel reads no such key, and no delivery passes it to a harness, so the key
@@ -64,26 +71,33 @@ The first rule decides when every other rule applies.
 
 The default rules follow, in the order of the skill's sections.
 
+- **The version.** The style targets Python 3.15, the latest stable release.
 - **Formatting and linting.** Ruff formats and lints, and it replaces black,
   isort and flake8. pyright in strict mode checks the types of new code. The
-  line length is 100 characters. Ruff sorts the imports with its `I` rules,
-  and the agent prefers absolute imports.
+  line length is 100 characters. The agent selects Ruff's `I` rules, which
+  are off by default, so that Ruff sorts the imports. It prefers absolute
+  imports.
 - **Type hints.** Every public function signature and every class attribute
-  has a type hint. The agent does not add
-  `from __future__ import annotations`. The agent prefers `pathlib.Path` to `str` for filesystem
-  paths, and `typing.Protocol` to abstract base classes for structural typing.
-  Plain data uses `dataclasses` or `attrs`, and `pydantic` is only for data
-  that needs validation.
+  has a type hint. The agent does not add `from __future__ import
+  annotations`, because Python defers the evaluation of annotations since
+  3.14. It writes `X | None` and `A | B`, not `Optional` and `Union`. It uses
+  the type parameter syntax, such as `class Box[T]` and `type Pair =
+  tuple[int, int]`, in preference to `TypeVar` and `TypeAlias`. The agent
+  prefers `pathlib.Path` to `str` for filesystem paths, and `typing.Protocol`
+  to abstract base classes for structural typing. Plain data uses
+  `dataclasses` or `attrs`, and `pydantic` is only for data that needs
+  validation.
 - **Error handling.** The agent catches the narrowest exception class that
-  applies. It always chains a new error with `raise NewError("...") from e`.
-  Domain exceptions form a small hierarchy with one project base class.
-  Instead of an exception for control flow, code returns values, sentinels or
-  `Optional`.
-- **Async code.** Async code uses `asyncio` with `async` and `await`. It
-  mixes with threads only through `asyncio.to_thread` or
-  `loop.run_in_executor`. Network I/O always has an explicit timeout, through
-  `asyncio.timeout`. `asyncio.TaskGroup`, from 3.11, is preferred to a manual
-  `gather`.
+  applies. It catches `Exception` only in a handler that logs the traceback,
+  or that cleans up and re-raises. It always chains a new error with `raise
+  NewError("...") from e`. Domain exceptions form a small hierarchy with one
+  project base class. Instead of an exception for control flow, code returns
+  values, sentinels or `None`.
+- **Async code.** Async code uses `asyncio` with `async` and `await`. It mixes
+  with threads only through `asyncio.to_thread`, or through
+  `loop.run_in_executor` when the work needs a custom executor. Network I/O
+  always has an explicit timeout, through `asyncio.timeout`.
+  `asyncio.TaskGroup` is preferred to a manual `gather`.
 - **Dependencies.** A new project uses uv. The lock file, such as `uv.lock` or
   `poetry.lock`, is committed. Direct dependencies are pinned, and the lock
   file pins the transitive ones. The project uses `pyproject.toml`
@@ -97,11 +111,13 @@ The default rules follow, in the order of the skill's sections.
 
 ## What the skill forbids
 
-- No `except:` and no bare `except Exception:`.
+- No bare `except:`. No `except Exception:`, except in a handler that logs
+  the traceback, or that cleans up and re-raises.
 - No exceptions for control flow.
 - No `setup.py` or `requirements.txt` in a new project.
 - No `unittest`, and no `setUp` or `tearDown`.
 - No new `from __future__ import annotations`.
+- No `Optional` and no `Union` in a new hint.
 
 ## What the skill leaves the agent free to do
 
@@ -115,6 +131,7 @@ The default rules follow, in the order of the skill's sections.
 - Chaining preserves the traceback context.
 - Python 3.14 defers the evaluation of annotations, so code needs no
   `from __future__ import annotations` for that.
+- Ruff's `I` rules are off by default.
 - The skill gives no reason for the other rules.
 
 ## Changes that the owner approved
@@ -151,6 +168,68 @@ repository has not chosen its own. A choice on one point does not remove the
 defaults on the other points. The owner's reason in question 5 of the sitting
 settles this reading, so the change adds no policy.
 
+## Changes under the owner's rule
+
+The task `current-coding-styles-k155` made these changes on 6 December 2026.
+The owner's rule in the sitting `engineering-decisions-k92` asks for the
+latest version and the best practices of each language. A helper read each
+official source on that day, and each quotation below comes from that read.
+
+- **The version.** A new section names Python 3.15, the latest stable
+  release. The page <https://www.python.org/downloads/> lists Python 3.15.2.
+  PEP 790, at <https://peps.python.org/pep-0790/>, gives the schedule of 3.15.
+- **The statement on annotations.** The item keeps the sitting's rule, and
+  its reason now reads "Since Python 3.14". The claim names 3.14 and not
+  3.15, because 3.14 brought deferred evaluation, by PEP 649 and PEP 749.
+  The notes at <https://docs.python.org/3/whatsnew/3.14.html> say of the
+  statement: "this statement is now deprecated". They also say that its
+  removal "will not happen until after Python 3.13 reaches its end of life in
+  2029". The sitting left that clause out of the text, and this task keeps it
+  out.
+- **`X | None`.** A new item asks for `X | None` and `A | B`. The `typing`
+  documentation, at <https://docs.python.org/3/library/typing.html>, says of
+  the shorthand: "Using that shorthand is recommended." The error-handling
+  item now says `None` in place of `Optional`.
+- **The type parameter syntax.** A new item asks for the syntax of PEP 695.
+  The `typing` documentation says: "The preferred way to construct a type
+  variable is via the dedicated syntax". It marks `TypeAlias` as deprecated
+  since 3.12, "in favor of the `type` statement".
+- **Ruff's import rules.** The item now says to select the `I` rules. Ruff's
+  formatter documentation, at <https://docs.astral.sh/ruff/formatter/>, says:
+  "Currently, the Ruff formatter does not sort imports". The `I` rules are not
+  among Ruff's default rules.
+- **`except Exception:`.** The original forbade "a bare `except Exception:`".
+  The item now allows it in a handler that logs the traceback, or that cleans
+  up and re-raises. PEP 8, at <https://peps.python.org/pep-0008/>, says: "If
+  you want to catch all exceptions that signal program errors, use
+  `except Exception:`". It limits a catch-all clause to those two cases.
+- **`loop.run_in_executor`.** The item keeps it for work that needs a custom
+  executor. The asyncio documentation says that application code "should
+  rarely need to reference the loop object".
+- **`asyncio.TaskGroup`.** The note "(3.11+)" is gone, because the style
+  targets 3.15.
+- **The description** names Python 3.15.
+
+These rules stay against the official default, for the reasons given:
+
+- **pyright in strict mode.** pyright's own default is "standard". Astral's
+  type checker ty reached its first stable release on 1 December 2026, five
+  days before this task. The regression screen checks pyright in strict mode,
+  so the style keeps it.
+- **A line length of 100.** Ruff's default is 88. The regression screen
+  checks a line length of 100, so the style keeps it.
+- **No exceptions for control flow.** The Python glossary calls EAFP, a `try`
+  around one operation, "This common Python coding style". The rule stays,
+  because it forbids an exception that steers the normal flow. It does not
+  forbid a `try` around one operation that can fail.
+
+These rules stay, and no official source settles them: `pytest-mock` in
+preference to `unittest.mock`, `typing.Protocol` in preference to abstract
+base classes, and `dataclasses` or `attrs` in preference to `pydantic`. The
+other tools match their current documentation. pytest 9.0 and later read the
+table `[tool.pytest]` that the first rule names, and uv's documentation says
+that `uv.lock` "should be checked into version control".
+
 ## Edits of the cleanup
 
 The cleanup made these edits after the conversion. Each keeps the rule that
@@ -169,13 +248,12 @@ absolute imports.
 
 ## Open points
 
-- **The owner's rule on the latest release.** In the sitting
-  `engineering-decisions-k92`, the owner set a rule for the six coding styles.
-  Each style targets the latest stable release of its language and that
-  language's current best practices. The first rule of each style stays: the
-  repository's own configuration wins. The task `current-coding-styles-k155`
-  compares this style with that rule, with an official source for each version
-  claim.
+- **A version claim ages.** Python 3.15 is the latest stable release on
+  6 December 2026. A later release makes the claim false. The HTML comment
+  beside the claim names its source and the day of the read.
+- **The type checker.** ty is stable from 1 December 2026. A later review of
+  this style can weigh it against pyright, together with the screen's
+  criterion.
 - The regression screen runs this skill. Its simplified variant takes the
   text of `HEAD`, so the screen reads this cleanup and any approved change.
 

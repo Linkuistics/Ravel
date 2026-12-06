@@ -19,6 +19,11 @@ section "Changes that the owner approved" states it.
 The integration `engineering-changes-k158` then made the wording of the first
 rule exact. The section "The change of the integration" states it.
 
+The task `current-coding-styles-k155` then applied the owner's rule on the
+latest release. It brought the text up to the latest stable release of Bash
+and the current official guidance of its tools. The section "Changes under
+the owner's rule" states each change and its source.
+
 ## Sources
 
 - **The original text.** The snapshot commit `9d1911bf` on `main` holds it,
@@ -34,13 +39,15 @@ rule exact. The section "The change of the integration" states it.
 - **Changes before the application.** The move from `packs/` to `skills/`
   renamed the file, and it changed no byte. Then `coding-styles-k89` converted
   the text by the writing rules, and it cleaned the text up.
+- **Official sources.** The section "Changes under the owner's rule" names
+  the official source of each version claim and of each changed rule.
 - **Dependencies.** The skill loads no other skill and has no other file. It
   names these tools: Bash, ShellCheck, shfmt and bats-core.
 
 ## Purpose and when the skill applies
 
 The skill gives the default coding style for a Bash script. The description in
-the front matter says the same. It lists the main subjects: strict mode,
+the front matter says the same. It lists the main subjects: Bash 5.3, strict mode,
 ShellCheck and shfmt, quoting, functions with local variables, and bats-core
 tests. It says that the repository's own configuration wins, and it says to
 use the skill when writing or refactoring a Bash script.
@@ -63,23 +70,34 @@ The first rule decides when every other rule applies.
 
 The default rules follow, in the order of the skill's sections.
 
-- **The header.** The shebang is `#!/usr/bin/env bash`. The style assumes
-  bash 4 or later. Every script starts with `set -euo pipefail` and
-  `IFS=$'\n\t'`.
-- **Formatting and linting.** ShellCheck runs in CI as a gate, and it treats
-  warnings as errors. shfmt formats with `-i 2 -ci`: an indent of two spaces,
-  and indented case branches.
+- **The version.** The style targets Bash 5.3, the latest stable release.
+- **The header.** The shebang is `#!/usr/bin/env bash`, so that `env` finds
+  the Bash on `PATH` and not the Bash 3.2 of macOS. Every script starts with
+  `set -Eeuo pipefail`, `shopt -s inherit_errexit` and `IFS=$'\n\t'`. `-E`
+  makes functions and subshells inherit the ERR trap, and `inherit_errexit`
+  makes command substitutions inherit `set -e`.
+- **Formatting and linting.** ShellCheck runs in CI with its default
+  severity, so that any finding fails the run. shfmt formats with an indent of
+  two spaces and indented case branches. The settings go in `.editorconfig`,
+  or the agent passes `-i 2 -ci`. Where `.editorconfig` holds shfmt settings,
+  the agent passes no flag, because a flag makes shfmt ignore `.editorconfig`.
 - **Style.** The agent quotes every variable expansion, such as `"$var"`,
   `"$@"` and `"${array[@]}"`. It prefers `[[ ... ]]` to `[ ... ]`, and it uses
-  `(( ... ))` for arithmetic. It prefers `$(...)` to backticks. It prefers
+  `(( ... ))` for arithmetic. Under `set -e`, it writes no bare `(( ... ))`
+  that can evaluate to 0, such as `(( i++ ))`, because its exit code is then
+  1 and the script stops. It prefers `$(...)` to backticks. It prefers
   `mapfile -t` to `read` loops for reading command output. Variable names are
   lower case, except for exported environment variables.
 - **Functions.** The agent declares every variable inside a function with
-  `local`. A function reports its status by its exit code: 0 for success,
+  `local`. It declares a local variable on one line and assigns a command
+  substitution to it on the next, because `local x=$(cmd)` hides the exit
+  code of `cmd`. A function reports its status by its exit code: 0 for success,
   non-zero for failure. Data passes through stdin and arguments. A function
   name starts with a verb, such as `fetch_repo`.
-- **Error handling.** An `ERR` trap prints the line number to stderr. Where a
-  script suppresses `set -e` locally, it checks return codes explicitly.
+- **Error handling.** An `ERR` trap prints the line number to stderr.
+  `set -e` does not act in an `if` or `while` test, in a `&&` or `||` list
+  before its last command, or after `!`. The agent checks return codes
+  explicitly there.
   Errors for the user go to stderr, and the script exits with a non-zero
   code.
 - **Testing.** The agent writes the test first. A new behaviour or a bug fix
@@ -94,6 +112,9 @@ The default rules follow, in the order of the skill's sections.
 - The agent does not target POSIX sh.
 - A function does not echo a status for its caller to parse.
 - A function does not pass data through global variables.
+- Under `set -e`, no bare `(( ... ))` can evaluate to 0.
+- No `local` declaration assigns a command substitution on the same line.
+- No shfmt flag where `.editorconfig` holds shfmt settings.
 
 ## What the skill leaves the agent free to do
 
@@ -103,7 +124,15 @@ The default rules follow, in the order of the skill's sections.
 
 ## Reasons that the skill gives
 
-The skill gives no reason for a rule.
+- macOS ships Bash 3.2 as `/bin/bash`, so `env` finds the newer Bash on
+  `PATH`.
+- `-E` makes functions and subshells inherit the ERR trap.
+  `inherit_errexit` makes command substitutions inherit `set -e`.
+- A flag makes shfmt ignore `.editorconfig`.
+- A bare `(( ... ))` that evaluates to 0 has the exit code 1, and the script
+  stops.
+- `local x=$(cmd)` hides the exit code of `cmd`.
+- The skill gives no reason for the other rules.
 
 ## Changes that the owner approved
 
@@ -133,6 +162,62 @@ repository has not chosen its own. A choice on one point does not remove the
 defaults on the other points. The owner's reason in question 5 of the sitting
 settles this reading, so the change adds no policy.
 
+## Changes under the owner's rule
+
+The task `current-coding-styles-k155` made these changes on 6 December 2026.
+The owner's rule in the sitting `engineering-decisions-k92` asks for the
+latest version and the best practices of each language. A helper read each
+official source on that day, and each quotation below comes from that read.
+
+- **The version.** A new section names Bash 5.3, the latest stable release.
+  The GNU listing at <https://ftp.gnu.org/gnu/bash/> holds
+  `bash-5.3.tar.gz` of 30 July 2025, and patches up to `bash53-020`. The
+  manual at <https://www.gnu.org/software/bash/manual/bash.html> describes
+  "version 5.3". The original said that the style assumes bash 4 or later.
+- **The shebang.** The item now gives the reason for `env`: macOS ships Bash
+  3.2 as `/bin/bash`. Apple's source of its Bash, at
+  <https://github.com/apple-oss-distributions/bash>, sets the version "3.2",
+  and macOS 27.2 on the owner's machine reports 3.2.57. No Apple document
+  states the version.
+- **Strict mode.** `set -euo pipefail` became `set -Eeuo pipefail`, and
+  `shopt -s inherit_errexit` joined it. The manual says of `-E`: "The ERR
+  trap is normally not inherited in such cases." So the style's ERR trap did
+  not act inside a function. The manual says of `inherit_errexit`: "command
+  substitution inherits the value of the errexit option".
+- **ShellCheck.** "Treat warnings as errors" became "with its default
+  severity, so that any finding fails the run". ShellCheck has no switch that
+  turns warnings into errors. Its manual, at
+  <https://github.com/koalaman/shellcheck/blob/master/shellcheck.1.md>, says
+  that the exit code is 1 when a scan finds issues, and that the default
+  severity is "style", the lowest.
+- **shfmt.** The settings can now live in `.editorconfig`, and the agent
+  passes no flag where they do. The shfmt manual for v3.15.0 says: "If any
+  parser or printer flags are given to the tool, no EditorConfig formatting
+  options will be used." So the old flags overrode the repository's own
+  configuration, against the style's first rule.
+- **Arithmetic under `set -e`.** A new item forbids a bare `(( ... ))` that
+  can evaluate to 0. The manual says that the return status is 1 when the
+  value of the expression is 0.
+- **`local` and command substitution.** A new item splits the declaration
+  from the assignment. ShellCheck's check SC2155 says: "Declare and assign
+  separately to avoid masking return values."
+- **Where `set -e` does not act.** The item on a local suppression of
+  `set -e` now names the contexts that the manual lists. They are the test of
+  `if` or `while`, a `&&` or `||` list before its last command, and a command
+  after `!`.
+- **The description** names Bash 5.3.
+
+These rules stay, and no official source settles them:
+
+- `IFS=$'\n\t'`. The line comes from a community article on an "unofficial
+  strict mode". Neither the manual nor ShellCheck endorses it or warns
+  against it.
+- Lower-case variable names, verb-first function names and the limit of about
+  100 lines. The Google Shell Style Guide, a community source, also sets the
+  100-line limit. The choice of Python or Rust is the owner's.
+- bats-core. Its latest release, v1.14.0 of 21 July 2026, shows that it is
+  maintained.
+
 ## Edits of the cleanup
 
 The cleanup made these edits after the conversion. Each keeps the rule that
@@ -153,13 +238,9 @@ rule now uses the verb "starts", as the testing rule does. "~100 lines" became
 
 ## Open points
 
-**The owner's rule on the latest release.** In the sitting
-`engineering-decisions-k92`, the owner set a rule for the six coding styles.
-Each style targets the latest stable release of its language and that
-language's current best practices. The first rule of each style stays: the
-repository's own configuration wins. The task `current-coding-styles-k155`
-compares this style with that rule, with an official source for each version
-claim.
+- **A version claim ages.** Bash 5.3 is the latest stable release on
+  6 December 2026. A later release makes the claim false. The HTML comment
+  beside the claim names its source and the day of the read.
 
 ## Pinned wording
 
