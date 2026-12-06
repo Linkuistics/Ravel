@@ -15,7 +15,9 @@ The section "Changes before this cleanup" gives the snapshot's rule.
 The cleanup of `doubt-driven-k90` converted the three files by the writing
 rules. Then it added an opening, an explanation of Grove's names and plain
 statements of the tools. It replaced some words with more explicit ones. The
-section "Names that changed" lists them. The cleanup changed no rule.
+section "Names that changed" lists them. The cleanup changed no rule. The
+integration of its review, `doubt-driven-k152`, changed the text in seven
+places, and the section "Changes after the review" lists them.
 
 ## Sources
 
@@ -211,8 +213,11 @@ Inside it, Grove's `references/execute.md` owns the route of every review:
 - A review of finished work runs after other work rests on the decision.
 - A conclusion handed to the reviewer biases it toward agreement.
 - A reader whose task statement is the finding list cannot reject a finding.
-  In the measured workstream, all 45 tree-level findings survived where the
-  reviewer wrote that task statement, and 4 of 24 in-session findings did not.
+  In the measured workstream, all 45 tree-level findings of nine chains
+  survived verification, and the reviewer wrote that task statement in five
+  of those chains. In session, 4 of 24 findings were graded a trade-off or
+  noise. The skill compares those two categories, and it warns against
+  reading 4 of 24 as a rejection rate.
 - A relay of aimed readers is one sample, so it is no evidence that fresh
   contexts compound.
 - The bound of 3 cycles forces decomposition.
@@ -232,12 +237,12 @@ rule on explicit words. Each pair names the same thing.
 | "already load-bearing" | "other work already rests on the wrong direction" | The opening |
 | "load-bearing decision" | "a decision that other work depends on" | "Composition with Grove" |
 | "load-bearing and non-negotiable" | "required and non-negotiable" | The cross-model properties |
-| "convergent: `gstack-G2`, `superpowers-G4` and `wshobson-G2`" | "gstack, Superpowers and wshobson's agents" | The provenance note |
+| "convergent: `gstack-G2`, `superpowers-G4` and `wshobson-G2`" | "gstack and Superpowers" | The provenance note. The section "Changes after the review" gives the reason for two names |
 | "ecosystem scaffolding of the upstream" | "the tooling around the upstream skill" | The provenance note |
 | "Its blast radius is irreversible" | "Its effects cannot be undone" | "When to use" |
 | "every keystroke" | "every small edit" | "When to use" and the table of excuses |
 | "different instrument" | "new kind of check" | The section on spending a reviewer, and the checklist |
-| "Spend a reviewer" | "Use a reviewer only when it can see something new" | That section's heading |
+| "Spend a reviewer when it is a *different instrument*" | "Ask what a reviewer would see that you did not" | That section's heading |
 | "discharge" a doubt | "settle" a doubt | The reasons to decline |
 | "This is a main-session orchestrator skill" | "Run this skill from the main session" | That section's heading |
 | "charter" and "the reconciler's contract" | "task statement" and "the task statement of whoever acts on the findings" | "Composition with Grove", RECONCILE, the red flags and the checklist |
@@ -277,6 +282,39 @@ word is plain and the text explains it where it first appears. It kept
 Grove's names "leaf", "node", "mandate" and "predicate", because Grove's core
 uses them, and the doubt check pins "Outside that predicate".
 
+## Changes after the review
+
+The review `doubt-driven-k151` reported nine findings. Its integration,
+`doubt-driven-k152`, made these changes. Each keeps every rule above true.
+
+- **The opening.** It now names the alternatives to a reviewer, every stop
+  condition and Grove's review task. The first version named one stop
+  condition only.
+- **The heading of the section on a reviewer that sees something new.** The
+  first version said "Use a reviewer only when it can see something new". The
+  word "only" made a question into a condition, so the heading is a question
+  again.
+- **The two readers of RECONCILE.** RECONCILE says that a reader that weighs a
+  finding list as evidence can reject a finding. The red flag names a reader
+  whose acceptance is a list of findings. Both used the words "graded
+  against" before, with opposite results.
+- **The measurement.** The 45 tree-level findings come from all nine chains,
+  and the reviewer wrote the task statement in five of them. The skill said
+  that all 45 came from those five.
+- **The attribution.** The source keys `gstack-G2`, `superpowers-G4` and
+  `wshobson-G2` named findings of Grove's
+  `docs/research/skill-repo-prior-art.md`. Grove commit `3699e04a1ed`
+  removed that survey on 1 August 2026. The survey says that `gstack-G2` and
+  `superpowers-G4` reached the rule "do not bias the reviewer". `wshobson-G2`
+  is the preset teams of reviewers, which the paragraph on several reviewers
+  credits. The note and `PROVENANCE.md` now name two projects for the rule.
+- **The spawn commands.** `references/harness-spawns.md` now points to the
+  four safety properties, and it warns against a quoted argument. Its
+  commands read the prompt from a file, and the reviewer cannot edit files or
+  run commands.
+- **The checklist "Verification".** Its stop conditions now include findings
+  that the agent already considered, as STOP does.
+
 ## Changes before this cleanup
 
 The snapshot's section "Composition with Grove" set one budget across the
@@ -306,14 +344,17 @@ budget.
 - **Nested dispatch.** The skill says that the harness forbids a nested
   subagent. Claude Code now allows nested subagents. `proposals.md` holds a
   proposal.
-- **The source keys came from a removed survey.** `gstack-G2`,
-  `superpowers-G4` and `wshobson-G2` named findings of Grove's
-  `docs/research/skill-repo-prior-art.md`. Grove commit `3699e04a1ed` removed
-  that file on 1 August 2026. In it, `gstack-G2` and `superpowers-G4` reached
-  the rule "do not bias the reviewer" with the upstream skill. `wshobson-G2`
-  named preset teams of reviewers for a diverse-lens pass, not that rule.
-  `PROVENANCE.md` says that the rules were checked against all three
-  projects. The cleanup kept the three names and did not change the claim.
+- **An assertion and the CLAIM.** EXTRACT gives an assertion's claim to the
+  reviewer, and step 3 forbids the agent to pass the CLAIM. The original
+  holds both rules. `proposals.md` holds a proposal.
+- **A changed contract and the red flag on an unchanged artifact.** RECONCILE
+  fixes the contract of a misread, and it classifies the finding again in the
+  next cycle. The red flag calls a new spawn on an unchanged artifact
+  stalling. The original holds both rules. `proposals.md` holds a proposal.
+- **A clear instruction and the triggers.** A clear instruction needs no
+  doubt step, but the same instruction can introduce branching logic, which
+  makes a decision non-trivial. The original does not say which list wins.
+  `proposals.md` holds a proposal.
 - **The description uses the old words.** The description in the front matter
   keeps "materialises", "post-hoc" and "In-flight". `proposals.md` holds a
   proposal.

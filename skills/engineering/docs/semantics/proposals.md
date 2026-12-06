@@ -374,9 +374,14 @@ This file tells you how to start the fresh-context reviewer of step 3 on
 each harness. A harness is the program that runs the agent, such as Claude
 Code, Codex or pi.
 
-On every harness, start a fresh subagent through the harness's built-in
-subagent tool, and give it the adversarial prompt. Pass ARTIFACT and CONTRACT
-only.
+If the harness has a subagent tool, start a fresh subagent with it, and give
+it the adversarial prompt. Pass ARTIFACT and CONTRACT only. Claude Code has
+such a tool. pi has none, unless you install a package that adds one.
+
+Without a subagent tool, start a new headless run of the harness with the
+same prompt. Pass the prompt through a file, and run the harness read-only.
+If you cannot do both, treat the harness as one that forbids the spawn, and
+schedule the fresh-context read where it can happen.
 
 For a cross-model read, start a second harness headless on another model,
 with the same prompt. Keep the four safety properties of `SKILL.md`, step 3.
@@ -386,13 +391,19 @@ your own configuration. They differ across tools, versions and machines.
 
 The owner's commands move to the owner's own skills, outside the corpus,
 such as PersonalSkills. Option B keeps the file, with the previous proposal
-applied.
+applied. The integration of the review, `doubt-driven-k152`, already brought
+the file's commands into line with the four safety properties. Each command
+reads the prompt from a file and runs read-only, so option B keeps that.
 
 **Reason.** Ravel ships this skill to every user. The commands work only with
 the owner's subscriptions, profiles and shell files. Another user who follows
 them gets an error, or a command for a model that they cannot use. The body
 already says to take the exact flags from the installed tool. Option A is
 the recommendation.
+
+A harness need not have a subagent tool. The README of pi 0.84.2 says "No
+sub-agents", so option A gives a route for that case. The route ends in the
+skill's existing decline for a harness that forbids the spawn.
 
 **Cost.** The owner loses the commands from the shipped skill. A skill of the
 owner's own must carry them, and Ravel must deliver that skill to the owner's
@@ -442,3 +453,111 @@ need a scope too.
 reason: the main session owns the decision. Or leave the text as it is.
 
 **Axis.** Good for its purpose.
+
+The integration of the review, `doubt-driven-k152`, wrote the three proposals
+below. Each settles a conflict between two rules of the original text, which
+the review `doubt-driven-k151` found. Each original text quotes the text after
+that integration.
+
+### Say how an assertion reaches the reviewer without the CLAIM
+
+**Original text.** `SKILL.md`, step 2, the third item, and step 3:
+
+```text
+- Assertion: the claim, plus the evidence that supposedly supports it.
+```
+
+```text
+**Pass ARTIFACT and CONTRACT only. Never pass the CLAIM.** Your conclusion
+biases the reviewer toward agreement.
+```
+
+**Proposed text.** Replace the item of step 2:
+
+```text
+- Assertion: the evidence that supposedly supports the claim, as the
+  artifact. State the property that must hold as the contract, without your
+  verdict that it holds.
+```
+
+Add this sentence after "Never pass the CLAIM.":
+
+```text
+For an assertion, the property under test is the contract. Your verdict that
+it holds, and your reason for it, are the CLAIM.
+```
+
+**Reason.** For an assertion, the CLAIM of step 1 and the claim of step 2 are
+the same text. A person cannot tell whether to give the assertion to the
+reviewer or to remove it as a conclusion. The record of intended semantics
+repeats both rules. The proposed text gives the reviewer the property to test
+and keeps the agent's verdict out. That matches the purpose of step 3: the
+reviewer judges whether the artifact satisfies the contract.
+
+**Alternatives.** Keep the claim in the artifact and allow it for an
+assertion alone. That weakens the control of bias for the case of the
+skill's own example. Or leave the text as it is.
+
+**Axis.** Clear for a person, and effective for the model.
+
+### Allow a new cycle after the contract changes
+
+**Original text.** `SKILL.md`, RECONCILE, the first category, and the red
+flags:
+
+```text
+1. **Contract misread.** The reviewer flagged it because the CONTRACT that you
+   gave was unclear or incomplete. Fix the contract first. Classify the finding
+   again in the next cycle.
+```
+
+```text
+- Spawning a reviewer again on an **unchanged** artifact. The findings stay
+  the same, and you are stalling.
+```
+
+**Proposed text.** Replace the red flag:
+
+```text
+- Spawning a reviewer again when neither the artifact nor the contract
+  changed. The findings stay the same, and you are stalling.
+```
+
+**Reason.** A contract misread changes the contract and leaves the artifact
+as it is. The first category then requires a next cycle, and the red flag can
+forbid it. The red flag's own reason, that the findings stay the same, holds
+only when the reviewer's whole input is the same. The record of intended
+semantics would change, because the red flag forbids less.
+
+**Alternatives.** Keep the red flag, and let the agent classify the finding
+again against the fixed contract without a new reviewer. That loses the fresh
+read of the fixed contract. Or leave the text as it is.
+
+**Axis.** Clear for a person, and effective for the model.
+
+### Say when a clear instruction exempts a decision
+
+**Original text.** `SKILL.md`, "When NOT to use", the second item:
+
+```text
+- Following a clear, unambiguous instruction.
+```
+
+**Proposed text.**
+
+```text
+- Following a clear, unambiguous instruction, where the instruction itself
+  settles the decision. A choice that the instruction leaves to you is still
+  a decision, and the list above applies to it.
+```
+
+**Reason.** A clear instruction can introduce branching logic or cross a
+module boundary. Each of those makes a decision non-trivial. The original
+does not say which list wins. The fresh reader of the review paused here
+first. The proposed text exempts what the instruction decides, and it keeps
+the doubt step for what the agent decides.
+
+**Alternatives.** The triggers always win. That puts a doubt step on many
+instructions that the user already settled. Or leave the text as it is.
+
+**Axis.** Clear for a person, and effective for the model.

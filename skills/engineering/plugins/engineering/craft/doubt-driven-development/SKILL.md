@@ -8,11 +8,17 @@ harnesses: [any]
 
 <!-- tc: depart synonym-rotation because "check" and "verify" are both pinned: the doubt check pins "Routine checks", and "survived verification" names a category of the measurement -->
 This skill makes an agent test each non-trivial decision before the decision
-stands. The agent gives the decision to a fresh-context reviewer. That is a new
-subagent that starts with an empty context, so it has not seen the agent's
-reasoning. The agent asks that reviewer to find what is wrong, not to approve.
-Then the agent checks each finding against the work itself. It repeats the
-cycle until the findings are trivial, and after 3 cycles it asks the user.
+stands. Normally the agent gives the decision to a fresh-context reviewer.
+That is a new subagent that starts with an empty context, so it has not seen
+the agent's reasoning. The agent asks that reviewer to find what is wrong, not
+to approve. Then the agent checks each finding against the work itself.
+
+The agent repeats that cycle until the findings are trivial or already
+considered, or until the user says "ship it". After 3 cycles it stops and asks
+the user. A failing test for a behavioural claim, or a decline for one of the
+four reasons below, can take the place of the reviewer. When Grove started the
+session with a mandate, a separate review task takes the place of the cycle.
+The section "Composition with Grove" gives the exact condition.
 
 A confident answer is not a correct one. A long session accumulates context,
 and that context quietly turns assumptions into "facts" without anyone
@@ -31,10 +37,9 @@ already rests on the wrong direction.
 
 > The discipline below is adapted from the skill `doubt-driven-development` of
 > `addyosmani/agent-skills` (MIT). [`../../PROVENANCE.md`](../../PROVENANCE.md)
-> gives the source and the snapshot. Three other projects reached the rule "do
-> not bias the reviewer" independently: gstack, Superpowers and wshobson's
-> agents. What transfers is the *discipline*, not the tooling around the
-> upstream skill.
+> gives the source and the snapshot. Two other projects reached the rule "do not
+> bias the reviewer" independently: gstack and Superpowers. What transfers is
+> the *discipline*, not the tooling around the upstream skill.
 
 > **Measurements.** Every figure below comes from one workstream, which two
 > different counting methods measured. **The rates are rates *there***. Port
@@ -77,7 +82,7 @@ Apply the skill when you are about to do one of these things:
 **If you doubt every small edit, you finish nothing.** This skill is for
 non-trivial decisions only.
 
-### Use a reviewer only when it can see something new
+### Ask what a reviewer would see that you did not
 
 A reader who reads what you read, in the way that you read it, returns a
 **second opinion**. A reader who reads something that you did not read returns
@@ -302,8 +307,8 @@ weakenings.)
 ### 4. RECONCILE: act on the findings
 
 **Never let the reviewer write the task statement of whoever acts on the
-findings.** The bias rule of step 3 has a mirror on this side. A reader graded
-against a finding list that it did not write can reject a finding. A reader
+findings.** The bias rule of step 3 has a mirror on this side. A reader that
+weighs a finding list as evidence can reject a finding. A reader
 whose task statement **is** the finding list cannot, because a rejection of one
 finding rejects its own task. The findings can pass to a reader with a task
 statement. Examples are a follow-up task, a ticket or a session that takes over
@@ -313,10 +318,11 @@ There, write **the pointer to the review, not its findings transcribed as
 obligations**. Let that reader read the findings from the review's own record.
 
 **A 100% survival rate is what a broken measuring instrument reads.** Treat it
-as a checkable signal, not a compliment. Where the reviewer wrote the task statement of
-the next reader, **all 45 tree-level findings survived verification**. **Not
-one was graded a trade-off or noise.**
-Where the reader owed the finding nothing, **4 of 24 (17%)** were.
+as a checkable signal, not a compliment. At tree level, **all 45 findings of
+nine chains survived verification**. **Not one was graded a trade-off or
+noise.** In five of those nine chains, the reviewer wrote the task statement
+of the next reader. In session, where the reader owed the finding nothing,
+**4 of 24 (17%)** were graded a trade-off or noise.
 
 Compare the two in those terms: *survived verification* against *trade-off or
 noise*. Do not read 4 of 24 as a rejection rate. Under the precedence below,
@@ -391,9 +397,9 @@ obstacle.
   toward agreement.
 - Stripping the contract from the reviewer's input.
 - Handing the finding list to the reader that acts on the findings, **as its
-  task statement**. A task, ticket or session graded against findings that it
-  did not write has nowhere to stand to reject one. Pass the pointer, and let
-  it read the findings from the review.
+  task statement**. A task, ticket or session whose acceptance is a list of
+  findings that it did not write has nowhere to stand to reject one. Pass the
+  pointer, and let it read the findings from the review.
 - **Validation instead of doubt (a checkable signal).** Across 2 or more
   cycles in which the reviewer reported substantive findings, **zero** were
   classified actionable. You are validating, not doubting. Stop and escalate.
@@ -441,7 +447,7 @@ obstacle.
 - [ ] Each declined reviewer was declined **with its reason**. The reason
       is a better check, or a better place for the same reviewer. Or it is
       the constraint that moved the reviewer to a place where it can happen.
-- [ ] A stop condition was met: trivial findings, 3 cycles, or an override by
-      the user.
+- [ ] A stop condition was met: trivial or already-considered findings,
+      3 cycles, or an override by the user.
 - [ ] Each cross-model invocation was opt-in, re-authorised, sandboxed
       read-only, and given ARTIFACT and CONTRACT only.
