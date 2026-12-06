@@ -9,42 +9,42 @@ paths:
 
 # Elixir Coding Style Guidelines
 
-**The repo's own configuration wins.** `.formatter.exs`, `.credo.exs`, the `mix.exs` aliases, and the checks CI actually runs are the authority wherever they exist. What follows is the default for a repo that has not decided.
+**The repository's own configuration wins.** `.formatter.exs`, `.credo.exs`, the `mix.exs` aliases, and the checks CI actually runs are the authority wherever they exist. What follows is the default for a repository that has not decided.
 
 ## Formatting & Linting
 - **Formatter:** `mix format` — gate in CI
 - **Linter:** Credo with `--strict`
-- **Type analysis:** Dialyzer (via Dialyxir) on every CI run; add `@spec` to public functions
+- **Type analysis:** Dialyzer, through Dialyxir, on every CI run. Add `@spec` to public functions <!-- tc: depart spelling because Dialyzer is the name of the tool -->
 
 ## Naming & Modules
-- snake_case for functions and variables; PascalCase for modules
-- One module per file; file path mirrors module name (`MyApp.Foo.Bar` → `lib/my_app/foo/bar.ex`)
-- Predicate functions end in `?`; bang variants (`!`) raise on failure
+- Use snake_case for functions and variables. Use PascalCase for modules
+- Put one module in each file. The file path mirrors the module name (`MyApp.Foo.Bar` → `lib/my_app/foo/bar.ex`)
+- Predicate functions end in `?`. Bang variants, which end in `!`, raise on failure
 - Provide both `parse/1` (returns `{:ok, _} | {:error, _}`) and `parse!/1` (raises) when failure is recoverable
 
 ## Error Handling
 - Use tagged tuples for expected outcomes: `{:ok, value}` / `{:error, reason}`
 - Reserve `raise` for programmer errors and unrecoverable conditions
-- Use `with` for chaining `{:ok, _}`-returning calls; avoid deeply nested `case`
-- Define domain exceptions with `defexception`; include actionable `:message`
+- Use `with` to chain calls that return `{:ok, _}`. Avoid deeply nested `case`
+- Define domain exceptions with `defexception`. Include an actionable `:message`
 
 ## Concurrency & OTP
 - Build process trees with **OTP supervision** (`Supervisor`, `DynamicSupervisor`)
-- No naked `spawn`; use `Task.Supervisor.start_child/2` for ad-hoc work
+- Do not use a bare `spawn`. Use `Task.Supervisor.start_child/2` for ad-hoc work
 - Use `GenServer` for state, `Task` for short-lived work, `Agent` only for trivial state
 - Set explicit timeouts on every `GenServer.call/3`
-- Name only singletons; pass PIDs for everything else
+- Name only singleton processes. Pass PIDs for every other process
 
 ## Dependencies
-- Pin versions in `mix.exs`; commit `mix.lock`
-- Review every transitive dependency added — Elixir's small standard library makes deps load-bearing
+- Pin versions in `mix.exs`. Commit `mix.lock`
+- Review every transitive dependency that a change adds. Elixir's standard library is small, so dependencies carry much of the code's behaviour
 
 ## Web Framework
 - When the project is web-facing, assume **Phoenix 1.7+ with LiveView**
-- Phoenix Contexts wrap business logic; controllers and LiveViews stay thin
+- Phoenix Contexts wrap business logic. Controllers and LiveViews stay thin
 
 ## Testing
-- **Write the test first.** A new behaviour or a bugfix starts as a failing test; implement until it passes.
-- **ExUnit** with `async: true` by default; opt out only when shared mutable state requires it
-- Use `Mox` for behaviour-based mocking; avoid runtime monkey-patching
-- Property-based tests via **StreamData** for parsing and validation logic
+- **Write the test first.** A new behaviour or a bug fix starts as a failing test. Implement until the test passes.
+- **ExUnit** with `async: true` by default. Opt out only when shared mutable state requires it
+- Use `Mox` for behaviour-based mocking. Avoid runtime monkey-patching
+- Property-based tests through **StreamData** for parsing and validation logic
