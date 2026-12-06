@@ -2,17 +2,17 @@
 name: coding-style-elixir
 description: Elixir coding standards — mix format, Credo, OTP supervision, tagged-tuple error handling, ExUnit, Phoenix. Use when writing or refactoring Elixir code.
 harnesses: [any]
-paths:
-  - "**/*.ex"
-  - "**/*.exs"
 ---
 
 # Elixir Coding Style Guidelines
 
-**The repository's own configuration wins.** `.formatter.exs`, `.credo.exs`, the `mix.exs` aliases, and the checks CI actually runs are the authority wherever they exist. What follows is the default for a repository that has not decided.
+This skill gives an agent the default coding style for Elixir code. Apply it when
+you write or refactor Elixir code.
+
+**The repository's own configuration wins.** `.formatter.exs`, `.credo.exs`, the `mix.exs` aliases, and the checks CI actually runs are the authority wherever they exist. The rules below are the default for a repository that has not chosen its own.
 
 ## Formatting & Linting
-- **Formatter:** `mix format` — gate in CI
+- **Formatter:** `mix format`. Run it in CI so that unformatted code fails the run
 - **Linter:** Credo with `--strict`
 - **Type analysis:** Dialyzer, through Dialyxir, on every CI run. Add `@spec` to public functions <!-- tc: depart spelling because Dialyzer is the name of the tool -->
 

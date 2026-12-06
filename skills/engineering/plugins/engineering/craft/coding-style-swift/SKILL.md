@@ -2,12 +2,14 @@
 name: coding-style-swift
 description: Swift coding standards — swift-format, typed throws, structured concurrency, SwiftPM, swift-testing. Use when writing or refactoring Swift code.
 harnesses: [any]
-paths: "**/*.swift"
 ---
 
 # Swift Coding Style Guidelines
 
-**The repository's own configuration wins.** `.swift-format`, `.swiftlint.yml`, `Package.swift`'s tools version and pins, `.editorconfig`, and the checks CI actually runs are the authority wherever they exist. What follows is the default for a repository that has not decided.
+This skill gives an agent the default coding style for Swift code. Apply it when
+you write or refactor Swift code.
+
+**The repository's own configuration wins.** `.swift-format`, `.swiftlint.yml`, `Package.swift`'s tools version and pins, `.editorconfig`, and the checks CI actually runs are the authority wherever they exist. The rules below are the default for a repository that has not chosen its own.
 
 ## Formatting
 - **Formatter:** swift-format (Apple's official tool)

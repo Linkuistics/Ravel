@@ -2,21 +2,21 @@
 name: coding-style-bash
 description: Bash coding standards — strict mode, shellcheck/shfmt, quoting, local-scoped functions, bats-core testing. Use when writing or refactoring Bash scripts.
 harnesses: [any]
-paths:
-  - "**/*.sh"
-  - "**/*.bash"
 ---
 
 # Bash Coding Style Guidelines
 
-**The repository's own configuration wins.** `.shellcheckrc`, `.editorconfig`, an `shfmt` invocation in CI or a `Makefile`, and the existing scripts' own shebang and strict-mode conventions are the authority wherever they exist. What follows is the default for a repository that has not decided.
+This skill gives an agent the default coding style for Bash scripts. Apply it when
+you write or refactor a Bash script.
+
+**The repository's own configuration wins.** `.shellcheckrc`, `.editorconfig`, an `shfmt` invocation in CI or a `Makefile`, and the existing scripts' own shebang and strict-mode conventions are the authority wherever they exist. The rules below are the default for a repository that has not chosen its own.
 
 ## Header
 - **Shebang:** `#!/usr/bin/env bash` — the style assumes bash 4 or later. Do not target POSIX sh
 - **Strict mode:** every script starts with `set -euo pipefail` and `IFS=$'\n\t'`
 
 ## Formatting & Linting
-- **Linter:** shellcheck — gate in CI, treat warnings as errors
+- **Linter:** shellcheck. Run it in CI so that a finding fails the run, and treat warnings as errors
 - **Formatter:** shfmt with `-i 2 -ci` (2-space indent, indent case branches)
 
 ## Style

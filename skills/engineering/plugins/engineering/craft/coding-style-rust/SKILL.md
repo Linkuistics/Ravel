@@ -2,12 +2,14 @@
 name: coding-style-rust
 description: Rust coding standards — rustfmt settings, thiserror/anyhow error handling, Tokio async, test-first testing, workspace dependencies. Use when writing or refactoring Rust code.
 harnesses: [any]
-paths: "**/*.rs"
 ---
 
 # Rust Coding Style Guidelines
 
-**The repository's own configuration wins.** `rustfmt.toml`, `clippy.toml`, the workspace `Cargo.toml`, `.editorconfig`, and the lint flags CI actually runs are the authority wherever they exist. What follows is the default for a repository that has not decided.
+This skill gives an agent the default coding style for Rust code. Apply it when
+you write or refactor Rust code.
+
+**The repository's own configuration wins.** `rustfmt.toml`, `clippy.toml`, the workspace `Cargo.toml`, `.editorconfig`, and the lint flags CI actually runs are the authority wherever they exist. The rules below are the default for a repository that has not chosen its own.
 
 ## Formatting (rustfmt)
 - **Edition:** 2021
@@ -15,7 +17,7 @@ paths: "**/*.rs"
 - **Import Granularity:** Crate level (merge imports from the same crate)
 - **Field Init Shorthand:** Always use field init shorthand when a variable name matches the field name
 
-### Function Parameters
+## Function Parameters
 - **Maximum arguments:** 20 parameters
 - When a function approaches this limit, consider refactoring its parameters into a configuration struct
 

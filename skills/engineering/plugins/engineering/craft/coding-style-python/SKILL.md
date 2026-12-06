@@ -2,12 +2,14 @@
 name: coding-style-python
 description: Python coding standards — Ruff, pyright strict, type hints, asyncio, uv, pytest. Use when writing or refactoring Python code.
 harnesses: [any]
-paths: "**/*.py"
 ---
 
 # Python Coding Style Guidelines
 
-**The repository's own configuration wins.** `pyproject.toml` (`[tool.ruff]`, `[tool.pyright]`, `[tool.pytest]`), `setup.cfg`, `.editorconfig`, and the lint flags CI actually runs are the authority wherever they exist. What follows is the default for a repository that has not decided.
+This skill gives an agent the default coding style for Python code. Apply it when
+you write or refactor Python code.
+
+**The repository's own configuration wins.** `pyproject.toml` (`[tool.ruff]`, `[tool.pyright]`, `[tool.pytest]`), `setup.cfg`, `.editorconfig`, and the lint flags CI actually runs are the authority wherever they exist. The rules below are the default for a repository that has not chosen its own.
 
 ## Formatting & Linting
 - **Formatter & Linter:** Ruff (replaces black, isort, flake8)

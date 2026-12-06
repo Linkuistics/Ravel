@@ -1,0 +1,128 @@
+# coding-style-elixir: intended semantics
+
+This record states what the skill `coding-style-elixir` makes an agent do,
+what it forbids the agent, and what it leaves the agent free to do. The agent
+is any session that writes or refactors Elixir code. A review compares each
+cleanup of the skill with this record. A change that would make the record
+false is substantive, and the owner decides it.
+
+The rules in this record are the rules of the original text, the snapshot
+that the section "Sources" names. The cleanup of `coding-styles-k89`
+converted the text by the writing rules, and then it made the edits that the
+section "Edits of the cleanup" lists. Those edits change no rule.
+
+## Sources
+
+- **The original text.** The snapshot commit `9d1911bf` on `main` holds it, at
+  `packs/engineering/plugins/engineering/craft/coding-style-elixir/SKILL.md`.
+  That commit holds the trunk of the EngineeringSkills repository at commit
+  `55aff4acbd58c9d27837d3496bb97b08b216b258`, unchanged.
+- **Grove.** The skill came from
+  `plugins/linkuistics/skills/coding-style-elixir/` in Grove commit
+  `d65914d57015d88924edf5dc9d22df467ff82264`. The pack's `README.md` names
+  that commit, and it says that the move changed no file of this skill.
+- **Upstream.** The skill adapts no upstream prose. The pack's `PROVENANCE.md`
+  gives the coding styles no section.
+- **Changes before this cleanup.** The move from `packs/` to `skills/` renamed
+  the file, and it changed no byte.
+- **Dependencies.** The skill loads no other skill and has no other file. It
+  names these tools: Elixir and Mix, with `mix format`, Credo, `Dialyzer`
+  through Dialyxir, ExUnit, Mox, StreamData and Phoenix.
+
+## Purpose and when the skill applies
+
+The skill gives the default coding style for Elixir code. The description in
+the front matter lists the main subjects: mix format, Credo, OTP supervision,
+error handling with tagged tuples, ExUnit and Phoenix. It says to use the
+skill when writing or refactoring Elixir code.
+
+The original front matter also had a `paths` key, with the globs `**/*.ex` and
+`**/*.exs`. Ravel reads no such key, and no delivery passes it to a harness,
+so the key had no effect. Question 9 of `review-method-k29` removes it without
+a decision.
+
+## What the skill makes the agent do
+
+The first rule decides when every other rule applies.
+
+- **The repository's own configuration wins.** `.formatter.exs`, `.credo.exs`,
+  the aliases in `mix.exs` and the checks that CI actually runs are the
+  authority wherever they exist. The other rules are the default for a
+  repository that has not decided.
+
+The default rules follow, in the order of the skill's sections.
+
+- **Formatting and linting.** `mix format` runs in CI as a gate. Credo runs
+  with `--strict`. `Dialyzer`, through Dialyxir, runs on every CI run. Public
+  functions get `@spec`.
+- **Naming and modules.** Functions and variables use snake_case, and modules
+  use PascalCase. Each file holds one module, and its path mirrors the module
+  name, such as `MyApp.Foo.Bar` in `lib/my_app/foo/bar.ex`. A predicate
+  function ends in `?`. A bang variant, which ends in `!`, raises on failure.
+  When failure is recoverable, the agent provides both `parse/1`, which
+  returns `{:ok, _} | {:error, _}`, and `parse!/1`, which raises.
+- **Error handling.** Expected outcomes use tagged tuples, `{:ok, value}` and
+  `{:error, reason}`. `raise` is for programmer errors and unrecoverable
+  conditions only. `with` chains calls that return `{:ok, _}`, and the agent
+  avoids deeply nested `case`. Domain exceptions use `defexception`, with an
+  actionable `:message`.
+- **Concurrency and OTP.** Process trees use OTP supervision, with
+  `Supervisor` and `DynamicSupervisor`. Ad-hoc work uses
+  `Task.Supervisor.start_child/2`. `GenServer` holds state, `Task` does
+  short-lived work and `Agent` holds only trivial state. Every
+  `GenServer.call/3` has an explicit timeout. Only singleton processes get a
+  name, and other processes pass PIDs.
+- **Dependencies.** Versions are pinned in `mix.exs`, and `mix.lock` is
+  committed. The agent reviews every transitive dependency that a change adds.
+- **Web framework.** A web-facing project is assumed to use Phoenix 1.7 or
+  later with LiveView. Phoenix Contexts wrap business logic, and controllers
+  and LiveViews stay thin.
+- **Testing.** The agent writes the test first, as a failing test for a new
+  behaviour or a bug fix. ExUnit runs with `async: true` by default. Mox does
+  behaviour-based mocking. StreamData does property-based tests of parsing and
+  validation logic.
+
+## What the skill forbids
+
+- No bare `spawn`.
+- No deeply nested `case`, where `with` can chain the calls.
+- No runtime monkey-patching in tests.
+
+## What the skill leaves the agent free to do
+
+- A test opts out of `async: true` when shared mutable state requires it.
+- Each rule yields to the repository's own configuration.
+
+## Reasons that the skill gives
+
+- Elixir's standard library is small, so dependencies carry much of the
+  code's behaviour. That is the reason to review every transitive
+  dependency.
+
+## Edits of the cleanup
+
+The cleanup made these edits after the conversion. Each keeps the rule that
+it touches.
+
+- An opening paragraph says what the skill gives and when the agent applies
+  it. It restates the description.
+- The `paths` key is gone, as the section on the purpose says.
+- "What follows is the default for a repo that has not decided" became "The
+  rules below are the default for a repository that has not chosen its own".
+- The `mix format` item said "gate in CI". It now says "Run it in CI so that
+  unformatted code fails the run".
+
+The conversion also replaced words that the writing rules reject. "No naked
+`spawn`" became "Do not use a bare `spawn`". "Makes deps load-bearing" became
+"dependencies carry much of the code's behaviour". "Name only singletons"
+became "Name only singleton processes". A marked departure keeps the tool name
+`Dialyzer`.
+
+## Open points
+
+None.
+
+## Pinned wording
+
+The conformance runner reads only the kind skills in `skills/`, so the
+folder's manifest has no row for this skill.

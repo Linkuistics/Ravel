@@ -2,14 +2,14 @@
 name: coding-style-typescript
 description: TypeScript coding standards — Biome, strict tsconfig, no any, Result types, async hygiene, vitest. Use when writing or refactoring TypeScript code.
 harnesses: [any]
-paths:
-  - "**/*.ts"
-  - "**/*.tsx"
 ---
 
 # TypeScript Coding Style Guidelines
 
-**The repository's own configuration wins.** `biome.json`, `.eslintrc*`, `.prettierrc*`, `tsconfig.json`, the `packageManager` field and lockfile, and the lint flags CI actually runs are the authority wherever they exist. What follows is the default for a repository that has not decided.
+This skill gives an agent the default coding style for TypeScript code. Apply it when
+you write or refactor TypeScript code.
+
+**The repository's own configuration wins.** `biome.json`, `.eslintrc*`, `.prettierrc*`, `tsconfig.json`, the `packageManager` field and lockfile, and the lint flags CI actually runs are the authority wherever they exist. The rules below are the default for a repository that has not chosen its own.
 
 ## Formatting & Linting
 - **Tool:** Biome, one tool that formats and lints. Fall back to Prettier and ESLint in a repository that already uses them
@@ -20,7 +20,7 @@ paths:
 ## Type System
 - Do not use `any`. Use `unknown`, and narrow it at boundaries
 - Prefer `interface` for public object shapes, `type` for unions and computed types
-- Use `readonly` and `as const` aggressively for immutable data
+- Use `readonly` and `as const` wherever data does not change
 - Validate external data with a schema library (zod, valibot) at the boundary, not via type assertions
 
 ## Error Handling
@@ -37,7 +37,7 @@ paths:
 - Avoid `Promise.race` for timeouts. Use a timeout combinator with explicit cleanup
 
 ## Runtime
-- Runtime-agnostic by default (Node, Bun, Deno) — flag any runtime-specific API explicitly
+- By default, write code that runs on Node, Bun and Deno. Flag any runtime-specific API explicitly
 - Target the minimum runtime version the project commits to in `engines` and `tsconfig.target`
 
 ## Dependencies

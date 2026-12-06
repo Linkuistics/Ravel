@@ -60,12 +60,34 @@ roots:
 
 Ravel reads both roots. `plugins/engineering/PROVENANCE.md` holds the
 sources of the craft skills. The repository root holds the files that the pack
-does not deliver: this README, the licence, the Taskfile and the doubt check in
-`scripts/`.
+does not deliver. They are this README, the licence, the Taskfile, the doubt
+check in `scripts/` and the documents in `docs/`.
 
 Grove's external pack contract, `docs/specs/external-pack-contract.md` in the
 Grove repository, states the layout, the references between skills and the
 conformance rules.
+
+## Documents
+
+The corpus review of the Ravel repository wrote these documents. They record
+what each skill must make an agent do, and the changes that the review
+proposed.
+
+| Path | What it is |
+| --- | --- |
+| `docs/semantics/coding-style-bash.md` | The record of the intended semantics of `coding-style-bash`: what it makes an agent do, not do and be free to do |
+| `docs/semantics/coding-style-elixir.md` | The record of the intended semantics of `coding-style-elixir` |
+| `docs/semantics/coding-style-python.md` | The record of the intended semantics of `coding-style-python` |
+| `docs/semantics/coding-style-rust.md` | The record of the intended semantics of `coding-style-rust` |
+| `docs/semantics/coding-style-swift.md` | The record of the intended semantics of `coding-style-swift` |
+| `docs/semantics/coding-style-typescript.md` | The record of the intended semantics of `coding-style-typescript` |
+| `docs/semantics/grove-impl.md` | The record of the intended semantics of `grove-impl` |
+| `docs/semantics/grove-review-impl.md` | The record of the intended semantics of `grove-review-impl` |
+| `docs/semantics/grove-integrate-review-impl.md` | The record of the intended semantics of `grove-integrate-review-impl` |
+| `docs/semantics/grove-prototype.md` | The record of the intended semantics of `grove-prototype` |
+| `docs/semantics/grove-review-prototype.md` | The record of the intended semantics of `grove-review-prototype` |
+| `docs/semantics/grove-integrate-review-prototype.md` | The record of the intended semantics of `grove-integrate-review-prototype` |
+| `docs/semantics/proposals.md` | The substantive changes to the engineering skills that the corpus review proposed, for the owner to decide |
 
 ## Install
 

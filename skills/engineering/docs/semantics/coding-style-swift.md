@@ -1,0 +1,118 @@
+# coding-style-swift: intended semantics
+
+This record states what the skill `coding-style-swift` makes an agent do, what
+it forbids the agent, and what it leaves the agent free to do. The agent is
+any session that writes or refactors Swift code. A review compares each
+cleanup of the skill with this record. A change that would make the record
+false is substantive, and the owner decides it.
+
+The rules in this record are the rules of the original text, the snapshot
+that the section "Sources" names. The cleanup of `coding-styles-k89`
+converted the text by the writing rules, and then it made the edits that the
+section "Edits of the cleanup" lists. Those edits change no rule.
+
+## Sources
+
+- **The original text.** The snapshot commit `9d1911bf` on `main` holds it, at
+  `packs/engineering/plugins/engineering/craft/coding-style-swift/SKILL.md`.
+  That commit holds the trunk of the EngineeringSkills repository at commit
+  `55aff4acbd58c9d27837d3496bb97b08b216b258`, unchanged.
+- **Grove.** The skill came from
+  `plugins/linkuistics/skills/coding-style-swift/` in Grove commit
+  `d65914d57015d88924edf5dc9d22df467ff82264`. The pack's `README.md` names
+  that commit, and it says that the move changed no file of this skill.
+- **Upstream.** The skill adapts no upstream prose. The pack's `PROVENANCE.md`
+  gives the coding styles no section.
+- **Changes before this cleanup.** The move from `packs/` to `skills/` renamed
+  the file, and it changed no byte.
+- **Dependencies.** The skill loads no other skill and has no other file. It
+  names these tools: Swift and SwiftPM, with swift-format, SwiftLint,
+  swift-testing and XCTest.
+
+## Purpose and when the skill applies
+
+The skill gives the default coding style for Swift code. The description in
+the front matter lists the main subjects: swift-format, typed throws,
+structured concurrency, SwiftPM and swift-testing. It says to use the skill
+when writing or refactoring Swift code.
+
+The original front matter also had a `paths` key, with the glob `**/*.swift`.
+Ravel reads no such key, and no delivery passes it to a harness, so the key
+had no effect. Question 9 of `review-method-k29` removes it without a
+decision.
+
+## What the skill makes the agent do
+
+The first rule decides when every other rule applies.
+
+- **The repository's own configuration wins.** `.swift-format`,
+  `.swiftlint.yml`, the tools version and pins of `Package.swift`,
+  `.editorconfig` and the checks that CI actually runs are the authority
+  wherever they exist. The other rules are the default for a repository that
+  has not decided.
+
+The default rules follow, in the order of the skill's sections.
+
+- **Formatting.** swift-format formats, and SwiftLint lints with the
+  project's `.swiftlint.yml`. The language mode is Swift 6 where the
+  toolchain supports it. The line length is 120 characters, and the indent
+  is 4 spaces.
+- **Error handling.** A function that can fail uses typed `throws`, from
+  Swift 6. Domain errors are an `enum: Error` with descriptive cases and
+  associated values. Outside tests, code uses `do/catch` with actionable
+  messages. Error types convert at module boundaries. `Result<Success,
+  Failure>` is only for integration with callback-based APIs.
+- **Concurrency.** Code uses structured concurrency: `async/await`, `Task` and
+  `TaskGroup`. Shared mutable state lives in an `actor`. Concurrency-safe
+  types are marked `Sendable`. UI work is annotated `@MainActor`.
+- **Dependencies.** Dependencies use SwiftPM. An app pins exact versions in
+  `Package.swift`, and a library uses semver ranges with `from:`. A
+  deviation from the existing project pins needs a justification.
+- **Testing.** The agent writes the test first, as a failing test for a new
+  behaviour or a bug fix. New code uses swift-testing, with `@Test` and
+  `#expect`. Tests must run in parallel.
+
+## What the skill forbids
+
+- The agent avoids `try!` and `try?` outside tests.
+- Third-party errors do not leak through public APIs.
+- New code avoids GCD (`DispatchQueue`).
+- The agent avoids `Task.detached`, unless the task's lifetime is genuinely
+  independent of the caller.
+- One test target does not mix test frameworks.
+- Tests avoid shared mutable global state.
+
+## What the skill leaves the agent free to do
+
+- XCTest is acceptable in legacy targets.
+- A justified deviation from the project pins is allowed.
+- Each rule yields to the repository's own configuration.
+
+## Reasons that the skill gives
+
+The skill gives no reason for a rule. It calls swift-format "Apple's official
+tool".
+
+## Edits of the cleanup
+
+The cleanup made these edits after the conversion. Each keeps the rule that
+it touches.
+
+- An opening paragraph says what the skill gives and when the agent applies
+  it. It restates the description.
+- The `paths` key is gone, as the section on the purpose says.
+- "What follows is the default for a repo that has not decided" became "The
+  rules below are the default for a repository that has not chosen its own".
+
+The conversion also replaced words that the writing rules reject.
+"Parallelizable" became "parallelisable". "Provide actionable messages" became
+"give actionable messages".
+
+## Open points
+
+None.
+
+## Pinned wording
+
+The conformance runner reads only the kind skills in `skills/`, so the
+folder's manifest has no row for this skill.
