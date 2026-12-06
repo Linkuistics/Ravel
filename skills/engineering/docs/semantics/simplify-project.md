@@ -10,8 +10,11 @@ The rules in this record are the rules of the original text, the snapshot
 that the section "Sources" names. The cleanup of `project-tools-k91`
 converted the skill by the writing rules. Then it added an opening and plain
 statements of the skill's names, and it replaced some words with more
-explicit ones. The section "Names that changed" lists them. The cleanup
-changed no rule.
+explicit ones. The section "Names that changed" lists them.
+
+Three of those word swaps changed a rule. The integration
+`project-tools-k154` restored the three rules in plain words. After that
+integration, the cleanup changes no rule.
 
 ## Sources
 
@@ -139,7 +142,8 @@ integration points.
   2. It reconciles inbound references: source comments, tests, help, READMEs,
      manifests, automation, packaging, catalogues and release instructions.
   3. It moves component-owned material beside its owner. When that makes
-     review clearer, it moves the material apart from any semantic rewrite.
+     review clearer, it moves the material apart from any rewrite of its
+     meaning.
   4. It deletes superseded artifacts. It deletes a dead executable or package
      as one complete maintenance obligation. That covers the source, the
      workspace and build entries, the dependencies, the tests, the packaging
@@ -160,9 +164,10 @@ integration points.
     after.
   - It runs installers, migration paths, packaging and release dry runs in
     isolated temporary environments.
-  - It searches for every deleted name, path, slug, anchor, package and
-    dependency. It classifies each intentional hit that is history only, such
-    as a changelog entry.
+  - It searches for every name, path, slug, anchor, package and dependency
+    that the work removed. That includes an old name or path that a move or a
+    rename removed, and not only a deleted one. It classifies each
+    intentional hit that is history only, such as a changelog entry. <!-- tc: depart synonym-rotation because the record states the difference between "removed" and "deleted" -->
   - It checks documentation links, anchors, navigation, ownership statements
     and contradictions between canonical guides.
   - It inspects the final diff and the version control status for unrelated
@@ -213,8 +218,8 @@ integration points.
   ledger needs.
 - It adapts the default set of documents to the project.
 - It chooses the graph tools, language tools and text searches.
-- It decides when to move material apart from a rewrite, by whether that
-  makes review clearer.
+- It decides when to move material apart from a rewrite of its meaning, by
+  whether that makes review clearer.
 - It sizes each slice, within reviewable and reversible.
 - It decides whether to ask the contract owner, by whether the answer would
   change an outcome.
@@ -242,16 +247,16 @@ rule on explicit words. Each pair names the same thing.
 |---|---|---|
 | "the repository's **maintained present**" | "**what the repository must maintain now**" | The opening |
 | "obscuring a behaviour change" | "hide a change of behaviour inside that work" | The opening |
-| "remove" | "delete" | The description, the steps, "Prove the result" and the table of mistakes |
+| "remove" | "delete" | The description, "Design the target state", step 4, the supporting metric and the table of mistakes. "Prove the result" keeps "removed", because its search also covers a move or a rename |
 | "verified" | "check" | The ledger |
 | "exit criterion" | "the condition for deleting a surface that external consumers may use" | "Map ownership and reachability" |
 | "disposition" | "outcome" | "Map ownership and reachability" and "Classify with evidence" |
 | "reader intent" | "what the reader wants to do" | "Map ownership and reachability" |
 | "VCS" | "version control" | The table of outcomes, the steps, "Prove the result" and the table of mistakes |
 | "the narrative" | "its history" or "the history" | The row **Delete** and the table of mistakes |
-| "semantic rewrite" | "rewrite of its content" | Step 3 |
+| "semantic rewrite" | "rewrite of its meaning" | Step 3 |
 | "Exercise installers" | "Run installers" | "Prove the result" |
-| "intentional history-only hits" | "each hit that stays on purpose as history" | "Prove the result" |
+| "intentional history-only hits" | "each intentional hit that is history only" | "Prove the result" |
 | "Trusting no in-repo callers" | "Taking the absence of callers in the repository as proof" | The table of mistakes |
 | "Running only post-change tests" | "Running tests only after the change" | The table of mistakes |
 

@@ -238,7 +238,8 @@ agent types them.
   facts.
 - **Parameter names without the schemas.** The skill tells the agent to read
   the parameter names from the MCP tool schemas where it can reach them. It
-  does not say where to find them otherwise.
+  does not say where to find them otherwise. The proposal on the current
+  release in `proposals.md` covers this gap.
 
 ## Pinned wording and other documents
 

@@ -616,7 +616,7 @@ Contract-preserving project simplification. Consolidate current-state documentat
 **Proposed text.**
 
 ```text
-Simplify a mature repository, and keep every behaviour that its consumers rely on. Consolidate current documentation, and delete code and artifacts that are proven dead. Reduce the dependencies and directories, and make every consumer agree with the change. Use it on a repository that accumulated duplicate docs, historical plans, stale experiments or compatibility scaffolding. Use it also for structure that costs more to maintain than it gives.
+Simplify a mature repository, and keep every behaviour that its consumers rely on. Consolidate current documentation, and delete code and artifacts that are proven dead. Reduce the dependencies and directories, and update or preserve every reference that a consumer uses. Use it on a repository that accumulated duplicate docs, historical plans, stale experiments or compatibility scaffolding. Use it also for structure that costs more to maintain than it gives.
 ```
 
 **Reason.** A harness shows the description when it lists the skills. A
@@ -624,6 +624,11 @@ person and a model read it to decide whether the skill applies. The cleaned-up
 body states the contract as what a consumer can observe and rely on. The
 proposed description uses those words. Question 9 of `review-method-k29`
 counts a changed description as substantive.
+
+The integration `project-tools-k154` replaced an earlier phrase, "make every
+consumer agree with the change". A reader could take it as a demand for the
+consent of each user, and a script cannot give consent. The body asks for no
+such approval.
 
 This table sets each old phrase beside its replacement.
 
@@ -633,7 +638,7 @@ This table sets each old phrase beside its replacement.
 | "current-state documentation" | "current documentation" | Nothing |
 | "proven-dead" | "proven dead" | Nothing |
 | "Shrink the dependency and directory surface" | "Reduce the dependencies and directories" | Nothing |
-| "reconcile every consumer" | "make every consumer agree with the change" | Nothing |
+| "reconcile every consumer" | "update or preserve every reference that a consumer uses" | "Reconcile" also covers a consumer that meets the change by other means than a reference, such as a script that reads a persisted format. The new phrase names the concrete action of the outcome **Move** and of step 2. The preservation ledger in the body still covers every other surface |
 | "a mature repository" | "a mature repository", in the first sentence | Nothing |
 | "no longer earns its maintenance cost" | "costs more to maintain than it gives" | Nothing |
 
@@ -701,12 +706,29 @@ version-dependent claim governs that check. The session would then name that
 release in both notes, and it would change the table of tools and each rule
 that changed.
 
+The same session would also close a gap in the use without MCP. "Invoking
+the CLI" says that the CLI has no help for each tool. It tells the agent to
+read the parameter names from the MCP tool schemas where it can reach them.
+It gives no next action when the agent cannot reach them.
+
+The session would find a source of the parameter names that a shell can
+reach, and name it in "Invoking the CLI". If the release has no such source,
+the text would say so. It would then tell the agent what to do instead, for
+example to use only the arguments that the skill shows.
+
 **Reason.** On 6 December 2026, the installed release was 0.10.6. That
 session's tool list had a fifteenth tool, `check_index_coverage`. The text is
 true of 0.8.1, and it tells the agent to check the rules again on a newer
 build. So each session that applies the skill must check the rules itself, or
 trust rules that may have changed. One check in the repository serves every
 later session.
+
+The skill names a harness without MCP as a case where it applies. In that
+case, an agent that cannot reach the schemas must guess the arguments of a
+tool that the examples do not show. The original text has the same gap. The
+review `project-tools-k153` raised it, and the integration
+`project-tools-k154` added it to this proposal. A new action is a
+substantive change, so the owner decides it.
 
 **Cost.** One session, with the program installed and an indexed codebase.
 The numbers of the examples come from one measured codebase. A new check

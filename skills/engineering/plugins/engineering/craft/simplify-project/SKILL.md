@@ -143,7 +143,7 @@ available.
    instructions.
 3. Move component-owned material beside its owner. When it makes review
    clearer, move it in a change of its own, apart from any rewrite of its
-   content.
+   meaning.
 4. Delete superseded artifacts. Delete a dead executable or package as one
    complete maintenance obligation. That covers its source, its workspace and
    build entries, its dependencies, tests and packaging, and lockfile residue.
@@ -161,9 +161,10 @@ end.
 - Run installers, migration paths, packaging and release dry runs in
   isolated temporary environments. Never test destructive install behaviour
   against the operator's real home or live configuration.
-- Search for every deleted name, path, slug, anchor, package and dependency.
-  Classify each hit that stays on purpose as history, such as a changelog
-  entry.
+- Search for every name, path, slug, anchor, package and dependency that the
+  work removed. That includes an old name or path that a move or a rename
+  removed. Classify each intentional hit that is history only, such as a
+  changelog entry. <!-- tc: depart synonym-rotation because "removed" is wider than "delete" here: it also covers an old name or path that a move or a rename removed -->
 - Check documentation links, anchors, navigation, ownership statements and
   contradictions between canonical guides. Every link can resolve while the
   prose still names an owner, a package or an install path that no longer
