@@ -2765,6 +2765,30 @@ latest stable release.
 choose between them. If the person has not stated that rule, and other
 questions turn on it too, ask for the rule first.
 
+### L139. Test a tool's behaviour, and treat its own description as a claim
+
+A program's help and its tool descriptions are text, and text can drift from
+the code. In `codebase-memory-mcp` 0.10.6, three descriptions disagreed with
+the program's answers. No help listed `format` for `query_graph`, but the tool
+accepted it. A description named the key `semantic_results`, and the answer
+used `semantic`. Another named `next`, and the answer used `next_cursor`.
+
+So check each version-dependent claim with a real call, and quote the field
+names of the answer. Where the description differs, follow the behaviour, and
+record the difference as an open point. This extends L20: the official source
+of a command-line tool includes the tool's own answers.
+
+**Source:** Session evidence, `codebase-memory-release-k156`, on 2026-12-06.
+The session read the help of each tool and the MCP schemas, and then it ran
+each rule of `using-codebase-memory` against an indexed export.
+
+**Ravel application:** `using-codebase-memory` names `format` for the two
+tools whose help leaves it out. Its record lists the three differences as an
+open point.
+
+**Check:** For each field name or parameter that a document quotes, run one
+call that shows it. If the call and the description disagree, quote the call.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
