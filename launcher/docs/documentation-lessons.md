@@ -2695,6 +2695,76 @@ writes the restored descriptions, and a review reads them.
 the new one side by side. Name what the old phrase says and the new one does
 not. Restore that meaning, or record why it goes.
 
+### L136. Read a skill's description as the filter that chooses the skill
+
+A harness lists each skill by its description, and the model decides from that
+description whether to load the skill. So a condition in a description acts on
+the whole skill. "For a repository that has not chosen its own", in the
+description of a coding style, could make a model skip the style in any
+repository with a configuration file. The model would then also lose the
+defaults that the configuration does not set. Put a condition that limits
+single rules in the body, where the model reads it after it loads the skill.
+
+**Source:** Session evidence, `engineering-decisions-k92`, on 2026-12-06. The
+cleanup `coding-styles-k89` proposed the phrase for the six coding styles, and
+its review found no fault in it. A fresh subagent that rehearsed the decision
+question predicted the skip. The owner chose the descriptions without the
+phrase.
+
+**Ravel application:** Each coding style's description says that it is the
+default coding style for its language, and that the repository's own
+configuration wins. It states no condition on the repository.
+
+**Check:** Read each description alone, as a model that chooses skills. Name
+each case in which the description makes the model skip the skill. In each
+such case, the whole skill must truly not apply.
+
+### L137. Say whether a changed rule covers new work or existing work
+
+A rule that changes a default can read as an order to change existing work.
+"Omit it in code that supports only Python 3.14 or later" can make an agent
+remove `from __future__ import annotations` from working code. Code that reads
+type hints while it runs can depend on the strings that the statement makes.
+So say whether a rule covers what the agent adds, or also what already exists.
+"Do not add it" leaves existing code as it is.
+
+**Source:** Session evidence, `engineering-decisions-k92`, on 2026-12-06. A
+fresh subagent that rehearsed the Python question raised the risk. The session
+rewrote its text with "do not add". Later it changed its own "Do not use" to
+"Do not add" for the same reason.
+
+**Ravel application:** The Python style's item on the statement says "Do not
+add".
+
+**Check:** Take each rule that changes a default. Ask whether an agent could
+read it as an order to change existing work. If the rule means new work only,
+use a verb that says so, such as "add" or "write".
+
+### L138. Ask for a general rule before the options that it would decide
+
+Options inside an unstated rule make the person rebuild the rule from cases.
+The engineering sitting put two version questions with their options: a
+boundary for a Python statement, and the default Rust edition. The owner
+declined them and stated one rule instead. That rule settled both questions.
+It also reached four more version claims in the styles that no question named.
+So when several questions turn on one unstated rule, ask for the rule first,
+in plain words, and derive the cases from the answer.
+
+**Source:** Owner, `engineering-decisions-k92`, on 2026-12-06:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> Our rules should use latest version and best practices for each language
+<!-- tc: on -->
+
+**Ravel application:** The rule set the Rust edition to 2024, and it removed
+the Python style's recommendation of the statement. The task
+`current-coding-styles-k155` brings each version claim of the six styles to the
+latest stable release.
+
+**Check:** Before a question with options, name the general rule that would
+choose between them. If the person has not stated that rule, and other
+questions turn on it too, ask for the rule first.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
