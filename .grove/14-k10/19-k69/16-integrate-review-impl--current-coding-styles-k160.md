@@ -4,8 +4,8 @@
 
 Triage the findings in the commit of `current-coding-styles-k159`, the review
 of the six coding styles produced by `current-coding-styles-k155`. Read that
-review from its commit and classify each finding against the owner’s rule
-and the agreed acceptance, then apply the findings that are real.
+review from its commit. Classify each finding against the owner’s rule and
+the agreed acceptance. Then apply the findings that are real.
 
 ## Context
 
