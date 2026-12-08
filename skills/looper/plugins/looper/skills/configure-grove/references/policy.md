@@ -95,6 +95,7 @@ cwd, so it sees no checkout choice file.
 (1000–600000), `contextBytes`, `configEnv` (environment names), `harnesses`,
 `budgets` and `skills`. `--config-env` adds grants. Flags override bounds.
 Grove supplies none. Unknown keys refuse as `settings_invalid`, exit 2.
+
 Ravel reads its default skill directory when the settings name no `sources`.
 
 Homebrew links each installed skill source into that directory,
