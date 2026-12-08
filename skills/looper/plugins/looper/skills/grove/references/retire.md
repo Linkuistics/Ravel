@@ -1,160 +1,212 @@
 ## Harvesting a done leaf
 
-The common case: with the task's work done — and *before* you commit it, so the
-rename and everything the cascade below writes land inside that one focused
-commit — retire the just-finished leaf by
-running `grove-llm leaf-retire <leaf-path>` — the verb marks it done **in
-place** by adding a `DONE` infix (`NN-<session-kind>--<slug>-k<key>.md` →
-`NN-DONE-<session-kind>--<slug>-k<key>.md`, the infix sitting right after the
-position so the kind stays where every reader looks for it); there is no `done/`
-directory, and the leaf keeps
-its position and key in its directory. Mechanical bookkeeping, no need to ask.
+This section covers the common case. When the work of the task is done, retire
+the leaf that you just finished. Do it *before* you commit the work. Then the
+rename, and everything that the cascade below writes, go into that one focused
+commit.
 
-**Retirement touches one filename and nothing else** — not the leaf's own body
-(its `# <slug>-k<key>` header included), not a sibling, not an ancestor. A review
-leaf waiting beside the producer is no exception: the verb writes nothing into
-it. That review reads the committed artifact, and the one record it carries of
-how its producer ran is a line you write by hand, next.
+To retire the leaf, run `grove-llm leaf-retire <leaf-path>`. The verb marks the
+leaf done **in place**: it adds a `DONE` infix to the filename. So
+`NN-<session-kind>--<slug>-k<key>.md` becomes
+`NN-DONE-<session-kind>--<slug>-k<key>.md`. The infix comes right after the
+position, so the kind stays where every reader looks for it. There is no `done/`
+directory, and the leaf keeps its position and key in its directory. This step
+is mechanical bookkeeping, and you need not ask.
+
+**Retirement touches one filename and nothing else**. It leaves the body of the
+leaf unchanged, and that includes its `# <slug>-k<key>` header. It also leaves
+every sibling and every ancestor unchanged. A review leaf that waits beside the
+producer is no exception, because the verb writes nothing into it. That review
+reads the committed artifact. It carries one record of how its producer ran, and
+you write that line by hand, in the next step.
 
 ## Naming your provider evidence on what you finish
 
 **The session that finishes a producer names its provider evidence on that producer's
-reviews.** You finish your own leaf by retiring it, and you finish each node your
-close cascade closes at the last of its four steps (below). For each one, before
-the task's commit, take the review leaf you cut and every live review whose
-`**Reviews:**` names that producer. Search `.grove/` for the whole handle;
-`-k1` also begins `-k13`. Ignore terminal reviews. Settle exactly one Creator
-line directly under `**Reviews:**`, replacing all earlier Creator lines:
+reviews.** You finish your own leaf when you retire it. You finish each node that
+your close cascade closes at the last of its four steps (below). For each one,
+take the review leaf that you cut. Also take every live review whose
+`**Reviews:**` line names that producer. Do this before the commit of the task.
+
+1. Search `.grove/` for the whole handle, because `-k1` is also a prefix of `-k13`.
+2. Ignore terminal reviews.
+3. Settle exactly one Creator line directly under `**Reviews:**`, and replace
+   all earlier Creator lines, as follows.
 
 - **A current Ravel launch with `GROVE_PROVIDER_EVIDENCE`** copies its own
-  canonical JSON receipt byte for byte as `**Creator:** recorded <JSON>`.
-  Validate schemaVersion 1, UUID-v4 attemptId, nonblank single-line provider,
-  policyVersion and kind, optional taskId, no unknown/duplicate fields and at
-  most 8192 UTF-8 bytes. Use the caller's `parseEvidence` when available.
-  In a task session, check taskId names your own mandated leaf; a node you close
-  still receives your child's receipt, not an invented node identity.
+  canonical JSON receipt byte for byte as `**Creator:** recorded <JSON>`. Check
+  that the receipt meets these conditions:
+  - schemaVersion is 1.
+  - attemptId is a UUID v4.
+  - provider, policyVersion and kind are each nonblank and on a single line.
+  - taskId is optional.
+  - No field is unknown, and no field occurs twice.
+  - The receipt has at most 8192 UTF-8 bytes.
+
+  When the caller's `parseEvidence` is available, use it. In a task session,
+  check that taskId names your own mandated leaf. A node that you close still
+  receives your child's receipt, not an invented node identity.
 - **Invalid evidence stops for repair before committing retirement.** Never
   retain an earlier attempt, invent a provider, or fall back to legacy data.
-- **Only an explicitly original installed-v22-driver launch**, whose prompt
-  retains `harness-dispatch exit` and with `HARNESS_DISPATCH_RUN_ID` set in its
-  own environment, writes `**Creator:** run <run-id>`. This is the named legacy
-  exception, consumed by the original policy/store alone.
+- **Only an explicitly original installed-v22-driver launch** writes
+  `**Creator:** run <run-id>`. The prompt of such a launch retains
+  `harness-dispatch exit`. Its own environment also has `HARNESS_DISPATCH_RUN_ID`
+  set. This is the named legacy exception, and only the original policy and
+  store consume it.
 - **Without current evidence or that explicit legacy launch**, remove any
-  `**Creator:**` line and write nothing in its place. Earlier lines describe an
-  earlier attempt; the owner must declare the provider if review policy needs it.
+  `**Creator:**` line, and write nothing in its place. Earlier lines describe an
+  earlier attempt. If review policy needs the provider, the owner must declare
+  it.
 
 Take evidence only from your own environment. Do not copy it from another task,
-version history or a store. Do not write the owner's `declared` form yourself.
-Ravel has no run identity, store, record or inspect verb. New caller-owned review
-policies refuse legacy run references with an owner-declaration remedy and never
-open that store. Missing/invalid Creator refuses until corrected or declared.
-A leaf left live or node left open finishes nothing and writes nothing. The
-committed inline receipt pins the finishing attempt for review retries even if
-routing changes. `TASK-FORMAT.md` owns the body grammar; Grove's
-`docs/grove-provider-evidence.md` specifies its caller implementation and context.
-The session's inherited ending command/channel remains the launch prompt's.
+from version history or from a store. Do not write the owner's `declared` form
+yourself. Ravel has no run identity, store, record or inspect verb.
+
+New caller-owned review policies refuse a legacy run reference, and their remedy
+is a declaration by the owner. They never open that store. A missing or invalid
+Creator line causes a refusal until the line is repaired or the provider is
+declared. A leaf left live, or a node left open, finishes nothing and writes
+nothing. The committed inline receipt pins the finishing attempt for review
+retries, even if routing changes.
+
+`TASK-FORMAT.md` owns the body grammar. Grove's `docs/grove-provider-evidence.md`
+specifies its caller implementation and its context. The ending command or
+channel that the session inherits remains the one in the launch prompt.
 
 **If you cut a review this session, cut it before you retire.** That holds for a
-review of your own leaf and for a review of a node your retirement will close.
-Write its `**Reviews:**` line then too, because `**Creator:**` goes under that
-line. `references/decompose.md` calls the cut the session's last act: it is the
-last act of the work, and the retirement, the naming and the commit all follow
-it. Cut afterwards, a review has no creator, and one placed inside a node you
+review of your own leaf. It also holds for a review of a node that your
+retirement will close. Write its `**Reviews:**` line at the same time, because
+the `**Creator:**` line goes under it.
+
+`references/decompose.md` calls the cut
+the last act of the session. That means the last act of the work, and the
+retirement, the naming of provider evidence and the commit all follow it. A
+review that you cut afterwards has no creator, and one placed inside a node you
 closed has reopened that node.
 
 ## Retiring the last live leaf is still an ordinary retirement
 
-**You do not discover that a grove is finished — the driver does**, and it says
-so by launching a `finish` session. So retiring the last live leaf in the tree is
-the same filename transition as any other, never a cue to promote artifacts,
-delete `.grove/`, or tear anything down. That work belongs to the one kind
-chartered for it, on explicit human confirmation.
+**You do not discover that a grove is finished. The driver does**, and it says
+so when it launches a `finish` session. So the retirement of the last live leaf
+in the tree is the same filename transition as any other. It is never a cue to
+promote artifacts, to remove `.grove/` or to tear anything down. That work
+belongs to the one kind chartered for it, and that kind acts on explicit human
+confirmation.
 
 ## Pruning an abandoned one
 
-**An agent never prunes on its own.** An AFK session that has reached this point
-says so and stops rather than making the call; the loop stalling there is the
-system working, not a fault.
+**An agent never prunes on its own.** An AFK session that reaches this point says
+so, and it stops instead of making the call. If the loop stalls there, the
+system is working, and the stall is not a fault.
 
-Only on explicit human confirmation, run `grove-llm leaf-prune <path>` (a leaf
-or a node — given a node it marks every live leaf in the subtree, leaving `DONE`
-ones alone, and refuses the grove root) to mark it `ABANDONED` in place.
-Pruning a reviewed producer leaves any review leaf beside it live, next, and
-deliberately uncheckable — nothing was produced for it to read. A chain is flat
-siblings, not a node, so there is no enclosing directory to prune in one call: if
-the human is abandoning the whole reviewed path, prune each of its live steps.
-Usually there is only one — a review leaf exists only when a producer already
-decided review was required, and an integrate leaf only when that review found
-something.
-`.grove/` dies at the finish cycle, so the mark records only *that* the path
-closed — the durable *why* (what was rejected, why, and what would reopen it)
-goes to the **ADR set**, the positive fact the abandonment establishes, if it
-clears the when-to-write bar; otherwise the mark and the commit message suffice
-(pruning).
+Only on explicit human confirmation, run `grove-llm leaf-prune <path>` to mark
+it `ABANDONED` in place. The path can name a leaf or a node. Given a node, the
+verb marks every live leaf in the subtree and leaves `DONE` leaves alone. It
+refuses the grove root.
+
+When you prune a reviewed producer, any review leaf beside it stays live and
+next. It is also uncheckable on purpose, because nothing was produced for it to
+read. A chain is a set of flat siblings, not a node. So no enclosing directory
+exists that one call could prune. If the human abandons the whole reviewed path,
+prune each of its live steps.
+
+Usually there is only one live step. A review leaf exists only when a producer
+already decided that a review was required. An integrate leaf exists only when
+that review found something.
+
+The finish cycle removes `.grove/`, so the mark records only *that* the path
+closed. The durable *why* goes to the **ADR set**, if it clears the
+when-to-write bar. That *why* is what was rejected, why, and what would reopen
+it. In the ADR set, it is the positive fact that the abandonment establishes.
+Otherwise, the mark and the commit message are enough (pruning).
 
 ## When a leaf's place is in doubt, the sentence picks the verb
 
-Doubt about whether a leaf still belongs — surfacing new, or already sitting
-there under a doubted premise — always resolves to one of three mechanisms the
-tree already has:
+Work can surface new, or a leaf can already sit in the tree under a doubted
+premise. In either case, doubt about whether it still belongs always resolves
+to one of three mechanisms that the tree already has:
 
 - **Not now, but still ours** → a **reorder**. The work is good and belongs in
-  this tree, just not next: leave the leaf live and `leaf-insert` something ahead
-  of it, or reorder by hand. Nothing has been rejected; `pick` returns it in its
-  turn.
-- **Not ours at all** → a **GitHub issue**, not a leaf. Work belonging to a
-  different repo, owner or workstream is filed and dropped rather than grown into
-  this tree. If it already has a leaf here, prune it once the issue is filed.
+  this tree, but not next. Leave the leaf live, and `leaf-insert` something
+  ahead of it, or reorder by hand. Nothing is rejected, and `pick` returns the
+  leaf in its turn.
+- **Not ours at all** → a **GitHub issue**, not a leaf. File work that belongs
+  to a different repo, owner or workstream as an issue. Then drop it, and do
+  not grow it into this tree. If it already has a leaf here, prune that leaf
+  once the issue is filed.
 - **Considered on its merits and rejected** → a **prune**, above.
 
-Misfiling any of the three corrupts the tree in a different way: reordering a
-rejected leaf keeps a dead end reading as *still coming*; pruning a not-yet-due
-leaf erases work nobody rejected; leafing a not-ours concern grows the tree with
-work this grove will never do. So name which of the three sentences is actually
-true before reaching for the CLI.
+A wrong choice among the three corrupts the tree, and each wrong choice
+corrupts it in a different way:
+
+- A reorder of a rejected leaf keeps a dead end that reads as *still coming*.
+- A prune of a leaf that is not yet due abandons work that nobody rejected.
+- A leaf for a concern that is not ours grows the tree with work that this
+  grove will never do.
+
+So name which of the three sentences is actually true before reaching for the
+CLI.
 
 **There is no fourth state.** A leaf whose place is in doubt gets no status
-word — no `blocked`, no `deferred`, no `superseded`. `blocked` is expressed by
-ordering and is *live* work, so a `pick` that skipped it would break the finish
-trigger; `deferred` is a reorder or an issue; `superseded` differs only in
-*reason*, which is prose for the ADR set and never a filename.
+word, such as `blocked`, `deferred` or `superseded`. Each of these words already
+has a place:
+
+- `blocked` is a matter of order, and it is *live* work. So a `pick` that
+  skipped it would break the finish trigger.
+- `deferred` is a reorder or an issue.
+- `superseded` differs only in *reason*. The reason is prose for the ADR set,
+  and never a filename.
 
 ## Closing a node: the four steps
 
-A node is **never marked**: its done-ness *is* the absence of a live leaf
-anywhere in its subtree, so a close is work in the parent chain rather than a
-write to the node. **The close asks the human nothing** — it infers done-ness
-rather than deciding it. A node represents a shared goal across its leaves, and
-its brief is the context those sessions needed. Every close has the same
-four steps:
+A node is **never marked**. Its done-ness *is* the absence of a live leaf
+anywhere in its subtree. So a close is work in the parent chain, not a write to
+the node.
+
+**The close asks the human nothing.** It infers done-ness, and it does
+not decide it. A node represents a goal that its leaves share, and its brief is
+the context that those sessions needed. Every close has the same four steps:
 
 1. **Check** the node's brief `Done when` against what its subtree delivered.
-2. **`leaf-add`** the missing work if the check fails and you can name the gap —
-   a failed check names *work*. Apply `references/decompose.md`'s acceptance
-   connection and stalled-handoff response before cutting another leaf. Name
-   its `--kind`; the verb requires one and guesses nothing.
-3. **Escalate** — stop and say so — if the check fails and you *cannot* name the
-   gap, because the residue is a scope judgement rather than work. That is an
-   ordinary escalation, discretionary and always legitimate, not a routine gate.
-4. **Promote** anything still relevant from the brief upward — to the parent
-   brief, an ADR, or the glossary — so it stays in the brief chain of future
-   siblings; **name your provider evidence** on the node's reviews — a node you close is a
-   producer you finished, so take *Naming your provider evidence on what you finish* (above)
-   for the node's handle; and **report** the close by naming the node's
-   `<slug>-k<key>` handle in the commit message alongside the leaf's own. A
-   brief is context rather than a task, so it is never marked done and promotion
-   is what a close does with it (`BRIEF-FORMAT.md`). The human reviews the close
+2. If the check fails and you can name the gap, **`leaf-add`** the missing work.
+   A failed check names *work*. Before you cut another leaf, apply the
+   acceptance connection and the stalled-handoff response of
+   `references/decompose.md`. Name the `--kind` of the leaf, because the verb
+   requires one and guesses nothing.
+3. If the check fails and you *cannot* name the gap, **escalate**: stop and say
+   so. You cannot name it because the residue is a scope judgement, not work.
+   That is an ordinary escalation, discretionary and always legitimate, not a
+   routine gate.
+4. Finish the close with these three actions:
+   - **Promote** anything still relevant from the brief upward, to the parent
+     brief, an ADR or the glossary. Then it stays in the brief chain of future
+     siblings.
+   - On the node's reviews, **name your provider evidence**, as *Naming your
+     provider evidence on what you finish* (above) directs. Here a node you
+     close is a producer you finished, so take that section for the node's
+     handle.
+   - In the commit message, **report** the close by naming the node's
+     `<slug>-k<key>` handle, alongside the leaf's own.
+
+   A brief is context, not a task. So it is never marked done, and promotion is
+   what a close does with it (`BRIEF-FORMAT.md`). The human reviews the close
    after the fact, in the diff. The brief and its now-terminal leaves stay
    exactly where they are (nothing moves).
 
 Retirement is also the moment to **reconcile the ADR set** with what the
-finished work established — `ADR-FORMAT.md` carries how a set is reworked and
-its citations chased. That may leave the next ancestor with no
-live leaf either; re-check and recurse, until a node still has a live
-leaf or you reach the grove root — silently, so an unattended run crosses a whole
-chain of closes without stopping. Terminal branches stay in the tree, marked in
-place, never deleted while the grove is live — so a recursive view of `.grove/`
-(`find .grove`, or a tree-style file manager) shows the whole state, done and
-abandoned alike. The cascade walk and the brief-promotion-upward stay prose
-deliberately: both are judgement steps (does the `Done when` hold? what survives
-upward?) with no stable input/output shape that would justify a verb.
+finished work established. `ADR-FORMAT.md` carries how a set is reworked and how
+its citations are chased.
+
+That may leave the next ancestor with no live leaf either. Then check again and
+recurse, until a node still has a live leaf or you reach the grove root. Do it
+silently, so that an unattended run crosses a whole chain of closes without
+stopping.
+
+Terminal branches stay in the tree, marked in place. They are never removed
+while the grove is live. So a recursive view of `.grove/` shows the whole state,
+done and abandoned alike. Examples of such a view are `find .grove` and a
+tree-style file manager.
+
+The cascade walk and the upward promotion of the brief stay prose on purpose.
+Both are judgement steps: does the `Done when` hold, and what survives upward?
+Neither has a stable shape of input and output that would justify a verb.
