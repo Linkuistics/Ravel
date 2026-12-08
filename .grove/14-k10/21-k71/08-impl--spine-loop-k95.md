@@ -44,4 +44,12 @@ the corpus-review brief.
   exchange section and *Teaching the reader*. The handoff that keeps a
   blocked leaf live stays. Mark that boundary in the record.
   `docs/adr/skills-are-layered-by-subject.md` states the design.
+- *Human-facing communication* in `SKILL.md` moves too, to the skill for
+  talking with a person. The register lines that name a moved file stay as
+  conditions, and each directs a load. Mark both in the record.
+- The rules of `references/execute.md` on reusable tasks, claims about the
+  repository, measurements and the general part of delegated work stay. The
+  sitting asks the owner whether a further layer receives them.
+- The section "The rule move, row by row" of the node brief maps each moved
+  row and each unpinned passage. Use its boundary in the record.
 - Start the record of `grove` with a section for each of the four parts.

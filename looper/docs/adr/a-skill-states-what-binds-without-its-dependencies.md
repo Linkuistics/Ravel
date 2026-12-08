@@ -55,15 +55,22 @@ never a citation.
 The ADR when-to-write test is one such rule. It moves to the
 process folder, and each kind that writes decision records loads it there.
 
+A citation of a craft skill moves with the general rule that it supports. The
+citation of `technical-communication` moves with the section on human-facing
+communication. The citation of `codebase-design` moves with the three rules on
+test seams, and the citation of `decision-records` moves with the format of
+decision records. The receiving folder pins each moved citation as a row of
+its manifest, as a pack does below.
+
 **The local statement is the rule, never a summary of the skill.** Grove owns
-its seam-selection rules and its commit boundary, because each one changes
-what a session *writes*. It owns none of the reasoning
-behind them. A fallback that taught what the skill teaches would make the plugin
+its commit boundary, because it changes what a session *writes*. The format of
+specs owns the seam-selection rules for the same reason. Neither owns the
+reasoning behind its rules. A fallback that taught what the skill teaches would make the plugin
 pointless and double the surface that can drift. This record is as much about
 that failure as about the silent dependency.
 
 **One statement, reached by a pointer.** The spine's `references/grove.md` holds
-what binds for every cited craft skill in one place. The trigger sentence of the
+what binds for each craft skill that Grove's own rules cite, in one place. The trigger sentence of the
 spine's `SKILL.md` sends a session that meets any citation there. A file whose
 own operative rules are complete says so in its own words. No file mirrors the
 gloss of the hub. A second statement of it is the duplication that

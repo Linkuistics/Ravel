@@ -33,3 +33,16 @@ the cleanup protocol in the corpus-review brief.
   folder. A new name changes the product, so put each name to the owner.
 - A moved rule that would become always-on reaches every session of the
   regression screen. Put that cost with any such proposal.
+- The skill for talking with a person also receives *Human-facing
+  communication*, which binds every reply. So its name covers more than a
+  decision. `core-rules-move-k164` added that section to the move.
+- Ask the owner one question that `core-rules-move-k164` assigned here. Some
+  rules of `references/execute.md` would bind a session outside Grove, but
+  they are about neither communication nor a project record. They cover
+  reusable tasks, claims about the repository, measurements and the general
+  part of delegated work. The node brief lists them. Should a further layer
+  receive them, or do they stay in Grove's skills? State the owner's first
+  principle, that the common skill is about running Grove. A new layer
+  needs its own design, so put that cost too.
+- The move keeps the reach of each rule. A wider reach, such as the rules for
+  the exchange in every exchange, comes to the owner as a proposal.

@@ -23,6 +23,17 @@ cleanup protocol in the corpus-review brief.
   Grove's skills load or cite them as that design states.
 - The conformance manifests of every folder that the move touches match the
   move.
+- The runner checks the entry half and the Grove half of each general row,
+  as the section "Checks" of the layering record defines. Each of these
+  controls was seen to fail before the clean run counted:
+  - A Grove skill without its directed load of a general skill fails the run
+    of core, for a row that binds that kind.
+  - A general skill whose `SKILL.md` no longer reaches a rule's owner fails
+    its alone run.
+  - A run of core without one of the two folders fails on the unanswered
+    load.
+  - A moved behavioural row whose predicate binds no kind fails the run of
+    core.
 - When this leaf changes the text of a screened skill, it cuts an `impl`
   leaf `screen-rerun` with `leaf-add` in this node. That leaf runs the
   screened skill's part of the screen on its new text. It uses the frozen
@@ -55,5 +66,24 @@ cleanup protocol in the corpus-review brief.
   - Reconcile the records that name the old places. They include the pack
     contract, `pack-membership.md`, `documentation-guidance.md`, Grove's
     glossary, the READMEs and the records of intended semantics.
+- `core-rules-move-k164` changed the design after its review:
+  - The section "The rule move, row by row" of the node brief maps each
+    moved row, each unpinned passage and each Grove part that stays. Follow
+    it, and do not derive the split again.
+  - Write each Grove part at the owner that the map names, with its directed
+    load. A general skill names no Grove task, kind, file or command.
+  - Move each citation of a craft skill with its rule. Take it out of the
+    registry of `plugin_fallback.rs`, and pin its binding sentence in the
+    receiving folder's manifest.
+  - The naming grammar governs chosen tokens. Keep the task tree's structure
+    as it is. Write the list of fixed names into the layout section of the
+    pack contract.
+  - Reconcile rule 3 of `corpus-rules-have-one-owner` and its `artifact:`
+    domain with the format files that remain. Reconcile the pack contract's
+    statement that craft skills keep their own checks.
+- The draft stage's run of the screen keeps the screen's identifiers and
+  frozen inputs. It maps the renamed folder explicitly, and it supplies the
+  general skills that the draft stage now loads. The report keeps its note on
+  the pinned spine and on moved rules that a variant repeats or leaves out.
 - If the work does not fit one session, decompose it as
   `references/decompose.md` directs.

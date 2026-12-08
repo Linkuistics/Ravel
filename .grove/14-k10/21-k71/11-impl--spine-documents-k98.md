@@ -46,3 +46,11 @@ in the corpus-review brief.
   moves the table of record locations in `references/grove.md` to the process
   folder. Mark in the record what moves.
   `docs/adr/skills-are-layered-by-subject.md` states the design.
+- In `references/grove.md`, the rule on durable artifacts stays, without the
+  record locations. The entries for `technical-communication`,
+  `codebase-design` and `decision-records` leave the list of cited craft
+  skills with their rules.
+- `DOCUMENT-CONTRACT-FORMAT.md` holds two Grove operations: where a contract
+  is declared, and the cut of a reader checkpoint. They stay in
+  `references/decompose.md`. The section "The rule move, row by row" of the
+  node brief names each split. Mark both parts in the record.

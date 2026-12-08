@@ -42,3 +42,6 @@ the corpus-review brief.
   `BRIEF-FORMAT.md` stay, and they take lower-case names. Mark in the record
   what moves. `docs/adr/skills-are-layered-by-subject.md` and
   `docs/adr/project-data-has-one-naming-grammar.md` state the design.
+- Several rules of the moving formats hold a Grove operation too. The section
+  "The rule move, row by row" of the node brief names each split and the Grove
+  owner of the part that stays. Mark both parts in the record.
