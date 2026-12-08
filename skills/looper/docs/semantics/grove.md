@@ -798,8 +798,8 @@ and `LICENSES/openspec.LICENSE` hold the notices. `TASK-FORMAT.md` and
   Done when and Notes. A session that keeps decisions adds `## Decisions
   (running log)`. The first line is the position-free handle
   `# <slug>-k<key>`. A decomposed leaf's header gains ` — brief`.
-- **Keep the routing out of the body.** The body names no kind, harness or
-  model. A review or an integration adds one hand-written declaration line.
+- **Keep the routing out of the body.** The body carries no kind, harness or
+  model that routes its own session. A review or an integration adds one hand-written declaration line.
   A review also carries at most one `**Creator:**` line under `**Reviews:**`.
   That line is the only record of a past session in any body. Its forms are
   `recorded <receipt>`, the owner's `declared <provider>`, and the legacy
@@ -845,8 +845,9 @@ and `LICENSES/openspec.LICENSE` hold the notices. `TASK-FORMAT.md` and
   avoid. Flag a term with more than one meaning under "Flagged ambiguities".
   Keep each definition to one or two sentences, about what the term is. Hold
   only terms, never implementation, design or notes. Use glossary terms in
-  definitions, show relationships in bold and include only terms of the
-  project's domain. Group the terms when natural groups appear. Write an
+  definitions, and prefer them everywhere. Show relationships with the term
+  names in bold, and state the cardinality where it is obvious. Include only
+  terms of the project's domain. Group the terms when natural groups appear. Write an
   example dialogue.
 - **Choose one or several glossaries by the repository.** One root
   `CONTEXT.md` is the common case. Several contexts need a root
@@ -884,7 +885,9 @@ and `LICENSES/openspec.LICENSE` hold the notices. `TASK-FORMAT.md` and
   running log and its understanding of the code. It asks no question again.
 - **Write behaviour, not procedure.** A spec holds interfaces, types and
   contracts, with no file paths, line numbers or code. A prototype's snippet
-  may stay, trimmed and labelled.
+  may stay only when it encodes a decision more precisely than prose can. It
+  sits inline in that decision, trimmed to the part that holds the decision,
+  and it says that it came from a prototype.
 - **Use the project's language.** The spec uses the glossary's words and
   respects the area's decision records.
 - **Agree the test seams with the human before the spec.** The session
@@ -918,7 +921,8 @@ and `LICENSES/openspec.LICENSE` hold the notices. `TASK-FORMAT.md` and
 - `leaf-insert` can put ordinary work before `finish`.
 - A flat set of decision records in a repository with several contexts, when
   a split cannot give a clean partition or the set is small.
-- A prototype's snippet inline in a spec.
+- A prototype's snippet inline in a spec, when it encodes a decision more
+  precisely than prose can.
 - User stories and a section of requirements in a spec.
 
 ### Readings that the cleanup settled
@@ -1005,7 +1009,7 @@ every rule above.
 | "the routing kind" | "the kind" | `TASK-FORMAT.md` |
 | "the charter" of a node | "a brief" | `BRIEF-FORMAT.md` |
 | "A vendor pair" | "The research pair" | `BRIEF-FORMAT.md` |
-| "Nothing composes leaves into a node any more" | "No node groups the steps of one artifact" | `BRIEF-FORMAT.md` |
+| "Nothing composes leaves into a node any more" | "No node exists only because its steps serve one artifact", with the placement test and the three composition shapes | `BRIEF-FORMAT.md` |
 | "The close in the Retire cascade" | "A node's close", with a pointer to `references/retire.md` | `BRIEF-FORMAT.md` |
 | "`leaf-decompose` inherits the parent's kind" | "`leaf-decompose` gives the new node's first leaf the kind of the leaf that it decomposed, unless `--kind` names another" | `BRIEF-FORMAT.md` |
 | "Briefs inherit" | "Each brief adds only what is new at its level" | `BRIEF-FORMAT.md`, a heading |
@@ -1039,8 +1043,10 @@ document. The provenance comment of `CONTEXT-FORMAT.md` now says that
 
 ### Pinned wording
 
-Every phrase that a row of `rules.tsv` pins in these files is unchanged. So
-is each phrase that a Rust test pins, with its case and its markup. A scan
+Every phrase that a row of `rules.tsv` pins in these files still matches. The
+manifest's matcher ignores case, markup and whitespace, so a pinned phrase
+can differ in case when it moves inside a sentence. Each phrase that a Rust test
+pins is unchanged, with its case and its markup. A scan
 took every quoted literal from the repository's code, scripts and data. It
 compared case and whitespace loosely, and it reports no phrase that the five
 files lost. The kind table keeps its four columns, which a test reads.

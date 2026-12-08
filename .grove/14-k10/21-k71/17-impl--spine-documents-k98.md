@@ -65,3 +65,9 @@ in the corpus-review brief.
   `DOCUMENT-CONTRACT-FORMAT.md` and the unexplained C4 views in
   `FIGURE-FORMAT.md`. Assess each one in this cleanup. `spine-growth-k169`
   did not repair them.
+- The review of the format part, commit `76cd55e1`, gives observations for
+  this cleanup under "Observations for spine-documents-k98". They add the
+  timing of a reader checkpoint "after proof" and the defaults for an absent
+  structure brief and a first format. They also add the SVG of an inline
+  diagram and the "reflexive list of three" in `references/house-style.md`.
+  Assess each one in this cleanup. `spine-formats-k171` did not repair them.

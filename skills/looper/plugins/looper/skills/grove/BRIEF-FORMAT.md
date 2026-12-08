@@ -47,11 +47,17 @@ Every node that grove writes gets a brief.
 `leaf-decompose` moves the decomposed leaf's own body in as the brief, and
 `root-init` scaffolds the root's brief.
 
-No node groups the steps of one artifact. A review chain's steps are flat
-siblings, and each session cuts the next step as its last act. The research
-pair's steps are three flat siblings. So no sort of node means *these steps
-compose one artifact* and has no context anyone could write. `TASK-FORMAT.md`
-states the convention that relates those steps.
+No node exists only because its steps serve one artifact. A node needs the
+shared context that the placement test asks for, whatever its steps serve. So
+no sort of node means *these steps compose one artifact* and has no context
+anyone could write.
+
+A review chain's steps are flat siblings, and each session cuts the next step
+as its last act. The research pair's steps are three flat siblings. A pass
+series is a node, because its declarations give its passes shared context.
+`references/decompose.md` states the three shapes, in "Choosing a composition
+shape". `TASK-FORMAT.md` states the convention that relates the steps of a
+chain and a pair.
 
 A node's close therefore has
 the same work at every node. There is a `Done when` to check against the
@@ -113,7 +119,7 @@ One or two sentences: what this subtree delivers, and why.
 
 ## Done when
 The done-criteria rollup for the subtree — the conditions under which every
-child is complete and the node retires.
+child is complete and the node is done.
 
 ## Decomposition
 Why this scope needs a node rather than inline work or siblings under its parent,

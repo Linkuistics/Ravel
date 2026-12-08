@@ -28,7 +28,7 @@ fields, all parsed and all structural:
 |---|---|
 | position `NN` | A number for each level, with at least two digits and no extra leading zero. It gives the leaf's place among its directory's children, and it orders the walk of `grove-llm pick`, which finds the next live leaf |
 | outcome infix | Absent while the leaf is live. `DONE` marks retired work (`03-DONE-impl--extract-k7.md`), and `ABANDONED` marks a path decided against (`03-ABANDONED-impl--extract-k7.md`, `leaf-prune`). Either one keeps the leaf out of `pick`, marked in place |
-| session kind | One of the kinds below, for which this methodology ships a skill. The owner's launch policy selects a command for this token |
+| session kind | A kind whose `grove-<kind>` skill is installed. The table below describes the methodology's kinds, and it does not decide which kinds exist. The owner's launch policy selects a command for this token |
 | slug | A human name for the **artifact**, not for the leaf's role |
 | key `-k<key>` | A positive decimal with no leading zero. It is the stable identity and the terminal token. It is assigned once and never reused |
 

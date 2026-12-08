@@ -46,3 +46,11 @@ the cleanup protocol in the corpus-review brief.
   needs its own design, so put that cost too.
 - The move keeps the reach of each rule. A wider reach, such as the rules for
   the exchange in every exchange, comes to the owner as a proposal.
+- Ask the owner whether `looper-changes-k101` repairs one sentence of the
+  loop part. `references/driver.md` says that a session which crashes
+  "before it retires and commits its leaf" leaves the leaf live. Retirement
+  renames the leaf before the commit. So a crash between the two leaves the
+  leaf retired but not committed. The review of the format part, commit
+  `76cd55e1`, marked it, and the loop chain is already done. The repair
+  states that distinction and adds no recovery. `spine-formats-k171`
+  recorded it here and did not edit `driver.md`.

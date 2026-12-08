@@ -213,3 +213,9 @@ each case the file's own words, a related file or the upstream source support
 one reading. The record of `grove`, in "Readings that the cleanup settled" of
 "The formats", lists each reading, so the review can challenge it. A reading
 that the review rejects becomes a proposal for the sitting.
+
+The review `spine-formats-k170` supported each reading. Its integration,
+`spine-formats-k171`, also adds no proposal. Each repair restores the
+snapshot's meaning or makes a summary agree with its operative rule. One
+repair restores "prefer it everywhere" in `CONTEXT-FORMAT.md`. The conversion
+had made that preference an unconditional rule without a proposal.

@@ -87,7 +87,7 @@ _Avoid_: Client, buyer, account
   design and no scratch notes. `CONTEXT.md` is not a spec. A decision that
   needs a place to live goes in `docs/adr/` or `docs/specs/`.
 - **Use the glossary's own terms inside definitions.** Once a term is in the
-  glossary, use it everywhere, also inside other definitions. That makes
+  glossary, prefer it everywhere, also inside other definitions. That makes
   complex terms easier to understand on a later read.
 - **Show relationships.** Put the term names in bold. State the cardinality
   where it is obvious.
