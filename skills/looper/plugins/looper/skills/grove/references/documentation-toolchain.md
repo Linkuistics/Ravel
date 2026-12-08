@@ -94,9 +94,11 @@ Facts behind the table, checked 2026-09-30:
   root, and GitHub resolves them from the repository root. The two agree
   only when the opened folder is the repository root.
 - **A request for a local read.** This recipe follows from the facts above.
-  A request for a local read in VS Code shows its images when it names the
-  first step. That step opens the containing documentation folder or the
-  repository root, before the preview. (Checked 2026-09-29.)
+  When you request a local read in VS Code, specify one step before the
+  preview. In that step, the reader opens the containing documentation folder
+  or the repository root. In the built-in preview, that step loads a sibling-directory image. It does
+  not help the New Markdown Editor in Restricted Mode. So check that the
+  figures load. (Checked 2026-09-29.)
 
 ### GitHub: SVG and relative links
 

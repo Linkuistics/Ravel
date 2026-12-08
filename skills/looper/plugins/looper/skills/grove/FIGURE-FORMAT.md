@@ -36,7 +36,8 @@ every page.** C4 is a way to draw a software system at four levels of detail.
 From the top, they are the system in its context, its containers, the
 components inside a container, and the code. A container is a part that runs
 or stores data, such as an application or a database. The other views, such
-as a sequence or a state view, show the detail below those levels.
+as a sequence or a state view, sit below C4 and show contracts and
+behaviour.
 
 ## Drawing the figure
 

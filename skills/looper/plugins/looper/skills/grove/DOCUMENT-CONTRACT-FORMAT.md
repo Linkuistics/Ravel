@@ -164,9 +164,11 @@ entry surfaces and the viewing environment.
 <!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
 **A declared reader checkpoint is cut as a `requirements` leaf after the
 document's `proof` by the session that cuts the document's leaf.** That
-session cuts the leaves of the document's editorial stages. At the same time,
-it cuts one `requirements` leaf for each declared checkpoint. It places each
-of those leaves after the `proof` leaf, so the read runs when `proof` is done.
+session cuts one `requirements` leaf for each declared checkpoint. It places
+each of those leaves so that the read runs when the document's `proof` is
+done. The checkpoint leaves do not change how the editorial stages arrive. The
+family skill `editorial-family` creates `draft` first, and each stage cuts the
+next stage as its last act.
 
 The checkpoint runs outside the four editorial stages, and it creates no new
 kind of session. A `requirements` session has a person present. The skill of

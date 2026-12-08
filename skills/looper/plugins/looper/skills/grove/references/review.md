@@ -1,6 +1,7 @@
-**review-\*** (all AFK). The five review kinds run alone, with no person
-present: AFK means "away from keyboard". Each review session reads *one*
-artifact that an earlier leaf, the producer, made. It starts with a fresh
+**review-\*** (all AFK). The five review kinds normally run alone, with no
+person present: AFK means "away from keyboard". Like any kind, a review
+session may still stop and ask a human. Each review session reads *one*
+artifact that an earlier leaf or node, the producer, made. It starts with a fresh
 context, so the producer's framing does not shape the read. It tries to break
 the artifact, and it only inspects.
 

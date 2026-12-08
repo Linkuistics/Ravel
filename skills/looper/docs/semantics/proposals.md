@@ -227,6 +227,13 @@ settled the other observations of the three earlier reviews as readings of the
 snapshot text. The record of `grove` lists each reading in "Readings that the
 cleanup settled" of "The documents", so the review can challenge it.
 
+The review `spine-documents-k172` qualified two readings, on the local read in
+VS Code and on the time of a reader checkpoint. Its integration,
+`spine-documents-k173`, adds no proposal. Each repair restores the snapshot's
+meaning or makes a new explanation agree with its source. One repair restores
+the snapshot's instruction for a local read in VS Code, with the condition
+that the facts support. The proposal below stays unapplied, for the sitting.
+
 ### Give a first document set a default format
 
 **Original text.** `grove/DOCUMENT-CONTRACT-FORMAT.md`, the table under

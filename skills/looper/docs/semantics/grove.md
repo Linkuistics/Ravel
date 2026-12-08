@@ -1164,7 +1164,8 @@ GitHub-flavored AsciiDoc" and "still very incomplete".
   generation step, and the viewing environments that readers use.
 - **Cut a reader checkpoint as a `requirements` leaf after `proof`.** The
   session that cuts the document's leaf cuts it, one leaf for each declared
-  checkpoint. The checkpoint runs outside the four stages, and it creates no
+  checkpoint. The editorial stages still arrive one at a time, each cut by the
+  stage before it. The checkpoint runs outside the four stages, and it creates no
   kind. The `requirements` skill holds its procedure, and it reaches that
   procedure only in such a leaf. No stage result is read as reader
   understanding.
@@ -1238,15 +1239,19 @@ GitHub-flavored AsciiDoc" and "still very incomplete".
   does when the heading says what it does. The register is plain written
   prose in a conversational tone, with no slang, idiom or joke. No length
   target applies. A procedure step puts what the reader needs first before
-  the action, and the result after it. A demonstrative takes a noun where its
+  the action, and the result after it. The step's first sentence states its
+  action in the imperative mood, and running text is indicative. Neither
+  rule of mood applies to a normative sentence. A demonstrative takes a noun where its
   referent could be unclear. The voice is active where the actor matters.
   Headings, list items and paragraph openings put their information first.
 - **Apply the points on keywords, terms, code and examples.** A set that uses
   capitalised keywords states once that they carry their BCP 14 meaning, and
-  lowercase "should" stays out of normative sentences. The term list is the
+  that only the capitalised forms do. Lowercase "should" stays out of
+  normative sentences. The term list is the
   glossary with the term risks, and a glossary term is linked at its first
   use on each page. Code font marks identifiers, commands, file names, paths
-  and literal values, and a code block is fenced and tagged. The first words of an example
+  and literal values. A code block is fenced, and tagged with its language
+  when it has one. The first words of an example
   label are "Complete example" or "Fragment", and a fragment's label says what it
   omits.
 - **Avoid stock phrasing.** The text has no filler opener or closer, no
@@ -1302,8 +1307,9 @@ GitHub-flavored AsciiDoc" and "still very incomplete".
 
 ### What the agent must do: reviews and integrations
 
-- **Review by inspection alone.** A review kind runs alone and makes a
-  fresh-context adversarial read of one artifact. It inspects the producer's
+- **Review by inspection alone.** A review kind normally runs alone, and like
+  any kind it may stop and ask a human. It makes a fresh-context adversarial
+  read of one artifact, which a leaf or a node produced. It inspects the producer's
   committed changes, the source, the requirements or specifications, and the
   recorded verification evidence. Its output is findings only.
 - **Look for what each kind's read seeks.** `review-requirements` seeks
@@ -1320,7 +1326,8 @@ GitHub-flavored AsciiDoc" and "still very incomplete".
 - **Use `codebase-design` for design findings when it is available.** It
   serves `review-design` findings about interfaces, state or test seams. The
   review still produces findings only.
-- **Triage each finding in an integration.** The session verifies each
+- **Triage each finding in an integration.** An integration kind normally runs
+  alone, and like any kind it may stop and ask a human. The session verifies each
   finding, and it does not agree for show. It classifies it as a contract
   stated unclearly, a real issue, a real trade-off, or noise raised for want
   of context. It repairs the contract, repairs the artifact or accepts the
@@ -1409,15 +1416,27 @@ decision records supports one reading.
   The binding rule is in the reader checkpoint's procedure: confirm that
   figures load, and give the reader the steps that make them load. The
   cleanup states the item as a recipe that follows from the facts. The file's
-  opening now says that it holds a few example recipes.
+  opening now says that it holds a few example recipes. The review
+  `spine-documents-k172` found that the cleanup's recipe promised images in
+  every VS Code viewer and dropped the instruction. No source withdraws that
+  instruction from other local reads. So the integration
+  `spine-documents-k173` restored it. The recipe now tells the requester to
+  name the step that opens the folder. It also says that the step serves the
+  built-in preview, not the New Markdown Editor in Restricted Mode. So the
+  requester checks that the figures load.
 - **The precedence of prose contracts.** The paragraph needed rereading. The
   rule stays word for word. A labelled example now follows it, with one point
   for each outcome of the walk and one broken path. Each outcome comes from
   the house style's section "Beneath Google's guide".
 - **C4 and "below it".** The provenance comment named the four levels, and a
   rendered view hides it. The cleanup explains the levels in the text. The
-  design's evidence X-03 puts C4 at the top and other views below it, so
-  "below" means finer detail.
+  design's evidence X-03 puts C4 at the top and other views below it. The
+  evidence AR-03 says that the views below C4, such as sequence and state
+  views, serve contracts and behaviour. So "below" places those views after
+  C4 in the run from context to detail. It does not put them below the code
+  level. The integration `spine-documents-k173` replaced the cleanup's "the
+  detail below those levels" with "sit below C4 and show contracts and
+  behaviour".
 - **The three textual forms of a figure.** The rule lists prose, an equivalent
   textual form and a text alternative, and a reader could not tell which must
   exist together. The design's evidence AR-06 says that the prose carries
@@ -1428,7 +1447,11 @@ decision records supports one reading.
   or a later place. The decision record
   `a-reader-checkpoint-is-a-requirements-leaf` says that the session that cuts
   the document's leaf also cuts the checkpoint leaf, placed after `proof`. The
-  cleanup says both.
+  cleanup says both. The record does not make that session cut the editorial
+  stages. The `editorial-family` skill creates `draft` first, and each stage
+  cuts the next stage as its last act. The cleanup had said that the session
+  cuts every stage's leaf. The integration `spine-documents-k173` removed
+  that claim, by the review `spine-documents-k172`.
 - **An absent structure brief.** The opening promised a default for each
   absent part, and the table gives none for the structure brief. The last
   paragraph sends required fields to the stage's precondition. `draft`

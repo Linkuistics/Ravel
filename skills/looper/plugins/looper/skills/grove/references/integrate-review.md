@@ -1,5 +1,6 @@
-**integrate-review-\*** (all AFK). The five integration kinds run alone, with
-no person present: AFK means "away from keyboard". Each integration session
+**integrate-review-\*** (all AFK). The five integration kinds normally run
+alone, with no person present: AFK means "away from keyboard". Like any kind,
+an integration session may still stop and ask a human. Each integration session
 follows one review. It triages the findings of that review: it sorts them, and
 it applies the real ones.
 
@@ -9,8 +10,8 @@ with it only for show. Then classify it as one of these four:
 - *A contract stated unclearly*: repair the contract.
 - *A real issue*: repair the artifact.
 - *A real trade-off*: accept it visibly.
-- *Noise raised for want of context*: a finding that the artifacts do not
-  support, which the reviewer raised because it lacked context.
+- *Noise raised for want of context*: a finding that you can neither
+  reproduce nor derive from the artifacts.
 
 The five kinds differ in **what the session may change**:
 
