@@ -1,9 +1,10 @@
-# ADR placement — a grove note
+# ADR-FORMAT — when and where to record a decision
 
-This note holds grove's own rules for ADRs. They say when a decision justifies
-a record, where the records live, and what keeps the set honest. The
-`decision-records` skill goes deeper into the philosophy and the template.
-What binds without it is stated here.
+An ADR, an architecture decision record, is a short file that records one
+decision of a project and the reason for it. This file holds grove's own rules
+for ADRs. They say when a decision justifies a record, where the records live,
+and what keeps the set current. The `decision-records` skill goes deeper into
+the philosophy and the template. What binds without it is stated here.
 
 ## When a decision justifies a record
 
@@ -37,7 +38,8 @@ ADRs live in `docs/adr/`, one file for each record, and each file is
 ADR by its slug or its title, never by a number. Create the `docs/adr/`
 directory only when the first ADR is needed.
 
-A multi-context repo is a repo with a root `CONTEXT-MAP.md`. In such a repo, a
+A multi-context repo is a repo with a root `CONTEXT-MAP.md`, a list of its
+glossaries (`CONTEXT-FORMAT.md`). In such a repo, a
 split of the set is **conditional on the repo's shape**, not automatic:
 
 - **Split** the set when the contexts are *peers*, each with its own subtree as
@@ -59,7 +61,8 @@ mixed adds a second search path and gives nothing for it.
 ## The set is a minimum coherent set
 
 A grove session reads only the ADRs that its brief chain cites: three ADRs, not
-fifty. That curation works only when `docs/adr/` is a **minimum coherent set
+fifty. The brief chain is the brief of each node of the task tree, from the root
+down to the session's leaf (`BRIEF-FORMAT.md`). That curation works only when `docs/adr/` is a **minimum coherent set
 describing the current design**, not a chronology that only grows.
 
 So a session that *changes* a decision that an ADR already records **reworks
@@ -69,7 +72,8 @@ the set in place**. It **never appends a superseding record**:
   why. Merge two records whose decisions converged. Split a record that turned
   out to cover two independent decisions. Delete a record whose decision no
   longer holds. Write no `superseded by` and no status line. The artifacts hold
-  the present, and the VCS holds the past (constraint 1).
+  the present, and the version control system holds the past. That is
+  constraint 1 of `SKILL.md`, "Artifacts, not state".
 - **Keep the set minimal.** After the edit, the set should be the fewest
   records that coherently explain the current design. A rework that leaves both
   the old record *and* a new one live fails the test.
@@ -78,7 +82,7 @@ the set in place**. It **never appends a superseding record**:
   `docs/`. Fix or delete each pointer. A dangling citation is a defect, not an
   acceptable side effect.
 
-## Retiring research into the set
+## Bringing a research finding into the set
 
 An adopted research finding gets a **bridge pointing both ways**. The survey
 under `docs/research/` gains a section that names the ADRs where its findings

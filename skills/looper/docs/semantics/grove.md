@@ -723,7 +723,327 @@ loosely, and it reports no phrase that the three files lost.
 
 ## The formats
 
-`spine-formats-k97` writes this part.
+The format part covers `TASK-FORMAT.md`, `BRIEF-FORMAT.md`,
+`CONTEXT-FORMAT.md`, `ADR-FORMAT.md` and `SPEC-FORMAT.md`. They state the
+shape of a leaf, of a node and its brief, of the glossary, of a decision
+record and of a spec. They also state when a session writes each of the last
+three.
+
+### Purpose and when each file applies
+
+A session reads `TASK-FORMAT.md` and `BRIEF-FORMAT.md` when it cuts, names,
+reads or writes a leaf or a node. `references/decompose.md` and
+`references/retire.md` send it there. It reads `CONTEXT-FORMAT.md` when a term
+is resolved or used loosely. It reads `ADR-FORMAT.md` when it considers a
+decision record, changes one or adopts a research finding. It reads
+`SPEC-FORMAT.md` when an increment may be an agreement point, or when it
+writes or changes a spec. The register lines of `SKILL.md` name the last
+three conditions.
+
+Three files adapt upstream text, and each keeps its provenance comment:
+
+- `BRIEF-FORMAT.md` adapts "Durability over precision" from
+  `mattpocock/skills` at commit `d574778f`, `triage/AGENT-BRIEF.md`.
+- `CONTEXT-FORMAT.md` adapts `mattpocock/skills` at commit `b8be62ff`. One
+  rule comes from `teach/GLOSSARY-FORMAT.md` at `d574778f`. The section
+  "Keeping the language sharp" and the rule "It is a glossary and nothing
+  else" come from `domain-modeling/SKILL.md` at `d574778f`, through Grove's
+  `grilling.md`. That file is now `interview.md` in the requirements pack.
+- `SPEC-FORMAT.md` adapts the language of requirements and scenarios from
+  OpenSpec, `Fission-AI/OpenSpec`.
+
+All three upstreams are under the MIT licence. `LICENSES/mattpocock-skills.LICENSE`
+and `LICENSES/openspec.LICENSE` hold the notices. `TASK-FORMAT.md` and
+`ADR-FORMAT.md` adapt no upstream.
+
+### What the agent must do: leaves and nodes
+
+- **Name a leaf by the grammar.** The name is
+  `NN-[DONE-|ABANDONED-]<session-kind>--<slug>-k<key>.md`, with five parsed
+  fields. The position has at least two digits and no extra leading zero, and
+  it orders the walk of `pick`. The outcome infix is absent while the leaf is
+  live. The kind is a token for which a skill ships. The slug names the
+  artifact, not the leaf's role. The key is a positive decimal with no leading
+  zero, assigned once and never reused.
+- **Use the slug and the key as the handle.** `resolve` finds it. The next key
+  is allocated above the highest key in the tree. A leaf's title comes from
+  its filename.
+- **Treat the relationships between leaves as convention.** The shared stem,
+  the order of the steps and the lines `**Reviews:**` and `**Integrates:**`
+  are written by hand. Grove's code parses none of them. A convention may add
+  what Grove does not parse, and it must not duplicate a parsed field.
+- **Separate kind and slug with the first `--`.** A malformed task-shaped
+  name stops the tree operations, which name the path and the canonical form.
+  A foreign file that is not a task stays ignored.
+- **Treat the set of kinds as the methodology's.** Grove's programs hold no
+  list and no count. A kind is any token of lowercase ASCII letters, digits
+  and single dashes, with no `--`. A kind exists if and only if its
+  `grove-<kind>` skill exists. Grove itself spells only `requirements`, for a
+  new root, and `finish`, for the teardown leaf.
+- **Read the kind table as it states.** Five producers each have a review
+  step and an integration step. The research pair has a combine step. The
+  four editorial stages take neither step. `finish` belongs to the driver. A
+  `—` means that the kind takes no step of that column. The last column names
+  the shipping pack, and the page states no count.
+- **Treat the two research kinds as two kinds.** The tree always records two
+  separate surveys. Whether they draw on two corpora depends on the owner's
+  policy.
+- **Treat the editorial stages as mandatory producers.** Each stage repairs
+  within its own charter, so no review pair follows it. All four run. They
+  share the family skill `editorial-family`.
+- **Keep `finish` for the driver.** The grow verbs refuse to create one.
+  Retire, prune and decompose refuse it. `leaf-insert` may target it only to
+  put work before teardown.
+- **Shape a task body as a guide suggests.** The sections are Goal, Context,
+  Done when and Notes. A session that keeps decisions adds `## Decisions
+  (running log)`. The first line is the position-free handle
+  `# <slug>-k<key>`. A decomposed leaf's header gains ` — brief`.
+- **Keep the routing out of the body.** The body names no kind, harness or
+  model. A review or an integration adds one hand-written declaration line.
+  A review also carries at most one `**Creator:**` line under `**Reviews:**`.
+  That line is the only record of a past session in any body. Its forms are
+  `recorded <receipt>`, the owner's `declared <provider>`, and the legacy
+  `run <run-id>` of an original installed-v22 driver session.
+- **Give each node one node file.** The root's is `.grove/_BRIEF.md`. A
+  positioned node is `NN-k<key>/` with `_<slug>.md`. The node's title comes
+  from the filename, and its handle is `<slug>-k<key>`. `BRIEF` is reserved.
+  Missing, competing or misplaced node files make a level malformed, and the
+  tree commands refuse the whole tree read.
+- **Write the brief in the session that creates the node.** That is a
+  `planning` session or a leaf that decomposed itself. A brief is never
+  marked done. A node is done when no live leaf remains below it. Its close
+  promotes what is still live in the brief, by `references/retire.md`.
+- **Write durable content in a brief.** It states behavioural contracts and
+  named types, not paths of code files or line numbers. Its pointers name
+  decision records, specs, glossary terms and test seams.
+- **Shape a brief as a guide suggests.** The sections are Goal, Done when,
+  Decomposition, Pointers, Series, On the horizon and Notes, each optional.
+- **Record dim future work as an "On the horizon" note.** A question that
+  cannot yet be stated precisely stays there. Once it is precise, the session
+  adds it as a leaf with `--kind` and removes the note.
+- **Declare a pass series before its first pass.** The brief states the step
+  sequence, a checkable exit condition, a numeric cap and the consequence at
+  the cap. That consequence is always that the series stops and the session
+  says so. The exit condition is a fact about the subject, never a trend in
+  what the passes find. The cap bounds the series, not the work.
+- **At the cap, write the entry and say so.** The session writes in the
+  series brief which pass reached the cap and what was unfinished. It says
+  so in its commit message too. It cuts no next pass, and it finishes its own
+  step in the ordinary way.
+- **Write only what is new in a child brief.** A session reads the whole
+  brief chain, and pointers accumulate down it.
+
+### What the agent must do: glossary, decision records and specs
+
+- **Write each term into `CONTEXT.md` when it is resolved,** never in a batch
+  at the end of the session.
+- **Challenge each word as it is used.** The session challenges a term that
+  conflicts with the glossary. It proposes a precise canonical term for a
+  fuzzy one. It checks a stated behaviour against the code, and it states a
+  contradiction.
+- **Follow the glossary's rules.** Choose one word and list the aliases to
+  avoid. Flag a term with more than one meaning under "Flagged ambiguities".
+  Keep each definition to one or two sentences, about what the term is. Hold
+  only terms, never implementation, design or notes. Use glossary terms in
+  definitions, show relationships in bold and include only terms of the
+  project's domain. Group the terms when natural groups appear. Write an
+  example dialogue.
+- **Choose one or several glossaries by the repository.** One root
+  `CONTEXT.md` is the common case. Several contexts need a root
+  `CONTEXT-MAP.md`. Without either file, the session creates `CONTEXT.md` at
+  the first resolved term. When the context of a topic is unclear, it asks.
+- **Write a decision record only when all three conditions hold.** The
+  decision is hard to reverse, surprising without context, and the result of
+  a real trade-off. Otherwise the decision lands in the code, the spec or the
+  commit.
+- **Keep a record minimal.** It holds a slug title, the decision, the
+  trade-off and the rejected alternative with its reason. It has no status,
+  date or number.
+- **Place records in `docs/adr/<slug>.md`.** The slug is the identity. The
+  directory appears with the first record. In a repository with several
+  contexts, the set splits only when the contexts are peers with their own
+  subtrees. Otherwise it stays flat, and `CONTEXT-MAP.md` names each record's
+  owning context.
+- **Rework the set of records in place.** The session edits, merges, splits or
+  removes records, so the set stays the fewest records that explain the
+  current design. It never appends a superseding record. It reconciles every
+  citation of a merged or removed record.
+- **Bridge an adopted research finding both ways.** The survey names the
+  records where its findings landed, and each record cites the survey.
+- **Write a spec only at a genuine agreement point,** in a `design` task. Most
+  increments write none, and their design goes in the node's brief.
+- **Keep the set of specs current.** The session edits, merges, splits or
+  removes specs in place, with no date or number and no superseding spec. A
+  text that no session of an unrelated future grove needs is a brief, not a
+  spec. A spec cites the decision records of its area and never restates
+  them.
+- **Shape a spec as a guide suggests.** The sections are Problem, Solution,
+  Decisions, Test seams and Out of scope. User stories and a section of
+  requirements with scenarios are optional.
+- **Synthesise a spec from the requirements leaf.** The spec uses that leaf's
+  running log and its understanding of the code. It asks no question again.
+- **Write behaviour, not procedure.** A spec holds interfaces, types and
+  contracts, with no file paths, line numbers or code. A prototype's snippet
+  may stay, trimmed and labelled.
+- **Use the project's language.** The spec uses the glossary's words and
+  respects the area's decision records.
+- **Agree the test seams with the human before the spec.** The session
+  prefers existing seams, puts a new seam as high as it can and uses as few
+  as it can. Those rules bind without `codebase-design`. An increment with
+  tested code and no spec records its seams in the node's brief.
+
+### What the format part forbids
+
+- No body field routes a session, and no body carries a past session's record
+  apart from the `**Creator:**` line.
+- No convention duplicates a parsed field of a name.
+- No grow verb creates `finish`, and no retire, prune or decompose takes it.
+- No brief is marked done, and no node file is missing, doubled or
+  misplaced.
+- No brief states code paths or line numbers.
+- A series exit is never a trend in what the passes find.
+- No term waits for the end of a session.
+- The glossary holds no implementation, design, notes or general programming
+  concepts.
+- No decision record is written when one of the three conditions fails. No
+  record carries a status, date or number. No record supersedes another.
+- No spec is dated, numbered or superseded. No spec restates a decision
+  record, asks the requirements questions again, or holds paths, line numbers
+  or working code.
+
+### What the format part leaves the agent free to do
+
+- Any section of a task body, a brief or a spec can be missing, reordered or
+  renamed. A section appears only when it is worth its cost.
+- `leaf-insert` can put ordinary work before `finish`.
+- A flat set of decision records in a repository with several contexts, when
+  a split cannot give a clean partition or the set is small.
+- A prototype's snippet inline in a spec.
+- User stories and a section of requirements in a spec.
+
+### Readings that the cleanup settled
+
+The observations of the reviews `spine-loop-k166` and `spine-growth-k168`
+raised each of these points.
+
+- **"On the horizon".** The template said that a horizon note is "a question
+  you can already state precisely, not one you can already answer". The same
+  template calls the work "too dim to leaf yet", and it says "Once precise,
+  `leaf-add` it". `decompose.md` gives a precise question a leaf at once. The
+  middle clause stated the fog-or-ticket test backwards. The cleanup reads the
+  template by the test, and the note is a question that cannot yet be stated
+  precisely.
+- **The session at the cap.** The brief format said "stop and say so" and
+  "before it stops". `decompose.md` says that the session finishes its own
+  step, and that the series stops, not the session. The cleanup reads "stop"
+  as the stop of the series.
+- **File paths in a brief.** The rule on durable content forbids file paths,
+  and the template of pointers names `docs/adr/<slug>.md`. The upstream rule
+  concerns code that moves. The cleanup reads the ban as a ban on paths of
+  code files and line numbers. A pointer to a decision record, a spec or the
+  glossary stays.
+- **Two independent corpora.** `TASK-FORMAT.md` called "two independent
+  corpora" a fact in the tree. `decompose.md` leaves diversity to the owner's
+  policy. The cleanup reads the fact as two separate survey kinds. Whether
+  they draw on two corpora depends on the policy.
+- **"Unique to this context".** The glossary's rule asked whether a term is
+  unique to this context or a general programming concept. Its own examples,
+  Invoice and Customer, are terms of a domain that other projects share. The
+  cleanup reads the test as domain against general programming.
+- **The scope of `TASK-FORMAT.md`.** It called itself the leaf's grammar "and
+  nothing else", and it also states conventions. The cleanup says that the
+  file states both, and that each part says which it is.
+- **Pointers to a "Retire" heading.** `BRIEF-FORMAT.md` pointed twice to
+  `SKILL.md`, "Retire", which has no such heading. The cleanup points to
+  `references/retire.md`, "Closing a node: the four steps".
+- **"flat-lazy-review".** `BRIEF-FORMAT.md` said "see flat-lazy-review". That
+  name occurs only in Grove's code comments, and no document of that name
+  exists. The cleanup keeps the pointer to `TASK-FORMAT.md` alone.
+
+### Where the rule move draws its boundary
+
+The design `core-rules-move-k94` and the decision records
+`docs/adr/skills-are-layered-by-subject.md` and
+`docs/adr/project-data-has-one-naming-grammar.md` settle this boundary. The
+application `looper-changes-k101` applies it. Until then, these files hold
+every rule above.
+
+- **Stay in the common skill:** `TASK-FORMAT.md` and `BRIEF-FORMAT.md`. They
+  take the names `task-format.md` and `brief-format.md`.
+- **Move to the skill for decision records:** `ADR-FORMAT.md`. The rows
+  `adr-minimal-template`, `adr-placement-and-slug-identity`,
+  `adr-split-is-conditional-on-repo-shape` and `research-to-adr-bridge` move
+  their trigger. The rows `adr-when-to-write` and
+  `adr-set-is-minimum-coherent` keep their trigger in `SKILL.md`. Their
+  reasons that name the brief chain and the constraints become general words.
+  The citation of `decision-records` moves with the file.
+- **Move to the skill for specs:** `SPEC-FORMAT.md`, with the three rules on
+  test seams and the citation of `codebase-design`. Five rows move their
+  trigger. "An unrelated future grove" becomes an unrelated future task.
+  Grove keeps three halves in `references/grove.md`. The first is the flow
+  line from requirements to execution. The second is the design and the seams
+  that no spec records, which go in the node's brief. The third is the
+  running log of the requirements leaf as the source of a spec. `spec-at-an-agreement-point` and
+  `spec-set-is-current-state` keep their trigger in `SKILL.md`.
+- **Move to the skill for the glossary:** `CONTEXT-FORMAT.md`. Four rows move
+  their trigger. `glossary-is-the-forcing-function` keeps its trigger in
+  `SKILL.md`.
+- **Stay in `BRIEF-FORMAT.md`:** the node brief that holds a text which is
+  not a spec, by the membership test of specs.
+
+### Names that changed
+
+| Original name | Name now | Where |
+|---|---|---|
+| "the leaf's grammar: what constrains bytes on disk, and nothing else" | "the format of a leaf", with the parts that programs read and the conventions apart | `TASK-FORMAT.md`, the opening |
+| "the `pick` walk" | "the walk of `grove-llm pick`, which finds the next live leaf" | `TASK-FORMAT.md` |
+| "no step of that species" | "no step of that column" | `TASK-FORMAT.md` |
+| "root scaffolding" and "the teardown sentinel" | "the scaffolding of a new grove's root" and "the leaf of the teardown at the end of a grove" | `TASK-FORMAT.md` |
+| "the driver's own sentinel" | "the leaf that the driver reserves" | `TASK-FORMAT.md` |
+| "the spine" | "this common skill, `grove`" | `TASK-FORMAT.md` |
+| "The kind's HITL/AFK mark" | "Whether a kind runs with a human present or alone" | `TASK-FORMAT.md` |
+| "the routing kind" | "the kind" | `TASK-FORMAT.md` |
+| "the charter" of a node | "a brief" | `BRIEF-FORMAT.md` |
+| "A vendor pair" | "The research pair" | `BRIEF-FORMAT.md` |
+| "Nothing composes leaves into a node any more" | "No node groups the steps of one artifact" | `BRIEF-FORMAT.md` |
+| "The close in the Retire cascade" | "A node's close", with a pointer to `references/retire.md` | `BRIEF-FORMAT.md` |
+| "`leaf-decompose` inherits the parent's kind" | "`leaf-decompose` gives the new node's first leaf the kind of the leaf that it decomposed, unless `--kind` names another" | `BRIEF-FORMAT.md` |
+| "Briefs inherit" | "Each brief adds only what is new at its level" | `BRIEF-FORMAT.md`, a heading |
+| "Record a term inline, never batched" | "Record a term at once, never at the end of the session" | `CONTEXT-FORMAT.md`, a heading |
+| "the forcing function against that drift" | "defends against that drift" | `CONTEXT-FORMAT.md` |
+| "The skill infers" | "The session works out" | `CONTEXT-FORMAT.md` |
+| "ADR placement — a grove note" | "ADR-FORMAT — when and where to record a decision" | `ADR-FORMAT.md`, the title |
+| "what keeps the set honest" | "what keeps the set current" | `ADR-FORMAT.md` |
+| "Retiring research into the set" | "Bringing a research finding into the set" | `ADR-FORMAT.md`, a heading |
+| "the VCS" | "the version control system" | `ADR-FORMAT.md` and `SPEC-FORMAT.md` |
+| "grill → spec, review & agree → decompose → execute" | a numbered list of the four kinds of session | `SPEC-FORMAT.md` |
+| "grilling" and "a grilling move" | "the full interview" and "a question of the interview" | `SPEC-FORMAT.md` |
+| "the `requirements` leaf upstream" | "the `requirements` leaf before the `design` leaf" | `SPEC-FORMAT.md` |
+| "the gloss" | "the short explanation" | `SPEC-FORMAT.md` |
+
+The cleanup removed two passages of design history that the agent does not
+act on. One told why the columns of the kind table have possessive headings.
+The other named "the removed step suffix". The test for a convention stays.
+
+Each file now opens with what it covers, and it explains the Grove names that
+it uses first. They include a leaf, a node, the driver, a composed shape, a
+stem, a pack, a family, provider evidence and the brief chain. They also
+include process scaffolding, promotion, a canonical term, a context, an ADR,
+a grove and a seam. Each cited constraint now carries its name.
+
+The cleanup kept "node species", "fog-or-ticket test" and "canonical term",
+because rows or tests pin them. Each has a plain explanation beside it. It
+kept "task-tree-scheme §5", with a sentence that names Grove's architecture
+document. The provenance comment of `CONTEXT-FORMAT.md` now says that
+`grilling.md` is `interview.md`.
+
+### Pinned wording
+
+Every phrase that a row of `rules.tsv` pins in these files is unchanged. So
+is each phrase that a Rust test pins, with its case and its markup. A scan
+took every quoted literal from the repository's code, scripts and data. It
+compared case and whitespace loosely, and it reports no phrase that the five
+files lost. The kind table keeps its four columns, which a test reads.
 
 ## The documents
 

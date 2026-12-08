@@ -204,3 +204,12 @@ hand only after a tree command refuses a malformed tree, in
 So the choice is between a new command and a written rule for a rename by
 hand. A new command would check the name that it writes. A rename by hand can
 leave a malformed name, and then each tree command refuses.
+
+## The format part of `grove`
+
+The cleanup of `spine-formats-k97` adds no proposal. It settled each
+observation of the two earlier reviews as a reading of the snapshot text. In
+each case the file's own words, a related file or the upstream source support
+one reading. The record of `grove`, in "Readings that the cleanup settled" of
+"The formats", lists each reading, so the review can challenge it. A reading
+that the review rejects becomes a proposal for the sitting.

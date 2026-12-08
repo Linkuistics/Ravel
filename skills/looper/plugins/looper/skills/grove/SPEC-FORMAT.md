@@ -3,15 +3,20 @@
 # SPEC-FORMAT — the spec
 
 A **spec** is the design of one area of the system. It is written for people,
-and a team can share it. It sits in this flow: grill (`requirements`) → spec,
-review & agree (`design`) → decompose (`planning`) → execute (`impl`).
+and a team can share it. It sits in this flow of Grove's kinds of session:
+
+1. A `requirements` session holds the full interview with the human.
+2. A `design` session writes the spec. The spec is reviewed and agreed.
+3. A `planning` session splits the work into tasks.
+4. `impl` sessions do the tasks.
 
 ## When one is written
 
 A `design` task writes a spec at a **genuine agreement point**, and nowhere
 else. That is the point where a human approves the design's shape, before
-decomposition turns it into `impl` leaves. **Most increments write none**
-(constraint 4). If nobody has to agree to anything before the work is cut up,
+decomposition turns it into `impl` leaves. **Most increments write none**.
+That follows constraint 4 of `SKILL.md`: an artifact is created only when it
+earns its place. If nobody has to agree to anything before the work is cut up,
 there is no agreement point. The design then belongs in the node's brief.
 
 ## The set is current-state
@@ -26,10 +31,11 @@ set in place:
 - Delete a spec that no longer describes anything.
 
 Never date or number the filename, and never append a superseding spec. The
-artifacts hold the present, and the VCS holds the past (constraint 1).
+artifacts hold the present, and the version control system holds the past.
+That is constraint 1 of `SKILL.md`, "Artifacts, not state".
 
 **The membership test.** *Would a session on an unrelated future grove need to
-read this?*
+read this?* A grove is one workstream with its own task tree under `.grove/`.
 
 - **Yes** → it is a spec. It outlives the grove that wrote it.
 - **No** → it is a brief. Work-orders, keep/delete tables, and "the input
@@ -43,7 +49,7 @@ that neither binds.
 ## Suggested shape
 
 This shape is a guide, not a schema (constraint 3). Include a section only when
-it is worth its cost.
+it is worth its cost. The example is complete.
 
 ```markdown
 # <slug>
@@ -95,11 +101,11 @@ says *where it is tested*.
 
 ## Three rules
 
-**Synthesise. Never re-interview.** The grilling *is* the interview, and it
-already happened, in the `requirements` leaf upstream. A spec synthesises that
-leaf's running decision log and the understanding of the codebase that it
-built. A session that writes a spec by asking the questions again is running
-grilling twice.
+**Synthesise. Never re-interview.** The full interview of the `requirements`
+session *is* the interview, and it already happened, in the `requirements`
+leaf before the `design` leaf. A spec synthesises that leaf's running decision
+log and the understanding of the codebase that it built. A session that writes
+a spec by asking the questions again runs the full interview twice.
 
 **Behavioural, not procedural.** Describe interfaces, types and behavioural
 contracts. Write no file paths, no line numbers and no code, because they go
@@ -116,9 +122,11 @@ throughout. Respect the ADRs in the area that you change.
 
 ## Test seams
 
+A seam is a place where a test can replace behaviour without an edit to the code
+under test.
 Sketch the seams that the feature will be tested through. Then **check with the
-human that they match expectations**. That check is a grilling move, made
-before the spec is written, not after. Three rules govern the seams:
+human that they match expectations**. That check is a question of the
+interview, made before the spec is written, not after. Three rules govern the seams:
 
 - Prefer existing seams to new ones.
 - Propose any new seam at the highest point you can.
@@ -126,7 +134,8 @@ before the spec is written, not after. Three rules govern the seams:
 
 **Those three rules are grove's own and bind without the `codebase-design`
 skill.** That skill goes deeper into what a seam *is* and how to judge one.
-`references/grove.md` holds the gloss that applies when the skill is absent.
+`references/grove.md` holds the short explanation that applies when the skill
+is absent.
 
 An increment can cover code that will be tested and still write **no** spec.
 That is the common case. Then record the agreed seams in the node's brief
