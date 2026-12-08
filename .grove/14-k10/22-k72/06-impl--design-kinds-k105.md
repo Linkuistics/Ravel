@@ -41,3 +41,6 @@ cleanup protocol in the corpus-review brief.
 
 - The original of `visual-design-discussion` is at `50056e43`, not at the
   DesignSkills snapshot.
+- `core-rules-move` puts no rule into these skills. `looper-changes` adds the
+  loads of `grove-design` of the new general skills of the communication and
+  process folders. The record of `grove-design` describes those loads.

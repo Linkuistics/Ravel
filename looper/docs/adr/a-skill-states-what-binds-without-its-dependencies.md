@@ -16,7 +16,11 @@ absent.
 
 **A directed load is a required dependency, not a citation.** A `grove-<kind>`
 skill directs a load of the `grove` spine. A member of a family whose kinds all
-ship in one external pack also directs a load of its family skill. The session
+ship in one external pack also directs a load of its family skill. A Grove
+skill that a rule of a general skill binds directs a load of that general
+skill, by [skills are layered by
+subject](../../../docs/adr/skills-are-layered-by-subject.md). This holds for
+the spine and core's kinds too. The session
 cannot do its work without a skill that it must load, so no fallback can state
 what binds instead.
 
@@ -41,9 +45,19 @@ deferring sentence names the grove file that holds the part that binds.
 A citation that leaves this unstated is the silent dependency, whichever way
 the decision went.
 
+**A general rule is loaded, not stated locally.** The question above applies
+only to a rule of Grove's machinery. A rule whose subject is communication or
+a project record lives in a general skill of the communication or process
+folder. Grove does not state it locally. Each Grove skill that the rule binds
+directs a load of that skill instead. So the rule is a required dependency,
+never a citation.
+
+The ADR when-to-write test is one such rule. It moves to the
+process folder, and each kind that writes decision records loads it there.
+
 **The local statement is the rule, never a summary of the skill.** Grove owns
-its ADR when-to-write test, its seam-selection rules and its commit boundary,
-because each one changes what a session *writes*. It owns none of the reasoning
+its seam-selection rules and its commit boundary, because each one changes
+what a session *writes*. It owns none of the reasoning
 behind them. A fallback that taught what the skill teaches would make the plugin
 pointless and double the surface that can drift. This record is as much about
 that failure as about the silent dependency.
@@ -85,6 +99,9 @@ state, and it caused a measured defect, not a hypothetical one. The ADR
 when-to-write test was only cited, so grove had no limit of its own. The corpus
 held an OR-form paraphrase of the plugin's AND test for as long as nothing local
 contradicted it. A cited test is no test.
+
+A directed load of a general skill is not that state. The load is required, so the rule is present wherever the
+kind runs.
 
 The registry of `crates/grove/tests/plugin_fallback.rs` lists core's citations
 and the decision for each. It asserts both halves over core's shipped skill set.

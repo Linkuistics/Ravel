@@ -34,3 +34,10 @@ the cleanup protocol in the corpus-review brief.
 - The folder's checks and the root `check` pass.
 - As the last act of the work, the review is cut with `leaf-insert` on the
   next sibling entry.
+
+## Notes
+
+- By the design of `core-rules-move`, `decision-records` moves to the process
+  folder at this folder's sitting. It merges there with Grove's format of
+  decision records. Write that move as a proposal.
+  `docs/adr/skills-are-layered-by-subject.md` states the design.

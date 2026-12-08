@@ -24,3 +24,12 @@ the cleanup protocol in the corpus-review brief.
 - Group the proposals by skill. For each one, give the original text, the
   proposed text, the reason and the axis, as the cleanup wrote them.
 - Ask about one decision at a time where decisions depend on each other.
+- `core-rules-move` assigns issue 8's four suggestions for the moved rules
+  here. They are plain charters, plain diagrams, a checklist of the exchange
+  rules, and the restatement asked with the choice. The charter rule has no
+  text today, so the owner decides whether to write it.
+- `core-rules-move` also assigns the names of the new general skills here.
+  Three are in the communication folder, and the others are in the process
+  folder. A new name changes the product, so put each name to the owner.
+- A moved rule that would become always-on reaches every session of the
+  regression screen. Put that cost with any such proposal.

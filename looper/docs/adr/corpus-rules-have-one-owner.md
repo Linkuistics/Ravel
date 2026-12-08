@@ -1,7 +1,11 @@
 # Every normative rule has one owner
 
-A rule in the methodology is filed by **when a session meets it**, not by what
-it is about. The register that holds the rules is the methodology's set of skill
+A rule first passes the layer test of [skills are layered by
+subject](../../../docs/adr/skills-are-layered-by-subject.md). Inside Grove's
+skills, a rule is filed by **when a session meets it**, not by what it is
+about.
+
+The register that holds the rules is the methodology's set of skill
 packs. Core's `grove` plugin has the shared **spine** skill and the kind skills
 of core. An external pack has its own `grove-<kind>` skills. It also has a
 family skill for each family whose kinds only that pack ships. Until
@@ -9,6 +13,15 @@ family skill for each family whose kinds only that pack ships. Until
 
 Neither that move nor the move of a family to an external pack changed the
 function below. Each move changed only the names of its outputs.
+
+**The layer test comes first.** Would the rule still bind a session that runs
+no Grove task? If so, the rule leaves Grove's skills.
+
+A rule about
+communicating with a person goes to a general skill of the communication
+folder. A rule about a project record goes to a general skill of the process
+folder. When a rule has both subjects, communication wins. Every other rule
+stays in Grove's skills, and the function below places it.
 
 Each rule records two facts. `Bound(R)` is the set of session kinds that must
 obey it. `Occasion(R)` is a **non-empty set** of moments at which it applies.
@@ -35,6 +48,12 @@ the first match wins:
 
 No other file states R. The order **is** the tie-break: a rule with two
 plausible homes has exactly one, and the rule that fires first decides it.
+
+**The layer test is one question, not a topic.** Filing by topic fails
+because a rule has several topics, as the next section shows. The layer test
+asks one yes-or-no question first, and only two subjects follow it. So a rule
+still has exactly one home, and the order of the two subjects decides a rule
+that has both.
 
 **`Occasion` is a set because real rules cross moments.** A session hands a
 question back to a human at Execute, at Retire and at Finish. A record of only
@@ -181,6 +200,13 @@ with a dishonest one. Nothing detects that, and nothing claims to.
 
 ## Considered options
 
+- **Place a general rule by the kinds that it binds today.** The rules for
+  the exchange bound only requirements and design sessions. So the first
+  design of their move put them in a family skill of the requirements folder.
+  It is rejected because the current reach is an accident of who wrote the
+  rule. A rule about asking a person binds every session that asks one,
+  inside Grove or outside it. Reopen it if a delivery route cannot give a
+  Grove session a general skill.
 - **Keep each family file in the spine, also for a family whose kinds all ship
   in one external pack.** It is rejected because the pack's kinds would then
   depend on core for their own family's rules. A change of the family would need

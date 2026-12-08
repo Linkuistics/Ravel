@@ -1,17 +1,15 @@
-# spine-documents-k98
+# spine-formats-k97
 
 ## Goal
 
-Clean up the document part of the skill `grove`. Follow the cleanup protocol
-in the corpus-review brief.
+Clean up the format part of the skill `grove`. Follow the cleanup protocol in
+the corpus-review brief.
 
 ## Context
 
 - The files that this leaf covers:
-  - `DOCUMENT-CONTRACT-FORMAT.md` and `FIGURE-FORMAT.md`
-  - `references/house-style.md`, `references/documentation-toolchain.md` and
-    `references/grove.md`
-  - `references/review.md` and `references/integrate-review.md`
+  - `TASK-FORMAT.md`, `BRIEF-FORMAT.md` and `CONTEXT-FORMAT.md`
+  - `ADR-FORMAT.md` and `SPEC-FORMAT.md`
 - The original text is at the snapshot commit `d6f362ff`, under
   `looper/plugins/grove/skills/grove/`.
 - The shared instructions of the clarity reviewer, from
@@ -33,11 +31,14 @@ in the corpus-review brief.
   covers.
 - The edits that are not substantive are made, and each substantive change is
   a proposal in the folder's `proposals.md`.
-- The record of `grove` is complete.
 - The folder's checks and the root `check` pass.
 - As the last act of the work, the review is cut with `leaf-insert` on the
   next sibling entry.
 
 ## Notes
 
-- `FIGURE-FORMAT.md` holds the figure rule that `core-rules-move` moves.
+- The design of `core-rules-move` moves `ADR-FORMAT.md`, `SPEC-FORMAT.md` and
+  `CONTEXT-FORMAT.md` to the process folder. `TASK-FORMAT.md` and
+  `BRIEF-FORMAT.md` stay, and they take lower-case names. Mark in the record
+  what moves. `docs/adr/skills-are-layered-by-subject.md` and
+  `docs/adr/project-data-has-one-naming-grammar.md` state the design.

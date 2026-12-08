@@ -1,15 +1,16 @@
-# spine-formats-k97
+# spine-loop-k95
 
 ## Goal
 
-Clean up the format part of the skill `grove`. Follow the cleanup protocol in
+Clean up the loop part of the skill `grove`. Follow the cleanup protocol in
 the corpus-review brief.
 
 ## Context
 
 - The files that this leaf covers:
-  - `TASK-FORMAT.md`, `BRIEF-FORMAT.md` and `CONTEXT-FORMAT.md`
-  - `ADR-FORMAT.md` and `SPEC-FORMAT.md`
+  - `SKILL.md`
+  - `references/bootstrap.md`, `references/driver.md` and
+    `references/execute.md`
 - The original text is at the snapshot commit `d6f362ff`, under
   `looper/plugins/grove/skills/grove/`.
 - The shared instructions of the clarity reviewer, from
@@ -34,3 +35,13 @@ the corpus-review brief.
 - The folder's checks and the root `check` pass.
 - As the last act of the work, the review is cut with `leaf-insert` on the
   next sibling entry.
+
+## Notes
+
+- `references/execute.md` holds the exchange and teaching rules. The design
+  of `core-rules-move` moves three of its parts to the communication folder.
+  They are the general part of *Handing a question back to a human*, the
+  exchange section and *Teaching the reader*. The handoff that keeps a
+  blocked leaf live stays. Mark that boundary in the record.
+  `docs/adr/skills-are-layered-by-subject.md` states the design.
+- Start the record of `grove` with a section for each of the four parts.

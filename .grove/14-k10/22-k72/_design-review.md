@@ -46,3 +46,5 @@ Each cleanup leaf inserts its review before the sitting.
   the review's rules when it revises the skill.
 - When the rule move put rules into a skill of this folder, that skill's
   cleanup covers them.
+- The rule move puts no rule into this folder. `decision-records` leaves it
+  for the process folder, by `docs/adr/skills-are-layered-by-subject.md`.

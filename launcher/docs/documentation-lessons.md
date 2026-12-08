@@ -2813,6 +2813,36 @@ disagreement of the judges is open". `harness_test.py` checks both lines.
 **Check:** After a settlement, read the report's summary of the dispute. Each
 settled item appears with both positions, and no sentence calls it agreement.
 
+### L141. Name the rule that produced the options, so the person can reject it
+
+A question can hide the rule that chose its options. The first question of
+the rule move put three homes for the rules on asking a person to decide.
+Grove's placement record produced them, because it places a rule by the
+session kinds that the rule binds today. The question did not name that rule.
+The owner chose a home, and then rejected the rule after reading the summary.
+The decision reopened, and five more questions followed.
+
+So when a recorded rule produces the options, state the rule in plain words in
+the question. The person can then reject the rule, and not only pick an
+option. This is [L138](#l138-ask-for-a-general-rule-before-the-options-that-it-would-decide)
+one step further: the general rule existed, but the person did not hold it.
+
+**Source:** Owner, `core-rules-move-k94`, on 2026-12-07:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> Are requirements the only time that you need to interact with the user? I
+> would have have thought that interaction, communication, diagrams, language
+> etc are more fundamental than a particular task, and more fundamental in
+> some sense even than grove.
+<!-- tc: on -->
+
+**Ravel application:** `docs/adr/skills-are-layered-by-subject.md` places a
+rule by its subject. `looper/docs/adr/corpus-rules-have-one-owner.md` gained a
+layer test before its function.
+
+**Check:** Before a question with options, find the rule that produced them.
+Name it in the question, and accept a rejection of the rule as an answer.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

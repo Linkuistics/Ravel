@@ -1,16 +1,17 @@
-# spine-loop-k95
+# spine-documents-k98
 
 ## Goal
 
-Clean up the loop part of the skill `grove`. Follow the cleanup protocol in
-the corpus-review brief.
+Clean up the document part of the skill `grove`. Follow the cleanup protocol
+in the corpus-review brief.
 
 ## Context
 
 - The files that this leaf covers:
-  - `SKILL.md`
-  - `references/bootstrap.md`, `references/driver.md` and
-    `references/execute.md`
+  - `DOCUMENT-CONTRACT-FORMAT.md` and `FIGURE-FORMAT.md`
+  - `references/house-style.md`, `references/documentation-toolchain.md` and
+    `references/grove.md`
+  - `references/review.md` and `references/integrate-review.md`
 - The original text is at the snapshot commit `d6f362ff`, under
   `looper/plugins/grove/skills/grove/`.
 - The shared instructions of the clarity reviewer, from
@@ -32,12 +33,16 @@ the corpus-review brief.
   covers.
 - The edits that are not substantive are made, and each substantive change is
   a proposal in the folder's `proposals.md`.
+- The record of `grove` is complete.
 - The folder's checks and the root `check` pass.
 - As the last act of the work, the review is cut with `leaf-insert` on the
   next sibling entry.
 
 ## Notes
 
-- `references/execute.md` holds the exchange and teaching rules. Mark in the
-  record which of them `core-rules-move` moves.
-- Start the record of `grove` with a section for each of the four parts.
+- The design of `core-rules-move` moves `FIGURE-FORMAT.md`,
+  `DOCUMENT-CONTRACT-FORMAT.md`, `references/house-style.md` and
+  `references/documentation-toolchain.md` to the communication folder. It
+  moves the table of record locations in `references/grove.md` to the process
+  folder. Mark in the record what moves.
+  `docs/adr/skills-are-layered-by-subject.md` states the design.

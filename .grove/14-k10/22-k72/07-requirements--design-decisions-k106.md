@@ -24,3 +24,8 @@ the cleanup protocol in the corpus-review brief.
 - Group the proposals by skill. For each one, give the original text, the
   proposed text, the reason and the axis, as the cleanup wrote them.
 - Ask about one decision at a time where decisions depend on each other.
+- `core-rules-move` assigns two decisions here. One is the move of
+  `decision-records` to the process folder, and its merge with Grove's format
+  of decision records. The other is the general skill for design and
+  implementation that holds the policy of
+  `docs/adr/project-data-has-one-naming-grammar.md`.
