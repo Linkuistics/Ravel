@@ -2843,6 +2843,28 @@ layer test before its function.
 **Check:** Before a question with options, find the rule that produced them.
 Name it in the question, and accept a rejection of the rule as an answer.
 
+### L142. Check each relative link of a file that moved
+
+A relative link counts its steps from the file that holds it. When the file
+moves to another depth, each link that leaves its own directory reaches a
+different place. No error appears in the file, and a check that reads the
+rules does not open the links. `configure-grove` had four links to Grove's
+docs and assets. After the move from Grove's repository into `skills/looper/`,
+each climbed to the wrong root and reached nothing.
+
+So after a move, list every relative link that leaves the moved directory, and
+open each target and anchor. This is [L39](#l39-check-actual-link-destinations-and-image-loading)
+applied to a move: a link that worked before the move proves nothing after it.
+
+**Source:** Session evidence, `looper-kinds-k99`, on 2026-12-09. The cleanup
+resolved each link of the skill from its new place.
+
+**Ravel application:** The four links of `configure-grove` now climb to the
+repository root and enter `looper/`. The record of the skill lists them.
+
+**Check:** For each moved file, resolve each relative link from the file's new
+directory. Each target and each anchor exists.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
