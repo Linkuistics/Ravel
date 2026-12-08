@@ -1,4 +1,4 @@
-<!-- bundled in grove from mattpocock/skills@b8be62ffacb0118fa3eaa29a0923c87c8c11985c
+<!-- adapted in grove from mattpocock/skills@b8be62ffacb0118fa3eaa29a0923c87c8c11985c
      — MIT licensed; see LICENSES/mattpocock-skills.LICENSE. Deliberately NOT
      re-synced to upstream's later trim (which removed the example-dialogue,
      relationships, and flagged-ambiguities rules) — grove keeps the richer
@@ -17,28 +17,33 @@
 
 ## Record a term inline, never batched
 
-The acute failure mode of multi-session work is terminology drift: a later
-session, with no memory of an earlier one, reinvents a term under a new name or
-reuses the words with a shifted meaning. `CONTEXT.md` is the forcing function
-against that, and it works only if it is written **as terms are resolved**.
+Work that spans many sessions fails most often through terminology drift. A
+later session has no memory of an earlier one. So it invents a new name for a
+term, or it uses the old words with a changed meaning. `CONTEXT.md` is the
+forcing function against that drift. It works only if a session writes each
+term down **as the term is resolved**.
 
-When a term is resolved, write it into `CONTEXT.md` right there. Never batch a
-session's terms for the end — a term resolved and not written down is a term the
-next session re-resolves differently, which is the drift itself.
+When a term is resolved, write it into `CONTEXT.md` at once. Never batch a
+session's terms for the end. If a session resolves a term and does not write it
+down, the next session resolves the term again, in a different way. That
+difference is the drift itself.
 
 ## Keeping the language sharp
 
-The glossary is only worth its forcing function if the words going into it are
-challenged as they are used. Three moves, whenever a term is in play:
+The glossary works as a forcing function only if the session challenges each
+word as it is used, before the word goes into the glossary. Whenever a term is
+in use, make these three moves:
 
-- **Challenge a term that conflicts with the glossary**, immediately: "your
-  glossary defines *cancellation* as X, but you seem to mean Y — which is it?"
-- **Propose a precise canonical term for a fuzzy one.** "You're saying *account*
-  — do you mean the Customer or the User? Those are different things."
-- **Cross-check a stated behaviour against the code.** When someone states how
-  something works, check whether the code agrees, and surface the contradiction
-  if it does not: "your code cancels entire Orders, but you just said partial
-  cancellation is possible — which is right?"
+- **Challenge a term that conflicts with the glossary**, at once. For example:
+  "Your glossary defines *cancellation* as X, but you seem to mean Y. Which is
+  it?"
+- **Propose a precise canonical term for a fuzzy one.** For example: "You are
+  saying *account*. Do you mean the Customer or the User? Those are different
+  things."
+- **Check a stated behaviour against the code.** When someone states how
+  something works, check whether the code agrees. If it does not agree, state
+  the contradiction. For example: "Your code cancels entire Orders, but you
+  just said that partial cancellation is possible. Which is right?"
 
 ## Structure
 
@@ -64,21 +69,37 @@ _Avoid_: Client, buyer, account
 
 ## Rules
 
-- **Be opinionated.** When multiple words exist for the same concept, pick the best one and list the others as aliases to avoid.
-- **Flag conflicts explicitly.** If a term is used ambiguously, call it out in "Flagged ambiguities" with a clear resolution.
-- **Keep definitions tight.** One or two sentences max. Define what it IS, not what it does.
-- **It is a glossary and nothing else.** No implementation detail, no design, no scratch pad — `CONTEXT.md` is not a spec, and a decision that wants a home has `docs/adr/` or `docs/specs/`.
-- **Use the glossary's own terms inside definitions.** Once a term is in the glossary, prefer it everywhere — including inside other definitions. This is what makes complex terms easier to grasp on a later read.
-- **Show relationships.** Use bold term names and express cardinality where obvious.
-- **Only include terms specific to this project's context.** General programming concepts (timeouts, error types, utility patterns) don't belong even if the project uses them extensively. Before adding a term, ask: is this a concept unique to this context, or a general programming concept? Only the former belongs.
-- **Group terms under subheadings** when natural clusters emerge. If all terms belong to a single cohesive area, a flat list is fine.
-- **Write an example dialogue.** A conversation between a dev and a domain expert that demonstrates how the terms interact naturally and clarifies boundaries between related concepts.
+- **Be opinionated.** When several words exist for the same concept, choose the
+  best one. List the others as aliases to avoid.
+- **Flag conflicts explicitly.** If a term has more than one meaning in use,
+  record it under "Flagged ambiguities", with a clear resolution.
+- **Keep definitions tight.** Use one or two sentences at most. Define what the
+  term *is*, not what it does.
+- **It is a glossary and nothing else.** It holds no implementation detail, no
+  design and no scratch notes. `CONTEXT.md` is not a spec. A decision that
+  needs a place to live goes in `docs/adr/` or `docs/specs/`.
+- **Use the glossary's own terms inside definitions.** Once a term is in the
+  glossary, use it everywhere, also inside other definitions. That makes
+  complex terms easier to understand on a later read.
+- **Show relationships.** Put the term names in bold. State the cardinality
+  where it is obvious.
+- **Include only the terms specific to this project's context.** General
+  programming concepts, such as timeouts, error types and utility patterns, do
+  not belong. That holds even when the project uses them a lot. Before you add
+  a term, ask whether it is unique to this context or a general programming
+  concept. Only a concept unique to this context belongs.
+- **Group terms under subheadings** when natural groups appear. If all terms
+  belong to one cohesive area, a flat list is enough.
+- **Write an example dialogue.** It is a conversation between a developer and a
+  domain expert. It shows how the terms work together, and it makes clear the
+  boundaries between related concepts.
 
-## Single vs multi-context repos
+## Single-context and multi-context repos
 
-**Single context (most repos):** One `CONTEXT.md` at the repo root.
+**A single context (most repos):** one `CONTEXT.md` at the repo root.
 
-**Multiple contexts:** A `CONTEXT-MAP.md` at the repo root lists the contexts, where they live, and how they relate to each other:
+**Multiple contexts:** a `CONTEXT-MAP.md` at the repo root lists the contexts,
+where they live, and how they relate to each other:
 
 ```md
 # Context Map
@@ -98,8 +119,10 @@ _Avoid_: Client, buyer, account
 
 The skill infers which structure applies:
 
-- If `CONTEXT-MAP.md` exists, read it to find contexts
-- If only a root `CONTEXT.md` exists, single context
-- If neither exists, create a root `CONTEXT.md` lazily when the first term is resolved
+- If `CONTEXT-MAP.md` exists, read it to find the contexts.
+- If only a root `CONTEXT.md` exists, the repo has a single context.
+- If neither exists, create a root `CONTEXT.md` when the first term is
+  resolved, and not before.
 
-When multiple contexts exist, infer which one the current topic relates to. If unclear, ask.
+When several contexts exist, infer which one the current topic relates to. If
+that is unclear, ask.
