@@ -34,3 +34,11 @@ the corpus-review brief.
 - The folder's checks and the root `check` pass.
 - As the last act of the work, the review is cut with `leaf-insert` on the
   next sibling entry.
+
+## Notes
+
+- The review of the loop part, commit `7b93c0ff`, gives observations for this
+  cleanup under "spine-growth-k96". They cover the first pass of a series, a
+  prune after a filed issue, the repair of invalid provider evidence, and the
+  scope of "Retire writes everything". Assess each one in this cleanup.
+  `spine-loop-k167` did not repair them.

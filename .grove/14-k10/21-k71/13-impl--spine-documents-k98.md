@@ -54,3 +54,8 @@ in the corpus-review brief.
   is declared, and the cut of a reader checkpoint. They stay in
   `references/decompose.md`. The section "The rule move, row by row" of the
   node brief names each split. Mark both parts in the record.
+- The review of the loop part, commit `7b93c0ff`, gives observations for this
+  cleanup under "spine-documents-k98". They cover the inventory of artifacts,
+  the status of `references/documentation-toolchain.md`, and three marks of
+  clarity. Assess each one in this cleanup. `spine-loop-k167` did not repair
+  them.

@@ -117,8 +117,7 @@ the effect is the same.
 
 **Original text.** `grove/SKILL.md`, the second of the seven constraints.
 
-> 2. **Read, don't run.** A session bootstraps by *reading markdown*. Its
->    first step is to read Markdown files.
+> 2. **Read, don't run.** A session bootstraps by *reading markdown*.
 
 **Proposed text.**
 

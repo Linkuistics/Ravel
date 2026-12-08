@@ -11,10 +11,14 @@ before the session exists. The pick is the first live leaf in a depth-first
 The walk visits the positioned children of each directory in the order of
 their number prefix. When it meets a node directory, it walks that directory
 whole before it goes on to the next child. It skips node files, terminal leaves
-(`DONE` and `ABANDONED` alike) and foreign files, which are files outside the
-grammar of the tree. A `finish` leaf belongs to the driver. The walk passes
-over it while any ordinary work is live. The `finish` leaf becomes eligible
-once it is the only live leaf.
+(`DONE` and `ABANDONED` alike) and foreign files. A `finish` leaf belongs to
+the driver. The walk passes over it while any ordinary work is live. The
+`finish` leaf becomes eligible once it is the only live leaf.
+
+The first character of a foreign file's name is neither a digit nor an
+underscore, as in a README file. A name whose first character is a digit or an
+underscore, but which breaks the grammar, is not foreign. It is malformed, and
+it stops every tree operation, as `TASK-FORMAT.md` states.
 
 Nothing else changes the walk: no priority, no grouping, and no set of leaves
 that must finish before the walk considers another. The driver hands you the

@@ -158,19 +158,40 @@ flags or of a scratch file is enough, and it costs one command. Until you have
 seen it fail, a control and the broken instrument it was guarding against are
 the same observation.
 
+To see a control fail is to see it return dirty on such a subject. For example,
+take the claim that no file under `docs/` still names a retired command,
+`grove-old`:
+
+- **The clean read.** `rg -n --hidden 'grove-old' docs/` finds no match.
+- **The positive control.** `rg -n --hidden 'grove-llm' docs/` must find a
+  match, because `docs/` still names that command.
+- **The cross-tree control.** `rg -n --hidden 'grove-old' changelog/` must
+  find a match, because the changelog records the removal.
+- **The deliberate defect.** A scratch copy of one file of `docs/` gets the
+  added line `grove-old`. The command of the clean read, run on that copy,
+  must report that line.
+
+The deliberate defect is a mutation of a scratch file. It shows that the
+command and the flags that the controls share can return dirty on a subject
+that you know is wrong.
+
 **Enumerate, then classify. Do not sweep a pattern list.** A list of patterns is
 complete only as far as the list. To re-run it with a longer list moves the leak
 instead of closing it. Extract *every* candidate token from the whole surface,
 and then classify each one. That method is complete by construction, and it
 finds the related class of cases that nobody thought to list.
 
+The claim decides what a candidate token is. For the claim that a module is
+gone, a candidate is each token shaped like a module name, in every tree.
+Classify each candidate against the modules that exist on disk.
+
 **The sweep's scope is the claim's scope.** Three narrowings happen without
 anyone deciding to narrow anything. Each one was accepted as *done*, and then it
 leaked:
 
 - **Grep the claim, not a file list.** A file list is written *before* the work
-  and goes stale. The claim cannot go stale, because the claim *is* what went
-  stale.
+  and goes stale. The claim names the stale thing itself, so a search for what
+  the claim names finds that thing in any file.
 - **A path scope goes stale the same way.** It can never reach the files that
   are in **no** tree at all, such as a root manifest or a dotfile.
 - **A finding against a *section* does not reach the summary layer.** A summary

@@ -45,3 +45,8 @@ the corpus-review brief.
 - Several rules of the moving formats hold a Grove operation too. The section
   "The rule move, row by row" of the node brief names each split and the Grove
   owner of the part that stays. Mark both parts in the record.
+- The review of the loop part, commit `7b93c0ff`, gives observations for this
+  cleanup under "spine-formats-k97". They cover "On the horizon", a session at
+  the cap, the scope of `TASK-FORMAT.md` and `CONTEXT-FORMAT.md`, and the
+  pointers to a "Retire" heading. Assess each one in this cleanup.
+  `spine-loop-k167` did not repair them.

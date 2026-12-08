@@ -157,17 +157,73 @@ holds.
   waits. When the answer comes, it records the decision and completes the
   work, then retires, commits and ends as usual. An explicit request from the
   human to stop goes through the launch contract's stop procedure.
-- **Apply the exchange rules** in a `requirements` or `design` session. A
-  question defines or asks about each term that its trade-off needs. The
-  exception is a term that the exchange explained, or that the human showed
-  they know. It
-  states the problem and its cost before any option. At an agreement point,
-  it asks the human to restate the decision and records the restatement
-  beside the answer. The prose follows the house style and the teaching
-  rules, on every surface that the human decides from.
+- **Apply the exchange rules** in a `requirements` or `design` session. They
+  bind each question that the session hands to the human:
+  <!-- tc: depart synonym-rotation because "confirming" is the word of the rule that this item records, and "check" names another act in this record -->
+  - Before a trade-off that depends on a term or a domain fact, the question
+    defines it or asks about it. The exception is a term that the exchange
+    already explained, or that the human showed they know. The human shows
+    it by stating it, by reasoning with it correctly, or by confirming it as
+    the exchange stated it. The evidence can come from the exchange or from
+    the human's own writing that the session read.
+  - Using, quoting or asking about a term is not that evidence. A doubt that
+    the human voices about a meaning outweighs any earlier explanation or
+    evidence.
+  - The question states the problem and its cost before any option.
+  - An agreement point is a spec or a decision that meets the bar of an ADR.
+    There the session asks the human to restate the decision in their own
+    words. It records the restatement beside the human's answer.
+  - A view drawn for the exchange meets `FIGURE-FORMAT.md`. The prose follows
+    the points of the house style wherever their form occurs.
+  - The prose follows the teaching rules, with the human as the reader.
+  - The session keeps a name that the human used for an entity, even when
+    the human has not shown that they know what it names. Where the project
+    uses that name for another entity, the question says which one it means.
+  - A question reasons with plain names. An identifier, code or file name,
+    the human's own included, follows the plain statement of what it names.
+    It appears only as a pointer, where the human needs to find the thing.
+  - Where a name or a notation is itself the decision, the candidates follow
+    the plain statement of what they express.
+  - The rules reach every part that the human decides from. That is the
+    message, the question's header, each option's label and description, and
+    the text of any view drawn for it.
 - **Apply the teaching rules** in `draft`, `copy-edit` and the exchange of a
   `requirements` or `design` session. Each rule binds within the stage's
   charter, and a rule marked for one editorial stage binds that stage alone.
+  The mark does not remove the rule from an exchange. `draft` writes what the
+  text teaches. `copy-edit` repairs how the sentences carry that teaching,
+  and it sends missing teaching back to `draft`. The rules are these:
+  - Teach the subject model and the reader's task before the notation,
+    identifiers or codes that express them.
+  - Before an abstract label, establish who acts, on what, with what
+    consequence, and whose viewpoint a relative term takes. After any
+    passage, the reader can say who acts, what they do and what follows. A
+    synonym for an abstract noun does not close that gap.
+  - Explain the referents, relationships, conditions and consequences that
+    this reader cannot infer, in an example as in running text. Each
+    sentence adds meaning that the reader needs, and none narrates what the
+    reader already read. The need sets the length, and a length limit yields
+    to it. Removing narration never compresses an unfamiliar concept back
+    into jargon.
+  - Teach a distinction or a choice by setting the cases side by side,
+    stating the principle that separates them and naming where the
+    comparison breaks. An analogy states its basis and where it fails.
+  - Text read together uses one name for one entity. A use that collides
+    with a declared term risk is flagged.
+  - `draft` alone: establish the domain before comparing alternatives. Keep
+    the subject, producer and consumer roles apart. Keep what the problem
+    requires apart from what the design chose, with its costs and
+    alternatives. A list of examples implies no property that the list does
+    not establish.
+  - `draft` alone: every normative statement traces to its rule, and a
+    rejected form names the rule that rejects it. An ambiguity in the
+    subject is recorded, not resolved in silence. Added teaching keeps the
+    normative force and the exact restrictions.
+  - `draft` alone: invent no observation. An expected observation is
+    checkable by inspection, and no output appears that no tool produced.
+  - `copy-edit` alone: headings and openings name the subject, its operation
+    and its conditions positively. Every exact prohibition and rejection
+    condition stays recoverable from its rule.
 - **Communicate with the human in connected, explanatory prose.** The reply
   opens with the outcome or the question. It explains what the session tried
   and what it means, and it introduces each technical term in plain words.
@@ -209,7 +265,9 @@ matters.
 
 - The pick is the first live leaf of a depth-first pre-order walk. The walk
   skips node files, terminal leaves and foreign files, and it passes over the
-  `finish` leaf while other work is live.
+  `finish` leaf while other work is live. The first character of a foreign
+  file's name is neither a digit nor an underscore. Another name that breaks
+  the grammar is malformed, and it stops the walk.
 - The driver runs the installed `ravel` for every session. The owner's policy
   in Ravel returns the command. Nothing else routes a session, and the policy
   runs only at a launch. A kind that the policy does not route refuses at its
