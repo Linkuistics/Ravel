@@ -13,9 +13,9 @@ assume one. If you cannot find or read the `grove` skill, follow the launch
 prompt's rule for a missing kind skill.
 
 The five `integrate-review-*` kinds are one family with one procedure, and that
-file is it: the goal, the shared triage, where the findings are read from, what
-each of the five may change, and what is too large for this session. This skill
-states none of it a second time. Everything else — the constraints, the
+file states it. It gives the goal and the shared triage. It says where the
+session reads the findings, what each of the five may change and what is too
+large for this session. This skill states none of it a second time. Everything else — the constraints, the
 bootstrap, and the execute, decompose, retire and commit procedures — is the
 spine's.
 
