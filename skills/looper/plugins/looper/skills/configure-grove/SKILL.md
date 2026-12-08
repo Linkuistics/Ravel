@@ -30,7 +30,7 @@ edit one, and do not expect a converter.
 Run `ravel --version` and `ravel start-session --help` with the PATH of the
 Grove invocation, for the installed contract. Grove admits stable Ravel 2.x from
 2.0.0. Homebrew’s unversioned `ravel` supplies that runtime. Read
-`~/.config/ravel/config.rhai` and its imports; it exports `SCHEMA_VERSION` 4
+`~/.config/ravel/config.rhai` and its imports. It exports `SCHEMA_VERSION` 4
 and defines `select(request, context)`.
 
 Homebrew installs core and the five domain packs with Grove. It links each one
