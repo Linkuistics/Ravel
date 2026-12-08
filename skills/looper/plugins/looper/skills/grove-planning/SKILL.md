@@ -1,6 +1,6 @@
 ---
 name: grove-planning
-description: The `planning` session kind — given the design, grow the tree; find the smallest independently useful working increments before cutting any leaf. Use when a grove mandate names this skill, or when running a `planning` session in a grove working tree.
+description: The `planning` session kind. Given the design, it grows the tree, and it finds the smallest independently useful working increments before it cuts any leaf. Use when a grove mandate names this skill, or when running a `planning` session in a grove working tree.
 harnesses: [any]
 ---
 
@@ -13,57 +13,68 @@ harnesses: [any]
 
 **Load the `grove` skill now.** It is the shared spine and holds everything
 this kind does not own: the constraints, the bootstrap, and the execute,
-decompose, retire and commit procedures. `grove` is the bare skill name. If your
+decompose, retire and commit procedures.
+
+`grove` is the bare skill name. If your
 harness requires a plugin namespace, use the namespace under which `grove` is
 actually installed. Do not assume one. If you cannot find or read the `grove`
-skill, follow the launch prompt's rule for a missing kind skill. What follows is
-`planning`'s, and is stated nowhere else.
+skill, follow the launch prompt's rule for a missing kind skill. What follows
+belongs to `planning`, and no other skill states it.
 
-**planning** (AFK) — given the design, **grow a tree serving a bounded delivery**.
-The only kind with methodological force — the sole branch in the
-loop's Execute step, and the only kind that grows the tree generatively.
+**planning** (AFK): given the design, **grow a tree that serves a bounded
+delivery**. It is the only kind with methodological force. It is the sole
+branch in the loop's Execute step, and the only kind that grows the tree
+generatively.
 
 ## Bound the first useful outcome
 
-State the useful result this grove will deliver and the acceptance that will
-show it works. Match that bar to the requested outcome and its material risks;
-do not turn every imaginable refinement into a completion condition. Necessary
-safety checks and already agreed obligations remain binding. When that bar is
-met and required work is settled, stop expanding the grove and use its normal
-finish procedure. Keep future improvements for a later grove or the project's
-backlog; a possible next increment is not automatically a leaf here.
+State the useful result that this grove will deliver, and the acceptance that
+will show that it works. Match that bar to the requested outcome and its
+material risks. Do not turn every imaginable refinement into a completion
+condition. Necessary safety checks and obligations that the human already
+agreed stay binding. When that bar is met and required work is settled, stop
+expanding the grove. Then use its normal finish procedure.
 
-If the existing charter commits to a broader result, retain its acceptance and
-live remainder until the human explicitly confirms a scope change. A smaller
-first delivery must never silently erase the rest.
-`grove/references/decompose.md` owns the
-admission test for further work and the response to repeated handoffs that leave
-acceptance unchanged.
+Keep future improvements for a later grove or for the project's backlog. A
+possible next increment is not automatically a leaf here.
+
+The existing charter can commit to a broader result. Then keep its
+acceptance and its live remainder until the human explicitly agrees to a scope
+change. A
+smaller first delivery must never erase the rest in silence.
+`grove/references/decompose.md` owns the admission test for further work. It
+also owns the response to repeated handoffs that leave acceptance unchanged.
 
 ## Find the working increments before cutting any leaf
 
-Before slicing a design into leaves, search actively for the **smallest
-independently useful working increments** and order them by dependency. Create a
-separate grove for every obvious stage that leaves the product working and
-delivers useful, verifiable behavior on which its successor can build. Changes
-that **cannot independently leave the product working** stay in the same
-increment even when their code edits lie in different modules.
+Before you slice a design into leaves, search actively for the **smallest
+independently useful working increments**. Then order them by dependency.
+Create a separate grove for every obvious stage that leaves the product
+working. Such a stage delivers useful behaviour, and a check can show that it
+works. Its successor can build on that behaviour. Changes that **cannot
+independently leave the product working** stay in the same increment, even
+when their code edits lie in different modules.
 
-The boundary is product behavior, not code location or one design document's
-scope. Schema expansion, caller migration, lifecycle cutover, cleanup,
-methodology and documentation often form dependency-ordered groves when every
-handoff remains green. A new schema and the only reader that makes it usable do
-not: neither half is a working increment on its own.
+The boundary is product behaviour, not the location of the code or the scope
+of one design document. Schema expansion, caller migration, lifecycle
+cutover, cleanup, methodology and documentation often form groves in
+dependency order, when every handoff leaves the checks passing. A new schema
+and the only reader that makes it usable do not form two groves. Neither half
+is a working increment on its own.
 
 Apply this search to a design from the `decomposition-design` skill as to any
 other design. The search binds whether or not that skill is installed.
 
-Only then cut the current increment into session-sized leaves. Tie each
-prerequisite to the next working behavior and its finite handoff. Before creating
-them, apply the placement test in `grove/references/decompose.md`: work that fits
-one leaf stays inline; separate sessions sharing the existing scope become
-ordered siblings; a new node needs a distinct subgoal, joint completion
-condition and shared context. Record why each proposed node earns another level
-and check the resulting root-to-leaf reading burden. Dependency order alone
-belongs in sibling positions. Write the ordered task files and only the node
-briefs that this test justifies (`BRIEF-FORMAT.md`).
+Only then cut the current increment into leaves of one session each. Tie each
+prerequisite to the next working behaviour and its finite handoff. Before you
+create the leaves, apply the placement test in `grove/references/decompose.md`:
+
+- Work that fits one leaf stays inline.
+- Separate sessions that share the existing scope become ordered siblings.
+- A new node needs a distinct subgoal, a joint completion condition and
+  shared context.
+
+Record why each proposed node earns another level. Then assess the reading
+burden from the root to each leaf. Dependency order alone belongs in sibling
+positions. Write the ordered task files, and only the node briefs that this
+test justifies (`BRIEF-FORMAT.md`).
