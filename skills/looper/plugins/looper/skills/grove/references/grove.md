@@ -1,55 +1,58 @@
-<!-- tc: pending because the conversion has not reached this part of the document -->
-
 ## The four artifacts, and which of them outlive the grove
 
-A grove's output lands in four artifacts, and only one of them is grove-specific.
+A grove writes its output into four artifacts. Only one of them is specific to
+the grove.
 
 | Artifact | Path | Role |
 |---|---|---|
-| Glossary | `CONTEXT.md` (+ `CONTEXT-MAP.md`) | the Ubiquitous Language — the terms this repo's sessions share |
-| ADR set | `docs/adr/<slug>.md` | one decision and its trade-off each |
-| Spec set | `docs/specs/<slug>.md` | how an area works — the human-facing agreement point |
-| Task tree | `.grove/`, inside the grove's working tree | the process: the self-extending decomposition of work |
+| Glossary | `CONTEXT.md` (+ `CONTEXT-MAP.md`) | The Ubiquitous Language: the terms that the sessions of this repository share |
+| ADR set | `docs/adr/<slug>.md` | Each record holds one decision and its trade-off |
+| Spec set | `docs/specs/<slug>.md` | How one area works: the agreement point with the human |
+| Task tree | `.grove/`, inside the working tree of the grove | The process: the decomposition of the work, which extends itself |
 
-The first three **outlive the grove** (constraint 6): they are ordinary
-team-readable markdown in the repository, and a reader needs neither this skill
-nor `.grove/` to use them. The task tree is the **only ephemeral** one — the
-finish cycle deletes `.grove/` wholesale, so everything under it is destroyed
-with it, node-file briefs included. That is what a brief is for: process
-context that is meant to die with the process. A finding, a decision, a term or
-an agreed design is not, and lands in one of the other three while the grove is
-still running.
+The first three **outlive the grove**, by constraint 6. They are ordinary
+Markdown files in the repository, and any member of the team can read them. A
+reader needs neither this skill nor `.grove/` to use them.
 
-Briefs and the glossary partition on orthogonal axes, so neither substitutes for
-the other: a bounded context is a *domain* partition and the glossary is
-per-bounded-context, while a task-tree node is a *process* partition and carries
-a brief rather than a glossary of its own (`BRIEF-FORMAT.md`).
+The task tree is the **only short-lived** one. The finish cycle deletes
+`.grove/` whole, so it destroys everything under it, the briefs in the node
+files included. That is the purpose of a brief: it holds the context of the
+process, and that context ends with the process. A finding, a decision, a term
+or an agreed design does not end with the process. It goes into one of the
+other three while the grove still runs.
 
-Each of the three durable sets has its own format file, and each is where that
-artifact's rules live: `CONTEXT-FORMAT.md` for the glossary, `ADR-FORMAT.md` for
-the ADR set, `SPEC-FORMAT.md` for the spec set — including when a spec is worth
-writing at all, and the membership and grain tests that keep the set honest.
+Briefs and the glossary divide the work along independent axes, so neither
+replaces the other. A bounded context divides the *domain*, and each bounded
+context has its own glossary. A node of the task tree divides the *process*. It
+carries a brief, not a glossary of its own (`BRIEF-FORMAT.md`).
+
+Each of the three durable sets has its own format file. That file holds the
+rules of the set:
+
+- `CONTEXT-FORMAT.md` for the glossary
+- `ADR-FORMAT.md` for the ADR set
+- `SPEC-FORMAT.md` for the spec set. It also says when a spec is worth writing
+  at all, and it holds the membership and grain tests that keep the set
+  accurate.
 
 ## When the grove's subject is grove itself
 
 This methodology and the `grove` binaries are **separate artifacts with separate
-lifetimes**. The skills you are reading are installed files; the binaries are
-installed separately. Editing a skill in a checkout reaches a session at its
-next launch only when the owner's Ravel settings name that checkout as a
-source. Otherwise it reaches sessions through a Grove release and
-`brew upgrade`. Editing the binary reaches no session until it is rebuilt *and
-installed*, because the running loop is the build already in memory.
+lifetimes**. The skills that you are reading are installed files. The binaries
+are installed separately. Editing a skill in a checkout reaches a session at its
+next launch only when the owner's Ravel settings name that checkout as a source.
+Otherwise it reaches sessions through a Grove release and `brew upgrade`.
+Editing the binary reaches no session until it is rebuilt *and installed*,
+because the running loop is the build already in memory.
 
-Nothing checks that the two agree. Grove used to carry the methodology inside
-the binary and report the pairing on every iteration; it carries no corpus now,
-so a skew between what a skill instructs and what `grove-llm` exposes is
-un-reported and is yours to notice. Verify work on either by reading the files
-and the tests, never by expecting the next session in the same loop to behave
-differently.
+Nothing checks that the two agree. Grove once carried the methodology inside
+the binary, and it reported the pairing on every iteration. It carries no corpus
+now. So nothing reports a difference between what a skill instructs and what
+`grove-llm` exposes, and you must notice it yourself. Check work on either by
+reading the files and the tests. Do not check it by expecting the next session
+in the same loop to behave differently.
 
 ## What the cited craft skills carry, and what binds without them
-
-<!-- tc: on -->
 
 Grove's text cites some craft skills by their bare names. A craft skill teaches
 a practice and runs no session kind. Grove does not ship these skills, and an
