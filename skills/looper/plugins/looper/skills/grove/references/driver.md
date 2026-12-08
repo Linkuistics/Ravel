@@ -47,14 +47,14 @@ refuses at its launch. Nothing runs, and the leaf stays live and resumable. The 
 stops until the owner corrects the policy and reruns `grove`.
 
 Grove never creates or edits the policy, because it cannot choose a personal model or
-wrapper policy. An edit lands on the next session.
+wrapper policy. An edit takes effect in the next session.
 
 ## The loop is stateless, which is why restart ≡ continuation
 
 Bare `grove` drives the **whole loop**, not one task. It runs one fresh foreground
 harness session per task. The session owns the real TTY, so grilling, resize and
 Ctrl-C are all native. Grove launches each session with fresh context. Every task is
-therefore a clean-context session, with no manual `/clear` and relaunch crank.
+therefore a clean-context session, with no manual cycle of `/clear` and relaunch.
 
 The loop body holds zero engine state and re-derives its position from the tree every
 iteration. So **restart ≡ continuation** by construction. A task that crashes before
@@ -62,7 +62,7 @@ its retire-and-commit boundary leaves its leaf live. The loop selects that leaf 
 and redoes it.
 
 A stopped loop continues when you rerun `grove` from the same working tree. There is
-no PTY wrapper and no daemon. A plain shell `while` loop could stand in (constraint 6).
+no PTY wrapper and no daemon. A plain shell `while` loop could do the same job (constraint 6).
 
 ## What ends the run and what continues the loop
 
@@ -89,7 +89,7 @@ A replacement driver invalidates the old epoch. Then it removes abandoned launch
 directories without interpreting their contents.
 
 Each launch has a fresh directory in the VCS-administration control area of the
-workspace. Grove grants it as `GROVE_LAUNCH_DIR` after it scrubs the old and new
+workspace. Grove grants it as `GROVE_LAUNCH_DIR` after it removes the old and new
 enclosing controls. The policy sees it only through an explicit owner grant. Ravel
 creates its ephemeral context below that writable exit area. The teardown marker
 belongs to Grove. Grove holds the returned result outside the pathname-based managed
@@ -102,7 +102,7 @@ teardown controls. New source or installed skills do not change a running launch
 ## What the scaffold creates, and why it is not yours to create
 
 A brand-new grove has a working tree but no `.grove/` yet, and every loop step assumes
-one exists. The driver resolves that chicken-and-egg problem before an agent exists. A
+one exists. The driver resolves that circular dependency before an agent exists. A
 rootless tree has no leaf to select, and the grow verbs need a root too.
 
 <!-- tc: depart synonym-rotation because fresh-grove-start-contract is an identifier -->
@@ -113,13 +113,13 @@ node file is taskless. The driver refuses that root, and it does not select it f
 finishing (fresh-grove-start-contract).
 
 So a session **never scaffolds the tree itself**. It starts at Bootstrap like every
-other session. Its own commit folds the scaffold in as a working-tree change.
+other session. Its own commit includes the scaffold as a working-tree change.
 
 ## Deriving the session name yourself
 
 The methodology names the session. Grove passes no session-name parameter, and it never
 renames a session itself. If the session name does not already match, suggest
-`/rename <repo-basename>: <name> grove` once per session and move on.
+`/rename <repo-basename>: <name> grove` once per session, and then continue.
 
 The skill can derive both names. Derive `<name>` from the basename of the working tree
 (`jj workspace root`). Derive `<repo-basename>` from the basename of the **main repo**
