@@ -11,20 +11,32 @@ harnesses: [any]
 
 # planning
 
-**Load the `grove` skill now.** It is the shared spine and holds everything
-this kind does not own: the constraints, the bootstrap, and the execute,
+A `planning` session takes a settled design and turns it into the task tree
+that delivers it. First it bounds the useful result. Then it finds the
+smallest stages that each leave the product working. Only then does it cut
+those stages into tasks of one session each.
+
+**Load the `grove` skill now.** It is the common skill. It holds everything
+that this kind does not own: the constraints, the bootstrap, and the execute,
 decompose, retire and commit procedures.
 
 `grove` is the bare skill name. If your
 harness requires a plugin namespace, use the namespace under which `grove` is
 actually installed. Do not assume one. If you cannot find or read the `grove`
-skill, follow the launch prompt's rule for a missing kind skill. What follows
-belongs to `planning`, and no other skill states it.
+skill, follow the launch prompt's rule for a missing kind skill.
 
-**planning** (AFK): given the design, **grow a tree that serves a bounded
-delivery**. It is the only kind with methodological force. It is the sole
-branch in the loop's Execute step, and the only kind that grows the tree
-generatively.
+Grove keeps a workstream, a grove, as a tree of task files. A leaf is one task
+file, and one session does its whole work. A node is a directory of leaves that
+share a goal, and its brief is the file that states that goal and its context.
+A kind is the type of session that a leaf runs, and each kind has its own
+skill. The skill of every kind loads `grove` first. What follows belongs to
+`planning`, and no other skill states it.
+
+A `planning` session normally runs with no human present. Like every Grove
+session, it may still stop and ask a person. Its deliverable is a tree that
+serves a bounded delivery. It is the only kind that grows the tree from a
+design. It writes the leaves and the node briefs of a whole stage of the work.
+Other kinds add a leaf when their own work surfaces one.
 
 ## Bound the first useful outcome
 
@@ -38,14 +50,16 @@ expanding the grove. Then use its normal finish procedure.
 Keep future improvements for a later grove or for the project's backlog. A
 possible next increment is not automatically a leaf here.
 
-The existing charter can commit to a broader result. Then keep its
-acceptance and its live remainder until the human explicitly agrees to a scope
-change. A
+The existing brief can commit to a broader result. Then keep its acceptance
+and its live remainder until the human explicitly agrees to a scope change. A
 smaller first delivery must never erase the rest in silence.
-`grove/references/decompose.md` owns the admission test for further work. It
+`grove/references/decompose.md` owns the test that admits further work. It
 also owns the response to repeated handoffs that leave acceptance unchanged.
 
 ## Find the working increments before cutting any leaf
+
+A working increment is a stage of the work that leaves the product working, and
+delivers behaviour that a check can show.
 
 Before you slice a design into leaves, search actively for the **smallest
 independently useful working increments**. Then order them by dependency.
@@ -75,6 +89,7 @@ create the leaves, apply the placement test in `grove/references/decompose.md`:
   shared context.
 
 Record why each proposed node earns another level. Then assess the reading
-burden from the root to each leaf. Dependency order alone belongs in sibling
-positions. Write the ordered task files, and only the node briefs that this
-test justifies (`BRIEF-FORMAT.md`).
+burden: the briefs that a session reads on its way from the root of the tree
+to its leaf. Dependency order alone belongs in the positions of the siblings.
+Write the ordered task files, and only the node briefs that this test
+justifies. `BRIEF-FORMAT.md` in the `grove` skill gives their format.

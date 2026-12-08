@@ -1,5 +1,9 @@
 # Selecting models for Grove work
 
+This file guides the choice of a harness, a model and an effort for each kind
+of Grove work. The section "Choose model and effort together" of the skill
+sends the agent here.
+
 Evaluate a **harness, model and effort combination**, not a model name in
 isolation. Record the date, the supported model ID, the effort spelling and
 the tool access. Also record the context needs and the pricing or subscription
@@ -44,7 +48,8 @@ Use the obligations of the installed skill to tell these kinds of work apart:
 These are features of the work, not set tiers of models. For example, a short
 repair of concurrent code may require more judgement than a large mechanical
 migration.
-`proof` may need stronger reasoning than sentence-level `copy-edit`.
+The `proof` kind of the writing pack may need stronger reasoning than the
+sentence-level edits of its `copy-edit` kind.
 
 **Higher abstraction, a higher cost of error or both justify more effort.**
 Consider coupled constraints, uncertainty, downstream dependencies,
@@ -67,7 +72,7 @@ the same source. Identify review relationships from the task contracts.
 `review-X` examines the artifact that `X` produced, including the integrations
 before it that changed the artifact. Inspect custom review contracts too.
 
-Editorial stages that edit the artifact are not automatically review sessions
+Editorial stages that edit the artifact, such as `copy-edit`, are not automatically review sessions
 merely because they read it. Keep any diversity requirements that their own
 contracts specify for them.
 

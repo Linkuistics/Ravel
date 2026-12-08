@@ -6,15 +6,27 @@ harnesses: [any]
 
 # Configure Grove
 
-Configure the user's launch policy from the work each task must perform. This
-is an operator skill, not a task kind. It needs no selected leaf, and it does not
-open, retire or complete a Grove session.
+This skill guides the agent when it sets up or changes the owner's launch
+policy for Grove. The launch policy decides, for each kind of Grove session,
+which harness program runs the session, with which model and which effort. The
+agent applies the skill to install, inspect, recommend or edit that policy. It
+also applies it to choose an arrangement for one checkout, or to remedy a
+launch that Ravel refused.
+
+Configure the policy from the work that each task must perform. A kind is the
+type of a Grove session, and each kind has its own skill. This skill is for
+the person who operates Grove, and it is not the skill of a kind. It needs no
+selected leaf, the task file that a session works on. It does not open, retire
+or complete a Grove session.
 
 ## What decides a launch
 
-Grove has no launch configuration. It resolves the independently installed `ravel`
-on PATH. It runs `start-session` for every session, lifecycle and `grove run KIND`
-alike. Ravel reads the owner’s Rhai configuration. Three files decide the rest. [policy.md](references/policy.md) has the mechanics of each.
+Grove has no launch configuration. It finds `ravel`, which is installed apart
+from Grove, on PATH. It runs `ravel start-session` for every session. A
+lifecycle session works on a leaf of Grove's task tree. `grove run KIND` runs
+one standalone job of a kind, with no leaf.
+
+Ravel reads the owner’s Rhai configuration. Three files decide the rest. [policy.md](references/policy.md) has the mechanics of each.
 
 | File | Decides | Scope |
 |---|---|---|
@@ -27,13 +39,14 @@ edit one, and do not expect a converter.
 
 ## Establish the effective policy
 
-Run `ravel --version` and `ravel start-session --help` with the PATH of the
-Grove invocation, for the installed contract. Grove admits stable Ravel 2.x from
+Run `ravel --version` and `ravel start-session --help` with the same PATH that
+Grove runs with. They show the contract of the installed Ravel. Grove admits stable Ravel 2.x from
 2.0.0. Homebrew’s unversioned `ravel` supplies that runtime. Read
 `~/.config/ravel/config.rhai` and its imports. It exports `SCHEMA_VERSION` 4
 and defines `select(request, context)`.
 
-Homebrew installs core and the five domain packs with Grove. It links each one
+Homebrew installs Grove's core skills and its five domain packs of skills with
+Grove. It links each one
 into Ravel’s default skill directory, `$(brew --prefix)/share/ravel/skills/`.
 `brew install` and `brew upgrade` are the whole skill setup. Ravel adds the
 locations of those sources to each launch prompt. No native copy is necessary.
@@ -52,7 +65,8 @@ live.
 
 Run `ravel skills resolve` to see the sources that a launch receives. The
 configuration must pass `request.prompt`, which holds Ravel's preamble and the
-mandate. The [usage guide](../../../../docs/USAGE.md#usage-directory-route)
+mandate, the instruction that names the session's leaf. The
+[usage guide](../../../../../../looper/docs/USAGE.md#usage-directory-route)
 gives the details.
 
 Ravel has no verb that inspects routing, and none that installs anything.
@@ -73,11 +87,12 @@ permission choices that the owner intends.
 
 If the command of the policy is a wrapper, or a harness profile supplies the model
 or effort, inspect that source too. The labels are the assertion of the owner about
-what the command runs. The argv proves the invocation. It does not prove the
+what the command runs. The argument list (argv) proves the invocation. It does not prove the
 settings that hide behind the command.
 
-Read the installed `grove-<kind>` skills for the kinds that you consider, including
-their named family files. For a project-specific recommendation, also read the task
+Read the installed `grove-<kind>` skills for the kinds that you consider. Also
+read the family files that they name. A family file holds the procedure that
+several kinds share, such as the five review kinds. For a project-specific recommendation, also read the task
 description, the relevant brief chain, the acceptance criteria and the project
 instructions. A task name alone is a weak indication of difficulty.
 
@@ -150,15 +165,17 @@ Ravel has no typechecker, so launches verify a `config.rhai` candidate. Exercise
 every affected kind and checkout through the real installed Ravel
 with temporary fake agents. Compare
 the actual argv and the chosen route with the intended mapping, including the origins
-of producers and reviewers. [policy.md](references/policy.md) describes that seam.
+of producers and reviewers. [policy.md](references/policy.md) describes that
+test setup. A producer is the session that made an artifact, and its reviewer
+is the session that reviews it.
 
 Use `task ravel:review RAVEL=/absolute/installed/ravel` for the shipped assets of
 Grove. An arbitrary owner policy needs fixtures for its own imports and wrappers.
 
 Selection runs trusted code. A Rhai selection can read files but writes none and
 launches no process. These fixtures
-observe the supplied inputs. The next real launch evaluates afresh. Tree verbs
-consult no policy, so a clean tree does not prove that a kind has a route.
+observe the supplied inputs. The next real launch evaluates afresh. Grove's
+tree commands consult no policy, so a clean tree does not prove that a kind has a route.
 
 If verification fails, repair the change or restore only your edits. Preserve
 concurrent work. Report any remaining failure. A paid model call is a separate smoke

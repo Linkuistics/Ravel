@@ -1,8 +1,18 @@
 # Policy mechanics
 
+This file holds the mechanics of the launch policy. Each section covers one
+of these subjects:
+
+- What Grove passes to Ravel.
+- How to install and select a policy.
+- The owner's settings.
+- How to verify choices without a model launch.
+- How to remedy a refused launch.
+- How the creator line of a review steers its route.
+
 Sources: [Ravel 2.0.0 session CLI](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/session-cli.md),
-[Grove's supported routes](../../../../../docs/specs/codex-skill-provisioning.md#supported-routes)
-and [readable policy assets of Grove](../../../../../assets/ravel-policy/README.md).
+[Grove's supported routes](../../../../../../../looper/docs/specs/codex-skill-provisioning.md#supported-routes)
+and [readable policy assets of Grove](../../../../../../../looper/assets/ravel-policy/README.md).
 Run `ravel --version` and `ravel start-session --help` before you rely on flags.
 
 ## What Grove passes
@@ -18,7 +28,8 @@ A missing Ravel names `brew install linkuistics/taps/ravel`. That remedy needs n
 2.0.0. Homebrew’s unversioned `ravel` supplies that runtime. An unsupported
 version refuses without falling through to another installation.
 
-For lifecycle work, in the working-tree root, the public request is:
+For lifecycle work, the sessions that work on the leaves of Grove's task tree,
+the public request runs in the working-tree root:
 
 ```text
 ravel start-session --kind=KIND --task-file=TASK_FILE --task-id=HANDLE --prompt=MANDATE --exit-dir=LAUNCH_DIR
@@ -29,7 +40,8 @@ ravel start-session --kind=KIND --task-file=TASK_FILE --task-id=HANDLE --prompt=
 analysis of the task reads `request.originalPrompt`. Grove passes no parameter, no settings override and no record path. The
 exit directory is supervision machinery, and it reaches no policy.
 
-`grove run KIND` uses the same public verb in its staged cwd, with `--kind`, `--prompt`
+`grove run KIND` runs one standalone job of a kind. It uses the same public
+verb in its staged cwd, the working directory that Grove prepares for it, with `--kind`, `--prompt`
 and `--exit-dir`. It has no task file and no task identity. It sends no `--confine` and no
 `--runtime-read`. Its selected command must be noninteractive. Grove grants no private
 worker protocol.
@@ -182,7 +194,7 @@ The Creator line has two current forms and two writers:
 - `**Creator:** declared <provider>` is the assertion of the owner for an artifact
   without recorded evidence. Do not write one on behalf of the owner.
 
-[The record and context contract](../../../../../docs/grove-provider-evidence.md) owns
+[The record and context contract](../../../../../../../looper/docs/grove-provider-evidence.md) owns
 the exact grammar, the budgets and the lifetime. The line must be directly beneath
 Reviews. Column-one markers count even in fenced examples. Indented and inline mentions
 do not count.

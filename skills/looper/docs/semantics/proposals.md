@@ -274,3 +274,148 @@ needs another format changes format after its first draft.
 **Recommendation.** The proposed text. A repository usually has one
 documentation format, and Markdown reads correctly as a raw file, which is the
 default viewing environment.
+
+## The kind skills and `configure-grove`
+
+The cleanup of `looper-kinds-k99` wrote the proposals in this section. They
+cover `grove-planning`, `grove-review-planning`,
+`grove-integrate-review-planning`, `grove-finish` and `configure-grove`.
+
+### Plain descriptions for the four kind skills
+
+**Original text.** The descriptions in the front matter of the four kind
+skills. The cleanup did not change them.
+
+```text
+grove-planning: The `planning` session kind. Given the design, it grows the tree, and it finds the smallest independently useful working increments before it cuts any leaf. Use when a grove mandate names this skill, or when running a `planning` session in a grove working tree.
+
+grove-review-planning: The `review-planning` session kind — a fresh-context, inspection-only adversarial read of one planned subtree, producing findings and no fixes. Use when a grove mandate names this skill, or when running a `review-planning` session in a grove working tree.
+
+grove-integrate-review-planning: The `integrate-review-planning` session kind — triage one `review-planning` leaf's findings and apply the real ones. Use when a grove mandate names this skill, or when running an `integrate-review-planning` session in a grove working tree.
+
+grove-finish: The `finish` session kind, the driver-owned sentinel that tears down the whole grove. It proposes the complete finish cycle, waits for explicit human confirmation, promotes, tears down and ends on the row that matches. Use when a grove mandate names this skill, or when running a `finish` session in a grove working tree.
+```
+
+**Proposed text.**
+
+```text
+grove-planning: The skill for a Grove `planning` session. The session turns a settled design into the task tree that delivers it. It finds the smallest stages that each leave the product working before it cuts any task. Use when the launch prompt names this skill, or when running a `planning` session in a Grove working tree.
+
+grove-review-planning: The skill for a Grove `review-planning` session. The session reads one planned part of the task tree without the conversation that produced it, and tries to break it. It inspects without changing anything, and it reports findings without fixes. Use when the launch prompt names this skill, or when running a `review-planning` session in a Grove working tree.
+
+grove-integrate-review-planning: The skill for a Grove `integrate-review-planning` session. The session checks each finding of one `review-planning` session, and it applies the findings that are real. Use when the launch prompt names this skill, or when running an `integrate-review-planning` session in a Grove working tree.
+
+grove-finish: The skill for a Grove `finish` session, which ends a grove. The session proposes to keep what should outlive the grove and to delete the task tree. It waits for the human's explicit confirmation, does both, and ends in the way that matches what it did. Use when the launch prompt names this skill, or when running a `finish` session in a Grove working tree.
+```
+
+**Reason.** A harness shows the description when it chooses a skill, and a
+person reads it in a list of skills. The originals use "session kind",
+"sentinel", "fresh-context, inspection-only adversarial read", "triage" and
+"a grove mandate". A person who has not seen Grove cannot decode them.
+
+The sittings of the engineering, requirements and research folders approved the
+same form for the kind skills of their folders. The writing folder kept the
+older form for its four editorial kinds. The design folder's review comes
+after this node.
+
+**Axis.** Clear for a person, and effective for the model.
+
+**Cost.** A harness matches a description against the task. The new wording
+changes the words that it matches. The launch prompt names the skill
+directly, so a Grove launch does not depend on the match.
+
+**Alternatives.**
+
+- **Keep the descriptions.** The four kind skills of this folder then read
+  differently from those of the other folders.
+
+**Recommendation.** The proposed text.
+
+### Correct the statement that a Rhai selection launches no process
+
+**Original text.** `configure-grove/SKILL.md`, "Verify and report".
+
+```text
+Selection runs trusted code. A Rhai selection can read files but writes none and
+launches no process.
+```
+
+**Proposed text.**
+
+```text
+Selection runs trusted code. A Rhai selection can read files, and it writes
+none. It launches a harness only through `ravel::run_harness`, within the
+budget `budgets.harnessRuns` of the settings. The budget is 0 by default.
+```
+
+**Reason.** Ravel 2.0.0, the release that the skill describes, gives a
+configuration script `ravel::run_harness`. The changelog of v2.0.0 and
+`launcher/docs/specs/rhai-configuration.md` say so, and the budget defaults
+to 0. So the original is true only while the owner sets no budget. An agent
+that trusts it can miss a harness run when it verifies a policy, and a
+fixture run can then launch a real model. `model-selection.md` already
+describes a policy that hands the prompt to a deciding agent, which is such a
+run.
+
+**Axis.** Good for the skill's purpose, and effective for the model.
+
+**Cost.** None beyond the edit.
+
+**Alternatives.**
+
+- **Fold it into the next proposal.** The correction then waits for the
+  release that ships Lua, although it is true of the installed release now.
+
+**Recommendation.** The proposed text, now.
+
+### Bring `configure-grove` up to date with the launcher's next release
+
+**Original text.** The whole skill describes Ravel 2.0.0 with a Rhai
+configuration alone. These passages state facts that the launcher's source in
+this repository no longer holds:
+
+- `SKILL.md`: "Ravel reads the owner’s Rhai configuration", and the table row
+  for `~/.config/ravel/config.rhai`.
+- `SKILL.md`: "Ravel has no verb that inspects routing, and none that installs
+  anything."
+- `references/policy.md`: "Ravel has no `init` or `inspect`", and "There is no
+  selection-only command".
+- `references/policy.md`: "No `inspect:` reproduction is available".
+- The paths `assets/ravel-policy/...` and the Taskfile target
+  `task ravel:review`, which name Grove's repository root. In this repository
+  they are under `looper/`.
+
+**Proposed text.** No text yet. The release that ships Lua rewrites these
+passages from the agreed specs:
+
+- The Lua configuration, `~/.config/ravel/config.lua`, as the primary
+  language, with Rhai still read. `launcher/docs/specs/lua-configuration.md`
+  states it, and the refusal `config_conflict` when both entries exist.
+- The inspection commands `ravel inspect-config` and `ravel preview-session`,
+  which `launcher/docs/specs/skill-discovery.md` states. They replace the
+  fixture runs where a preview can show the route.
+- The paths of Grove's assets and Taskfile target, as `pack-shipping-k12`
+  decides them.
+
+**Reason.** The launcher's source embeds Lua 5.5 through `mlua`, and it has
+both inspection commands. They are not released yet, and the installed Ravel
+is 2.0.0. The skill must describe the installed contract, so an edit now
+would teach commands that the installed Ravel refuses. An edit after the
+release is needed. Otherwise the skill tells the agent that no inspection
+command exists, and that only Rhai configures a launch.
+
+**Axis.** Good for the skill's purpose.
+
+**Cost.** Until the release, the skill and the launcher's source disagree. A
+reader of the repository can take the skill as stale.
+
+**Alternatives.**
+
+- **Rewrite now for the next release.** The skill then teaches commands that
+  the installed Ravel does not have.
+- **Describe both releases.** The skill then states each fact for each
+  release. That doubles the text that the agent reads, and it adds a
+  migration story that the clarity rules mark.
+
+**Recommendation.** Give the rewrite to the release work. The sitting can ask
+the owner whether `pack-shipping-k12` or the leaf `release` owns it.
