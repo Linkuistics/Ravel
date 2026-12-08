@@ -53,9 +53,11 @@ take the review leaf that you cut. Also take every live review whose
    all earlier Creator lines, as follows.
 
 - **A current Ravel launch with `GROVE_PROVIDER_EVIDENCE`** copies its own
-  canonical JSON receipt byte for byte as `**Creator:** recorded <JSON>`. Ravel
-  puts the receipt in that environment variable of the session. Check
-  that the receipt meets these conditions:
+  canonical JSON receipt byte for byte as `**Creator:** recorded <JSON>`. The
+  caller's opt-in provenance wrapper puts the receipt in that environment
+  variable of the session. The receipt records the owner's policy selection.
+  It does not prove which backend ran the work. Check that the receipt meets
+  these conditions:
   - schemaVersion is 1.
   - attemptId is a UUID v4.
   - provider, policyVersion and kind are each nonblank and on a single line.
@@ -197,12 +199,13 @@ the context that those sessions needed. Every close has the same four steps:
    A failed check names *work*. Before you cut another leaf, apply the
    acceptance connection and the stalled-handoff response of
    `references/decompose.md`. Name the `--kind` of the leaf, because the verb
-   requires one and guesses nothing.
+   requires one and guesses nothing. The node then holds live work, so it
+   stays open. Stop the close of this node here, and do not take step 4.
 3. If the check fails and you *cannot* name the gap, **escalate**: stop and say
    so. You cannot name it because the residue is a scope judgement, not work.
    That is an ordinary escalation, discretionary and always legitimate, not a
    routine gate.
-4. Finish the close with these three actions:
+4. If the check passes, finish the close with these three actions:
    - **Promote** anything still relevant from the brief upward, to the parent
      brief, an ADR or the glossary. Then it stays in the brief chain of future
      siblings.

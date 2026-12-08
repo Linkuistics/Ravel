@@ -8,11 +8,14 @@ the file `_<slug>.md`, holds the context that they share. The root brief,
 `_BRIEF.md`, states the goal of the whole grove.
 
 The kind of a leaf names the skill that its session follows, such as `impl` or
-`review-impl`. A producer is a leaf of a kind that makes an artifact, such as
-`impl` or `design`. The acceptance of a leaf or a node is its `Done when`
-list. The driver, the `grove` program, picks the leaf of each session. Its pick
-is the first live leaf of a depth-first walk of the tree in position order, and
-`grove-llm pick` shows it.
+`review-impl`. A producer is the leaf or node whose artifact a review leaf
+reviews. A producer leaf has a kind that makes an artifact, such as `impl` or
+`design`. The acceptance of a leaf or a node is its `Done when` list.
+
+The driver, the `grove` program, picks the leaf of each session. Its pick is the
+first live leaf of a depth-first walk of the tree in position order. The walk
+passes over the driver's `finish` leaf while any other work is live.
+`grove-llm pick` shows the pick.
 
 **Give work its own leaf when it belongs to the agreed outcome and needs another
 session.** Before you grow the tree, name the acceptance step the work will

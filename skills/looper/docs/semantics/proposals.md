@@ -156,9 +156,15 @@ provider evidence on what you finish".
 >   Check the receipt before you run `leaf-retire`, so that the leaf is still
 >   live when the check fails. Then state the defect in a visible reply to the
 >   human, and leave the work uncommitted. Run the force-stop command of the
->   launch prompt as your last action. The owner repairs the policy that
->   produced the receipt, or declares the provider. A rerun of Grove picks the
->   same live leaf, and its session finds the work done.
+>   launch prompt as your last action. The owner then takes one of two
+>   remedies, and reruns Grove. A rerun picks the same live leaf, and its
+>   session finds the work done.
+>   - The owner repairs the policy that produced the receipt. The rerun
+>     session has a valid receipt, and it records that receipt.
+>   - The owner routes the kind through a policy that records no evidence.
+>     The rerun session has no receipt, so it removes any Creator line. After
+>     that session retires the leaf, the owner declares the provider on the
+>     review.
 
 **Reason.** The current text names no repair actor and no state for the
 retirement. The procedure renames the leaf before it names the evidence. A
@@ -167,9 +173,20 @@ working copy. The driver then skips the leaf, and the next session's commit
 would also hold this task's work.
 
 The session cannot repair the receipt
-itself, because evidence comes only from its own environment. Ravel puts the
-receipt there, from the owner's policy. The review of the loop part raised the
-gap, and `looper/docs/grove-provider-evidence.md` does not close it.
+itself, because evidence comes only from its own environment. The caller's
+opt-in provenance wrapper puts the receipt there, from the owner's policy. The
+review of the loop part raised the gap, and
+`looper/docs/grove-provider-evidence.md` does not close it.
+
+A declaration alone is not a remedy. The rerun session still has the invalid
+receipt, so it stops again. A declaration on the pending review does not
+survive either, because the finishing session replaces or removes each Creator
+line. So each remedy states its order.
+
+This stop concerns the receipt in the session's own environment. A missing or
+invalid Creator line on a review is a different case. There the review policy
+refuses until the line is repaired or the provider is declared. The proposal
+does not change that case.
 
 **Axis.** Clear for a person, effective for the model and good for the
 skill's purpose.
@@ -179,5 +196,11 @@ steps. The session of the rerun reads the finished work again before it
 retires.
 
 **Alternatives.** The order can stay, with a rule that the session undoes the
-rename. No command undoes a retirement, and the common skill forbids a repair
-of the tree by hand. So this alternative needs a new command.
+rename. No command undoes a retirement. The common skill forbids a repair by
+hand only after a tree command refuses a malformed tree, in
+`references/bootstrap.md`. It allows a reorder by hand, in
+`references/retire.md`.
+
+So the choice is between a new command and a written rule for a rename by
+hand. A new command would check the name that it writes. A rename by hand can
+leave a malformed name, and then each tree command refuses.

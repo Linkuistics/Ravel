@@ -59,3 +59,9 @@ in the corpus-review brief.
   the status of `references/documentation-toolchain.md`, and three marks of
   clarity. Assess each one in this cleanup. `spine-loop-k167` did not repair
   them.
+- The review of the growth part, commit `0d3d4e39`, gives observations for
+  this cleanup under "spine-documents-k98". They cover the inventory of
+  records in `references/grove.md`, the precedence paragraph of
+  `DOCUMENT-CONTRACT-FORMAT.md` and the unexplained C4 views in
+  `FIGURE-FORMAT.md`. Assess each one in this cleanup. `spine-growth-k169`
+  did not repair them.

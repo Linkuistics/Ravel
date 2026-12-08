@@ -50,3 +50,10 @@ the corpus-review brief.
   the cap, the scope of `TASK-FORMAT.md` and `CONTEXT-FORMAT.md`, and the
   pointers to a "Retire" heading. Assess each one in this cleanup.
   `spine-loop-k167` did not repair them.
+- The review of the growth part, commit `0d3d4e39`, gives observations for
+  this cleanup under "spine-formats-k97". They cover "On the horizon" against
+  the rule for a precise leaf, and file paths in a brief's pointers. They
+  also cover a session at the cap, the claim of two independent corpora and
+  "grilling" in `SPEC-FORMAT.md`. The fresh reader also marked the fog and ticket metaphor,
+  which `BRIEF-FORMAT.md` cites by name. Assess each one in this cleanup.
+  `spine-growth-k169` did not repair them.

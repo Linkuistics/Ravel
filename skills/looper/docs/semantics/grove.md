@@ -556,7 +556,9 @@ holds the notice. `retire.md` and `commit.md` adapt no upstream.
   searches for the whole handle and ignores terminal reviews. It settles one
   Creator line under `**Reviews:**`:
   - A current Ravel launch with `GROVE_PROVIDER_EVIDENCE` copies its receipt
-    byte for byte, after the checks of the receipt's fields and size. In a
+    byte for byte, after the checks of the receipt's fields and size. The
+    caller's opt-in provenance wrapper writes the receipt. It records the
+    owner's policy selection, not the backend that ran the work. In a
     task session, taskId names the mandated leaf. A closed node receives the
     child's receipt.
   - Invalid evidence stops for repair before the retirement commit.
@@ -578,11 +580,12 @@ holds the notice. `retire.md` and `commit.md` adapt no upstream.
 - **Close a node in four steps,** without asking the human:
   1. Check the node's `Done when` against what its subtree delivered.
   2. When the check fails and the gap has a name, `leaf-add` the work, after
-     the acceptance connection and the stalled-handoff rule.
+     the acceptance connection and the stalled-handoff rule. The node then
+     stays open, and the close of that node stops without step 4.
   3. When the gap has no name, escalate: stop and say so.
-  4. Finish the close. Promote what is still relevant upward, and name
-     provider evidence on the node's reviews. Name the node's handle in the
-     commit message.
+  4. When the check passes, finish the close. Promote what is still relevant
+     upward, and name provider evidence on the node's reviews. Name the
+     node's handle in the commit message.
 - **Reconcile the decision records at retirement,** by `ADR-FORMAT.md`.
 - **Recurse the close silently** up the ancestors, until a node still has a
   live leaf or the walk reaches the root.
@@ -692,6 +695,12 @@ Each file now opens with what it covers, and it explains the Grove names
 that it uses. They include a leaf, a node, a brief, a kind and the driver. In
 `decompose.md` they also include the pick, a producer and acceptance. In
 `commit.md` they include a handle, a grow verb and the close cascade.
+
+Three explanations state the existing concept with its whole scope. The pick
+passes over the `finish` leaf while other work is live, as `driver.md` and
+the selection code state. A producer is the leaf or node that a review
+reviews, as `retire.md` states. The receipt comes from the caller's
+provenance wrapper, as `looper/docs/grove-provider-evidence.md` states.
 
 `retire.md` also
 explains provider evidence, a prune, a review chain and terminal reviews.
