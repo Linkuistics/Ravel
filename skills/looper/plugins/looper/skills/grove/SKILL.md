@@ -1,26 +1,26 @@
 ---
 name: grove
-description: Grove's shared methodology spine — the seven constraints, the bootstrap, execution, decomposition, retirement and commit procedures, the review and integration family files, and the six format documents. Use when a `grove-<kind>` skill directs you here; when running any session inside a grove working tree; or when starting, picking up, or continuing a task tree under .grove/.
+description: Grove's shared methodology spine. It holds the seven constraints, the bootstrap, the execution, decomposition, retirement and commit procedures, the review and integration family files and the six format documents. Use it when a `grove-<kind>` skill directs you here. Use it also in any session inside a grove working tree. Use it to start, resume or continue a task tree under .grove/.
 harnesses: [any]
 ---
 
 # grove — hierarchical, self-extending workstreams
 
 A **grove** is one workstream driven as a VCS-tracked tree of task files under
-`.grove/`. The tree's shape is the only state; the VCS holds the history.
+`.grove/`. The tree's shape is the only state, and the VCS holds the history.
 
 **One task is one session.** A leaf is one session's whole work, and a leaf that
-proves too big for that decomposes rather than running long.
+proves too big for that decomposes instead of running long.
 
 This file is the **shared spine**: every rule that holds across families. What
-one kind owns — its goal, its deliverable, its human-in-the-loop mark,
-whether it records a teardown before ending — is inline in that
-kind's own `grove-<kind>` skill and is stated **nowhere twice**.
+one kind owns is inline in that kind's own `grove-<kind>` skill, and it is
+stated **nowhere twice**. That covers its goal, its deliverable, its
+human-in-the-loop mark and whether it records a teardown before it ends.
 
-The rest of this file is a register of **conditions** — that a situation exists
-calling for something other than what you are doing — each naming the file whose
-procedure answers it. Nothing here summarises those files; a procedure you need
-is one read away.
+The rest of this file is a register of **conditions**. Each condition is a
+situation that calls for something other than what you are doing. Each one
+names the file whose procedure answers it. Nothing here summarises those files.
+A procedure you need is one read away.
 
 ## Human-facing communication
 
@@ -33,7 +33,7 @@ Start with the concrete outcome or the question. Then explain what you tried and
 why the step mattered. Say what you saw and what it means for the human's goal.
 Build each idea on the one before.
 
-Introduce a technical term in plain words when you first need it. Give the
+When you first need a technical term, introduce it in plain words. Give the
 reader enough context to form an opinion. State the practical consequence of
 each material limitation or trade-off.
 
@@ -51,24 +51,26 @@ this section binds as it stands.
 ## Your kind's skill was named for you
 
 **The driver resolved your leaf and its kind before this session existed, so you
-select nothing here.** Your prompt named one `grove-<kind>` skill; that skill is
-your kind's procedure and you open it before you act. This spine is what it
-directs you to for everything it does not own.
+select nothing here.** Your prompt named one `grove-<kind>` skill. That skill is
+your kind's procedure, and you open it before you act. For everything that
+skill does not own, it directs you to this spine.
 
-A kind exists **iff** a skill of that name exists. There is no list of kinds
-here, and nothing in this corpus enumerates them.
+A kind exists **if and only if** a skill of that name exists. There is no list
+of kinds here, and nothing in this corpus enumerates them.
 
 ## The spine — seven constraints
 
-Non-negotiable, and cited by number throughout this corpus.
+These constraints are non-negotiable, and this corpus cites them by number.
 
 1. **Artifacts, not state.** No phase file, no session log, no status file.
 2. **Read, don't run.** A session bootstraps by *reading markdown*.
 3. **Suggested shape, not enforced schema.** Task files and briefs are freeform.
-4. **Lazy and optional.** An artifact is created only when it earns its place —
-   just-in-time, not few.
+4. **Lazy and optional.** A session creates an artifact only when the artifact
+   is worth its cost. The aim is to create it just in time, not to keep
+   artifacts few.
 5. **grove guides, it does not gate.** grove never refuses to proceed.
-6. **Walk-away-able.** Delete this skill and `.grove/` is still legible notes.
+6. **Walk-away-able.** If you delete this skill, `.grove/` is still legible
+   notes.
 7. **One page of rules.** If the loop does not fit a page, cut until it does.
 
 ## What the driver settled before your session
@@ -77,30 +79,31 @@ Non-negotiable, and cited by number throughout this corpus.
 session existed, and nothing modulates that pick.
 
 **Do not pick again.** `grove-llm pick` is a diagnostic, not this session's
-dispatcher; where a second walk disagrees, the mandate wins.
+dispatcher. Where a second walk disagrees, the mandate wins.
 
 **The stated VCS is definitive.** Do not re-derive which lane this working tree
-is on, and disregard a harness banner that disagrees.
+is on. Disregard a harness banner that disagrees.
 
 **The HITL mark predicts, it does not permit.** `requirements`, `prototype` and
-`finish` normally resolve through a live human and every other kind is driven
-alone — but any kind may stop and ask a human, and doing so is always legitimate.
+`finish` normally resolve through a live human, and the driver runs every other
+kind alone. But any kind may stop and ask a human, and to do so is always
+legitimate.
 
 ## Bootstrap
 
-Resolve the mandated handle, then read: the glossary, the ADRs the briefs cite,
-the brief chain root→leaf, and the task file. Nothing else by reflex.
+Resolve the mandated handle. Then read the glossary, the ADRs that the briefs
+cite, the brief chain root→leaf and the task file. Read nothing else by reflex.
 
 ## The loop
 
 - When starting or continuing work in any project, follow the reusable
   development tasks procedure in `references/execute.md`.
-- When how this session was launched matters, read `references/driver.md`.
+- When how this session was launched matters, read `references/driver.md`. <!-- tc: depart synonym-rotation because "launch" names the driver's act on a session, and "start" names other acts -->
 - When the mandated handle resolves to nothing or to a terminal leaf, stop as
   `references/bootstrap.md` directs.
 - When considering a review, choose its route in
   `references/execute.md`.
-- When about to make a repo-wide claim, verify it as `references/execute.md`
+- When about to make a repo-wide claim, check it as `references/execute.md`
   requires.
 - When a decision settles, record it as `references/execute.md` directs.
 - When handing a question back to a human or awaiting required input, follow
@@ -123,9 +126,9 @@ the brief chain root→leaf, and the task file. Nothing else by reflex.
   the test in `references/decompose.md`.
 - When you foresee work you cannot yet state precisely, follow
   `references/decompose.md`.
-- When a session grows or closes structure — a decomposition, a review chain's
-  first step, a node's close, a series' next pass — check the tree against the
-  root brief as `references/decompose.md` directs.
+- When a session grows or closes structure, compare the tree with the root brief
+  as `references/decompose.md` directs. That covers a decomposition, a review
+  chain's first step, a node's close and a series' next pass.
 - When a design needs lessons this codebase cannot show, follow
   `references/decompose.md`.
 - When the work is done, retire the leaf as `references/retire.md` directs,
@@ -140,9 +143,9 @@ the brief chain root→leaf, and the task file. Nothing else by reflex.
 
 ## The family files
 
-These files in this spine belong to a **family** of kinds rather than to one,
-and are loaded because a member's skill directed you here **by name** — never
-because you chose between them.
+These files in this spine belong to a **family** of kinds, not to one kind. You
+load one because a member's skill directed you to it **by name**, never because
+you chose between them.
 
 - `references/review.md` — the five `review-*` kinds.
 - `references/integrate-review.md` — the five `integrate-review-*` kinds.
