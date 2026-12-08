@@ -1,80 +1,90 @@
 # ADR placement — a grove note
 
-This note carries grove's own ADR rules: when a decision earns a record, where
-records live, and what keeps the set honest. The
-`decision-records` skill deepens the philosophy and the template;
-what binds without it is stated here.
+This note holds grove's own rules for ADRs. They say when a decision justifies
+a record, where the records live, and what keeps the set honest. The
+`decision-records` skill goes deeper into the philosophy and the template.
+What binds without it is stated here.
 
-## When a decision earns a record
+## When a decision justifies a record
 
 Write one only when **all three** hold:
 
-- it is **hard to reverse**, and
-- it is **surprising without context**, and
-- it is the result of a **real trade-off** — a rejected alternative exists.
+- It is **hard to reverse**.
+- It is **surprising without context**.
+- It is the result of a **real trade-off**: a rejected alternative exists.
 
-All three, not any one. A decision that fails any of them is recorded where it
-lands — in the code, the spec, or the commit — and needs no ADR. This is an AND
-test, and any looser paraphrase of it ("raise ADRs sparingly") is not the test.
+All three, not any one. A decision that fails any one of them needs no ADR. It
+is recorded where it lands: in the code, the spec or the commit. This is an AND
+test. A looser paraphrase of it, such as "raise ADRs sparingly", is not the
+test.
 
 ## The minimal record
 
-A slug title, the decision in a sentence or two, the trade-off it settles, and
-the alternative that was rejected and why. No status line, no date, no number,
-no template sections that carry nothing.
+A record holds four things:
+
+- A slug title.
+- The decision, in a sentence or two.
+- The trade-off that it settles.
+- The rejected alternative, and the reason for its rejection.
+
+A record has no status line, no date, no number and no template sections that
+carry nothing.
 
 ## Where ADRs live
 
-ADRs live in `docs/adr/`, one file per record, **slug-named**: `docs/adr/<slug>.md`.
-The slug *is* the ADR's identity — cite it by slug/title, never by a number.
-Create the `docs/adr/` directory lazily, only when the first ADR is needed.
+ADRs live in `docs/adr/`, one file for each record, and each file is
+**slug-named**: `docs/adr/<slug>.md`. The slug *is* the ADR's identity. Cite an
+ADR by its slug or its title, never by a number. Create the `docs/adr/`
+directory only when the first ADR is needed.
 
-In a multi-context repo (one carrying a root `CONTEXT-MAP.md`), whether the set
-splits is **conditional on the repo's shape**, not automatic:
+A multi-context repo is a repo with a root `CONTEXT-MAP.md`. In such a repo, a
+split of the set is **conditional on the repo's shape**, not automatic:
 
-- **Split** when the contexts are *peers*, each rooted in its own subtree:
-  system-wide decisions under the root `docs/adr/`, context-specific ones under
-  that context's own `docs/adr/`. The map points to where each context lives.
-- **Stay flat** — one root `docs/adr/` for the whole repo — when a split cannot
-  produce that partition. The usual case is a context that occupies the **repo
-  root**: its ADRs have no home but `docs/adr/`, so splitting exiles the nested
-  context's records while leaving the root set just as mixed. A set small enough
-  that one directory is the cheaper index is the other case. Then
-  `CONTEXT-MAP.md` records which context **owns** each record, and the slug is
-  unique **repo-wide** rather than per-directory.
+- **Split** the set when the contexts are *peers*, each with its own subtree as
+  its root. System-wide decisions go under the root `docs/adr/`. The decisions
+  of one context go under that context's own `docs/adr/`. The map points to
+  where each context lives.
+- **Stay flat**, with one root `docs/adr/` for the whole repo, when a split
+  cannot produce that partition. The usual case is a context that occupies the
+  **repo root**. Its ADRs have no place but `docs/adr/`. So a split moves the
+  nested context's records out, and the root set stays just as mixed. The
+  other case is a set so small that one directory is the cheaper index. In a
+  flat set, `CONTEXT-MAP.md` records which context **owns** each record. The
+  slug is then unique **repo-wide**, not unique in each directory.
 
-Choose on the evidence, not the letter. The point of a split is a partition a
-reader can trust; a split that leaves the root directory still mixed has bought a
-second search path for nothing.
+Choose on the evidence, not on the letter of the rule. A split exists to give a
+partition that a reader can trust. A split that leaves the root directory still
+mixed adds a second search path and gives nothing for it.
 
 ## The set is a minimum coherent set
 
-A grove session reads only the ADRs its brief chain cites — three ADRs, not
+A grove session reads only the ADRs that its brief chain cites: three ADRs, not
 fifty. That curation works only when `docs/adr/` is a **minimum coherent set
-describing the current design**, not an append-only chronology.
+describing the current design**, not a chronology that only grows.
 
-So a session that *changes* a decision an ADR already records **reworks the set
-in place** and **never appends a superseding record**:
+So a session that *changes* a decision that an ADR already records **reworks
+the set in place**. It **never appends a superseding record**:
 
 - **Edit in place.** Rewrite the affected record to state what *now* binds and
-  why. Merge two whose decisions converged; split one that turned out to cover
-  two independent calls; delete one whose decision no longer holds. No
-  `superseded by`, no status line — the artifacts hold the present and the VCS
-  holds the past (constraint 1).
-- **Keep the set minimal.** After the edit it should be the fewest records that
-  coherently explain the current design. A rework leaving both the old record
-  *and* a new one live has failed the test.
+  why. Merge two records whose decisions converged. Split a record that turned
+  out to cover two independent decisions. Delete a record whose decision no
+  longer holds. Write no `superseded by` and no status line. The artifacts hold
+  the present, and the VCS holds the past (constraint 1).
+- **Keep the set minimal.** After the edit, the set should be the fewest
+  records that coherently explain the current design. A rework that leaves both
+  the old record *and* a new one live fails the test.
 - **Reconcile every citation.** A merged or deleted record leaves dangling
-  references behind: find its slug across the briefs, the other records and
-  `docs/`, and fix or drop each pointer. A dangling citation is a defect, not
-  acceptable collateral.
+  references. Search for its slug in the briefs, in the other records and in
+  `docs/`. Fix or delete each pointer. A dangling citation is a defect, not an
+  acceptable side effect.
 
 ## Retiring research into the set
 
-An adopted research finding gets a **bridge pointing both ways**: the survey
-under `docs/research/` gains a section naming the ADRs its findings landed in,
-and each of those ADRs cites the survey by primary source in its rationale. A
-finding left only in `docs/research/` binds nothing, and a reader of either
-artifact can then trace the chain without re-doing the research. A finding that
-overturns a recorded decision rewrites that record under the rule above rather
-than spawning a superseding one.
+An adopted research finding gets a **bridge pointing both ways**. The survey
+under `docs/research/` gains a section that names the ADRs where its findings
+landed. Each of those ADRs cites the survey by primary source in its rationale.
+A finding left only in `docs/research/` binds nothing. With the bridge, a reader
+of either artifact can trace the chain without doing the research again.
+
+A finding that overturns a recorded decision rewrites that record under the
+rule above. It does not create a superseding record.
