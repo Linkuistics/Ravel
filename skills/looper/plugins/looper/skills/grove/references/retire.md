@@ -1,9 +1,19 @@
-## Harvesting a done leaf
+## Retiring a finished leaf
+
+This file tells a session how to mark finished work and abandoned work in the
+task tree. Grove keeps a workstream as a tree of task files under `.grove/`. A
+leaf is one task file, and one session does its work. A live leaf still waits
+for its session.
+
+A node is a directory of leaves that share a goal, and its
+brief, the file `_<slug>.md`, holds the context that they share. The driver is
+the `grove` program. It picks the next live leaf and launches its session.
 
 This section covers the common case. When the work of the task is done, retire
 the leaf that you just finished. Do it *before* you commit the work. Then the
-rename, and everything that the cascade below writes, go into that one focused
-commit.
+rename, and everything that the close cascade below writes, go into that one
+focused commit. The cascade closes each node that the retirement leaves with no
+live leaf, and then each ancestor that is left with none.
 
 To retire the leaf, run `grove-llm leaf-retire <leaf-path>`. The verb marks the
 leaf done **in place**: it adds a `DONE` infix to the filename. So
@@ -13,14 +23,23 @@ position, so the kind stays where every reader looks for it. There is no `done/`
 directory, and the leaf keeps its position and key in its directory. This step
 is mechanical bookkeeping, and you need not ask.
 
-**Retirement touches one filename and nothing else**. It leaves the body of the
-leaf unchanged, and that includes its `# <slug>-k<key>` header. It also leaves
-every sibling and every ancestor unchanged. A review leaf that waits beside the
-producer is no exception, because the verb writes nothing into it. That review
-reads the committed artifact. It carries one record of how its producer ran, and
-you write that line by hand, in the next step.
+**Retirement touches one filename and nothing else**. Here "retirement" is the
+command `leaf-retire`. The whole procedure of this file also names provider
+evidence and closes nodes, as the next sections state.
+
+The command leaves the
+body of the leaf unchanged, and that includes its `# <slug>-k<key>` header. It
+also leaves every sibling and every ancestor unchanged. A review leaf that
+waits beside the producer is no exception, because the verb writes nothing into
+it. That review reads the committed artifact. It carries one record of how its
+producer ran, and you write that line by hand, in the next step.
 
 ## Naming your provider evidence on what you finish
+
+A producer is the leaf or node whose artifact a review leaf reviews. The review
+leaf names the producer's handle on its `**Reviews:**` line. Provider evidence
+is a record of the harness and model provider that ran the producer's session.
+An owner's review policy can use it to give the review a different provider.
 
 **The session that finishes a producer names its provider evidence on that producer's
 reviews.** You finish your own leaf when you retire it. You finish each node that
@@ -29,12 +48,13 @@ take the review leaf that you cut. Also take every live review whose
 `**Reviews:**` line names that producer. Do this before the commit of the task.
 
 1. Search `.grove/` for the whole handle, because `-k1` is also a prefix of `-k13`.
-2. Ignore terminal reviews.
+2. Ignore terminal reviews, which are done or abandoned.
 3. Settle exactly one Creator line directly under `**Reviews:**`, and replace
    all earlier Creator lines, as follows.
 
 - **A current Ravel launch with `GROVE_PROVIDER_EVIDENCE`** copies its own
-  canonical JSON receipt byte for byte as `**Creator:** recorded <JSON>`. Check
+  canonical JSON receipt byte for byte as `**Creator:** recorded <JSON>`. Ravel
+  puts the receipt in that environment variable of the session. Check
   that the receipt meets these conditions:
   - schemaVersion is 1.
   - attemptId is a UUID v4.
@@ -93,22 +113,25 @@ promote artifacts, to remove `.grove/` or to tear anything down. That work
 belongs to the one kind chartered for it, and that kind acts on explicit human
 confirmation.
 
-## Pruning an abandoned one
+## Pruning an abandoned leaf
 
-**An agent never prunes on its own.** An AFK session that reaches this point says
-so, and it stops instead of making the call. If the loop stalls there, the
-system is working, and the stall is not a fault.
+To prune a leaf is to mark it abandoned, because a human rejected its work.
+
+**An agent never prunes on its own.** A session that runs with no human
+present and reaches this point says so. It stops instead of making the call. If
+the loop stalls there, the system is working, and the stall is not a fault.
 
 Only on explicit human confirmation, run `grove-llm leaf-prune <path>` to mark
 it `ABANDONED` in place. The path can name a leaf or a node. Given a node, the
 verb marks every live leaf in the subtree and leaves `DONE` leaves alone. It
 refuses the grove root.
 
-When you prune a reviewed producer, any review leaf beside it stays live and
-next. It is also uncheckable on purpose, because nothing was produced for it to
-read. A chain is a set of flat siblings, not a node. So no enclosing directory
-exists that one call could prune. If the human abandons the whole reviewed path,
-prune each of its live steps.
+A review chain is a producer, its review leaf and, when the review found
+something, an integration leaf. When you prune a reviewed producer, any review
+leaf beside it stays live and next. It is also uncheckable on purpose, because
+nothing was produced for it to read. A chain is a set of flat siblings, not a
+node. So no enclosing directory exists that one call could prune. If the human
+abandons the whole reviewed path, prune each of its live steps.
 
 Usually there is only one live step. A review leaf exists only when a producer
 already decided that a review was required. An integrate leaf exists only when
@@ -118,7 +141,7 @@ The finish cycle removes `.grove/`, so the mark records only *that* the path
 closed. The durable *why* goes to the **ADR set**, if it clears the
 when-to-write bar. That *why* is what was rejected, why, and what would reopen
 it. In the ADR set, it is the positive fact that the abandonment establishes.
-Otherwise, the mark and the commit message are enough (pruning).
+Otherwise, the mark and the commit message of the prune are enough.
 
 ## When a leaf's place is in doubt, the sentence picks the verb
 
@@ -132,8 +155,9 @@ to one of three mechanisms that the tree already has:
   leaf in its turn.
 - **Not ours at all** → a **GitHub issue**, not a leaf. File work that belongs
   to a different repo, owner or workstream as an issue. Then drop it, and do
-  not grow it into this tree. If it already has a leaf here, prune that leaf
-  once the issue is filed.
+  not grow it into this tree. If it already has a leaf here, file the issue
+  first. Then ask the human whether to prune that leaf, as the section on
+  pruning directs. The filed issue does not stand in for that confirmation.
 - **Considered on its merits and rejected** → a **prune**, above.
 
 A wrong choice among the three corrupts the tree, and each wrong choice
@@ -151,8 +175,9 @@ CLI.
 word, such as `blocked`, `deferred` or `superseded`. Each of these words already
 has a place:
 
-- `blocked` is a matter of order, and it is *live* work. So a `pick` that
-  skipped it would break the finish trigger.
+- `blocked` is a matter of order, and it is *live* work. The driver launches
+  the `finish` session when no live leaf is left. So a `pick` that skipped a
+  blocked leaf would launch the finish while work remains.
 - `deferred` is a reorder or an issue.
 - `superseded` differs only in *reason*. The reason is prose for the ADR set,
   and never a filename.

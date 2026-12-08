@@ -376,7 +376,341 @@ loaded path from those pointers.
 
 ## The growth of the tree
 
-`spine-growth-k96` writes this part.
+The growth part covers `references/decompose.md`, `references/retire.md` and
+`references/commit.md`. They tell a session how to grow the task tree, how to
+mark finished and abandoned work, and how to commit a task.
+
+### Purpose and when each file applies
+
+A session reads `decompose.md` when new work surfaces, or when its leaf
+proves bigger than its brief. It also reads it when work needs a review, two
+surveys or repeated passes. It reads `retire.md` when its work is done, when a node has no live
+leaf left, and when a leaf's place is in doubt. It reads `commit.md` after the
+retirement. The register lines of `SKILL.md` name each condition.
+
+Two passages of `decompose.md` adapt `mattpocock/skills` at commit
+`d574778f`, under the MIT licence. They are the exception for wide refactors,
+from `to-tickets`, and the work that cannot yet be shaped, from `wayfinder`.
+Each keeps its provenance comment, and `LICENSES/mattpocock-skills.LICENSE`
+holds the notice. `retire.md` and `commit.md` adapt no upstream.
+
+### What the agent must do: growing the tree
+
+- **Connect new work to acceptance first.** Before the session grows the tree,
+  it names the acceptance step that the work completes or directly unblocks.
+  It also names the present obstacle and the finite handoff that lets the
+  dependent task go on. Preparation, readers, maps and research count only by
+  that connection. More task files, wording or reviews are no evidence of
+  progress.
+- **Continue inline while the work fits.** Work that serves the leaf's goal
+  and fits one focused session stays in the leaf. Work that needs another
+  session becomes a precise leaf once it passes the scope test. When the item
+  proves bigger, the session splits it, finishes the first useful slice and
+  leaves the remainder live.
+- **Grow lazily, with an explicit kind.** The session grows the tree just in
+  time, at a real seam, never speculatively. It uses `grove-llm leaf-add`, and
+  `leaf-insert` when work must come ahead of live leaves. Both need `--kind`.
+- **Keep the scope.** A possible improvement goes to a later grove or to the
+  backlog, and it adds no obligation. Only explicit human confirmation changes
+  a grove's scope. Until then, the original acceptance and the live remainder
+  stand. The session never drops an obligation quietly, and it never calls
+  unproved work done.
+- **Attempt acceptance when handoffs repeat unchanged.** The session compares
+  the work and the evidence across handoffs, not names, counts or depth. When
+  the evidence does not advance, it stops delegating, keeps the task live and
+  attempts acceptance within its kind's remit. A producer or an integration
+  repairs inline. A review kind only inspects and reports.
+  - When a real prerequisite blocks the attempt, the session records the
+    blocker, its evidence and the work that removes it, and leaves the task
+    live. Only that unblock, with its finite handoff, justifies a further
+    split.
+  - When no unblock can go on without a human or an external action, the
+    session uses the human-input handoff of `execute.md`. It does not run the
+    `grove-continue` ending command while it waits.
+  - This rule answers stalled acceptance. It sets no number limit on slices.
+- **Choose the placement before the depth.** There are three placements:
+  1. Inline work in the current leaf, with bounded subagents where the policy
+     permits them.
+  2. Sibling leaves under the existing node, when the work needs separate
+     sessions but shares the node's purpose and context.
+  3. A child node, only when several leaves share a distinct subgoal, a joint
+     completion condition and new context. The session states all three in
+     the node's brief before `leaf-decompose`. Size alone is no reason for
+     depth.
+- **Split flat with the current leaf as the first slice.** The session adds
+  the remaining siblings with explicit kinds, and it updates their goals and
+  done criteria together. Each original requirement keeps an owner. Aggregate
+  acceptance stays in the parent brief. The first slice retires only against
+  its narrowed criteria. The session never marks unfinished aggregate work
+  complete to get a flatter shape.
+- **Explain the placement in a sentence,** in the planning artifact or the
+  task. A new brief adds context. It does not copy inherited requirements, and
+  it keeps moved requirements binding.
+- **Treat the set of kinds as open.** A kind is any token of lowercase ASCII
+  letters, digits and single dashes, and it names the `grove-<kind>` skill.
+  Grove's code holds no list of kinds. The table in `TASK-FORMAT.md` describes
+  the methodology's kinds, and it does not decide which exist. A mistyped kind
+  is caught when its leaf launches.
+- **Read `--help` for what a verb does.** Every grow verb changes the working
+  tree only, and the task's commit includes the change. `TASK-FORMAT.md` and
+  `BRIEF-FORMAT.md` state what a leaf and a brief must hold.
+- **Cut vertical slices.** A good child leaf cuts a narrow, complete path
+  through everything its goal touches. Someone can check it without waiting
+  for a sibling. This test stands beside "fits one session".
+- **Sequence a wide refactor as expand, migrate, contract.** One leaf adds the
+  new form beside the old one. One leaf per batch migrates callers, with CI
+  passing. A last leaf removes the old form.
+- **Apply the fog-or-ticket test to dim future work within scope.** A question
+  that the session can phrase precisely now gets a leaf, even when it is
+  blocked. A question too dim to phrase stays an "On the horizon" note in the
+  nearest brief, until a later session sharpens it. No third option exists.
+- **Check the tree against the root brief when structure grows or closes.**
+  That is a decomposition, the first step of a review chain, a node's close
+  or a series' next pass, and no other session. The check compares the live
+  tree under the node and the output being planned with the root brief's
+  `Goal` and `Done when`, not with the parent brief alone. The signals are
+  work off the goal and polish before use, as the file defines them. On a
+  signal, the session finishes and commits its own leaf. Then it hands the
+  human a framed trade-off: continue, narrow, or freeze scope and proceed. It
+  names the leaves, depths or cycles and the root text that they fail to
+  trace to. A session with no human present stops without `grove-continue`.
+  The check writes nothing when nothing trips.
+- **Commission prior-art research as its own leaf,** cut ahead of the leaf
+  that needs it. That holds when the design depends on lessons that the
+  codebase cannot show. Its brief names the downstream questions leaf by leaf, names the
+  audience by subject and asks for output around those questions. The search
+  is biased toward post-mortems, with the obvious candidate as the fallback
+  to beat. Bounded lookups stay inline.
+
+### What the agent must do: composed shapes
+
+- **Cut a review chain for a load-bearing artifact,** `X`, `review-X`,
+  `integrate-review-X`, as flat siblings. Size and vendor preference are not
+  the test. The session first classifies the review by `execute.md`. Another
+  round needs a concrete change or new evidence. The rule does not skip a
+  declared series step or override a series' cap.
+- **Cut a vendor pair only for a question that pays for two corpora.** One
+  survey is the default.
+- **Build a chain lazily.** Each step is a `leaf-add`, cut as the last act of
+  the step before. A producer cuts the review once its artifact exists and an
+  adversarial read is necessary. A review cuts the integration only for
+  findings above the threshold of `integrate-review.md`. A review that finds
+  nothing creates nothing.
+- **Build a pair eagerly, in one call.** One `leaf-add` takes the three kinds
+  in order. Three calls, or `research-a` cutting `research-b`, are the
+  failure.
+- **Write the new leaf's body in the creating session.** The template is bare
+  on purpose.
+- **Give an integration's body the review's handle, never its findings.** The
+  integration reads the findings from the review's commit, so it can reject
+  one.
+- **Name a step's kind after the producer that actually ran.**
+- **Give each step of a composed shape the producer's bare stem as its
+  slug.** A specific step is named by its handle or key.
+- **Leave provider diversity to the owner's policy.** Grove records and
+  compares nothing about how a producer ran. The finishing session names its
+  provider evidence on the review, by `retire.md`.
+- **Build a pass series one pass at a time.** A series is a node whose
+  children are passes. Its brief declares four things before the first pass:
+  the step sequence, a checkable exit condition, a cap and the consequence at
+  the cap. No name marks a series, a pass or a step.
+  - The series node and pass 1 arrive together by `leaf-decompose`. Pass 1
+    gets the first kind of the sequence. With a sequence of more than one
+    kind, the session that picks pass 1 decomposes it into the pass node.
+    The first step is the child of that call, and later steps go beside it.
+  - The last step of each pass cuts the next pass as a leaf under the series
+    node, unless a live later sibling already holds it. The session that
+    picks that leaf decomposes it, and the body becomes the pass's brief.
+  - A pass with a one-kind sequence stays a leaf.
+  - The last act of each step cuts the next step, never conditionally.
+  - Passes and steps take the series' bare stem.
+  - A defect that an earlier step of this pass owns gets a correction run.
+    That is new leaves for the steps that run again, under the pass node. A pass is
+    a repetition that the series declared. A correction run is one that the
+    finding session decided.
+  - A pass's last step checks the exit condition. When it holds, the step
+    cuts nothing, and the series node closes like any node.
+  - At the cap, the session cuts no next pass. It records what happened in
+    the series brief and says so, then finishes its own step as usual. A
+    satisfied exit takes precedence over the cap.
+- **Place an integration where `pick` reaches it next.** A review re-derives
+  from the producer's stable handle, so `leaf-add` serves it anywhere. An
+  integration consumes findings anchored to lines, so a gap corrupts it. In
+  the review's own directory, the target is the first sibling entry after the
+  review whose subtree still holds live work, leaf or node. Terminal entries
+  and the `finish` leaf do not block. A later sibling node blocks as one
+  entry, and the node is the target. When nothing blocks, `leaf-add` serves.
+  A session that departs from this owns the drift.
+
+### What the agent must do: retiring and committing
+
+- **Retire the finished leaf before the commit,** with `grove-llm leaf-retire
+  <leaf-path>`, without asking. The command adds `DONE` after the position,
+  and it changes no body, sibling or ancestor.
+- **Cut any review before retiring,** with its `**Reviews:**` line. The cut is
+  the last act of the work. Retirement, provider evidence and the commit
+  follow it.
+- **Name provider evidence on each producer that the session finishes.** That
+  is its own leaf and each node that its cascade closes. The session takes
+  the review that it cut and each live review that names the producer. It
+  searches for the whole handle and ignores terminal reviews. It settles one
+  Creator line under `**Reviews:**`:
+  - A current Ravel launch with `GROVE_PROVIDER_EVIDENCE` copies its receipt
+    byte for byte, after the checks of the receipt's fields and size. In a
+    task session, taskId names the mandated leaf. A closed node receives the
+    child's receipt.
+  - Invalid evidence stops for repair before the retirement commit.
+  - Only an original installed-v22-driver launch writes `run <run-id>`.
+  - Otherwise the session removes any Creator line and writes nothing.
+  - Evidence comes only from the session's own environment.
+- **Leave the discovery of a finished grove to the driver.** The retirement
+  of the last live leaf is ordinary. It never promotes, removes `.grove/` or
+  tears down.
+- **Prune only on explicit human confirmation,** with `grove-llm leaf-prune
+  <path>`. Given a node, the command marks each live leaf below it. When the
+  human abandons a reviewed path, the session prunes each live step. The
+  durable reason goes to the decision records when it clears their bar, and
+  otherwise the mark and the commit message suffice.
+- **Pick the verb for a doubted leaf by the true sentence.** "Not now, but
+  still ours" is a reorder. "Not ours at all" is a GitHub issue, and an
+  existing leaf is pruned only on the human's confirmation. "Considered and
+  rejected" is a prune.
+- **Close a node in four steps,** without asking the human:
+  1. Check the node's `Done when` against what its subtree delivered.
+  2. When the check fails and the gap has a name, `leaf-add` the work, after
+     the acceptance connection and the stalled-handoff rule.
+  3. When the gap has no name, escalate: stop and say so.
+  4. Finish the close. Promote what is still relevant upward, and name
+     provider evidence on the node's reviews. Name the node's handle in the
+     commit message.
+- **Reconcile the decision records at retirement,** by `ADR-FORMAT.md`.
+- **Recurse the close silently** up the ancestors, until a node still has a
+  live leaf or the walk reaches the root.
+- **Commit one task as one focused commit.** It holds the artifact, the grow
+  verbs' writes, the `DONE` rename and what the cascade promoted or added.
+  Retirement comes first, because the message names each closed node. A
+  change that another skill needs first, such as a conversion, gets its own
+  commit before it.
+- **Seal the jj change.** The session runs `jj new` after `jj describe`, once
+  the rename has landed, or `jj commit -m` for both. Sealing is the last act.
+- **Name the work item and each closed node by its handle** in the commit
+  message, never by its position.
+
+### What the growth part forbids
+
+- The session does not grow the tree speculatively, or because an
+  improvement is possible.
+- It does not drop an obligation, call unproved work done or mark
+  unfinished aggregate work complete.
+- It does not add depth for size alone, or a chain of remaining-work nodes.
+- It does not prune, freeze or reorder on a signal of the purpose check, and
+  it does not stop on a hunch.
+- It does not cut a step of a pair in a separate call, or a pair step lazily.
+- It does not put a review's findings into an integration's body.
+- It does not skip a declared series step on judgement, or mark a series, a
+  pass or a step in a name.
+- It does not prune on its own, or treat a filed issue as confirmation.
+- It does not give a doubted leaf a fourth status, such as `blocked`.
+- It does not mark a node or a brief done.
+- It does not copy evidence from another task, history or a store, invent a
+  provider or write the owner's `declared` form.
+- It does not run `jj new` before the rename and the other writes land.
+- It does not prefix the commit subject with the kind.
+
+### What the growth part leaves the agent free to do
+
+- Bounded subagents for helper work, where the execution policy permits them.
+- An escalation at a node's close, which is always legitimate.
+- A reorder by hand.
+- A departure from the placement of an integration. The departing session
+  owns the drift.
+- `leaf-retire` without asking.
+
+### Readings that the cleanup settled
+
+- **The first pass of a series.** The text said that a later pass decomposes
+  when picked, and not what pass 1 does. The cleanup says that pass 1
+  decomposes in the same way, with the first step as its child. The spec
+  `looper/docs/specs/pass-series.md` shows pass 1 as an ordinary node, whose
+  node file is the body that pass 1 was cut with.
+- **A prune after a filed issue.** The triage line said "prune that leaf once
+  the issue is filed". The pruning section forbids an agent to prune on its
+  own. The cleanup reads the triage line under that rule, and the text now
+  asks the human. The filed issue is no confirmation.
+- **"Retire writes everything".** `commit.md` now separates the retirement
+  procedure from the command `leaf-retire`, which writes one filename.
+- **"Grove holds no list of kinds".** The heading stays. The text now says
+  that Grove's code holds no list, and that the table of `TASK-FORMAT.md`
+  describes kinds without deciding which exist. The loop part settled the
+  same reading for `SKILL.md`.
+
+The stop for invalid provider evidence names no repair actor, and no state for
+the retirement rename. A proposal states both, and the text is unchanged.
+
+### Where the rule move draws its boundary
+
+The map of `core-rules-move-k94`, in the node brief, moves no row whose owner
+is one of these three files. Two things still touch them at
+`looper-changes-k101`:
+
+- **Rows that the map gives to `decompose.md`.** After the move,
+  `decompose.md` holds Grove's half of two rows of the documents skill. A leaf
+  body or a node brief declares a document contract by path. A reader
+  checkpoint is cut as a `requirements` leaf after the document's `proof`.
+- **Pointers to moved files.** `retire.md` points to `ADR-FORMAT.md`, to "the
+  ADR set" and to the glossary, whose rules move to the process skills. The
+  map does not name these pointers. The application decides how each one
+  directs a load. The reconciliation at retirement is the row
+  `reconcile-records-at-retire`, and it stays in `retire.md`.
+
+### Names that changed
+
+| Original name | Name now | Where |
+|---|---|---|
+| "Externalise work" | "Give work its own leaf" | `decompose.md` |
+| "the continuation signal" and "the completion signal" | "the `grove-continue` ending command" | `decompose.md` |
+| "AFK session" | "a session that runs with no human present" | `decompose.md` and `retire.md` |
+| "a rabbit hole" | "work off the goal" | `decompose.md` |
+| "the perfect becoming the enemy of the good" | "polish before use" | `decompose.md` |
+| "grilling" | "the full interview of a requirements session" | `decompose.md` |
+| "the charter of a new node" | "the brief of a new node" | `decompose.md` |
+| "CI green" | "the project's automated checks (CI) pass" | `decompose.md` |
+| "the binary" | "the compiled program" | `decompose.md` |
+| "an orchestration boundary" | "the chain gives the review its own sessions" | `decompose.md` |
+| "the one node species or the one leaf species" | "an ordinary node or an ordinary leaf" | `decompose.md` |
+| "the driver's `finish` sentinel" | "the driver's `finish` leaf" | `decompose.md` |
+| "Which hop a gap costs" | "Where to place the next step of a review chain" | `decompose.md`, a heading |
+| "Why there is no exception to check" | "Why the placement rule has no exception" | `decompose.md`, a heading |
+| "Harvesting a done leaf" | "Retiring a finished leaf" | `retire.md`, a heading |
+| "Pruning an abandoned one" | "Pruning an abandoned leaf" | `retire.md`, a heading |
+| "the finish trigger" | "the driver launches the `finish` session when no live leaf is left" | `retire.md` |
+| "(pruning)" | "the commit message of the prune" | `retire.md` |
+| "no lane to determine" | "no version control system to choose" | `commit.md` |
+| "Retire-then-Commit" | "retirement before the commit" | `commit.md` |
+
+Each file now opens with what it covers, and it explains the Grove names
+that it uses. They include a leaf, a node, a brief, a kind and the driver. In
+`decompose.md` they also include the pick, a producer and acceptance. In
+`commit.md` they include a handle, a grow verb and the close cascade.
+
+`retire.md` also
+explains provider evidence, a prune, a review chain and terminal reviews.
+`decompose.md` explains fog and a ticket, a load-bearing artifact, a corpus,
+a triage and the decision records. `commit.md` explains jj, `@` and the
+teardown.
+
+The cleanup kept "fog-or-ticket test", because `BRIEF-FORMAT.md` cites it by
+name. It kept "cross-leaf grammar", "vertical slice", "load-bearing" and
+"Diversity is the policy's", because tests or rows pin them. It kept
+"task-tree-scheme §5", a section of Grove's design, and added a plain
+sentence beside it.
+
+### Pinned wording
+
+Every phrase that a row of `rules.tsv` pins in these files is unchanged. So
+is each phrase that a Rust test pins. A scan took every quoted literal from
+the repository's code, scripts and data. It compared case and whitespace
+loosely, and it reports no phrase that the three files lost.
 
 ## The formats
 

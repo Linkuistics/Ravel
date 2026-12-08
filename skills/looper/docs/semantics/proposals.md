@@ -135,3 +135,49 @@ task.
 
 **Alternatives.** The bootstrap can say that its two commands only read the
 tree, and the constraint stays as it is.
+
+## The growth part of `grove`
+
+The cleanup of `spine-growth-k96` wrote the proposals in this section.
+
+### Give the stop for invalid provider evidence its actor and its state
+
+**Original text.** `grove/references/retire.md`, the section "Naming your
+provider evidence on what you finish".
+
+<!-- tc: depart synonym-rotation because the quotation keeps the skill's words, and "correct" in this file is an adjective -->
+> - **Invalid evidence stops for repair before committing retirement.** Never
+>   retain an earlier attempt, invent a provider, or fall back to legacy data.
+
+**Proposed text.**
+
+> - **Invalid evidence stops for repair before committing retirement.** Never
+>   retain an earlier attempt, invent a provider, or fall back to legacy data.
+>   Check the receipt before you run `leaf-retire`, so that the leaf is still
+>   live when the check fails. Then state the defect in a visible reply to the
+>   human, and leave the work uncommitted. Run the force-stop command of the
+>   launch prompt as your last action. The owner repairs the policy that
+>   produced the receipt, or declares the provider. A rerun of Grove picks the
+>   same live leaf, and its session finds the work done.
+
+**Reason.** The current text names no repair actor and no state for the
+retirement. The procedure renames the leaf before it names the evidence. A
+session that stops at that point leaves a `DONE` rename in the uncommitted
+working copy. The driver then skips the leaf, and the next session's commit
+would also hold this task's work.
+
+The session cannot repair the receipt
+itself, because evidence comes only from its own environment. Ravel puts the
+receipt there, from the owner's policy. The review of the loop part raised the
+gap, and `looper/docs/grove-provider-evidence.md` does not close it.
+
+**Axis.** Clear for a person, effective for the model and good for the
+skill's purpose.
+
+**Cost.** The check moves ahead of the rename, which changes the order of the
+steps. The session of the rerun reads the finished work again before it
+retires.
+
+**Alternatives.** The order can stay, with a rule that the session undoes the
+rename. No command undoes a retirement, and the common skill forbids a repair
+of the tree by hand. So this alternative needs a new command.

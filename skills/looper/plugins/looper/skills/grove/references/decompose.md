@@ -1,6 +1,20 @@
 ## Choose the scope, then the shape
 
-**Externalise work that belongs to the agreed outcome and needs another
+This file tells a session when to grow the task tree, where to place new work,
+and which shapes serve reviewed or repeated work. Grove keeps a workstream as a
+tree of task files under `.grove/`. A leaf is one task file, and one session
+does its work. A node is a directory of leaves that share a goal. Its brief,
+the file `_<slug>.md`, holds the context that they share. The root brief,
+`_BRIEF.md`, states the goal of the whole grove.
+
+The kind of a leaf names the skill that its session follows, such as `impl` or
+`review-impl`. A producer is a leaf of a kind that makes an artifact, such as
+`impl` or `design`. The acceptance of a leaf or a node is its `Done when`
+list. The driver, the `grove` program, picks the leaf of each session. Its pick
+is the first live leaf of a depth-first walk of the tree in position order, and
+`grove-llm pick` shows it.
+
+**Give work its own leaf when it belongs to the agreed outcome and needs another
 session.** Before you grow the tree, name the acceptance step the work will
 complete or directly unblock. Also name the present obstacle, and the finite
 handoff that lets the dependent task proceed. Preparation, readers, maps and
@@ -15,7 +29,7 @@ Finish the first useful slice, and leave its actual remainder live. Necessary
 preparation and independently checkable slices remain valid. Explain their
 contribution to acceptance.
 
-Decomposition stays lazy (constraint 4): grow the tree just in time, at the
+Decomposition stays lazy, by constraint 4 of the common skill: grow the tree just in time, at the
 genuine seam, and never speculatively. Use `grove-llm leaf-add`. When work must
 come ahead of live leaves, use `leaf-insert`. Both verbs require `--kind`, and
 neither guesses one.
@@ -55,8 +69,8 @@ the human-input handoff in `references/execute.md`:
 2. Complete independent work.
 3. Yield the agent turn, with the leaf and the interactive session open.
 
-While you await required input, do not send the continuation signal. It would
-reselect the unchanged live task. If the session must stop before the attempt or
+While you await required input, do not run the `grove-continue` ending command
+of the launch prompt. It would reselect the unchanged live task. If the session must stop before the attempt or
 the repair completes, record that state honestly, with the task live. This rule
 responds to stalled acceptance. It is not a numeric limit on legitimate slices.
 
@@ -105,22 +119,24 @@ scope. A separate subsystem whose implementation, migration and acceptance share
 a new contract can justify a node. A declared pass series follows the series
 rules below. An unbounded chain of remaining-work nodes is not a series.
 
-**Grove holds no list of kinds.** A kind is any well-formed token of lowercase
+**Grove holds no list of kinds.** Its code has none, and the table of kinds in
+`TASK-FORMAT.md` describes the kinds of this methodology without deciding which
+kinds exist. A kind is any well-formed token of lowercase
 ASCII letters, digits and single dashes. It names the `grove-<kind>` skill that
 a session of that kind loads. So the set of kinds is exactly the set of
 installed skills.
 
 A token that no skill exists for is still written. Where the owner's policy
 routes it, it is also launched, and the session that could not load it reports
-it. The gain is that the whole of `TASK-FORMAT.md`'s set belongs to the
-methodology, not to the binary. The cost is that a mistyped kind is caught when
+it. The gain is that the set of kinds in `TASK-FORMAT.md` belongs to the
+methodology, not to the compiled program. The cost is that a mistyped kind is caught when
 its leaf launches, not at the verb.
 
 Every grow verb makes a change in the working tree only, and the commit of the
 enclosing task includes it. The CLI states what each verb *does*: what it moves,
 retitles, creates, gates and prints. So read `--help`, not a transcription that
 goes out of date as the binary changes. `TASK-FORMAT.md` states what the name
-and body of a cut leaf must look like. `BRIEF-FORMAT.md` states what the charter
+and body of a cut leaf must look like. `BRIEF-FORMAT.md` states what the brief
 of a new node must carry.
 
 ## What a good child leaf looks like
@@ -142,12 +158,12 @@ replacement for it.
 **Wide refactors are the exception.** Some mechanical changes reach across the
 whole codebase. Examples are a rename of a shared column, and a new type for a
 symbol that every caller touches. Such a change breaks too many call sites at once, so
-no vertical slice can land with CI green. Sequence it **expand → migrate →
+no vertical slice can land while the project's automated checks (CI) pass. Sequence it **expand → migrate →
 contract** instead, one leaf per stage, added in order:
 
 1. A first leaf adds the new form beside the old one, so nothing breaks.
 2. One leaf for each migration batch follows, sized by the reach of the change.
-   Each batch keeps CI green, because the old form still exists beside the new
+   Each batch keeps CI passing, because the old form still exists beside the new
    one.
 3. A last leaf removes the old form once no caller remains.
 
@@ -159,8 +175,11 @@ contract** instead, one leaf per stage, added in order:
 ## Work you can see coming but cannot yet shape
 
 First apply the scope test above. Precision alone does not make a future
-improvement an obligation here. For work within scope, the **fog-or-ticket
-test** decides which of the two a dim thought gets. The test asks whether you
+improvement an obligation here. For work within scope, a dim view of future
+work is fog, and a leaf is a ticket. The **fog-or-ticket
+test** decides which of the two a dim thought gets.
+
+The test asks whether you
 can state the question precisely *right now*, not whether you can answer it. A
 question that you can already phrase precisely gets a leaf at once, even if it
 is blocked and unanswerable today. A question still too dim to phrase stays an
@@ -176,10 +195,10 @@ without the note the dim view is simply lost.
 Two failures grow one sound-looking leaf at a time, so no single session sees
 them:
 
-- A **rabbit hole**: the tree deepens on a sub-goal that the root never asked
-  for.
-- **The perfect becoming the enemy of the good**: gates and repair cycles hold
-  back a first usable version.
+- **Work off the goal**: the tree deepens on a sub-goal that the root never
+  asked for.
+- **Polish before use**: gates and repair cycles hold back a first usable
+  version.
 
 **When.** The check runs in a session that grows or closes structure, and in no
 other session. That means a decomposition, the first step of a review chain, the
@@ -192,16 +211,17 @@ the parent brief alone, because the parent may be the drift.
 
 **The signals.**
 
-- *A rabbit hole:* depth or leaf count grows under a sub-goal that no brief
+- *Work off the goal:* depth or leaf count grows under a sub-goal that no brief
   between it and the root names as necessary. Or a chain produces only more
   chain: leaves whose deliverable is the charter of the next leaf, not anything
   that the root goal consumes.
-- *The perfect over the good:* review-and-repair cycles repeat on work that no
+- *Polish before use:* review-and-repair cycles repeat on work that no
   consumer has used yet. Or a gate stands ahead of the first usable version,
   and the root brief does not require that gate.
 
 **Who acts.** A signal is not a verdict. On a signal, the session prunes,
-freezes and reorders nothing (constraint 5). Pruning is the human's act
+freezes and reorders nothing, by constraint 5: Grove guides, and it does not
+gate. Pruning is the human's act
 (`references/retire.md`).
 
 Finish and commit your own leaf. Then hand the human a framed trade-off, as
@@ -209,7 +229,8 @@ Finish and commit your own leaf. Then hand the human a framed trade-off, as
 freeze scope and proceed. Name the leaves, depths or cycles that tripped the
 signal. Also give the text of the root brief that they fail to trace to.
 
-In an AFK session, that is a stop without the completion signal. Only a signal
+A session that runs with no human present stops there, without the
+`grove-continue` ending command. Only a signal
 that you can point at in the tree justifies the stop, and a hunch does not. The
 check is a read, and it writes nothing when nothing trips. A check that grows
 leaves or reviews of its own has become what it looks for.
@@ -217,8 +238,8 @@ leaves or reviews of its own has become what it looks for.
 ## Commissioning prior-art research
 
 Some leaves have a design that depends on lessons that prior tools learned from
-failure, and the current codebase cannot show those lessons. Grilling alone
-serves such a leaf poorly, because it would rediscover those failure modes from
+failure, and the current codebase cannot show those lessons. The full interview of a
+requirements session alone serves such a leaf poorly, because it would rediscover those failure modes from
 scratch. Such work needs a **research leaf of its own, cut ahead of the leaf
 that needs it**, when it passes the acceptance connection above. Keep bounded
 lookups inline.
@@ -227,7 +248,7 @@ These are the signs:
 
 - The leaf sits in an architectural neighbourhood with well-known prior art.
 - Several downstream `requirements` or `design` leaves share one evidence base.
-- The grilling surfaces *"has anyone tried this before, and what happened to
+- The interview raises *"has anyone tried this before, and what happened to
   them?"* That question is itself the signal.
 
 Place the research leaf *after* the design questions are visible, and *before*
@@ -257,10 +278,15 @@ sequence, exit condition and cap supply context that its passes share. For other
 compositions, apply the placement test above, and do not derive depth from the
 number of sessions.
 
+The paragraphs below define each shape.
+
 **A load-bearing artifact justifies a review chain, `X` → `review-X` →
-`integrate-review-X`.** Examples are a landed spec, a decomposition that others
-will build on for months, and a subsystem. That is an orchestration boundary,
-and **artifact size and vendor preference are not the test**. Before you cut a
+`integrate-review-X`.** A load-bearing artifact is one that later work builds on.
+Examples are a landed spec, a decomposition that others
+will build on for months, and a subsystem. The chain gives the review its own
+sessions, and **artifact size and vendor preference are not the test**.
+
+Before you cut a
 chain, classify ordinary verification and independent adversarial review by
 `references/execute.md`. Another review round needs a concrete change or new
 evidence requiring independent challenge. Unchanged concerns and speculative
@@ -270,7 +296,8 @@ This rule does not skip a declared series step, and it does not override the cap
 of a series.
 
 **A vendor pair, `research-a` → `research-b` → `combine-research`, is earned by
-a question load-bearing enough to pay for two corpora.** One survey is one
+a question load-bearing enough to pay for two corpora.** A corpus is the body of
+sources and training data that one vendor's model draws on. One survey is one
 vendor's corpus and one vendor's blind spots. One survey is also the default,
 and a second survey is a cost that you must justify.
 
@@ -282,8 +309,8 @@ All four are written down before the first pass runs. They live in the brief of
 the series node. They make it a series, not a node whose children happen to
 repeat. `BRIEF-FORMAT.md` states what each may say.
 
-**Nothing in any name marks a series, a pass or a step.** Every entry is the one
-node species or the one leaf species. So the pre-order walk of `pick` visits
+**Nothing in any name marks a series, a pass or a step.** Every entry is an ordinary
+node or an ordinary leaf. So the pre-order walk of `pick` visits
 passes in pass order, and nobody has to teach it anything. And `find .grove`
 shows how many passes ran and which step each reached, to a reader who has the
 sequence from the brief. No arrangement of names can carry the sequence, the
@@ -336,7 +363,8 @@ charter. Write the handle, and let the integration read the findings from the
 review's own commit. A `review-*` step already makes that handoff from its
 producer's handle.
 
-That handoff is the one asymmetry that separates a triage from a work list. Note
+A triage judges each finding, and it may reject one. That handoff is the one
+asymmetry that separates a triage from a work list. Note
 what this rule does **not** solve. The finding list is still the reviewer's, so an
 integration still cannot see a finding that nobody wrote down. The rule moves
 the hazard to where a session can act on it, but it does not remove the hazard.
@@ -346,7 +374,7 @@ the hazard to where a session can act on it, but it does not remove the hazard.
 kind, so this is the one place to be careful. For example, `--kind review-impl`
 beside a `design` producer is an invocation that the verb accepts. It gets a
 reviewer that reads for correctness, security and tests. That reviewer should
-instead ask whether the ADRs are a minimum coherent set, and nothing downstream
+instead ask whether the ADRs, the decision records, are a minimum coherent set, and nothing downstream
 detects the mismatch.
 
 **Give every step of a composed shape the producer's bare stem as its whole
@@ -390,6 +418,12 @@ The series brief is where the declarations go. So write them into the leaf's
 body before you decompose, or into the brief straight after. The first child is
 **pass 1**. It inherits the decomposed leaf's kind unless `--kind` overrides it.
 So hand it the first kind of the declared sequence.
+
+Pass 1 is a leaf when it is cut. When the declared sequence has more than one kind, the
+session that picks pass 1 decomposes it into the pass node, by the call above.
+Every later pass decomposes in the same way, as the next paragraphs state. The
+child that this decomposition grows is the first step of the pass. Each later
+step goes beside it, under the pass node.
 
 **Every later pass is cut by the last step of the pass before it**, as an
 ordinary leaf under the series node:
@@ -461,13 +495,16 @@ retires and commits like any other leaf. The series stops, not this session.
 A satisfied exit takes precedence. So a condition that holds at the last allowed
 pass is an exit, and there is nothing to escalate.
 
-## Which hop a gap costs
+## Where to place the next step of a review chain
 
 `leaf-add` appends steps at the parent's next free position. So a step cut after
 some unrelated leaf already exists goes *after* that leaf. A later `leaf-insert`
 can also split a chain that was contiguous. Grove refuses none of it. It checks
-no cross-leaf grammar, `pick` is a walk and not a scheduler, and contiguity was
-never an enforced unit. **What the next step consumes** decides whether a gap
+no cross-leaf grammar, which would be a rule that relates one leaf to another.
+`pick` is a walk and not a scheduler, and contiguity was never an enforced
+unit.
+
+**What the next step consumes** decides whether a gap
 costs anything:
 
 - **A `review-*` step re-derives, so `leaf-add` is right wherever it lands.** Its
@@ -506,7 +543,7 @@ gets them wrong:
 
 - **Terminal entries never block.** A later `DONE` or `ABANDONED` leaf, and **a
   node whose subtree is wholly terminal**, are stepped straight over. So is the
-  driver's `finish` sentinel, which is skipped while any ordinary work is live.
+  driver's `finish` leaf, which `pick` skips while any ordinary work is live.
 - **A later sibling *node* blocks as one entry, and the node is the target.**
   `pick` descends a node in place. So a live leaf anywhere beneath a later
   sibling node runs before anything appended after that node. Insert at the
@@ -519,7 +556,7 @@ gets them wrong:
   directory. So live work in an outer sibling node is irrelevant. When no
   sibling entry blocks, plain `leaf-add` is exactly right.
 
-## Why there is no exception to check
+## Why the placement rule has no exception
 
 Adjacency is unconditional guidance. The reason is not that a departure is
 forbidden, because grove enforces none of this. The reason is that nobody can
