@@ -1,0 +1,87 @@
+# spine-loop-k166
+
+**Reviews:** spine-loop-k95
+
+## Goal
+
+Challenge the cleanup of the loop part of `grove`, Grove's common skill. Every
+Grove session loads this text first. A lost rule or a wrong statement here
+reaches each session of each kind.
+
+## Context
+
+- **The original text.** The snapshot commit `d6f362ff`, under
+  `looper/plugins/grove/skills/grove/`. Compare these files:
+  - `SKILL.md`
+  - `references/bootstrap.md`, `references/driver.md` and
+    `references/execute.md`
+- **The cleaned-up text.** The same files under
+  `skills/looper/plugins/looper/skills/grove/`, in the commit of
+  `spine-loop-k95`. Commit `f8ca3a1d` moved the files without a change. Then
+  `spine-loop-conversion-k112` converted them by the writing rules, before the
+  cleanup.
+- **The contract.** The record of intended semantics,
+  `skills/looper/docs/semantics/grove.md`, its section "The loop part".
+- **The proposals.** `skills/looper/docs/semantics/proposals.md`, its section
+  "The loop part of `grove`".
+- **The design of the rule move.** `docs/adr/skills-are-layered-by-subject.md`
+  and the section "The rule move, row by row" of the node brief,
+  `_looper-review.md`.
+- **The pins.** The folder's manifest
+  `skills/looper/plugins/looper/conformance/rules.tsv`, the tests of
+  `looper/crates`, and `skills/engineering/scripts/doubt-composition.sh`.
+- **The looper's glossary.** `looper/CONTEXT.md` defines the session epoch,
+  the launch directory and the loop's control variables.
+- **The shared instructions of the clarity reviewer.**
+  `skills/writing/docs/clarity-reviewer.md`.
+
+## Done when
+
+- The review reports its findings, and it changes no file.
+- The report judges the three axes: clear for a person, effective for the
+  model and good for the purpose of the skill.
+- Each finding names its file and passage, and the axis that it concerns.
+- The report labels axis 1 as judged by a model that reads for a person, by
+  lesson L41.
+
+## Notes
+
+The review answers these doubts.
+
+1. **Did a rule, an exception or a threshold change?** Compare each file of
+   the original with its cleaned-up form, sentence by sentence. Look for a
+   rule that is weaker, stronger or gone. Look also for a changed example,
+   condition or scope. Look for a new instruction that the agent would act on.
+2. **Do the new explanations state Grove correctly?** The cleanup added plain
+   explanations of Grove's names in each file. Check each against the rest of
+   the skill and against `looper/CONTEXT.md`. Look for an explanation that
+   adds a fact, narrows a name or contradicts another file.
+3. **Do the two settled readings hold?** The record names them, in "Readings
+   that the cleanup settled". One concerns "only when" in the rule on a
+   substantial redesign. The other concerns a stop "without sending an exit
+   signal" in `bootstrap.md`. Judge whether the skill's own text supports each
+   reading, or whether the owner must decide it.
+4. **Does the record state the original?** Look for a rule of the loop part
+   that the record leaves out. Look for a statement of the record that
+   misstates the original. Check the boundary of the rule move against the
+   node brief's map.
+5. **Do the proposals hold?** Check that each proposal gives the original
+   text, the proposed text, the reason and the axis. Challenge each
+   recommendation and each stated cost.
+6. **Is a change unflagged?** A substantive change that the cleanup made
+   without a proposal joins the proposals, for the owner.
+7. **Did a pin break?** Check each phrase that `rules.tsv`, a Rust test or
+   `doubt-composition.sh` pins in these four files.
+
+For axis 1, give a fresh subagent only two things, as the cleanup protocol in
+`_corpus-review.md` states. They are the cleaned-up skill directory and the
+shared instructions of the clarity reviewer. Compare the explanation of the
+subagent with the record.
+
+The subagent reads the whole skill directory. Three later cleanups own the
+other files: `spine-growth-k96`, `spine-formats-k97` and `spine-documents-k98`.
+Report a finding about those files under its own heading, so that the later
+cleanups can use it. Those files still say "spine" for the skill.
+
+The sitting `looper-decisions-k100` decides the proposals after every review
+of this folder.

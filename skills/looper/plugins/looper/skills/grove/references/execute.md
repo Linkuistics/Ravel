@@ -7,7 +7,8 @@ commands. Its personal paths apply when the documented local setup is present.
 Elsewhere, follow the repository and machine owner's environment contract. The
 local task and environment rules below bind when the skill is absent.
 
-Check for a project Taskfile in **every new or existing project**. If the
+A Taskfile is the file `Taskfile.yml` of the Task runner, which names the
+repeatable commands of a project. Check for a project Taskfile in **every new or existing project**. If the
 project has none, always suggest adding a repository-root `Taskfile.yml`. If one
 exists, use and extend it. Keep a settled project choice instead of repeating
 the suggestion each session.
@@ -33,14 +34,17 @@ Keep background, delegated and spawned tasks visible. Announce the purpose of
 each task. When the current harness has a nested-task UI, show the progress of
 each task there. Report the outcome of each task.
 
-For external one-shot work, use a `grove run` kind that the owner's policy
-routes. Its live transcript and its persistent log are the baseline. In a
+For external one-shot work, use `grove run` with a kind that the owner's
+policy routes. The command runs that work once, as a separate job. Its live transcript and its persistent log are the baseline. In a
 supported active multiplexer, `--ui auto` can add a view.
 
-Keep control of the terminal and its panes with the supervisor. A child must
-not inherit the terminal, the multiplexer connection or the completion
-authority of its parent. For a `grove run` child, Grove enforces this rule.
-Grove runs the child as a detached job and removes the multiplexer variables
+Keep control of the terminal and its panes with the supervisor, the parent
+session that delegated the work. A child must not inherit the terminal, the
+multiplexer connection or the completion authority of its parent. The
+completion authority is the right to run the commands that end the parent's
+session.
+
+For a `grove run` child, Grove enforces this rule. Grove runs the child as a detached job and removes the multiplexer variables
 and the loop controls from its environment. If no embedded UI or pane is
 available, keep inline progress and a log. Do not detach silently.
 
@@ -48,9 +52,12 @@ available, keep inline progress and a log. Do not detach silently.
 
 This policy applies after the driver launched this session with a selected-leaf
 mandate in its prompt and this session adopted that mandate by running Bootstrap.
-A checkout's `.grove/` directory and inherited control variables are not that
+That condition is the predicate of this section. A checkout's `.grove/`
+directory and inherited control variables are not that
 predicate, and outside that predicate, doubt keeps its standalone bounded
-cycles unchanged.
+cycles unchanged. Here "doubt" is the skill `doubt-driven-development`.
+Outside the predicate, that skill runs its own review cycles in the session,
+up to its own limit.
 
 **Before you choose the route of a review, classify its purpose.** Checking a
 named requirement, comparing an implementation with its contract, checking
@@ -69,7 +76,9 @@ Do not switch a helper's model to bypass that routing. A model preference alone
 does not justify extra work. When a same-model helper can answer the question,
 use one.
 
-**An adversarial review requires a separate `review-<producer>` leaf.** Its
+**An adversarial review requires a separate `review-<producer>` leaf.** The
+producer is the session that made the artifact, and the review kind names the
+producer's kind, such as `review-impl`. Its
 purpose is an independent attempt to break a load-bearing artifact, challenge
 its assumptions or discover defects the producer has not named. Freshness from
 the producer's framing is part of the deliverable.
@@ -82,18 +91,22 @@ create the task is the need for independent challenge, never the number of
 earlier checks.
 
 Give the adversarial reviewer the artifact and its contract, **stripping the conclusion**.
-The reviewer reports findings, not fixes. The integration session re-reads the
-artifact. It classifies every finding as an unclear contract, valid and
+The reviewer reports findings, not fixes. The integration session, the
+`integrate-review-*` leaf after the review, re-reads the artifact. It classifies every finding as an unclear contract, valid and
 actionable, a visible trade-off or noise. It uses the acceptance and
 material-risk threshold of `references/integrate-review.md` for that.
 
 That session can check fixes in-session, but substantial redesign needs a
 producer step and a new adversarial review only when independent challenge is
-warranted again.
+warranted again. The producer step is always needed. The new review is needed
+only when the redesign again needs an independent challenge.
 
 A scheduled `review-*` leaf owns that adversarial read. Do not duplicate it with
 another reviewer in the producer, review or integration session. Ordinary checks
 remain available in each kind.
+
+A research question can get two independent surveys, each from its own
+corpus of sources. A third session, the combiner, merges the two surveys.
 
 <!-- tc: depart semicolon because a test of the engineering pack pins the sentence on the pair verbatim -->
 Research pairs retain their independent corpora and the combiner supplies the
@@ -115,13 +128,15 @@ clean result can mislead in these ways:
 - The flag you meant is often a different flag. In ripgrep, `-E` is
   `--encoding` and `-r` is `--replace`. So `rg -rn '<pat>' .` succeeds and
   prints every match with the pattern substituted away.
-- The search space may exclude what you are searching for. `.grove/` is a
-  dotdir, and ripgrep skips it without `--hidden`.
+- The search space may exclude what you are searching for. The name of
+  `.grove/` has a leading dot, and ripgrep skips such a directory without
+  `--hidden`.
 - Rendered output is the wrong surface to scrape.
 - A well-formed pattern that matches nothing *anywhere* reads exactly like a
   clean repo.
 
-**Two controls turn a clean result into evidence.** A broken instrument reads
+**Two controls turn a clean result into evidence.** A clean result finds no
+match, and a dirty result finds one. A broken instrument reads
 clean *everywhere*, so clean-here alone proves nothing. But clean-here plus
 dirty-there cannot be produced by a broken instrument.
 
@@ -147,7 +162,7 @@ the same observation.
 complete only as far as the list. To re-run it with a longer list moves the leak
 instead of closing it. Extract *every* candidate token from the whole surface,
 and then classify each one. That method is complete by construction, and it
-finds the sibling class that nobody thought to list.
+finds the related class of cases that nobody thought to list.
 
 **The sweep's scope is the claim's scope.** Three narrowings happen without
 anyone deciding to narrow anything. Each one was accepted as *done*, and then it
@@ -158,8 +173,8 @@ leaked:
   stale.
 - **A path scope goes stale the same way.** It can never reach the files that
   are in **no** tree at all, such as a root manifest or a dotfile.
-- **A finding against a *section* does not reach the summary layer.** A roll-up
-  summarises sections, and an edit to one section leaves the roll-up untouched.
+- **A finding against a *section* does not reach the summary layer.** A summary
+  covers several sections, and an edit to one section leaves the summary untouched.
   So when a finding names a heading, sweep the abstract, the table and the
   overview too.
 
@@ -190,7 +205,7 @@ have. To restart a run two minutes in costs less than the run that you have to
 discard.
 
 **Digest every subject before and after, and say which files those were.** A
-run's subjects are everything that it *reads*, not only what it executes. They
+digest is a hash of a file's content. A run's subjects are everything that it *reads*, not only what it executes. They
 include the manifest that it takes its work from, the notes that it takes its
 exclusions from and the fixtures that it compares against. Freezing is the point
 of the digest. A run whose subject moved under it does not measure the thing
@@ -220,8 +235,8 @@ trail without the phase file that constraint 1 forbids.
 decision is already recorded where it landed. A session-summary file, or a
 commit message that re-tells every decision, duplicates those records. It
 drifts from them, and it is exactly the status artifact that constraint 1
-rejects. The running log is not the ADR. The log is for the conversation, and
-the ADR is for the durable record.
+rejects. The running log is not the decision record (ADR). The log is for the
+conversation, and the ADR is for the durable record.
 
 ## Handing a question back to a human
 
@@ -269,7 +284,7 @@ restate.
 <!-- tc: depart long-sentence,semicolon because the conformance inventory pins this rule statement verbatim -->
 - **Prose handed to the human in the exchange follows the teaching section,
   with the human as its reader. What the exchange has already explained, and
-  what the human has shown they know, as `vocabulary-before-trade-off` defines
+  what the human has shown they know, as the first rule of this list defines
   both, is what they already read. A name they have used for an entity is
   kept rather than replaced by a synonym, whether or not they have shown they
   know what it names; where the project uses that name for a different
@@ -305,13 +320,15 @@ launch contract's stop procedure.
 
 ## Teaching the reader
 
-These rules bind `draft` and `copy-edit` while they work on a document. They
-teach the reader that the document's contract declares. They also bind a
-`requirements` or `design` session in its exchange with the human, and there
-the human is the reader. Each rule applies within the charter of the stage
-that applies it. A rule marked with one stage, such as *`draft` alone*, binds
-that editorial stage and no other editorial stage. The mark does not remove
-the rule from an exchange.
+These rules bind `draft` and `copy-edit`, two editorial kinds of the writing
+skills, while they work on a document. They teach the reader that the
+document's contract declares. They also bind a `requirements` or `design`
+session in its exchange with the human, and there the human is the reader.
+
+Each rule applies within the charter of the stage that applies it. A charter
+is a stage's statement of what it may change. A rule marked with one stage,
+such as *`draft` alone*, binds that editorial stage and no other editorial
+stage. The mark does not remove the rule from an exchange.
 
 `draft` writes what the text teaches. `copy-edit` fixes how its sentences
 carry that teaching, and it sends missing teaching back to `draft`.

@@ -360,3 +360,13 @@ that has only ever read clean is indistinguishable from a broken one. Each
 control therefore reads its fixture clean, makes one mutation, and requires the
 runner to fail with the intended diagnostic and exit status 1. The pack
 controls use a fixture pack, never the real research pack.
+
+## Documents
+
+The folder's `docs/` directory holds documents that the skills do not
+deliver. The corpus review of Ravel wrote them.
+
+| Document | What it holds |
+|---|---|
+| [`docs/semantics/grove.md`](docs/semantics/grove.md) | The record of the intended semantics of `grove`: what it makes an agent do, not do and be free to do |
+| [`docs/semantics/proposals.md`](docs/semantics/proposals.md) | The substantive changes to Grove's core skills that the corpus review proposes, for the owner's decision |

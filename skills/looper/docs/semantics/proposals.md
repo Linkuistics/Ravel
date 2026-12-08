@@ -1,0 +1,138 @@
+# Proposals for Grove's core skills
+
+This file lists the changes to Grove's core skills that need the owner's
+decision. The cleanup of each skill makes the edits that keep the meaning. A
+change of what an agent must do, must not do or may do is substantive. The
+cleanup lists such a change here, and it does not apply it. The owner decides
+every proposal of this folder in one sitting, `looper-decisions-k100`. A later
+step, `looper-changes-k101`, applies the approved proposals and nothing else.
+
+Each proposal gives four things:
+
+- **Original text:** the text as it stands, with its file.
+- **Proposed text:** the replacement, or the new text.
+- **Reason:** why the change helps.
+- **Axis:** the aim of the review that the change serves. The review has
+  three aims. The text is clear for a person. The skill is effective for the
+  model. The skill is good for its purpose.
+
+Some proposals also state a **cost** or the **alternatives**. A path without a
+folder is relative to `plugins/looper/skills/`. Each original text quotes the
+text after the cleanup of the leaf that wrote the proposal. The record of
+each skill, in `docs/semantics/`, states the rules of the snapshot text at
+commit `d6f362ff`.
+
+Five cleanup leaves write to this file, in this order: `spine-loop-k95`,
+`spine-growth-k96`, `spine-formats-k97`, `spine-documents-k98` and
+`looper-kinds-k99`. Each leaf adds its own sections.
+
+## The loop part of `grove`
+
+The cleanup of `spine-loop-k95` wrote the proposals in this section.
+
+### A plain and correct description for the common skill
+
+**Original text.** The description in the front matter of `grove/SKILL.md`.
+The cleanup did not change it.
+
+```text
+Grove's shared methodology spine. It holds the seven constraints, the bootstrap, the execution, decomposition, retirement and commit procedures, the review and integration family files and the six format documents. Use it when a `grove-<kind>` skill directs you here. Use it also in any session inside a grove working tree. Use it to start, resume or continue a task tree under .grove/.
+```
+
+**Proposed text.**
+
+```text
+The common skill of every Grove session: the skill of each kind loads it first. It holds the seven constraints, how a session starts, and the procedures to do, split, retire and commit a task. It also holds the procedures of the review and integration kinds and the seven format documents. Use it when a `grove-<kind>` skill directs you here, or in any session inside a Grove working tree. Use it also for a task tree under `.grove/` that is new, resumed or continued.
+```
+
+**Reason.** The skill now calls itself the common skill, the owner's word, and
+the kind skills already use it. "Spine" is a metaphor that a person must
+decode. The description also counts six format documents, but the skill holds
+seven. They give the formats of a decision record, a brief, a glossary, a
+document contract, a figure, a spec and a task. A description that miscounts its own
+files misleads the reader who chooses whether to load it.
+
+**Axis.** Clear for a person, and effective for the model, because a harness
+shows the description when it offers the skill.
+
+**Cost.** The rule move of `looper-changes-k101` takes some format documents
+out of the skill. The application then adjusts the list and the count again.
+
+### Say how a session ends on a stale launch
+
+**Original text.** `grove/references/bootstrap.md`, the first section.
+
+> **A handle that resolves to nothing, or to a terminal (`DONE` /
+> `ABANDONED`) leaf, is a stale or hand-edited launch — not work to redo.** A
+> terminal leaf is one that a session already retired as done or abandoned.
+> Say which of the two cases you got, and stop.
+
+**Proposed text.** The last sentence becomes:
+
+> Say which of the two cases you got, in a visible reply to the human. Then
+> end the session with the launch prompt's force-stop command, and change
+> nothing in the tree.
+
+**Reason.** "Stop" does not say how the session ends. The same file tells a
+session that meets a malformed tree to stop without either ending command.
+A person cannot tell whether the stale launch follows that rule too. The
+launch prompt gives the force-stop command for a stop without completion. It
+leaves the leaf as it is, and a rerun of Grove can resume.
+
+**Axis.** Clear for a person, and good for the purpose. A session that stops
+without a result leaves an interactive harness waiting at its prompt.
+
+**Alternatives.** The stale launch can follow the malformed tree, and run no
+ending command. That keeps the two stops alike, but the loop then waits for a
+person.
+
+### Name the condition for the machine environment without a person's name
+
+**Original text.** `grove/references/execute.md`, the section "Reusable
+development tasks".
+
+> On Antony's Mac, use the `machine-environment` skill for tool selection and
+> machine configuration ownership before setup or development commands. Its
+> personal paths apply when the documented local setup is present.
+
+**Proposed text.**
+
+> When the owner's `machine-environment` skill is installed, use it before
+> setup or development commands. It chooses the tools and says who owns the
+> machine's configuration. Its personal paths apply when the documented local
+> setup is present.
+
+**Reason.** The skill ships to every user of Grove. A person who reads "On
+Antony's Mac" cannot tell whether the rule applies to them. The condition that
+a session can test is whether the skill is installed. The new text states that
+condition.
+
+**Axis.** Clear for a person, and good for the purpose.
+
+**Cost.** The rule then applies on any machine where the skill is installed,
+not only on one Mac. Today that skill is in the owner's own skills alone, so
+the effect is the same.
+
+### Make the second constraint agree with the bootstrap
+
+**Original text.** `grove/SKILL.md`, the second of the seven constraints.
+
+> 2. **Read, don't run.** A session bootstraps by *reading markdown*. Its
+>    first step is to read Markdown files.
+
+**Proposed text.**
+
+> 2. **Read, don't run.** A session bootstraps by *reading markdown*. The
+>    read-only `grove-llm` commands that find those files, `resolve` and
+>    `brief-chain`, count as reading.
+
+**Reason.** The bootstrap runs `grove-llm resolve` and `grove-llm
+brief-chain` before it reads the brief chain. A person who reads "Read, don't
+run" sees a contradiction. The proposed text keeps the constraint's name and
+its point: the session runs nothing that changes the tree before it knows its
+task.
+
+**Axis.** Clear for a person.
+
+**Alternatives.** The bootstrap can say that its two commands only read the
+tree, and the constraint stays as it is.
