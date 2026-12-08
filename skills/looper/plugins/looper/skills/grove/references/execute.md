@@ -1,34 +1,31 @@
-<!-- tc: pending because the conversion has not reached this part of the document -->
-
 ## Reusable development tasks
 
 Use the repository and machine owner's documented environment to invoke
 reusable tasks. On Antony's Mac, use the `machine-environment` skill for tool
 selection and machine configuration ownership before setup or development
-commands. Its personal paths apply when the documented local setup is present;
-elsewhere, follow the repository and machine owner's environment contract. The
+commands. Its personal paths apply when the documented local setup is present.
+Elsewhere, follow the repository and machine owner's environment contract. The
 local task and environment rules below bind when the skill is absent.
 
-Check for a project Taskfile in **every new or existing project**. If it has
-none, always suggest adding a repository-root `Taskfile.yml`. If one exists,
-use and extend it. Carry forward a settled project choice rather than repeating
+Check for a project Taskfile in **every new or existing project**. If the
+project has none, always suggest adding a repository-root `Taskfile.yml`. If one
+exists, use and extend it. Keep a settled project choice instead of repeating
 the suggestion each session.
 
 **The Taskfile is the entry point for deterministic reusable development work**:
 setup, formatting, linting, tests, builds, checks, releases, and other repeatable
-project workflows. Capture as many concrete reusable tasks as the work reveals;
-grow the file from actual needs, without inventing speculative tasks. Wrap
-existing scripts and tools where they already own the mechanics. Use the tasks
-on subsequent runs instead of having an LLM reconstruct command sequences each
-time, and verify new or changed tasks before relying on them. Keep steps needing
-human or LLM judgment explicit. A deterministic recipe may invoke a configured
-LLM step, supply its inputs, and validate its outputs; it must not pretend the
-judgment itself is deterministic.
+project workflows. Capture as many concrete reusable tasks as the work reveals.
+Grow the file from actual needs, and do not invent speculative tasks. Wrap
+existing scripts and tools where they already own the mechanics.
 
-This executable task file belongs to the project and survives the grove; it is
+Use the tasks on subsequent runs instead of having an LLM reconstruct command
+sequences each time. Check new or changed tasks before you rely on them. Keep
+explicit each step that needs human or LLM judgment. A deterministic recipe may
+invoke a configured LLM step, supply its inputs, and check its outputs. It must
+not pretend that the judgment itself is deterministic.
+
+This executable task file belongs to the project and survives the grove. It is
 distinct from the markdown task notes under `.grove/`.
-
-<!-- tc: on -->
 
 ## Visible delegated work
 
@@ -47,166 +44,192 @@ Grove runs the child as a detached job and removes the multiplexer variables
 and the loop controls from its environment. If no embedded UI or pane is
 available, keep inline progress and a log. Do not detach silently.
 
-<!-- tc: pending because the conversion has not reached this part of the document -->
-
 ## Review ownership inside a picked leaf
 
 This policy applies after the driver launched this session with a selected-leaf
 mandate in its prompt and this session adopted that mandate by running Bootstrap.
 A checkout's `.grove/` directory and inherited control variables are not that
-predicate; outside that predicate, doubt keeps its standalone bounded cycles unchanged.
+predicate, and outside that predicate, doubt keeps its standalone bounded
+cycles unchanged.
 
-**Classify the purpose of a review before choosing its route.** Checking a named
-requirement, comparing an implementation with its contract, checking sources,
-running tests and verifying a fix are ordinary implementation work. Keep those
-checks in-session. Prefer bounded subagents for separable implementation work,
-routine reviews and follow-up checks that can use the parent session's model
+**Before you choose the route of a review, classify its purpose.** Checking a
+named requirement, comparing an implementation with its contract, checking
+sources, running tests and checking a fix are ordinary implementation work.
+Keep those checks in-session.
+
+Prefer bounded subagents for separable implementation work, routine reviews and
+follow-up checks. This applies when the work can use the parent session's model
 and framing. **Routine checks have no per-leaf reviewer quota.** A second check
-or a fresh helper context does not itself earn a Grove task. Keep each check
-bounded by a concrete question and stop when it is answered.
+or a fresh helper context does not by itself justify a Grove task. Keep each
+check bounded by a concrete question. Stop when that question is answered.
 
 **Work that requires a different model belongs in a separate Grove task**, with
-the kind appropriate to its purpose, so the owner's policy selects the model.
+the kind appropriate to its purpose. Then the owner's policy selects the model.
 Do not switch a helper's model to bypass that routing. A model preference alone
-does not justify extra work; use a same-model helper when it can answer the
-question.
+does not justify extra work. When a same-model helper can answer the question,
+use one.
 
 **An adversarial review requires a separate `review-<producer>` leaf.** Its
 purpose is an independent attempt to break a load-bearing artifact, challenge
 its assumptions or discover defects the producer has not named. Freshness from
-the producer's framing is part of the deliverable. Finish to a coherent,
-reviewable boundary and cut that sibling through `references/decompose.md`;
-write the specific doubt and the artifact's contract into its body. Do not
-substitute an in-session adversarial reviewer, or relabel that work as routine
-verification to bypass the route. The reason to create the task is the need for
-independent challenge, never the number of earlier checks.
+the producer's framing is part of the deliverable.
+
+Finish to a coherent, reviewable boundary. Then cut that sibling through
+`references/decompose.md`. Write the specific doubt and the artifact's contract
+into the sibling's body. Do not substitute an in-session adversarial reviewer.
+Do not relabel that work as a routine check to bypass the route. The reason to
+create the task is the need for independent challenge, never the number of
+earlier checks.
 
 Give the adversarial reviewer the artifact and its contract, **stripping the conclusion**.
-It reports findings rather than fixes. The integration session re-reads the
-artifact and classifies every finding as an unclear contract, valid and
-actionable, a visible trade-off or noise, using `references/integrate-review.md`'s
-acceptance and material-risk threshold. It can verify fixes in-session;
-substantial redesign needs a producer step and a new adversarial review only
-when independent challenge is warranted again.
+The reviewer reports findings, not fixes. The integration session re-reads the
+artifact. It classifies every finding as an unclear contract, valid and
+actionable, a visible trade-off or noise. It uses the acceptance and
+material-risk threshold of `references/integrate-review.md` for that.
 
-A scheduled `review-*` leaf owns that adversarial read; do not duplicate it with
-another reviewer in the producer, review or integration session. Ordinary
-verification remains available in each kind. Research pairs retain their
-independent corpora and the combiner supplies the adversarial move; routine
-helpers do not replace either research session or the combiner. The pair is
-`research-a` and `research-b`; the combiner is `combine-research`.
+That session can check fixes in-session, but substantial redesign needs a
+producer step and a new adversarial review only when independent challenge is
+warranted again.
 
-**Once review is escalated to the tree, grove owns the route.** It launches the
-command the owner's policy selects for the `review-*` kind.
+A scheduled `review-*` leaf owns that adversarial read. Do not duplicate it with
+another reviewer in the producer, review or integration session. Ordinary checks
+remain available in each kind.
 
+<!-- tc: depart semicolon because a test of the engineering pack pins the sentence on the pair verbatim -->
+Research pairs retain their independent corpora and the combiner supplies the
+adversarial move. Routine helpers do not replace either research session or the
+combiner. The pair is `research-a` and `research-b`; the combiner is
+`combine-research`.
+
+**Once review is escalated to the tree, grove owns the route.** Grove launches
+the command that the owner's policy selects for the `review-*` kind.
+
+<!-- tc: depart synonym-rotation because other documents cite this heading by its words -->
 ## Verifying a claim about the repo itself
 
-A repo-wide claim about your own codebase — *"every X is now Y"*, *"that pattern
-is gone"* — is not evidenced by a clean grep. **Check that the output resembles
-what you asked for, not merely that the command exited 0**: the flag you meant is
-often a different flag (in ripgrep `-E` is `--encoding` and `-r` is `--replace`,
-so `rg -rn '<pat>' .` succeeds and prints every match with the pattern
-substituted away), the search space may exclude what you are searching for (`.grove/`
-is a dotdir ripgrep skips without `--hidden`), rendered output is the wrong
-surface to scrape, and a well-formed pattern that matches nothing *anywhere*
-reads exactly like a clean repo.
+A repo-wide claim about your own codebase, such as *"every X is now Y"* or
+*"that pattern is gone"*, is not evidenced by a clean grep. **Check that the
+output resembles what you asked for, not merely that the command exited 0.** A
+clean result can mislead in these ways:
+
+- The flag you meant is often a different flag. In ripgrep, `-E` is
+  `--encoding` and `-r` is `--replace`. So `rg -rn '<pat>' .` succeeds and
+  prints every match with the pattern substituted away.
+- The search space may exclude what you are searching for. `.grove/` is a
+  dotdir, and ripgrep skips it without `--hidden`.
+- Rendered output is the wrong surface to scrape.
+- A well-formed pattern that matches nothing *anywhere* reads exactly like a
+  clean repo.
 
 **Two controls turn a clean result into evidence.** A broken instrument reads
-clean *everywhere*, so clean-here alone proves nothing — but clean-here plus
+clean *everywhere*, so clean-here alone proves nothing. But clean-here plus
 dirty-there cannot be produced by a broken instrument.
 
 - A **positive control**: the same command with the same flags must find
   something you know is present in the same trees.
 - A **cross-tree control**: the same pattern must still find the class where it
-  legitimately lives — the docs that discuss it, the fixtures that illustrate it.
+  legitimately lives. Examples are the docs that discuss it and the fixtures
+  that illustrate it.
 
-**A control that has never been seen to fail is not a control.** A positive
-control that would find something whatever the tree held, and a cross-tree
-control whose pattern matches everywhere, read exactly the same whether or not
-the instrument works — which is the one property they were introduced to rule
-out. Watch each control come back **dirty** against a subject you know is wrong
-before you credit the clean read: a deliberate mutation of the pattern, of the
-flags, or of a scratch file is enough, and it costs one command. Until you have
+**A control that has never been seen to fail is not a control.** Take a positive
+control that would find something whatever the tree held. Take also a
+cross-tree control whose pattern matches everywhere. Each reads exactly the same
+whether or not the instrument works. That is the one property that the controls
+were introduced to exclude.
+
+Before you credit the clean read, watch each control return **dirty** against a
+subject that you know is wrong. A deliberate mutation of the pattern, of the
+flags or of a scratch file is enough, and it costs one command. Until you have
 seen it fail, a control and the broken instrument it was guarding against are
 the same observation.
 
 **Enumerate, then classify. Do not sweep a pattern list.** A list of patterns is
-complete only as far as the list, and re-running it with a longer list moves the
-leak rather than closing it. Extract *every* candidate token from the whole
-surface, then classify each one; that is complete by construction, and it is what
-finds the sibling class nobody thought to list.
+complete only as far as the list. To re-run it with a longer list moves the leak
+instead of closing it. Extract *every* candidate token from the whole surface,
+and then classify each one. That method is complete by construction, and it
+finds the sibling class that nobody thought to list.
 
-**The sweep's scope is the claim's scope**, and three narrowings happen without
-anyone deciding to narrow anything — each has passed for *done* and then leaked:
+**The sweep's scope is the claim's scope.** Three narrowings happen without
+anyone deciding to narrow anything. Each one was accepted as *done*, and then it
+leaked:
 
 - **Grep the claim, not a file list.** A file list is written *before* the work
-  and goes stale; the claim cannot, because the claim *is* what went stale.
-- **A path scope goes stale the same way**, and can never reach the files that
-  are in **no** tree at all — a root manifest, a dotfile.
+  and goes stale. The claim cannot go stale, because the claim *is* what went
+  stale.
+- **A path scope goes stale the same way.** It can never reach the files that
+  are in **no** tree at all, such as a root manifest or a dotfile.
 - **A finding against a *section* does not reach the summary layer.** A roll-up
-  summarises sections and is untouched by correcting one, so when a finding lands
-  against a heading, sweep the abstract, the table and the overview too.
+  summarises sections, and an edit to one section leaves the roll-up untouched.
+  So when a finding names a heading, sweep the abstract, the table and the
+  overview too.
 
 **Never document a claim with a count of itself.** *"The string occurs three
-times, only one is a heading"* is self-invalidating the moment the sentence
-stating it adds another occurrence. State the structural fact instead — *only the
-heading is ever a whole line* — and say explicitly not to replace it with a count.
+times, only one is a heading"* is self-invalidating as soon as the sentence that
+states it adds another occurrence. State the structural fact instead, such as
+*only the heading is ever a whole line*. Say explicitly not to replace it with a
+count.
 
-**A clause rescued by its neighbour is not correct**; it is load-bearing on the
-sentence you are about to delete. Before removing a false clause, check whether
-the true one beside it only reads as true in its company.
+<!-- tc: depart synonym-rotation because "correct" is an adjective in the pinned rule statement, not the verb "fix" -->
+**A clause rescued by its neighbour is not correct.** It is load-bearing on the
+sentence that you are about to remove. Before you remove a false clause, check
+whether the true one beside it only reads as true in its company.
 
 ## The provenance of a measurement
 
-The section above is about the *pattern you searched for*. This one is about the
-*run*, and it fails more quietly: nothing errors, every command exits 0, and a
-number comes back describing something other than what you meant to measure. **A
-suite, a script, a sweep is an instrument, and an instrument you adjust
-mid-reading has not read anything.**
+The section above is about the *pattern you searched for*. This section is about
+the *run*, and a run fails more quietly. Nothing errors, and every command exits
+0. But the run returns a number that describes something other than what you
+meant to measure. **A suite, a script, a sweep is an instrument, and an
+instrument you adjust mid-reading has not read anything.**
 
-**Finish every edit, then measure.** A script rewritten under the shell running
-it, or an input rewritten under the loop reading it, is undefined rather than
-untidy — and *the edit looked harmless* is not the test, because you cannot tell
-a harmless edit from a load-bearing one except by the reading you no longer have.
-Restarting a run two minutes in is cheaper than the run you have to throw away.
+**Finish every edit, then measure.** A script rewritten under the shell that
+runs it is undefined, not merely untidy. So is an input rewritten under the loop
+that reads it. *The edit looked harmless* is not the test. You cannot tell a
+harmless edit from a load-bearing one, except by the reading that you no longer
+have. To restart a run two minutes in costs less than the run that you have to
+discard.
 
 **Digest every subject before and after, and say which files those were.** A
-run's subjects are everything it *reads*, not only what it executes: the manifest
-it takes its work from, the notes it takes its exclusions from, the fixtures it
-compares against. Freezing is the point of the digest — a run whose subject moved
-under it is not a measurement of the thing it reports on, however small the move.
+run's subjects are everything that it *reads*, not only what it executes. They
+include the manifest that it takes its work from, the notes that it takes its
+exclusions from and the fixtures that it compares against. Freezing is the point
+of the digest. A run whose subject moved under it does not measure the thing
+that it reports on, however small the move.
 
-**One measurement, one writer.** Two runs appending to one output produce a
-reading that is self-contradictory rather than merely incomplete, and the
-contradiction is visible only if you read the whole of it. And **never infer that
-a background job has finished from the return of the thing that launched it**: a
-launcher returns when the launch succeeded, which says nothing about the work.
+**One measurement, one writer.** When two runs append to one output, they
+produce a reading that is self-contradictory, not merely incomplete. The
+contradiction is visible only if you read the whole of it. Also, **never infer
+that a background job has finished from the return of the thing that launched
+it**. A launcher returns when the launch succeeded, and that says nothing about
+the work.
 
-**Confirm a re-run item by item, not by matching totals**, since two runs can
-agree on a total while disagreeing about which item did what. Compare the
-per-item record, and where there is no per-item record the re-run confirms
-nothing.
+<!-- tc: depart synonym-rotation because the pinned rule statement says "confirm", and the rest of the file says "check" -->
+**Confirm a re-run item by item, not by matching totals.** Two runs can agree on
+a total and still disagree about which item did what. Compare the per-item
+record. Where there is no per-item record, the re-run confirms nothing.
 
 ## Recording decisions as they settle
 
 Append each settled decision to the task file's `## Decisions (running log)`
 section **at the moment it settles** (`TASK-FORMAT.md` for the section's shape).
-That survives interruption — a long session that drops leaves the log as the
-source of truth for what has and has not been settled — and it produces an audit
-trail without the phase file constraint 1 forbids.
+That survives interruption. If a long session drops, the log is still the source
+of truth for what has and has not been settled. The log also produces an audit
+trail without the phase file that constraint 1 forbids.
 
-**Never reconstruct a session's decisions at the end of it.** By then each one is
-already recorded where it landed, so a session-summary file, or a commit message
-that re-tells every decision, duplicates those records, rots against them, and is
-exactly the status artifact constraint 1 rejects. The running log is not the ADR:
-the log is for the conversation, the ADR for the durable record.
+**Never reconstruct a session's decisions at the end of it.** By then, each
+decision is already recorded where it landed. A session-summary file, or a
+commit message that re-tells every decision, duplicates those records. It
+drifts from them, and it is exactly the status artifact that constraint 1
+rejects. The running log is not the ADR. The log is for the conversation, and
+the ADR is for the durable record.
 
 ## Handing a question back to a human
 
-When you hand a question back, **name the trade-off you want input on**. *"Let me
-know if you have any questions"* is not a prompt — a vague invitation buys a vague
-response, and the human has to invent your agenda before they can answer it.
-Three parts, and the third is what makes the escalation answerable:
+When you hand a question back, **name the trade-off you want input on**. *"Let
+me know if you have any questions"* is not a prompt. A vague invitation gets a
+vague response, and the human has to invent your agenda before they can answer
+it. A handback has three parts, and the third is what makes the escalation
+answerable:
 
 1. **Name the specific trade-off** — the decision, and the two or three ways it
    could go.
@@ -268,10 +291,10 @@ session open.** Follow this handoff:
 2. Complete useful work that is independent of the answer. Keep dependent work
    pending until the human supplies the required input.
 3. When only the answer remains, state the pending decision and **finish the
-   agent turn**, yielding the interactive prompt to the human in the same
+   agent turn**. That yields the interactive prompt to the human in the same
    session. Waiting needs no invented deadline, polling, heartbeat or repeated
    sleep. While only waiting, use neither `end-session grove-continue` nor
-   `end-session grove-force-stop`; both end the session that must receive the
+   `end-session grove-force-stop`. Both end the session that must receive the
    answer.
 4. When the answer arrives, continue this session, record the settled decision
    and complete the dependent work. Then follow the normal retirement, commit
@@ -279,8 +302,6 @@ session open.** Follow this handoff:
 
 If the human explicitly requests termination, honour that request through the
 launch contract's stop procedure.
-
-<!-- tc: on -->
 
 ## Teaching the reader
 
@@ -292,7 +313,7 @@ that applies it. A rule marked with one stage, such as *`draft` alone*, binds
 that editorial stage and no other editorial stage. The mark does not remove
 the rule from an exchange.
 
-`draft` writes what the text teaches. `copy-edit` repairs how its sentences
+`draft` writes what the text teaches. `copy-edit` fixes how its sentences
 carry that teaching, and it sends missing teaching back to `draft`.
 
 - **Teach the model before the notation.** Explain the subject model and the
