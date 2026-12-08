@@ -1,22 +1,28 @@
-**integrate-review-\*** (all AFK). Each integration kind triages the findings
-of one review, and it applies the real ones. The five kinds share one
-discipline. Verify each finding, and do not agree with it only for show. Then
-classify it as one of these four:
+**integrate-review-\*** (all AFK). The five integration kinds run alone, with
+no person present: AFK means "away from keyboard". Each integration session
+follows one review. It triages the findings of that review: it sorts them, and
+it applies the real ones.
+
+The five kinds share one discipline. Verify each finding, and do not agree
+with it only for show. Then classify it as one of these four:
 
 - *A contract stated unclearly*: repair the contract.
 - *A real issue*: repair the artifact.
 - *A real trade-off*: accept it visibly.
-- *Noise raised for want of context*.
+- *Noise raised for want of context*: a finding that the artifacts do not
+  support, which the reviewer raised because it lacked context.
 
 The five kinds differ in **what the session may change**:
 
 - `integrate-review-impl` edits code freely.
-- `integrate-review-design` reworks the ADR set as `ADR-FORMAT.md` directs.
+- `integrate-review-design` reworks the decision records as `ADR-FORMAT.md`
+  directs.
 - `integrate-review-planning` reshapes the tree.
 - `integrate-review-prototype` decides what the prototype *taught*, and it
   normally discards the prototype.
-- `integrate-review-requirements` edits what was asked for. It cannot always do
-  that alone, so it is the kind most likely to stop and ask.
+- `integrate-review-requirements` edits the requirements, the record of what
+  the human asked for. It cannot always do that alone, so it is the kind most
+  likely to stop and ask the human.
 
 **A finding earns repair or further work when it blocks agreed acceptance or
 identifies a material risk to the intended result.** Name the failing condition
@@ -26,15 +32,17 @@ against the agreed acceptance.
 
 Optional polish, wording preferences and hypothetical hardening do not become
 obligations for completion. Record useful future improvements for a later grove
-or a backlog. Necessary safety work, adverse verification evidence and declared
-series obligations still bind. Before you grow another task, apply the scope
-and stalled-acceptance rules of `references/decompose.md`. The length of a
-review, or a new label, does not justify another handoff.
+or a backlog. Necessary safety work, adverse verification evidence and the
+obligations of a declared pass series still bind. A pass series is a run of
+repeated passes that a brief declares, with its exit condition and its cap.
+Before you grow another task, apply the scope and stalled-acceptance rules of
+`references/decompose.md`. The length of a review, or a new label, does not
+justify another handoff.
 
 **Read the findings from the review's commit, not from this task's body.** The
 body names the review by its handle. The findings are in the review's own
 commit. Because they stay there, the rejection of a finding is an ordinary
-outcome. It is not a session that rejects its own charter.
+outcome. It is not a session that rejects its own task.
 
 Where a body does restate the findings, treat the restatement as a pointer.
 Grade each finding against the artifacts. A finding that you can neither
@@ -44,6 +52,7 @@ classify it so is the triage working as intended.
 **Substantial redesign is not this session's work.** Some real findings need
 the artifact rethought, not repaired. When such a finding meets the threshold
 above, it becomes a new producer review chain beside the leaf under
-integration. A repair here would put an unreviewed redesign into the tree,
-under a leaf whose charter is to apply findings. Apply the rule of
-`references/decompose.md` for when another review round is justified.
+integration. That chain is a producer leaf that redesigns the artifact, then
+its review and its integration. A repair here would put an unreviewed redesign
+into the tree, under a leaf whose task is to apply findings. Apply the rule
+of `references/decompose.md` for when another review round is justified.

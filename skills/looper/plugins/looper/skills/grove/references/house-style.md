@@ -1,13 +1,14 @@
 <!-- grove reference file — the house style, Grove's default prose contract -->
 <!-- Several points follow Google's developer documentation style guide,
      <https://developers.google.com/style>, as checked on 2026-09-30. The
-     points are restated in Grove's own words. Google's guide is licensed
+     points are adapted, in Grove's own words. Google's guide is licensed
      CC BY 4.0; see LICENSES/google-developer-documentation-style-guide.LICENSE. -->
 
 # House style — Grove's default prose contract
 
-The house style is the prose contract that a document set takes when its
-contract declares none. It is also the last base on every walk that resolves
+A prose contract states the rules for the words of a set of documents, such
+as its keywords, its terms and how it sets code. The house style is the prose
+contract that a document set takes when its contract declares none. It is also the last base on every walk that resolves
 a prose contract, so every point has a value. The rule for that walk is in
 `DOCUMENT-CONTRACT-FORMAT.md`, under *Prose contract*. A declared contract, or
 a guide that it names, governs each point that it settles otherwise.
@@ -39,14 +40,17 @@ that wants the whole guide names it as its base.
   be unclear. It is a check, not a ban. *Source: Google.*
 - **Voice.** Active where the actor matters. Passive or stative where the
   reader does not need the actor, or where a statement concerns an artifact
-  rather than an action. *Source: Google's exceptions, and DQTI's guidance for
-  reference text.*
+  rather than an action. *Source: Google's exceptions, and the guidance for
+  reference text in the book Developing Quality Technical Information
+  (DQTI).*
 - **Front-loading.** Headings, list items and paragraph openings start with
   their information-carrying words. *Source: Google.*
 - **Keywords.** A set that uses capitalised MUST, SHOULD, MAY and their kin
   states once that they carry their BCP 14 meaning (RFC 2119, RFC 8174), and
   that only the capitalised forms do. Lowercase "should" stays out of
-  normative sentences. *Source: BCP 14. Google avoids "should" as ambiguous
+  normative sentences. BCP 14 is the convention of the IETF, the body
+  that publishes internet standards, for these keywords. *Source: BCP 14.
+  Google avoids "should" as ambiguous
   and does not address BCP 14.* <!-- tc: depart long-sentence because the conformance inventory pins this point's statement verbatim -->
 - **Terms.** The term list is the project's glossary, where there is one,
   with the structure brief's term risks. A glossary term is linked at its
@@ -63,7 +67,9 @@ that wants the whole guide names it as its base.
   restates the section, no hedge that states no condition ("typically"
   without saying when), no inflated word where a plain one serves
   ("leverage", "robust", "seamless"), and no reflexive list of three.
-  *Source: the human's direction, extending Google's advice against
+  A reflexive list of three is three words or phrases that repeat one idea
+  for rhythm, such as "clear, simple and easy to follow". A list whose three items each
+  add a fact stays. *Source: the human's direction, extending Google's advice against
   placeholder phrases.* <!-- tc: depart long-sentence because the conformance inventory pins this point's statement verbatim -->
 
 ## Layout
@@ -73,8 +79,8 @@ that wants the whole guide names it as its base.
   least two subsections. A paragraph carries one idea. Parallel items form a
   list, and items compared on the same attributes form a table. Bold marks
   only a run-in label or a term at its definition. Nothing is added for
-  decoration alone. *Source: the human's direction, and Microsoft's heading
-  advice. Google has no counterpart.*
+  decoration alone. *Source: the human's direction, and the advice on
+  headings in the Microsoft Writing Style Guide. Google has no counterpart.*
 - **Normative text and aids.** In a reference or definition document, a
   note, example or summary beside normative text is visually set apart and
   opens with a label naming what it is, an example's label being its example

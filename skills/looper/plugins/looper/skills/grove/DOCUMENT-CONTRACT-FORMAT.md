@@ -4,8 +4,16 @@
 
 A **document contract** records the decisions that a document's text must
 serve. It names the reader, the structure, the prose rules and the format.
-An author writes the contract before the editorial stages start. The stages
-read it while they work, and no stage invents a fact that the contract omits.
+The authoring session writes the contract with the human, before the editorial
+stages start. That session is a `requirements`, `design` or `planning`
+session. The editorial stages are four sessions that each work on the
+document in turn: `draft`, `copy-edit`, `art` for the figures, and `proof`.
+They read the contract while they work, and no stage invents a fact that the
+contract omits.
+
+A session reads this file when it writes or reads a document contract. In
+Grove, a leaf is one task of the task tree, and a node brief states the
+context that the tasks of one node share.
 
 ## Declaring a contract
 
@@ -26,8 +34,10 @@ the emphasis or the exclusions for the human.
 
 ## The parts
 
-A contract has four parts. A part that the contract omits takes its default
-(see [Absent parts](#absent-parts)).
+A contract has four parts. When the contract omits a part or a field that the
+table under [Absent parts](#absent-parts) lists, that part or field takes its
+default. The structure brief as a whole has no default, because a stage
+requires most of its fields, as that section says.
 
 ### Structure brief
 
@@ -98,6 +108,22 @@ session records the break once in its running log. The walk cannot follow a
 path that names no file, resolved from the file that names it, or a file it
 has already met, the starting contract included.**
 
+> **Example.** A book's prose contract states its own keyword convention, and
+> it names Google's developer documentation style guide as its base. The walk
+> settles three points in three ways:
+>
+> - **Keywords.** The book's contract states this point, so it governs.
+> - **Code.** The contract is silent. Google's guide settles the point
+>   otherwise than the house style, so Google's version governs the whole
+>   point.
+> - **Example labels.** Neither the contract nor Google's guide states this
+>   point, so the house style governs.
+>
+> Suppose instead that the contract names a base by a path that names no
+> file. The walk ends at the house style. Each point that the contract does
+> not state comes from the house style. The session records the break once,
+> in the running log of its task file.
+
 A project-wide prose contract is one file that each set's contract names, as
 its prose contract or as its base. A style guide is read for what it states
 itself. The walk does not follow the guides that it defers to. When the
@@ -137,10 +163,16 @@ entry surfaces and the viewing environment.
 
 <!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
 **A declared reader checkpoint is cut as a `requirements` leaf after the
-document's `proof` by the session that cuts the document's leaf.** The
-checkpoint runs outside the four editorial stages and mints no kind. The skill
-of the `requirements` kind holds the checkpoint's procedure and reaches it
-only in such a leaf. No stage result is read as reader understanding.
+document's `proof` by the session that cuts the document's leaf.** That
+session cuts the leaves of the document's editorial stages. At the same time,
+it cuts one `requirements` leaf for each declared checkpoint. It places each
+of those leaves after the `proof` leaf, so the read runs when `proof` is done.
+
+The checkpoint runs outside the four editorial stages, and it creates no new
+kind of session. A `requirements` session has a person present. The skill of
+the `requirements` kind holds the checkpoint's procedure, and it reaches that
+procedure only in such a leaf. No stage result is read as reader
+understanding.
 
 ## Absent parts
 
@@ -149,7 +181,7 @@ A stage that meets an absent part applies its default and continues.
 | Absent | Default |
 |---|---|
 | coverage inventory | the document makes no coverage claim |
-| term risks, examples policy, figure needs | the stage charters' own rules apply unchanged |
+| term risks, examples policy, figure needs | each stage applies the rules of its own skill unchanged |
 | prose contract | the house style, in `references/house-style.md` |
 | format and media | the set's existing format, figures in the page's own bytes only, and the raw file as the viewing environment |
 | reader checkpoints | none is scheduled, and no stage result is read as reader understanding |
@@ -157,4 +189,7 @@ A stage that meets an absent part applies its default and continues.
 **An absent part takes the default in the table above and blocks no stage.**
 
 A stage's own skill can require some fields of the structure brief. Such a
-requirement is the stage's precondition, not a default of this file.
+requirement is the stage's precondition, not a default of this file. For
+example, `draft` stops and asks the human when the structure brief lacks the
+reader, the section plan or the emphasis. So a document with no
+structure brief stops at `draft`.

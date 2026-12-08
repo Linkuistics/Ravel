@@ -6,10 +6,14 @@
 # FIGURE-FORMAT — what a figure promises its reader
 
 A **figure** is a diagram, chart or sketch that answers one reader question.
-This file states what every figure must do. `art` reads it for every figure
-that it draws or keeps. `proof` reads it when it checks figures. A design
-session reads it for its views. A requirements or design session reads it for
-a view that it draws in an exchange with the human.
+This file states what every figure must do. These sessions read it:
+
+- `art`, the editorial stage that draws a document's figures, for every
+  figure that it draws or keeps.
+- `proof`, the last editorial stage, when it checks figures.
+- A `design` session, for its views.
+- A `requirements` or `design` session, for a view that it draws in an
+  exchange with the human.
 
 The file separates three things. The **notation** defines what the symbols
 and relationships mean. The **model** is the subject that the figure shows.
@@ -28,7 +32,11 @@ facts and their check date are in `references/documentation-toolchain.md`.
 **Run from context to detail through only the levels that add value: C4 where
 the subject is a software system or ecosystem, other views below it. Link back
 to an overview where that orients the reader, rather than repeating it on
-every page.**
+every page.** C4 is a way to draw a software system at four levels of detail.
+From the top, they are the system in its context, its containers, the
+components inside a container, and the code. A container is a part that runs
+or stores data, such as an application or a database. The other views, such
+as a sequence or a state view, show the detail below those levels.
 
 ## Drawing the figure
 
@@ -51,7 +59,10 @@ changes, and no decoration that carries no meaning.**
 <!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
 **The figure's information is reachable in text (prose, an equivalent textual
 form such as the grammar, and a text alternative) without narrating notation a
-fluent reader reads.**
+fluent reader reads.** The prose beside the figure carries each of its facts,
+so no fact is only in the figure. The figure's text alternative, such as its
+alt text, describes it too. Where the subject has an equivalent textual form,
+such as a grammar, that form is also within the reader's reach.
 
 <!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
 **Place a figure where its question is asked: a semantic relationship with its
@@ -70,8 +81,11 @@ with rule links.**
 tool-generated SVG together, with the tool version, the layout settings and
 the regeneration command recorded; a repeatable recipe checks regeneration,
 and drift after a tool upgrade is regenerated and reviewed. A figure in the
-page's own bytes is its own source.** A document whose contract admits only
-the page's own bytes never fires this clause.
+page's own bytes is its own source.** The page's own bytes are a table, a
+list figure or a drawing in a fence of plain text. A diagram language in a
+fence, such as Mermaid, is a tool-rendered notation, also where a host such as
+GitHub draws it. A document whose contract admits only the page's own bytes
+never fires this clause.
 
 <!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
 **Source and SVG agreement, inspection in the declared environment, and reader
@@ -84,6 +98,6 @@ understanding are separate results, and none stands in for another.**
 that answers the question, which may be simpler than a document's figures
 use. The content clauses above bind the sketch; the delivery clause binds once
 it is committed.** The delivery clause is the rule on tool-rendered source and
-SVG. A session that preserves an agreed exchange view commits its SVG export
+SVG, and the content clauses are the other rules above. A session that preserves an agreed exchange view commits its SVG export
 under that clause. A live rendering stays available for a sketch that nobody
 commits.

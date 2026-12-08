@@ -219,3 +219,51 @@ The review `spine-formats-k170` supported each reading. Its integration,
 snapshot's meaning or makes a summary agree with its operative rule. One
 repair restores "prefer it everywhere" in `CONTEXT-FORMAT.md`. The conversion
 had made that preference an unconditional rule without a proposal.
+
+## The document part of `grove`
+
+The cleanup of `spine-documents-k98` wrote the proposal in this section. It
+settled the other observations of the three earlier reviews as readings of the
+snapshot text. The record of `grove` lists each reading in "Readings that the
+cleanup settled" of "The documents", so the review can challenge it.
+
+### Give a first document set a default format
+
+**Original text.** `grove/DOCUMENT-CONTRACT-FORMAT.md`, the table under
+"Absent parts".
+
+```text
+| format and media | the set's existing format, figures in the page's own bytes only, and the raw file as the viewing environment |
+```
+
+**Proposed text.** The row becomes:
+
+```text
+| format and media | the set's existing format, or for a set with no document yet, the format of the repository's other documentation, else Markdown. Figures are in the page's own bytes only, and the raw file is the viewing environment |
+```
+
+**Reason.** The default names "the set's existing format". The first document
+of a new set has no existing format, so the default gives the stage nothing to
+apply. The same file says that an absent part blocks no stage, and the format
+rule asks the session to choose the format with the human. A person cannot tell
+whether the stage continues, asks the human or stops.
+
+The review of the format part raised the gap. The design `looper/docs/specs/documentation-guidance.md`
+states the same default, and it does not cover a first document either.
+
+**Axis.** Clear for a person, effective for the model and good for the
+skill's purpose.
+
+**Cost.** The default adds a choice that no human made. A document that later
+needs another format changes format after its first draft.
+
+**Alternatives.**
+
+- **Ask the human.** The stage stops and asks for the format, as the format
+  rule asks. The rule that an absent part blocks no stage then gets an
+  exception.
+- **Keep the text.** The gap stays, and each session decides it alone.
+
+**Recommendation.** The proposed text. A repository usually has one
+documentation format, and Markdown reads correctly as a raw file, which is the
+default viewing environment.

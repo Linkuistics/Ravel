@@ -1,20 +1,27 @@
-**review-\*** (all AFK). Each review kind makes a fresh-context adversarial read
-of *one* artifact, and it only inspects.
+**review-\*** (all AFK). The five review kinds run alone, with no person
+present: AFK means "away from keyboard". Each review session reads *one*
+artifact that an earlier leaf, the producer, made. It starts with a fresh
+context, so the producer's framing does not shape the read. It tries to break
+the artifact, and it only inspects.
 
 Inspect the producer's committed changes, source, requirements or
-specifications, and recorded verification evidence. A review does not run test, build, lint or format commands. It does
-not edit production or test code, and it does not redo the implementation. Its
-output is findings only. The paired `integrate-review-*` task owns every fix
-and all verification after a fix.
+specifications, and recorded verification evidence. A review does not run
+test, build, lint or format commands. It does not edit production or test
+code, and it does not redo the implementation. Its output is findings only.
+The paired `integrate-review-*` task, the integration that follows the review,
+owns every fix and all verification after a fix.
 
 The five reads look for different things:
 
 - `review-requirements`: is anything missing? Is each requirement falsifiable?
   Does a requirement hide a solution inside it?
-- `review-design`: does it satisfy the requirements? Are the ADRs a minimum
-  coherent set? Are the seams at the right height and count?
-- `review-planning`: are the slices vertical? Does each slice land with its
-  checks passing, without waiting for a sibling? Is anything missing?
+- `review-design`: does it satisfy the requirements? Are the ADRs, the
+  decision records, a minimum coherent set? Are the test seams as high as
+  they can go, and as few as the design allows? A seam is a place where a
+  test can replace behaviour without an edit to the code under test.
+- `review-planning`: is each slice vertical, a thin piece of the result that
+  works from end to end? Does each slice land with its checks passing,
+  without waiting for a sibling? Is anything missing?
 - `review-prototype`: does it probe the question that the producer built it
   for? This read is *not* a code review, and polish is a defect in a prototype.
 - `review-impl`: correctness, security, tests and project conventions.

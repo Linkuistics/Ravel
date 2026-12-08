@@ -2,12 +2,15 @@
 
 # Documentation toolchain — dated capability facts
 
-This file holds facts about formats, hosts, renderers and viewers. Each fact
-carries the date it was checked. The file states no rule and makes no
-recommendation. The rule that uses it is
-`format-per-set-with-the-human`, in `DOCUMENT-CONTRACT-FORMAT.md` under
-*Format and media*. Before a choice in the format part turns on one of these
-facts, recheck the fact. Cite it with its date.
+This file holds facts about formats, hosts, renderers and viewers, and a few
+example recipes that follow from them. Each fact carries the date it was
+checked. The file states no rule and makes no recommendation.
+
+Two rules use these facts. One is the rule for choosing a document set's
+format with the human, in `DOCUMENT-CONTRACT-FORMAT.md` under *Format and
+media*. The other is the figure contract's rule for choosing a view and its
+renderer. Before a choice turns on one of these facts, recheck the fact. Cite
+it with its date.
 
 Unless a fact states otherwise, it was checked on **2026-09-30**. The sources
 were official documentation, release pages, repository source, issue trackers,
@@ -15,6 +18,8 @@ and direct observation. "Observed" marks a fact that a run on macOS arm64, a
 call to GitHub's REST API or a direct HTTP request showed on that date.
 
 ## Formats and hosts
+
+GFM is GitHub Flavored Markdown. A TOC is a table of contents.
 
 | Format | On GitHub | Local preview (VS Code 1.139) | Published output | Without the tool |
 |---|---|---|---|---|
@@ -46,6 +51,9 @@ Facts behind the table, checked 2026-09-30:
   `alt` text. GitHub states that not all Mermaid charts are accessible.
 
 ## Renderers
+
+`mmdc` is Mermaid's command-line renderer. Smetana is the layout engine that
+PlantUML carries inside itself. ELK, dagre and TALA are layout engines.
 
 | Tool | Version, licence | SVG route | Legend | Source in SVG | Byte-stable across runs | SVG text |
 |---|---|---|---|---|---|---|
@@ -85,9 +93,10 @@ Facts behind the table, checked 2026-09-30:
 - **Links that start with `/`.** VS Code resolves them from the workspace
   root, and GitHub resolves them from the repository root. The two agree
   only when the opened folder is the repository root.
-- **A request for a local read.** When requesting a local VS Code read,
-  specify opening the containing documentation folder or repository root
-  before the preview. (Checked 2026-09-29.)
+- **A request for a local read.** This recipe follows from the facts above.
+  A request for a local read in VS Code shows its images when it names the
+  first step. That step opens the containing documentation folder or the
+  repository root, before the preview. (Checked 2026-09-29.)
 
 ### GitHub: SVG and relative links
 
