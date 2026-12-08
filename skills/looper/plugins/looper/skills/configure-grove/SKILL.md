@@ -65,7 +65,9 @@ live.
 
 Run `ravel skills resolve` to see the sources that a launch receives. The
 configuration must pass `request.prompt`, which holds Ravel's preamble and the
-mandate, the instruction that names the session's leaf. The
+mandate, Grove's instruction to the session. In a lifecycle session, the
+mandate names the session's leaf. A `grove run` job has no leaf, so its
+mandate names none. The
 [usage guide](../../../../../../looper/docs/USAGE.md#usage-directory-route)
 gives the details.
 

@@ -80,8 +80,12 @@ Apply this search to a design from the `decomposition-design` skill as to any
 other design. The search binds whether or not that skill is installed.
 
 Only then cut the current increment into leaves of one session each. Tie each
-prerequisite to the next working behaviour and its finite handoff. Before you
-create the leaves, apply the placement test in `grove/references/decompose.md`:
+prerequisite to the next working behaviour and its finite handoff. For each
+prerequisite leaf, name the working behaviour that it completes or directly
+unblocks. Also name the present obstacle, and the finite handoff that lets the
+dependent leaf proceed. `grove/references/decompose.md` asks for this
+connection before the tree grows. Before you create the leaves, apply the
+placement test in `grove/references/decompose.md`:
 
 - Work that fits one leaf stays inline.
 - Separate sessions that share the existing scope become ordered siblings.

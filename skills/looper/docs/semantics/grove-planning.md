@@ -75,7 +75,10 @@ human present. It is the only kind that grows the tree from a design.
   installed.
 - **Cut leaves last.** Only then the session cuts the current increment into
   leaves of one session each. It ties each prerequisite to the next working
-  behaviour and its finite handoff.
+  behaviour and its finite handoff. For each prerequisite leaf, it names the
+  working behaviour that the leaf completes or directly unblocks. It also
+  names the present obstacle, and the finite handoff that lets the dependent
+  leaf proceed.
 - **Apply the placement test** of `grove/references/decompose.md` before it
   creates the leaves. Work that fits one leaf stays inline. Separate sessions
   that share the existing scope become ordered siblings. A new node needs a
@@ -115,6 +118,14 @@ human present. It is the only kind that grows the tree from a design.
 
 ## Readings that the cleanup settled
 
+- **The finite handoff.** The original sentence "Tie each prerequisite to the
+  next working behaviour and its finite handoff" stays. A reader could not say
+  what the sentence asks the session to write. The integration
+  `looper-kinds-k175` added what `grove/references/decompose.md` asks before
+  the tree grows. The session names the behaviour that the leaf completes or
+  directly unblocks. It also names the present obstacle, and the finite
+  handoff that lets the dependent leaf proceed. The integration added no form,
+  field or gate.
 - **The design history.** The original said that `planning` is "the only kind
   with methodological force — the sole branch in the loop's Execute step".
   The common skill has no Execute step with branches today. It is a register
@@ -163,8 +174,6 @@ The design of `core-rules-move-k164` moves no text of this skill.
 - The description in the front matter keeps "session kind" and "a grove
   mandate". `proposals.md` proposes plain descriptions for the four kind
   skills of this folder.
-- "Its finite handoff" stays. The text does not say what makes a handoff
-  finite. The review can judge whether a person can follow it.
 
 ## Pinned wording
 

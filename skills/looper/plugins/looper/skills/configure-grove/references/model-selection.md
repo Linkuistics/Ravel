@@ -102,7 +102,7 @@ conflicts or that no one can check.
 
 A policy that enforces the pairing at launch needs, as context, the creator of
 the reviewed artifact and the actual model provider of that creator.
-`assets/ravel-policy/examples/grove-review.ts` reads both, as
+`assets/ravel-policy/examples/grove-review.rhai` reads both, as
 [policy.md](policy.md) describes. A policy of the user's own must exclude that
 provider before it chooses, and it must refuse when it cannot. Identify the
 underlying model provider, not its gateway or the executable that hosts it.

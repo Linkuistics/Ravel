@@ -175,12 +175,22 @@ session.
   wrapper must exec its harness.
 - `.ravel-choice` names offered options, separated by whitespace. It must hold
   exactly one arrangement, and it introduces no program or argument.
+- Explicit `--config` and personal imports run with the owner's authority.
+  The agent authorises imported code before activation.
 - The file names the keys of `settings.json`. Unknown keys refuse as
   `settings_invalid`, exit 2. `stateDir` is an obsolete unknown key.
+- Policy evaluation runs with a minimal environment. The agent grants through
+  `configEnv` only the names that the selection code actually reads.
 - To verify an owner policy, the agent builds an isolated temporary HOME with
   the complete policy, its authorised imports, settings and choice file. It
   puts fake agents on a private PATH that record argv and end through the
   installed Ravel. It covers every changed kind, choice and provider pair.
+- A policy that uses absolute commands or wrappers needs an explicit fixture
+  adaptation, because PATH alone cannot replace those programs.
+- When selection reads the prompt or the context, the agent verifies the
+  requested prompt and context too. It inspects the selection before the
+  fixtures run, because selection reads trusted files. It verifies the actual
+  selected command and arguments.
 - A refused launch exits 3, and the leaf stays live. The agent reads the
   policy code and the remedy, and it repairs the source. Then it verifies
   with fixtures and reruns `grove`.
@@ -275,8 +285,15 @@ session.
   session works on a leaf of Grove's task tree. It also says that
   `grove run KIND` runs one standalone job of a kind, with no leaf. `references/policy.md` says that
   `grove run` has no task file and no task identity.
-- **The mandate.** The text now explains it as the instruction that names the
-  session's leaf, as the common skill does.
+- **The mandate.** The text now explains it as Grove's instruction to the
+  session. In a lifecycle session, the mandate names the session's leaf, as
+  the common skill says. A `grove run` job has no leaf, so its mandate names
+  none. `looper/docs/USAGE.md` calls the prompt of every route the mandate.
+  The integration `looper-kinds-k175` scoped the leaf to a lifecycle session.
+- **The example for review routing.** `model-selection.md` named
+  `examples/grove-review.ts`, the example for Ravel 1.x. The skill admits only
+  Ravel 2.x, and `policy.md` names `examples/grove-review.rhai`. The
+  integration `looper-kinds-k175` repaired the reference.
 - **The `proof` and `copy-edit` kinds.** The text now names them as kinds of
   the writing pack, with what each does.
 
