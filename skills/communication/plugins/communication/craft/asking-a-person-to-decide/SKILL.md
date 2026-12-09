@@ -30,9 +30,12 @@ below, and the rules of `communicating-clearly`, settle any doubt.
 - Follow the order of the writing rules' file on decision requests. It runs
   from the decision and its cost, through the options and your
   recommendation, to one request.
-- Explain each term or fact that the choice depends on, unless the person has
-  shown that they know it. For example: "the regression screen, a test that
-  runs four skills in real sessions".
+- Explain each term or fact that the choice depends on. Skip a term only when
+  the conversation already explained it, or the person has shown that they
+  know it. When the person voices a doubt about its meaning, explain it,
+  whatever came before.
+  For example: "the regression screen, a test that runs four skills in real
+  sessions".
 - State the problem and what it costs before any option.
 - Name each thing in plain words first. Do it in every part that the person
   reads: the message, the header, each option and any figure. A code or file
