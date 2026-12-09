@@ -66,9 +66,10 @@ unless task-specific reasoning or a comparable evaluation supports a change.
 State when a new recommendation is an inference rather than a measured
 improvement.
 
-Every review requires a different model provider from its producer. This
-requirement does not make agreement independent evidence when both sides use
-the same source. Identify review relationships from the task contracts.
+Grove does not require a review to use another model provider than its
+producer. When the user wants that separation, route the review kinds to the
+other provider. Separation does not make agreement independent evidence when
+both sides use the same source. Identify review relationships from the task contracts.
 `review-X` examines the artifact that `X` produced, including the integrations
 before it that changed the artifact. Inspect custom review contracts too.
 
@@ -86,28 +87,10 @@ dependencies and its observed failures. Unknown risk or missing context is not
 evidence for a lower allocation. Keep the user's explicit choices of model and
 effort.
 
-If an explicit review choice conflicts with provider separation, report the
-conflict and do not apply it. Resolve an eligible choice within the authorised
-scope. An explicit override does not waive provider separation.
-
-For a policy that consults a table by kind, check each pairing of producer and
-review under every selection that the policy offers. This proves a prospective
-pairing only. A change to a table does not change the identity of a past
-producer.
-
-A provider change can affect pending reviews. Check each of them against the
-finishing receipt that its `**Creator:**` line carries, or against the human's
-account. Resolve unknown provenance before you activate a pairing that
-conflicts or that no one can check.
-
-A policy that enforces the pairing at launch needs, as context, the creator of
-the reviewed artifact and the actual model provider of that creator.
-`assets/ravel-policy/examples/grove-review.rhai` reads both, as
-[policy.md](policy.md) describes. A policy of the user's own must exclude that
-provider before it chooses, and it must refuse when it cannot. Identify the
-underlying model provider, not its gateway or the executable that hosts it.
-Missing provenance requires resolution, not an assumption based on the current
-default producer.
+When the user wants provider separation, check each pairing of producer and
+review under every selection that the policy offers. Identify the underlying
+model provider, not its gateway or the executable that hosts it. Grove records
+nothing about how a producer ran, so the routes are the only check.
 
 A policy can also select per task. Its `select` receives the prompt and the
 task file. It may hand the prompt to a deciding agent that it launches and
@@ -127,6 +110,6 @@ by task kind. Also compare it with a simple baseline of rules.
 
 Ravel substitutes nothing for a refused selection. A policy can fall back to
 its own table on insufficient context, an unavailable model or a failed
-selection. Such a policy must say so in its `reason`. A fallback must satisfy
-the same constraint on the review's provider. If no fallback does, refuse with
-an actionable remedy. Availability or cost does not relax the rule.
+selection. Such a policy must say so in its `reason`. A fallback keeps any
+pairing of providers that the user asked for. If no fallback does, refuse with
+an actionable remedy.

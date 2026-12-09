@@ -17,9 +17,8 @@
 // `my-claude-wrapper` are illustrative wrappers you supply, not shipped tools:
 // each receives `--model`, `--effort` and the prompt, and should exec its
 // harness with them. Swap the two to lead with the other provider. The models
-// are placeholders for your own. A table keyed by kind cannot know which
-// provider actually created the artifact a review reads, so it enforces no
-// provider rule; that takes a policy with caller-owned creator evidence.
+// are placeholders for your own. The table routes each review by its kind
+// alone. To give a review another model, route its kind to that model here.
 //
 // WHY EFFORT VARIES BY KIND. More reasoning effort pays where a mistake costs
 // more to find and repair. Each route below is justified by six properties of

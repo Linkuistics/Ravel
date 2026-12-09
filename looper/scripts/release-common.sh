@@ -61,20 +61,11 @@ archive_fixed_manifest() {
 100755 bin/grove
 100755 bin/grove-llm
 100644 libexec/ravel-policy/README.md
-100644 libexec/ravel-policy/examples/grove-review.rhai
-100644 libexec/ravel-policy/examples/grove-review.ts
 100644 libexec/ravel-policy/examples/grove-static.rhai
 100644 libexec/ravel-policy/examples/grove-static.ts
-100644 libexec/ravel-policy/examples/review.rhai
-100644 libexec/ravel-policy/examples/review.ts
 100644 libexec/ravel-policy/examples/static.rhai
-100644 libexec/ravel-policy/grove.rhai
-100644 libexec/ravel-policy/grove.ts
-100644 libexec/ravel-policy/provenance.rhai
-100644 libexec/ravel-policy/provenance.ts
 100644 libexec/ravel-policy/sample/config.rhai
 100644 libexec/ravel-policy/sample/policy.ts
-100644 libexec/ravel-policy/typecheck/review.ts
 100644 libexec/ravel-policy/typecheck/static.ts
 EOF
 }

@@ -585,10 +585,10 @@ lines = "1-126"
 [[root]]
 id = "source-ravel-job"
 path = "crates/grove-loop/src/ravel_job.rs"
-lines = 789
+lines = 788
 
 [[block]]
 id = "ravel-job"
 root = "source-ravel-job"
 owner = "four-things-a-runner-cannot-choose"
-lines = "1-789"
+lines = "1-788"

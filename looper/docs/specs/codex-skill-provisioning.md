@@ -401,28 +401,20 @@ the installed executable that the invocation selects.
 
 ### Caller assets
 
-Grove ships readable Rhai assets: the sample configuration, static and review
-examples, review adapter and provider-evidence wrapper. Each asset targets
+Grove ships readable Rhai assets: the sample configuration and the static
+example. Each asset targets
 Ravel 2 and schema 4. Rhai imports modules by path; Ravel embeds no SDK module.
 Grove therefore ships `examples/static.rhai` with its caller assets.
 
 A route of `grove-static.rhai` is a closure. Rhai finds the function of a
 closure only while a function of the module that made it runs. A script that
 composes these routes therefore selects through `select_route` of
-`grove-static.rhai`, not through the starter's own function. The review
-example `grove-review.rhai` runs its selector inside `within` of
-`grove-static.rhai` for the same reason.
-
-`review.rhai` calls each route through
-the starter's `select_route`, so routes of the starter, of the review example
-and of the owner's script resolve there. A script that passes routes of
-another module to `select_with` of `review.rhai` calls it from a function of
-that module. Otherwise the evaluation ends with an error, and nothing
-launches.
+`grove-static.rhai`, not through the starter's own function. Otherwise the
+evaluation ends with an error, and nothing launches.
 
 <a id="runtime-parity"></a>
 
-#### Rhai input and receipt rules
+#### Rhai input rules
 
 The sample reads the choice file with a 4,096-byte bound. A larger file ends
 evaluation as Ravel's `source_too_large`, exit 3. A catch cannot recover a
@@ -430,31 +422,19 @@ breach of a read bound. The jj store path is also a measured read; invalid
 UTF-8 refuses as `jj_store_unreadable`. Choice names and the store path use
 Rhai's splitting and trimming.
 
-The provider wrapper preserves the documented receipt bytes, constant member
-order and receipt validation. Provider-label checks use the explicit
-ECMAScript whitespace set, including the intentional treatment of U+FEFF and
-U+0085. A receipt containing an unpaired surrogate refuses as
-`creator_line_malformed`; the owner must correct the provider declaration.
-Ravel validates the selected owner version and provider after the wrapper.
-A value containing only U+0085 records no receipt. Refusal origins are listed
-in code point order.
-
 The Rhai sample passes `request.prompt` to each harness. Where the sandbox of a
 harness needs explicit directories, the sample adds one read grant for each
 `snapshotRoot` in `request.skills`. With delivery disabled, `request.skills` is
 `()`, and the sample adds no grant.
 
-Grove's assets read the task handle from `request.taskId`, the Reviews and
-Creator lines from `request.taskFile` and caller facts from `request.context`.
-Schema 4 leaves those fields unchanged. No Grove asset analyses prompt text. An
-owner script that analyses the task reads `request.originalPrompt`, which holds
-the mandate byte for byte. The provider receipt reaches the managed process
-through `GROVE_PROVIDER_EVIDENCE`, never through a prompt.
+Grove's assets route by `request.kind` and read no task file or caller
+context. Schema 4 leaves the request fields unchanged. No Grove asset analyses
+prompt text. An owner script that analyses the task reads
+`request.originalPrompt`, which holds the mandate byte for byte.
 
 The Rhai checks launch the installed assets through public `start-session`
 with fake agents. They compare routing choices, harness argument vectors,
-delivered context, receipt bytes and refusal codes, stages, statuses and
-remedies. Ravel provides no typechecker or inspection-only launch verb.
+delivered context and refusal codes, stages, statuses and remedies. Ravel provides no typechecker or inspection-only launch verb.
 
 Neither Grove nor Ravel installs or converts the owner's configuration.
 Setup guidance and formula caveats show `config.rhai` at schema 4.
@@ -507,7 +487,7 @@ Preserve absolute-PATH selection, canonicalisation and refusal without falling
 through. The remedy identifies the installed public Ravel 2 executable and
 `config.rhai` at schema 4. Grove parses no configuration script, settings
 schema, routing notice, failure document or private worker protocol. Context
-and provider receipts retain their independent contracts.
+retains its independent contract.
 
 Grove needs neither `RAVEL_SKILL_DIRECTORIES` nor `ravel skills resolve`. That
 variable grants no authority, and Ravel replaces or removes it in each
@@ -741,7 +721,7 @@ the original builds and results; its runtime matrix is not a current test obliga
 
 | Acceptance | Observation |
 | --- | --- |
-| Native route on 2.0 | With Ravel 2.0.0, `config.rhai` at schema 4 and delivery disabled, launch the lifecycle and standalone callers using complete native skills. `{"skills": {"schemaVersion": 1, "sources": []}}` disables delivery, or a copied build without an installation record does. `request.prompt` equals `request.originalPrompt` byte for byte, and both equal the mandate. The Rhai assets satisfy the routing, input and receipt rules above. This row proves Rhai native compatibility, not directory delivery. |
+| Native route on 2.0 | With Ravel 2.0.0, `config.rhai` at schema 4 and delivery disabled, launch the lifecycle and standalone callers using complete native skills. `{"skills": {"schemaVersion": 1, "sources": []}}` disables delivery, or a copied build without an installation record does. `request.prompt` equals `request.originalPrompt` byte for byte, and both equal the mandate. The Rhai assets satisfy the routing and input rules above. This row proves Rhai native compatibility, not directory delivery. |
 | Directory bootstrap | Use Ravel 2.0.0 with explicit source settings in an isolated fixture HOME. With native copies absent, inject complete source directories outside cwd and read the spine, named kind and supporting resources. Exercise local sources, Grove's bare-name mandate and an explicit plugin-qualified name request. Neither name request requires a native loader. With no `skills` key, a launch receives each source of the fixture default directory. With `{"skills": {"schemaVersion": 1, "sources": []}}` beside that directory, it receives none. In the installed distribution, Ravel reads the keg sources from its default skill directory with no `skills` key. |
 | Source and skill failures | A missing configured source directory refuses before launch, with Ravel's remedy. For a missing or unreadable mandated skill, the agent reports and uses the prompt's exact force-stop command. The leaf remains live, no teardown is recorded and the loop does not relaunch. Grove's kind parser does not reject it. |
 | Original mandate | The mandate qualifies "first" with "after any mandatory guidance". Observe mandatory reads before the named-kind read. Compare exact caller bytes and ending commands before/after Ravel preparation. `originalPrompt` and the caller block of the prepared prompt each equal the composed mandate byte for byte. The selected command receives the intended launch prompt. |

@@ -109,16 +109,11 @@ Higher abstraction, higher consequences of error or both justify more effort.
 Account for downstream rework and verification strength. Do not impose a ceiling of
 high. Do not assume that all tasks of one kind have equal reasoning demands.
 
-**Every review must use a model from a different provider than the producer of the
-artifact being reviewed.** This is a hard eligibility constraint, including explicit
-model choices. Different models or harnesses from the same provider do not satisfy
-it. A table from kind to command proves only the planned pairing.
-
-A provider change can affect pending reviews. For each one, establish the actual
-creator of the artifact. Read the `**Creator:**` receipt or declaration of the
-review, or ask the human. Do not activate a change that would violate that
-separation. Resolve unknown provenance first. Preserve deliberate provider diversity
-in research pairs.
+**A review routes by its kind alone.** Grove records nothing about which provider
+produced an artifact, and nothing compares providers at launch. When the user wants a
+review to use a model from a different provider than its producer, route the review
+kinds to that provider. Different models or harnesses from the same provider do not
+give that separation. Preserve deliberate provider diversity in research pairs.
 
 Give a concrete comparison. Include these parts:
 
@@ -171,7 +166,7 @@ of producers and reviewers. [policy.md](references/policy.md) describes that
 test setup. A producer is the session that made an artifact, and its reviewer
 is the session that reviews it.
 
-Use `task ravel:review RAVEL=/absolute/installed/ravel` for the shipped assets of
+Use `task ravel:policy RAVEL=/absolute/installed/ravel` for the shipped assets of
 Grove. An arbitrary owner policy needs fixtures for its own imports and wrappers.
 
 Selection runs trusted code. A Rhai selection can read files but writes none and

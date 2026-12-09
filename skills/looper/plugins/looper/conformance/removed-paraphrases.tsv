@@ -2,13 +2,20 @@
 #
 # A phrase sweep cannot see a paraphrase: each canonical wording in `rules.tsv`
 # reads clean over every row below, which is how all three shipped. So the
-# removed wordings are pinned themselves. This closes three known holes; it
-# claims nothing about a fourth.
+# removed wordings are pinned themselves. This closes the known holes. It
+# claims nothing about an unknown one.
 #
-# Three tab-separated columns: the rule restated, the file that restated it,
-# and the removed wording — which must now appear in no shipped skill file.
+# The list also pins the wording of a rule that the owner retired, such as the
+# provider evidence of `provider-evidence-removal-k177`. A retired rule must not
+# come back unnoticed either.
+#
+# Three tab-separated columns: the rule restated or retired, the file that
+# stated it, and the removed wording. That wording must now appear in no
+# shipped skill file.
 glossary-is-the-forcing-function	references/grove.md	the Ubiquitous Language — read every session, appended inline
 adr-set-is-minimum-coherent	references/grove.md	one decision and its trade-off each, slug-named, edited in place
 adr-set-is-minimum-coherent	references/integrate-review.md	merge / split / delete, never a superseding record
 plugin-prerequisite	references/grove.md	each citation states what binds in the plugin's absence
 durable-artifact-set	references/grove.md	The first three outlive the grove
+finishing-session-names-its-evidence	references/retire.md	The session that finishes a producer names its provider evidence on that producer's reviews
+node-close-four-steps	references/retire.md	a node you close is a producer you finished

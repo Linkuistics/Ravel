@@ -136,7 +136,7 @@ run_check "release Codex helper" bash scripts/release-notes/codex-headless.test.
 # and worker explicitly; the workspace runtime run does not include them.
 # The task guards read RAVEL_RUNTIME, so the gate forwards the runtime of
 # GROVE_TEST_RAVEL with it. Without this, a 2.0 front runs the 1.1 typecheck.
-run_check "Ravel caller assets and provenance" task ravel:review \
+run_check "Ravel caller assets" task ravel:policy \
   "RAVEL=${GROVE_TEST_RAVEL:?Set GROVE_TEST_RAVEL to an installed Ravel front}" \
   "RAVEL_RUNTIME=$GROVE_TEST_RAVEL_RUNTIME"
 run_check "release tasks" task release:test

@@ -15,8 +15,8 @@ The requirements discussion adopted
 [harness selection owned by policy](../adr/harness-selection-is-owned-by-policy.md):
 Grove selects a task and invokes independently installed Ravel's public CLI.
 Personal TypeScript policy selects argv; Ravel supervises and returns the opaque
-argument published by end-session. Grove supplies ending instructions, result
-meaning and optional provider receipts. Ravel has no catalog, persistent store,
+argument published by end-session. Grove supplies ending instructions and result
+meaning. Ravel has no catalog, persistent store,
 record/inspection API or prompt injection. No local selector ships, so the pilot
 below remains a proposal. The [Grove caller specification](../specs/harness-selection-and-execution.md)
 owns caller conventions; [Ravel's specification](https://github.com/Linkuistics/Ravel/blob/v1.0.0/docs/specs/session-execution.md)

@@ -32,9 +32,8 @@ for command in grove grove-llm; do
   [[ "$("$prefix/bin/$command" --version)" == "$command $version" ]] || fail "$command version mismatch"
 done
 assets="$prefix/libexec/ravel-policy"
-for asset in README.md grove.ts provenance.ts examples/grove-static.ts examples/grove-review.ts examples/review.ts \
-  sample/policy.ts typecheck/static.ts typecheck/review.ts grove.rhai provenance.rhai examples/grove-static.rhai \
-  examples/grove-review.rhai examples/review.rhai examples/static.rhai sample/config.rhai; do
+for asset in README.md examples/grove-static.ts sample/policy.ts typecheck/static.ts examples/grove-static.rhai \
+  examples/static.rhai sample/config.rhai; do
   [[ -f "$assets/$asset" ]] || fail "missing caller asset $asset"
 done
 # No Ravel front, private worker, dispatcher or retired skill payload ships
@@ -62,37 +61,31 @@ EOF
 chmod +x "$scratch/agent.sh"
 
 # The owner configuration of RUNTIME for the Ravel front RAVEL, in HOME. Both
-# compose Grove's review example with an owner route and wrap the final
-# selection once with the provider-evidence wrapper. These paths are temporary
-# owned paths with no shell, TypeScript or Rhai metacharacters.
+# select an owner route by kind, and the Rhai script selects through Grove's
+# static example. These paths are temporary owned paths with no shell,
+# TypeScript or Rhai metacharacters.
 write_configuration() {
   local runtime="$1" ravel="$2" home="$3"
   local agent="$scratch/agent.sh"
   if [[ "$runtime" == 1.1 ]]; then
     cat > "$home/.config/ravel/policy.ts" <<EOF
 import { definePolicy } from "ravel/sdk";
-import { withProvenance } from "$assets/provenance.ts";
-import { groveReviewSelector } from "$assets/examples/grove-review.ts";
+import { selectRoute } from "ravel/examples/static";
 const route = request => ({ program: "/bin/sh", args: [request.kind === "check" ? "agent.sh" : "$agent", request.kind, "$ravel"], provider: "fixture", model: "none", effort: "none" });
-export const policy = withProvenance(definePolicy({ schemaVersion: 2, version: "installed-grove",
-  ...groveReviewSelector({ routes: { impl: route, check: route }, reviews: {} }) }));
+export const policy = definePolicy({ schemaVersion: 2, version: "installed-grove",
+  select: request => selectRoute({ impl: route, check: route }, request) });
 EOF
   else
     # A route is a closure, so a function of this script makes it.
     cat > "$home/.config/ravel/config.rhai" <<EOF
-import "$assets/examples/grove-review" as grove_review;
-import "$assets/provenance" as provenance;
+import "$assets/examples/grove-static" as grove;
 export const SCHEMA_VERSION = 4;
 export const VERSION = "installed-grove";
 fn route() {
     |request| #{ program: "/bin/sh", args: [if request.kind == "check" { "agent.sh" } else { "$agent" }, request.kind, "$ravel"],
         provider: "fixture", model: "none", effort: "none" }
 }
-const RULES = #{ routes: #{ impl: route(), check: route() }, reviews: #{} };
-fn load_context(request) { grove_review::load_context_with(global::RULES, request) }
-fn select(request, context) {
-    provenance::with_provenance(grove_review::select_with(global::RULES, request, context), global::VERSION, request)
-}
+fn select(request, context) { grove::select_route(#{ impl: route(), check: route() }, request) }
 EOF
   fi
 }

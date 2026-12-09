@@ -38,6 +38,20 @@ notes for installed users. Record how the outcome relates to issues 4, 5 and
   users of the provenance wrapper. `provider-evidence-removal-k177` records
   the change here. The existing skills take new names, and
   `skill-renames-k179` lists each rename here.
+- **The change for users of the provenance wrapper.** `provider-evidence-removal-k177`
+  removed these caller assets of Grove: `provenance.ts`, `provenance.rhai`,
+  the review adapter `grove.ts` and `grove.rhai`, `examples/review.*`,
+  `examples/grove-review.*` and `typecheck/review.ts`. A configuration that
+  imports one of them stops loading, so each launch refuses until the owner
+  edits it. The remedy is to import `examples/grove-static.*` or to copy the
+  sample, and to route each `review-*` kind to the model that the owner wants.
+  The review policy now routes by kind alone. No session writes a
+  `**Creator:**` line, and no shipped asset reads one. Lines in finished task
+  files are inert history. The Taskfile tasks `ravel:review` and
+  `ravel:provenance` are gone, and `ravel:policy` checks the remaining
+  assets. Grove no longer scrubs `GROVE_PROVIDER_EVIDENCE` from a child's
+  environment, because nothing reads it. The installed Grove v22.15.0 keeps
+  the mechanism until a Ravel release ships these skills.
 - The migration notes also cover the renamed skill folder.
   `folder-layout-k183` renamed the source `writing` to `communication`. So
   each skill identifier of that folder takes the new namespace, such as

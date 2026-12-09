@@ -587,7 +587,7 @@ fn an_ordinary_task_completes_without_reading_a_plugin_skill() {
 /// coordinate form of a finding. No shipped file may write a plugin-qualified
 /// name.
 const NOT_SKILL_NAMES: &[(&str, &str)] = &[
-    ("ravel:review", "configure-grove/SKILL.md"),
+    ("ravel:policy", "configure-grove/SKILL.md"),
     ("path:line", "grove/references/decompose.md"),
 ];
 

@@ -1,8 +1,8 @@
 # Harness selection and execution — Grove caller contract
 
 Grove launches independently installed Ravel through its public session CLI.
-Grove owns its task tree, prompts, ending instructions, result meanings, teardown
-and provider receipts. Ravel routes and supervises the selected process. Then it
+Grove owns its task tree, prompts, ending instructions, result meanings and
+teardown. Ravel routes and supervises the selected process. Then it
 returns the opaque argument that `ravel end-session RESULT` published.
 
 This contract includes the skill-delivery adoption design. Grove admits Ravel
@@ -47,7 +47,7 @@ releases ([policy ownership](../adr/harness-selection-is-owned-by-policy.md)).
 | Grove | Selects one leaf, composes its mandate and holds launch admission. Runs Ravel as a job, captures its stdout result and interprets it after the reap. |
 | Ravel | Adds configured skill-directory paths to the prompt on 2.0.0, evaluates the owner's configuration, supervises the selected process and isolates the enclosing ending context at launch. Returns a published argument after cleanup. |
 | Owner policy | Constructs every selected command and its provider, model and effort labels, with any caller-specific routing or review rules. |
-| Grove caller assets | Read the task and Creator conventions. Optionally wrap selection with caller-owned provider evidence through ordinary imports: TypeScript with `ravel/sdk` for 1.x, and Rhai modules by path for 2.x. |
+| Grove caller assets | Route each kind through ordinary imports: TypeScript with `ravel/sdk` for 1.x, and Rhai modules by path for 2.x. They read no task file. |
 
 Grove resolves the first executable regular `ravel` in an **absolute PATH
 directory**. It canonicalises that path once and probes it with `--version`.
@@ -155,21 +155,19 @@ identifies its target explicitly: schema 2 TypeScript for 1.x and schema 4 Rhai
 for 2.x.
 The owner's configuration forwards the launch prompt, including any directory
 instructions. On 2.x, task-only analysis reads `request.originalPrompt`.
-Grove's adapter reads task identity from `taskId`, `taskFile` and `context`,
-which schema 4 leaves unchanged.
+Grove supplies `taskId`, `taskFile` and `context`, which schema 4 leaves
+unchanged. Grove's own assets read none of them.
 
 Grove depends on no skill descriptor or catalog.
-Context and caller provider receipts retain their independent meanings.
+Context retains its independent meaning.
 There is no run lookup.
-Grove's adapter reads only the supplied task file through the public context
-host. It returns a refusal for invalid relationships.
 
 An owner's policy can
 compute from kind, prompt or context, but Grove ships no route to a deciding
 agent. The owner constructs commands from choices that their code controls.
 
 Selection runs before the launch, with owner grants and bounds. A refused selection launches no process and leaves the leaf live.
-Fix the named policy, choice or Creator evidence and rerun Grove.
+Fix the named policy or choice and rerun Grove.
 
 Configured source acquisition may also fail before launch. Preserve Ravel's
 source, revision, limit or access remedy. The selected leaf remains live. No
@@ -298,7 +296,7 @@ Grove removes the loop control variables from the environment of each job, of
 the version probe and of the terminal reset. These are `GROVE_SIGNAL_FILE`,
 `GROVE_RUN_SIGNAL_FILE`, `GROVE_LAUNCH_DIR`, `HARNESS_DISPATCH_EXIT_FILE`,
 `HARNESS_DISPATCH_RUN_ID`, `HARNESS_DISPATCH_STATE_DIR`, `RAVEL_EXIT_FILE`,
-`GROVE_PROVIDER_EVIDENCE`, `GROVE_HARNESS_PID` and `GROVE_CLAUDE_PID`. One list
+`GROVE_HARNESS_PID` and `GROVE_CLAUDE_PID`. One list
 names them for every one of these spawns. After the scrub, the foreground job
 alone receives `GROVE_LAUNCH_DIR` with its launch directory. So standalone
 helpers inherit no tree authority.
@@ -313,8 +311,8 @@ caller's repository or multiplexer. The
 the limit of that removal.
 
 Ravel isolates policy from completion controls and gives the managed process a
-fresh enclosing context. Neither inherited context nor same-user receipts
-authenticate hostile local code.
+fresh enclosing context. Inherited context does not authenticate hostile local
+code.
 
 <a id="job-limits"></a>
 ### Limits
@@ -396,8 +394,7 @@ teardown.
 
 **Original live v22 sessions keep their launch contract.** Installed Grove 22.1.0
 and its original dispatch executable drive the extraction. Such sessions still
-end with `harness-dispatch exit`. They use the original admission and the
-Creator-run convention. For a finish, they record teardown before that signal.
+end with `harness-dispatch exit`. They use the original admission. For a finish, they record teardown before that signal.
 
 Never put a new Ravel command into a session that is already running. The
 [legacy-driver transition](../legacy-driver-transition.md) keeps that complete
@@ -425,26 +422,14 @@ and transcript contract.
 <a id="identity-and-creator"></a>
 <a id="review-policy"></a>
 <a id="records-and-outcomes"></a>
-## Caller-owned creator evidence
+## Reviews and records
 
 Ravel has no durable store, run identity, record or observation verb, or
-historical lookup. Grove's opt-in provenance wrapper captures the evidence of
-the selected provider in a canonical receipt. A finishing producer writes
-`**Creator:** recorded <JSON>` from its own `GROVE_PROVIDER_EVIDENCE`. The line
-goes directly under the review's `**Reviews:**` line.
-
-Missing evidence requires
-the owner's explicit `declared <provider>` form. A retry replaces the reference
-only when it finishes the producer. A node's creator is the child that closes
-it. Review retries read the committed reference.
-
-The [provider evidence contract](../grove-provider-evidence.md) and the
-[Creator decision](../adr/a-review-carries-its-creator-reference.md) own receipt
-validation, association and policy refusal. The owner decides provider
-diversity. Ravel enforces no rule for reviews. Current assets refuse legacy
-`run <id>` references without opening old history. Only original live-v22
-sessions use that form with their original policy. Existing dispatch history
-stays with the old tool.
+historical lookup. Grove records nothing about how a producer ran. The owner
+decides provider diversity through the routes of the review kinds, and Ravel
+enforces no rule for reviews
+([policy ownership](../adr/harness-selection-is-owned-by-policy.md#what-policy-owns)).
+Existing dispatch history stays with the old tool.
 
 <a id="diagnostics"></a>
 ## Refusals and remedies
@@ -482,7 +467,7 @@ and its [published installation evidence](https://github.com/Linkuistics/Ravel/b
 | Lifecycle admission | Driver and epoch tests. |
 | Job control, cancellation and terminal recovery of the foreground job | Loop-driver tests with the installed Ravel and fake agents, several under a pseudo-terminal. |
 | Session isolation and cancellation of the detached job | Standalone tests with the installed Ravel and fake agents, including a Ctrl-C typed on a pseudo-terminal. |
-| Caller policy, context and provider evidence | `task ravel:review`, `task ravel:provenance` and strict typechecking against an installed 1.1 SDK. For 2.x, public launches of the Rhai assets against an installed 2.0 build. One case table drives both, with the expected outcome for each runtime. |
+| Caller policy and context | `task ravel:policy` and strict typechecking against an installed 1.1 SDK. For 2.x, public launches of the Rhai assets against an installed 2.0 build. One case table drives both, with the expected outcome for each runtime. |
 | Staging and publication | Standalone tests and installed fixtures that use fake agents. |
 | Independent delivery | Acceptance of the archive, formula and target in the delivery handoff. |
 | Common skill delivery through both callers | The [delivery acceptance matrix](codex-skill-provisioning.md#test-seams), including source failures, intact caller bytes, no native writes and reads of retained resources outside cwd. |

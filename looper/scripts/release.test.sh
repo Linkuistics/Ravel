@@ -132,13 +132,9 @@ refused_archive() {
 
 # Caller assets ship independently of Ravel's SDK and runtime: the TypeScript
 # set for Ravel 1.x and the Rhai set for Ravel 2.x.
-typescript_set=(libexec/ravel-policy/grove.ts libexec/ravel-policy/provenance.ts
-  libexec/ravel-policy/examples/grove-review.ts libexec/ravel-policy/examples/grove-static.ts
-  libexec/ravel-policy/examples/review.ts libexec/ravel-policy/sample/policy.ts
-  libexec/ravel-policy/typecheck/review.ts libexec/ravel-policy/typecheck/static.ts)
-rhai_set=(libexec/ravel-policy/grove.rhai libexec/ravel-policy/provenance.rhai
-  libexec/ravel-policy/examples/grove-review.rhai libexec/ravel-policy/examples/grove-static.rhai
-  libexec/ravel-policy/examples/review.rhai libexec/ravel-policy/examples/static.rhai
+typescript_set=(libexec/ravel-policy/examples/grove-static.ts libexec/ravel-policy/sample/policy.ts
+  libexec/ravel-policy/typecheck/static.ts)
+rhai_set=(libexec/ravel-policy/examples/grove-static.rhai libexec/ravel-policy/examples/static.rhai
   libexec/ravel-policy/sample/config.rhai)
 paths="$(cut -f2 <<<"$manifest")"
 for required in bin/grove bin/grove-llm libexec/ravel-policy/README.md "${typescript_set[@]}" "${rhai_set[@]}"; do
@@ -362,10 +358,10 @@ assert_archive "$scratch/archive/$top.tar.xz" "$top" >"$scratch/archive/output" 
 # bsdtar hides when it reads; the check must see it. pack_archive must leave
 # both the member and the attribute out.
 stage_archive "$top"
-policy="libexec/ravel-policy/grove.ts"
+policy="libexec/ravel-policy/examples/grove-static.ts"
 xattr -w org.linkuistics.grove.probe fixture "$scratch/archive/stage/$top/$policy"
 tar -C "$scratch/archive/stage" -cJf "$scratch/archive/$top.tar.xz" "$top"
-refused_archive "$top" "unexpected $top/libexec/ravel-policy/._grove.ts"
+refused_archive "$top" "unexpected $top/libexec/ravel-policy/examples/._grove-static.ts"
 pack_fixture "$top"
 assert_archive "$scratch/archive/$top.tar.xz" "$top" >"$scratch/archive/output" ||
   fail "pack_archive kept macOS metadata: $(cat "$scratch/archive/output")"

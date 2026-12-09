@@ -61,7 +61,7 @@ fn the_scrub_helper_removes_each_control_name() {
     for name in CONTROL_ENV {
         assert!(removed.iter().any(|removed| removed == name), "{name}");
     }
-    assert_eq!(CONTROL_ENV.len(), 10);
+    assert_eq!(CONTROL_ENV.len(), 9);
 }
 
 // Only the foreground shape grants the launch directory, and it grants it

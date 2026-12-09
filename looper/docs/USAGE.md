@@ -91,8 +91,8 @@ fn select(request, context) {
 
 Your real routes choose your harness, model, effort and approvals. The
 [Ravel CLI contract](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/session-cli.md)
-describes bounds and environment grants. Grove’s adapter, examples and provenance
-conventions are readable Rhai caller assets. [The assets guide](../assets/ravel-policy/README.md)
+describes bounds and environment grants. Grove’s sample and static examples are
+readable Rhai caller assets. [The assets guide](../assets/ravel-policy/README.md)
 says how to copy the sample. Configuration imports load them. Ravel embeds no Grove
 module.
 
@@ -750,12 +750,6 @@ The same recovery serves every refusal. Three an owner meets:
 - **A choice file that names something the policy does not offer**, or violates
   that policy's required number of arrangements. Correct `.ravel-choice` using
   the diagnostic's offered names and the owner's policy requirements.
-- **A review whose task file names no creator**, under a policy that imports
-  the Grove review example. A producer finished without recorded execution
-  evidence leaves no caller provenance. Add your explicit
-  `**Creator:** declared <provider>` beneath `**Reviews:**` in the review task,
-  following the [caller provenance contract](grove-provider-evidence.md), and
-  rerun `grove`.
 
 <!-- tc: on -->
 
@@ -1733,29 +1727,18 @@ preserved by construction.
 Write the relationship into the new leaf's body by hand — `**Reviews:**
 <producer-handle>`, or `**Integrates:** <review-handle>`. Grove's binaries
 neither write nor read those lines; they are a convention for you and for the
-session that picks the step up. A caller-owned review adapter may read
-`**Reviews:**` and the `**Creator:**` line directly below it.
+session that picks the step up.
 
-Ravel stores no run history and exports no run identity. A review needs explicit
-caller-owned execution provenance or the owner's `**Creator:** declared
-<provider>` assertion. A finishing session without provenance removes a stale
-reference rather than inferring the creator from today's mapping or an earlier
-attempt. Reviews lacking sufficient provenance may refuse until the owner
-supplies it; diversity remains the owner's policy.
-
-Legacy `**Creator:** run <run-id>` references belong to the original dispatch
-store. A legacy live session may name its own `HARNESS_DISPATCH_RUN_ID` when it
-finishes a producer. A caller adapter must handle those references explicitly;
-Ravel has no record/lookup/observation command. Findings and durable provenance
-belong to the caller and may survive `.grove/` in its own artifacts.
+Ravel stores no run history and exports no run identity. Grove records nothing
+about how a producer ran.
 
 Grove then launches the command your policy selects for the review kind.
 Whether that command differs in harness or model from the producer's is
 **your** policy's to decide: Grove passes the kind and never sees the command
 that comes back, so it compares no two commands, keeps no record of how a producer ran and emits no
 diversity warnings. The tree guarantees a fresh session. The sample policy
-sends each review to the other provider by its arrangement, and the Grove
-caller-owned review adapter checks available creator provenance at launch.
+sends each review to the other provider by its arrangement. To give a review
+another model, route its kind to that model in your policy.
 
 Pruning only the producer leaves its review live and next, deliberately
 uncheckable. To abandon the whole reviewed path, prune each of its live steps —

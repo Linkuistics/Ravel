@@ -555,12 +555,12 @@ work to budget for in the release window rather than discover after the fact.
 
 ```sh
 for t in ~/Development/*/.grove; do
-  ( cd "$(dirname "$t")" && env -u GROVE_LAUNCH_DIR -u RAVEL_EXIT_FILE -u GROVE_PROVIDER_EVIDENCE -u HARNESS_DISPATCH_EXIT_FILE -u HARNESS_DISPATCH_RUN_ID -u HARNESS_DISPATCH_STATE_DIR -u GROVE_SIGNAL_FILE -u GROVE_RUN_SIGNAL_FILE -u GROVE_HARNESS_PID -u GROVE_CLAUDE_PID ./path/to/new/grove-llm pick )
+  ( cd "$(dirname "$t")" && env -u GROVE_LAUNCH_DIR -u RAVEL_EXIT_FILE -u HARNESS_DISPATCH_EXIT_FILE -u HARNESS_DISPATCH_RUN_ID -u HARNESS_DISPATCH_STATE_DIR -u GROVE_SIGNAL_FILE -u GROVE_RUN_SIGNAL_FILE -u GROVE_HARNESS_PID -u GROVE_CLAUDE_PID ./path/to/new/grove-llm pick )
 done
 ```
 
 The authority removals matter: without them the probe inherits the calling
-session's admission, ending or provider evidence. Current Ravel and original
+session's admission or ending. Current Ravel and original
 dispatch/complete-channel controls are scrubbed together during a live cutover.
 A session's own working-tree guard answers before the
 tree is ever looked at, which is the other way to keep the probe honest.
@@ -708,8 +708,6 @@ The formula relocates its skill sources as stated below.
 bin/grove
 bin/grove-llm
 libexec/ravel-policy/README.md                   readable caller documentation
-libexec/ravel-policy/grove.rhai                  Grove task/context adapter
-libexec/ravel-policy/provenance.rhai             caller-owned provider receipts
 libexec/ravel-policy/examples/                   readable Rhai examples
 libexec/ravel-policy/sample/config.rhai          owner-editable configuration, schema 4
 share/ravel/skills/grove-core/                   skills/looper/plugins/looper of the built tree

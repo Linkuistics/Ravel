@@ -14,8 +14,7 @@ leaves with no live leaf.
 
 Every item in that list exists once the retirement procedure of
 `references/retire.md` ends. That procedure is more than the command
-`leaf-retire`, which renames one file. It also names the provider evidence and
-closes nodes. That is why retirement comes before the commit: the message
+`leaf-retire`, which renames one file. It also closes nodes. That is why retirement comes before the commit: the message
 cannot name a node you have not yet closed. A change that another skill needs
 first, such as the conversion of a document, goes into its own commit before
 the commit of the task.

@@ -650,30 +650,27 @@ drop_lines "${root}/grove-finish/SKILL.md" 'Record the teardown before sending t
 expect_dirty "${root}" "finish-records-teardown-before-exit" \
   "removing the teardown-before-exit instruction is caught"
 
-# -- The creator step: present, and stated once -------------------------------
+# -- The node close: its last step is present ---------------------------------
 #
-# `finishing-session-names-its-evidence` and the node-close step that carries
-# it are `references/retire.md`'s. `references/decompose.md` is where a session
-# cuts the review, so it is the likeliest second owner.
+# `node-close-four-steps` pins the opening of the step that finishes a close.
 
-root="$(new_skill_set creator-step-missing)"
-expect_clean "${root}" "creator step: the fixture reads clean"
-drop_lines "${root}/grove/references/retire.md" 'names its provider evidence on that producer'
-expect_dirty "${root}" "finishing-session-names-its-evidence" \
-  "a retire procedure without the creator step is caught"
-
-root="$(new_skill_set creator-step-missing-at-node-close)"
-expect_clean "${root}" "creator step at node close: the fixture reads clean"
-drop_lines "${root}/grove/references/retire.md" 'producer you finished, so take'
+root="$(new_skill_set node-close-step-missing)"
+expect_clean "${root}" "node close step: the fixture reads clean"
+drop_lines "${root}/grove/references/retire.md" 'If the check passes, finish the close'
 expect_dirty "${root}" "node-close-four-steps" \
-  "a node close without the creator step is caught"
+  "a node close without its finishing step is caught"
 
-root="$(new_skill_set creator-step-restated)"
-expect_clean "${root}" "creator step restated: the fixture reads clean"
+# -- A retired rule: its wording stays out --------------------------------------
+#
+# The owner retired `finishing-session-names-its-evidence`. Its wording is in
+# the removed paraphrases, so its return to any file is caught.
+
+root="$(new_skill_set retired-evidence-rule-returns)"
+expect_clean "${root}" "retired rule: the fixture reads clean"
 printf "\nThe session that finishes a producer names its provider evidence on that producer's reviews.\n" \
   >>"${root}/grove/references/decompose.md"
 expect_dirty "${root}" "finishing-session-names-its-evidence" \
-  "the creator step stated by a second file is caught"
+  "the retired evidence rule returning is caught"
 
 # -- Load predicates ----------------------------------------------------------
 

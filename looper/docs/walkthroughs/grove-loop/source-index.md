@@ -25,7 +25,7 @@
 | `source-launch-directory` | `crates/grove-loop/src/launch_directory.rs` | 134 |
 | `source-session-result` | `crates/grove-loop/src/session_result.rs` | 105 |
 | `source-session-command` | `crates/grove-loop/src/session_command.rs` | 126 |
-| `source-ravel-job` | `crates/grove-loop/src/ravel_job.rs` | 789 |
+| `source-ravel-job` | `crates/grove-loop/src/ravel_job.rs` | 788 |
 
 <!-- source-root «source-crate-manifest» source="crates/grove-loop/Cargo.toml" lines="1-66" -->
 <!-- insert «manifest-domain-bound» -->
@@ -109,7 +109,7 @@
 <!-- source-root «source-session-command» source="crates/grove-loop/src/session_command.rs" lines="1-126" -->
 <!-- insert «public-session-commands» -->
 <!-- /source-root -->
-<!-- source-root «source-ravel-job» source="crates/grove-loop/src/ravel_job.rs" lines="1-789" -->
+<!-- source-root «source-ravel-job» source="crates/grove-loop/src/ravel_job.rs" lines="1-788" -->
 <!-- insert «ravel-job» -->
 <!-- /source-root -->
 
@@ -163,7 +163,7 @@
 | `launch-control-directory` | `source-launch-directory` | `four-things-a-runner-cannot-choose` | `1-134` | 134 | `resolved` |
 | `held-session-result` | `source-session-result` | `four-things-a-runner-cannot-choose` | `1-105` | 105 | `resolved` |
 | `public-session-commands` | `source-session-command` | `four-things-a-runner-cannot-choose` | `1-126` | 126 | `resolved` |
-| `ravel-job` | `source-ravel-job` | `four-things-a-runner-cannot-choose` | `1-789` | 789 | `resolved` |
+| `ravel-job` | `source-ravel-job` | `four-things-a-runner-cannot-choose` | `1-788` | 788 | `resolved` |
 
 <a id="fragment-index"></a>
 ## Fragment index
@@ -716,17 +716,17 @@
 | `held-session-result` | `the-loop` | `source-session-result` | `literal` | `four-things-a-runner-cannot-choose` | `1-105` | `source-session-result` | `—` |
 | `source-session-command` | `source-index` | `source-session-command` | `root` | `—` | `1-126` | `—` | `public-session-commands` |
 | `public-session-commands` | `the-loop` | `source-session-command` | `literal` | `four-things-a-runner-cannot-choose` | `1-126` | `source-session-command` | `—` |
-| `source-ravel-job` | `source-index` | `source-ravel-job` | `root` | `—` | `1-789` | `—` | `ravel-job` |
+| `source-ravel-job` | `source-index` | `source-ravel-job` | `root` | `—` | `1-788` | `—` | `ravel-job` |
 | `ravel-job-header` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `1-32` | `ravel-job` | `—` |
-| `ravel-job` | `the-loop` | `source-ravel-job` | `composite` | `four-things-a-runner-cannot-choose` | `1-789` | `source-ravel-job` | `ravel-job-header`, `ravel-job-scrub`, `ravel-job-vocabulary`, `ravel-job-launch`, `ravel-job-watch`, `ravel-job-latch`, `ravel-job-terminal`, `ravel-job-lease`, `ravel-job-tests` |
-| `ravel-job-scrub` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `33-82` | `ravel-job` | `—` |
-| `ravel-job-vocabulary` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `83-177` | `ravel-job` | `—` |
-| `ravel-job-launch` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `178-333` | `ravel-job` | `—` |
-| `ravel-job-watch` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `334-441` | `ravel-job` | `—` |
-| `ravel-job-latch` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `442-575` | `ravel-job` | `—` |
-| `ravel-job-terminal` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `576-684` | `ravel-job` | `—` |
-| `ravel-job-lease` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `685-772` | `ravel-job` | `—` |
-| `ravel-job-tests` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `773-789` | `ravel-job` | `—` |
+| `ravel-job` | `the-loop` | `source-ravel-job` | `composite` | `four-things-a-runner-cannot-choose` | `1-788` | `source-ravel-job` | `ravel-job-header`, `ravel-job-scrub`, `ravel-job-vocabulary`, `ravel-job-launch`, `ravel-job-watch`, `ravel-job-latch`, `ravel-job-terminal`, `ravel-job-lease`, `ravel-job-tests` |
+| `ravel-job-scrub` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `33-81` | `ravel-job` | `—` |
+| `ravel-job-vocabulary` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `82-176` | `ravel-job` | `—` |
+| `ravel-job-launch` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `177-332` | `ravel-job` | `—` |
+| `ravel-job-watch` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `333-440` | `ravel-job` | `—` |
+| `ravel-job-latch` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `441-574` | `ravel-job` | `—` |
+| `ravel-job-terminal` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `575-683` | `ravel-job` | `—` |
+| `ravel-job-lease` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `684-771` | `ravel-job` | `—` |
+| `ravel-job-tests` | `the-loop` | `source-ravel-job` | `literal` | `four-things-a-runner-cannot-choose` | `772-788` | `ravel-job` | `—` |
 
 <a id="early-uses"></a>
 ## Early uses
@@ -811,7 +811,7 @@ the roots and fragment relationships; this rollup totals the lines across the de
 | `one-per-working-tree` | `16-the-lease.md` | 1,133 |
 | `which-calls-are-admitted` | `17-the-epoch.md` | 3,782 |
 | `too-late-to-say-later` | `18-the-core.md` | 279 |
-| `four-things-a-runner-cannot-choose` | `19-the-loop.md` | 2,045 |
+| `four-things-a-runner-cannot-choose` | `19-the-loop.md` | 2,044 |
 | `assembly` | `20-what-could-not-move.md` | 0 |
-| **Total** | 18 source roots | **15,295** |
+| **Total** | 18 source roots | **15,294** |
 

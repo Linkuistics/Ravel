@@ -115,7 +115,7 @@ class Grove < Formula
 
       The samples launch codex with approvals off and full access. Copy only
       into an absent file. Preserve an existing configuration and its helpers.
-      Creator-aware examples live in #{libexec}/ravel-policy/examples:
+      Static route examples live in #{libexec}/ravel-policy/examples:
       the *.ts files for Ravel 1.x and the *.rhai files for Ravel 2.x.
       Keep the whole caller asset tree together when you import them.
 
@@ -174,11 +174,8 @@ class Grove < Formula
     assert_equal "grove @VERSION@\n", shell_output("#{bin}/grove --version")
     assert_equal "grove-llm @VERSION@\n", shell_output("#{bin}/grove-llm --version")
     assets = libexec/"ravel-policy"
-    %w[README.md grove.ts provenance.ts examples/grove-static.ts
-       examples/grove-review.ts examples/review.ts sample/policy.ts
-       typecheck/static.ts typecheck/review.ts grove.rhai provenance.rhai
-       examples/grove-static.rhai examples/grove-review.rhai
-       examples/review.rhai examples/static.rhai sample/config.rhai].each do |asset|
+    %w[README.md examples/grove-static.ts sample/policy.ts typecheck/static.ts
+       examples/grove-static.rhai examples/static.rhai sample/config.rhai].each do |asset|
       assert_path_exists assets/asset
     end
     # Each source is a private directory, and its public alias is a relative
@@ -219,30 +216,23 @@ class Grove < Formula
         assert_match(/^ravel 1\./, shell_output("#{ravel} --version"))
         (home/".config/ravel/policy.ts").write <<~TS
           import { definePolicy } from "ravel/sdk";
-          import { withProvenance } from "#{assets}/provenance.ts";
-          import { groveReviewSelector } from "#{assets}/examples/grove-review.ts";
+          import { selectRoute } from "ravel/examples/static";
           const route = request => ({ program: "/bin/sh", args: [#{agent.to_s.to_json},
             #{ravel.to_s.to_json}], provider: "fixture", model: "none", effort: "none" });
-          export const policy = withProvenance(definePolicy({ schemaVersion: 2,
-            version: "brew-test", ...groveReviewSelector({ routes: { impl: route }, reviews: {} }) }));
+          export const policy = definePolicy({ schemaVersion: 2,
+            version: "brew-test", select: request => selectRoute({ impl: route }, request) });
         TS
       else
         # A Rhai route is a closure, so a function of the script makes it.
         (home/".config/ravel/config.rhai").write <<~RHAI
-          import #{(assets/"examples/grove-review").to_s.to_json} as grove_review;
-          import #{(assets/"provenance").to_s.to_json} as provenance;
+          import #{(assets/"examples/grove-static").to_s.to_json} as grove;
           export const SCHEMA_VERSION = 4;
           export const VERSION = "brew-test";
           fn route() {
               |request| \#{ program: "/bin/sh", args: [#{agent.to_s.to_json}, #{ravel.to_s.to_json}],
                   provider: "fixture", model: "none", effort: "none" }
           }
-          const RULES = \#{ routes: \#{ impl: route() }, reviews: \#{} };
-          fn load_context(request) { grove_review::load_context_with(global::RULES, request) }
-          fn select(request, context) {
-              provenance::with_provenance(grove_review::select_with(global::RULES, request, context),
-                  global::VERSION, request)
-          }
+          fn select(request, context) { grove::select_route(\#{ impl: route() }, request) }
         RHAI
       end
       FileUtils.rm_f testpath/"launched.txt"

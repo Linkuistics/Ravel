@@ -59,11 +59,10 @@ one notice when it is present. `STANDALONE` names the kind of a run without one
 outside an active grove. `run` resolves Ravel once, checks its version and names the
 persistent logs. The version probe scrubs enclosing authority too.
 
-`ravel_job::CONTROL_ENV` lists ten names, and `ravel_job::launch` removes them
+`ravel_job::CONTROL_ENV` lists nine names, and `ravel_job::launch` removes them
 before selection. They are the enclosing Grove, dispatch and Ravel controls. The
 list preserves the other environment grants of the owner. It also covers retired
-completion channels, PID handles and inherited `GROVE_PROVIDER_EVIDENCE`, so a
-nested caller cannot borrow the creator of its parent.
+completion channels and PID handles.
 
 The real-process fixture
 `standalone_scrubs_enclosing_ravel_and_retired_controls_before_selection` uses

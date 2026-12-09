@@ -84,8 +84,7 @@ That is the shape the table asks for. Its decisions are the grove context's, as 
 define policy requests, selected commands, parameters, context, settings and
 opaque session results. The earlier in-repository dispatch exception ended.
 Ravel maintains the executable/runtime obligations, while Grove keeps its
-caller contract, prompt/result conventions, provider receipts and readable
-adapter. Retired store terms in Grove's glossary are historical locators, not
+caller contract, prompt/result conventions and readable caller assets. Retired store terms in Grove's glossary are historical locators, not
 active Ravel APIs. The [relationship below](#grove-and-harness-dispatch) keeps
 shared words distinct without duplicating Ravel's specification.
 
@@ -99,7 +98,7 @@ The external Ravel boundary has the last row:
 | `jj-workspace` | *workspace*, *main repo*, *control directory*, *namespace*, *tracked*, *commit*, *change id* | none — the words are Jujutsu's, with Jujutsu's meanings |
 | `grove-loop`, with `grove`, `grove-llm` and the `grove-tui` reader over it | **Session kind**, **Work-item handle**, **Position**, **Permanent key**, **Leaf**, **Node directory**, **Node file**, **Brief chain**, **Selection**, **Driver lease**, **Session epoch**, **Launch directory**, **Teardown record**, **Guaranteed core**, **Stated VCS** | [`CONTEXT.md`](./CONTEXT.md) <!-- tc: depart long-sentence because the cell lists glossary terms and cannot split --> |
 | the `grove` plugin | **Spine skill**, **Kind skill**, **Non-kind skill**, **Composed loaded path**, **Condition** / **procedure**, **Loop-step reference file** | [`CONTEXT.md`](./CONTEXT.md) for the terms, [`plugins/CONTEXT.md`](./plugins/CONTEXT.md) for packaging and delivery |
-| Ravel (external) | *policy*, *selected command*, *parameter*, *owner settings*, *choice file*, *context*, opaque *result* | [Ravel specification](https://github.com/Linkuistics/Ravel/blob/v1.0.0/docs/specs/session-execution.md). Grove's **Original creator**, **Creator reference** and **Grove adapter** remain in [`CONTEXT.md`](./CONTEXT.md) |
+| Ravel (external) | *policy*, *selected command*, *parameter*, *owner settings*, *choice file*, *context*, opaque *result* | [Ravel specification](https://github.com/Linkuistics/Ravel/blob/v1.0.0/docs/specs/session-execution.md) |
 
 The `jj-workspace` row is the one that had to be *bought*. The crate refuses to
 name its consumer. That is a naming decision argued above rather than an accident
@@ -204,12 +203,10 @@ of scope.
 
   Grove supplies prompt and exact end-session instructions unchanged. On both
   native routes, Ravel injects nothing. Ravel interprets no continue/force-stop
-  convention. Grove's optional provider wrapper and task adapter are ordinary
-  imports: TypeScript imports beside `ravel/sdk` on 1.x, and Rhai imports by path
-  on 2.x. Creator
-  receipts stay caller-owned and require no run store. Original live-v22
-  launches alone retain dispatch's old empty signal, report and Creator-run
-  contract through their last inherited `harness-dispatch exit`.
+  convention. Grove's static examples are ordinary imports: TypeScript imports
+  beside `ravel/sdk` on 1.x, and Rhai imports by path on 2.x. Original live-v22
+  launches alone retain dispatch's old empty signal and report contract through
+  their last inherited `harness-dispatch exit`.
 
 ## Record ownership
 
@@ -238,7 +235,6 @@ does not name each fail the test.
 | [`a-reader-checkpoint-is-a-requirements-leaf`](docs/adr/a-reader-checkpoint-is-a-requirements-leaf.md) | grove |
 | [`a-refusal-leaves-nothing-standing`](docs/adr/a-refusal-leaves-nothing-standing.md) | grove |
 | [`a-rendered-figure-ships-with-its-source`](docs/adr/a-rendered-figure-ships-with-its-source.md) | grove |
-| [`a-review-carries-its-creator-reference`](docs/adr/a-review-carries-its-creator-reference.md) | grove |
 | [`a-shared-safety-claim-names-the-role-not-the-artifact`](docs/adr/a-shared-safety-claim-names-the-role-not-the-artifact.md) | grove |
 | [`a-skill-states-what-binds-without-its-dependencies`](docs/adr/a-skill-states-what-binds-without-its-dependencies.md) | grove |
 | [`a-witnessless-root-refuses-what-it-cannot-account-for`](docs/adr/a-witnessless-root-refuses-what-it-cannot-account-for.md) | grove |
@@ -432,8 +428,7 @@ measured context or ephemeral completion is **Ravel**, outside this repo. Use
 its [CLI](https://github.com/Linkuistics/Ravel/blob/v1.0.0/docs/session-cli.md) and
 [specification](https://github.com/Linkuistics/Ravel/blob/v1.0.0/docs/specs/session-execution.md),
 and qualify [shared words](#grove-and-harness-dispatch). A topic about Grove's
-prompt/result conventions, provider receipts, task/Creator adapter or installed
-caller assets is **grove**. Historical dispatch stores are neither current
+prompt/result conventions or installed caller assets is **grove**. Historical dispatch stores are neither current
 Ravel nor a new Grove persistence API.
 
 The word "plugin" in this repository refers to the Claude Code skill plugins

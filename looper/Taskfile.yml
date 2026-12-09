@@ -101,30 +101,6 @@ tasks:
     cmds:
       - bash scripts/ravel-target-smoke.sh {{if .ARCHIVES}}--archives "{{.ARCHIVES}}"{{end}} {{if .ARCHIVES_2}}--archives-2.0 "{{.ARCHIVES_2}}"{{end}} {{.TARGETS}}
 
-  ravel:review:
-    desc: Check creator-aware Grove review assets, launch/retirement provenance
-    requires:
-      vars: [RAVEL]
-    cmds:
-      - task: ravel:provenance
-        vars: {RAVEL: '{{.RAVEL}}', RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'}
-
-  ravel:provenance:
-    desc: Check Grove-owned selected-provider evidence, retirement and inherited-evidence isolation
-    requires:
-      vars: [RAVEL]
-    env:
-      GROVE_TEST_RAVEL: '{{.RAVEL}}'
-      GROVE_TEST_RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'
-      GROVE_PROVIDER_EVIDENCE: /inert-enclosing-evidence
-    cmds:
-      - task: ravel:policy
-        vars: {RAVEL: '{{.RAVEL}}', RAVEL_RUNTIME: '{{.RAVEL_RUNTIME}}'}
-      - cargo nextest run --locked -p grove --test creator_lifecycle --test env_hygiene
-      - cargo nextest run --locked -p grove -E 'test(enclosing_ravel_and_retired_controls)'
-      - cargo nextest run --locked -p grove-llm --test composition_guidance
-      - bash ../skills/scripts/conformance.sh
-
   ravel:policy:
     desc: Check Grove's caller assets of the selected runtime through the independent installed Ravel build
     requires:

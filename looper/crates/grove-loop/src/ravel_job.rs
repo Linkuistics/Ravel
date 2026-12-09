@@ -37,7 +37,7 @@ const POLL_INTERVAL: Duration = Duration::from_millis(500);
 /// includes a live launch directory of another session, which is authority to
 /// end that session. `GROVE_SIGNAL_FILE` and `GROVE_RUN_SIGNAL_FILE` are
 /// retired completion authority, kept for installed v22 sessions.
-pub const CONTROL_ENV: [&str; 10] = [
+pub const CONTROL_ENV: [&str; 9] = [
     "GROVE_SIGNAL_FILE",
     "GROVE_RUN_SIGNAL_FILE",
     "GROVE_LAUNCH_DIR",
@@ -45,7 +45,6 @@ pub const CONTROL_ENV: [&str; 10] = [
     "HARNESS_DISPATCH_RUN_ID",
     "HARNESS_DISPATCH_STATE_DIR",
     "RAVEL_EXIT_FILE",
-    "GROVE_PROVIDER_EVIDENCE",
     "GROVE_HARNESS_PID",
     "GROVE_CLAUDE_PID",
 ];

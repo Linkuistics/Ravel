@@ -427,12 +427,11 @@ write_policy_ts() { # SCENARIO HOME RAVEL
   mkdir -p "$2/.config/ravel" "$2/.codex"
   cat >"$2/.config/ravel/policy.ts" <<TS
 import { definePolicy } from "ravel/sdk";
-import { withProvenance } from "$assets/provenance.ts";
-import { groveReviewSelector } from "$assets/examples/grove-review.ts";
+import { selectRoute } from "ravel/examples/static";
 const route = request => ({ program: "/bin/sh", args: ["$W/$1/agent.sh", "$3", request.prompt],
   provider: "fixture", model: "none", effort: "none" });
-export const policy = withProvenance(definePolicy({ schemaVersion: 2,
-  version: "rehearsal", ...groveReviewSelector({ routes: { impl: route }, reviews: {} }) }));
+export const policy = definePolicy({ schemaVersion: 2,
+  version: "rehearsal", select: request => selectRoute({ impl: route }, request) });
 TS
 }
 # The same route for Ravel 2.x: the conversion of write_policy_ts.
@@ -440,20 +439,14 @@ write_config_rhai() { # SCENARIO HOME RAVEL
   local assets="$P/opt/grove/libexec/ravel-policy"
   mkdir -p "$2/.config/ravel" "$2/.codex"
   cat >"$2/.config/ravel/config.rhai" <<RHAI
-import "$assets/examples/grove-review" as grove_review;
-import "$assets/provenance" as provenance;
+import "$assets/examples/grove-static" as grove;
 export const SCHEMA_VERSION = 4;
 export const VERSION = "rehearsal";
 fn route() {
     |request| #{ program: "/bin/sh", args: ["$W/$1/agent.sh", "$3", request.prompt],
         provider: "fixture", model: "none", effort: "none" }
 }
-const RULES = #{ routes: #{ impl: route() }, reviews: #{} };
-fn load_context(request) { grove_review::load_context_with(global::RULES, request) }
-fn select(request, context) {
-    provenance::with_provenance(grove_review::select_with(global::RULES, request, context),
-        global::VERSION, request)
-}
+fn select(request, context) { grove::select_route(#{ impl: route() }, request) }
 RHAI
 }
 

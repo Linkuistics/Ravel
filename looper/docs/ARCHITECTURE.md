@@ -32,7 +32,7 @@ them.
 | Project description and installation | [`README.md`](../README.md) |
 | Human workflow and commands | [`USAGE.md`](USAGE.md) |
 | Cutting and publishing a release | [`RELEASING.md`](RELEASING.md) |
-| Launch policy, a refused launch, and a review's creator line as a Grove owner meets them | [`USAGE.md`](USAGE.md#usage-launch-policy) |
+| Launch policy and a refused launch as a Grove owner meets them | [`USAGE.md`](USAGE.md#usage-launch-policy) |
 | Ravel's process/router CLI and executable behavior | [Ravel CLI](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/session-cli.md), [executable specification](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/specs/session-execution.md) and [runtime evidence](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/runtime-evidence.md), maintained in its independent project |
 | Grove's Ravel caller contract | [`specs/harness-selection-and-execution.md`](specs/harness-selection-and-execution.md), with its [visual views and evidence locators](design/harness-selection-and-execution/README.md) |
 | Runtime and repository design — the decisions, the constraints, and the measurement records | this document |
@@ -493,7 +493,7 @@ with the old executable.
 |---|---|
 | Ravel | Routes through owner policy, supervises the selected process, cleans up and returns the opaque published argument. Ravel 2 installs one executable and has no SDK. It ships independently, without host Bun/Node or Grove. |
 | Grove | Selects a task, composes prompt/ending instructions, holds epoch admission, captures the public stdout result and decides continuation/teardown. Launches `ravel` as an ordinary child process. |
-| Grove caller assets | Ordinary readable configurations, task/Creator adapters and optional provider-evidence wrappers under Grove's `libexec/ravel-policy`: Rhai configurations and helpers imported by path. |
+| Grove caller assets | Ordinary readable configurations and static route tables under Grove's `libexec/ravel-policy`: Rhai configurations and helpers imported by path. |
 | Owner | Chooses commands, labels, grants, bounds and any review-provider rule in personal policy. |
 
 Lifecycle launches carry `--kind`, unchanged `--prompt`, `--task-file`, stable
@@ -506,7 +506,7 @@ Grove passes no selection parameter, configuration path or private ending-file
 argument. Exit-directory allocation is public mechanics and reaches no policy.
 Grove joins each value to its flag, so leading dashes remain data.
 
-Grove removes inherited completion/admission/provider authority before probes
+Grove removes inherited completion and admission authority before probes
 and launches. It grants only this lifecycle launch's `GROVE_LAUNCH_DIR`.
 Standalone helpers inherit no tree authority. Ravel gives its managed process
 fresh enclosing ending context and isolates policy from completion controls.
@@ -515,17 +515,10 @@ The prompt names the resolved executable's exact continue and force-stop
 commands. Ravel ends and reaps the managed group before returning the argument.
 Grove reads the captured result after reaping its own Ravel job.
 
-Grove's readable `grove.ts` adapter reads the supplied task's `**Reviews:**` and
-`**Creator:**` lines only when explicitly imported by owner policy. Grove's
-binaries parse neither relationship.
-
-The optional provenance wrapper preserves
-selected-provider evidence in `GROVE_PROVIDER_EVIDENCE`. A finishing session
-copies its canonical receipt inline as `**Creator:** recorded <JSON>`.
-Alternatively, the owner supplies `declared <provider>`. There is no store
-lookup. Original live-v22 sessions alone retain Creator-run references with
-their original policy
-([creator decision](adr/a-review-carries-its-creator-reference.md)).
+Nothing reads a task's `**Reviews:**` line at launch. Grove records nothing
+about how a producer ran, and the owner's routes for the review kinds decide
+whether a review uses another model
+([policy ownership](adr/harness-selection-is-owned-by-policy.md#what-policy-owns)).
 
 Grove's formula depends on Ravel. Grove archives ship only Grove executables and
 caller assets, so archive users install Ravel separately. Grove assumes no
@@ -1079,12 +1072,7 @@ A chain's steps declare their relationships in their bodies: the review carries
 body and parsed by none of Grove's binaries** — a documented convention (the
 spine's `task-format.md`) for the human and for the session that picks the step
 up, which is constraint 3: task files are freeform markdown and Grove validates
-nothing in them. A review may carry one more hand-written line, `**Creator:**`,
-which the session that finishes its producer writes or removes
-(`references/retire.md`) and which Grove's binaries read no more than the other
-two. Their reader is an ordinary owner-policy import:
-Grove's readable `grove.ts` adapter, explicitly imported by owner policy
-([a review carries its creator reference](adr/a-review-carries-its-creator-reference.md)).
+nothing in them. Nothing else reads them either.
 Names and positions likewise remain presentation and walk order, never
 relationship grammar, and the driver routes a scheduled review solely by its
 filename kind.

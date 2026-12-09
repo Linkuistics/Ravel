@@ -468,7 +468,7 @@ next launch — but the binary's half is unchanged.
 _Avoid_: "nested grove" — that is `grove` launched from inside another grove's session (two drivers, two trees). A meta-grove is one grove whose *code under test* happens to be grove.
 During a live v22 cutover, cargo and test-helper guards retain both
 `GROVE_SIGNAL_FILE` and standalone's `GROVE_RUN_SIGNAL_FILE` beside the new
-original dispatch, current Ravel, provider-evidence and launch-directory names.
+original dispatch, current Ravel and launch-directory names.
 _Avoid_: treating a meta-grove as self-hosting in the strong sense — it develops
 the next build's methodology while being driven by the last one's.
 
@@ -773,9 +773,8 @@ _Avoid_: treating either shape as enforced — grove validates no ordering betwe
 leaves, because a grammar is a relation *between* leaves and grove expresses
 none (task-kind-taxonomy). The shared stem is a habit nothing parses, and
 so are the `**Reviews:**` / `**Integrates:**` lines: they are written by hand by
-the session authoring the body, and **none of Grove's binaries reads them**. The
-one reader is Grove's caller-owned [[Grove adapter]], explicitly imported by
-owner policy outside the binaries.
+the session authoring the body, and **none of Grove's binaries reads them**.
+No shipped policy asset reads them either.
 _Avoid_: expecting a chain's steps to stay contiguous. They are appended at the
 parent's next free position, so one cut after unrelated work lands after it, and
 a sibling `leaf-insert` can split a chain that was contiguous. Grove enforces
@@ -1085,58 +1084,31 @@ with no `.jj/` never reaches a mandate at all — it is refused at the gate, wit
 ### Review target diversity
 
 Whether a scheduled review uses a different harness or model from its producer
-is the owner's Ravel policy to decide. Grove's optional wrapper preserves
-selected-provider receipts, and its readable review example compares them with
-the review's [[Creator reference]]. Grove's binaries do not recover identity
-from argv, compare models or enforce diversity. A `review-*` leaf supplies a
-fresh session; the owner's policy decides whether its provider differs.
+is the owner's Ravel policy to decide, through the routes of the review kinds.
+Grove records nothing about how a producer ran. It recovers no identity from
+argv, compares no models and enforces no diversity. A `review-*` leaf supplies a
+fresh session, and the owner's routes decide whether its provider differs.
 
 <a id="selection-provider"></a>
 ### Selection provider
 
 The owner's `provider` label on a [[Selected command]], identifying model origin.
-Grove's optional caller-owned wrapper captures it at selection in a versioned
-receipt; Ravel supplies no inspection/store API. Changing a gateway or harness
-must not change that origin.
+Ravel supplies no inspection or store API, and Grove records no label. Changing a
+gateway or harness must not change that origin.
 _Avoid_: reading it as verified backend identity or inferring it from a program
 or model string. It is the owner's assertion.
 
-<a id="original-creator"></a>
-### Original creator
-
-The finishing producer attempt whose selected provider evidence a review
-carries, or the owner's explicit declaration where evidence is missing. A
-finishing retry replaces the reference; an unfinished attempt does not. A node's
-creator is the child session that closes it, whatever that child's kind.
-
 <a id="creator-reference"></a>
-### Creator reference
+### Creator reference *(retired)*
 
-The line directly under `**Reviews:**`: `**Creator:** recorded <JSON>` carries
-Grove's canonical provider receipt from the finishing session's own
-`GROVE_PROVIDER_EVIDENCE`; `**Creator:** declared <provider>` is the owner's
-assertion where selected evidence is absent. It is the only record of a past
-session a task body carries. The task commit pins the inline record for review
-retries. UUID attempt identity distinguishes selections without a lookup store;
-the provider and artifact association remain same-user attestations.
-Explicitly original installed-v22-driver sessions retain
-`**Creator:** run <run-id>` from `HARNESS_DISPATCH_RUN_ID` for their original
-policy alone. New consumers refuse that legacy form and access no old store.
-Contract: [`docs/grove-provider-evidence.md`](docs/grove-provider-evidence.md).
-_Avoid_: calling it launch metadata; nothing in it routes the review's own
-session, or recomputing it from today's producer mapping.
-
-<a id="grove-adapter"></a>
-### Grove adapter
-
-Grove's readable `assets/ravel-policy/grove.ts`, explicitly imported by owner
-policy, which interprets a supplied task's `**Reviews:**` and `**Creator:**`
-lines through Ravel's public measured-context host. Invalid, duplicated or
-missing relationships refuse rather than guess. It ships with Grove's caller
-assets under `libexec/ravel-policy`; it is not embedded in Ravel. Grove's binaries
-parse neither relationship. Contract: `docs/grove-provider-evidence.md`.
-_Avoid_: the retired `harness-dispatch/grove` specifier as a current import.
-Original live-v22 policies alone retain their original embedded adapter.
+A `**Creator:**` line directly under a review's `**Reviews:**`, which recorded
+the provider of the session that finished the reviewed producer. Grove's
+readable review adapter read it, and its review example chose a reviewer of
+another provider. The owner removed the line, its receipt in
+`GROVE_PROVIDER_EVIDENCE`, the wrapper and the adapter. A user who wants another
+model for a review routes the review kinds to it. Finished task files keep their
+lines as history.
+_Avoid_: writing one in a new review, or reading an old one as routing data.
 
 <a id="joint-candidate"></a>
 ### Joint candidate *(retired)*
@@ -1153,8 +1125,6 @@ _Avoid_: calling the selected argv a catalog candidate.
 The old dispatch store's durable execution intent written before launch. It
 proved neither spawn nor task acceptance. Existing records belong to that old
 tool; Ravel keeps no attempts, run identity, observations or lookup store.
-Grove preserves only the selected-provider evidence it needs in caller-owned
-[[Creator reference]] receipts.
 
 <a id="delivered-context"></a>
 ### Delivered context
@@ -1162,11 +1132,10 @@ Grove preserves only the selected-provider evidence it needs in caller-owned
 Generic data Ravel supplies to the owner's selection function: optional loaded
 context and measured file sources. Ravel 1.x supplies them through its public
 SDK. Ravel 2.x supplies them through the `context` argument of `select`, the
-`request.taskFile` field and measured reads such as `ravel::read_text`. Grove's
-adapter of each major uses those reads for task relationships and inline creator
-evidence. Context is bounded by owner settings; there is no run lookup,
-inspection or stored context history. Ravel's [specification](https://github.com/Linkuistics/Ravel/blob/v1.0.0/docs/specs/session-execution.md)
-owns its shape; `docs/grove-provider-evidence.md` owns Grove's receipt facts.
+`request.taskFile` field and measured reads such as `ravel::read_text`. Context
+is bounded by owner settings. There is no run lookup, inspection or stored
+context history. Ravel's [specification](https://github.com/Linkuistics/Ravel/blob/v1.0.0/docs/specs/session-execution.md)
+owns its shape.
 _Avoid_: treating measured bytes as authenticated provider identity.
 
 <a id="static-dispatch"></a>
@@ -1247,8 +1216,7 @@ explicitly copies it into an absent personal Ravel configuration of that major.
 Grove converts no configuration from one major to the other. It carries actual command choices and checkout
 arrangements; upgrades preserve owner edits. Ravel has no init verb and neither
 executable installs personal policy automatically.
-_Avoid_: importing a retired Ravel-embedded Grove sample. Creator-aware examples
-need the complete caller directory tree to retain their relative imports.
+_Avoid_: importing a retired Ravel-embedded Grove sample.
 
 <a id="spec"></a>
 ### Spec (`docs/specs/<slug>.md`)

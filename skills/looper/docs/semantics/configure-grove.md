@@ -27,10 +27,11 @@ broken links. It changed no rule.
 - **Dependencies.** The skill describes the installed Ravel 2.0.0 and Grove.
   It names Grove's files outside the skill: the sample policy
   `assets/ravel-policy/sample/config.rhai`, the examples under
-  `assets/ravel-policy/examples/`, the Taskfile target `ravel:review`,
-  `docs/USAGE.md`, `docs/specs/codex-skill-provisioning.md` and
-  `docs/grove-provider-evidence.md`. In this repository they are under
-  `looper/`.
+  `assets/ravel-policy/examples/`, the Taskfile target `ravel:policy`,
+  `docs/USAGE.md` and `docs/specs/codex-skill-provisioning.md`. In this
+  repository they are under `looper/`. Until
+  `provider-evidence-removal-k177`, it also named the Taskfile target
+  `ravel:review` and `docs/grove-provider-evidence.md`.
 
 ## Purpose and when the skill applies
 
@@ -107,13 +108,11 @@ session.
   recommendation.
 - Give more effort for higher abstraction, a higher cost of error or both.
   Account for downstream rework and the strength of verification.
-- **Every review uses a model from a different provider than the producer of
-  the reviewed artifact.** This is a hard eligibility constraint, including
-  for explicit model choices. Different models or harnesses from one provider
-  do not satisfy it.
-- Before a provider change, establish the actual creator of each affected
-  pending review, from its `**Creator:**` line or from the human. Resolve
-  unknown provenance first.
+- **A review routes by its kind alone.** Grove records nothing about which
+  provider produced an artifact. When the user wants a review on another
+  provider's model, the agent routes the review kinds to it. Different models
+  or harnesses from one provider do not give that separation. The owner
+  removed the hard rule of separation in `looper-decisions-k100`, question 13.
 - Keep deliberate provider diversity in research pairs.
 - Give a concrete comparison. It names the task or kind, the current and the
   proposed model and effort, the reason, and any condition for a stronger
@@ -147,7 +146,7 @@ session.
 - Exercise every affected kind and checkout through the real installed Ravel,
   with temporary fake agents. Compare the actual argv and route with the
   intended mapping.
-- Use `task ravel:review RAVEL=/absolute/installed/ravel` for Grove's shipped
+- Use `task ravel:policy RAVEL=/absolute/installed/ravel` for Grove's shipped
   assets. An owner policy needs fixtures for its own imports and wrappers.
 - When verification fails, repair the change or restore only the agent's own
   edits. Report any remaining failure.
@@ -194,12 +193,10 @@ session.
 - A refused launch exits 3, and the leaf stays live. The agent reads the
   policy code and the remedy, and it repairs the source. Then it verifies
   with fixtures and reruns `grove`.
-- For the five `review-*` kinds, the example `grove-review.rhai` parses one
-  `**Reviews:**` line and its adjacent `**Creator:**` line. It selects a
-  provider that differs from the finishing creator's origin. The line has two
-  current forms: `recorded <canonical JSON>` and `declared <provider>`. The
-  legacy form `run <HARNESS_DISPATCH_RUN_ID>` belongs to the original v22
-  driver alone.
+- A review routes by its kind alone. The static sample sends each `review-*`
+  kind to the other provider by arrangement, and no shipped asset reads a
+  producer's provider. A change of pairing changes the routes of the review
+  kinds.
 
 ### The method in `references/model-selection.md`
 
@@ -215,19 +212,18 @@ session.
   allocation for demanding tasks unless evidence supports a change.
 - Identify review relationships from the task contracts: `review-X` examines
   what `X` produced, including the integrations before it.
-- Verify each pairing of producer and review under every selection that a
-  policy offers. Verify pending reviews against their `**Creator:**` lines.
-- A policy that enforces the pairing at launch needs the reviewed artifact's
-  creator and that creator's actual model provider. It identifies the
-  underlying provider, not a gateway.
+- When the user wants provider separation, verify each pairing of producer
+  and review under every selection that a policy offers. Identify the
+  underlying provider, not a gateway. Nothing else verifies the pairing.
 - A selector that hands the prompt to a deciding agent must keep that agent
   from executing the task or changing the tree. That is the policy owner's
   job.
 - A learned selector needs comparable outcomes and an approved menu. Its
   probability is a classification signal until held-out outcomes show
   calibration.
-- A fallback says so in its `reason`, and it satisfies the same provider
-  constraint. When none does, the policy refuses with an actionable remedy.
+- A fallback says so in its `reason`, and it keeps any pairing of providers
+  that the user asked for. When none does, the policy refuses with an
+  actionable remedy.
 
 ## What the skill forbids
 
@@ -235,21 +231,16 @@ session.
 - Overwriting an existing policy with the sample.
 - Imposing a ceiling of high on effort, or assuming that all tasks of one kind
   need equal reasoning.
-- Activating a change that would violate provider separation for a review.
 - Putting dated model rankings into the reusable skill.
 - An unauthorised relaxation of permission, approval or sandbox arguments.
 - Granting `GROVE_LAUNCH_DIR`, because it carries session authority.
 - Overwriting concurrent edits.
 - Removing a source from the settings only to make a launch pass.
 - Adding a catch-all route to hide a missing owner decision.
-- Writing a `**Creator:** declared` line on behalf of the owner, or inferring a
-  missing creator from today's producer route or an earlier attempt.
-- Copying legacy run IDs or receipts from other reviews, history or a store.
 - Passing production prompts to fixtures, or presenting a fixture run as an
   evaluation of the unchanged original policy.
 - Inventing a Grove hook or a task-file field for selection.
 - Turning a pipeline's "Standard" or "Max" label into a single CLI flag.
-- Applying an explicit review choice that conflicts with provider separation.
 
 ## What the skill leaves the agent free to do
 
@@ -340,7 +331,8 @@ whether the skill loads it.
 
 - The folder's conformance manifest pins no rule of this skill.
 - `looper/crates/grove/tests/plugin_fallback.rs` requires the token
-  `ravel:review` in `SKILL.md`, as a known name that is not a skill. It is
-  still there.
+  `ravel:policy` in `SKILL.md`, as a known name that is not a skill.
+  `provider-evidence-removal-k177` changed the token from `ravel:review`,
+  when it removed that task.
 - No other test reads a phrase from these files. The scan of quoted literals
   reported only common words lost.

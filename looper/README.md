@@ -65,9 +65,8 @@ cp "$(brew --prefix grove)/libexec/ravel-policy/sample/config.rhai" ~/.config/ra
 ```
 
 Preserve an existing policy. The sample launches codex with approvals off and
-full access. Creator-aware examples require the complete caller directory tree
-so their relative imports remain intact. A policy refusal gives a repair remedy;
-rerunning `grove` continues. Ravel evaluates policy when a session starts; it has no inspection verb. Earlier config.kdl/.grove.kdl files are ignored.
+full access. A policy refusal gives a repair remedy.
+Rerunning `grove` continues. Ravel evaluates policy when a session starts; it has no inspection verb. Earlier config.kdl/.grove.kdl files are ignored.
 
 `~/.config/ravel/settings.json` holds selection bounds and explicit policy
 environment grants. Grove removes enclosing session authority before selection;
@@ -199,7 +198,7 @@ rules and the layout of each source.
   over the task tree, and the start-to-finish workflow.
 - [Ravel](https://github.com/Linkuistics/Ravel) — independent process/router CLI;
   [Grove caller assets](assets/ravel-policy/README.md) — ordinary Rhai policies,
-  task conventions and creator evidence.
+  and task conventions.
 
 - [Architecture](docs/ARCHITECTURE.md) — the design decisions, constraints and
   measurement records behind the runtime, the task tree and the VCS seam.

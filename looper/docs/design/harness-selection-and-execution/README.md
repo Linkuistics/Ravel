@@ -2,8 +2,7 @@
 
 The [caller specification](../../specs/harness-selection-and-execution.md) owns
 Grove's use of independently installed Ravel. These views show the public
-process behaviour, Grove's lifecycle and standalone interpretation, and the
-creator evidence that the caller owns. [Ravel's executable specification](https://github.com/Linkuistics/Ravel/blob/v1.1.0/docs/specs/session-execution.md)
+process behaviour and Grove's lifecycle and standalone interpretation. [Ravel's executable specification](https://github.com/Linkuistics/Ravel/blob/v1.1.0/docs/specs/session-execution.md)
 owns routing, the private runtime and transport, and the supervision mechanics.
 Grove keeps no runner and runs `ravel` as an ordinary child. Ravel keeps its
 own runner. Each project keeps its own version and complete installation prefix.
@@ -56,9 +55,6 @@ asserts no private transport or escalation details.
 | [Result lifecycle](http://127.0.0.1:52710/#diagram-ending) | Successful publication against an absent result, cancellation or cleanup failure. |
 | [Two Grove callers](http://127.0.0.1:52710/#diagram-grove-launch) | The foreground and detached jobs, lifecycle admission and teardown, and standalone output publication. |
 | [Post-reap decision](http://127.0.0.1:52710/#diagram-loop-decision) | Epoch gate, failed spawn or wait, interruption, successful force-stop, teardown and successful continuation. Each error keeps a caught signal. |
-| [Creator alternatives](http://127.0.0.1:52710/#diagram-creator-options) | The inline receipt or declaration of the [Creator decision](../../adr/a-review-carries-its-creator-reference.md), and its rejected alternatives of a store or today's route. |
-| [Creator handoff](http://127.0.0.1:52710/#diagram-creator-flow) | Caller wrapper, finishing producer and the committed provider evidence of the review. |
-| [Configured review](http://127.0.0.1:52710/#diagram-creator) | Validation and routing to a different provider by opt-in Grove policy assets. |
 
 Ravel injects no ending instruction and gives result tokens no meaning. Current
 Grove prompts name the canonical `end-session grove-continue` and
@@ -67,7 +63,7 @@ teardown without undoing it, and exits 1. A standalone force-stop publishes no
 outputs. A finish records Grove's teardown before it continues.
 
 **Already running original-v22 sessions** keep `harness-dispatch exit` and their
-original Creator, admission and teardown contract. No view changes their live
+original admission and teardown contract. No view changes their live
 channel.
 
 The [runtime evidence locator](runtime-evidence.md) points to the controls that

@@ -396,10 +396,9 @@ pub fn external_kind_labels() -> Vec<String> {
 /// directory and an executable-owned exit context. Dispatch and Ravel contexts
 /// are both scrubbed beside the retired completion channels and PID handles.
 /// These tests can run inside a live original-dispatch or Ravel session. Child
-/// fixtures must not inherit that session's ending channel, Grove admission or
-/// provider receipt. `.cargo/config.toml` independently clears the same controls
+/// fixtures must not inherit that session's ending channel or Grove admission. `.cargo/config.toml` independently clears the same controls
 /// for Cargo-launched processes; direct test binaries rely on this helper.
-pub const LOOP_CONTROL_ENV: [&str; 10] = [
+pub const LOOP_CONTROL_ENV: [&str; 9] = [
     "GROVE_SIGNAL_FILE",
     "GROVE_RUN_SIGNAL_FILE",
     "GROVE_LAUNCH_DIR",
@@ -407,7 +406,6 @@ pub const LOOP_CONTROL_ENV: [&str; 10] = [
     "HARNESS_DISPATCH_RUN_ID",
     "HARNESS_DISPATCH_STATE_DIR",
     "RAVEL_EXIT_FILE",
-    "GROVE_PROVIDER_EVIDENCE",
     "GROVE_HARNESS_PID",
     "GROVE_CLAUDE_PID",
 ];

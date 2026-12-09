@@ -18,13 +18,13 @@ and type fixtures stay in the same compilation.
 ```sh
 task ravel:policy:typecheck RAVEL=/opt/homebrew/bin/ravel
 task ravel:policy:compiler-test RAVEL=/opt/homebrew/bin/ravel
-task ravel:review RAVEL=/opt/homebrew/bin/ravel
+task ravel:policy RAVEL=/opt/homebrew/bin/ravel
 ```
 
 `ravel:policy:deps` installs the frozen compiler graph. The compiler test runs
 the actual Taskfile/helper in a fragment containing no `crates/` directory,
 rejects an invalid policy type and refuses a prefix without installed SDK
-declarations. The normal policy/review checks include that test plus real
+declarations. The normal policy checks include that test plus real
 installed-worker fixtures with fake agents.
 
 Delivery contraction removed the bundled dispatch package and its compiler/

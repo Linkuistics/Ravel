@@ -8,7 +8,7 @@ of these subjects:
 - The owner's settings.
 - How to verify choices without a model launch.
 - How to remedy a refused launch.
-- How the creator line of a review steers its route.
+- How a review is routed.
 
 Sources: [Ravel 2.0.0 session CLI](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/session-cli.md),
 [Grove's supported routes](../../../../../../../looper/docs/specs/codex-skill-provisioning.md#supported-routes)
@@ -138,7 +138,7 @@ is not a sandbox against a hostile same-user script.
 Read the selection code and its actual wrapper and profile settings first. There is no
 selection-only command. `start-session` executes its selected command.
 
-For shipped assets, run `task ravel:review RAVEL=/absolute/installed/ravel`.
+For shipped assets, run `task ravel:policy RAVEL=/absolute/installed/ravel`.
 It runs temporary configurations and fake agents through an independent
 installation on a child PATH without Bun, Node or Grove. Ravel has no
 typechecker, so these launches verify the Rhai assets. The task overwrites no
@@ -171,50 +171,10 @@ Correct the source. Verify with safe fixtures. Then rerun `grove` to retry the s
 leaf. No `inspect:` reproduction is available. A public `start-session` reproduction can
 launch after the correction, and it needs its own ending instructions.
 
-## Reviews and the creator line
+## Reviews
 
-The static sample sends reviews to the other provider by arrangement and consults no
-creator. The readable `assets/ravel-policy/examples/grove-review.rhai` of Grove enforces
-creator-aware pairing. Import that file normally, or copy its directory structure beside
-the owner policy. Ravel has no embedded Grove module.
-
-For the five `review-*` kinds, it measures the supplied task file. It parses exactly one
-`**Reviews:**` line and its adjacent `**Creator:**`. It selects a command whose provider
-differs from the exact origin label of the finishing creator. Unknown origins and
-same-provider gateways refuse. No substitute reviewer launches.
-
-The Creator line has two current forms and two writers:
-
-- `**Creator:** recorded <canonical JSON>` is the `GROVE_PROVIDER_EVIDENCE` of the
-  finishing session, copied byte for byte. The opt-in `withProvenance` wrapper of Grove
-  records the actual selected provider and a fresh attempt identity. A retry that
-  finishes replaces the previous evidence. A node close attributes the closing child. No
-  receipt means that the session removes an earlier Creator. Invalid evidence requires
-  a correction before commit.
-- `**Creator:** declared <provider>` is the assertion of the owner for an artifact
-  without recorded evidence. Do not write one on behalf of the owner.
-
-[The record and context contract](../../../../../../../looper/docs/grove-provider-evidence.md) owns
-the exact grammar, the budgets and the lifetime. The line must be directly beneath
-Reviews. Column-one markers count even in fenced examples. Indented and inline mentions
-do not count.
-
-Missing, malformed, duplicate or displaced markers refuse with a specific policy code
-and a remedy for the correction. A missing creator needs the declaration of the owner. Never infer it
-from the producer route of today or from an earlier same-task attempt. A caller context
-cannot override task review facts.
-
-Receipts and declarations are same-user attestations, not authenticated backend
-identity. Measured reads pin task bytes. Commits preserve those bytes for review
-retries. Receipt task and kind need not equal the reviewed handle, because a child can
-close a whole node.
-
-Verify the association against the actual finishing work when you change a policy.
-Ravel supplies no run lookup, no record verb and no persistent store. Review findings
-belong to Grove task and document artifacts and their VCS history.
-
-Only sessions that the original installed-v22 driver still launches use
-`**Creator:** run <HARNESS_DISPATCH_RUN_ID>` under the legacy policy, store and ending
-contract of that driver. New consumers refuse that form with a remedy to declare the
-provider or finish again under a receipt-producing policy. Never copy legacy IDs or
-receipts from other reviews, version history or a store.
+A review routes by its kind alone. The static sample sends each `review-*` kind to the
+other provider by arrangement. Grove records nothing about which provider produced the
+reviewed artifact, and no shipped asset reads one. To change a pairing, change the
+routes of the review kinds, and keep the routes of the producer and its review in one
+change.

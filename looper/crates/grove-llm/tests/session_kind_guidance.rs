@@ -781,13 +781,11 @@ fn the_filename_classifier_separates_the_current_grammar_from_its_predecessor() 
 // ---------------------------------------------------------------------------
 // Launch policy has one home, and the methodology may not name another
 
-/// The launch directory is session authority, not a setting. Caller evidence
-/// is selection data, not routing configuration or session authority.
+/// The launch directory is session authority, not a setting.
 /// Every removed routing variable is
 /// classified by `tests/removed_surface.rs`, which deliberately leaves the
 /// shipped methodology to this file.
 const SESSION_AUTHORITY: &str = "GROVE_LAUNCH_DIR";
-const CALLER_EVIDENCE: &str = "GROVE_PROVIDER_EVIDENCE";
 
 fn grove_names_in(line: &str) -> Vec<String> {
     const PREFIX: &str = "GROVE_";
@@ -820,7 +818,7 @@ fn the_methodology_names_no_launch_policy_environment_variable() {
     for (path, text) in shipped_markdown() {
         for (offset, line) in text.lines().enumerate() {
             for name in grove_names_in(line) {
-                if name == SESSION_AUTHORITY || name == CALLER_EVIDENCE {
+                if name == SESSION_AUTHORITY {
                     continue;
                 }
                 findings.push(format!("{}:{}: {name}", path.display(), offset + 1));
@@ -837,10 +835,8 @@ fn the_methodology_names_no_launch_policy_environment_variable() {
     // Pin both a retired routing variable and the admitted session authority:
     // a classifier that misses either cannot justify the sweep's distinction.
     assert_eq!(
-        grove_names_in(
-            "set `GROVE_HARNESS`, read `GROVE_LAUNCH_DIR` and `GROVE_PROVIDER_EVIDENCE`"
-        ),
-        ["GROVE_HARNESS", SESSION_AUTHORITY, CALLER_EVIDENCE],
+        grove_names_in("set `GROVE_HARNESS` and read `GROVE_LAUNCH_DIR`"),
+        ["GROVE_HARNESS", SESSION_AUTHORITY],
         "the scan must find a launch-policy variable when one is present"
     );
     assert!(
@@ -867,14 +863,12 @@ fn the_environment_sweep_finds_a_reintroduced_routing_variable() {
 // No example task body carries a launch field
 
 /// The whole declared body-marker set, every one written by hand: the two
-/// composition relationships the creating session writes, and the
-/// `**Creator:**` line the session that finishes a producer writes on that
-/// producer's reviews (`docs/adr/a-review-carries-its-creator-reference.md`).
-/// None of them routes the session whose body carries it, and Grove's verbs
-/// write none of them — `tests/composition_verbs.rs` asserts a generated body
+/// composition relationships the creating session writes.
+/// Neither routes the session whose body carries it, and Grove's verbs
+/// write neither of them — `tests/composition_verbs.rs` asserts a generated body
 /// is the bare template. This file's claim is the documentation half: the
 /// methodology may not show a body field outside this set.
-const DECLARED_BODY_MARKERS: [&str; 3] = ["**Reviews:**", "**Integrates:**", "**Creator:**"];
+const DECLARED_BODY_MARKERS: [&str; 2] = ["**Reviews:**", "**Integrates:**"];
 
 /// Every `**…:**` marker inside a code block — fenced, or indented four spaces.
 /// The block boundary is what separates an *example of file content* from a bold

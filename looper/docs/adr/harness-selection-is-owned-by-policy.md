@@ -24,8 +24,8 @@ Lifecycle work runs in the workspace root, and
 standalone work runs in its staged cwd. An owner policy can derive workspace
 grants from `request.cwd` and `.jj/repo`. No jj/task convention belongs to Ravel.
 
-Grove's readable assets interpret task relationships and preserve inline creator
-receipts. Ravel supplies no run lookup, persistent records or historical API.
+Grove's readable assets route by kind, and they read no task relationship.
+Ravel supplies no run lookup, persistent records or historical API.
 
 The dependency runs one way. Grove requires the public CLI of an independently
 installed Ravel. Grove resolves it once from PATH and checks its version. Ravel
@@ -79,26 +79,19 @@ are priors, not validation of a routing policy.
 
 ## What policy owns
 
-The policy owns model preferences, reasoning effort and review-provider rules.
-A shipped example review policy requires a different provider from the
-artifact's original creator for every review it selects, including
-re-invocations. It is activated explicitly through personal policy and tested as
-the delivered artifact. Provider is the owner's label on the command a policy
-returns, for model origin. Provider is not a gateway or an identity inferred from
-the program or its arguments.
+The policy owns model preferences, reasoning effort and the choice of provider
+for each review. Grove records nothing about how a producer ran, and no shipped
+asset compares providers. The shipped examples route each review kind by its
+kind alone. An owner who wants another model for a review routes the review
+kinds to that model. Provider is the owner's label on the command a policy
+returns, for model origin. Provider is not a gateway or an identity inferred
+from the program or its arguments.
 
-The opt-in Grove provenance wrapper preserves the actual selected provider in
-a canonical receipt. A review carries that receipt or an owner declaration, as
-[a review carries its creator reference](a-review-carries-its-creator-reference.md)
-records. Today's policy cannot reconstruct the original creator's identity. An
-explicit owner declaration remedies missing caller evidence and is visibly
-labelled as declared. Absence of both forms stops review.
-
-This is a simple
-original-creator comparison, with no separate model-inequality check or
-multi-author exclusion set. The generic executable contains no review-specific
-provider rule. The supplied Grove policy/context adapter interprets review
-relationships. Independent callers can supply equivalent generic associations.
+So nothing checks a pairing at launch. A table from kind to command sets a
+planned pairing only. A producer that ran under an earlier arrangement is not
+compared with its review. The owner accepted that cost on 9 December 2026.
+The owner's words were "it is up to the user to configure ravel to ensure that
+the model is different". The generic executable contains no review-specific provider rule.
 
 Policy ownership also determines which code may run. Personal policy is loaded
 by default. Repository TypeScript executes only when explicitly selected through
@@ -133,7 +126,6 @@ harness sandbox that the policy selects is its only boundary. Grove scrubs enclo
 Ravel. Ravel isolates policy evaluation and supplies fresh ending context to the
 managed process.
 
-Grove's optional wrapper supplies caller-owned provider receipts separately.
 The public CLI carries the result transport, so Grove needs no
 private worker protocol or launch hook.
 
@@ -177,10 +169,18 @@ private worker protocol or launch hook.
   participates in these settings. Reopen if an owner needs a grant or a
   bound that one kind must not share.
 - **Hard-code review diversity in the executable.** The rule is an owner's
-  policy and belongs with the rest of selection computation. Grove preserves
-  the selected provider in caller-owned receipts. Ravel supplies no provenance
-  store or review lookup. Reconsider only if the tool acquires a requirement to
+  policy and belongs with the rest of selection computation. Ravel supplies no
+  provenance store or review lookup. Reconsider only if the tool acquires a requirement to
   enforce this rule independently of its owner's configuration.
+- **Record the producer's provider and compare it at launch.** Grove shipped
+  this until the corpus review. An opt-in wrapper put a receipt of the selected
+  provider in the session's environment. The session that finished a producer
+  copied it as a `**Creator:**` line onto each review, and a review example
+  refused a reviewer of the same provider. It cost a wrapper, two task-body
+  rules, a review adapter and a refusal for every review without the line. The
+  owner removed it, because the routes of the review kinds already let a user
+  choose another model. Reopen only if a user needs Grove to prove which
+  provider produced an artifact.
 - **Bundle the executable with Grove's repository and release.** A shared
   route simplifies development and delivery but couples independent callers to
   Grove's packaging and versions. Ravel has its own repository, release tasks,

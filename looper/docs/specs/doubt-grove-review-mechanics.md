@@ -115,15 +115,12 @@ and, for an integration:
 **Integrates:** sync-design-k21
 ```
 
-**Grove's binaries neither write those lines nor parse them.** Its caller-owned
-adapter parses them only when explicitly imported by owner policy. They are a
+**Grove's binaries neither write those lines nor parse them.** They are a
 documented convention (`skills/looper/plugins/looper/skills/grove/task-format.md`) for the human reading `find
 .grove` and for the session that picks the step up, which is Grove constraint 3:
 task files are freeform markdown and Grove validates nothing in them. A leaf
-carries no `**Kind:**`, `**Harness:**`, or producer target metadata. The one
-`**Creator:**` line a review carries preserves a selected-provider receipt or
-owner declaration, never today's producer mapping, and is
-[harness selection and execution](harness-selection-and-execution.md#identity-and-creator)'s.
+carries no `**Kind:**`, `**Harness:**`, or producer target metadata, and no
+record of how its producer ran.
 
 A review that finds nothing worth acting on **creates nothing** and simply
 retires. That is the empty triage session this shape exists to remove, and the

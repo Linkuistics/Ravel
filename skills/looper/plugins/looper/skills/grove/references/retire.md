@@ -24,87 +24,22 @@ directory, and the leaf keeps its position and key in its directory. This step
 is mechanical bookkeeping, and you need not ask.
 
 **Retirement touches one filename and nothing else**. Here "retirement" is the
-command `leaf-retire`. The whole procedure of this file also names provider
-evidence and closes nodes, as the next sections state.
+command `leaf-retire`. The whole procedure of this file also closes nodes, as
+the sections below state.
 
 The command leaves the
 body of the leaf unchanged, and that includes its `# <slug>-k<key>` header. It
 also leaves every sibling and every ancestor unchanged. A review leaf that
 waits beside the producer is no exception, because the verb writes nothing into
-it. That review reads the committed artifact. It carries one record of how its
-producer ran, and you write that line by hand, in the next step.
-
-## Naming your provider evidence on what you finish
-
-A producer is the leaf or node whose artifact a review leaf reviews. The review
-leaf names the producer's handle on its `**Reviews:**` line. Provider evidence
-is a record of the harness and model provider that ran the producer's session.
-An owner's review policy can use it to give the review a different provider.
-
-**The session that finishes a producer names its provider evidence on that producer's
-reviews.** You finish your own leaf when you retire it. You finish each node that
-your close cascade closes at the last of its four steps (below). For each one,
-take the review leaf that you cut. Also take every live review whose
-`**Reviews:**` line names that producer. Do this before the commit of the task.
-
-1. Search `.grove/` for the whole handle, because `-k1` is also a prefix of `-k13`.
-2. Ignore terminal reviews, which are done or abandoned.
-3. Settle exactly one Creator line directly under `**Reviews:**`, and replace
-   all earlier Creator lines, as follows.
-
-- **A current Ravel launch with `GROVE_PROVIDER_EVIDENCE`** copies its own
-  canonical JSON receipt byte for byte as `**Creator:** recorded <JSON>`. The
-  caller's opt-in provenance wrapper puts the receipt in that environment
-  variable of the session. The receipt records the owner's policy selection.
-  It does not prove which backend ran the work. Check that the receipt meets
-  these conditions:
-  - schemaVersion is 1.
-  - attemptId is a UUID v4.
-  - provider, policyVersion and kind are each nonblank and on a single line.
-  - taskId is optional.
-  - No field is unknown, and no field occurs twice.
-  - The receipt has at most 8192 UTF-8 bytes.
-
-  When the caller's `parseEvidence` is available, use it. In a task session,
-  check that taskId names your own mandated leaf. A node that you close still
-  receives your child's receipt, not an invented node identity.
-- **Invalid evidence stops for repair before committing retirement.** Never
-  retain an earlier attempt, invent a provider, or fall back to legacy data.
-- **Only an explicitly original installed-v22-driver launch** writes
-  `**Creator:** run <run-id>`. The prompt of such a launch retains
-  `harness-dispatch exit`. Its own environment also has `HARNESS_DISPATCH_RUN_ID`
-  set. This is the named legacy exception, and only the original policy and
-  store consume it.
-- **Without current evidence or that explicit legacy launch**, remove any
-  `**Creator:**` line, and write nothing in its place. Earlier lines describe an
-  earlier attempt. If review policy needs the provider, the owner must declare
-  it.
-
-Take evidence only from your own environment. Do not copy it from another task,
-from version history or from a store. Do not write the owner's `declared` form
-yourself. Ravel has no run identity, store, record or inspect verb.
-
-New caller-owned review policies refuse a legacy run reference, and their remedy
-is a declaration by the owner. They never open that store. A missing or invalid
-Creator line causes a refusal until the line is repaired or the provider is
-declared. A leaf left live, or a node left open, finishes nothing and writes
-nothing. The committed inline receipt pins the finishing attempt for review
-retries, even if routing changes.
-
-`task-format.md` owns the body grammar. Grove's `docs/grove-provider-evidence.md`
-specifies its caller implementation and its context. The ending command or
-channel that the session inherits remains the one in the launch prompt.
+it. That review reads the committed artifact, and it carries no record of how
+its producer ran.
 
 **If you cut a review this session, cut it before you retire.** That holds for a
 review of your own leaf. It also holds for a review of a node that your
-retirement will close. Write its `**Reviews:**` line at the same time, because
-the `**Creator:**` line goes under it.
-
-`references/decompose.md` calls the cut
-the last act of the session. That means the last act of the work, and the
-retirement, the naming of provider evidence and the commit all follow it. A
-review that you cut afterwards has no creator, and one placed inside a node you
-closed has reopened that node.
+retirement will close. `references/decompose.md` calls the cut the last act of
+the session. That means the last act of the work, and the retirement and the
+commit both follow it. A review placed inside a node after you closed it has
+reopened that node.
 
 ## Retiring the last live leaf is still an ordinary retirement
 
@@ -208,16 +143,12 @@ the context that those sessions needed. Every close has the same four steps:
    so. You cannot name it because the residue is a scope judgement, not work.
    That is an ordinary escalation, discretionary and always legitimate, not a
    routine gate.
-4. If the check passes, finish the close with these three actions:
+4. If the check passes, finish the close with these two actions:
    - **Promote** anything still relevant from the brief upward, to the parent
      brief, a decision record or the glossary. Then it stays in the brief chain
      of future siblings. Before you write a decision record, load the
      `recording-decisions` skill. Before you write a term into the glossary,
      load the `keeping-the-glossary` skill.
-   - On the node's reviews, **name your provider evidence**, as *Naming your
-     provider evidence on what you finish* (above) directs. Here a node you
-     close is a producer you finished, so take that section for the node's
-     handle.
    - In the commit message, **report** the close by naming the node's
      `<slug>-k<key>` handle, alongside the leaf's own.
 

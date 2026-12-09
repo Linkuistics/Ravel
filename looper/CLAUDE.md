@@ -54,7 +54,7 @@ Use the installed binary — `grove-llm <verb> …` — or `./target/debug/grove
 <verb> …`. Not `cargo run -p grove-llm --bin grove-llm -- <verb> …`.
 
 `.cargo/config.toml` force-clears `GROVE_LAUNCH_DIR`, `RAVEL_EXIT_FILE`,
-`HARNESS_DISPATCH_EXIT_FILE` and provider evidence for everything cargo runs. This repository is a
+and `HARNESS_DISPATCH_EXIT_FILE` for everything cargo runs. This repository is a
 **meta-grove**: its test suite runs inside a live session and inherits its
 authority. Without the guard a test could impersonate that session through
 Grove's epoch admission or end it through the enclosing supervisor's channel. The guard

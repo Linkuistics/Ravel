@@ -71,10 +71,8 @@ This trusts the program that the owner's PATH selects, even during the probe.
 Version output is not authentication. Canonicalisation fixes the symlink
 selection. It does not fix an inode against replacement by the owner.
 
-The owner's policy selects the command, and Grove's caller assets own the
-provider receipts
-([policy ownership](harness-selection-is-owned-by-policy.md),
-[caller provenance](a-review-carries-its-creator-reference.md)).
+The owner's policy selects the command
+([policy ownership](harness-selection-is-owned-by-policy.md)).
 
 ## Considered options
 

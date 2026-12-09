@@ -31,11 +31,6 @@
       "id": "grove",
       "title": "Grove interpretation",
       "description": "Grove owns launch admission, instructions, teardown and the meanings of grove-continue and grove-force-stop."
-    },
-    {
-      "id": "provenance",
-      "title": "Caller-owned creator evidence",
-      "description": "Grove policy assets and committed task receipts supply review evidence. Ravel supplies no store or run identity."
     }
   ],
   "diagrams": [
@@ -157,27 +152,6 @@
       "title": "Grove post-reap decision order",
       "source": "loop-decision.mmd",
       "caption": "Epoch invalidation gates interpretation. A failed spawn or wait reads no disposition. After any error, Grove reports it and dies of a caught signal. Driver interruption precedes successful exact force-stop, then teardown, then successful exact continuation. Grove checks no process group after the reap. Force-stop exits 1 without undoing teardown."
-    },
-    {
-      "id": "creator-options",
-      "group": "provenance",
-      "title": "Creator evidence and rejected alternatives",
-      "source": "creator-options.mmd",
-      "caption": "Inline selected receipts or explicit owner declarations avoid a store namespace and preserve finishing-attempt origin. They are same-user attestations."
-    },
-    {
-      "id": "creator-flow",
-      "group": "provenance",
-      "title": "Finishing producer pins evidence for review",
-      "source": "creator-flow.mmd",
-      "caption": "Grove caller assets wrap selection and read committed task evidence. Retirement renames only; the finishing session writes Creator lines and commits them."
-    },
-    {
-      "id": "creator",
-      "group": "provenance",
-      "title": "Configured review selection from caller evidence",
-      "source": "creator.mmd",
-      "caption": "The configured-review branch of Grove's opt-in policy. Nonreview routing is outside this view. Missing/invalid/legacy evidence or a same-provider route refuses."
     }
   ],
   "discussion": {

@@ -331,7 +331,7 @@ literal that would silently produce a *wrong* leaf rather than an error.
 One function starts `ravel` for every caller. It lives in the `ravel_job` module
 of `grove-loop` and starts `ravel` as a job, as a job-control shell does. It takes
 a program and its arguments from its caller. It reads no configuration and
-resolves no name to a command. It understands no task, kind or provider receipt.
+resolves no name to a command. It understands no task or kind.
 
 The lifecycle and standalone callers build the `ravel start-session` argv through
 the shared public-command adapter. Ravel supervises the managed process and ends

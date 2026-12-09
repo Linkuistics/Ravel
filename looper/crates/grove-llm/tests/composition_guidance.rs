@@ -724,10 +724,8 @@ fn canonical_guidance_drops_receipt_and_diversity_era_review_routing() {
         // *Nothing in a body routes its own session* is body **grammar**, and the
         // condition register says nothing about a rule a format file owns — so
         // the task-file format document is where a session reads it, and where
-        // it is proved. The claim used to be wider, *no record of how any past
-        // session ran*; a review's `**Creator:**` line is now the one such
-        // record, and `the_creator_reference_amendment_is_stated_where_each_rule_lives`
-        // holds that half.
+        // it is proved. `the_task_body_records_no_past_session` holds the wider
+        // claim, that no body records how any past session ran.
         (
             "content/task-format.md",
             TASK_FORMAT,
@@ -805,61 +803,29 @@ fn canonical_guidance_preserves_composition_relationships_and_pruning_scope() {
     }
 }
 
-/// The creator-reference amendment
-/// (`docs/adr/a-review-carries-its-creator-reference.md`), proved in the file
-/// that owns each amended rule (`skills/looper/plugins/looper/conformance/rules.tsv`) and
-/// nowhere else: a session that finishes a producer names its run on that
-/// producer's reviews, or removes the line when it has no run.
-///
-/// Each rule keeps the half it had and gains the half the amendment adds, so
-/// each owner is pinned on both. Retirement still touches one filename, and the
-/// finishing session's step sits beside it. Grove still records and compares
-/// nothing, and the comparing is named as a dispatcher's. A surface holding
-/// only the old half describes a review that can never learn its creator; one
-/// holding only the new half has let Grove's verbs start writing task bodies.
-///
-/// The statements that nothing reads the relationship lines are scoped to
-/// Grove's own code, because a dispatch policy's adapter reads them. **The
-/// negatives are the unscoped wordings themselves**: each was true until a
-/// reader outside Grove existed, so its return is the regression, and the
-/// scoped positive beside it keeps the pair from passing on a deleted paragraph.
+/// The provider evidence is gone (`provider-evidence-removal-k177`): no task
+/// body records how a past session ran, and nothing reads the relationship
+/// lines. Each surface that once stated the `**Creator:**` amendment is pinned
+/// on the restored claim, and the amendment's wordings are the negatives. A
+/// surface that loses the positive has dropped a rule; one that regains a
+/// negative has brought the removed mechanism back.
 #[test]
-fn the_creator_reference_amendment_is_stated_where_each_rule_lives() {
+fn the_task_body_records_no_past_session() {
     let flat = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
-    // Every miss is collected before anything fails, so one run against a
-    // surface that lacks the amendment names each pin it lacks.
+    // Every miss is collected before anything fails, so one run names each pin
+    // that a surface lacks.
     let mut misses = Vec::new();
 
     for (surface, text, expected) in [
         (
             "content/task-format.md",
             TASK_FORMAT,
-            "the only record of a past session any body carries",
+            "The body also carries no record of how any past session ran",
         ),
         (
             "content/task-format.md",
             TASK_FORMAT,
-            "**Creator:** run <run-id>",
-        ),
-        (
-            "content/task-format.md",
-            TASK_FORMAT,
-            "**Creator:** recorded <canonical JSON receipt>",
-        ),
-        (
-            "content/references/retire.md",
-            RETIRE_REFERENCE,
-            "`GROVE_PROVIDER_EVIDENCE`",
-        ),
-        (
-            "content/references/retire.md",
-            RETIRE_REFERENCE,
-            "Invalid evidence stops for repair before committing retirement",
-        ),
-        (
-            "content/references/retire.md",
-            RETIRE_REFERENCE,
-            "Only an explicitly original installed-v22-driver launch",
+            "parsed by none of Grove's binaries",
         ),
         (
             "content/references/retire.md",
@@ -869,22 +835,10 @@ fn the_creator_reference_amendment_is_stated_where_each_rule_lives() {
         (
             "content/references/retire.md",
             RETIRE_REFERENCE,
-            "The session that finishes a producer names its provider evidence on that producer's reviews",
+            "it carries no record of how its producer ran",
         ),
-        (
-            "content/references/retire.md",
-            RETIRE_REFERENCE,
-            "`HARNESS_DISPATCH_RUN_ID`",
-        ),
-        (
-            "content/references/retire.md",
-            RETIRE_REFERENCE,
-            "remove any `**Creator:**` line",
-        ),
-        // The step settles a line under `**Reviews:**`, and a leaf cut inside a
-        // node keeps it open, so a review the session cuts comes before the
-        // retirement. Without the order stated, a session that cuts its review
-        // as its last act leaves it with no creator.
+        // A leaf cut inside a node keeps it open, so a review the session cuts
+        // still comes before the retirement.
         (
             "content/references/retire.md",
             RETIRE_REFERENCE,
@@ -893,20 +847,7 @@ fn the_creator_reference_amendment_is_stated_where_each_rule_lives() {
         (
             "content/references/retire.md",
             RETIRE_REFERENCE,
-            "one placed inside a node you closed has reopened that node",
-        ),
-        // A handle's key is a numeric suffix, so one handle begins another.
-        (
-            "content/references/retire.md",
-            RETIRE_REFERENCE,
-            "Search `.grove/` for the whole handle",
-        ),
-        // The node-close steps carry the same step: a cascade finishes every
-        // node it closes, under that node's own handle.
-        (
-            "content/references/retire.md",
-            RETIRE_REFERENCE,
-            "a node you close is a producer you finished",
+            "A review placed inside a node after you closed it has reopened that node",
         ),
         (
             "content/references/decompose.md",
@@ -917,17 +858,12 @@ fn the_creator_reference_amendment_is_stated_where_each_rule_lives() {
         (
             "content/references/decompose.md",
             DECOMPOSE_REFERENCE,
-            "compares providers from that line",
-        ),
-        (
-            "content/task-format.md",
-            TASK_FORMAT,
-            "parsed by none of Grove's binaries",
+            "An owner who wants another model for a review routes the review kinds to that model",
         ),
         (
             "CONTEXT.md",
             CONTEXT,
-            "**none of Grove's binaries reads them**",
+            "No shipped policy asset reads them either",
         ),
         (
             "docs/ARCHITECTURE.md",
@@ -946,24 +882,25 @@ fn the_creator_reference_amendment_is_stated_where_each_rule_lives() {
     }
 
     for (surface, text, rejected) in [
-        ("content/task-format.md", TASK_FORMAT, "parsed by nothing"),
+        ("content/task-format.md", TASK_FORMAT, "**Creator:**"),
         (
-            "content/task-format.md",
-            TASK_FORMAT,
-            "no record of how any past session ran",
+            "content/references/retire.md",
+            RETIRE_REFERENCE,
+            "**Creator:**",
         ),
         (
             "content/references/retire.md",
             RETIRE_REFERENCE,
-            "needs no record of how the session that produced it ran",
+            "provider evidence",
         ),
-        ("CONTEXT.md", CONTEXT, "**no code reads them**"),
-        ("docs/ARCHITECTURE.md", ARCHITECTURE, "parsed by nothing"),
         (
-            "docs/USAGE.md",
-            USAGE,
-            "Grove neither writes nor reads those lines",
+            "content/references/decompose.md",
+            DECOMPOSE_REFERENCE,
+            "provider evidence",
         ),
+        ("CONTEXT.md", CONTEXT, "[[Creator reference]]"),
+        ("docs/ARCHITECTURE.md", ARCHITECTURE, "**Creator:**"),
+        ("docs/USAGE.md", USAGE, "**Creator:**"),
     ] {
         if flat(text).contains(&flat(rejected)) {
             misses.push(format!("{surface} still contains {rejected:?}"));
@@ -972,7 +909,7 @@ fn the_creator_reference_amendment_is_stated_where_each_rule_lives() {
 
     assert!(
         misses.is_empty(),
-        "the creator-reference amendment is not where its rules live:\n  {}",
+        "the task body's claims are not where their rules live:\n  {}",
         misses.join("\n  ")
     );
 }

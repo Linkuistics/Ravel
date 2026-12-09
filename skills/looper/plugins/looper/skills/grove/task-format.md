@@ -187,31 +187,11 @@ That line is written by hand and parsed by none of Grove's binaries:
 
 **The body carries nothing that routes its own session**: no kind, no harness
 and no model. A generated leaf is the header plus those four empty sections.
-Every `**…:**` line that a leaf ever carries is written by hand. Two of them
-are the composition relationships that the *creating session* writes,
+Every `**…:**` line that a leaf ever carries is written by hand. There are two,
+and both are composition relationships that the *creating session* writes:
 `**Reviews:**` and `**Integrates:**`. They describe how artifacts compose, not
 how a session is launched.
 
-The third is a review's alone. It is one `**Creator:**` line, directly under
-`**Reviews:**`, and it is **the only record of a past session any body
-carries**:
-
-```markdown
-**Reviews:** sync-design-k13
-**Creator:** recorded <canonical JSON receipt>
-```
-
-The line carries the selected provider evidence of the session that finished
-the reviewed producer. Provider evidence is a receipt of the owner's policy
-selection for that session. The caller-owned policy wrapper supplies the
-versioned, canonical receipt, not a Ravel run lookup. `references/retire.md`
-states who writes the line, when, and when it is removed instead. For an
-artifact finished without evidence, the owner's `**Creator:** declared
-<provider>` takes its place.
-
-Only an explicitly original installed-v22 driver session retains
-`**Creator:** run <run-id>`, for its legacy policy. New consumers refuse that
-form without access to the old store. None of Grove's binaries reads the line.
-Its reader is the Grove caller adapter that the owner's policy explicitly
-imports. Everything about the launch still comes from the filename's kind and
-from what the owner's policy returns for it (`references/driver.md`).
+The body also carries no record of how any past session ran. Everything about
+the launch comes from the filename's kind and from what the owner's policy
+returns for it (`references/driver.md`).

@@ -32,10 +32,8 @@
 // `my-claude-wrapper` are illustrative wrappers you supply, not shipped tools:
 // each receives `--model`, `--effort` and the prompt, and should exec its
 // harness with them. Swap the two to lead with the other provider. The models
-// are placeholders for your own. A table keyed by kind cannot know which
-// provider actually created the artifact a review reads, so it enforces no
-// provider rule; that takes a configuration with caller-owned creator
-// evidence.
+// are placeholders for your own. The table routes each review by its kind
+// alone. To give a review another model, route its kind to that model here.
 //
 // Each command receives `request.prompt`, the prompt that Ravel delivers.
 // With skill delivery enabled, that prompt holds the skill directories; the
@@ -160,7 +158,6 @@ fn select_route(routes, request) {
 
 /// Call `selection`, a closure without arguments, while a function of this
 /// module runs. A route of this file then resolves inside it, at any depth.
-/// `grove-review.rhai` runs its review selector this way.
 fn within(selection) {
     selection.call()
 }

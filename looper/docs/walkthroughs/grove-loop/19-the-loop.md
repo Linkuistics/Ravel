@@ -39,10 +39,7 @@ loop-driver PTY suite runs the real Grove binary, Ravel front and worker.
 The fake harness can send Ravel's public result, exit by itself, or leave a
 raw-mode orphan after Ravel is killed. The PTY cases observe terminal recovery
 before `reset_terminal` changes the saved modes. A background driver is launched
-beneath a shell that retains the foreground. Creator lifecycle cases use an
-explicit caller-owned policy. They retain retirement, reordering, cascade,
-missing-provenance refusal and declaration resume behaviour. They need no Ravel
-store and no embedded Grove adapter.
+beneath a shell that retains the foreground.
 
 <a id="the-block-declared"></a>
 ## The block, declared
@@ -136,9 +133,7 @@ keeps no copy. `ravel_job::launch` removes the names from the environment of
 `ravel`, and only the foreground shape then grants `GROVE_LAUNCH_DIR`. Ravel
 grants its fresh exit channel to the harness. The list also covers the inherited
 ending context of Ravel, the retired standalone channel, the old dispatch
-identity and the retired PID handles. It covers `GROVE_PROVIDER_EVIDENCE` too,
-because only the owner's policy wrapper may provide fresh evidence to the managed
-process.
+identity and the retired PID handles.
 
 `reset_terminal` calls `ravel_job::scrub` on `stty`. So the helper carries no
 completion authority. The version probe calls the same function. The real
@@ -1832,7 +1827,7 @@ Both production callers use the function. The loop driver calls it through
 converts its `Argv`. The function takes two shapes. The foreground shape serves
 the lifecycle, and the detached shape serves `grove run`.
 
-<!-- fragment «ravel-job» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="1-789" parent="source-ravel-job" -->
+<!-- fragment «ravel-job» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="1-788" parent="source-ravel-job" -->
 <!-- insert «ravel-job-header» -->
 <!-- insert «ravel-job-scrub» -->
 <!-- insert «ravel-job-vocabulary» -->
@@ -1894,17 +1889,17 @@ const POLL_INTERVAL: Duration = Duration::from_millis(500);
 <!-- /fragment -->
 
 <a id="the-ravel-job-scrub"></a>
-## One list of ten names, and one helper
+## One list of nine names, and one helper
 
 An environment is inherited. A child that Grove merely declines to give a control
 variable still receives whatever Grove's own environment carried. That includes
 the launch directory of another session, and the launch directory is authority
-to end that session. So every spawn removes the ten names of `CONTROL_ENV`.
+to end that session. So every spawn removes the nine names of `CONTROL_ENV`.
 
 `scrub` is the helper for that removal. The job calls it. The version probe and
 the terminal reset call it too, so no caller keeps a copy of the list.
 
-<!-- fragment «ravel-job-scrub» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="33-82" parent="ravel-job" -->
+<!-- fragment «ravel-job-scrub» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="33-81" parent="ravel-job" -->
 ````rust
 /// The loop control variables. Every spawn removes them.
 ///
@@ -1913,7 +1908,7 @@ the terminal reset call it too, so no caller keeps a copy of the list.
 /// includes a live launch directory of another session, which is authority to
 /// end that session. `GROVE_SIGNAL_FILE` and `GROVE_RUN_SIGNAL_FILE` are
 /// retired completion authority, kept for installed v22 sessions.
-pub const CONTROL_ENV: [&str; 10] = [
+pub const CONTROL_ENV: [&str; 9] = [
     "GROVE_SIGNAL_FILE",
     "GROVE_RUN_SIGNAL_FILE",
     "GROVE_LAUNCH_DIR",
@@ -1921,7 +1916,6 @@ pub const CONTROL_ENV: [&str; 10] = [
     "HARNESS_DISPATCH_RUN_ID",
     "HARNESS_DISPATCH_STATE_DIR",
     "RAVEL_EXIT_FILE",
-    "GROVE_PROVIDER_EVIDENCE",
     "GROVE_HARNESS_PID",
     "GROVE_CLAUDE_PID",
 ];
@@ -1977,7 +1971,7 @@ would turn a Ctrl-C into an ordinary error, and the driver would carry on.
 the signal with `JobError::interrupted`. The `cfg(test)` constructor `for_test`
 lets the tests of the loop build an error with a chosen signal.
 
-<!-- fragment «ravel-job-vocabulary» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="83-177" parent="ravel-job" -->
+<!-- fragment «ravel-job-vocabulary» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="82-176" parent="ravel-job" -->
 ````rust
 /// Which kind of job `ravel` is. The shape fixes the terminal, the streams and
 /// the one variable that Grove grants.
@@ -2095,7 +2089,7 @@ exec and leads a new session. Both jobs set the seven job-control signals to
 their defaults between the fork and the exec. The function never clears the latch
 before the spawn.
 
-<!-- fragment «ravel-job-launch» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="178-333" parent="ravel-job" -->
+<!-- fragment «ravel-job-launch» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="177-332" parent="ravel-job" -->
 ````rust
 /// Start `ravel` with `command` in `cwd` and wait until it exits.
 ///
@@ -2272,7 +2266,7 @@ the signal that Grove already sent stays with the driver. The descriptor scan fo
 the detached shape sits here too. It includes descriptors that a caller opened
 before it lowered its soft limit.
 
-<!-- fragment «ravel-job-watch» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="334-441" parent="ravel-job" -->
+<!-- fragment «ravel-job-watch» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="333-440" parent="ravel-job" -->
 ````rust
 /// Watch `ravel` to its exit.
 fn watch(
@@ -2408,7 +2402,7 @@ caller to mistake for one that came after the job.
 dies of the signal, so that the parent of Grove sees `128 + N` and not a normal
 exit. This module owns that call because this module installed the handler.
 
-<!-- fragment «ravel-job-latch» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="442-575" parent="ravel-job" -->
+<!-- fragment «ravel-job-latch» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="441-574" parent="ravel-job" -->
 ````rust
 /// The signal that the handler last received, or `0`.
 ///
@@ -2560,7 +2554,7 @@ it and has no job control. That is the whole gate, and no caller can configure
 it wrongly. `tcsetpgrp` from a background group raises SIGTTOU, so every call
 ignores SIGTTOU and then restores the previous disposition.
 
-<!-- fragment «ravel-job-terminal» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="576-684" parent="ravel-job" -->
+<!-- fragment «ravel-job-terminal» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="575-683" parent="ravel-job" -->
 ````rust
 /// The signals that the child gets at their **default** disposition.
 ///
@@ -2689,7 +2683,7 @@ leader's. After a failed wait it behaves as after an ordinary exit.
 The attributes return whenever Grove ends in the foreground. So a raw-mode
 harness that was killed still leaves cooked mode behind.
 
-<!-- fragment «ravel-job-lease» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="685-772" parent="ravel-job" -->
+<!-- fragment «ravel-job-lease» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="684-771" parent="ravel-job" -->
 ````rust
 /// The share of the terminal that one foreground job holds: when it was held,
 /// what it looked like then, and how it returns.
@@ -2808,7 +2802,7 @@ No caller can time the window between the last check of the latch and the reap.
 So one unit test drives `freeze` with a signal stored in the latch. The test
 fails when `freeze` skips the drain.
 
-<!-- fragment «ravel-job-tests» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="773-789" parent="ravel-job" -->
+<!-- fragment «ravel-job-tests» owner="four-things-a-runner-cannot-choose" source="crates/grove-loop/src/ravel_job.rs" lines="772-788" parent="ravel-job" -->
 ````rust
 #[cfg(test)]
 mod tests {

@@ -159,9 +159,8 @@ planning-writes-the-briefs	grove-planning/SKILL.md	B	static({planning})
 working-increments-before-slices	grove-planning/SKILL.md	B+S	static({planning})	
 cascade-is-silent	grove/references/retire.md	B	on(a node has no live leaf left) @ grove/SKILL.md	
 finish-is-the-drivers-to-discover	grove/references/retire.md	B	on(the last live leaf retires) @ grove/SKILL.md	You do not discover that a grove is finished
-finishing-session-names-its-evidence	grove/references/retire.md	B	on(the work is done) @ grove/SKILL.md	The session that finishes a producer names its provider evidence on that producer's reviews
 no-fourth-status	grove/references/retire.md	B+S	on(a leaf's place is in doubt) @ grove/SKILL.md	There is no fourth state
-node-close-four-steps	grove/references/retire.md	B	on(a node has no live leaf left) @ grove/references/retire.md	a node you close is a producer you finished
+node-close-four-steps	grove/references/retire.md	B	on(a node has no live leaf left) @ grove/references/retire.md	If the check passes, finish the close
 node-close-is-implicit	grove/references/retire.md	B	on(a node has no live leaf left) @ grove/SKILL.md	The close asks the human nothing
 prune-scopes-to-the-whole-path	grove/references/retire.md	B	on(pruning a reviewed producer) @ grove/references/retire.md	prune each of its live steps
 pruning-is-hitl	grove/references/retire.md	B*	on(the path looks decided against) @ grove/SKILL.md	

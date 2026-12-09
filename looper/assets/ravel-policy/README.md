@@ -20,14 +20,6 @@ Each file names its runtime and schema. The layout is the same for both sets:
 - `examples/static.rhai` is Grove's copy of Ravel's Rhai starter. Ravel 2.0.0
   embeds no module, so `grove-static.rhai` imports it by its path. Its header
   records its one change from Ravel's copy.
-- `grove.ts` and `grove.rhai` are the review adapter, which reads the
-  relationship and the creator from a Grove task file.
-- `provenance.ts` and `provenance.rhai` are the provider-evidence wrapper and
-  the receipt parser.
-- `examples/review.ts` and `examples/review.rhai` are the generic
-  creator-aware review selector. `examples/grove-review.ts` and
-  `examples/grove-review.rhai` compose it with the adapter, the static routes
-  and the wrapper.
 - `typecheck/` is TypeScript only. It holds strict development fixtures for
   the 1.x set.
 
@@ -89,9 +81,11 @@ codex-design-claude-impl high-effort
 
 The samples grant the main repository to both harnesses when they run in a
 secondary jj workspace. Their `release-notes` route expects Grove's staged
-`codex-headless.sh` in the caller's cwd. These static routes compare no creator
-origins. For creator-aware routing, import `examples/grove-review.ts` on Ravel
-1.x or `examples/grove-review.rhai` on Ravel 2.x instead.
+`codex-headless.sh` in the caller's cwd.
+
+Every asset routes a review by its kind alone. Grove records nothing about
+which provider produced the reviewed artifact. To give a review another model,
+route its kind to that model in your configuration.
 
 The two samples refuse alike, with three exceptions that the specification
 accepts in [Runtime parity](../../docs/specs/codex-skill-provisioning.md#runtime-parity).
@@ -118,10 +112,9 @@ with temporary fake agents on a private PATH.
 Run `task ravel:policy RAVEL=/absolute/path/to/ravel RAVEL_RUNTIME=<1.1|2.0>`
 against an explicit installed build. One case table in
 `crates/grove/tests/ravel_asset_cases.rs` drives the checks of every asset in
-both sets. These are the static example, the sample, the adapter, the review
-examples and the wrapper. Each case states the expected outcome for each runtime, and an
-accepted difference keeps its reason beside its case. The table compares the
-receipt bytes too.
+both sets. These are the static example and the sample. Each case states the
+expected outcome for each runtime, and an accepted difference keeps its reason
+beside its case.
 
 - With `RAVEL_RUNTIME=1.1`, or with it unset, the task typechecks the
   TypeScript set strictly against that installed pair's declarations. It reuses
@@ -134,99 +127,3 @@ receipt bytes too.
 Runtime tests copy the independent installed build, with no Bun or Node on the
 child PATH and no model launches. The complete logs can be saved with
 `set -o pipefail; task ravel:policy RAVEL=... 2>&1 | tee <log>`.
-
-## Provider evidence and reviews
-
-For selected-provider evidence on Ravel 1.x, opt in around the final owner
-policy with `withProvenance` from `provenance.ts`. This wrapper supplies
-`GROVE_PROVIDER_EVIDENCE` to the managed process while preserving the original
-argv and labels. The `examples/grove-review.ts` policy already wraps its final selection.
-When editing its composition, wrap the final policy only once. The [caller-owned record/context contract](../../docs/grove-provider-evidence.md)
-explains retirement, attempts/node closes, missing/invalid evidence, the explicit
-original-v22 exception and Bash/argv budgets.
-`task ravel:provenance RAVEL=...` exercises production through installed Ravel and
-actual Grove lifecycle sessions with fake agents. Personal policy files are never
-automatically rewritten.
-
-
-The review example imports `grove.ts` and `examples/review.ts` as ordinary files.
-Copy their directory structure together, or import the example by absolute path:
-
-```typescript
-export { policy } from "/absolute/path/to/grove/assets/ravel-policy/examples/grove-review.ts";
-```
-
-For your own routes, compose `groveReviewSelector({ routes, reviews })` into a
-`definePolicy` and opt into `withProvenance` around the final policy. Each review
-entry maps the finishing creator's exact provider label to a reviewer command.
-Unknown origins and commands with the same provider refuse, including gateways
-that retain that model's origin. Other kinds keep the static routes and efforts.
-The example commands/models are placeholders; it makes no owner-policy changes.
-
-`grove.ts` reads only the supplied `--task-file` through Ravel's measured host.
-Markers begin in column one, including in fenced examples; indented/inline
-mentions do not count. Exactly one `**Reviews:** <handle>` and one `**Creator:**`
-line immediately beneath it are required. CRLF is accepted; provider labels are
-verbatim. The Creator is `recorded <canonical JSON>` from the finishing session
-or `declared <provider>` from the owner. Missing, duplicate, malformed, displaced
-and original-v22 `run` records refuse with repair/declaration remedies. A supplied
-context may contain unrelated facts but cannot override those review facts.
-
-For callers without Grove tasks, `examples/review.ts` accepts the generic
-`facts.reviewedArtifact: { id }` and `facts.creator` shapes documented in the
-record/context contract. It validates recorded receipts and matching provider
-labels before selecting. Neither adapter reads a history/store or estimates the
-creator from current producer routes. Ravel measures task/context bytes; the
-owner and finishing session attest their meaning. Generic contexts are JSON data,
-so canonical raw inline encoding is checked at the Grove task parser; generic
-receipt objects are validated by fields and values independent of key order.
-Raw JSON encoding and duplicate keys are no longer available after transport;
-use a Grove task receipt when canonical input bytes are required.
-
-### The Rhai review composition, on Ravel 2.x
-
-The Rhai set has the same tables, refusals and receipts. Import
-`examples/grove-review.rhai` by its path, and keep the tree together, because
-it imports `grove-static.rhai`, `static.rhai`, `review.rhai`, `grove.rhai` and
-`provenance.rhai` by their paths:
-
-```rhai
-import "/absolute/path/to/examples/grove-review" as grove_review;
-export const SCHEMA_VERSION = 4;
-export const VERSION = grove_review::VERSION;
-fn load_context(request) { grove_review::load_context(request) }
-fn select(request, context) { grove_review::select(request, context) }
-```
-
-Its `select` already wraps the final selection with `with_provenance`. For
-your own tables, pass `#{ routes, reviews }` to `load_context_with` and
-`select_with`. Then wrap the final selection once:
-
-```rhai
-provenance::with_provenance(selection, global::VERSION, request)
-```
-
-A Rhai route is a closure. Rhai finds the function of a closure only while a
-function of the module that made it runs. `select_with` of `grove-review.rhai`
-therefore runs the selector inside `within` of `grove-static.rhai`. Make your
-own routes in a function of your configuration script, as `route(origin)`
-below does. A closure that one top-level constant holds and another names does
-not load.
-
-```rhai
-fn route(origin) { |request| #{ program: "my-agent", args: [request.prompt], provider: origin, model: "m", effort: "high" } }
-const RULES = #{ routes: grove_review::ROUTES, reviews: #{ "review-impl": #{ openai: route("anthropic") } } };
-```
-
-The Rhai helpers class a blank label by the whitespace set of ECMAScript's
-`trim`, so a label checks alike in both runtimes. Rhai lists the origins of a
-refusal in code point order, and `review.ts` sorts them the same way. One
-difference remains: a receipt that escapes an unpaired surrogate. The
-[provider evidence contract](../../docs/grove-provider-evidence.md#runtimes)
-gives its outcome on each runtime.
-
-`task ravel:review RAVEL=/absolute/installed/ravel RAVEL_RUNTIME=<1.1|2.0>`
-runs the typechecks of the 1.x set and the case table. It also runs actual
-Grove retirement, retry and refusal sessions with fake agents. Grove owns these
-caller checks; executable/runtime controls run in Ravel. No model is
-launched.

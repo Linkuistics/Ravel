@@ -83,11 +83,11 @@ EOF
 chmod +x "$work/agent.sh"
 cat > "$home/.config/ravel/policy.ts" <<EOF
 import { definePolicy } from "ravel/sdk";
-import { withProvenance } from "$assets/provenance.ts";
-import { groveReviewSelector } from "$assets/examples/grove-review.ts";
+import { selectRoute } from "ravel/examples/static";
+import { routes } from "$assets/examples/grove-static.ts";
 const route = (role: string) => () => ({ program: "/bin/sh", args: ["$work/agent.sh", role], provider: "fixture", model: "none", effort: "none" });
-export const policy = withProvenance(definePolicy({ schemaVersion: 2, version: "installed-upgrade",
-  ...groveReviewSelector({ routes: { impl: route("impl"), research: route("reader") }, reviews: {} }) }));
+export const policy = definePolicy({ schemaVersion: 2, version: "installed-upgrade",
+  select: request => selectRoute({ ...routes, impl: route("impl"), research: route("reader") }, request) });
 EOF
 
 # A project at PATH whose one leaf has KIND.

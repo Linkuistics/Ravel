@@ -115,7 +115,7 @@ and point to the material that the next task actually needs. When you move
 binding requirements, preserve them. A shorter brief is no permission to weaken
 its contract.
 
-For example, a receipt implementation, then a repair of a refusal and then
+For example, a parser implementation, then a repair of a refusal and then
 final acceptance normally form three siblings. If each remaining acceptance step
 becomes another child node, the result is a continuation chain that adds no
 scope. A separate subsystem whose implementation, migration and acceptance share
@@ -423,15 +423,9 @@ session may reach a different harness or model from its producer's. That
 depends on what the owner's Ravel policy returns for the two kinds. Grove passes
 the kind and never sees the command that comes back. So its task-tree driver
 records nothing about how the producer ran, compares nothing, and warns about
-nothing. Caller-owned policy wrappers can record selected provider evidence, and
-comparison belongs to the owner policy.
-
-The session that finishes the producer names its provider evidence on the review
-(`references/retire.md`). A policy that enforces a provider rule compares
-providers from that line. If the axis matters, inspect the owner's routes and
-the caller-owned execution provenance before you pay for the second leaf. Ravel
-has no inspect or run lookup verb. Legacy dispatch run references require
-explicit handling by the caller.
+nothing. An owner who wants another model for a review routes the review kinds
+to that model. If the axis matters, read the owner's routes for the two kinds
+before you pay for the second leaf.
 
 ## A series is built one pass at a time
 

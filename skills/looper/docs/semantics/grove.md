@@ -479,8 +479,8 @@ holds the notice. `retire.md` and `commit.md` adapt no upstream.
 - **Give each step of a composed shape the producer's bare stem as its
   slug.** A specific step is named by its handle or key.
 - **Leave provider diversity to the owner's policy.** Grove records and
-  compares nothing about how a producer ran. The finishing session names its
-  provider evidence on the review, by `retire.md`.
+  compares nothing about how a producer ran. An owner who wants another model
+  for a review routes the review kinds to that model.
 - **Build a pass series one pass at a time.** A series is a node whose
   children are passes. Its brief declares four things before the first pass:
   the step sequence, a checkable exit condition, a cap and the consequence at
@@ -519,23 +519,12 @@ holds the notice. `retire.md` and `commit.md` adapt no upstream.
   <leaf-path>`, without asking. The command adds `DONE` after the position,
   and it changes no body, sibling or ancestor.
 - **Cut any review before retiring,** with its `**Reviews:**` line. The cut is
-  the last act of the work. Retirement, provider evidence and the commit
-  follow it.
-- **Name provider evidence on each producer that the session finishes.** That
-  is its own leaf and each node that its cascade closes. The session takes
-  the review that it cut and each live review that names the producer. It
-  searches for the whole handle and ignores terminal reviews. It settles one
-  Creator line under `**Reviews:**`:
-  - A current Ravel launch with `GROVE_PROVIDER_EVIDENCE` copies its receipt
-    byte for byte, after the checks of the receipt's fields and size. The
-    caller's opt-in provenance wrapper writes the receipt. It records the
-    owner's policy selection, not the backend that ran the work. In a
-    task session, taskId names the mandated leaf. A closed node receives the
-    child's receipt.
-  - Invalid evidence stops for repair before the retirement commit.
-  - Only an original installed-v22-driver launch writes `run <run-id>`.
-  - Otherwise the session removes any Creator line and writes nothing.
-  - Evidence comes only from the session's own environment.
+  the last act of the work. Retirement and the commit follow it. A review
+  placed inside a node after its close reopens that node.
+- **Record nothing about how the producer ran.** The owner removed the
+  provider evidence in `looper-decisions-k100`, question 13, and
+  `provider-evidence-removal-k177` applied the removal. No session writes a
+  receipt or a `**Creator:**` line.
 - **Leave the discovery of a finished grove to the driver.** The retirement
   of the last live leaf is ordinary. It never promotes, removes `.grove/` or
   tears down.
@@ -556,7 +545,7 @@ holds the notice. `retire.md` and `commit.md` adapt no upstream.
      stays open, and the close of that node stops without step 4.
   3. When the gap has no name, escalate: stop and say so.
   4. When the check passes, finish the close. Promote what is still relevant
-     upward, and name provider evidence on the node's reviews. Name the
+     upward. Name the
      node's handle in the commit message. Before the session promotes a
      decision or a term, it loads `recording-decisions` or
      `keeping-the-glossary`.
@@ -623,8 +612,10 @@ holds the notice. `retire.md` and `commit.md` adapt no upstream.
   describes kinds without deciding which exist. The loop part settled the
   same reading for `SKILL.md`.
 
-The stop for invalid provider evidence names no repair actor, and no state for
-the retirement rename. A proposal states both, and the text is unchanged.
+The cleanup found that the stop for invalid provider evidence named no repair
+actor, and no state for the retirement rename. A proposal stated both. The
+proposal lapsed when `provider-evidence-removal-k177` removed the stop with the
+rest of the provider evidence.
 
 ### Where the rule move draws its boundary
 
@@ -682,11 +673,10 @@ that it uses. They include a leaf, a node, a brief, a kind and the driver. In
 Three explanations state the existing concept with its whole scope. The pick
 passes over the `finish` leaf while other work is live, as `driver.md` and
 the selection code state. A producer is the leaf or node that a review
-reviews, as `retire.md` states. The receipt comes from the caller's
-provenance wrapper, as `looper/docs/grove-provider-evidence.md` states.
+reviews, as `retire.md` states.
 
 `retire.md` also
-explains provider evidence, a prune, a review chain and terminal reviews.
+explains a prune, a review chain and terminal reviews.
 `decompose.md` explains fog and a ticket, a load-bearing artifact, a corpus,
 a triage and the decision records. `commit.md` explains jj, `@` and the
 teardown.
@@ -784,10 +774,7 @@ spec format.
   `# <slug>-k<key>`. A decomposed leaf's header gains ` — brief`.
 - **Keep the routing out of the body.** The body carries no kind, harness or
   model that routes its own session. A review or an integration adds one hand-written declaration line.
-  A review also carries at most one `**Creator:**` line under `**Reviews:**`.
-  That line is the only record of a past session in any body. Its forms are
-  `recorded <receipt>`, the owner's `declared <provider>`, and the legacy
-  `run <run-id>` of an original installed-v22 driver session.
+  No body carries a record of how a past session ran.
 - **Give each node one node file.** The root's is `.grove/_BRIEF.md`. A
   positioned node is `NN-k<key>/` with `_<slug>.md`. The node's title comes
   from the filename, and its handle is `<slug>-k<key>`. `BRIEF` is reserved.
@@ -838,8 +825,7 @@ parts:
 
 ### What the format part forbids
 
-- No body field routes a session, and no body carries a past session's record
-  apart from the `**Creator:**` line.
+- No body field routes a session, and no body carries a past session's record.
 - No convention duplicates a parsed field of a name.
 - No grow verb creates `finish`, and no retire, prune or decompose takes it.
 - No brief is marked done, and no node file is missing, doubled or
@@ -968,7 +954,7 @@ The other named "the removed step suffix". The test for a convention stays.
 
 Each file now opens with what it covers, and it explains the Grove names that
 it uses first. They include a leaf, a node, the driver, a composed shape, a
-stem, a pack, a family, provider evidence and the brief chain. They also
+stem, a pack, a family and the brief chain. They also
 include process scaffolding, promotion, a canonical term, a context, an ADR,
 a grove and a seam. Each cited constraint now carries its name.
 
