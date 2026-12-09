@@ -60,7 +60,10 @@
 #                  names a general folder. Repeat it for each folder. The
 #                  named folders replace the default set. Without this option,
 #                  the shipped core comes with the three shipped general
-#                  folders, and a core that --skills names comes with none
+#                  folders, and a core that --skills names comes with none.
+#                  --rules alone keeps the shipped core and its folders. The
+#                  runner compares folders by their physical path, so a
+#                  symbolic link to a folder is that folder
 #   --alone        checks exactly one --pack or --general folder, without core.
 #                  A directed load or a path that reaches a skill of another
 #                  pack is then listed as an external edge or an external
@@ -90,18 +93,23 @@ IFS=$'\n\t'
 # run gives the same report in every locale.
 export LC_ALL=C
 
-script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-skills_root="$(cd "${script_dir}/.." && pwd)"
+# Each directory of a run is a physical path, with no symbolic link in it. So
+# an alias of a folder compares equal to the folder, and the run reads it once.
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+skills_root="$(cd "${script_dir}/.." && pwd -P)"
 core_dir="${skills_root}/looper/plugins/looper"
 engine="${script_dir}/conformance.awk"
 skills_dir="${core_dir}/skills"
 manifest="${core_dir}/conformance/rules.tsv"
 paraphrases="${core_dir}/conformance/removed-paraphrases.tsv"
 usage="usage: conformance.sh [--verbose] [--skills <dir>] [--rules <file>] [--general <dir>]... [--pack <dir>]... [--alone]"
-# The shipped general folders, in the order of a run.
+# The shipped general folders, in the order of a run. A folder can itself be a
+# symbolic link, so each one takes its physical path too.
 default_generals=()
 for folder in communication process engineering; do
-  default_generals+=("${skills_root}/${folder}/plugins/${folder}")
+  dir="${skills_root}/${folder}/plugins/${folder}"
+  [[ ! -d "${dir}" ]] || dir="$(cd "${dir}" && pwd -P)"
+  default_generals+=("${dir}")
 done
 
 usage_error() {
@@ -110,11 +118,11 @@ usage_error() {
   exit 2
 }
 
-# source_dir <option> <dir>: the absolute path of a pack's source directory.
+# source_dir <option> <dir>: the physical path of a pack's source directory.
 # It holds `skills/` or `craft/`, and `conformance/rules.tsv`.
 source_dir() {
   local dir
-  dir="$(cd "$2" 2>/dev/null && pwd)" || usage_error "$1: no such directory: $2"
+  dir="$(cd "$2" 2>/dev/null && pwd -P)" || usage_error "$1: no such directory: $2"
   [[ -d "${dir}/skills" || -d "${dir}/craft" ]] || usage_error "$1: ${dir} has no skills/ or craft/ directory"
   [[ -f "${dir}/conformance/rules.tsv" ]] || usage_error "$1: ${dir} has no conformance/rules.tsv"
   printf '%s\n' "${dir}"
@@ -122,7 +130,11 @@ source_dir() {
 
 verbose=0
 alone=0
+# core_overridden: --skills or --rules names core, which --alone does not read.
+# skills_overridden: --skills names a fixture core, which gets no shipped
+# general folder. A manifest alone leaves the shipped core in the run.
 core_overridden=0
+skills_overridden=0
 packs=()
 generals=()
 while (($#)); do
@@ -131,14 +143,15 @@ while (($#)); do
     --rules)
       shift
       [[ $# -gt 0 && -f "$1" ]] || usage_error "--rules needs an existing manifest"
-      manifest="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+      manifest="$(cd "$(dirname "$1")" && pwd -P)/$(basename "$1")"
       core_overridden=1
       ;;
     --skills)
       shift
       [[ $# -gt 0 ]] || usage_error "--skills needs a directory"
-      skills_dir="$(cd "$1" 2>/dev/null && pwd)" || usage_error "--skills: no such directory: $1"
+      skills_dir="$(cd "$1" 2>/dev/null && pwd -P)" || usage_error "--skills: no such directory: $1"
       core_overridden=1
+      skills_overridden=1
       ;;
     --pack | --general)
       option="$1"
@@ -158,12 +171,13 @@ while (($#)); do
 done
 
 # The general set: the folders that --general names, or else the shipped
-# folders when core is the shipped core. A fixture core is not the shipped
-# core, so the shipped folders would mix two skill sets.
+# folders when core is the shipped core. A core that --skills names is a
+# fixture, so the shipped folders would mix two skill sets. --rules alone
+# keeps the shipped core and its folders.
 general_set=()
 if ((${#generals[@]})); then
   general_set=("${generals[@]}")
-elif ((core_overridden == 0)); then
+elif ((skills_overridden == 0)); then
   general_set=("${default_generals[@]}")
 fi
 

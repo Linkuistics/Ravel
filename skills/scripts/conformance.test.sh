@@ -32,7 +32,8 @@ set -euo pipefail
 IFS=$'\n\t'
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-core_dir="$(cd "${script_dir}/../looper/plugins/looper" && pwd)"
+skills_root="$(cd "${script_dir}/.." && pwd)"
+core_dir="${skills_root}/looper/plugins/looper"
 runner="${script_dir}/conformance.sh"
 spine_source="${core_dir}/skills/grove"
 core_manifest="${core_dir}/conformance/rules.tsv"
@@ -1042,6 +1043,10 @@ else
 fi
 assert_output '1 general skill(s), 2 entry-path checked, 1 with the Grove half not checked' \
   "alone, a row whose Grove half is not checked is counted apart"
+# The kind `ask` passes both rows. Only the row whose kinds the folder ships
+# counts as delivered.
+assert_output 'rules  2 single-source checked, 1 loaded-path checked' \
+  "alone, a row whose Grove half is not checked is not counted as delivered"
 run_general_alone "${fixture}" records
 assert_clean "a general folder without a kind directory reads clean alone"
 assert_output 'not checked: the Grove half of fixture-record-names-its-decision' \
@@ -1064,6 +1069,14 @@ drop_lines "${fixture}/asking/craft/fixture-asking/SKILL.md" 'references/rules.m
 run_general_alone "${fixture}" asking
 assert_dirty "fixture-asking-states-the-cost: fixture-asking/references/rules.md is not on the loaded path of the general skill fixture-asking" \
   "a general skill whose SKILL.md no longer reaches a rule's owner fails its alone run"
+
+fixture="$(new_general_fixture general-unseen-local-kind)"
+run_general_alone "${fixture}" asking
+assert_clean "local kind of an unchecked row: the asking folder alone reads clean"
+drop_lines "${fixture}/asking/skills/grove-ask/SKILL.md" 'fixture-asking'
+run_general_alone "${fixture}" asking
+assert_dirty "fixture-asking-names-the-trade-off: fixture-asking/references/rules.md is not on grove-ask's composed loaded path" \
+  "alone, a row whose Grove half is not checked still checks the kinds that the folder ships"
 
 fixture="$(new_general_fixture general-folder-missing)"
 run_general_core "${fixture}"
@@ -1097,6 +1110,29 @@ cp -R "${fixture}/asking" "${fixture}/asking-copy"
 run_general_core "${fixture}" --general "${fixture}/asking-copy"
 assert_dirty 'duplicate skill: `fixture-asking` is shipped by asking' \
   "a copy of a general folder at another path is a duplicate"
+
+# A symbolic link names the same directory, so it is the same folder. The
+# runner compares source directories by their physical path.
+fixture="$(new_general_fixture general-named-by-alias)"
+ln -s "${fixture}/asking" "${fixture}/asking-alias"
+run_general_core "${fixture}" --pack "${fixture}/asking-alias"
+assert_clean "a --pack alias of a general folder of the run is read once"
+ln -s "${skills_root}/communication/plugins/communication" "${scratch}/communication-alias"
+run --pack "${scratch}/communication-alias" --alone
+assert_output 'general communication ' \
+  "alone, a --pack alias of a shipped general folder is read as that general folder"
+
+# -- A manifest alone does not make core a fixture ----------------------------
+#
+# Only a core that --skills names is a fixture. With --rules alone the run
+# still reads the shipped core, so it supplies the shipped general folders.
+
+run --rules "${core_manifest}"
+assert_clean "the shipped manifest named by --rules reads clean"
+for folder in communication process engineering; do
+  assert_output "general ${folder} " \
+    "the shipped core with --rules alone supplies the ${folder} folder"
+done
 
 # -- Only a general folder has its craft directory read -----------------------
 

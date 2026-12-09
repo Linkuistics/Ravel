@@ -505,7 +505,9 @@ A run that reads core supplies the general folders, because core's kinds load
 their skills. Without `--general`, the shipped core comes with the shipped
 communication, process and engineering folders. A core that `--skills` names
 is a fixture, and it comes with the folders that `--general` names alone.
-The shipped folders would mix two skill sets with it.
+The shipped folders would mix two skill sets with it. A manifest that
+`--rules` names does not make a fixture. The run still reads the shipped
+core, so it supplies the shipped folders.
 
 Without `--pack`, the runner checks the run of core: core and the general
 folders. A directed load in core that none of them answers fails.
@@ -513,7 +515,9 @@ folders. A directed load in core that none of them answers fails.
 With `--pack` and without `--alone`, it checks the aggregate of the run of core and
 each named pack. The runner reads a `--pack` that is a general folder of the
 run once, as a general folder. So `check:packs` can name the communication
-and engineering folders as members. `--skills` and `--rules` keep their meaning
+and engineering folders as members. The runner compares folders by their
+physical path, so a symbolic link to a folder names that folder. A copy at
+another path is a second folder, and its skills are duplicates. `--skills` and `--rules` keep their meaning
 for core, and the runner refuses them with `--alone`.
 
 The runner reads the craft directory of a general folder only. Each general
@@ -560,6 +564,8 @@ general skill.
 The run checks the Grove half only for the kinds that the folder ships. The
 run lists a row as not checked when its predicate can bind
 a kind of another folder. It counts such a row apart from the delivered rows.
+The run still checks each kind of that row that the folder ships, and it
+counts none of those checks as delivered.
 Only `static({a,b})` lists its kinds. So the run checks the whole Grove half
 of a row only when the row lists its kinds and the folder ships each of them.
 
@@ -692,6 +698,7 @@ with the real research pack. Each control must be seen to fail:
 | A manifest row names an absent owner, or an owner in another pack | Alone and aggregate | An unshipped owner |
 | A Grove kind no longer loads a general skill that a row binds it to | Run of core | The row is off that kind's path |
 | A general skill's `SKILL.md` no longer reaches the owner of its row | General folder alone | The owner is off the general skill's loaded path |
+| A kind of the folder no longer loads the general skill of a row whose Grove half is not checked | General folder alone | The row is off that kind's path |
 | A run of core lacks one of its general folders | Run of core | An unresolved load |
 | A general row's predicate binds no kind | Run of core | A general row that binds no kind. The same folder alone lists its Grove half as not checked |
 | A sibling path from a general skill names a kind skill of its folder | General folder alone | A missing file |

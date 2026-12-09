@@ -676,12 +676,15 @@ function check_row(p, rule, owner, class, load, phrase,   owners, n, k, o, s, sh
     }
     return
   }
+  # A row whose Grove half is not checked still checks each kind that the
+  # folder ships. Its passes are not counted as delivered, because a kind of
+  # another folder may still miss the rule.
   for (k = 1; k <= nb; k++) {
     kind = bound[k]
     ok = 1
     for (o = 1; o <= n; o++) if (!(("grove-" kind SUBSEP owners[o]) in on_path)) ok = 0
     if (ok) {
-      path_checks++
+      if (!unseen) path_checks++
     } else {
       fail(rule ": " owner " is not on grove-" kind "'s composed loaded path, and " kind " binds it — a rule a session never reaches is not delivered")
     }

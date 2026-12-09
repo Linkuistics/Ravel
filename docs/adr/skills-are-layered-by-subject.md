@@ -188,10 +188,11 @@ reads each changed register line and description for that moment instead.
 
 The draft stage is one of the four skills of the regression screen, and its
 text changes. So the application runs that skill's part of the screen again,
-with the general skills that the draft stage now loads. The text of the
-writing rules does not change, so their part does not run. That judgement
-holds only while the screen keeps its identifiers and frozen inputs, and maps
-the renamed folder explicitly.
+with the general skills that the draft stage now loads. The extension of
+the runner also changed the text of the writing rules and of
+`doubt-driven-development`. It repaired the paths that the runner reads, and
+it changed no rule. The screen still measures the final text, so the parts
+of those two skills run again too.
 
 No screened skill receives a working rule, so the engineering skills add no
 run. The rerun of the draft stage supplies them, because the draft stage loads
