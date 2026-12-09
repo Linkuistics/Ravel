@@ -1195,6 +1195,9 @@ REPORT_LIMITS = """## Limitations
 
 # The limitation of a run whose spine follows the rule move (screen-rerun-k190).
 MOVED_RULES_LIMIT = """\
+- In this run, the guided variants of the draft tasks also get the general
+  skills that the draft stage loads. So the difference from no guidance is
+  larger again in those tasks.
 - The spine of this run no longer holds the rules that moved into the general
   skills. The original text of `writing:grove-draft` and of
   `writing:editorial-family` still names `DOCUMENT-CONTRACT-FORMAT.md`, and
@@ -1330,9 +1333,11 @@ def write_report(report: Path) -> dict[str, Any]:
         for session in unmatched:
             lines.append(f"- `{session}`")
     lines.append("")
-    lines.append(REPORT_LIMITS)
     if general:
+        lines.append(REPORT_LIMITS.rstrip("\n"))
         lines.append(MOVED_RULES_LIMIT)
+    else:
+        lines.append(REPORT_LIMITS)
     (report / "report.md").write_text("\n".join(lines), encoding="utf-8")
     public = {k: v for k, v in summary.items() if k not in ("run", "records")}
     (report / "summary.json").write_text(json.dumps(public, indent=2) + "\n", encoding="utf-8")
