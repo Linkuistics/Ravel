@@ -2978,6 +2978,48 @@ a later step of the root brief.
 **Check:** A rule for explaining names its moves, and the order in which they
 come.
 
+### L148. Name the upkeep of a file with "maintaining", not "keeping"
+
+The design of the move proposed `keeping-a-taskfile` for the skill that runs
+and extends a project's Taskfile. It matched the earlier name
+`keeping-the-glossary`. The owner accepted the other names and changed this
+verb. In the session's reading, "keeping" can mean only to hold a thing.
+"Maintaining" names the work that keeps a file current.
+
+**Source:** Owner, `practices-move-k176`, on 2026-12-09:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> the proposed are ok except that to 'maintain' is better than to 'keep'.
+<!-- tc: on -->
+
+**Ravel application:** The skill is `maintaining-a-taskfile`.
+`skill-renames-k178` asks the owner whether `keeping-the-glossary` changes
+too.
+
+**Check:** For a skill that keeps a file or a record current, the verb of its
+name is "maintaining".
+
+### L149. Open a decision request with everything that agreement approves
+
+The first draft of a question on a design opened with its options. A fresh
+reader then took the decision as the number of skills and their names. It
+missed that agreement also approved the split of each rule, the Grove text
+that stays and the loads. The rewrite opened with those three parts, and a
+second fresh reader stated each of them.
+
+So when one agreement approves several things, name them all in the first
+paragraph. Otherwise the reader takes the decision as the visible choice
+alone.
+
+**Source:** Session evidence, `practices-move-k176`, the two rehearsals of
+its question, on 2026-12-09.
+
+**Ravel application:** The question on the working rules opened with what
+moves, what stays in Grove and how a session loads each skill.
+
+**Check:** A fresh reader restates every part that agreement approves, and
+not only the option that the person chooses.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

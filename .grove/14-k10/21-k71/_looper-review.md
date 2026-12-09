@@ -128,19 +128,71 @@ documents skill.
 - Each citation that moves leaves the registry of `plugin_fallback.rs`. The
   receiving folder's manifest pins its binding sentence as a row.
 
-### Rules that stay for the sitting
+### Engineering: 10 rows and one new row
 
-These rules would bind a session outside Grove, but they are about neither
-communication nor a project record. They stay in `references/execute.md`, and
-`looper-decisions` asks the owner whether a further layer receives them.
+`practices-move-k176` designed this part, and the owner agreed it on
+9 December 2026. The working rules leave the common skill for four general
+skills in `skills/engineering/plugins/engineering/craft/`. The owner chose
+these names, so the table names the skills and not roles. The engineering
+folder's manifest receives the rows.
 
-- `reusable-development-tasks`.
-- `verify-repo-claims-with-controls`, `control-must-be-seen-to-fail`,
-  `enumerate-then-classify`, `sweep-scope-is-the-claim`,
-  `no-self-invalidating-count` and `check-the-rescued-clause`.
-- `measure-a-frozen-subject`, `one-measurement-one-writer` and
-  `re-run-is-confirmed-item-by-item`.
-- The general part of *Visible delegated work*, which no row pins.
+| Rows | Skill | Grove half | Split |
+|---|---|---|---|
+| `reusable-development-tasks` | `maintaining-a-taskfile` | Unchanged. The register line of `SKILL.md` points to `references/execute.md`, and that section directs the load | The sentence that the Taskfile is not the task notes under `.grove/` stays in `references/execute.md`. The sentence on the owner's `machine-environment` skill moves in the text of question 10 |
+| `verify-repo-claims-with-controls` | `checking-a-repository-wide-claim` | Unchanged. The register line of `SKILL.md` directs the load | The example of `.grove/` becomes a directory whose name starts with a dot |
+| `control-must-be-seen-to-fail`, `enumerate-then-classify`, `sweep-scope-is-the-claim`, `no-self-invalidating-count` | `checking-a-repository-wide-claim` | Moved trigger | The commands `grove-old` and `grove-llm` of the example take neutral names |
+| `check-the-rescued-clause` | `checking-a-repository-wide-claim` | Moved trigger, with the trigger "deleting prose" | None |
+| `measure-a-frozen-subject`, `one-measurement-one-writer`, `re-run-is-confirmed-item-by-item` | `taking-a-measurement` | Moved trigger. A new register line of `SKILL.md` directs the load when a session reports a measured result | The opening names `checking-a-repository-wide-claim` in place of "the section above" |
+| New: `taskfile-cites-machine-environment-with-fallback` | `maintaining-a-taskfile` | The predicate of `reusable-development-tasks` | It pins the sentence that states what binds without the owner's `machine-environment` skill |
+
+No pinned phrase changes its words, so the list of removed paraphrases does
+not change.
+
+### Engineering text that no row pins
+
+- The general part of *Visible delegated work* goes to
+  `supervising-delegated-work`. It is the visibility of each task, the
+  supervisor's control of the terminal, the multiplexer connection and the
+  completion authority. It is also the inline progress and log without a pane.
+- The paragraph on `grove run`, and on what Grove enforces for its child,
+  stays in `references/execute.md`. That section directs the load of
+  `supervising-delegated-work`. A new register line of `SKILL.md` points to
+  it when a session delegates work.
+- The entry of `machine-environment` leaves the list of craft skills in
+  `references/grove.md`, which `plugin-prerequisite` pins. Both entries of
+  `machine-environment` leave the registry of `plugin_fallback.rs`.
+- Each new skill gets a record of intended semantics in
+  `skills/engineering/docs/semantics/`. The record `grove.md` loses the
+  working rules. The engineering README and
+  `skills/engineering/plugins/engineering/PROVENANCE.md` name the four skills
+  and their source, `references/execute.md` at the Grove snapshot.
+- The conformance runner reads the four skills as entry points, as the record
+  on layers defines for the general skills. The run of core supplies the
+  engineering folder too.
+- The design folder's `model-led-development` repeats the pinned phrase of
+  `verify-repo-claims-with-controls` in `references/instruments.md`. The
+  design folder's cleanup replaces that copy before a run reads both folders.
+  The brief of the design folder's review carries this note.
+- No screened skill changes. The rerun of the draft stage supplies the new
+  skills that the draft stage loads.
+
+The descriptions of the four skills are the session's words. A review reads
+them after `looper-changes-k101` writes them:
+
+- `maintaining-a-taskfile`: "Run a project's repeatable development work
+  through its Taskfile, and add each reusable task that the work reveals. Use
+  when you start or continue work in a project, or before setup, build, test
+  or release commands."
+- `checking-a-repository-wide-claim`: "Check a claim about a whole repository,
+  such as 'every X is now Y' or 'that pattern is gone'. Each check has a
+  control that must fail on a known defect. Use before you make or correct
+  such a claim."
+- `taking-a-measurement`: "Take a measurement with a suite, a script or a
+  sweep whose subjects stay frozen during the run. Use before you report a
+  measured result or compare two runs."
+- `supervising-delegated-work`: "Delegate work to a subagent or a background
+  job, keep each task visible, and keep control in the parent session. Use
+  when you start, watch or report delegated work."
 
 ## Notes
 

@@ -12,6 +12,9 @@ owner's rule for names.
 - The names that the sitting already decided: `communicating-clearly`,
   `asking-a-person-to-decide`, `drawing-figures`, `writing-documents`,
   `recording-decisions`, `writing-specs` and `keeping-the-glossary`.
+- The names that `practices-move-k176` decided for the engineering folder:
+  `maintaining-a-taskfile`, `checking-a-repository-wide-claim`,
+  `taking-a-measurement` and `supervising-delegated-work`.
 
 ## Done when
 
@@ -30,3 +33,7 @@ owner's rule for names.
 - The design folder's sitting decides no names. So this task covers that
   folder too.
 - `skill-renames-k179` applies the names.
+- On 9 December 2026, the owner changed `keeping-a-taskfile` to
+  `maintaining-a-taskfile`, with the words "to 'maintain' is better than to
+  'keep'". Ask whether `keeping-the-glossary` becomes
+  `maintaining-the-glossary` too.

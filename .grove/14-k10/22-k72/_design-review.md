@@ -53,3 +53,10 @@ Each cleanup leaf inserts its review before the sitting.
   `skill-renames-k178` puts every new name to the owner, so this node's
   cleanups and sitting decide no names. The skill `decision-records` takes
   the name `recording-decisions` when it merges into the process folder.
+- `model-led-development/references/instruments.md` repeats a pinned phrase
+  word for word: "clean-here plus dirty-there cannot be produced by a broken
+  instrument". After `looper-changes-k101`, that phrase lives in the
+  engineering skill `checking-a-repository-wide-claim`. The cleanup
+  `model-led-references-k103` replaces the copy with a pointer to that skill.
+  A conformance run that reads both folders fails on a phrase with two sites.
+  `practices-move-k176` found the copy.

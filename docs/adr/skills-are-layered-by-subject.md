@@ -1,6 +1,6 @@
 # Skills are layered by subject
 
-The product's skills and instructions form four layers. A rule lives in the
+The product's skills and instructions form five layers. A rule lives in the
 layer of its subject, not in the skills of the session kinds that use it
 today.
 
@@ -11,6 +11,11 @@ today.
 - **Process** covers the project records: decision records, specs and the
   glossary, and where each of them lives. A new folder, `skills/process/`,
   holds it.
+- **Engineering practice** covers working practices that improve
+  implementation work in any project. Examples are a project's reusable tasks,
+  the check of a claim about a whole repository and a measurement. The general
+  skills of the engineering folder, `skills/engineering/`, hold it. That
+  folder also holds the kind skills of implementation work.
 - **Grove** covers Grove's machinery: the task tree, task files and briefs,
   decomposition, the work loop, review and integration, retirement and
   commits. Grove's common skill holds only this machinery. Each kind skill
@@ -23,11 +28,12 @@ A rule of Grove's common skill binds a session whatever its kind. The common
 skill names a kind only as part of the machinery, such as the step that a cut
 creates. It holds no rule that binds one kind of session alone.
 
-Dependencies run one way. Grove's skills name the communication and process
-skills, and those skills never name Grove. So a general skill names no Grove
+Dependencies run one way. Grove's skills name the general skills of the
+communication, process and engineering folders, and those skills never name
+Grove. So a general skill names no Grove
 task, kind, file or command, and it directs no load of a Grove skill. A
 provenance note can still name the origin of a text. A general skill may name
-another general skill in either folder, as the restatement rule names the bar
+another general skill in any of these folders, as the restatement rule names the bar
 of a decision record. A rule in a general skill must still bind a session that
 runs no Grove task.
 
@@ -65,11 +71,18 @@ for talking with a person points to their reference on decision requests for
 the order that both share. The names of the new skills are provisional. The
 sitting for Grove's core skills decides them.
 
-Only these two subjects leave Grove's skills. Some rules of general working
-practice would also bind a session outside Grove. Examples are the Taskfile
-rule, the checks of a claim about the repository and the provenance of a
-measurement. They stay in Grove's skills under this design. The sitting for
-Grove's core skills decides whether a further layer receives them.
+The engineering folder receives four new general skills for the working
+rules of `references/execute.md`. The owner chose their names:
+
+- `maintaining-a-taskfile` receives the Taskfile rule, with the sentence on
+  the owner's `machine-environment` skill. The citation of that skill moves
+  with it.
+- `checking-a-repository-wide-claim` receives the six rules for checking a
+  claim about a whole repository.
+- `taking-a-measurement` receives the three rules on the provenance of a
+  measurement.
+- `supervising-delegated-work` receives the general part of the section on
+  visible delegated work.
 
 ## How a moved file splits
 
@@ -103,18 +116,25 @@ one of Grove's seven constraints, states its point in its own words.
 | The synthesis of a spec | A spec synthesises the agreed requirements and their decision log, and it asks no question again | The agreed requirements are in the running log of the `requirements` leaf upstream | `references/grove.md` |
 | Test seams | The person agrees the seams before the spec. The three rules on seams choose them | Without a spec, the agreed seams go into the node's brief | `references/grove.md` |
 | The durable records | Each process skill states where its record lives | The task tree is the only record that ends with the grove. A finding, decision, term or agreed design lands in a durable record while the grove runs | `references/grove.md` |
+| Reusable development tasks | A project's repeatable work runs through its Taskfile, and each reusable task joins it | The project's Taskfile is not the task notes under `.grove/`. That section directs the load at each session's first step of work | `references/execute.md` |
+| The check of a claim about a whole repository | Six rules check such a claim with controls that must fail on a known defect | None. The register line directs the load before such a claim | The common skill's `SKILL.md` |
+| The provenance of a measurement | Three rules keep the subject frozen and compare a rerun with the first run item by item | None. A new register line directs the load before a session reports a measured result | The common skill's `SKILL.md` |
+| Visible delegated work | Each delegated task stays visible, and the parent session keeps the terminal and the completion authority | The paragraph on `grove run` and on what Grove enforces for its child job. That paragraph directs the load. A new register line points to it when a session delegates work | `references/execute.md` |
 
 ## How a session reaches a general skill
 
 A Grove kind that a general rule binds directs a load of the general skill.
 The load is a required dependency, as the load of the common skill is. This
-also holds for the common skill and core's kinds. So the communication and
-process folders form the base of the methodology, and Grove's formula carries
-both. A conformance run of core supplies those two folders.
+also holds for the common skill and core's kinds. So the communication,
+process and engineering folders form the base of the methodology, and Grove's
+formula carries all three. A conformance run of core supplies those three
+folders.
 
 The common skill loads the skill for talking with a person in every session,
-because its rules bind every reply. It loads each other general skill under
-the condition that its register names, such as considering a decision record.
+because its rules bind every reply. It loads `maintaining-a-taskfile` in
+every session too, because the Taskfile rule binds all work in a project. It
+loads each other general skill under the condition that its register names,
+such as considering a decision record.
 
 A session that runs no Grove task finds a general skill by its description.
 Only the always-on parts of the communication folder reach every session
@@ -123,12 +143,14 @@ unasked.
 ## Checks
 
 The conformance runner reads only the kind directories today. The application
-of the review extends it to the general skills of the communication and
-process folders. The rows of the moved rules then move into the manifests of
-those folders. There are 51 rows for communication and 18 for process. The
-rows of the writing stages that quote the old places change their wording.
+of the review extends it to the general skills of the communication, process
+and engineering folders. The rows of the moved rules then move into the
+manifests of those folders. There are 51 rows for communication, 18 for
+process and 10 for engineering. One new row of the engineering folder pins
+the sentence that states what binds without `machine-environment`. The rows
+of the writing stages that quote the old places change their wording.
 
-Each general skill of the two folders is an entry point. The first file of
+Each general skill of the three folders is an entry point. The first file of
 its loaded path is its own `SKILL.md`, as for a kind. A behavioural row of
 a general skill has two halves:
 
@@ -139,12 +161,12 @@ a general skill has two halves:
   reach the rule, as it does today. Each of those kinds reaches the owner
   through its directed loads.
 
-An alone run of one of the two folders checks the owners, the single site of
+An alone run of one of the three folders checks the owners, the single site of
 each pinned phrase and the entry half. It checks the Grove half only for the
 kinds that the folder ships, such as the writing stages. It reports each other
 Grove half as not checked, and it counts no such row as delivered.
 
-The run of core is the aggregate of core and both folders, and it checks both
+The run of core is the aggregate of core and the three folders, and it checks both
 halves of every row. In that run, a behavioural row of a general skill fails
 when its predicate binds no kind. It does not count as unbound.
 
@@ -158,7 +180,11 @@ text changes. So the application runs that skill's part of the screen again,
 with the general skills that the draft stage now loads. The text of the
 writing rules does not change, so their part does not run. That judgement
 holds only while the screen keeps its identifiers and frozen inputs, and maps
-the renamed folder explicitly. None of the moved rules becomes always-on. An
+the renamed folder explicitly.
+
+No screened skill receives a working rule, so the engineering skills add no
+run. The rerun of the draft stage supplies them, because the draft stage loads
+the common skill. None of the moved rules becomes always-on. An
 always-on rule reaches every session of the screen, so it needs a decision of
 its own.
 
@@ -169,11 +195,14 @@ can also reach. It shrinks Grove's common skill to Grove's machinery, and it
 puts the communication rules beside the writing rules.
 
 It costs more loads. A requirements or design session loads the common skill,
-its own skill and up to four general skills. A design session loads the skill
-for talking with a person from another folder. A split rule has two owners
-for its two parts, and Grove's owner must keep its load. The rename touches
-about 160 files, the skill names in the records of the regression screen and
-the delivery of Grove's release. The rule check grows to two more folders and
+its own skill and up to four general skills. Every Grove session also loads
+`maintaining-a-taskfile` from the engineering folder. A session that checks a
+claim, takes a measurement or delegates work loads one more skill for each. A
+design session loads the skill for talking with a person from another folder.
+
+A split rule has two owners for its two parts, and Grove's owner must keep its
+load. The rename touches about 160 files, the skill names in the records of the regression screen and
+the delivery of Grove's release. The rule check grows to three more folders and
 a second kind of entry point.
 
 ## Why
@@ -187,6 +216,30 @@ The rules for the exchange bound only requirements and design sessions,
 because someone wrote them for those two kinds. Every Grove session hands
 questions back to a person, and so does any session outside Grove. A
 placement by the current reach repeats that accident.
+
+On 9 December 2026, the owner placed the working rules in the engineering
+folder, as "practices that improve implementation work". Three
+classifications of software development agree with that placement:
+
+- SWEBOK V4.0 keeps Software Engineering Process as its own knowledge area. In
+  the design session's reading, the Taskfile rule belongs to Software
+  Construction. The claim and measurement rules belong to Engineering
+  Foundations, which covers measurement and experimental techniques.
+- ISO/IEC/IEEE 12207:2017 prescribes no method or technique (clause 1.4). So
+  each rule is a technique that supports processes such as Verification and
+  Measurement.
+- In Essence 1.2, the Way of Working alpha covers a team's practices and
+  tools. Each rule is such a practice.
+
+The check of each classification was bounded. It read SWEBOK through its
+Wikipedia article and a summary of its topic list. It read 12207 in the
+publisher's preview of the first edition. It read Essence through Kemell and
+others, PROFES 2020. The owner restated the move in these words:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> The move rationalises the skill locations according to the development
+> ontology.
+<!-- tc: on -->
 
 ## Considered options
 
@@ -217,6 +270,21 @@ placement by the current reach repeats that accident.
 - **The record formats beside `decision-records`, in the design folder.** It is
   rejected because process skills would sit in a folder named for design.
   Requirements sessions would then load them from the design folder.
-- **Keep the communication and process rules in the common skill.** It is
-  rejected because a rule that binds a session outside Grove is not Grove's
-  machinery.
+- **Keep the communication, process and working rules in the common skill.**
+  It is rejected because a rule that binds a session outside Grove is not
+  Grove's machinery.
+- **The working rules in the process folder.** It is rejected because
+  "process" has two meanings there. The folder holds the project records, and
+  SWEBOK and 12207 use the word for the life cycle. Reopen it if the process
+  folder takes a name that covers working practices.
+- **The claim and measurement rules in `doubt-driven-development`.** It is
+  the nearest existing skill, but it is a screened skill. A change would run
+  its part of the screen again, which costs 18 Claude Code sessions and the
+  judges. Reopen it at the next full run of the screen.
+- **Three skills, with the claim and measurement rules in one skill.** The
+  owner chose four skills. A session that needs one group would also read the
+  other, and the merged name is broader. Reopen it if sessions nearly always
+  load both.
+- **One skill for all four groups of working rules.** It is rejected by the
+  owner's rule for names, because it needs a general name such as "working
+  practices".
