@@ -650,7 +650,14 @@ are these:
 | Suggestion: a short checklist for the exchange rules | The question items give them as short checks |
 | Suggestion: ask for the restatement with the choice | The item on an agreement point, which asks for the restatement together with the choice |
 
-### Grove's teaching rules, exchange rules and house style
+### The teaching rules, the rules for the exchange and the house style
+
+These rules were Grove's when this file was written. The rule move of the
+corpus review put them in general skills of this folder. The teaching rules
+and the house style are in `writing-documents`. The rows marked "Exchange"
+are the rules for a person and for a question, in `communicating-clearly` and
+`asking-a-person-to-decide`. They now bind every text for a person and each
+question that asks a person to decide.
 
 | Source | Where this file applies it, or why it does not apply |
 |---|---|

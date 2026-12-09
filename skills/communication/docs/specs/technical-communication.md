@@ -487,8 +487,9 @@ land it. The model makes the edit after the conversion lands.
 ### Precedence in grove's own text
 
 `grove-communication-reword-k15` edits grove's "Human-facing communication"
-section (now `skills/looper/plugins/looper/skills/grove/SKILL.md`) to these
-requirements.
+section to these requirements. The section was in grove's `SKILL.md`. The rule
+move of the corpus review moved it to the general skill
+`communicating-clearly`, as its section of the same name.
 
 - **It keeps what house style owns.** Start with the outcome or the question.
   Explain what was tried, why, what was seen and what it means. Build each idea

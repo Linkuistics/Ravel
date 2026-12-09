@@ -53,8 +53,16 @@ The skill holds each rule that kinds of more than one family share. A family
 is a group of kinds with one procedure, such as the five review kinds. The
 skill of each kind states what that kind alone owns, and directs a load of
 `grove` for the rest. A session also applies `grove` inside any Grove working
-tree, and for a task tree under `.grove/` that is new, resumed or continued. The
-description in the front matter says so.
+tree, and for a task tree under `.grove/` that is new, resumed or continued.
+
+The description in the front matter says so, in the words that the owner
+approved in question 18 of `looper-decisions-k100`. It calls `grove` the
+common skill of every Grove session, which each session's own skill loads
+first. It lists what the skill holds: the seven constraints, the bootstrap of
+a session, and the procedures to do, split, retire and commit a task. It also
+lists the shared procedures of review and integration sessions, and the
+formats of a task file and a brief. It names no format that moved out. Its
+last two sentences name the occasions above.
 
 `SKILL.md` is mostly a register of conditions. Each condition names a
 situation and the file whose procedure answers it. `SKILL.md` does not
@@ -243,9 +251,10 @@ matters.
 ### Where the rule move draws its boundary
 
 The design `core-rules-move-k94`, with its decision record
-`docs/adr/skills-are-layered-by-subject.md`, moves four rules out of Grove's
-core. The application `looper-changes-k101` moves them. Until then, these
-files hold them.
+`docs/adr/skills-are-layered-by-subject.md`, moved the general rules out of
+Grove's core. The application `looper-changes-k101` and its slices, from
+`folder-layout-k183` to `engineering-skills-k188`, moved them. These files
+keep only the Grove parts below.
 
 - **Moved to `communicating-clearly` and `asking-a-person-to-decide`:** the
   section "Human-facing communication" of `SKILL.md`, with its citation of
@@ -268,7 +277,7 @@ files hold them.
   notes under `.grove/` and the paragraph on `grove run`. Each directs the
   load of its skill.
 - **Stays as conditions:** each register line of `SKILL.md` that names a
-  moved file. After the move, each directs a load of the receiving skill.
+  moved file. Each now directs a load of the receiving skill.
   Since `process-skills-k187`, the lines on a decision record, a spec and a
   settled term load `recording-decisions`, `writing-specs` and
   `keeping-the-glossary`.
@@ -318,8 +327,9 @@ that Grove's programs use in their commands. It kept the names of the seven
 constraints, because the other Grove skills cite them, and "Read, don't run"
 keeps its contraction for that reason.
 
-The other parts of the skill still say "spine" until their cleanups. The
-description in the front matter says "spine" too. A proposal replaces it.
+No file of the skill says "spine" now. The other parts' cleanups replaced it,
+and the description of question 18 replaced the description that said
+"Grove's shared methodology spine".
 
 ### Pinned wording
 
@@ -618,14 +628,13 @@ the retirement rename. A proposal states both, and the text is unchanged.
 
 ### Where the rule move draws its boundary
 
-The map of `core-rules-move-k94`, in the node brief, moves no row whose owner
-is one of these three files. Two things still touch them at
-`looper-changes-k101`:
+The map of `core-rules-move-k94`, in the node brief, moved no row whose owner
+is one of these three files. The slices of `looper-changes-k101` changed them
+in three ways:
 
-- **Rows that the map gives to `decompose.md`.** After the move,
-  `decompose.md` holds Grove's half of two rows of the documents skill. A leaf
-  body or a node brief declares a document contract by path. A reader
-  checkpoint is cut as a `requirements` leaf after the document's `proof`.
+- **Rows that the map gives to `decompose.md`.** `decompose.md` now holds
+  Grove's half of two rows of the documents skill. A leaf body or a node
+  brief declares a document contract by path. A reader checkpoint is cut as a `requirements` leaf after the document's `proof`.
 - **Pointers to moved files.** `retire.md` pointed to `ADR-FORMAT.md`, to
   "the ADR set" and to the glossary, whose rules moved to the process skills
   in `process-skills-k187`. Each pointer now directs the load of its
@@ -634,6 +643,11 @@ is one of these three files. Two things still touch them at
   `keeping-the-glossary` serves a promoted term. The reconciliation at
   retirement is the row `reconcile-records-at-retire`, and it stays in
   `retire.md`.
+- **A load for questions for a person.** `decompose.md` gained the section
+  "A task that holds questions for a person". It directs the load of
+  `asking-a-person-to-decide` before a session writes a leaf whose questions
+  a later session puts to a person. Question 3 of `looper-decisions-k100`
+  approved that rule, and `person-skills-k185` wrote it.
 
 ### Names that changed
 
@@ -887,8 +901,10 @@ The design `core-rules-move-k94` and the decision records
 `docs/adr/project-data-has-one-naming-grammar.md` settle this boundary.
 `process-skills-k187` applied it to the three record formats.
 
-- **Stay in the common skill:** `task-format.md` and `brief-format.md`. They
-  took the lower-case names `task-format.md` and `brief-format.md`.
+- **Stay in the common skill:** the formats of a task file and a brief. At
+  the snapshot they were `TASK-FORMAT.md` and `BRIEF-FORMAT.md`.
+  `folder-layout-k183` gave them the lower-case names `task-format.md` and
+  `brief-format.md`.
 - **Moved to `recording-decisions`:** `ADR-FORMAT.md`, as
   `decision-record-format.md`. The rows `adr-minimal-template`,
   `adr-placement-and-slug-identity`, `adr-split-is-conditional-on-repo-shape`
@@ -1213,11 +1229,10 @@ The design `core-rules-move-k94` and the decision record
 `docs/adr/skills-are-layered-by-subject.md` settle this boundary, and the node
 brief maps each row. `documents-and-figures-k186` applied the four moves to
 the skills for documents and figures. `process-skills-k187` applied the
-changes of `references/grove.md` for the process skills. The rest waits for
-the other slices of `looper-changes-k101`.
+changes of `references/grove.md` for the process skills.
 
 - **Moved to `writing-documents`:** `references/house-style.md`, whole.
-  Its 15 rows move their trigger to the documents skill's contract file.
+  Its 15 rows moved their trigger to the documents skill's contract file.
   Grove's examples and the name "Grove's default prose contract" become
   neutral.
 - **Moved to `writing-documents`:** `DOCUMENT-CONTRACT-FORMAT.md`, with an
@@ -1303,8 +1318,8 @@ Each cited constraint now carries its name.
 The cleanup kept the class names "a contract stated unclearly" and "noise
 raised for want of context", because records in other folders use them. The
 second now has a plain explanation beside it. It kept "dialect", "content
-clauses" and "delivery clause" in `FIGURE-FORMAT.md`, because a row pins the
-sketch rule. The text now says which rules the content clauses are.
+clauses" and "delivery clause" in `FIGURE-FORMAT.md`, now `figure-format.md`
+of `drawing-figures`, because a row pins the sketch rule. The text now says which rules the content clauses are.
 
 ### Pinned wording
 

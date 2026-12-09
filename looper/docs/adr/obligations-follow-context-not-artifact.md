@@ -167,7 +167,8 @@ does not exist, and no prefix, obligation or catalogue survives anywhere in the
 repository.
 
 **`delete-finish-models-k30` was asked to decide whether that makes this record
-deletable under `ADR-FORMAT.md`'s current-state rule, and decided to keep it.**
+deletable under the current-state rule of the decision record format, then
+`ADR-FORMAT.md`, and decided to keep it.**
 Two things settled it. `docs/driving-a-checkable-loop.md` classifies the
 campaign's decision set and names **four** records as being *about evidence
 rather than about Grove* — this one,

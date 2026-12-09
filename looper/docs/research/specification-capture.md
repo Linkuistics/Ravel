@@ -669,7 +669,8 @@ strongest, because two disjoint search strategies failed the same way.
 
 ## Adopted findings and the ADR bridge
 
-None yet. Under `ADR-FORMAT.md`, an **adopted** research finding gets a bridge
+None yet. Under the decision record format, now `decision-record-format.md` of
+the `recording-decisions` skill, an **adopted** research finding gets a bridge
 pointing both ways — a section here naming the ADRs its findings landed in, and
 a citation of this survey in each of those ADRs' rationale. This session
 reports; it adopts nothing and records no decision, so it writes no ADR and

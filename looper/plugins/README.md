@@ -89,8 +89,9 @@ The plugin `design` also holds four craft skills in its `craft/` root:
 | `decision-records` | by description | ADRs as a minimum coherent set that describes the design's current state, with identity by slug |
 | `model-led-development` | by description | routes a specification question to the instrument that answers it, then lets the checked model lead the implementation. The routing table and the log format are in `references/` |
 
-The ADR and spec formats stay in the spine, as `ADR-FORMAT.md` and
-`SPEC-FORMAT.md`. `decision-records` and `codebase-design` deepen those
+The ADR and spec formats are in the process folder, as
+`decision-record-format.md` of `recording-decisions` and `spec-format.md` of
+`writing-specs`. `decision-records` and `codebase-design` deepen those
 formats, and the formats bind without them.
 
 The review and integration kinds are families across packs, as for

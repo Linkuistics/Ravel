@@ -58,7 +58,7 @@ drives the reference tree and shows a consumer how.** Reversing it later is
 additive — a `cli` module could appear beside the binary without breaking a
 consumer, changing an on-disk format or moving a model claim — which is exactly
 why this decision is written here and not as an ADR: it clears
-`ADR-FORMAT.md`'s surprising and trade-off clauses and fails its
+the decision record format's surprising and trade-off clauses and fails its
 hard-to-reverse one.
 
 **The binary is named for the tree it drives, not for the library.** A binary

@@ -50,7 +50,7 @@ the first match wins:
    spine's `references/`. The families are the five reviews, the five
    integrations, the two research halves and the four editorial stages. Each
    member's skill directs a load of the skill that holds the file.
-3. `artifact:A ∈ Occasion(R)` → the format file of A.
+3. `artifact:A ∈ Occasion(R)` → the format file of A in the common skill.
 4. `launch ∈ Occasion(R)` → `references/driver.md`.
 5. `context ∈ Occasion(R)` → `references/grove.md`.
 6. `step:S ∈ Occasion(R)` → the spine's loop-step reference for the **earliest**
@@ -73,8 +73,13 @@ input instead of ending it. Several artifacts make R one row for each
 artifact. Several steps make R one row, and the earliest step owns it. A
 session must hold a rule from the first moment that the rule can apply.
 
-The `artifact:` domain is exactly the set of artifacts that have a `*-FORMAT.md`
-file, because rule 3 must name a format file and nothing else.
+The `artifact:` domain is exactly the set of artifacts that have a format file
+in the common skill. Rule 3 must name a format file and nothing else. Two
+artifacts remain: the task file, in `task-format.md`, and the brief, in
+`brief-format.md`. The other format files left Grove's skills by the layer
+test, with their rules. The decision record, the spec, the glossary, the
+figure and the document contract each have a format file in a general skill.
+That skill owns their rules.
 
 `context` and `launch` are twins. `references/grove.md` and
 `references/driver.md` sit on either side of the loop, so no `step:S` reaches

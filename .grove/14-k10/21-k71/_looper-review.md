@@ -53,79 +53,90 @@ Each cleanup leaf inserts its review before the sitting.
 
 `docs/adr/skills-are-layered-by-subject.md` states the design, and
 `core-rules-move-k164` added this map. It covers every row of this folder's
-manifest that moves, and the text that no row pins. The cleanups mark this
-boundary in their records, and `looper-changes` applies it.
+manifest that moves, and the text that no row pins. The cleanups marked this
+boundary in their records, and the slices of `looper-changes` applied it.
 
-The new skills have provisional names, so the map names their roles. The
-roles are **person** (talking with a person), **figures** and **documents** in
-the communication folder. The roles **decision records**, **specs** and
-**glossary** are in the process folder.
+The sitting `looper-decisions-k100` named the new skills, so the map names
+each skill. The communication folder holds `communicating-clearly`,
+`asking-a-person-to-decide`, `drawing-figures` and `writing-documents`. The
+process folder holds `recording-decisions`, `writing-specs` and
+`keeping-the-glossary`.
 
 The Grove half is the row's load predicate after the move. "Unchanged" keeps
 the predicate. There the common skill's register line directs a conditional
 load of the receiving skill. "Moved trigger" puts the trigger at the receiving
 skill's file, so the predicate binds each kind that loads that skill.
 
-### Communication: 51 rows
+### Communication: 51 rows and two new rows
 
-| Rows | Role | Grove half | Split |
+| Rows | Skill | Grove half | Split |
 |---|---|---|---|
-| The 15 `house-style-*` rows | documents | Moved trigger, at the documents skill's contract file. The rows are structural, so no path check runs | None. Grove's examples and the name "Grove's default prose contract" become neutral |
-| `figure-answers-a-question-at-a-level`, `decompose-where-levels-add-value`, `figure-states-scope-omissions-entry`, `conventions-identifiable-notation-per-reader`, `one-visual-vocabulary`, `text-reaches-figure-information`, `place-by-question`, `derived-figure-agrees-with-its-source`, `rendered-figure-ships-with-its-source`, `checks-establish-different-properties` | figures | Unchanged | The scope sentence names no kind. `grove-art`, `grove-proof`, `grove-design` and `grove-requirements` load figures |
-| `sketch-clauses` | figures | Unchanged | "A live requirements or design exchange" becomes a live exchange that settles requirements or a design |
-| `contract-absent-parts-default`, `contract-outcome-is-find-understand-use`, `contract-prose-contract-fields`, `contract-structure-brief-fields`, `contract-structure-decided-by-the-human`, `format-declares-media-and-environments`, `format-per-set-with-the-human` | documents | Unchanged | The words for the stages become words for the editorial work |
-| `prose-contract-builds-on-its-base` | documents | Unchanged | "Its running log" becomes the place where the work records its decisions |
-| `contract-declared-by-path` | documents | Unchanged | The leaf body or node brief stays in `references/decompose.md` |
-| `reader-checkpoints-scheduled-after-proof` | documents | Unchanged | The cut of a `requirements` leaf after `proof` stays in `references/decompose.md` |
-| `escalation-names-the-tradeoff` | person | Unchanged | The required-input handoff stays in `references/execute.md` |
-| `vocabulary-before-trade-off`, `problem-before-proposal`, `restate-agreement-point-decisions`, `exchange-prose-follows-the-house-style`, `exchange-reaches-the-teaching-rules` | person | Unchanged | The scope sentence names no kind. `grove-requirements` and `grove-design` load person |
-| The nine rows of *Teaching the reader*, from `teach-the-model-before-notation` to `positive-subject-restrictions-recoverable` | documents | Unchanged | "`draft` alone" becomes drafting alone, and the same for copy-editing. The hand-back from `copy-edit` to `draft` goes to `editorial-family` |
+| The 15 `house-style-*` rows | `writing-documents` | Moved trigger, at the documents skill's contract file. The rows are structural, so no path check runs | None. Grove's examples and the name "Grove's default prose contract" become neutral |
+| `figure-answers-a-question-at-a-level`, `decompose-where-levels-add-value`, `figure-states-scope-omissions-entry`, `conventions-identifiable-notation-per-reader`, `one-visual-vocabulary`, `text-reaches-figure-information`, `place-by-question`, `derived-figure-agrees-with-its-source`, `rendered-figure-ships-with-its-source`, `checks-establish-different-properties` | `drawing-figures` | Unchanged | The scope sentence names no kind. `grove-art`, `grove-proof`, `grove-design` and `grove-requirements` load `drawing-figures`. `asking-a-person-to-decide` loads it before a view for a question. The text of a figure follows `communicating-clearly`, by question 7 |
+| `sketch-clauses` | `drawing-figures` | Unchanged | "A live requirements or design exchange" becomes a live exchange that settles requirements or a design |
+| `contract-absent-parts-default`, `contract-outcome-is-find-understand-use`, `contract-prose-contract-fields`, `contract-structure-brief-fields`, `contract-structure-decided-by-the-human`, `format-declares-media-and-environments`, `format-per-set-with-the-human` | `writing-documents` | Unchanged | The words for the stages become words for the editorial work |
+| `prose-contract-builds-on-its-base` | `writing-documents` | Unchanged | "Its running log" becomes the place where the work records its decisions |
+| `contract-declared-by-path` | `writing-documents` | Unchanged | The leaf body or node brief stays in `references/decompose.md` |
+| `reader-checkpoints-scheduled-after-proof` | `writing-documents` | Unchanged | The cut of a `requirements` leaf after `proof` stays in `references/decompose.md` |
+| `escalation-names-the-tradeoff` | `asking-a-person-to-decide` | Unchanged | The required-input handoff stays in `references/execute.md` |
+| `problem-before-proposal`, `restate-agreement-point-decisions` | `asking-a-person-to-decide` | Unchanged | The scope sentence binds each exchange in which a session asks a person to decide, by question 1. The common skill loads the skill in every session |
+| `vocabulary-before-trade-off`, `exchange-prose-follows-the-house-style`, `exchange-reaches-the-teaching-rules` | `communicating-clearly` | Unchanged file, with the trigger "writing a text for a person" | The rules bind every text for a person, by follow-up A. The common skill loads the skill in every session |
+| New: `questions-for-a-later-session-are-plain` | `asking-a-person-to-decide` | The trigger "writing a leaf that holds questions for a person", at `references/decompose.md` | It pins the rule of question 3 |
+| New: `clear-communication-cites-technical-communication-with-fallback` | `communicating-clearly` | The predicate of `vocabulary-before-trade-off` | It pins the sentence that states what binds without `technical-communication` |
+| The nine rows of *Teaching the reader*, from `teach-the-model-before-notation` to `positive-subject-restrictions-recoverable` | `writing-documents` | Unchanged | "`draft` alone" becomes drafting alone, and the same for copy-editing. The hand-back from `copy-edit` to `draft` goes to `editorial-family` |
 
 `restate-agreement-point-decisions` has both subjects, so communication wins.
-It points to the decision records and specs skills for an agreement point.
-The two exchange rows on the house style and the teaching rules point to the
-documents skill.
+It loads `recording-decisions` and `writing-specs` for an agreement point.
+The two rows on the house style and the teaching rules point to
+`writing-documents`. Two new looper rows keep pins on the Grove parts of
+`contract-declared-by-path` and `reader-checkpoints-scheduled-after-proof`:
+`document-task-names-its-contract-path` and
+`reader-checkpoint-leaf-follows-proof`.
 
-### Process: 18 rows
+### Process: 18 rows and two new rows
 
-| Rows | Role | Grove half | Split |
+| Rows | Skill | Grove half | Split |
 |---|---|---|---|
-| `adr-set-is-minimum-coherent`, `adr-when-to-write` | decision records | Unchanged | The reason that names brief chains, and each cited constraint, become general words |
-| `adr-minimal-template`, `adr-placement-and-slug-identity`, `adr-split-is-conditional-on-repo-shape`, `research-to-adr-bridge` | decision records | Moved trigger | None |
-| `spec-at-an-agreement-point` | specs | Unchanged | The design that no spec records goes into the node's brief, in `references/grove.md` |
-| `spec-set-is-current-state` | specs | Unchanged | Each cited constraint becomes general words |
-| `spec-grain-rule`, `spec-is-behavioural-not-procedural` | specs | Moved trigger | None |
-| `spec-membership-test` | specs | Moved trigger | "An unrelated future grove" becomes an unrelated future task. `BRIEF-FORMAT.md` already says that a brief ends with `.grove/` |
-| `spec-synthesises-never-re-interviews` | specs | Moved trigger | The running log of the `requirements` leaf upstream goes to `references/grove.md` |
-| `test-seams-agreed-and-recorded` | specs | Moved trigger | The seams without a spec go into the node's brief, in `references/grove.md` |
-| `glossary-is-the-forcing-function` | glossary | Unchanged | None |
-| `challenge-and-sharpen-terms`, `context-map-when-multiple`, `glossary-is-only-a-glossary`, `terms-are-context-specific` | glossary | Moved trigger | None |
+| `adr-set-is-minimum-coherent`, `adr-when-to-write` | `recording-decisions` | Unchanged | The reason that names brief chains, and each cited constraint, become general words |
+| `adr-minimal-template`, `adr-placement-and-slug-identity`, `adr-split-is-conditional-on-repo-shape`, `research-to-adr-bridge` | `recording-decisions` | Moved trigger | None |
+| `spec-at-an-agreement-point` | `writing-specs` | Unchanged | The design that no spec records goes into the node's brief, in `references/grove.md` |
+| `spec-set-is-current-state` | `writing-specs` | Unchanged | Each cited constraint becomes general words |
+| `spec-grain-rule`, `spec-is-behavioural-not-procedural` | `writing-specs` | Moved trigger | None |
+| `spec-membership-test` | `writing-specs` | Moved trigger | "An unrelated future grove" becomes an unrelated future task. `brief-format.md` already says that a brief ends with `.grove/` |
+| `spec-synthesises-never-re-interviews` | `writing-specs` | Moved trigger | The running log of the `requirements` leaf upstream goes to `references/grove.md` |
+| `test-seams-agreed-and-recorded` | `writing-specs` | Moved trigger | The seams without a spec go into the node's brief, in `references/grove.md` |
+| `glossary-is-the-forcing-function` | `keeping-the-glossary` | Unchanged | None |
+| `challenge-and-sharpen-terms`, `context-map-when-multiple`, `glossary-is-only-a-glossary`, `terms-are-context-specific` | `keeping-the-glossary` | Moved trigger | None |
+| New: `decision-record-format-cites-decision-records-with-fallback` | `recording-decisions` | The trigger "considering an ADR", at `grove/SKILL.md` | It pins the sentence that states what binds without `decision-records` |
+| New: `spec-format-cites-codebase-design-with-fallback` | `writing-specs` | The trigger "the increment covers tested code", at the spec format | It pins the sentence that states what binds without `codebase-design` |
 
 ### Rows that stay and change
 
 - `durable-artifact-set` stays in `references/grove.md`. The record locations
-  of its table go to the process skills. Grove keeps the task tree's short
+  of its table went to the process skills. Grove keeps the task tree's short
   life and the rule that a durable result lands in a durable record. It loads
   the process skills there.
 - `plugin-prerequisite` stays. Its entries for `technical-communication`,
-  `codebase-design` and `decision-records` leave the list with their rules.
+  `codebase-design` and `decision-records` left the list with their rules.
 
 ### Text that no row pins
 
-- *Human-facing communication* in `SKILL.md` goes to person, with its
-  citation of `technical-communication`. The common skill directs a load of
-  person for every session in its place.
-- The three-part request of *Handing a question back to a human* goes to
-  person. The handoff for required input stays in `references/execute.md`.
-- `references/documentation-toolchain.md` goes whole to documents.
-- The rest of each moved file goes with its rows, and its Grove words split
-  as above. The flow line of `SPEC-FORMAT.md`, from requirements to execution,
+- *Human-facing communication* in `SKILL.md` went to `communicating-clearly`,
+  with its citation of `technical-communication`. The common skill's section
+  "Communicating with a person" directs the loads of `communicating-clearly`
+  and `asking-a-person-to-decide` for every session in its place.
+- The three-part request of *Handing a question back to a human* went to
+  `asking-a-person-to-decide`. The handoff for required input stays in
+  `references/execute.md`.
+- The documentation toolchain went whole to `writing-documents`.
+- The rest of each moved file went with its rows, and its Grove words split
+  as above. The flow line of the spec format, from requirements to execution,
   stays in `references/grove.md`.
-- The rules on test seams in `SPEC-FORMAT.md` go to specs, with their citation
-  of `codebase-design`.
-- The register lines of `SKILL.md` that name a moved file stay as conditions.
-  Each directs the load of its receiving skill.
-- Each citation that moves leaves the registry of `plugin_fallback.rs`. The
+- The rules on test seams in the spec format went to `writing-specs`, with
+  their citation of `codebase-design`.
+- The register lines of `SKILL.md` that named a moved file stay as
+  conditions. Each directs the load of its receiving skill.
+- Each citation that moved left the registry of `plugin_fallback.rs`. The
   receiving folder's manifest pins its binding sentence as a row.
 
 ### Engineering: 10 rows and one new row
@@ -213,8 +224,10 @@ of the claim and measurement skills. A review reads all four after
 - The design folder's review comes after this node. When the receiving skill
   is in the design folder, its cleanup and sitting cover the moved rules.
 - The owner's rule on explicit words, lesson L132, reaches Grove's core. This
-  node applies it to the rule for questions in `references/execute.md`, to
-  the glossary rules in `CONTEXT-FORMAT.md` and to Grove's coined names.
+  node applies it to the rule for questions, to the glossary rules and to
+  Grove's coined names. The rule for questions is now in
+  `asking-a-person-to-decide`, and the glossary rules are in
+  `keeping-the-glossary`.
 - The owner's word for the spine is "the common skill". The running log of
   `requirements-decisions-k84` holds the owner's words.
 - The session's reading, which the owner did not correct: a glossary records
@@ -222,11 +235,12 @@ of the claim and measurement skills. A review reads all four after
 - A new command name changes the product. So the sitting of this node puts
   each new command name to the owner.
 - The requirements skills no longer say "grilling". They say "the full
-  interview", and `grilling.md` is now `interview.md`. Grove's core still says
-  "grilling" in `SPEC-FORMAT.md`, `references/decompose.md` and
-  `references/driver.md`, and the provenance comment of `CONTEXT-FORMAT.md`
-  names `grilling.md`. The running log of `requirements-changes-k85` lists
-  the explicit words of the requirements skills.
+  interview", and `grilling.md` is now `interview.md`. Grove's core no
+  longer says "grilling", and the spec format of `writing-specs` names the
+  full interview. The provenance comment of the glossary format names
+  `grilling.md` as an origin, and it says that the file is now
+  `interview.md`. The running log of `requirements-changes-k85` lists the
+  explicit words of the requirements skills.
 - The sitting `looper-decisions-k100` changed the agreed design of the move.
   The communication folder gets four skills, and the rules for asking reach
   every question that asks a person to decide. The working rules go to the

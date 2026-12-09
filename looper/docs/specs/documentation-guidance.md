@@ -39,12 +39,37 @@ capability snapshot and the house style.
 
 | Owner | Kind of file | Who opens it, and when |
 |---|---|---|
-| `grove/DOCUMENT-CONTRACT-FORMAT.md` (new) | spine format file: the document contract | authors (requirements, design, planning) when writing a contract; each stage at the parts its skill names |
-| `grove/FIGURE-FORMAT.md` (new) | spine format file: the figure contract | `art` for every figure; `proof` when checking figures; `requirements` and `design` for a view drawn in an exchange |
-| `grove/references/documentation-toolchain.md` (new) | dated capability snapshot, data rather than rules | only when choosing a format, a renderer or a viewing route |
-| `grove/references/house-style.md` (new) | the prose contract Grove ships: contract values, not stage rules (§9) | an author or stage working on a set that takes the house style for any point |
-| `grove-requirements/reader-test.md` (new) | conditional procedure inside one kind's skill, under the bounded exception `grilling.md` already takes (§6) | a `requirements` leaf that holds a reader checkpoint |
-| `grove/references/execute.md` (extended) | loop-step reference | every session, when it starts work. Its teaching section binds `draft` and `copy-edit` on a document and requirements and design sessions on an exchange (§3). Its exchange paragraph binds requirements and design exchanges, and names the figure contract and the house style for their views and prose (§7) |
+| `writing-documents/document-contract-format.md` | format file of a general skill: the document contract | authors (requirements, design, planning) when writing a contract, and each stage at the parts its skill names |
+| `drawing-figures/figure-format.md` | format file of a general skill: the figure contract | `art` for every figure, `proof` when checking figures, `requirements` and `design` for a view drawn in an exchange, and any session that draws a view for a question |
+| `writing-documents/references/documentation-toolchain.md` | dated capability snapshot, data rather than rules | only when choosing a format, a renderer or a viewing route |
+| `writing-documents/references/house-style.md` | the default prose contract: contract values, not stage rules (§9) | an author or stage working on a set that takes the house style for any point, and every session for its prose to a person |
+| `grove-requirements/reader-test.md` | conditional procedure inside one kind's skill, under the bounded exception that the full interview of `interview.md` already takes (§6) | a `requirements` leaf that holds a reader checkpoint |
+| `writing-documents/references/teaching-the-reader.md` | reference of a general skill: the teaching rules | `draft` and `copy-edit` on a document (§3), and every session for its text to a person |
+| `communicating-clearly` and `asking-a-person-to-decide` | general skills: the rules for each text for a person and for each question | every session, through the common skill. They name the figure contract and the house style for views and prose (§7) |
+
+**Where the files live now.** The rule move of the corpus review moved these
+owners out of Grove's common skill, by
+[skills are layered by subject](../../../docs/adr/skills-are-layered-by-subject.md).
+The table above gives the current homes. The decisions below keep the names
+that the files had when the owner agreed this design. Read each old name as
+its new place:
+
+| Name in the decisions below | Current place |
+|---|---|
+| `grove/DOCUMENT-CONTRACT-FORMAT.md` | `document-contract-format.md` of `writing-documents` |
+| `grove/FIGURE-FORMAT.md` | `figure-format.md` of `drawing-figures` |
+| `grove/references/documentation-toolchain.md` | `references/documentation-toolchain.md` of `writing-documents` |
+| `grove/references/house-style.md` | `references/house-style.md` of `writing-documents` |
+| the teaching section of `execute.md` | `references/teaching-the-reader.md` of `writing-documents` |
+| the exchange paragraph of `execute.md` | `communicating-clearly` and `asking-a-person-to-decide` |
+| `ADR-FORMAT.md` | `decision-record-format.md` of `recording-decisions` |
+| `editorial.md` | the skill `editorial-family` |
+| `grilling.md` | `interview.md` of `grove-requirements` |
+
+The move also widened two reaches. The rules for asking now bind each
+exchange in which any session asks a person to decide. The rules on terms and
+plain names, with the teaching rules and the house style, bind every text for
+a person. The decisions below state the narrower reach that was agreed first.
 
 The four stage skills gain their own charter lines, and each names the
 contract parts it reads. `grove-draft` and `grove-copy-edit` also name the

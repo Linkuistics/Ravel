@@ -72,7 +72,7 @@ After the answers:
 
 - Bring a recommendation and its evidence to each question.
 - The owner's direction is a switch, not a fourth harness.
-- Each decision record that names Gemini CLI changes as `ADR-FORMAT.md`
-  directs.
+- Each decision record that names Gemini CLI changes as the decision record
+  format of the `recording-decisions` skill directs.
 - The releases of this grove ship migration notes for installed users. A
   configuration that routes a kind to Gemini CLI needs a note.

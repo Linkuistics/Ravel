@@ -114,11 +114,13 @@ of scope.
   dependency, and the `grove` binary installs no skills. The methodological
   prerequisite still binds without the dependency installed. Every citation states what binds in the skill's absence.
 
-  Grove owns locally the part whose absence would change *what* a session
-  writes. That part is the ADR when-to-write test and minimum-coherent-set discipline
-  (`skills/looper/plugins/looper/skills/grove/ADR-FORMAT.md`), the operative seam rules
-  (`skills/looper/plugins/looper/skills/grove/SPEC-FORMAT.md`) and the commit boundary
-  (`skills/looper/plugins/looper/skills/grove/references/commit.md`).
+  The methodology owns locally the part whose absence would change *what* a
+  session writes. That part is the ADR when-to-write test and minimum-coherent-set discipline
+  (`skills/process/plugins/process/craft/recording-decisions/decision-record-format.md`),
+  the operative seam rules
+  (`skills/process/plugins/process/craft/writing-specs/spec-format.md`) and the commit boundary
+  (`skills/looper/plugins/looper/skills/grove/references/commit.md`). The first
+  two are in general skills of the process folder, which Grove's skills load.
   `skills/looper/plugins/looper/skills/grove/references/grove.md` is the hub that states this
   once per skill. The spine's `SKILL.md` routes any citation there.
 
@@ -216,7 +218,7 @@ and one maintaining context. The table below records that context. A record
 added later joins this table. Ownership names who keeps the record current,
 not every component it binds.
 
-`skills/looper/plugins/looper/skills/grove/ADR-FORMAT.md` defines when a flat root set is
+`skills/process/plugins/process/craft/recording-decisions/decision-record-format.md` defines when a flat root set is
 appropriate. A term's definition lives in the glossary of its owning context,
 never in both. The test `every_record_has_one_owning_context` in
 [`reference_navigation.rs`](crates/grove/tests/reference_navigation.rs)
@@ -347,7 +349,7 @@ The last of these **moved** here, and the move is the decision it records.
 While root creation and destruction were grove's, so was the record, and it was
 filed under grove for that reason. They sit
 in the flat root set like every other record.
-`skills/looper/plugins/looper/skills/grove/ADR-FORMAT.md`'s split
+`skills/process/plugins/process/craft/recording-decisions/decision-record-format.md`'s split
 rule keeps one directory while grove occupies the repo root. The rule
 says to record ownership instead.
 

@@ -57,11 +57,11 @@
     {
       "id": "owners",
       "group": "placement",
-      "title": "Owner map: which file owns each new rule",
+      "title": "Owner map: which file owns each documentation rule",
       "renderer": "svg",
       "source": "owners.d2",
       "rendered": "owners.svg",
-      "caption": "Only new or changed owner files are drawn. Omitted: the stage skills' own charter lines, the other format files, and every existing rule that does not move. Each edge points from a session, or from the file that names another, to the file opened, and is labelled with its condition."
+      "caption": "The owners are general skills of the communication folder, where the rule move of the corpus review put them. Grove's common skill keeps the register that loads them. Omitted: the stage skills' own charter lines, the other format files, and the rules that no documentation session opens. Each edge points from a session, or from the file that names or loads another, to the file opened, and is labelled with its condition."
     },
     {
       "id": "teaching-options",

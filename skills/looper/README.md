@@ -54,7 +54,7 @@ and
 [`restatement-declares-its-class`](../../looper/docs/adr/restatement-declares-its-class.md)
 make checkable.
 
-So the spine carries `SKILL.md`, the seven format documents, the seven shared
+So the spine carries `SKILL.md`, the formats of a task file and a brief, the seven shared
 loop-step references, and the family files of `review` and `integrate-review`.
 It carries no kind reference and no list of kinds: **a kind exists iff a skill
 of that name exists.**

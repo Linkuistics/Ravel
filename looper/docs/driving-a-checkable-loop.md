@@ -232,8 +232,11 @@ if a rule stops being where the inventory says it is.
 
 ### A′ · A control that has never been seen to fail is not a control
 
-**The rule, as it ships** ([`content/references/execute.md`](../../skills/looper/plugins/looper/skills/grove/references/execute.md),
-in the block on verifying a claim about your own codebase):
+**The rule, as it shipped when this section was written.** It was the block on
+verifying a claim about your own codebase in `content/references/execute.md`.
+The general skill
+[`checking-a-repository-wide-claim`](../../skills/engineering/plugins/engineering/craft/checking-a-repository-wide-claim/SKILL.md)
+of the engineering folder now holds it, in shorter sentences:
 
 > A positive control that would find something whatever the tree held, and a
 > cross-tree control whose pattern matches everywhere, read exactly the same
@@ -265,8 +268,10 @@ something to say.
 
 ### B · The provenance of a measurement
 
-**The rule, as it ships** ([`content/references/execute.md`](../../skills/looper/plugins/looper/skills/grove/references/execute.md),
-its own section): finish every edit *then* measure; digest every subject before
+**The rule, as it ships.** The general skill
+[`taking-a-measurement`](../../skills/engineering/plugins/engineering/craft/taking-a-measurement/SKILL.md)
+of the engineering folder holds it, and it was its own section of
+`content/references/execute.md`. The rule: finish every edit *then* measure; digest every subject before
 and after and say which files those were; one measurement, one writer; **never
 infer that a background job has finished from the return of the thing that
 launched it**; confirm a re-run item by item rather than by matching totals.

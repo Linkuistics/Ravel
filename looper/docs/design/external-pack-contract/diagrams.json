@@ -1,5 +1,5 @@
 {
-  "title": "External pack contract \u2014 views",
+  "title": "External pack contract — views",
   "intro": "How a skill pack outside Grove's repository joins the methodology, with ResearchSkills as the first pack, and where the disputed assets of the remaining moves go. Graphs begin at Start here; numbered edges give the order of the steps.",
   "groups": [
     {
@@ -94,9 +94,9 @@
     {
       "id": "membership-formats",
       "group": "membership",
-      "title": "The format files stay in the spine",
+      "title": "The format files are in the process folder",
       "source": "membership-formats.mmd",
-      "caption": "Blue nodes stay in core and amber nodes ship in DesignSkills. Every kind reaches the two format files through the spine. The craft skills deepen the formats, and the formats bind without them."
+      "caption": "The blue node is core, the green node is the process folder, and the amber nodes ship in DesignSkills. Every kind reaches the two formats through the loads of the common skill. The craft skills deepen the formats, and the formats bind without them."
     },
     {
       "id": "membership-hooks",

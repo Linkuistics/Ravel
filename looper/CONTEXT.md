@@ -846,7 +846,8 @@ What a document in the [[Editorial chain]] declares and every stage works
 against. It has three parts, the [[Structure brief]], the [[Prose contract]]
 and **format and media**, plus its [[Reader checkpoint]]s. Each part is
 declared by path, and the prose contract and format usually serve a whole
-document set. Its shape is `DOCUMENT-CONTRACT-FORMAT.md`.
+document set. Its shape is `document-contract-format.md` of the general skill
+`writing-documents`.
 _Avoid_: "spec" or "brief" for the whole. A spec is a design agreement, and a
 brief is a task-tree node's context.
 
@@ -882,8 +883,8 @@ that names no base builds on it. Beneath a style guide named as a base, it
 supplies every point the guide does not settle otherwise.
 Requirements and design sessions write to the human in it. Its closed list of points covers sentences, words and the layout
 of text, following Google's developer documentation style guide where it names
-no other source. Its file is
-`grove/references/house-style.md`.
+no other source. Its file is `references/house-style.md` of the general skill
+`writing-documents`.
 _Avoid_: reading its points as stage rules. A declared prose contract replaces
 any of them, which no stage rule allows.
 _Avoid_: "Google style" for it. A set that wants Google's whole guide names that
@@ -896,7 +897,8 @@ What every figure answers to, whoever draws it: `art` in a document, or a
 view drawn in a requirements or design exchange. It covers the question and
 level, scope and omissions, a reading entry, identifiable conventions, notation
 teaching per declared reader, placement, and a rendered figure shipped with its
-source. Its shape is `FIGURE-FORMAT.md`.
+source. Its shape is `figure-format.md` of the general skill
+`drawing-figures`.
 _Avoid_: "diagram checklist". It binds tables and text-fence drawings as well.
 
 <a id="exchange"></a>
@@ -905,10 +907,13 @@ _Avoid_: "diagram checklist". It binds tables and text-fence drawings as well.
 What a `requirements` or `design` session hands the human while a decision is
 open, and the human's answers: the messages, each question with its header and
 options, and any view drawn for it. The human is its reader. It follows the
-teaching rules in `execute.md` that documents follow, is written in the
-[[House style]], and draws its views to the [[Figure contract]].
-_Avoid_: "conversation" as the scope of these rules. Any session may stop and
-ask the human, but the rules bind requirements and design exchanges only.
+teaching rules that documents follow, is written in the [[House style]], and
+draws its views to the [[Figure contract]]. The general skills
+`communicating-clearly` and `asking-a-person-to-decide` hold its rules, and
+`writing-documents` holds the teaching rules.
+_Avoid_: reading these rules as bound to requirements and design sessions.
+Since the looper sitting of 9 December 2026, the rules for asking bind each
+exchange in which any session asks a person to decide.
 
 <a id="reader-checkpoint"></a>
 ### Reader checkpoint
@@ -1259,7 +1264,8 @@ deleted once a spec describes nothing. Two rules bound the set — the
 this?* if not it is a [[Node directory]]'s brief and dies with `.grove/`)
 and the **grain rule** (an ADR records *one decision and its trade-off*, a spec
 describes *how an area works* and **cites** the ADRs in its area rather than
-restating them). Shape and the seam-recording rule: the spine's `SPEC-FORMAT.md`;
+restating them). Shape and the seam-recording rule: `spec-format.md` of the
+general skill `writing-specs`;
 what a seam *is*: the `codebase-design` skill.
 _Avoid_: "PRD" — grove names no product-requirements artifact. _Avoid_ a
 `## Decomposition` section inside a spec: that is brief material, dead when the

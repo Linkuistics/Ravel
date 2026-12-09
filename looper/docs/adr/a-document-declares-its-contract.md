@@ -10,10 +10,14 @@ contract**. The contract has three parts and one schedule:
 
 Each part is declared by path from the document's leaf body or node brief.
 
-The contract is an artifact, so it has its own format file in the `grove`
-spine, `DOCUMENT-CONTRACT-FORMAT.md`. Authoring sessions reach that file
-through one trigger in the spine's condition register. The four stages reach it
-through `editorial.md`, and each stage's own skill names the parts it reads.
+The contract is an artifact, so it has its own format file,
+`document-contract-format.md`. The general skill `writing-documents` holds it,
+by [skills are layered by subject](../../../docs/adr/skills-are-layered-by-subject.md).
+Until the rule move of the corpus review, it was `DOCUMENT-CONTRACT-FORMAT.md`
+of the `grove` spine. Authoring sessions reach the file through one condition
+of the common skill's register, which directs the load of `writing-documents`.
+The four stages reach it through `editorial-family`, and each stage's own
+skill names the parts it reads.
 
 `draft`'s precondition keeps its three citable items, and each one grows.
 
@@ -81,11 +85,21 @@ than a self-contained skill would need, and that is the cost the one-owner
 record accepts. In return, there is no documentation skill that every session
 loads, and the human ruled that out (X-01). One exception is deliberate. Nine
 teaching rules bind requirements and design exchanges as well as `draft`,
-`copy-edit` or both, so the one-owner record places them in `execute.md`, which
+`copy-edit` or both, so the one-owner record placed them in `execute.md`, which
 every session opens. They add about 480 words to each session's path. On
 2026-09-30 the human accepted that rather than file them by topic, first for
 five rules and then for the four more a design review found an exchange can
 show ([`documentation-guidance`](../specs/documentation-guidance.md), §3).
+
+The rule move of the corpus review changed that placement. The nine teaching
+rules are now `references/teaching-the-reader.md` of the general skill
+`writing-documents`, beside the house style. In the looper sitting of
+9 December 2026, the owner made the rules on terms and plain names bind
+every text for a person. So `communicating-clearly` loads `writing-documents`
+before each session's first text for a person, and the session reads the
+teaching rules and the house style. Every session therefore loads a
+documentation skill now. The contract format and the dated toolchain facts
+still open only when their conditions hold.
 
 **Without a default prose contract, nothing makes a set's conventions
 uniform.** A set with no prose contract left `copy-edit` with only its own

@@ -1,6 +1,6 @@
 ---
 name: grove
-description: Grove's shared methodology spine. It holds the seven constraints, the bootstrap, the execution, decomposition, retirement and commit procedures, the review and integration family files and the format documents. Use it when a `grove-<kind>` skill directs you here. Use it also in any session inside a grove working tree. Use it to start, resume or continue a task tree under .grove/.
+description: "The common skill of every Grove session: each session's own skill loads it first. It holds the seven constraints, how a session starts, and the procedures to do, split, retire and commit a task. It also holds the shared procedures of review and integration sessions, and the formats of a task file and a brief. Use it when a `grove-<kind>` skill directs you here, or in any session inside a Grove working tree. Use it also for a task tree under `.grove/` that is new, resumed or continued."
 harnesses: [any]
 ---
 

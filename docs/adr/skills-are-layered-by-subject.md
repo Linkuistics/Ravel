@@ -40,25 +40,38 @@ runs no Grove task.
 ## What moves
 
 The rule move of the corpus review applies the layers to Grove's common skill.
-The communication folder receives three new general skills:
+The communication folder receives four new general skills. The sitting for
+Grove's core skills named them by the owner's rule for names:
 
-- A skill for talking with a person receives the section on human-facing
+- `communicating-clearly` receives the section on human-facing
   communication, which binds every reply, report, recommendation and question.
-  It also receives the general part of the section on handing a question back,
-  the rules for the exchange and the restatement rule. The rule on wording the
-  questions of a task file goes there too, if the sitting adopts it.
-- A skill for figures receives `FIGURE-FORMAT.md`, with its paragraph on
-  sketches.
-- A skill for documents receives the house style, the section on teaching the
-  reader, `DOCUMENT-CONTRACT-FORMAT.md` and the dated facts of
-  `references/documentation-toolchain.md`.
+  It also receives the rule on explaining terms, the rule on plain names and
+  the rule that prose for a person follows the house style. These rules bind
+  every text for a person, the text of a figure included.
+- `asking-a-person-to-decide` receives the general part of the section on
+  handing a question back, the rule that states the problem first and the
+  restatement rule. It also receives the rule on wording the questions that a
+  text hands to a later session, and a checklist of these rules. These rules
+  bind each exchange in which a session asks a person to decide.
+- `drawing-figures` receives the figure format, with its paragraph on
+  sketches, as `figure-format.md`. Its rule on the text of a figure directs
+  the load of `communicating-clearly`.
+- `writing-documents` receives the house style, the section on teaching the
+  reader, the format of a document contract and the dated facts of the
+  documentation toolchain. The format is `document-contract-format.md`.
 
-The process folder receives `ADR-FORMAT.md`, `SPEC-FORMAT.md` and
-`CONTEXT-FORMAT.md`. Each of its skills states where its record lives, so the
-table of record locations in `references/grove.md` moves too. The general
-skill `decision-records` overlaps the format of decision records. It moves
-from the design folder to the process folder at the design folder's sitting,
-and the two merge there.
+The process folder receives three new general skills, with names of
+activities. `recording-decisions` receives the format of decision records as
+`decision-record-format.md`. `writing-specs` receives the format of specs as
+`spec-format.md`, and `keeping-the-glossary` receives the format of the
+glossary as `glossary-format.md`. Each of these skills states where its
+record lives, so the table of record locations in `references/grove.md`
+moves too.
+
+The general skill `decision-records` overlaps the format of
+decision records. It moves from the design folder to the process folder at
+the design folder's sitting. The two merge there, under the name
+`recording-decisions`.
 
 A citation of a craft skill moves with the rule that it supports. The citation
 of `technical-communication` moves with the section on human-facing
@@ -66,10 +79,10 @@ communication. The citation of `codebase-design` moves with the three rules
 on test seams in the format of specs. The citation of `decision-records` moves
 with the format of decision records, and it ends when the two merge.
 
-The writing rules, `technical-communication`, stay as they are. The new skill
-for talking with a person points to their reference on decision requests for
-the order that both share. The names of the new skills are provisional. The
-sitting for Grove's core skills decides them.
+The writing rules, `technical-communication`, stay as they are.
+`asking-a-person-to-decide` points to their reference on decision requests
+for the order that both share. The first line of its checklist names that
+file.
 
 The engineering folder receives four new general skills for the working
 rules of `references/execute.md`. The owner chose their names:
@@ -97,9 +110,13 @@ log, a kind or the order of tasks. The move splits each rule that holds both:
 
 The move keeps each current obligation. A change of what a rule requires, or
 of whom it binds, is a proposal for the sitting. For example, the rules for
-the exchange bind an exchange that settles requirements or a design. A wider
-reach for them is a proposal. A moved text that uses a Grove example, or cites
-one of Grove's seven constraints, states its point in its own words.
+asking bound only an exchange that settles requirements or a design. The
+sitting adopted a wider reach as such a proposal. Those rules now bind each
+exchange in which a session asks a person to decide. The rules on terms and
+plain names now bind every text for a person.
+
+A moved text that uses a Grove example, or cites one of Grove's seven
+constraints, states its point in its own words.
 
 The move also keeps the moment at which each rule first binds. Every Grove
 session opens `references/execute.md` at its first step of work, so it holds
@@ -113,10 +130,10 @@ preparation of a measurement are two such moments.
 | Declaring a document contract | A document declares its contract by path, and a part can be a shared file | The path sits in the leaf body or the node brief of the document's task | `references/decompose.md` |
 | Reader checkpoints | A checkpoint names the reader's tasks, entry surfaces and viewing environment. No editorial result stands for reader understanding | The session that cuts a document's leaf cuts a `requirements` leaf after the document's `proof`. The `requirements` kind holds the checkpoint's procedure | `references/decompose.md`, and `grove-requirements` unchanged |
 | Editorial work on a document | The contract binds the editorial work. A teaching rule marked for drafting or for copy-editing binds that work alone | The four writing stages load the skill. `draft` and `copy-edit` apply the matching marks, and `copy-edit` sends missing teaching back to `draft` | `editorial-family`, `grove-draft` and `grove-copy-edit` |
-| Figures | The figure rules bind each figure that a session draws, keeps or checks, and a sketch in an exchange | `art`, `proof`, `design` and `requirements` load the skill | The four kind skills |
-| The exchange, with its teaching rules | The rules bind an exchange that settles requirements or a design with a person | `requirements` and `design` load the skill | `grove-requirements` and `grove-design` |
+| Figures | The figure rules bind each figure that a session draws, keeps or checks, and a sketch in an exchange. The text of a figure follows the rules of `communicating-clearly`. `asking-a-person-to-decide` loads the skill before a view for a question | `art`, `proof`, `design` and `requirements` load the skill | The four kind skills |
+| Asking a person to decide | The rules bind each exchange in which a session asks a person to decide. A question also follows the rules of `communicating-clearly` | Every Grove session loads the skill. A session that writes a leaf whose questions a later session puts to a person loads it first | The common skill's `SKILL.md`, and `references/decompose.md` |
 | Handing a question back | The request names the trade-off, recommends an answer and gives the evidence | A session that awaits required input keeps its leaf live and its interactive session open, and it sends no ending command | `references/execute.md` |
-| Human-facing communication | The rules for each reply, report, recommendation and question to a person | Every Grove session loads the skill | The common skill's `SKILL.md` |
+| Communicating clearly | The rules for each text for a person: replies, reports, recommendations, questions and the text of figures. Each term is explained, and each thing has a plain name. The teaching rules and the house style bind that prose | Every Grove session loads the skill | The common skill's `SKILL.md` |
 | The set of decision records | The set is minimum and coherent, and a change edits it in place | The bootstrap reads the records that the briefs cite, and retirement reconciles the set | `SKILL.md` and `references/retire.md`, unchanged |
 | When a spec is written | A spec is written at an agreement point, and most work writes none | A `design` task writes it. Without a spec, the agreed design goes into the node's brief | `grove-design` unchanged, and `references/grove.md` |
 | The membership of specs | A text that no reader of an unrelated future task needs is not a spec | A node brief holds such a text, and it ends with `.grove/` | `brief-format.md`, unchanged |
@@ -137,8 +154,9 @@ process and engineering folders form the base of the methodology, and Grove's
 formula carries all three. A conformance run of core supplies those three
 folders.
 
-The common skill loads the skill for talking with a person in every session,
-because its rules bind every reply. It loads `maintaining-a-taskfile` in
+The common skill loads `communicating-clearly` and `asking-a-person-to-decide`
+in every session, because their rules bind every text for a person and every
+question. It loads `maintaining-a-taskfile` in
 every session too, because the Taskfile rule binds all work in a project. It
 loads each other general skill under the condition that its register names,
 such as considering a decision record.
@@ -152,10 +170,21 @@ reach every session unasked.
 
 The conformance runner reads the kind directories and the general skills of
 the communication, process and engineering folders. The rows of the moved
-rules move into the manifests of those folders. There are 51 rows for communication, 18 for
-process and 10 for engineering. One new row of the engineering folder pins
-the sentence that states what binds without `machine-environment`. The rows
-of the writing stages that quote the old places change their wording.
+rules move into the manifests of those folders: 51 rows to communication, 18
+to process and 10 to engineering. Five new rows join them:
+
+- In the communication folder, one row pins the rule on questions for a later
+  session. Another pins the sentence that states what binds without
+  `technical-communication`.
+- In the process folder, two rows pin what binds without `decision-records`
+  and without `codebase-design`.
+- In the engineering folder, one row pins what binds without
+  `machine-environment`.
+
+Two new rows of Grove's core pin the Grove parts of two document rules. One is
+the path of a contract in a document's task. The other is the reader
+checkpoint after `proof`. The rows of the writing stages that quote the old places take the
+new names.
 
 Each general skill of the three folders is an entry point. The first file of
 its loaded path is its own `SKILL.md`, as for a kind. A behavioural row of
@@ -209,12 +238,19 @@ Placement by subject gives each rule one home that a session outside Grove
 can also reach. It shrinks Grove's common skill to Grove's machinery, and it
 puts the communication rules beside the writing rules.
 
-It costs more loads. A requirements or design session loads the common skill,
-its own skill and up to four general skills. Every Grove session also loads
-`maintaining-a-taskfile` from the engineering folder. A session that checks a
-claim or removes a false clause loads one more skill. A session that takes a
-measurement or delegates work loads one more skill for each. A
-design session loads the skill for talking with a person from another folder.
+It costs more loads. Every Grove session loads the common skill, its own
+skill and four general skills:
+
+- `communicating-clearly` and `asking-a-person-to-decide`, for every text for
+  a person and every question
+- `writing-documents`, which `communicating-clearly` loads for the teaching
+  rules and the house style
+- `maintaining-a-taskfile`, from the engineering folder
+
+A requirements or design session also loads `drawing-figures`. A session at
+an agreement point loads `recording-decisions` or `writing-specs`. A session
+that checks a claim or removes a false clause loads one more skill. A session
+that takes a measurement or delegates work loads one more skill for each.
 
 A split rule has two owners for its two parts, and Grove's owner must keep its
 load. The rename touches about 160 files, the skill names in the records of the regression screen and
@@ -232,6 +268,21 @@ The rules for the exchange bound only requirements and design sessions,
 because someone wrote them for those two kinds. Every Grove session hands
 questions back to a person, and so does any session outside Grove. A
 placement by the current reach repeats that accident.
+
+On 9 December 2026, the sitting for Grove's core skills widened that reach.
+The owner chose that the rules for asking bind every question, and restated
+the choice in these words:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> Every question interaction will be understandable by the user, without
+> short hand refs they need to look up. Each will follow a defined procedure
+> involving five rules that improve communication and the user's
+> understanding.
+<!-- tc: on -->
+
+The owner added that these are generic communication rules, independent of
+the task kind. So the rules on terms and plain names reach every text for a
+person, and the text of a figure follows them too.
 
 On 9 December 2026, the owner placed the working rules in the engineering
 folder, as "practices that improve implementation work". Three
@@ -264,6 +315,15 @@ others, PROFES 2020. The owner restated the move in these words:
   files the rules by the kinds that use them today, and it keeps them tied to
   Grove. Reopen it if a delivery route cannot give a session a general skill
   of another folder.
+- **The rules for asking in an exchange that settles requirements or a
+  design only.** That was the reach of the agreed design before the sitting.
+  The owner rejected it on 9 December 2026, because the rules are generic
+  rules for communication, independent of the task kind. Every session asks
+  a person to decide, inside Grove and outside it.
+- **One skill for every rule on talking with a person.** The owner chose two
+  skills. `asking-a-person-to-decide` is specific, and a single skill would
+  need a name that also covers every reply and report. The owner's rule for
+  names avoids such a general name.
 - **A folder of its own for communication, beside the writing folder.** It is
   rejected for one folder that also holds the writing rules. The writing rules
   are communication, so two folders would split one layer. Reopen it if the

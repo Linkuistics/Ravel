@@ -16,6 +16,43 @@ kind, a skill name, a source ID, a folder name or the stem of a file name.
 - CamelCase names only display names, such as `CommunicationSkills` and
   `ProcessSkills`. No file or folder takes a display name.
 
+## The name of a skill
+
+A skill's name names the activity that the skill lets the model do, as
+specifically as possible. It avoids a misleading generality, and its length
+matters less. The name still follows the grammar of chosen tokens above.
+
+- `communicating-clearly`, `asking-a-person-to-decide` and `drawing-figures`
+  name activities. `asking-a-person-to-decide` is narrower than a name for
+  all talk with a person, so it says what the skill is for.
+- A name that starts with "using" names the use of a tool. A skill that keeps
+  a record takes a verb for that work, such as `recording-decisions`,
+  `writing-specs` and `keeping-the-glossary`.
+- The skill of each kind of session, `grove-<kind>`, and the common skill
+  `grove` keep their names, because Grove finds them by name.
+
+The rule binds every skill of the product, the existing skills included. The
+corpus review puts a new name for each existing skill to the owner, and it
+applies the renames before the release. Users then meet every rename in one
+release.
+
+The owner set the rule on 9 December 2026, in the sitting for Grove's core
+skills:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> I prefer skills to be the name of the new skill that the LLM aquires,
+> which are going to be activity names. [...] Skill names should be as
+> specific as possible, avoiding misleading generality. I like therefore the
+> longer names.
+<!-- tc: on -->
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> I would like all skills to be named for the the activity it enables the
+> LLM to do.
+<!-- tc: on -->
+
+The owner chose to rename the existing skills "to keep things consistent".
+
 ## The grammar of each family
 
 Each family's spec states the complete grammar of its paths. That grammar
@@ -66,18 +103,27 @@ is already the spec of task trees.
 
 The seven format files of Grove's common skill take lower-case names. Five of
 them move to the communication and process folders, under the names that their
-new skills give them. `TASK-FORMAT.md` and `BRIEF-FORMAT.md` stay in the
-common skill as `task-format.md` and `brief-format.md`. Grove's code in
-`grove-loop/src/task_grow.rs`, Grove's tests and the conformance runner change
-the names that they read.
+new skills give them:
 
-`skills/writing/docs/TECHNICAL-COMMUNICATION.md` takes a lower-case name too.
-The new folders `communication` and `process` follow the grammar of a source
-ID. A task tree changes nothing.
+- `figure-format.md` of `drawing-figures`
+- `document-contract-format.md` of `writing-documents`
+- `decision-record-format.md` of `recording-decisions`
+- `spec-format.md` of `writing-specs`
+- `glossary-format.md` of `keeping-the-glossary`
 
-The application of the corpus review performs these renames with the move of
+The formats of a task file and a brief stay in the common skill as
+`task-format.md` and `brief-format.md`. Grove's code in
+`grove-loop/src/task_grow.rs`, Grove's tests and the conformance runner read
+the new names.
+
+The user guide of the writing rules takes a lower-case name too, as
+`skills/communication/docs/technical-communication.md`. The new folders
+`communication` and `process` follow the grammar of a source ID. A task tree
+changes nothing.
+
+The application of the corpus review performed these renames with the move of
 the rules, by [skills are layered by subject](skills-are-layered-by-subject.md).
-It also writes the list of fixed names into the pack contract's layout
+It also wrote the list of fixed names into the pack contract's layout
 section.
 
 ## The policy
@@ -110,11 +156,20 @@ commit.
   not lower case, and the harnesses require lower-case skill names. Grove's
   grammars of kind and task names are lower case. Reopen it only if all three
   change.
-- **Upper-case format files as a second pattern**, such as `ADR-FORMAT.md`.
+- **Upper-case format files as a second pattern**, such as Grove's former
+  `ADR-FORMAT.md`.
   Upper case would then carry a third meaning beside reserved words and fixed
   names. Reopen it if a tool must find format files without a spec.
 - **One grammar for every whole file name**, with no structure of a family.
   It is rejected because the task tree's grammar needs its separators,
   prefixes and storage directory. A tool would reject a valid tree.
+- **Skill names for subjects or roles**, such as `decision-records` or a
+  skill for figures. The owner rejected them on 9 December 2026. A subject
+  does not say what the skill lets the model do, and a general name can
+  mislead.
+- **The rule for new skills only.** The existing skills would keep their
+  names until a later release. It costs less work now, but users would meet
+  a second set of renames later. The owner chose to rename the existing
+  skills in this workstream, "to keep things consistent".
 - **No written grammar**, with names by habit. Habit gives a tool no spec to
   read, which defeats the purpose of the policy.

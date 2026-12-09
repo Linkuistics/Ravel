@@ -1,4 +1,6 @@
-# Owner map: which file owns each new rule, and which sessions open it.
+# Owner map: which file owns each documentation rule, and which sessions open it.
+# The rule move of the corpus review put the owners in general skills of the
+# communication folder. Grove's common skill keeps the register that loads them.
 direction: down
 
 vars: {
@@ -21,20 +23,22 @@ classes: {
 authors: "Start here:\nauthoring session\n(requirements, design, planning)" {class: [session; start]}
 stages: "Editorial stage\n(draft, copy-edit, art, proof)" {class: session}
 checkpoint: "Reader checkpoint\n(a requirements leaf)" {class: session}
-exchange: "Requirements or design\nexchange with the human" {class: session}
+exchange: "Any session that\nasks a person to decide" {class: session}
 
 register: "grove/SKILL.md\ncondition register" {class: file}
-editorial: "grove/references/editorial.md\nfamily procedure" {class: file}
-contract: "grove/DOCUMENT-CONTRACT-FORMAT.md\n(new)" {class: file}
-figure: "grove/FIGURE-FORMAT.md\n(new)" {class: file}
-toolchain: "grove/references/\ndocumentation-toolchain.md\n(new: dated facts)" {class: file}
-housestyle: "grove/references/\nhouse-style.md\n(new: Grove's prose contract)" {class: file}
-execute: "grove/references/execute.md\n(hand-back and teaching,\nextended)" {class: file}
-readertest: "grove-requirements/\nreader-test.md (new)" {class: file}
-vdd: "grove-design/references/\nvisual-design-discussion.md\n(figure rules moved out)" {class: file}
+editorial: "editorial-family/SKILL.md\nfamily procedure" {class: file}
+contract: "writing-documents/\ndocument-contract-format.md" {class: file}
+figure: "drawing-figures/\nfigure-format.md" {class: file}
+toolchain: "writing-documents/references/\ndocumentation-toolchain.md\n(dated facts)" {class: file}
+housestyle: "writing-documents/references/\nhouse-style.md\n(the default prose contract)" {class: file}
+teaching: "writing-documents/references/\nteaching-the-reader.md" {class: file}
+asking: "asking-a-person-to-decide/\nSKILL.md" {class: file}
+clearly: "communicating-clearly/\nSKILL.md" {class: file}
+readertest: "grove-requirements/\nreader-test.md" {class: file}
+vdd: "grove-design/references/\nvisual-design-discussion.md" {class: file}
 
 authors -> register: "1. writing a contract"
-register -> contract: "2. names"
+register -> contract: "2. loads"
 stages -> editorial: "every stage"
 editorial -> contract: "names the parts"
 stages -> figure: "art: every figure\nproof: checking figures"
@@ -43,9 +47,12 @@ contract -> housestyle: "a set takes\nthe house style"
 figure -> toolchain: "choosing a renderer"
 checkpoint -> readertest: "holding a read"
 readertest -> toolchain: "checking a viewer"
-exchange -> execute: "handing back\na question"
-stages -> execute: "draft, copy-edit:\nteaching section"
+stages -> teaching: "draft, copy-edit:\nteaching rules"
+exchange -> asking: "asking\na question"
+asking -> clearly: "a question is\na text for a person"
+asking -> figure: "a view drawn\nfor a question"
+clearly -> teaching: "each text\nfor a person"
+clearly -> housestyle: "prose for\na person"
+figure -> clearly: "the text\nof a figure"
 exchange -> vdd: "design\nsessions only"
 vdd -> figure: "design views"
-execute -> figure: "a view drawn\nin the exchange"
-execute -> housestyle: "prose handed\nto the human"

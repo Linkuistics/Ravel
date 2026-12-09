@@ -38,8 +38,10 @@ Two moves could then give different answers.
 
 ## Solution
 
-- The two format files stay in the spine. DesignSkills receives the craft
-  skills that deepen them.
+- The two format files do not go to DesignSkills, which receives the craft
+  skills that deepen them. The formats stayed in the spine until the rule
+  move of the corpus review. They are now in the process folder, in the
+  general skills `recording-decisions` and `writing-specs`.
 - WritingSkills owns the always-on hooks and both hooks plugins. Its ordinary
   writing plugin gets the hooks through a dependency on the Claude Code hooks
   plugin. PersonalSkills owns the native-only `guardrail` plugin.
@@ -57,21 +59,28 @@ Two moves could then give different answers.
 
 ### The ADR and spec formats
 
-**Decision.** `ADR-FORMAT.md` and `SPEC-FORMAT.md` stay in the spine, beside the
-other three format files. No move changes them. DesignSkills receives
-`decision-records` and `codebase-design`, the craft skills that deepen the two
-formats.
+**Decision.** The ADR and spec formats do not go to DesignSkills. No move of a
+pack changes them. DesignSkills receives `decision-records` and
+`codebase-design`, the craft skills that deepen the two formats.
+
+The formats were `ADR-FORMAT.md` and `SPEC-FORMAT.md` of the spine when this
+decision was made. The rule move of the corpus review then moved them by
+[skills are layered by subject](../../../docs/adr/skills-are-layered-by-subject.md).
+They are now `decision-record-format.md` of `recording-decisions` and
+`spec-format.md` of `writing-specs`, in the general process folder. Grove's
+formula carries that folder, so the reason below still holds.
 
 These facts decide it:
 
-- **Every kind meets these rules.** Four trigger sentences of the spine's
-  `SKILL.md` name the two files, and every kind loads the spine. Each row that
-  core's manifest gives the two files therefore binds every kind.
-- **The placement function puts the rules there.** Rule 3 of
+- **Every kind meets these rules.** Register lines of the common skill's
+  `SKILL.md` direct the loads of the two skills, and every kind loads the
+  common skill. Each row of the two formats therefore binds every kind.
+- **The placement function puts the rules there.** The layer test of
   [every normative rule has one owner](../adr/corpus-rules-have-one-owner.md)
-  sends a rule with an artifact occasion to the format file of that artifact.
+  sends a rule about a project record to a general skill of the process
+  folder. That skill holds the format file of the artifact.
 - **The files are Grove's fallback.** Sometimes the absence of a craft skill
-  changes what a session writes. Grove then states the rule locally, as
+  changes what a session writes. The methodology then states the rule locally, as
   [a skill states what binds without its dependencies](../adr/a-skill-states-what-binds-without-its-dependencies.md)
   requires. The two files are that statement for `decision-records` and
   `codebase-design`.

@@ -6,8 +6,8 @@ are not a second decision log.
 
 ## Views
 
-- **Owner map** (`owners.d2`) — which file owns each new rule, and which
-  sessions open it.
+- **Owner map** (`owners.d2`) — which file owns each documentation rule,
+  after the rule move of the corpus review, and which sessions open it.
 - **Teaching placement** (`teaching-options.d2`) — where the teaching rules
   that documents and exchanges share live, and which sessions open them.
 - **Contract flow** (`contract.d2`) — who writes and who reads each part of
