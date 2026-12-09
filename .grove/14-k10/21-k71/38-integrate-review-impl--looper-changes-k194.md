@@ -5,7 +5,7 @@
 ## Goal
 
 Triage the committed review of the looper sitting's application. Apply the
-repairs needed to meet the owner's decisions, and verify the resulting text
+repairs that the owner's decisions need. Then check the resulting text
 before the later provider removal and regression screen.
 
 ## Context
@@ -26,13 +26,13 @@ before the later provider removal and regression screen.
 - Necessary repairs preserve the approved rules and their intended reach.
   Their descriptions, checklists, records and conformance entries agree.
 - Appropriate checks pass through the repository's existing Taskfile entry
-  points. The record distinguishes new verification from the producers'
-  earlier evidence.
+  points. The record distinguishes new checks from the producers' earlier
+  evidence.
 
 ## Notes
 
 This is a flat sibling immediately after the review because the later
-leaves consume these texts. The review's commit holds the findings; this
+leaves consume these texts. The review's commit holds the findings. This
 body does not make their acceptance an obligation. Optional improvements
 of inherited prose do not enlarge the application. The existing
 `screen-rerun-k190` owns the real screen runs, and this integration does not
