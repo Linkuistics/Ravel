@@ -8,9 +8,10 @@ into the leaf's current file path.
 **A handle that resolves to nothing, or to a terminal (`DONE` / `ABANDONED`)
 leaf, is a stale or hand-edited launch — not work to redo.** A terminal leaf is
 one that a session already retired as done or abandoned. Say which of the two
-cases you got, and stop. The tree has already moved past this leaf. To do it
-again would either duplicate finished work or invent work that no leaf asks
-for.
+cases you got, in a visible reply to the human. Then end the session with the
+launch prompt's force-stop command, and change nothing in the tree. The tree
+has already moved past this leaf. To do it again would either duplicate
+finished work or invent work that no leaf asks for.
 
 ## Walking the brief chain
 

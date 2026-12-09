@@ -1,6 +1,6 @@
 ---
 name: grove-planning
-description: The `planning` session kind. Given the design, it grows the tree, and it finds the smallest independently useful working increments before it cuts any leaf. Use when a grove mandate names this skill, or when running a `planning` session in a grove working tree.
+description: The skill for a Grove `planning` session. The session turns a settled design into the task tree that delivers it. It finds the smallest stages that each leave the product working before it creates any task. Use when the launch prompt names this skill, or when running a `planning` session in a Grove working tree.
 harnesses: [any]
 ---
 

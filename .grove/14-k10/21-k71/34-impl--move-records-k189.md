@@ -1,0 +1,67 @@
+# move-records-k189
+
+## Goal
+
+Finish the application of the looper sitting. Write the last approved text,
+and reconcile every record that names an old place. Then cut the review of
+the texts that the sitting worded.
+
+## Context
+
+- The notes of `looper-changes-k101`. This leaf is the last slice of that
+  leaf's flat split. Its running log maps each original completion condition
+  to its owner.
+- The running log of `looper-decisions-k100`, questions 1, 3, 5, 8 and 18 and
+  the follow-ups on names.
+- The running logs of the slices `folder-layout-k183` to
+  `engineering-skills-k188`.
+
+## Done when
+
+- The front matter of `grove/SKILL.md` takes the description of question 18,
+  in the session's approved words. The record `grove.md` describes it.
+- `docs/adr/skills-are-layered-by-subject.md` states the four communication
+  skills and their names, the process skills' names and the wider reach of
+  question 1. It drops the condition "if the sitting adopts it" from the rule
+  of question 3. The row map in the node brief agrees with it.
+- `docs/adr/project-data-has-one-naming-grammar.md` states the owner's rule
+  for names: a skill's name names the activity that the skill lets the model
+  do, as specifically as possible.
+- Rule 3 of `corpus-rules-have-one-owner` and its `artifact:` domain agree
+  with the format files that remain in the common skill.
+- The records that name the old places agree with the move. They include the
+  pack contract, `pack-membership.md`, `documentation-guidance.md`, Grove's
+  glossary, the READMEs and the records of intended semantics. The sections
+  "Where the rule move draws its boundary" of the record `grove.md` state the
+  move as done.
+- A repository-wide claim that no old place remains has a positive control
+  and a control that was seen to fail. The claim's scope is the claim, and
+  not a list of files.
+- The conformance manifests of every folder that the move touched match the
+  move. The checks of each folder and the root `check` pass.
+- As the last act of the work, this leaf cuts a `review-impl` leaf with
+  `leaf-insert` on the next sibling entry, so that the review runs before
+  `provider-evidence-removal-k177`. Its slug is `looper-changes`.
+
+## Notes
+
+- The review reads the texts that the sitting's session worded, after the
+  slices wrote them:
+  - the scope sentence of question 1
+  - the clause of question 2
+  - the rule of question 3
+  - the checklist of question 4
+  - the figure rule of question 7
+  - the passage of question 12
+  - the changed phrases of question 17
+  - the description of question 18
+  - the descriptions of the four engineering skills
+- The review body follows "The review body" in the corpus-review brief. It
+  names the handles of all eight slices under `**Reviews:**`. It gives the
+  approved texts as the contract and states the specific doubt. It gives no
+  conclusion of the producer.
+- Until `provider-evidence-removal-k177` runs, `references/retire.md` still
+  asks for the provider evidence on a review. Follow it as it stands when you
+  cut the review.
+- Leave the provider evidence alone here. Leave the sentence of question 15
+  to `configure-grove-rewrite-k180`.

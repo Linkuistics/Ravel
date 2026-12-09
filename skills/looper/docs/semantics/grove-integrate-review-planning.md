@@ -32,7 +32,7 @@ skills. It changed no rule.
 
 The skill makes an `integrate-review-planning` session sort the findings of
 one `review-planning` leaf, and apply the real ones. The description in the
-front matter says so, with the word "triage".
+front matter says so.
 
 A session applies the skill when a grove mandate names it, or when it runs an
 `integrate-review-planning` session in a grove working tree.
@@ -94,9 +94,9 @@ The design of `core-rules-move-k164` moves no text of this skill.
 
 ## Open points
 
-- The description in the front matter keeps "session kind", "triage" and "a
-  grove mandate". `proposals.md` proposes plain descriptions for the four kind
-  skills of this folder, as the other folders' sittings approved for theirs.
+- The owner approved plain descriptions for the four kind skills of this
+  folder in `looper-decisions-k100`, with the phrases that the session
+  changed. `looper-changes-k101` wrote them into the front matter.
 
 ## Pinned wording
 

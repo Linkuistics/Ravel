@@ -90,7 +90,9 @@ These constraints are non-negotiable, and the Grove skills cite them by number.
 
 1. **Artifacts, not state.** No phase file, no session log, no status file.
    The task files and the work's own outputs are the whole record.
-2. **Read, don't run.** A session bootstraps by *reading markdown*.
+2. **Read, don't run.** A session bootstraps by *reading markdown*. The
+   read-only `grove-llm` commands that find those files, `resolve` and
+   `brief-chain`, count as reading.
 3. **Suggested shape, not enforced schema.** Task files and briefs are freeform.
    The format documents suggest a shape for their bodies, and nothing enforces
    it. The names of leaves, nodes and node files follow a strict grammar, which

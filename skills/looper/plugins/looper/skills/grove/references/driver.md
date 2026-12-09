@@ -81,8 +81,10 @@ clear it with `/clear` and launch the harness again.
 The loop holds no state of its own. On every iteration, it works out its
 position from the tree again. So **restart ≡ continuation** by construction: a
 restart of the loop continues the work where it stopped. When a session crashes
-before it retires and commits its leaf, the leaf stays live. The loop selects
-that leaf again, and a new session redoes it.
+before it retires its leaf, the leaf stays live. The loop selects that leaf
+again, and a new session redoes it. A crash after the retirement and before the
+commit leaves the leaf retired but not committed. The loop does not select it
+again, although its work has no commit.
 
 A stopped loop continues when you rerun `grove` from the same working tree. No
 program wraps the terminal, and no background service runs. A plain shell

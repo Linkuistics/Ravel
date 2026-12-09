@@ -1,6 +1,6 @@
 ---
 name: grove-review-planning
-description: The `review-planning` session kind — a fresh-context, inspection-only adversarial read of one planned subtree, producing findings and no fixes. Use when a grove mandate names this skill, or when running a `review-planning` session in a grove working tree.
+description: The skill for a Grove `review-planning` session. The session reads one planned part of the task tree without the conversation that produced it, and tries to break it. It inspects without changing anything, and it reports findings without fixes. Use when the launch prompt names this skill, or when running a `review-planning` session in a Grove working tree.
 harnesses: [any]
 ---
 

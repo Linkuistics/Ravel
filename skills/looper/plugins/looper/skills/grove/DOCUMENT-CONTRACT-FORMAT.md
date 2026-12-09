@@ -185,7 +185,7 @@ A stage that meets an absent part applies its default and continues.
 | coverage inventory | the document makes no coverage claim |
 | term risks, examples policy, figure needs | each stage applies the rules of its own skill unchanged |
 | prose contract | the house style, in `references/house-style.md` |
-| format and media | the set's existing format, figures in the page's own bytes only, and the raw file as the viewing environment |
+| format and media | the set's existing format, or for a set with no document yet, the format of the repository's other documentation, else Markdown. Figures are in the page's own bytes only, and the raw file is the viewing environment |
 | reader checkpoints | none is scheduled, and no stage result is read as reader understanding |
 
 **An absent part takes the default in the table above and blocks no stage.**

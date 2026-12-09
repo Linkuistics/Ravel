@@ -32,7 +32,7 @@ skills. It changed no rule.
 The skill makes a `review-planning` session read one planned subtree
 adversarially, in a fresh context. The session inspects without changing
 anything, and it produces findings and no fixes. The description in the front
-matter says so.
+matter says so in plain words.
 
 A session applies the skill when a grove mandate names it, or when it runs a
 `review-planning` session in a grove working tree.
@@ -93,10 +93,9 @@ The design of `core-rules-move-k164` moves no text of this skill.
 
 ## Open points
 
-- The description in the front matter keeps "session kind", "a
-  fresh-context, inspection-only adversarial read" and "a grove mandate".
-  `proposals.md` proposes plain descriptions for the four kind skills of this
-  folder, as the other folders' sittings approved for theirs.
+- The owner approved plain descriptions for the four kind skills of this
+  folder in `looper-decisions-k100`, with the phrases that the session
+  changed. `looper-changes-k101` wrote them into the front matter.
 
 ## Pinned wording
 

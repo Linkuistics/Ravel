@@ -72,7 +72,9 @@ holds.
 - **Keep the seven constraints.** They are non-negotiable, and the Grove
   skills cite them by number:
   1. Artifacts, not state: no phase file, no session log, no status file.
-  2. Read, don't run: a session bootstraps by reading Markdown.
+  2. Read, don't run: a session bootstraps by reading Markdown. The
+     read-only commands `grove-llm resolve` and `grove-llm brief-chain`,
+     which find those files, count as reading.
   3. Suggested shape, not enforced schema: task files and briefs are
      freeform.
   4. Lazy and optional: a session creates an artifact only when it is worth
@@ -91,8 +93,9 @@ holds.
   node file of the leaf's own directory.
 - **Stop on a stale launch.** A handle that resolves to nothing, or to a leaf
   that is done or abandoned, is a stale or hand-edited launch. The session
-  says which of the two cases it got, and it stops. It does not redo the
-  work.
+  says which of the two cases it got, in a visible reply to the human. Then
+  it ends the session with the launch prompt's force-stop command, and it
+  changes nothing in the tree. It does not redo the work.
 - **Stop on a malformed tree.** When a tree command reports malformed names
   or levels, the session reports the refusal verbatim. It stops without an
   exit signal: it runs neither ending command of the launch prompt. The
@@ -113,9 +116,11 @@ holds.
   A step that needs judgement stays explicit. A task may call an LLM step,
   but it does not claim that the judgement is deterministic. The project's
   settled choice stands, and the session does not repeat the suggestion.
-- **Use the owner's documented environment.** On the owner's Mac, the
-  `machine-environment` skill decides the tools and the machine
-  configuration before a setup or development command. Elsewhere, the
+- **Use the owner's documented environment.** When the owner's
+  `machine-environment` skill is installed, the session uses it before a
+  setup or development command. It chooses the tools and says who owns the
+  machine's configuration. Its personal paths apply when the documented
+  local setup is present. Elsewhere, the
   environment contract of the repository and the machine's owner applies. The
   task rules of `execute.md` bind when that skill is absent.
 - **Keep delegated work visible.** The session announces the purpose of each
@@ -277,7 +282,9 @@ matters.
   launch, and the leaf stays live.
 - Grove never creates or edits the policy.
 - The loop holds no state, so a restart is a continuation. A leaf whose
-  session crashed stays live and runs again.
+  session crashed before it retired the leaf stays live and runs again. A
+  crash after the retirement and before the commit leaves the leaf retired
+  but not committed, and the loop does not select it again.
 - The two ending commands of the launch prompt end the session. Ravel ends
   and reaps the process group, and returns the result. An interruption of the
   driver comes first. Then `grove-force-stop` stops the loop, even after a
@@ -1173,8 +1180,10 @@ GitHub-flavored AsciiDoc" and "still very incomplete".
   defaults. No coverage inventory means no coverage claim. No term risks,
   examples policy or figure needs means that each stage applies its own
   rules. No prose contract means the house style. No format part means the
-  set's existing format, figures in the page's own bytes only, and the raw
-  file as the viewing environment. No reader checkpoint means that none is
+  set's existing format. A set with no document yet takes the format of the
+  repository's other documentation, else Markdown. Figures are in the page's
+  own bytes only, and the raw file is the viewing environment. No reader
+  checkpoint means that none is
   scheduled. An absent part blocks no stage.
 - **Treat a stage's required field as that stage's precondition.** A stage's
   own skill can require fields of the structure brief. That requirement is
@@ -1469,8 +1478,9 @@ decision records supports one reading.
   phrases that repeat one idea for rhythm, against three items that each add a
   fact.
 
-One observation needs the owner, and it is a proposal: the default format of
-a set that has no existing format.
+One observation needed the owner, and it was a proposal: the default format
+of a set that has no existing format. The owner approved it in
+`looper-decisions-k100`, and `looper-changes-k101` applied it.
 
 ### Where the rule move draws its boundary
 

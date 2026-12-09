@@ -5,12 +5,29 @@
 Apply the changes that the owner approved in the looper sitting. Follow the
 cleanup protocol in the corpus-review brief.
 
+This leaf is the first slice of a flat split. It applies the approved texts
+that change Grove's core skills in place, before any rule moves. Seven sibling
+leaves after it carry the rule move and the rest of the original goal. The
+running log maps each original completion condition to its owner.
+
 ## Context
 
 - The running log of the looper sitting.
 - `skills/looper/docs/semantics/proposals.md` and the records beside it.
 
 ## Done when
+
+- The approved texts of questions 9, 10, 11, 12, 14 and 17 are in Grove's
+  core skills, in the owner's approved words.
+- No rejected proposal is applied.
+- Each record of intended semantics describes the new text.
+- Each reworded pinned statement has its new row in the conformance manifest,
+  and its retired wording is in the list of removed paraphrases.
+- The folder's checks and the root `check` pass.
+- The seven sibling leaves exist before `provider-evidence-removal-k177`, and
+  each original completion condition below has an owner.
+
+The original completion conditions, which the split keeps:
 
 - Each approved change is applied, in the owner's text where the owner
   changed it.
@@ -141,3 +158,79 @@ cleanup protocol in the corpus-review brief.
 - As the last act of the work, cut a `review-impl` of these texts with
   `leaf-insert` on the next sibling entry, so that the review runs before
   `provider-evidence-removal-k177`.
+
+## Decisions (running log)
+
+**The leaf splits flat into eight slices.** This is the session's judgement.
+The work moves 79 rows into three folders and creates eleven general skills.
+It also renames a folder and files that Grove's code reads, and it extends
+the conformance runner. That does not fit one session.
+
+The slices share this node's purpose and context, so they are sibling leaves,
+not a child node. Each leaves the checks passing. The order follows the
+dependencies:
+
+1. `looper-changes-k101`, this leaf: the approved texts that change Grove's
+   core skills in place.
+2. `folder-layout-k183`: the renamed communication folder, the empty process
+   folder and the lower-case names of the files that stay.
+3. `general-skill-conformance-k184`: the runner for general skills, with the
+   four controls.
+4. `documents-and-figures-k186`: `drawing-figures` and `writing-documents`.
+5. `person-skills-k185`: `communicating-clearly` and
+   `asking-a-person-to-decide`.
+6. `process-skills-k187`: the three process skills.
+7. `engineering-skills-k188`: the four engineering skills.
+8. `move-records-k189`: question 18, the decision records, the remaining
+   records and the cut of the review.
+
+**The documents slice comes before the person slice.** This is the
+session's judgement. `communicating-clearly` points to the house style and
+the teaching rules, which `writing-documents` receives. So the session
+swapped the two positions after it inserted them. The rule of question 7
+names `communicating-clearly`, so it goes with the person slice.
+
+**Each original completion condition has an owner.** This is the session's
+record of the split.
+
+- The approved changes: this leaf for questions 9, 10, 11, 12, 14 and 17.
+  `person-skills-k185` takes questions 1 to 4 and 7, and `move-records-k189`
+  takes question 18. Question 13 belongs to `provider-evidence-removal-k177`,
+  and questions 15 and 16 belong to `configure-grove-rewrite-k180`.
+- No rejected proposal, the records of intended semantics, the pinned rows
+  and the checks: each slice for its own changes.
+- The move and the loads: the four move slices. The manifests of every
+  touched folder: each move slice, and `move-records-k189` checks the whole.
+- The runner and its four controls: `general-skill-conformance-k184`.
+- The cut of `screen-rerun`: `documents-and-figures-k186`, which changes the
+  text of `grove-draft`.
+- The cut of the review: `move-records-k189`, as its last act.
+
+**Question 18 waits for the last slice.** This is the session's judgement.
+The approved description names only the formats of a task file and a brief.
+Five other format files stay in the common skill until the move slices move
+them. So the description would be false until then.
+
+**Question 10 is applied in place before its rule moves.** This is the
+session's judgement. The node brief says that the move carries the converted
+text. So `engineering-skills-k188` moves the approved sentence with its rule.
+
+**No pinned phrase changed in this slice.** This is the session's
+measurement. The texts of questions 9, 10, 12 and 14 keep the phrases of
+`stale-launch-stops`, `reusable-development-tasks`,
+`restart-equals-continuation` and `contract-absent-parts-default`. The
+binding sentence of the `machine-environment` entry in
+`plugin_fallback.rs` stays in `references/execute.md`. No row pins a
+description or the second constraint. So neither manifest nor list of
+removed paraphrases changes.
+
+**The check of the tree against the root brief finds no signal.** This is
+the session's reading. Each new leaf carries out an owner's decision that
+the original leaf already held. Each serves the root brief's corpus review.
+The split adds no review cycle, and the one review stays at the end.
+
+**The checks pass.** This is the session's measurement. The looper folder's
+`task check` passed, with 163 controls passed and none failed. The root
+`task check` exited 0 after every edit to the skill files. During that run
+the session edited only the records under `skills/looper/docs/semantics/` and
+the task tree. No check reads either.

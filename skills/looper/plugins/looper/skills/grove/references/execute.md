@@ -1,9 +1,10 @@
 ## Reusable development tasks
 
 Use the repository and machine owner's documented environment to invoke
-reusable tasks. On Antony's Mac, use the `machine-environment` skill for tool
-selection and machine configuration ownership before setup or development
-commands. Its personal paths apply when the documented local setup is present.
+reusable tasks. When the owner's `machine-environment` skill is installed, use
+it before setup or development commands. It chooses the tools and says who
+owns the machine's configuration. Its personal paths apply when the documented
+local setup is present.
 Elsewhere, follow the repository and machine owner's environment contract. The
 local task and environment rules below bind when the skill is absent.
 

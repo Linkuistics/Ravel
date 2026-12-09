@@ -236,9 +236,9 @@ The design of `core-rules-move-k164` moves no text of this skill.
 
 ## Open points
 
-- The description in the front matter keeps "session kind", "sentinel" and
-  "a grove mandate". `proposals.md` proposes plain descriptions for the four
-  kind skills of this folder.
+- The owner approved plain descriptions for the four kind skills of this
+  folder in `looper-decisions-k100`, with the phrases that the session
+  changed. `looper-changes-k101` wrote them into the front matter.
 
 ## Pinned wording
 

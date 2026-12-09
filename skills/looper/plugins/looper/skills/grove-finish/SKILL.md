@@ -1,6 +1,6 @@
 ---
 name: grove-finish
-description: The `finish` session kind, the driver-owned sentinel that tears down the whole grove. It proposes the complete finish cycle, waits for explicit human confirmation, promotes, tears down and ends on the row that matches. Use when a grove mandate names this skill, or when running a `finish` session in a grove working tree.
+description: The skill for a Grove `finish` session, which ends a Grove workstream. The session proposes to keep what should outlive the workstream and to delete its task tree. It waits for the human's explicit confirmation, does both, and ends in the way that matches what it did. Use when the launch prompt names this skill, or when running a `finish` session in a Grove working tree.
 harnesses: [any]
 ---
 
