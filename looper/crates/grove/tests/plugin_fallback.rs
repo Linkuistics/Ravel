@@ -22,6 +22,14 @@
 //! The sweep now finds each code span followed by the word "skill" and keeps
 //! the names that core does not ship.
 //!
+//! **A general skill that core loads is a dependency, not a citation.** The
+//! record `docs/adr/skills-are-layered-by-subject.md` puts the rules on
+//! documents, figures, a person, the records and the working practices in the
+//! general skills of three folders. Core directs a load of each one that it
+//! needs, and that load is required, as the load of the common skill is. So
+//! the sweep also drops each general skill that core loads. A general skill
+//! that core only names stays a citation.
+//!
 //! **The registry below is the audit, and the sweep is what keeps it honest.**
 //! [`CITATIONS`] names every citation site with the wording that discharges it;
 //! [`the_citation_registry_is_exhaustive_over_the_corpus`] sweeps the shipped
@@ -99,6 +107,63 @@ fn shipped_skills() -> BTreeSet<String> {
                 .into_owned()
         })
         .collect()
+}
+
+/// The general folders of the Ravel repository: each holds general skills in
+/// its craft directory. `docs/adr/skills-are-layered-by-subject.md` names them.
+const GENERAL_FOLDERS: &[&str] = &["communication", "process", "engineering"];
+
+/// The skills of the craft directories of the [`GENERAL_FOLDERS`].
+fn general_skills() -> BTreeSet<String> {
+    let ravel_skills = support::core_source_dir()
+        .join("../../..")
+        .canonicalize()
+        .expect("the Ravel repository's skills directory must exist");
+    let mut out = BTreeSet::new();
+    for folder in GENERAL_FOLDERS {
+        let craft = ravel_skills
+            .join(folder)
+            .join("plugins")
+            .join(folder)
+            .join("craft");
+        for entry in std::fs::read_dir(&craft)
+            .unwrap_or_else(|error| panic!("{} must be readable: {error}", craft.display()))
+        {
+            let path = entry.expect("a readable directory entry").path();
+            if path.join("SKILL.md").is_file() {
+                out.insert(
+                    path.file_name()
+                        .expect("a skill directory has a name")
+                        .to_string_lossy()
+                        .into_owned(),
+                );
+            }
+        }
+    }
+    assert!(
+        out.contains("writing-documents"),
+        "the general folders must hold `writing-documents` — a mis-scoped walk \
+         finds no general skill: {out:?}"
+    );
+    out
+}
+
+/// The names that are no citation: core's own skills, and each general skill
+/// that core directs a load of ("load the `<name>` skill"). The layering record
+/// makes such a load a required dependency, as the load of the common skill
+/// is, so no sentence states what binds without it. A general skill that core
+/// names without a load stays a citation, as `technical-communication` does.
+fn required_skills(corpus: &BTreeMap<String, String>) -> BTreeSet<String> {
+    let general = general_skills();
+    let mut out = shipped_skills();
+    for text in corpus.values() {
+        for name in &general {
+            if text.contains(&format!("load the `{name}` skill")) {
+                out.insert(name.clone());
+            }
+        }
+    }
+    out
 }
 
 fn collect(root: &Path, dir: &PathBuf, out: &mut BTreeMap<String, String>) {
@@ -289,7 +354,8 @@ fn every_plugin_citation_states_what_binds_without_it() {
 /// binding sentence fails here.
 #[test]
 fn the_citation_registry_is_exhaustive_over_the_corpus() {
-    let found = citation_pairs(&corpus(), &shipped_skills());
+    let corpus = corpus();
+    let found = citation_pairs(&corpus, &required_skills(&corpus));
     let audited: BTreeSet<(String, String)> = CITATIONS
         .iter()
         .map(|citation| (citation.file.to_owned(), citation.skill.to_owned()))
@@ -308,6 +374,31 @@ fn the_citation_registry_is_exhaustive_over_the_corpus() {
         found.len(),
         13,
         "the shipped skill set carries thirteen audited citations across eight files: {found:?}"
+    );
+}
+
+/// Controls on the required general skills: a general skill that core loads is
+/// no citation, and the same skill named without a load is one.
+#[test]
+fn only_a_loaded_general_skill_is_no_citation() {
+    let loaded = BTreeMap::from([(
+        "grove/SKILL.md".to_owned(),
+        marked("Then load the `writing-documents` skill."),
+    )]);
+    let required = required_skills(&loaded);
+    assert!(
+        citation_pairs(&loaded, &required).is_empty(),
+        "a general skill that core loads must be no citation"
+    );
+
+    let named = BTreeMap::from([(
+        "grove/SKILL.md".to_owned(),
+        marked("The rules are in the `writing-documents` skill."),
+    )]);
+    assert_eq!(
+        citation_pairs(&named, &required_skills(&named)),
+        BTreeSet::from([("grove/SKILL.md".to_owned(), "writing-documents".to_owned())]),
+        "a general skill that core names without a load must stay a citation"
     );
 }
 

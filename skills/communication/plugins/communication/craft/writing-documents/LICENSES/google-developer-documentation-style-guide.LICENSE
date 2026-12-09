@@ -1,0 +1,12 @@
+Google developer documentation style guide
+https://developers.google.com/style
+
+Content of the guide is licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0), by Google LLC.
+Licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Use in the writing-documents skill: references/house-style.md restates, in
+its own words, several points of the guide as it stood on 2026-09-30. Grove
+adapted those points, added points of its own, and departs from the guide on
+code blocks. The file moved from Grove's common skill to this skill. Google
+does not endorse Grove, this skill or their use of the guide.

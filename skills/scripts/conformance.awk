@@ -661,12 +661,23 @@ function check_row(p, rule, owner, class, load, phrase,   owners, n, k, o, s, sh
 
   # The Grove half of a general row. An alone run cannot see a kind of another
   # folder, so the row is not checked unless the folder ships each bound kind.
-  # A run of core reads every folder that a kind can come from, so a general
-  # row that binds no kind there is a rule that no Grove kind reaches.
+  # A run that is not alone fails a general row whose trigger binds no kind,
+  # because no Grove kind reaches the rule. A listed kind can come from a pack
+  # that the run lacks, so that case is not checked, below.
   unseen = general && mode == "alone" && !every_kind_shipped(load)
   if (unseen) {
     grove_unchecked++
     note("not checked: the Grove half of " rule ", whose predicate `" load "` can bind a kind that " pack_label[p] " does not ship")
+  }
+  # A run that is not alone can still lack the pack of a listed kind, such as
+  # the requirements pack in the run of core. A predicate that lists its kinds
+  # and binds none of them is then not checked, as in an alone run. A trigger
+  # binds every kind whose path holds its file, so a trigger that binds none
+  # names a file on no kind's path, and it still fails.
+  if (nb == 0 && general && mode != "alone" && !unseen && load ~ /^static\(\{.*\}\)$/) {
+    grove_unchecked++
+    note("not checked: the Grove half of " rule ", whose predicate `" load "` lists only kinds that no folder of the run ships")
+    return
   }
   if (nb == 0) {
     if (general && mode != "alone") {

@@ -14,7 +14,7 @@ part of this record. Each part covers a set of files of the skill.
 | The loop | `SKILL.md`, `references/bootstrap.md`, `references/driver.md` and `references/execute.md` | `spine-loop-k95` |
 | The growth of the tree | `references/decompose.md`, `references/retire.md` and `references/commit.md` | `spine-growth-k96` |
 | The formats | `ADR-FORMAT.md`, `brief-format.md`, `CONTEXT-FORMAT.md`, `SPEC-FORMAT.md` and `task-format.md` | `spine-formats-k97` |
-| The documents | `DOCUMENT-CONTRACT-FORMAT.md`, `FIGURE-FORMAT.md`, `references/house-style.md`, `references/documentation-toolchain.md`, `references/grove.md`, `references/review.md` and `references/integrate-review.md` | `spine-documents-k98` |
+| The documents | `references/grove.md`, `references/review.md` and `references/integrate-review.md`. The cleanup also covered `DOCUMENT-CONTRACT-FORMAT.md`, `FIGURE-FORMAT.md`, `references/house-style.md` and `references/documentation-toolchain.md`, which moved out | `spine-documents-k98` |
 
 ## Sources
 
@@ -183,9 +183,13 @@ holds.
   - An agreement point is a spec or a decision that meets the bar of an ADR.
     There the session asks the human to restate the decision in their own
     words. It records the restatement beside the human's answer.
-  - A view drawn for the exchange meets `FIGURE-FORMAT.md`. The prose follows
-    the points of the house style wherever their form occurs.
-  - The prose follows the teaching rules, with the human as the reader.
+  - The session loads the general skill `writing-documents` before the
+    exchange. A view drawn for the exchange meets the figure rules of the
+    general skill `drawing-figures`, which the skill of each such kind
+    loads. The prose follows the points of the house style wherever their
+    form occurs.
+  - The prose follows the teaching rules of `writing-documents`, with the
+    human as the reader.
   - The session keeps a name that the human used for an entity, even when
     the human has not shown that they know what it names. Where the project
     uses that name for another entity, the question says which one it means.
@@ -197,43 +201,12 @@ holds.
   - The rules reach every part that the human decides from. That is the
     message, the question's header, each option's label and description, and
     the text of any view drawn for it.
-- **Apply the teaching rules** in `draft`, `copy-edit` and the exchange of a
-  `requirements` or `design` session. Each rule binds within the stage's
-  charter, and a rule marked for one editorial stage binds that stage alone.
-  The mark does not remove the rule from an exchange. `draft` writes what the
-  text teaches. `copy-edit` repairs how the sentences carry that teaching,
-  and it sends missing teaching back to `draft`. The rules are these:
-  - Teach the subject model and the reader's task before the notation,
-    identifiers or codes that express them.
-  - Before an abstract label, establish who acts, on what, with what
-    consequence, and whose viewpoint a relative term takes. After any
-    passage, the reader can say who acts, what they do and what follows. A
-    synonym for an abstract noun does not close that gap.
-  - Explain the referents, relationships, conditions and consequences that
-    this reader cannot infer, in an example as in running text. Each
-    sentence adds meaning that the reader needs, and none narrates what the
-    reader already read. The need sets the length, and a length limit yields
-    to it. Removing narration never compresses an unfamiliar concept back
-    into jargon.
-  - Teach a distinction or a choice by setting the cases side by side,
-    stating the principle that separates them and naming where the
-    comparison breaks. An analogy states its basis and where it fails.
-  - Text read together uses one name for one entity. A use that collides
-    with a declared term risk is flagged.
-  - `draft` alone: establish the domain before comparing alternatives. Keep
-    the subject, producer and consumer roles apart. Keep what the problem
-    requires apart from what the design chose, with its costs and
-    alternatives. A list of examples implies no property that the list does
-    not establish.
-  - `draft` alone: every normative statement traces to its rule, and a
-    rejected form names the rule that rejects it. An ambiguity in the
-    subject is recorded, not resolved in silence. Added teaching keeps the
-    normative force and the exact restrictions.
-  - `draft` alone: invent no observation. An expected observation is
-    checkable by inspection, and no output appears that no tool produced.
-  - `copy-edit` alone: headings and openings name the subject, its operation
-    and its conditions positively. Every exact prohibition and rejection
-    condition stays recoverable from its rule.
+- **Reach the teaching rules through `writing-documents`.** The rules that
+  teach a reader moved to that general skill, in
+  `references/teaching-the-reader.md`.
+  `skills/communication/docs/semantics/writing-documents.md` states them. The
+  exchange section loads the skill, and so do the skills of the editorial
+  stages.
 - **Communicate with the human in connected, explanatory prose.** The reply
   opens with the outcome or the question. It explains what the session tried
   and what it means, and it introduces each technical term in plain words.
@@ -322,7 +295,10 @@ files hold them.
   a human" moves too: the three parts of a handback. So does the section "The
   exchange in a requirements or design session". After the move, the common
   skill directs a load of that skill for every session.
-- **Moves to the skill for documents:** the section "Teaching the reader".
+- **Moved to `writing-documents`:** the section "Teaching the reader". It is
+  that skill's `references/teaching-the-reader.md` since
+  `documents-and-figures-k186`. The exchange section now directs the load of
+  `writing-documents`, and it names `drawing-figures` for a view.
 - **Stays in `execute.md`:** the handoff that keeps a blocked leaf live while
   required input is unanswered.
 - **Stays for the sitting:** the reusable development tasks, the rules for
@@ -1065,11 +1041,17 @@ files lost. The kind table keeps its four columns, which a test reads.
 
 ## The documents
 
-The documents part covers seven files. `DOCUMENT-CONTRACT-FORMAT.md` states
-what a document promises its reader, and `FIGURE-FORMAT.md` states what a
-figure promises. `references/house-style.md` is the default rules for the
-words of a document set. `references/documentation-toolchain.md` holds dated
-facts about formats, renderers and viewers. `references/grove.md` says where
+The documents part covered seven files. Four of them moved to two general
+skills of the communication folder in `documents-and-figures-k186`.
+`DOCUMENT-CONTRACT-FORMAT.md`, `references/house-style.md` and
+`references/documentation-toolchain.md` went to `writing-documents`, and
+`FIGURE-FORMAT.md` went to `drawing-figures`. The records
+`skills/communication/docs/semantics/writing-documents.md` and
+`drawing-figures.md` state their rules now. This part keeps the readings and
+names that the cleanup settled for them, and it states the Grove parts that
+stayed.
+
+Three files remain. `references/grove.md` says where
 durable results go, what holds when a grove changes Grove, and what binds
 without a cited craft skill. `references/review.md` and
 `references/integrate-review.md` are the family files of the five review
@@ -1077,19 +1059,10 @@ kinds and the five integration kinds.
 
 ### Purpose and when each file applies
 
-A session reads `DOCUMENT-CONTRACT-FORMAT.md` when it writes or reads a
-document contract. The authors are `requirements`, `design` and `planning`
-sessions. The four editorial stages, `draft`, `copy-edit`, `art` and `proof`,
-read the parts that their own skills name. A session reads
-`references/house-style.md` when a set takes the house style, or when the walk
-of prose contracts reaches it. It reads `references/documentation-toolchain.md`
-when it chooses or checks a format, a renderer or a viewing route.
-
-`art`, `proof`, `requirements` and `design` read `FIGURE-FORMAT.md`. `art`
-reads it for each figure that it draws or keeps, and `proof` when it checks
-figures. A `design` session reads it for its views. A `requirements` or
-`design` session reads it for a view that it draws in an exchange with the
-human.
+The common skill loads `writing-documents` when a session writes or reads a
+document contract, by its register line. `references/decompose.md` loads it
+when a session cuts a document's task. `grove-art`, `grove-proof`,
+`grove-design` and `grove-requirements` load `drawing-figures`.
 
 A session reads `references/grove.md` when it decides where a durable artifact
 belongs, and when a rule cites a craft skill. Its middle section applies when
@@ -1098,192 +1071,22 @@ because its own skill names that file: each `review-*` kind reads
 `references/review.md`, and each `integrate-review-*` kind reads
 `references/integrate-review.md`.
 
-Two files adapt upstream text, and each keeps its provenance comment:
+The three files adapt no upstream.
 
-- `FIGURE-FORMAT.md` adapts the levels of the C4 model by Simon Brown,
-  <https://c4model.com>, under CC BY 4.0. `LICENSES/c4-model.LICENSE` holds
-  the notice.
-- `references/house-style.md` adapts several points of Google's developer
-  documentation style guide, <https://developers.google.com/style>, as
-  checked on 2026-09-30, under CC BY 4.0.
-  `LICENSES/google-developer-documentation-style-guide.LICENSE` holds the
-  notice. The cleanup changed "restated" to "adapted" in the comment.
+### What the agent must do: the tasks of a document
 
-The other five files adapt no upstream. `references/documentation-toolchain.md`
-quotes two short phrases of its sources: "There is no such thing as
-GitHub-flavored AsciiDoc" and "still very incomplete".
-
-### What the agent must do: document contracts
-
-- **Treat the contract as the record of the decisions that the text serves.**
-  It names the reader, the structure, the prose rules and the format. An
-  author writes it before the first editorial stage runs. No stage invents a fact
-  that the contract omits.
-- **Declare the contract by path from the leaf body or the node brief.** A
-  part may be its own file, shared across a document set. A set is the
-  documents that share a format and prose rules. The structure brief belongs
-  to one document. The prose contract and the format part usually belong to
-  the set. A reader checkpoint can belong to either.
-- **Leave the substantive structure decisions to the human.** The authoring
-  session records the human's own words and the locations that the human
-  identifies, not a paraphrase. It may propose a plan, ask and show the
-  consequences of each option. It chooses no reader, section plan, emphasis
-  or exclusion for the human.
-- **State the reader outcome in the structure brief.** The outcome is what the
-  reader can find, understand and do. A readability score, a grade level or a
-  length limit is not an outcome, and it gates nothing.
-- **Give the structure brief its fields.** They are the expertise per domain
-  and representation, with what needs no teaching. They are also the intended
-  domain, apart from what motivated the document. The section plan comes in
-  conceptual order, model before notation, with the purpose of each page.
-  The entry routes, the emphasis and exclusions, and the term risks follow.
-  A coverage inventory comes from the subject itself, when the document
-  claims coverage. The examples policy and the figure needs are stated as the
-  reader's questions and levels, never as counts.
-- **Give the prose contract its fields.** It names its base and its
-  exceptions, its keyword convention, its term list, its code typography and
-  its example labels. It states how a reader tells normative text from an
-  aid. A layout convention, when the contract states one, governs the
-  headings, lists and tables that a stage adds.
-- **Resolve each point of prose by the walk.** A set with no prose contract
-  takes the house style. A contract names one base or none, and none means
-  the house style. The walk goes from the set's contract, follows each base
-  and ends at the house style. The first contract on the walk that states a
-  point governs it. A style guide on the walk has the house style as its
-  base. Where the guide settles a point otherwise than the house style, the
-  guide governs the whole point. Each other point comes from the house
-  style.
-- **End the walk at a break, and record the break once.** The walk cannot
-  follow a path that names no file, resolved from the file that names it. It
-  also cannot follow a file that it has already met, the set's own contract
-  included. Then the
-  house style governs each point still open. The session records the break
-  once in its running log, and the break blocks no stage.
-- **Read a style guide for what it states itself.** The walk does not follow
-  the guides that it defers to. A guide that the session cannot consult is
-  still the base. The session applies what it can establish of the guide,
-  and it records what it could not check.
-- **Choose the format per document set, with the human.** The session weighs
-  reader tasks, publishing targets, source readability, accessibility,
-  cross-reference checking, reuse, generation and tool cost. Before a choice
-  in the format part turns on a dated capability fact, it rechecks the fact
-  and cites it with its date.
-- **Name the media and the environments in the format part.** The part names
-  the admitted figure media and renderers with pinned versions, any
-  generation step, and the viewing environments that readers use.
+- **Load `writing-documents` for a document's task.** The section "The tasks
+  of a document" in `references/decompose.md` directs the load when a session
+  cuts a leaf that writes a document.
+- **Name the contract's path in the task.** The leaf body or the node brief of
+  a document's task names the path of the document's contract. A part that a
+  set shares is a file of its own, which each contract of the set names.
 - **Cut a reader checkpoint as a `requirements` leaf after `proof`.** The
   session that cuts the document's leaf cuts it, one leaf for each declared
-  checkpoint. The editorial stages still arrive one at a time, each cut by the
-  stage before it. The checkpoint runs outside the four stages, and it creates no
-  kind. The `requirements` skill holds its procedure, and it reaches that
-  procedure only in such a leaf. No stage result is read as reader
-  understanding.
-- **Apply the default of an absent part, and continue.** The table gives the
-  defaults. No coverage inventory means no coverage claim. No term risks,
-  examples policy or figure needs means that each stage applies its own
-  rules. No prose contract means the house style. No format part means the
-  set's existing format. A set with no document yet takes the format of the
-  repository's other documentation, else Markdown. Figures are in the page's
-  own bytes only, and the raw file is the viewing environment. No reader
-  checkpoint means that none is
-  scheduled. An absent part blocks no stage.
-- **Treat a stage's required field as that stage's precondition.** A stage's
-  own skill can require fields of the structure brief. That requirement is
-  not a default of this file.
-
-### What the agent must do: figures
-
-- **Keep notation, model and renderer apart.** The notation gives symbols
-  their meaning, the model is the subject, and the renderer draws.
-- **Choose the view by the reader's question and level.** The levels are
-  model, structure, sequence, state, timing, grammar or a concrete snippet.
-  Before a renderer choice turns on a dated capability fact, the session
-  rechecks the fact and cites it with its date.
-- **Run from context to detail through only the levels that add value.** C4
-  serves where the subject is a software system or an ecosystem, and other
-  views serve below it. A page links back to an overview where that orients
-  the reader, and it does not repeat the overview on every page.
-- **Make the figure state its scope and its entry.** The title states the
-  figure's type and scope, and the figure says what it omits. It has an
-  identifiable reading entry. Labels sit on the elements that they name. Each
-  one-way arrow carries a specific verb, on the arrow or through a line style
-  that the key names.
-- **Make each convention identifiable.** Each symbol, colour, line style or
-  abbreviation that the figure chooses is identifiable on or beside it. The
-  declared reader decides whether the figure teaches the notation itself.
-  Colour never carries meaning alone.
-- **Keep one visual vocabulary per set.** A set keeps one symbol and colour
-  per concept, the prose's names and one legend convention. It adds a diagram
-  kind only when the question changes, and no decoration without meaning.
-- **Make the information reachable in text.** Prose, an equivalent textual
-  form such as the grammar, and a text alternative reach it. They do not
-  narrate notation that a fluent reader reads.
-- **Place a figure where its question is asked.** A semantic relationship sits
-  with its explanation. A lookup view sits at its lookup destination, with
-  links from elsewhere.
-- **Check a figure against its formal source.** A figure drawn from a grammar,
-  a schema or a model is checked against it. What the notation cannot show is
-  stated beside the figure, with links to the rules.
-- **Commit a tool-rendered figure with its source.** The editable source and
-  the tool-generated SVG go in together, with the tool version, the layout
-  settings and the regeneration command recorded. A repeatable recipe checks
-  regeneration. Drift after a tool upgrade is regenerated and reviewed. A
-  figure in the page's own bytes is its own source, and a contract that admits
-  only the page's own bytes never fires this rule.
-- **Keep three results apart.** Agreement of source and SVG, inspection in the
-  declared environment and reader understanding are separate results. None
-  stands in for another.
-- **Sketch simply in a live exchange.** A `requirements` or `design` exchange
-  sketches in the simplest dialect that answers the question. The content
-  rules bind the sketch, and the delivery rule binds once someone commits it.
-  A session that keeps an agreed exchange view commits its SVG export under
-  that rule. A sketch that nobody commits keeps its live rendering.
-
-### What the agent must do: the house style and the dated facts
-
-- **Apply the house style's points as a closed list.** The house style follows
-  Google's guide on the points that it names and on no others. A Google rule
-  that the list does not name, such as US spelling, does not reach a set. A
-  set that wants the whole guide names it as its base.
-- **Apply each point of sentences and words.** The first word of a task
-  heading is a bare infinitive. A complete sentence introduces a procedure, or nothing
-  does when the heading says what it does. The register is plain written
-  prose in a conversational tone, with no slang, idiom or joke. No length
-  target applies. A procedure step puts what the reader needs first before
-  the action, and the result after it. The step's first sentence states its
-  action in the imperative mood, and running text is indicative. Neither
-  rule of mood applies to a normative sentence. A demonstrative takes a noun where its
-  referent could be unclear. The voice is active where the actor matters.
-  Headings, list items and paragraph openings put their information first.
-- **Apply the points on keywords, terms, code and examples.** A set that uses
-  capitalised keywords states once that they carry their BCP 14 meaning, and
-  that only the capitalised forms do. Lowercase "should" stays out of
-  normative sentences. The term list is the
-  glossary with the term risks, and a glossary term is linked at its first
-  use on each page. Code font marks identifiers, commands, file names, paths
-  and literal values. A code block is fenced, and tagged with its language
-  when it has one. The first words of an example
-  label are "Complete example" or "Fragment", and a fragment's label says what it
-  omits.
-- **Avoid stock phrasing.** The text has no filler opener or closer, no
-  signpost that repeats its heading and no closing restatement. It has no
-  hedge without a condition, no inflated word and no reflexive list of three.
-- **Apply the layout points.** The headings of the section plan stand. A
-  further heading level needs at least two subsections. A paragraph carries
-  one idea. Parallel items form a list, and items compared on the same
-  attributes form a table. Bold marks only a run-in label or a term at its
-  definition. In a reference or definition document, an aid beside normative
-  text is set apart and labelled. In Markdown it is a blockquote that opens
-  with its label, each line carries `>`, and a blank line closes it. The aid
-  is not normative, and a restatement links to its rule.
-- **Under Google's guide, let Google govern code.** When a set names Google's
-  guide as its base, every point applies except **Code**. Google indents
-  Markdown code blocks by four spaces, so its version governs that point.
-- **Treat the toolchain file as facts, not rules.** It holds dated facts, with
-  their sources and a few example recipes. It states no rule and no
-  recommendation. Each fact was checked on 2026-09-30 unless it says
-  otherwise. Before a choice turns on a fact, the session rechecks it and
-  cites it with its date.
+  checkpoint. The editorial stages still arrive one at a time, each cut by
+  the stage before it. The checkpoint runs outside the four stages, and it
+  creates no kind. The `requirements` skill holds its procedure, and it
+  reaches that procedure only in such a leaf.
 
 ### What the agent must do: durable records, Grove itself and craft skills
 
@@ -1368,22 +1171,7 @@ GitHub-flavored AsciiDoc" and "still very incomplete".
 
 ### What the documents part forbids
 
-- No stage invents a fact that the document contract omits.
-- The authoring session decides no substantive structure for the human, and
-  it records no paraphrase in place of the human's words.
-- No readability score, grade level or length limit is a reader outcome or a
-  gate.
-- No absent part and no recorded break of the walk blocks a stage.
-- The walk follows no guide that a style guide defers to.
-- No stage result counts as reader understanding, and a reader checkpoint
-  creates no kind.
-- Colour never carries meaning alone, and a set adds no decoration without
-  meaning.
-- No result among source agreement, inspection and reader understanding stands
-  in for another.
-- No Google rule outside the house style's list reaches a set. Lowercase
-  "should" stays out of normative sentences.
-- The toolchain file states no rule and no recommendation.
+- A reader checkpoint creates no kind.
 - No session checks work on Grove by expecting the next session in the same
   loop to behave differently.
 - A review runs no test, build, lint or format command. It edits no production
@@ -1395,24 +1183,16 @@ GitHub-flavored AsciiDoc" and "still very incomplete".
 
 ### What the documents part leaves the agent free to do
 
-- A contract part may be its own file, shared across a set.
-- The authoring session may propose a plan, ask questions and show the
-  consequences of each option.
-- A prose contract may name one base, or none.
-- The session applies what it can establish of a guide that it cannot
-  consult.
-- A figure teaches its notation as the declared reader needs.
-- A line style that the key names may carry a verb that many arrows share.
-- A sketch in a live exchange may use a simpler dialect than the document's
-  figures. A sketch that nobody commits needs no SVG.
-- A set may name Google's whole guide, or another guide, as its base.
 - An integration may reject a finding as noise. Optional improvements may go
   to a later grove or a backlog.
 
 ### Readings that the cleanup settled
 
 The observations of the reviews `spine-loop-k166`, `spine-growth-k168` and
-`spine-formats-k170` raised each of these points. In each case a file of the
+`spine-formats-k170` raised each of these points. Most of them concern the
+four files that later moved to `writing-documents` and `drawing-figures`.
+They stay here as the record of the cleanup, and they still hold for the
+moved text. In each case a file of the
 skill, the design `looper/docs/specs/documentation-guidance.md` or one of its
 decision records supports one reading.
 
@@ -1488,22 +1268,23 @@ of a set that has no existing format. The owner approved it in
 
 The design `core-rules-move-k94` and the decision record
 `docs/adr/skills-are-layered-by-subject.md` settle this boundary, and the node
-brief maps each row. The application `looper-changes-k101` applies it. Until
-then, these files hold every rule above.
+brief maps each row. `documents-and-figures-k186` applied the four moves to
+the skills for documents and figures. The rest waits for the other slices of
+`looper-changes-k101`.
 
-- **Moves to the skill for documents:** `references/house-style.md`, whole.
+- **Moved to `writing-documents`:** `references/house-style.md`, whole.
   Its 15 rows move their trigger to the documents skill's contract file.
   Grove's examples and the name "Grove's default prose contract" become
   neutral.
-- **Moves to the skill for documents:** `DOCUMENT-CONTRACT-FORMAT.md`, with an
+- **Moved to `writing-documents`:** `DOCUMENT-CONTRACT-FORMAT.md`, with an
   unchanged load predicate. The words for the stages become words for the
   editorial work. "Its running log" becomes the place where the work records
   its decisions. Two Grove operations stay in `references/decompose.md`. One is
   the leaf body or node brief that declares a contract. The other is the cut
   of a `requirements` leaf after `proof` for a reader checkpoint.
-- **Moves to the skill for documents:** `references/documentation-toolchain.md`,
+- **Moved to `writing-documents`:** `references/documentation-toolchain.md`,
   whole.
-- **Moves to the skill for figures:** `FIGURE-FORMAT.md`, with an unchanged
+- **Moved to `drawing-figures`:** `FIGURE-FORMAT.md`, with an unchanged
   load predicate. Its scope sentence names no kind. `grove-art`, `grove-proof`,
   `grove-design` and `grove-requirements` load the figures skill. In
   `sketch-clauses`, "a live requirements or design exchange" becomes a live
@@ -1552,6 +1333,10 @@ then, these files hold every rule above.
 | "declared series obligations" | "the obligations of a declared pass series", with what a pass series is | `references/integrate-review.md` |
 | "its own charter" and "a leaf chartered to apply findings" | "its own task" and "a leaf whose task is to apply findings" | `references/integrate-review.md` |
 
+The rows that name a moved file record the cleanup. The move then gave each
+moved file a lower-case name, and the records of the two new skills list
+those changes.
+
 The cleanup removed one passage of design history from `references/grove.md`:
 Grove once carried the methodology inside its binary and reported the pairing.
 The rule that follows from it stays: nothing reports a difference, so the
@@ -1573,8 +1358,9 @@ sketch rule. The text now says which rules the content clauses are.
 
 ### Pinned wording
 
-Every phrase that a row of `rules.tsv` pins in these files still matches, and
-no row changed. Each fragment that `skills/scripts/conformance.test.sh` drops
+At the cleanup, every phrase that a row of `rules.tsv` pinned in these files
+still matched, and no row changed. The move later took the 45 rows of the
+four moved files to the communication manifest. Each fragment that `skills/scripts/conformance.test.sh` drops
 by line is still on one line of its file. The citations that
 `plugin_fallback.rs` pins in `references/grove.md` and `references/review.md`
 are unchanged, with their case and their markup. Each file keeps every file

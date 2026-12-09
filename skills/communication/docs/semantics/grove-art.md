@@ -24,9 +24,11 @@ four stages share.
 - **Changes before this cleanup.** The move from `packs/` to `skills/`
   renamed the file, and it changed no byte. Then `editorial-skills-k77`
   converted the text by the writing rules, in its own commit.
-- **Dependencies.** The skill loads the `grove` skill and then the
-  `editorial-family` skill. It cites the figure contract,
-  `FIGURE-FORMAT.md`, a file of the `grove` skill.
+- **Dependencies.** The skill loads the `grove` skill, then the
+  `editorial-family` skill and then the general skill `drawing-figures`. It
+  cites the figure contract, `figure-format.md`, a file of `drawing-figures`.
+  `documents-and-figures-k186` moved that file out of the `grove` skill and
+  added the load.
 
 ## Purpose and when the skill applies
 
@@ -36,8 +38,8 @@ carry, in the medium that the contract admits, and nothing else.
 
 A session applies the skill when a Grove mandate names it, or when it runs an
 `art` session in a Grove working tree. The session runs without a human. It
-loads the `grove` skill and then the `editorial-family` skill, as the record
-of `grove-draft` states for that stage.
+loads the `grove` skill, the `editorial-family` skill and the
+`drawing-figures` skill, in that order.
 
 The description in the front matter calls `art` the third stage of Grove's
 editorial pipeline. It says that the stage makes and corrects the figures, in
@@ -53,7 +55,7 @@ and renderers, the viewing environments and the prose contract's terms.
 
 ### Meet the figure contract and own the figure text
 
-- Every figure that the session draws or keeps meets `FIGURE-FORMAT.md`.
+- Every figure that the session draws or keeps meets `figure-format.md`.
 - `art` owns the agreement between a figure's source and its rendering.
 - `art` owns the figure titles, labels, keys, captions, role statements and
   text alternatives. It writes them in the prose contract's terms, and they

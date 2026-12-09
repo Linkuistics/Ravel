@@ -193,6 +193,29 @@ become a leaf. There is no third option. Laziness means that a leaf either
 exists or it does not. So a speculative leaf is the wrong shape for fog, and
 without the note the dim view is simply lost.
 
+## The tasks of a document
+
+When you cut a leaf that writes a document, load the `writing-documents`
+skill. Its `document-contract-format.md` states the contract that the
+document declares, and the parts of that contract.
+
+**The leaf body or the node brief of a document's task names the path of the
+document's contract.** A part that a document set shares is a file of its
+own. The contract of each document in the set names that file.
+
+**A declared reader checkpoint is cut as a `requirements` leaf after the
+document's `proof` by the session that cuts the document's leaf.** That
+session cuts one `requirements` leaf for each declared checkpoint. It places
+each of those leaves so that the read runs when the document's `proof` is
+done. The checkpoint leaves do not change how the editorial stages arrive. The
+family skill `editorial-family` creates `draft` first, and each stage cuts the
+next stage as its last act.
+
+The checkpoint runs outside the four editorial stages, and it creates no new
+kind of session. A `requirements` session has a person present. The skill of
+the `requirements` kind holds the checkpoint's procedure, and it reaches that
+procedure only in such a leaf.
+
 ## Checking the tree against its purpose
 
 Two failures grow one sound-looking leaf at a time, so no single session sees

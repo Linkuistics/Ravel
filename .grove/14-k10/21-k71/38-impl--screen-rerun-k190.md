@@ -11,18 +11,19 @@ results.
 - `general-skill-conformance-k184` changed the text of
   `technical-communication` and `doubt-driven-development`. Its running log
   gives each change and the owner's decision to rerun the screen.
-- `documents-and-figures-k186` changes the text of `grove-draft`. It adds
-  the draft stage's part to this leaf, instead of cutting a second rerun.
+- `documents-and-figures-k186` changed the text of `grove-draft`, and it
+  added the draft stage's part to this leaf. Its running log gives each
+  change.
 - The frozen manifest of `screen-fixtures-k63`, the task of
   `screen-harness-k64` and the summary report of `screen-run-k70`, with its
   running log on the harness versions and the models.
 
 ## Done when
 
-- The screen ran the parts of `technical-communication` and
-  `doubt-driven-development` on their new text. It ran the draft stage's part
-  too, if `documents-and-figures-k186` added it here. Each part runs the
-  sessions and the judges that `screen-run-k70` ran for that skill.
+- The screen ran the parts of `technical-communication`,
+  `doubt-driven-development` and the draft stage, `grove-draft`, on their new
+  text. Each part runs the sessions and the judges that `screen-run-k70` ran
+  for that skill.
 - The run used the frozen manifest of `screen-fixtures-k63` and the task of
   `screen-harness-k64`, with the screen's identifiers and frozen inputs.
 - The summary report of `screen-run-k70` names the commit of each new text
@@ -44,5 +45,22 @@ results.
   renamed folder explicitly: `packs/writing` became `skills/communication`,
   and `packs/engineering` became `skills/engineering`. It supplies the
   general skills that the draft stage loads when the run happens.
+- The changes of `documents-and-figures-k186` to `grove-draft` change no
+  rule. The skill now also loads the general skill `writing-documents`. Its
+  two citations name `document-contract-format.md` and
+  `references/teaching-the-reader.md` of that skill, in place of the common
+  skill's `DOCUMENT-CONTRACT-FORMAT.md` and the section "Teaching the reader"
+  of `references/execute.md`. The rules of those files moved with the same
+  words, except the words that named Grove.
+- In a run of the draft stage, the variants need `writing-documents` beside
+  the pinned spine, at the commit of the new text. The pinned spine must be a
+  commit at or after `documents-and-figures-k186`, so that it no longer holds
+  the moved files. A spine from before it would hold the contract format and
+  the teaching rules twice. The report names that commit, and it names as a
+  limitation any moved rule that a variant repeats or leaves out.
+- The draft stage now loads `editorial-family`, `writing-documents` and,
+  through the common skill, `maintaining-a-taskfile` and the other general
+  skills that the later move slices add. Supply each general skill that the
+  draft stage loads at the commit of the run.
 - The screen spends subscription usage, and the owner's sign-in must be live.
   If it is not, ask the owner, and keep this leaf live.

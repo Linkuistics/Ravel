@@ -26,9 +26,11 @@ owner approved. Each stage has its own record beside this one.
   renamed the file, and it changed no byte. Then `editorial-skills-k77`
   converted the text by the writing rules, in its own commit.
 - **Dependencies.** The skill relies on Grove's spine, the `grove` skill in
-  `skills/looper`. The format of a document contract,
-  `DOCUMENT-CONTRACT-FORMAT.md`, and the execute procedure,
-  `references/execute.md`, are files of that skill.
+  `skills/looper`, and it loads the general skill `writing-documents`. The
+  format of a document contract, `document-contract-format.md`, and the
+  teaching rules, `references/teaching-the-reader.md`, are files of
+  `writing-documents`. `documents-and-figures-k186` moved them out of the
+  `grove` skill and added the load.
 
 ## Purpose and when the skill applies
 
@@ -40,7 +42,8 @@ A session reads this skill when its stage skill directs it there. The session
 first loads the `grove` skill, if it has not loaded it. It uses the bare
 skill name, or the namespace under which the skill is actually installed. If
 it cannot find or read the `grove` skill, it follows the rule of its launch
-prompt for a missing kind skill.
+prompt for a missing kind skill. Then it loads the `writing-documents` skill
+in the same way.
 
 ## What the skill makes the agent do
 
@@ -51,7 +54,10 @@ prompt for a missing kind skill.
 - Each stage has a charter: the classes of defect that it owns. The
   document's contract supplies the classes. The contract holds the
   specification, the prose rules and the validator. The document declares it
-  as `DOCUMENT-CONTRACT-FORMAT.md` directs.
+  as `document-contract-format.md` directs.
+- The teaching rules mark some rules for drafting alone and some for
+  copy-editing alone. `draft` applies the first, and `copy-edit` the second.
+  `copy-edit` sends missing teaching back to `draft`.
 - The stage changes only what its own charter owns. It records other work and
   passes it on, by the two routes below.
 

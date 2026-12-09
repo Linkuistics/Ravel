@@ -1,6 +1,6 @@
 ---
 name: grove
-description: Grove's shared methodology spine. It holds the seven constraints, the bootstrap, the execution, decomposition, retirement and commit procedures, the review and integration family files and the six format documents. Use it when a `grove-<kind>` skill directs you here. Use it also in any session inside a grove working tree. Use it to start, resume or continue a task tree under .grove/.
+description: Grove's shared methodology spine. It holds the seven constraints, the bootstrap, the execution, decomposition, retirement and commit procedures, the review and integration family files and the format documents. Use it when a `grove-<kind>` skill directs you here. Use it also in any session inside a grove working tree. Use it to start, resume or continue a task tree under .grove/.
 harnesses: [any]
 ---
 
@@ -214,6 +214,6 @@ record.
 - When changing a spec, keep its set current as `SPEC-FORMAT.md` directs.
 - When the meaning of a term is settled, record it as `CONTEXT-FORMAT.md`
   directs.
-- When writing or reading a document contract, follow
-  `DOCUMENT-CONTRACT-FORMAT.md`. A document contract states a document's
-  reader, structure, prose style and format.
+- When writing or reading a document contract, load the `writing-documents`
+  skill and follow its `document-contract-format.md`. A document contract
+  states a document's reader, structure, prose style and format.

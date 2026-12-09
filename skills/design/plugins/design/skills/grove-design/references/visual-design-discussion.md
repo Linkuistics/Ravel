@@ -25,7 +25,7 @@ authorize implementing the system or adding Grove stages.
 
 ## Draw each view to the figure contract
 
-Each view in the discussion meets `FIGURE-FORMAT.md`. That file states how to
+Each view in the discussion meets `figure-format.md`. That file states how to
 choose the question, level, notation and renderer, and how to keep the source
 editable. It also states what a committed export records, and how a sketch in
 the live exchange differs from a committed figure.
@@ -47,7 +47,7 @@ TALA is bundled with D2.**
 
 <!-- tc: pending because the corpus review converts this guide, by the method in review-method-k29 -->
 
-The snapshot is `references/documentation-toolchain.md`.
+The snapshot is the toolchain reference of the `writing-documents` skill.
 
 | Question | Notation or view | Tool candidates |
 |---|---|---|

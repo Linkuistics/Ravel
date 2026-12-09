@@ -24,9 +24,11 @@ four stages share.
   renamed the file, and it changed no byte. Part of the snapshot text already
   followed the writing rules. Then `editorial-skills-k77` converted the whole
   text, in its own commit.
-- **Dependencies.** The skill loads the `grove` skill and then the
-  `editorial-family` skill. It cites the section "Teaching the reader" of the
-  `grove` skill's `references/execute.md`.
+- **Dependencies.** The skill loads the `grove` skill, then the
+  `editorial-family` skill and then the general skill `writing-documents`.
+  It cites the teaching rules, `references/teaching-the-reader.md` of
+  `writing-documents`. `documents-and-figures-k186` moved them out of the
+  `grove` skill and added the load.
 
 ## Purpose and when the skill applies
 
@@ -37,8 +39,8 @@ names as the one to be uniform with. The session does not restructure.
 
 A session applies the skill when a Grove mandate names it, or when it runs a
 `copy-edit` session in a Grove working tree. The session runs without a
-human. It loads the `grove` skill and then the `editorial-family` skill, as
-the record of `grove-draft` states for that stage.
+human. It loads the `grove` skill, the `editorial-family` skill and the
+`writing-documents` skill, in that order.
 
 The description in the front matter calls `copy-edit` the second stage of
 Grove's editorial pipeline. It names the sentences, the terminology and the
@@ -70,7 +72,7 @@ prose contract, and it says that the stage does not restructure.
 
 ### Read before editing
 
-- The rules under "Teaching the reader" bind the sentence work. The session
+- The rules in `references/teaching-the-reader.md` bind the sentence work. The session
   reads them before it edits.
 - The session reads the document as `draft` left it, the project's glossary
   and the precedent that the contract names.

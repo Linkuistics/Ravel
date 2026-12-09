@@ -14,6 +14,9 @@ actually installed. Do not assume one. If you cannot find or read the `grove`
 skill, follow the launch prompt's rule for a missing kind skill. What follows is
 `design`'s, and is stated nowhere else.
 
+Load the `drawing-figures` skill too, in the same way. Its rules bind each
+view of this session.
+
 **design** (AFK) — given requirements, establish *how*. The deliverable is a
 spec, an ADR set, or both. A `design` session that finds itself cutting
 *implementation* leaves has drifted into planning's job and should externalize

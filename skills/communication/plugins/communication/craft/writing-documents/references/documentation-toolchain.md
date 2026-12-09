@@ -1,4 +1,6 @@
-<!-- grove reference file — dated capability facts about documentation formats, renderers and viewers -->
+<!-- writing-documents reference file — dated capability facts about documentation formats, renderers and viewers -->
+<!-- Provenance: this file is Grove's references/documentation-toolchain.md,
+     moved here from Grove's common skill. -->
 
 # Documentation toolchain — dated capability facts
 
@@ -7,9 +9,9 @@ example recipes that follow from them. Each fact carries the date it was
 checked. The file states no rule and makes no recommendation.
 
 Two rules use these facts. One is the rule for choosing a document set's
-format with the human, in `DOCUMENT-CONTRACT-FORMAT.md` under *Format and
-media*. The other is the figure contract's rule for choosing a view and its
-renderer. Before a choice turns on one of these facts, recheck the fact. Cite
+format with the human, in `document-contract-format.md` under *Format and
+media*. The other is the rule of the `drawing-figures` skill for choosing a
+view and its renderer. Before a choice turns on one of these facts, recheck the fact. Cite
 it with its date.
 
 Unless a fact states otherwise, it was checked on **2026-09-30**. The sources

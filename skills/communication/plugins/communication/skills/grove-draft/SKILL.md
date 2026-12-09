@@ -6,9 +6,10 @@ harnesses: [any]
 
 # draft
 
-**Load the `grove` skill now.** Then load the `editorial-family` skill. These
-are bare skill names. If your harness requires a plugin namespace, use the
-namespace under which each skill is actually installed. Do not assume one. If
+**Load the `grove` skill now.** Then load the `editorial-family` skill, and
+then load the `writing-documents` skill. These are bare skill names. If your harness
+requires a plugin namespace, use the namespace under which each skill is
+actually installed. Do not assume one. If
 you cannot find or read a skill named here, follow the launch prompt's rule for
 a missing kind skill.
 
@@ -79,7 +80,7 @@ this kind runs in any repository.
 
 ## What `draft` reads from the contract
 
-The document's contract follows `DOCUMENT-CONTRACT-FORMAT.md`. That file
+The document's contract follows `document-contract-format.md`. That file
 resolves each part and the default of each absent part. `draft` reads these
 parts:
 
@@ -98,8 +99,8 @@ sections, so the headings that the plan states stand. They stand even where
 a layout convention would not add them. A layout convention governs what
 `draft` adds within the plan: further heading levels, lists and tables.
 
-**The rules in `references/execute.md` under *Teaching the reader* bind this
-drafting.** That file is part of the `grove` skill. Read the rules before you
+**The rules in `references/teaching-the-reader.md` bind this drafting.** That
+file is part of the `writing-documents` skill. Read the rules before you
 write.
 
 ## Entries, examples and reference entries

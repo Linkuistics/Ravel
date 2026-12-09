@@ -69,3 +69,15 @@ to 4 and 7.
 - The move design had `grove-requirements` and `grove-design` load the skill
   for a person. Follow-up A replaced that load. The common skill now loads
   both skills in every session. Record the reading in the running log.
+- `documents-and-figures-k186` left the exchange section of
+  `references/execute.md` in place for this leaf. The section now directs the
+  load of `writing-documents` for the house style and the teaching rules,
+  and it names `drawing-figures` for a view. When the section moves, its
+  load moves with it, so that `grove-requirements` and `grove-design` still
+  reach the teaching rules. `communicating-clearly` points to the house style
+  and the teaching rules of `writing-documents`.
+- The runner fails a general row whose trigger binds no kind in the run of
+  core. A row that lists only the kinds `requirements` and `design` has its
+  Grove half not checked there, and the aggregate with the requirements pack
+  checks it. The running log of `documents-and-figures-k186` gives the
+  reason.

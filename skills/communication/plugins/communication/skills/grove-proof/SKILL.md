@@ -6,9 +6,10 @@ harnesses: [any]
 
 # proof
 
-**Load the `grove` skill now.** Then load the `editorial-family` skill. These
-are bare skill names. If your harness requires a plugin namespace, use the
-namespace under which each skill is actually installed. Do not assume one. If
+**Load the `grove` skill now.** Then load the `editorial-family` skill, and
+then load the `drawing-figures` skill. These are bare skill names. If your harness
+requires a plugin namespace, use the namespace under which each skill is
+actually installed. Do not assume one. If
 you cannot find or read a skill named here, follow the launch prompt's rule for
 a missing kind skill.
 
@@ -56,8 +57,8 @@ are present where new notation appears.
 - Aids are set apart from the normative text beside them.
 - Each check is reported as the property that it establishes.
 
-When you check figures, check them against `FIGURE-FORMAT.md`, the figure
-contract of the `grove` skill.
+When you check figures, check them against `figure-format.md`, the figure
+contract of the `drawing-figures` skill.
 
 ## What only this stage can see
 

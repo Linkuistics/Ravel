@@ -6,8 +6,9 @@ inside `SKILL.md` files without retaining the large point-in-time survey that
 originally discovered them.
 
 The sections below come from `plugins/linkuistics/PROVENANCE.md` in Grove, at
-Grove commit `31ec9117c9dacfe993e80313addd432f2930d679`. They cover the two
-craft skills of this pack. The four kind skills and `editorial-family` are
+Grove commit `31ec9117c9dacfe993e80313addd432f2930d679`. They cover two
+craft skills of this pack. A last section covers `writing-documents` and
+`drawing-figures`. The four kind skills and `editorial-family` are
 Grove's own text, and the repository's README names their source. In the
 section of `technical-communication`, the paths of the checker and of its
 licence now start with `craft/`, the root of the skill in this pack. In both
@@ -76,3 +77,15 @@ and its rule wording were not adopted. The hook core (`scripts/tc_hook.py` and
 `scripts/tc-hook`), the harness entries, the skill text and its reference files
 are original to this repository. The survey of what each harness allows is
 `docs/research/harness-hooks-a.md`.
+
+### `writing-documents` and `drawing-figures`
+
+Both skills came from Grove's common skill, `grove`, at the snapshot commit
+`d6f362ff` of the Ravel repository. That commit holds Grove's `main` at
+commit `a0e7825e`, the release commit of Grove v22.15.0. Grove wrote their
+rules, and two passages adapt public prior art:
+
+| Skill | File | Upstream | Licence |
+|---|---|---|---|
+| `writing-documents` | `references/house-style.md` | [Google developer documentation style guide](https://developers.google.com/style), as checked on 2026-09-30 | CC BY 4.0. The notice is `craft/writing-documents/LICENSES/google-developer-documentation-style-guide.LICENSE` |
+| `drawing-figures` | `figure-format.md` | [The C4 model](https://c4model.com) by Simon Brown | CC BY 4.0. The notice is `craft/drawing-figures/LICENSES/c4-model.LICENSE` |

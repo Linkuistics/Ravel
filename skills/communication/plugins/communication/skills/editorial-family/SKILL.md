@@ -10,6 +10,10 @@ namespace under which the skill is actually installed. Do not assume one. If
 you cannot find or read the skill, follow the launch prompt's rule for a
 missing kind skill.
 
+Then load the `writing-documents` skill. It holds the format of a document
+contract and the rules that teach a document's reader. Load it in the same
+way as the `grove` skill.
+
 This skill holds the procedure that four Grove session kinds share: **draft**,
 **copy-edit**, **art** and **proof**. They are the four stages of a document's
 publishing pipeline, in that order. Each stage runs AFK, with no human at the
@@ -29,10 +33,15 @@ owns. The document declares a contract, which holds its specification, its
 prose rules and its validator. That contract supplies every class that a
 charter names. The stage supplies the discipline of reading for that class.
 
-The `grove` skill holds the format of a document contract, in its file
-`DOCUMENT-CONTRACT-FORMAT.md`. A document declares its contract as
-`DOCUMENT-CONTRACT-FORMAT.md` directs. Each stage's skill names the
+The `writing-documents` skill holds the format of a document contract, in its
+file `document-contract-format.md`. A document declares its contract as
+`document-contract-format.md` directs. Each stage's skill names the
 parts of the contract that the stage reads.
+
+The rules in `references/teaching-the-reader.md` teach the document's reader.
+A rule marked for drafting alone binds `draft`, and a rule marked for
+copy-editing alone binds `copy-edit`. `copy-edit` sends missing teaching back
+to `draft`, as the next sections direct.
 
 ## Whole document, one charter
 

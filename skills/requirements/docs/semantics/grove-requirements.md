@@ -50,9 +50,12 @@ cleanup or the application changed.
   converted each file by the writing rules, in its own commit, and cleaned it
   up.
 - **Dependencies.** The skill loads the `grove` skill, Grove's common skill in
-  `skills/looper`. It cites four files of that skill: `SPEC-FORMAT.md`,
-  `CONTEXT-FORMAT.md`, `ADR-FORMAT.md` and, through the document contract,
-  `DOCUMENT-CONTRACT-FORMAT.md`. `reader-test.md` cites the rules of a
+  `skills/looper`, and then the general skill `drawing-figures`. Its figure
+  rules bind each view that the session draws in its exchange with the human.
+  `documents-and-figures-k186` added that load. The skill cites three files
+  of the `grove` skill: `SPEC-FORMAT.md`, `CONTEXT-FORMAT.md` and
+  `ADR-FORMAT.md`. Through the document contract, it also cites
+  `document-contract-format.md` of the general skill `writing-documents`. `reader-test.md` cites the rules of a
   correction run, which the `editorial-family` skill of the writing folder
   states.
 

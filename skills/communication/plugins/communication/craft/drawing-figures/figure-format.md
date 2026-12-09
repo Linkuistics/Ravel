@@ -1,19 +1,16 @@
-<!-- grove reference file — the figure contract -->
+<!-- drawing-figures reference file — the figure format -->
+<!-- Provenance: this file is Grove's FIGURE-FORMAT.md, moved here from Grove's
+     common skill with its Grove words made general. -->
 <!-- Provenance: the C4 levels in "Choosing the view" (system context, container,
      component and code, read from context to detail) adapt the C4 model by
      Simon Brown, https://c4model.com — CC BY 4.0; see LICENSES/c4-model.LICENSE. -->
 
-# FIGURE-FORMAT — what a figure promises its reader
+# The figure format — what a figure promises its reader
 
 A **figure** is a diagram, chart or sketch that answers one reader question.
-This file states what every figure must do. These sessions read it:
-
-- `art`, the editorial stage that draws a document's figures, for every
-  figure that it draws or keeps.
-- `proof`, the last editorial stage, when it checks figures.
-- A `design` session, for its views.
-- A `requirements` or `design` session, for a view that it draws in an
-  exchange with the human.
+This file states what every figure must do. Its rules bind each figure that a
+session draws, keeps or checks. They also bind a sketch that a session draws
+in an exchange with a person.
 
 The file separates three things. The **notation** defines what the symbols
 and relationships mean. The **model** is the subject that the figure shows.
@@ -26,7 +23,9 @@ The **renderer** is the tool that arranges and draws the notation.
 sequence, state, timing, grammar, or a concrete snippet), and keep notation,
 model and renderer distinct. Before a renderer choice turns on a dated
 capability fact, recheck the fact, and cite it with its date.** The current
-facts and their check date are in `references/documentation-toolchain.md`.
+facts and their check date are in the `writing-documents` skill. Before such
+a choice, load the `writing-documents` skill and read its
+`references/documentation-toolchain.md`.
 
 <!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
 **Run from context to detail through only the levels that add value: C4 where
@@ -95,7 +94,7 @@ understanding are separate results, and none stands in for another.**
 ## Sketches in an exchange
 
 <!-- tc: depart long-sentence,semicolon because the conformance inventory pins this rule statement verbatim -->
-**In a live requirements or design exchange, sketch in the simplest dialect
+**In a live exchange that settles requirements or a design, sketch in the simplest dialect
 that answers the question, which may be simpler than a document's figures
 use. The content clauses above bind the sketch; the delivery clause binds once
 it is committed.** The delivery clause is the rule on tool-rendered source and

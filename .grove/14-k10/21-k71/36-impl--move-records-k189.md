@@ -65,3 +65,16 @@ the texts that the sitting worded.
   cut the review.
 - Leave the provider evidence alone here. Leave the sentence of question 15
   to `configure-grove-rewrite-k180`.
+- `documents-and-figures-k186` changed the shared runner: a general row that
+  lists only kinds that the run lacks has its Grove half not checked. It also
+  gave the controls a fixture general folder with the two general skills that
+  the spine loads. The review that this leaf cuts reads both changes too.
+- `documents-and-figures-k186` changed "the six format documents" in the
+  common skill's description to "the format documents". The approved text of
+  question 18 replaces the description.
+- `documents-and-figures-k186` left the remaining records that name the old
+  places of the moved files to this leaf. They include
+  `looper/docs/specs/documentation-guidance.md`, `looper/CONTEXT.md`, the
+  decision records `a-document-declares-its-contract` and
+  `a-rendered-figure-ships-with-its-source`, the design views of
+  documentation guidance and `skills/communication/docs/clarity-reviewer.md`.

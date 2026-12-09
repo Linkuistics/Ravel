@@ -450,11 +450,13 @@ repository, and the commit is `c0b3465a` unless a source says otherwise.
 - The issue "Plain explanations for the human: reader rules and checks on
   every surface", <https://github.com/Linkuistics/Ravel/issues/8>, read on
   2026-11-29. Its findings 1 to 6 and its suggestions apply.
-- Grove's teaching rules and exchange rules: the sections "Teaching the
-  reader" and "The exchange in a requirements or design session" of
+- The teaching rules,
+  `skills/communication/plugins/communication/craft/writing-documents/references/teaching-the-reader.md`.
+- Grove's exchange rules: the section "The exchange in a requirements or
+  design session" of
   `skills/looper/plugins/looper/skills/grove/references/execute.md`.
-- Grove's house style,
-  `skills/looper/plugins/looper/skills/grove/references/house-style.md`.
+- The house style,
+  `skills/communication/plugins/communication/craft/writing-documents/references/house-style.md`.
 - The writing rules,
   `skills/communication/plugins/communication/craft/technical-communication/`. This file
   uses its aim, its scope, `references/words.md` for the rule `domain-terms`

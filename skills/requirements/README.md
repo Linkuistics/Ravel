@@ -112,9 +112,12 @@ check needs no checkout and no network.
 The root task `check:pack-form` of the Ravel repository checks that the pack
 uses Ravel's one skill form, through a development build of Ravel.
 
-Grove's common skill in `skills/looper` holds the document contract and the reader
-checkpoint, and `grove-requirements` reads them. The pack passes alone, and
-the aggregate reads each requirements skill and each moved rule once.
+The general skill `writing-documents` of the communication folder holds the
+document contract and the reader checkpoint, and `grove-requirements` reads
+them. Grove's common skill in `skills/looper` cuts the checkpoint's leaf.
+`grove-requirements` loads the general skill `drawing-figures` for the views
+of its exchange. The pack passes alone, and the aggregate reads each
+requirements skill and each moved rule once.
 
 ## Provenance
 

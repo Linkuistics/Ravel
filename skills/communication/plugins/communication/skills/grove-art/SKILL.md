@@ -6,9 +6,10 @@ harnesses: [any]
 
 # art
 
-**Load the `grove` skill now.** Then load the `editorial-family` skill. These
-are bare skill names. If your harness requires a plugin namespace, use the
-namespace under which each skill is actually installed. Do not assume one. If
+**Load the `grove` skill now.** Then load the `editorial-family` skill, and
+then load the `drawing-figures` skill. These are bare skill names. If your harness
+requires a plugin namespace, use the namespace under which each skill is
+actually installed. Do not assume one. If
 you cannot find or read a skill named here, follow the launch prompt's rule for
 a missing kind skill.
 
@@ -34,9 +35,9 @@ environments and the prose contract's terms.
 
 ## Meet the figure contract, and own the figure's text
 
-**Every figure drawn or kept meets `FIGURE-FORMAT.md`, and `art` owns source
+**Every figure drawn or kept meets `figure-format.md`, and `art` owns source
 and rendering agreement.** That format file is the figure contract, and it is
-part of the `grove` skill.
+part of the `drawing-figures` skill.
 
 **Figure titles, labels, keys, captions, role statements and text
 alternatives are `art`'s, written in the prose contract's terms and read with

@@ -147,9 +147,10 @@ The root task `check:pack-form` of the Ravel repository checks that every
 skill of the pack uses Ravel's one skill form, through a development build of
 Ravel. That check reads the craft skills too.
 
-Grove's spine in `skills/looper` holds the figure contract, and
-`visual-design-discussion.md` reads it. The pack passes alone, and the
-aggregate reads each design kind and each moved rule once.
+The general skill `drawing-figures` of the communication folder holds the
+figure contract. `grove-design` loads it, and `visual-design-discussion.md`
+reads it. The pack passes alone, and the aggregate reads each design kind and
+each moved rule once.
 
 ## Provenance
 

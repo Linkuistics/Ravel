@@ -16,6 +16,9 @@ harness requires a plugin namespace, use the namespace under which `grove` is
 actually installed. Do not assume one. If you cannot find or read the `grove`
 skill, follow the launch prompt's rule for a missing kind skill.
 
+Then load the `drawing-figures` skill in the same way. Its rules bind each
+view that this session draws in its exchange with the human.
+
 Grove drives a workstream, a grove, as a tree of task files. A leaf is one
 task file, and one session does its whole work. A node is a directory of
 leaves that share a goal, and its brief states that goal. A kind is the type

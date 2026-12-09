@@ -2,8 +2,9 @@
 
 CommunicationSkills is the communication pack of
 [Grove](https://github.com/Linkuistics/grove). It ships Grove's editorial
-session kinds, their shared procedure and two writing craft skills as agent
-skills. Grove's core supplies the spine that each kind loads.
+session kinds, their shared procedure and four craft skills as agent skills.
+Two craft skills hold writing rules, and two hold the rules for documents and
+figures. Grove's core supplies the spine that each kind loads.
 
 ## Kinds
 
@@ -25,9 +26,15 @@ skill. The family skill is not a kind, because its name has no `grove-` prefix.
 | --- | --- |
 | `technical-communication` | Controlled-English writing rules, modelled on ASD-STE100, for all natural language that a model writes. Its always-on layers put the rules in front of the model in each session |
 | `writing-code-walkthroughs` | Concept-ordered, source-exact code walkthroughs for Markdown books and subsystem guides |
+| `writing-documents` | The document contract, the rules that teach a document's reader, the house style and dated facts about documentation tools. A general skill |
+| `drawing-figures` | The figure format: what a diagram, a chart or a sketch promises its reader. A general skill |
 
 A craft skill is guidance that a session of any kind can use. No Grove mandate
-names it.
+names it. This folder is a general folder, so each of its craft skills is a
+general skill. A general skill names no Grove task, kind, file or command,
+and Grove's skills load it by name. The record
+`docs/adr/skills-are-layered-by-subject.md` at the repository root states the
+rule.
 
 `technical-communication` holds more than its rules. Its directory also holds
 these parts:
@@ -59,7 +66,7 @@ The source directory is `plugins/communication`. It is the Ravel source director
 and it has two roots:
 
 - `skills` holds the four kind skills and the family skill.
-- `craft` holds the two craft skills.
+- `craft` holds the craft skills.
 
 Ravel reads both roots. `plugins/communication/PROVENANCE.md` holds the sources of
 the craft skills.
@@ -182,9 +189,10 @@ copy of the skill. A session on a fake Claude Code then runs the hooks that
 Ravel declares. Its controls mutate copies of the packs, and each control must
 fail.
 
-Grove's spine in `skills/looper` holds the document contract, the figure
-contract and the house style, and the stage skills read them. The pack passes
-alone. The aggregate reads each editorial skill and each moved rule once.
+The general skills `writing-documents` and `drawing-figures` hold the
+document contract, the teaching rules, the house style and the figure
+contract. The stage skills load them. The pack passes alone. The aggregate
+reads each editorial skill and each moved rule once.
 
 ## Tool requirements
 
@@ -192,6 +200,7 @@ alone. The aggregate reads each editorial skill and each moved rule once.
 | --- | --- |
 | `technical-communication` | `python3`, version 3.9 or later, for the checker and the hook core. A POSIX `/bin/sh` for the hook guard `tc-hook` |
 | `writing-code-walkthroughs` | None |
+| `writing-documents` and `drawing-figures` | None |
 | The hooks | `python3` and `/bin/sh`, as for `technical-communication`. Ravel runs `scripts/tc-hook` as a program |
 | `task check` | Bash, Git, Task, Python 3 and ShellCheck |
 | `task design:technical-communication:render` | D2 |
@@ -200,6 +209,16 @@ The scripts of the evaluation records name further tools, such as Codex, Ruby
 and `jq`. They describe finished runs, and `task check` does not run them.
 
 ## Provenance
+
+`writing-documents` and `drawing-figures` came from Grove's common skill, at
+the snapshot commit `d6f362ff` of this repository. Their files were
+`looper/plugins/grove/skills/grove/DOCUMENT-CONTRACT-FORMAT.md`,
+`references/house-style.md`, `references/documentation-toolchain.md`, the
+section "Teaching the reader" of `references/execute.md` and
+`FIGURE-FORMAT.md`. The task `documents-and-figures-k186` moved them here.
+The records of intended semantics in `docs/semantics/` list each change. Each
+skill keeps the licence notice of the upstream that it adapts in its own
+`LICENSES/`.
 
 The editorial skills come from Grove commit
 `f45c5a53796f2a5bf634fec340cb0d7aef63e184`, at these paths:

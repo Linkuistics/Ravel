@@ -1,16 +1,18 @@
-<!-- grove reference file — the house style, Grove's default prose contract -->
+<!-- writing-documents reference file — the house style, the default prose contract -->
+<!-- Provenance: this file is Grove's references/house-style.md, moved here
+     from Grove's common skill with its Grove examples made general. -->
 <!-- Several points follow Google's developer documentation style guide,
      <https://developers.google.com/style>, as checked on 2026-09-30. The
      points are adapted, in Grove's own words. Google's guide is licensed
      CC BY 4.0; see LICENSES/google-developer-documentation-style-guide.LICENSE. -->
 
-# House style — Grove's default prose contract
+# House style — the default prose contract
 
 A prose contract states the rules for the words of a set of documents, such
 as its keywords, its terms and how it sets code. The house style is the prose
 contract that a document set takes when its contract declares none. It is also the last base on every walk that resolves
 a prose contract, so every point has a value. The rule for that walk is in
-`DOCUMENT-CONTRACT-FORMAT.md`, under *Prose contract*. A declared contract, or
+`document-contract-format.md`, under *Prose contract*. A declared contract, or
 a guide that it names, governs each point that it settles otherwise.
 
 The house style follows Google's developer documentation style guide on the
@@ -21,16 +23,16 @@ that wants the whole guide names it as its base.
 ## Sentences and words
 
 - **Task headings.** A task heading starts with a bare infinitive: "Create a
-  leaf", not "Creating a leaf" or "To create a leaf". *Source: Google.*
+  release", not "Creating a release" or "To create a release". *Source: Google.*
 - **Introducing steps.** A complete sentence introduces a procedure, or
   nothing does when its heading already says what it does. A fragment that
-  the numbered steps complete, such as "To create a leaf:", does not.
+  the numbered steps complete, such as "To create a release:", does not.
   *Source: Google.*
 - **Register.** Plain written prose in a conversational rather than formal
   tone, with no slang, idiom or joke. It does not transcribe speech.
   *Source: Google.*
-- **Length.** No length target. The stage rules on explanation decide what
-  stays. *Source: Google.*
+- **Length.** No length target. The teaching rules on explanation decide
+  what stays. *Source: Google.*
 - **Steps.** In a procedure step, the location, condition or goal the reader
   needs first comes before the action, and the result after it: "In the
   console, if the account is locked, click **Reset password**." The step's
@@ -54,13 +56,13 @@ that wants the whole guide names it as its base.
   and does not address BCP 14.* <!-- tc: depart long-sentence because the conformance inventory pins this point's statement verbatim -->
 - **Terms.** The term list is the project's glossary, where there is one,
   with the structure brief's term risks. A glossary term is linked at its
-  first use on each page. *Source: Grove. Google has no counterpart.*
+  first use on each page. *Source: this house style. Google has no counterpart.*
 - **Code.** Code font for identifiers, commands, file names, paths and
   literal values. A code block is fenced, and tagged with its language when
-  it has one. *Source: Grove. Google indents Markdown code blocks by four
+  it has one. *Source: this house style. Google indents Markdown code blocks by four
   spaces instead.*
 - **Example labels.** A label before each example begins "Complete example"
-  or "Fragment", and a fragment's label says what it omits. *Source: Grove.
+  or "Fragment", and a fragment's label says what it omits. *Source: this house style.
   Google has no counterpart.* <!-- tc: depart synonym-rotation because the conformance inventory pins this point's statement verbatim -->
 - **Stock phrasing.** No filler opener or closer ("It's worth noting", "In
   summary"), no signpost that repeats its heading, no closing paragraph that

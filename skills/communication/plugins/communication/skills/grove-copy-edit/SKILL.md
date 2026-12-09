@@ -6,9 +6,10 @@ harnesses: [any]
 
 # copy-edit
 
-**Load the `grove` skill now.** Then load the `editorial-family` skill. These
-are bare skill names. If your harness requires a plugin namespace, use the
-namespace under which each skill is actually installed. Do not assume one. If
+**Load the `grove` skill now.** Then load the `editorial-family` skill, and
+then load the `writing-documents` skill. These are bare skill names. If your harness
+requires a plugin namespace, use the namespace under which each skill is
+actually installed. Do not assume one. If
 you cannot find or read a skill named here, follow the launch prompt's rule for
 a missing kind skill.
 
@@ -52,9 +53,9 @@ and all body prose except normative sentences. It owns the content of no text.
   Record a defect in an existing figure's text in the node brief's
   `## Handed forward` list for `art`.
 
-**The rules in `references/execute.md` under *Teaching the reader* bind this
-sentence work.** That file is part of the `grove` skill. Read the rules before
-you edit.
+**The rules in `references/teaching-the-reader.md` bind this sentence
+work.** That file is part of the `writing-documents` skill. Read the rules
+before you edit.
 
 ## What it reads
 

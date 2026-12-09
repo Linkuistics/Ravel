@@ -23,9 +23,11 @@ four stages share.
 - **Changes before this cleanup.** The move from `packs/` to `skills/`
   renamed the file, and it changed no byte. Then `editorial-skills-k77`
   converted the text by the writing rules, in its own commit.
-- **Dependencies.** The skill loads the `grove` skill and then the
-  `editorial-family` skill. It cites the figure contract,
-  `FIGURE-FORMAT.md`, a file of the `grove` skill.
+- **Dependencies.** The skill loads the `grove` skill, then the
+  `editorial-family` skill and then the general skill `drawing-figures`. It
+  cites the figure contract, `figure-format.md`, a file of `drawing-figures`.
+  `documents-and-figures-k186` moved that file out of the `grove` skill and
+  added the load.
 
 ## Purpose and when the skill applies
 
@@ -36,8 +38,8 @@ document, and every class of defect is in its charter.
 
 A session applies the skill when a Grove mandate names it, or when it runs a
 `proof` session in a Grove working tree. The session runs without a human. It
-loads the `grove` skill and then the `editorial-family` skill, as the record
-of `grove-draft` states for that stage.
+loads the `grove` skill, the `editorial-family` skill and the
+`drawing-figures` skill, in that order.
 
 The description in the front matter calls `proof` the last stage of Grove's
 editorial pipeline. It says that the stage reads the whole document a final
@@ -67,7 +69,7 @@ time, corrects errors of every class and hands no work forward.
 - Figures load. Links and anchors resolve. Aids are set apart from the
   normative text beside them.
 - The session reports each check as the property that it establishes.
-- It checks figures against `FIGURE-FORMAT.md`.
+- It checks figures against `figure-format.md`.
 
 ### Check coherence across the document
 

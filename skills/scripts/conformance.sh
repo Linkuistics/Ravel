@@ -31,7 +31,9 @@
 #      directed loads ("Load the `<name>` skill"), skill-relative paths and
 #      sibling paths. A rule that a general skill owns is also on the loaded
 #      path of that general skill, which starts at its own `SKILL.md`. In a
-#      run of core, a predicate of such a rule that binds no kind fails.
+#      run that is not alone, a trigger predicate of such a rule that binds
+#      no kind fails. A predicate that lists only kinds that no folder of the
+#      run ships leaves the rule's Grove half not checked.
 #   2. No rule has two owners. Each row names an owner that its own pack ships.
 #      No two packs ship one skill name, and no two rows have one rule ID.
 #   3. Each skill-relative path resolves, and each directed load names a

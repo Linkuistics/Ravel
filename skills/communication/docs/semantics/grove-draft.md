@@ -23,10 +23,12 @@ four stages share.
 - **Changes before this cleanup.** The move from `packs/` to `skills/`
   renamed the file, and it changed no byte. Then `editorial-skills-k77`
   converted the text by the writing rules, in its own commit.
-- **Dependencies.** The skill loads the `grove` skill and then the
-  `editorial-family` skill. It cites the format of a document contract,
-  `DOCUMENT-CONTRACT-FORMAT.md`, and the section "Teaching the reader" of
-  `references/execute.md`. Both are files of the `grove` skill.
+- **Dependencies.** The skill loads the `grove` skill, then the
+  `editorial-family` skill and then the general skill `writing-documents`.
+  It cites the format of a document contract, `document-contract-format.md`,
+  and the teaching rules, `references/teaching-the-reader.md`. Both are files
+  of `writing-documents`. `documents-and-figures-k186` moved them out of the
+  `grove` skill and added the load.
 - **The screen.** The regression screen compares the original, the
   simplified and the no-guidance variants of this skill on two tasks.
 
@@ -37,8 +39,8 @@ structure brief, until the final validation passes. A session applies it when
 a Grove mandate names it, or when it runs a `draft` session in a Grove working
 tree. The session runs without a human.
 
-The session loads the `grove` skill and then the `editorial-family` skill. It
-uses the bare skill names, or the namespace under which each skill is
+The session loads the `grove` skill, the `editorial-family` skill and the
+`writing-documents` skill, in that order. It uses the bare skill names, or the namespace under which each skill is
 actually installed. If it cannot find or read one of them, it follows the
 rule of its launch prompt for a missing kind skill.
 
@@ -94,8 +96,8 @@ The session reads these parts of the document's contract:
 - The headings that the section plan states stand, even where a layout
   convention would not add them. A layout convention governs what `draft`
   adds within the plan: further heading levels, lists and tables.
-- The rules under "Teaching the reader" in the `grove` skill's
-  `references/execute.md` bind the drafting. The session reads them before it
+- The rules in `references/teaching-the-reader.md` of the `writing-documents`
+  skill bind the drafting. The session reads them before it
   writes.
 
 ### Entries, examples and reference entries

@@ -175,7 +175,10 @@ Grove half as not checked, and it counts no such row as delivered.
 
 The run of core is the aggregate of core and the three folders, and it checks both
 halves of every row. In that run, a behavioural row of a general skill fails
-when its predicate binds no kind. It does not count as unbound.
+when its trigger binds no kind. It does not count as unbound. A row that
+lists only kinds of a pack that the run lacks, such as the requirements
+pack, has its Grove half not checked. The aggregate with that pack checks
+it.
 
 Some guarantees stay outside the check. The runner reads the text of a load,
 not the session that follows it. No check measures how a session outside Grove

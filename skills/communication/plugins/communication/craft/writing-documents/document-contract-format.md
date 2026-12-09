@@ -1,28 +1,27 @@
-<!-- grove reference file — the document contract and its parts -->
+<!-- writing-documents reference file — the document contract and its parts -->
+<!-- Provenance: this file is Grove's DOCUMENT-CONTRACT-FORMAT.md, moved here
+     from Grove's common skill with its Grove words made general. -->
 
-# DOCUMENT-CONTRACT-FORMAT — what a document promises its reader
+# The document contract format — what a document promises its reader
 
 A **document contract** records the decisions that a document's text must
 serve. It names the reader, the structure, the prose rules and the format.
-The authoring session writes the contract with the human, before the editorial
-stages start. That session is a `requirements`, `design` or `planning`
-session. The editorial stages are four sessions that each work on the
-document in turn: `draft`, `copy-edit`, `art` for the figures, and `proof`.
-They read the contract while they work, and no stage invents a fact that the
-contract omits.
+The authoring session writes the contract with the human, before the
+editorial work starts. The editorial work on a document has four parts, in
+this order: drafting, copy-editing, the figures, and a last proofreading. Each
+part reads the contract while it works, and none invents a fact that the
+contract omits. A **stage** is one of those four parts.
 
-A session reads this file when it writes or reads a document contract. In
-Grove, a leaf is one task of the task tree, and a node brief states the
-context that the tasks of one node share.
+A session reads this file when it writes or reads a document contract.
 
 ## Declaring a contract
 
-<!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
-<!-- tc: depart semicolon because the conformance inventory pins this rule statement verbatim -->
-**A document declares its contract by path from its leaf body or node brief;
-a part may be its own file shared across a document set.** A document set is
-documents that share a format and prose rules, such as the pages of one book.
-The structure brief belongs to one document. The prose contract and the
+**A document declares its contract by path. A part of the contract can be its
+own file, which a document set shares.** The task that commissions the
+document names that path.
+
+A document set is documents that share a format and prose rules, such as the
+pages of one book. The structure brief belongs to one document. The prose contract and the
 format and media part usually belong to the set. A reader checkpoint can
 belong to either.
 
@@ -104,7 +103,7 @@ walk has the house style as its base. Where the guide settles a point
 otherwise than the house style, the guide governs the whole point; every
 other point comes from the house style. A contract the walk cannot follow
 ends the walk at the house style for every point still unresolved, and the
-session records the break once in its running log. The walk cannot follow a
+session records the break once where its work records its decisions. The walk cannot follow a
 path that names no file, resolved from the file that names it, or a file it
 has already met, the starting contract included.**
 
@@ -122,7 +121,7 @@ has already met, the starting contract included.**
 > Suppose instead that the contract names a base by a path that names no
 > file. The walk ends at the house style. Each point that the contract does
 > not state comes from the house style. The session records the break once,
-> in the running log of its task file.
+> where its work records its decisions.
 
 A project-wide prose contract is one file that each set's contract names, as
 its prose contract or as its base. A style guide is read for what it states
@@ -161,20 +160,11 @@ The reader checkpoints part states when the intended reader, or a labelled
 stand-in, reads the document. For each checkpoint, it names the tasks, the
 entry surfaces and the viewing environment.
 
-<!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
-**A declared reader checkpoint is cut as a `requirements` leaf after the
-document's `proof` by the session that cuts the document's leaf.** That
-session cuts one `requirements` leaf for each declared checkpoint. It places
-each of those leaves so that the read runs when the document's `proof` is
-done. The checkpoint leaves do not change how the editorial stages arrive. The
-family skill `editorial-family` creates `draft` first, and each stage cuts the
-next stage as its last act.
-
-The checkpoint runs outside the four editorial stages, and it creates no new
-kind of session. A `requirements` session has a person present. The skill of
-the `requirements` kind holds the checkpoint's procedure, and it reaches that
-procedure only in such a leaf. No stage result is read as reader
-understanding.
+**A reader checkpoint runs after the last editorial stage, with a person
+present. No editorial result stands for reader understanding.** The
+checkpoint is not an editorial stage. It does not change the order of the
+stages. The task that commissions the document schedules each declared
+checkpoint.
 
 ## Absent parts
 
@@ -183,15 +173,15 @@ A stage that meets an absent part applies its default and continues.
 | Absent | Default |
 |---|---|
 | coverage inventory | the document makes no coverage claim |
-| term risks, examples policy, figure needs | each stage applies the rules of its own skill unchanged |
+| term risks, examples policy, figure needs | each stage applies its own rules unchanged |
 | prose contract | the house style, in `references/house-style.md` |
 | format and media | the set's existing format, or for a set with no document yet, the format of the repository's other documentation, else Markdown. Figures are in the page's own bytes only, and the raw file is the viewing environment |
 | reader checkpoints | none is scheduled, and no stage result is read as reader understanding |
 
 **An absent part takes the default in the table above and blocks no stage.**
 
-A stage's own skill can require some fields of the structure brief. Such a
+A stage's own rules can require some fields of the structure brief. Such a
 requirement is the stage's precondition, not a default of this file. For
-example, `draft` stops and asks the human when the structure brief lacks the
+example, drafting stops and asks the human when the structure brief lacks the
 reader, the section plan or the emphasis. So a document with no
-structure brief stops at `draft`.
+structure brief stops before drafting.

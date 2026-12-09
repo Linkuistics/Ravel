@@ -208,11 +208,12 @@ who adds a fixed name keeps the spelling of an outside tool or convention,
 such as `Taskfile.yml`. A fixed name that the project sets is upper case,
 such as `PROVENANCE.md`.
 
-Five format files of Grove's common skill still have upper-case names:
-`ADR-FORMAT.md`, `CONTEXT-FORMAT.md`, `SPEC-FORMAT.md`,
-`DOCUMENT-CONTRACT-FORMAT.md` and `FIGURE-FORMAT.md`. Each takes the
+Three format files of Grove's common skill still have upper-case names:
+`ADR-FORMAT.md`, `CONTEXT-FORMAT.md` and `SPEC-FORMAT.md`. Each takes the
 lower-case name that its new skill gives it, when the rule move takes it out
-of the common skill.
+of the common skill. The document contract format and the figure format
+moved first, as `document-contract-format.md` of `writing-documents` and
+`figure-format.md` of `drawing-figures`.
 
 A task tree is not a skill folder. The record
 [a task name has exactly one spelling](../adr/task-names-are-canonical.md)
@@ -589,8 +590,12 @@ The aggregate is the union of the skills of core and of each supplied pack:
 - Each behavioural row is on the path of each kind that it binds, in any pack.
   `static(all)` binds every kind of the aggregate.
 - Each behavioural row that a general skill owns is on that general skill's
-  loaded path. A predicate of such a row that binds no kind fails, because
-  no Grove kind reaches the rule. It does not count as unbound.
+  loaded path. A trigger predicate of such a row that binds no kind fails,
+  because no Grove kind reaches the rule. It does not count as unbound.
+- A predicate of such a row can list only kinds that no supplied pack ships,
+  such as `static({requirements,design})` in the run of core. The run then
+  lists the row's Grove half as not checked, as an alone run does. An
+  aggregate that supplies one of those kinds checks it.
 - The retired paraphrases of every pack are absent from every pack.
 
 The runner reads directories and runs no VCS command. The task that supplies a
@@ -700,11 +705,15 @@ with the real research pack. Each control must be seen to fail:
 | A general skill's `SKILL.md` no longer reaches the owner of its row | General folder alone | The owner is off the general skill's loaded path |
 | A kind of the folder no longer loads the general skill of a row whose Grove half is not checked | General folder alone | The row is off that kind's path |
 | A run of core lacks one of its general folders | Run of core | An unresolved load |
-| A general row's predicate binds no kind | Run of core | A general row that binds no kind. The same folder alone lists its Grove half as not checked |
+| A general row's trigger predicate binds no kind | Run of core | A general row that binds no kind. The same folder alone lists its Grove half as not checked |
+| A general row lists only a kind that no folder of the run ships | Run of core | No failure. The run lists the row's Grove half as not checked |
 | A sibling path from a general skill names a kind skill of its folder | General folder alone | A missing file |
 
-The general controls use fixture general folders, because no row is in a
-shipped general folder yet.
+The general controls use fixture general folders. The spine loads the
+general skill `writing-documents`, so each core fixture also gets a fixture
+folder with copies of `drawing-figures` and `writing-documents`. Its
+manifest takes the rows of those two skills that can bind a kind of the
+fixture.
 
 Two clean readings rule out a runner that always fails. The fixture aggregate
 passes, and the run of core over the shipped skills passes.

@@ -17,7 +17,9 @@
 # only those rows of core's manifest whose owner skills it ships. The external
 # pack is a fixture too, never the real research pack, and so are the general
 # folders. A core fixture gets only the general folders that `--general`
-# names. "Controls that must fail" in
+# names. The spine loads the general skill `writing-documents`, so each core
+# fixture also gets a fixture general folder `documents` with copies of the
+# two general skills that moved out of the spine. "Controls that must fail" in
 # `looper/docs/specs/external-pack-contract.md` lists the pack controls.
 #
 # Dependency-free bash: a scratch directory per case, no network, no package
@@ -37,6 +39,7 @@ core_dir="${skills_root}/looper/plugins/looper"
 runner="${script_dir}/conformance.sh"
 spine_source="${core_dir}/skills/grove"
 core_manifest="${core_dir}/conformance/rules.tsv"
+communication_dir="${skills_root}/communication/plugins/communication"
 
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/grove-conformance.XXXXXX")"
 trap 'rm -rf "${scratch}"' EXIT
@@ -105,13 +108,86 @@ assert_usage() {
 # Core fixtures
 # ---------------------------------------------------------------------------
 
-# new_skill_set <name>: a fresh copy of the spine under its own skills root.
-# Prints the skills root.
+# new_skill_set <name>: a fresh copy of the spine under its own skills root,
+# and beside it the fixture general folder `documents`. That folder holds
+# copies of `drawing-figures` and `writing-documents`, which the spine and
+# its kinds load. Prints the skills root.
 new_skill_set() {
-  local root="${scratch}/$1/core"
-  mkdir -p "${root}"
+  local root="${scratch}/$1/core" docs="${scratch}/$1/documents"
+  mkdir -p "${root}" "${docs}/craft" "${docs}/conformance"
   cp -R "${spine_source}" "${root}/grove"
+  cp -R "${communication_dir}/craft/drawing-figures" "${communication_dir}/craft/writing-documents" \
+    "${docs}/craft/"
   printf '%s\n' "${root}"
+}
+
+# write_documents_manifest <docs> <kinds>: the manifest of the fixture folder
+# `documents`. It holds the rows of the communication manifest whose owner
+# skills the folder ships. <kinds> is the kinds of the run, separated by
+# spaces, or `alone` for an alone run, which takes every such row.
+#
+# A run of core fails a general row that binds no kind of the run, and a
+# spine-only fixture has no kind. So a run of core takes a behavioural row
+# only when its predicate can bind a kind of the run. A structural row binds
+# no kind, so every run takes it.
+write_documents_manifest() {
+  local docs="$1" kinds="$2" skills
+  skills="$(cd "${docs}/craft" && for dir in */; do printf '%s ' "${dir%/}"; done)"
+  awk -F'\t' -v skills="${skills}" -v kinds="${kinds}" '
+    BEGIN {
+      n = split(skills, list, " "); for (k = 1; k <= n; k++) shipped[list[k]] = 1
+      nk = split(kinds, klist, " "); for (k = 1; k <= nk; k++) run_kind[klist[k]] = 1
+    }
+    /^#/ || /^[ \t]*$/ { next }
+    {
+      skill = $2
+      sub(/\/.*/, "", skill)
+      if (!(skill in shipped)) next
+      keep = (kinds == "alone" || $3 !~ /B/)
+      if (!keep && nk > 0) {
+        if ($4 ~ /^on\(/ || $4 == "static(all)") keep = 1
+        else if ($4 ~ /^static\(\{.*\}\)$/) {
+          set = substr($4, 9, length($4) - 10)
+          m = split(set, names, ",")
+          for (j = 1; j <= m; j++) if (names[j] in run_kind) keep = 1
+        }
+      }
+      if (keep) print
+    }
+  ' "${communication_dir}/conformance/rules.tsv" >"${docs}/conformance/rules.tsv"
+}
+
+# fixture_documents <root> <argument>...: the fixture folder `documents` of a
+# core fixture, with the manifest for a run of core over that fixture and the
+# named packs and folders. Prints the folder.
+fixture_documents() {
+  local root="$1" docs="${1%/core}/documents" kinds="" dir arg previous=""
+  shift
+  for dir in "${root}"/grove-*/; do
+    [[ -d "${dir}" ]] || continue
+    dir="${dir%/}"
+    kinds+="${dir##*/grove-} "
+  done
+  for arg in "$@"; do
+    if [[ "${previous}" == "--pack" || "${previous}" == "--general" ]]; then
+      for dir in "${arg}"/skills/grove-*/; do
+        [[ -d "${dir}" ]] || continue
+        dir="${dir%/}"
+        kinds+="${dir##*/grove-} "
+      done
+    fi
+    previous="${arg}"
+  done
+  write_documents_manifest "${docs}" "${kinds}"
+  printf '%s\n' "${docs}"
+}
+
+# run_documents_alone <root>: the fixture folder `documents` of a core
+# fixture, alone, with every row of its two skills.
+run_documents_alone() {
+  local docs="${1%/core}/documents"
+  write_documents_manifest "${docs}" alone
+  run --general "${docs}" --alone
 }
 
 # add_kind <root> <kind>: the real shipped `grove-<kind>` skill, copied in. A
@@ -148,9 +224,10 @@ print_fixture_manifest() {
 
 # run_core <root> <argument>...: the runner over a core fixture.
 run_core() {
-  local root="$1"
+  local root="$1" docs
   shift
-  run --skills "${root}" --rules "$(print_fixture_manifest "${root}")" "$@"
+  docs="$(fixture_documents "${root}" "$@")"
+  run --skills "${root}" --rules "$(print_fixture_manifest "${root}")" --general "${docs}" "$@"
 }
 
 # expect_clean <root> <label>
@@ -302,88 +379,104 @@ drop_lines "${root}/grove/SKILL.md" 'references/bootstrap.md'
 expect_dirty "${root}" "is not on grove-planning's composed loaded path" \
   "a behavioural rule no bound kind can reach is caught"
 
-# -- Assertion 1: authors reach the document contract through its trigger ---
+# -- Assertion 1: a kind reaches the document contract through its loads ----
 #
-# `grove/SKILL.md` names `DOCUMENT-CONTRACT-FORMAT.md` as a trigger. The house
-# style and the toolchain facts also name it, and both are on every kind's
-# path: `execute.md` names the house style for an exchange, and the figure
-# contract names the toolchain facts. The fixture removes those two names as
-# well. Without them, the contract rules leave each kind's composed path.
+# The contract format is in the general skill `writing-documents`. Three
+# spine files load that skill: the register line of `grove/SKILL.md` on a
+# document contract, the section of `decompose.md` on the tasks of a
+# document, and the exchange section of `execute.md`. Each is on every
+# kind's path. The fixture removes all three loads and the paths beside
+# them. Without them, the contract rules leave each kind's composed path.
 
 root="$(new_skill_set contract-trigger)"
 add_kind "${root}" planning
 expect_clean "${root}" "contract trigger: the fixture reads clean"
-drop_lines "${root}/grove/SKILL.md" 'When writing or reading a document contract'
-drop_lines "${root}/grove/SKILL.md" '`DOCUMENT-CONTRACT-FORMAT.md`.'
-replace_text "${root}/grove/references/house-style.md" '`DOCUMENT-CONTRACT-FORMAT.md`' 'the contract format'
-replace_text "${root}/grove/references/documentation-toolchain.md" '`DOCUMENT-CONTRACT-FORMAT.md`' 'the contract format'
-expect_dirty "${root}" "contract-declared-by-path: grove/DOCUMENT-CONTRACT-FORMAT.md is not on grove-planning's composed loaded path" \
-  "a document contract that no trigger reaches is caught"
+for file in SKILL.md references/decompose.md references/execute.md; do
+  replace_text "${root}/grove/${file}" 'load the `writing-documents`' 'load the documents'
+  replace_text "${root}/grove/${file}" 'Load the `writing-documents`' 'Load the documents'
+  replace_text "${root}/grove/${file}" '`document-contract-format.md`' 'the contract format'
+done
+expect_dirty "${root}" "contract-declared-by-path: writing-documents/document-contract-format.md is not on grove-planning's composed loaded path" \
+  "a document contract that no load reaches is caught"
 
 # -- Assertion 2: each contract and teaching rule is pinned at its owner -----
 #
 # Each case drops one line of a pinned statement. The teaching rule
 # `establish-actors-before-labels` pins both of its tests, so dropping the
-# passage test alone must fail.
+# passage test alone must fail. The rules of the two general skills run in an
+# alone run of the fixture folder `documents`, which takes every row of the
+# two skills. The rules that stay in the spine run in a run of core.
 
 root="$(new_skill_set contract-and-teaching)"
 expect_clean "${root}" "contract and teaching rules: the fixture reads clean"
+run_documents_alone "${root}"
+assert_clean "contract and teaching rules: the fixture folder documents reads clean alone"
 while IFS='|' read -r rule file line; do
   root="$(new_skill_set "pinned-${rule}")"
   drop_lines "${root}/grove/${file}" "${line}"
   expect_dirty "${root}" "${rule}: stated in [nowhere]" \
     "removing the statement of ${rule} is caught"
 done <<'CASES'
-contract-declared-by-path|DOCUMENT-CONTRACT-FORMAT.md|declares its contract by path
-contract-structure-decided-by-the-human|DOCUMENT-CONTRACT-FORMAT.md|locations they identify
-contract-outcome-is-find-understand-use|DOCUMENT-CONTRACT-FORMAT.md|gates nothing
-contract-structure-brief-fields|DOCUMENT-CONTRACT-FORMAT.md|reader outcome and these fields
-contract-prose-contract-fields|DOCUMENT-CONTRACT-FORMAT.md|term list, code typography and
-contract-absent-parts-default|DOCUMENT-CONTRACT-FORMAT.md|blocks no stage
-teach-the-model-before-notation|references/execute.md|Explain the subject model
-establish-actors-before-labels|references/execute.md|intended reader can say who acts
-explain-what-the-reader-cannot-infer|references/execute.md|back into jargon
-compare-then-principle-then-limit|references/execute.md|where the comparison breaks
-one-name-one-entity|references/execute.md|uses one name for one entity
-domain-roles-and-choices-kept-distinct|references/execute.md|producer and consumer roles
-normative-text-traces-and-ambiguity-surfaces|references/execute.md|a rejected form names
-no-invented-observations|references/execute.md|no tool produced
-positive-subject-restrictions-recoverable|references/execute.md|condition stays recoverable from its rule
-format-per-set-with-the-human|DOCUMENT-CONTRACT-FORMAT.md|part (format, media, renderers or viewing environments) turns on a dated
-format-declares-media-and-environments|DOCUMENT-CONTRACT-FORMAT.md|versions, any generation step, and the viewing environments readers use
-prose-contract-builds-on-its-base|DOCUMENT-CONTRACT-FORMAT.md|contract on the walk that states the point governs it
-reader-checkpoints-scheduled-after-proof|DOCUMENT-CONTRACT-FORMAT.md|document's `proof` by the session
-house-style-task-headings|references/house-style.md|A task heading starts with a bare infinitive
-house-style-introducing-steps|references/house-style.md|Introducing steps.** A complete sentence introduces a procedure
-house-style-register|references/house-style.md|tone, with no slang
-house-style-length|references/house-style.md|No length target
-house-style-steps|references/house-style.md|needs first comes before the action
-house-style-demonstratives|references/house-style.md|be unclear. It is a check
-house-style-voice|references/house-style.md|reader does not need the actor
-house-style-front-loading|references/house-style.md|their information-carrying words
-house-style-keywords|references/house-style.md|states once that they carry their BCP 14 meaning
-house-style-terms|references/house-style.md|first use on each page
-house-style-code|references/house-style.md|literal values. A code block is fenced
-house-style-example-labels|references/house-style.md|or "Fragment", and a fragment's label says what it omits
-house-style-stock-phrasing|references/house-style.md|("leverage", "robust", "seamless"), and no reflexive list of three
-house-style-simple-layout|references/house-style.md|least two subsections
-house-style-normative-text-and-aids|references/house-style.md|before any text that follows
-figure-answers-a-question-at-a-level|FIGURE-FORMAT.md|model and renderer distinct
-decompose-where-levels-add-value|FIGURE-FORMAT.md|Run from context to detail
-figure-states-scope-omissions-entry|FIGURE-FORMAT.md|labels sit on the elements they name
-conventions-identifiable-notation-per-reader|FIGURE-FORMAT.md|colour never carries meaning alone
-one-visual-vocabulary|FIGURE-FORMAT.md|adds a new diagram kind
-text-reaches-figure-information|FIGURE-FORMAT.md|without narrating notation
-place-by-question|FIGURE-FORMAT.md|lookup destination
-derived-figure-agrees-with-its-source|FIGURE-FORMAT.md|notation cannot show
-rendered-figure-ships-with-its-source|FIGURE-FORMAT.md|tool-generated SVG together
-checks-establish-different-properties|FIGURE-FORMAT.md|none stands in for another
-sketch-clauses|FIGURE-FORMAT.md|sketch in the simplest dialect
 vocabulary-before-trade-off|references/execute.md|asking about a term is not that evidence
 problem-before-proposal|references/execute.md|states the problem and what it costs
 restate-agreement-point-decisions|references/execute.md|restate the decision in their own words
 exchange-prose-follows-the-house-style|references/execute.md|points wherever their form occurs
 exchange-reaches-the-teaching-rules|references/execute.md|reach every part the human decides from
+document-task-names-its-contract-path|references/decompose.md|node brief of a document's task names the path
+reader-checkpoint-leaf-follows-proof|references/decompose.md|document's `proof` by the session
+CASES
+while IFS='|' read -r rule file line; do
+  root="$(new_skill_set "pinned-${rule}")"
+  drop_lines "${root%/core}/documents/craft/${file}" "${line}"
+  run_documents_alone "${root}"
+  assert_dirty "${rule}: stated in [nowhere]" \
+    "removing the statement of ${rule} is caught"
+done <<'CASES'
+contract-declared-by-path|writing-documents/document-contract-format.md|declares its contract by path
+contract-structure-decided-by-the-human|writing-documents/document-contract-format.md|locations they identify
+contract-outcome-is-find-understand-use|writing-documents/document-contract-format.md|gates nothing
+contract-structure-brief-fields|writing-documents/document-contract-format.md|reader outcome and these fields
+contract-prose-contract-fields|writing-documents/document-contract-format.md|term list, code typography and
+contract-absent-parts-default|writing-documents/document-contract-format.md|blocks no stage
+teach-the-model-before-notation|writing-documents/references/teaching-the-reader.md|Explain the subject model
+establish-actors-before-labels|writing-documents/references/teaching-the-reader.md|intended reader can say who acts
+explain-what-the-reader-cannot-infer|writing-documents/references/teaching-the-reader.md|back into jargon
+compare-then-principle-then-limit|writing-documents/references/teaching-the-reader.md|where the comparison breaks
+one-name-one-entity|writing-documents/references/teaching-the-reader.md|uses one name for one entity
+domain-roles-and-choices-kept-distinct|writing-documents/references/teaching-the-reader.md|producer and consumer roles
+normative-text-traces-and-ambiguity-surfaces|writing-documents/references/teaching-the-reader.md|a rejected form names
+no-invented-observations|writing-documents/references/teaching-the-reader.md|no tool produced
+positive-subject-restrictions-recoverable|writing-documents/references/teaching-the-reader.md|condition stays recoverable from its rule
+format-per-set-with-the-human|writing-documents/document-contract-format.md|part (format, media, renderers or viewing environments) turns on a dated
+format-declares-media-and-environments|writing-documents/document-contract-format.md|versions, any generation step, and the viewing environments readers use
+prose-contract-builds-on-its-base|writing-documents/document-contract-format.md|contract on the walk that states the point governs it
+reader-checkpoints-scheduled-after-proof|writing-documents/document-contract-format.md|No editorial result stands for reader
+house-style-task-headings|writing-documents/references/house-style.md|A task heading starts with a bare infinitive
+house-style-introducing-steps|writing-documents/references/house-style.md|Introducing steps.** A complete sentence introduces a procedure
+house-style-register|writing-documents/references/house-style.md|tone, with no slang
+house-style-length|writing-documents/references/house-style.md|No length target
+house-style-steps|writing-documents/references/house-style.md|needs first comes before the action
+house-style-demonstratives|writing-documents/references/house-style.md|be unclear. It is a check
+house-style-voice|writing-documents/references/house-style.md|reader does not need the actor
+house-style-front-loading|writing-documents/references/house-style.md|their information-carrying words
+house-style-keywords|writing-documents/references/house-style.md|states once that they carry their BCP 14 meaning
+house-style-terms|writing-documents/references/house-style.md|first use on each page
+house-style-code|writing-documents/references/house-style.md|literal values. A code block is fenced
+house-style-example-labels|writing-documents/references/house-style.md|or "Fragment", and a fragment's label says what it omits
+house-style-stock-phrasing|writing-documents/references/house-style.md|("leverage", "robust", "seamless"), and no reflexive list of three
+house-style-simple-layout|writing-documents/references/house-style.md|least two subsections
+house-style-normative-text-and-aids|writing-documents/references/house-style.md|before any text that follows
+figure-answers-a-question-at-a-level|drawing-figures/figure-format.md|model and renderer distinct
+decompose-where-levels-add-value|drawing-figures/figure-format.md|Run from context to detail
+figure-states-scope-omissions-entry|drawing-figures/figure-format.md|labels sit on the elements they name
+conventions-identifiable-notation-per-reader|drawing-figures/figure-format.md|colour never carries meaning alone
+one-visual-vocabulary|drawing-figures/figure-format.md|adds a new diagram kind
+text-reaches-figure-information|drawing-figures/figure-format.md|without narrating notation
+place-by-question|drawing-figures/figure-format.md|lookup destination
+derived-figure-agrees-with-its-source|drawing-figures/figure-format.md|notation cannot show
+rendered-figure-ships-with-its-source|drawing-figures/figure-format.md|tool-generated SVG together
+checks-establish-different-properties|drawing-figures/figure-format.md|none stands in for another
+sketch-clauses|drawing-figures/figure-format.md|sketch in the simplest dialect
 CASES
 
 # -- Assertion 3: a house-style point keeps its wording and its one home -----
@@ -393,23 +486,23 @@ CASES
 # a point copied into another skill file, must both fail.
 
 root="$(new_skill_set house-style-reworded)"
-replace_text "${root}/grove/references/house-style.md" 'No length target' 'No length limit'
+replace_text "${root%/core}/documents/craft/writing-documents/references/house-style.md" 'No length target' 'No length limit'
 expect_dirty "${root}" "house-style-length: stated in [nowhere]" \
   "rewording a pinned house-style point is caught"
 
 root="$(new_skill_set house-style-copied)"
-printf '\nA task heading starts with a bare infinitive.\n' >>"${root}/grove/DOCUMENT-CONTRACT-FORMAT.md"
+printf '\nA task heading starts with a bare infinitive.\n' >>"${root%/core}/documents/craft/writing-documents/document-contract-format.md"
 expect_dirty "${root}" "house-style-task-headings: stated in [" \
   "a house-style point copied into another file is caught"
 
 # -- Assertion 1: an exchange reaches the figure contract and the house style -
 #
-# `references/execute.md` names `FIGURE-FORMAT.md` for a view drawn in an
-# exchange, and it is the only spine file that names it. No core kind binds the
-# figure rules, so a stub `requirements` kind stands in for the session kinds
-# that do. Without the name, the figure contract leaves that kind's path. The
-# same paragraph names `references/house-style.md` for the exchange's prose.
-# The house-style rows bind no kind, so the verbose run shows that edge.
+# The exchange section of `references/execute.md` loads `writing-documents`
+# for the house style and the teaching rules of the exchange. The kinds of an
+# exchange load `drawing-figures` themselves. No core kind binds the figure
+# rules, so a stub `requirements` kind stands in for the session kinds that
+# do. Without its load, the figure contract leaves that kind's path. The
+# verbose run shows the exchange section's edge to `writing-documents`.
 
 root="$(new_skill_set exchange-edges)"
 mkdir -p "${root}/grove-requirements"
@@ -422,22 +515,23 @@ description: A fixture kind of the conformance controls, bound by the exchange r
 # requirements
 
 **Load the `grove` skill now** — it is the shared spine and holds everything
-this kind does not own. `grove` is the bare skill name.
+this kind does not own. `grove` is the bare skill name. Then load the
+`drawing-figures` skill.
 EOF
 expect_clean "${root}" "exchange edges: the fixture reads clean"
 run_core "${root}" --verbose
-assert_output 'ref ok   grove/references/execute.md -> grove/references/house-style.md' \
-  "the exchange paragraph gives an edge to the house style"
-replace_text "${root}/grove/references/execute.md" '`references/house-style.md`' 'the house style file'
+assert_output 'load     grove/references/execute.md -> writing-documents' \
+  "the exchange section gives an edge to writing-documents"
+replace_text "${root}/grove/references/execute.md" 'Load the `writing-documents`' 'Load the documents'
 run_core "${root}" --verbose
-if printf '%s\n' "${out}" | command grep -qF 'grove/references/execute.md -> grove/references/house-style.md'; then
-  bad "an exchange paragraph without the name gives no edge to the house style"
+if printf '%s\n' "${out}" | command grep -qF 'grove/references/execute.md -> writing-documents'; then
+  bad "an exchange section without the load gives no edge to writing-documents"
 else
-  ok "an exchange paragraph without the name gives no edge to the house style"
+  ok "an exchange section without the load gives no edge to writing-documents"
 fi
-replace_text "${root}/grove/references/execute.md" '`FIGURE-FORMAT.md`' 'the figure contract'
-expect_dirty "${root}" "figure-answers-a-question-at-a-level: grove/FIGURE-FORMAT.md is not on grove-requirements's composed loaded path" \
-  "a figure contract that no exchange reaches is caught"
+replace_text "${root}/grove-requirements/SKILL.md" 'Then load the' 'Then read the'
+expect_dirty "${root}" "figure-answers-a-question-at-a-level: drawing-figures/figure-format.md is not on grove-requirements's composed loaded path" \
+  "a figure contract that no exchange kind reaches is caught"
 
 # -- Assertion 1: the spine is on a kind's path only through its load --------
 
@@ -536,13 +630,13 @@ expect_dirty "${root}" "finishing-session-names-its-evidence" \
 root="$(new_skill_set bad-predicate)"
 rules="${scratch}/bad-predicate/rules.tsv"
 printf 'invented-rule\tgrove/SKILL.md\tB\tstatic(all)\t\n' >"${rules}"
-run --skills "${root}" --rules "${rules}"
+run --skills "${root}" --rules "${rules}" --general "$(fixture_documents "${root}")"
 assert_clean "load predicate: the fixture reads clean"
 printf 'invented-rule\tgrove/SKILL.md\tB\twhenever\t\n' >"${rules}"
-run --skills "${root}" --rules "${rules}"
+run --skills "${root}" --rules "${rules}" --general "$(fixture_documents "${root}")"
 assert_dirty 'neither static(K) nor on(t) @ F' "an unreadable load predicate is caught"
 printf 'invented-rule\tgrove/SKILL.md\tB\tstatic(22)\t\n' >"${rules}"
-run --skills "${root}" --rules "${rules}"
+run --skills "${root}" --rules "${rules}" --general "$(fixture_documents "${root}")"
 assert_dirty 'load predicate `static(22)` is neither' "the dropped kind count static(22) is unreadable"
 
 # -- The forms of a directed load --------------------------------------------
@@ -1030,7 +1124,11 @@ run_general_core "${fixture}" --verbose
 assert_clean "the run of core with three general folders reads clean"
 assert_output 'path     fixture-asking: 2 files' \
   "a general skill's loaded path starts at its own SKILL.md"
-assert_output '3 general skill(s), 4 entry-path checked, 0 with the Grove half not checked' \
+# The three fixture skills hold 4 rows. The folder `documents` adds its two
+# skills and its 10 behavioural rows that a trigger binds, because the run has
+# kinds. Its rows that list kinds name no kind of this run, so the fixture
+# manifest leaves them out.
+assert_output '5 general skill(s), 14 entry-path checked, 0 with the Grove half not checked' \
   "the run of core checks the entry half of each general row"
 run_general_alone "${fixture}" asking
 assert_clean "the asking folder alone reads clean"
@@ -1096,6 +1194,25 @@ run_general_alone "${fixture}" records
 assert_clean "alone, the same row reads clean"
 assert_output 'not checked: the Grove half of fixture-record-names-its-decision' \
   "alone, the same row has its Grove half not checked"
+
+# -- A listed kind that no folder of the run ships --------------------------
+#
+# A run of core lacks the packs that ship some kinds, such as the
+# requirements pack. A general row that lists only such kinds has its Grove
+# half not checked, as in an alone run. A trigger that binds no kind still
+# fails, by the control above.
+
+fixture="$(new_general_fixture general-listed-kind-absent)"
+printf 'fixture-record-for-an-absent-kind\tfixture-records/SKILL.md\tB\tstatic({absent})\tA fixture record for an absent kind\n' \
+  >>"${fixture}/records/conformance/rules.tsv"
+printf '\nA fixture record for an absent kind names that kind.\n' \
+  >>"${fixture}/records/craft/fixture-records/SKILL.md"
+run_general_core "${fixture}"
+assert_clean "a general row that lists only an absent kind reads clean in the run of core"
+assert_output 'not checked: the Grove half of fixture-record-for-an-absent-kind, whose predicate `static({absent})` lists only kinds that no folder of the run ships' \
+  "a general row that lists only an absent kind has its Grove half not checked"
+assert_output '5 general skill(s), 15 entry-path checked, 1 with the Grove half not checked' \
+  "a general row that lists only an absent kind is counted apart"
 
 # -- A general folder named twice is read once --------------------------------
 #
