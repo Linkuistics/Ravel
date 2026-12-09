@@ -17,9 +17,9 @@
 # only those rows of core's manifest whose owner skills it ships. The external
 # pack is a fixture too, never the real research pack, and so are the general
 # folders. A core fixture gets only the general folders that `--general`
-# names. The spine loads general skills of the communication and process
-# folders, so each core fixture also gets a fixture general folder
-# `documents`. It holds copies of the seven general skills that moved out of
+# names. The spine loads general skills of the communication, process and
+# engineering folders, so each core fixture also gets a fixture general folder
+# `documents`. It holds copies of the eleven general skills that moved out of
 # the spine, and of `technical-communication`, whose file on decision requests
 # one of them names. "Controls that must fail" in
 # `looper/docs/specs/external-pack-contract.md` lists the pack controls.
@@ -43,6 +43,7 @@ spine_source="${core_dir}/skills/grove"
 core_manifest="${core_dir}/conformance/rules.tsv"
 communication_dir="${skills_root}/communication/plugins/communication"
 process_dir="${skills_root}/process/plugins/process"
+engineering_dir="${skills_root}/engineering/plugins/engineering"
 
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/grove-conformance.XXXXXX")"
 trap 'rm -rf "${scratch}"' EXIT
@@ -117,7 +118,10 @@ assert_usage() {
 # `communicating-clearly`, `asking-a-person-to-decide`, `drawing-figures` and
 # `writing-documents` from the communication folder, and
 # `recording-decisions`, `writing-specs` and `keeping-the-glossary` from the
-# process folder. It also holds `technical-communication`, because
+# process folder, and `maintaining-a-taskfile`,
+# `checking-a-repository-wide-claim`, `taking-a-measurement` and
+# `supervising-delegated-work` from the engineering folder. It also holds
+# `technical-communication`, because
 # `asking-a-person-to-decide` names a file of that skill. Prints the skills
 # root.
 new_skill_set() {
@@ -131,12 +135,16 @@ new_skill_set() {
   for skill in recording-decisions writing-specs keeping-the-glossary; do
     cp -R "${process_dir}/craft/${skill}" "${docs}/craft/"
   done
+  for skill in maintaining-a-taskfile checking-a-repository-wide-claim taking-a-measurement \
+    supervising-delegated-work; do
+    cp -R "${engineering_dir}/craft/${skill}" "${docs}/craft/"
+  done
   printf '%s\n' "${root}"
 }
 
 # write_documents_manifest <docs> <kinds>: the manifest of the fixture folder
-# `documents`. It holds the rows of the communication and process manifests
-# whose owner skills the folder ships. <kinds> is the kinds of the run, separated by
+# `documents`. It holds the rows of the communication, process and
+# engineering manifests whose owner skills the folder ships. <kinds> is the kinds of the run, separated by
 # spaces, or `alone` for an alone run, which takes every such row.
 #
 # A run of core fails a general row that binds no kind of the run, and a
@@ -168,6 +176,7 @@ write_documents_manifest() {
       if (keep) print
     }
   ' "${communication_dir}/conformance/rules.tsv" "${process_dir}/conformance/rules.tsv" \
+    "${engineering_dir}/conformance/rules.tsv" \
     >"${docs}/conformance/rules.tsv"
 }
 
@@ -1165,11 +1174,11 @@ run_general_core "${fixture}" --verbose
 assert_clean "the run of core with three general folders reads clean"
 assert_output 'path     fixture-asking: 2 files' \
   "a general skill's loaded path starts at its own SKILL.md"
-# The three fixture skills hold 4 rows. The folder `documents` adds its eight
-# skills and its 38 behavioural rows that a trigger binds, because the run has
+# The three fixture skills hold 4 rows. The folder `documents` adds its twelve
+# skills and its 49 behavioural rows that a trigger binds, because the run has
 # kinds. Its rows that list kinds name no kind of this run, so the fixture
 # manifest leaves them out.
-assert_output '11 general skill(s), 42 entry-path checked, 0 with the Grove half not checked' \
+assert_output '15 general skill(s), 53 entry-path checked, 0 with the Grove half not checked' \
   "the run of core checks the entry half of each general row"
 run_general_alone "${fixture}" asking
 assert_clean "the asking folder alone reads clean"
@@ -1252,7 +1261,7 @@ run_general_core "${fixture}"
 assert_clean "a general row that lists only an absent kind reads clean in the run of core"
 assert_output 'not checked: the Grove half of fixture-record-for-an-absent-kind, whose predicate `static({absent})` lists only kinds that no folder of the run ships' \
   "a general row that lists only an absent kind has its Grove half not checked"
-assert_output '11 general skill(s), 43 entry-path checked, 1 with the Grove half not checked' \
+assert_output '15 general skill(s), 54 entry-path checked, 1 with the Grove half not checked' \
   "a general row that lists only an absent kind is counted apart"
 
 # -- A general folder named twice is read once --------------------------------

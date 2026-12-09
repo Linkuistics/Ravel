@@ -9,9 +9,9 @@ when a skill that Grove cites is not installed.
 ## The durable records, and the task tree that ends with the grove
 
 A grove delivers its work, such as code, documents and tests. Besides that
-work, it writes what it learns and decides into three durable records: the
-glossary, the decision records (ADRs, architecture decision records) and the
-specs. A general skill states the format of each record and where it lives.
+work, it writes what it learns and decides into three durable records. They
+are the glossary, the decision records (ADRs, architecture decision records)
+and the specs. A general skill states the format of each record and where it lives.
 Load that skill at the moment that the line names:
 
 - When a term is resolved or used loosely, load the `keeping-the-glossary`
@@ -30,8 +30,9 @@ The task tree, `.grove/` inside the working tree of the grove, is the **only
 short-lived** record. It holds the process: the tasks of the work, which
 sessions split into smaller tasks as the work goes. The `finish` session at
 the end of a grove deletes `.grove/` whole, so it destroys everything under
-it, the briefs in the node files included. A node is a directory of the task
-tree, and its brief states the context that its tasks share. That is the
+it, the briefs in the node files included.
+
+A node is a directory of the task tree, and its brief states the context that its tasks share. That is the
 purpose of a brief: it holds the context of the process, and that context ends
 with the process. A finding, a decision, a term or an agreed design does not
 end with the process. It goes into one of the three durable records while the
@@ -95,11 +96,6 @@ the skill's absence:
   a commit. What binds without it is `references/commit.md`. That file holds
   the whole boundary that a grove session needs. The skill deepens that way of
   working, and it does not complete it.
-- **The `machine-environment` skill** — the personal machine's tool selection,
-  configuration ownership and operating-manual locations. What binds without
-  it is `references/execute.md`. Use the documented project and machine
-  environment, and keep the project's reusable task entry point. The skill
-  supplies the personal setup details when that setup is present.
 - **The `decomposition-design` skill** — bounded campaigns that redesign part
   of a system, for design and planning. What binds without it is Grove's own
   design artifact requirements and the search for working increments that the

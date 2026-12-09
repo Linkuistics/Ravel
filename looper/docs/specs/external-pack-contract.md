@@ -711,15 +711,19 @@ with the real research pack. Each control must be seen to fail:
 | A sibling path from a general skill names a kind skill of its folder | General folder alone | A missing file |
 
 The general controls use fixture general folders. The spine loads general
-skills of the communication and process folders, so each core fixture also
-gets a fixture folder with copies of them. They are `communicating-clearly`,
-`asking-a-person-to-decide`, `drawing-figures` and `writing-documents` from
-the communication folder. They are also `recording-decisions`,
-`writing-specs` and `keeping-the-glossary` from the process folder. The
-folder also holds `technical-communication`, because
+skills of the communication, process and engineering folders, so each core
+fixture also gets a fixture folder with copies of them. They are
+`communicating-clearly`, `asking-a-person-to-decide`, `drawing-figures` and
+`writing-documents` from the communication folder. They are also
+`recording-decisions`, `writing-specs` and `keeping-the-glossary` from the
+process folder. From the engineering folder, they are
+`maintaining-a-taskfile`, `checking-a-repository-wide-claim`,
+`taking-a-measurement` and `supervising-delegated-work`.
+
+The folder also holds `technical-communication`, because
 `asking-a-person-to-decide` names its file on decision requests. The
-folder's manifest takes the rows of those skills from both manifests that
-can bind a kind of the fixture.
+folder's manifest takes the rows of those skills from the three manifests
+that can bind a kind of the fixture.
 
 Two clean readings rule out a runner that always fails. The fixture aggregate
 passes, and the run of core over the shipped skills passes.

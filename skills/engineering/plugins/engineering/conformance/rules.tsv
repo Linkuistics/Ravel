@@ -6,13 +6,33 @@
 # what a run checks with this manifest alone and in the aggregate with core.
 #
 # Each owner is a file that this pack ships. A rule ID is unique across this
-# manifest and every manifest that a run supplies. The conformance runner reads
-# only `skills/`, so no row has an owner in `craft/`.
+# manifest and every manifest that a run supplies. This folder is a general
+# folder, so the runner reads its `craft/` skills too.
 #
-# The four rows are the rows of Grove's manifest whose owner is
+# The first four rows are the rows of Grove's manifest whose owner is
 # `grove-impl/SKILL.md` or `grove-prototype/SKILL.md`. The family members own
 # no row.
 cite-framework-decisions-to-source	grove-impl/SKILL.md	B+S	static({impl})	Cite at the decision site
 hard-to-reverse-pairs-with-doubt	grove-impl/SKILL.md	B+S	static({impl})	cite the source *and* have a fresh context try to break it
 impl-ships	grove-impl/SKILL.md	B	static({impl})	
 prototype-is-throwaway	grove-prototype/SKILL.md	B	static({prototype})	
+
+# The rules of the general skills `maintaining-a-taskfile`,
+# `checking-a-repository-wide-claim` and `taking-a-measurement`. They moved
+# here from Grove's common skill. A row whose trigger is in `grove/SKILL.md`
+# binds every kind, because the common skill directs the load of the skill. A
+# row whose trigger is in a file of these skills binds each kind that reaches
+# that file through a load. The citation row pins the sentence that states
+# what binds without the owner's `machine-environment` skill.
+# `supervising-delegated-work` owns no row, because no row pinned its text.
+reusable-development-tasks	maintaining-a-taskfile/SKILL.md	B	on(starting or continuing work in any project) @ grove/SKILL.md	The Taskfile is the entry point for deterministic reusable development work
+taskfile-cites-machine-environment-with-fallback	maintaining-a-taskfile/SKILL.md	B	on(starting or continuing work in any project) @ grove/SKILL.md	The local task and environment rules below bind when the skill is absent
+verify-repo-claims-with-controls	checking-a-repository-wide-claim/SKILL.md	B	on(about to make a repo-wide claim) @ grove/SKILL.md	clean-here plus dirty-there cannot be produced by a broken instrument
+control-must-be-seen-to-fail	checking-a-repository-wide-claim/SKILL.md	B+S	on(making a repo-wide claim) @ checking-a-repository-wide-claim/SKILL.md	A control that has never been seen to fail is not a control
+enumerate-then-classify	checking-a-repository-wide-claim/SKILL.md	B	on(making a repo-wide claim) @ checking-a-repository-wide-claim/SKILL.md	Enumerate, then classify. Do not sweep a pattern list
+sweep-scope-is-the-claim	checking-a-repository-wide-claim/SKILL.md	B	on(making a repo-wide claim) @ checking-a-repository-wide-claim/SKILL.md	The sweep's scope is the claim's scope
+no-self-invalidating-count	checking-a-repository-wide-claim/SKILL.md	B	on(making a repo-wide claim) @ checking-a-repository-wide-claim/SKILL.md	Never document a claim with a count of itself
+check-the-rescued-clause	checking-a-repository-wide-claim/SKILL.md	B	on(deleting prose) @ grove/SKILL.md	A clause rescued by its neighbour is not correct
+measure-a-frozen-subject	taking-a-measurement/SKILL.md	B+S	on(preparing a measurement) @ taking-a-measurement/SKILL.md	an instrument you adjust mid-reading has not read anything
+one-measurement-one-writer	taking-a-measurement/SKILL.md	B+S	on(preparing a measurement) @ taking-a-measurement/SKILL.md	never infer that a background job has finished from the return of the thing that launched it
+re-run-is-confirmed-item-by-item	taking-a-measurement/SKILL.md	B+S	on(preparing a measurement) @ taking-a-measurement/SKILL.md	Confirm a re-run item by item, not by matching totals

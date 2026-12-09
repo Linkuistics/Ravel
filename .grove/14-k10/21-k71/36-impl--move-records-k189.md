@@ -108,3 +108,21 @@ the texts that the sitting worded.
 
   The changelog, the evaluation logs, the acceptance records and the two
   folders' `proposals.md` are dated records, and they keep the old names.
+- `engineering-skills-k188` moved the working rules of
+  `references/execute.md` to `maintaining-a-taskfile`,
+  `checking-a-repository-wide-claim`, `taking-a-measurement` and
+  `supervising-delegated-work` in the engineering folder. It changed the live
+  readers. They are the skills, the tests, the runner's controls and the pack
+  contract's paragraph on the fixture folder. They are also the engineering
+  README, its provenance file and the records of intended semantics. These
+  records still name the old places:
+  - `looper/docs/driving-a-checkable-loop.md`, section "B · The provenance
+    of a measurement", which links the rule to its own section of
+    `references/execute.md`
+  - `looper/docs/formalism-findings.md` and the design folder's
+    `model-led-development/references/routing-table.md`, which name "a claim
+    about the repo itself" as a situation. Check whether each names the old
+    section or only the situation.
+
+  The changelog and `looper/docs/candidate-lessons.md` are dated records,
+  and they keep the old places.

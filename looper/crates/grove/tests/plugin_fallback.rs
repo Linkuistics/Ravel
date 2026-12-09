@@ -185,6 +185,9 @@ fn general_skills() -> BTreeSet<String> {
 /// pins the binding sentence. `process-skills-k187` moved the citations of
 /// `decision-records` and `codebase-design` with the decision record and spec
 /// formats to the process folder, whose manifest pins their binding sentences.
+/// `engineering-skills-k188` moved the citation of `machine-environment`, with
+/// the Taskfile rule, to the general skill `maintaining-a-taskfile`. The
+/// engineering folder's manifest pins its binding sentence.
 fn required_skills(corpus: &BTreeMap<String, String>) -> BTreeSet<String> {
     let general = general_skills();
     let mut out = shipped_skills();
@@ -233,7 +236,10 @@ struct Citation {
 /// RequirementsSkills pack, outside this corpus. The decision record and spec
 /// formats moved to the process folder with their citations of
 /// `decision-records` and `codebase-design`, and that folder's manifest pins
-/// both binding sentences.
+/// both binding sentences. The Taskfile rule moved to the engineering folder
+/// with its citation of `machine-environment`, so neither
+/// `references/execute.md` nor the hub cites that skill now. The engineering
+/// folder's manifest pins the binding sentence.
 ///
 /// The registry covers core alone. `grove-design/SKILL.md` moved to the
 /// DesignSkills pack with its citation of `codebase-design`, and that pack's
@@ -264,19 +270,9 @@ const CITATIONS: &[Citation] = &[
                 and it binds on its own",
     },
     Citation {
-        file: "grove/references/execute.md",
-        skill: "machine-environment",
-        binds: "the local task and environment rules below bind when the skill is absent",
-    },
-    Citation {
         file: "grove/references/grove.md",
         skill: "using-jujutsu",
         binds: "what binds without it is references/commit.md",
-    },
-    Citation {
-        file: "grove/references/grove.md",
-        skill: "machine-environment",
-        binds: "what binds without it is references/execute.md",
     },
     Citation {
         file: "grove/references/review.md",
@@ -377,8 +373,8 @@ fn the_citation_registry_is_exhaustive_over_the_corpus() {
     // broken-marker failure cannot pass as a clean audit.
     assert_eq!(
         found.len(),
-        7,
-        "the shipped skill set carries seven audited citations across five files: {found:?}"
+        5,
+        "the shipped skill set carries five audited citations across four files: {found:?}"
     );
 }
 

@@ -111,27 +111,21 @@ holds.
 - **Retire the leaf when the work is done, and before the commit.** Then
   commit it. The session leaves the discovery of a finished grove to the
   driver.
-- **Use the project's Taskfile for repeatable work.** The session checks for
-  a Taskfile in every project. When none exists, it suggests a
-  repository-root `Taskfile.yml`. When one exists, it uses and extends it,
-  from real needs only. It checks a new or changed task before relying on it.
-  A step that needs judgement stays explicit. A task may call an LLM step,
-  but it does not claim that the judgement is deterministic. The project's
-  settled choice stands, and the session does not repeat the suggestion.
-- **Use the owner's documented environment.** When the owner's
-  `machine-environment` skill is installed, the session uses it before a
-  setup or development command. It chooses the tools and says who owns the
-  machine's configuration. Its personal paths apply when the documented
-  local setup is present. Elsewhere, the
-  environment contract of the repository and the machine's owner applies. The
-  task rules of `execute.md` bind when that skill is absent.
-- **Keep delegated work visible.** The session announces the purpose of each
-  background, delegated or spawned task, shows its progress where the harness
-  can, and reports its outcome. External one-shot work uses `grove run` with a
-  kind that the owner's policy routes. The terminal stays with the parent. A
-  child does not inherit the terminal, the multiplexer connection or the
-  authority to end the parent's session. Without a view, the session keeps
-  inline progress and a log, and it does not detach silently.
+- **Load `maintaining-a-taskfile` at the first step of work.** The section
+  "Reusable development tasks" of `execute.md` directs the load in every
+  session, before any setup or development command. The general skill holds
+  the Taskfile rule and the sentence on the owner's `machine-environment`
+  skill. `skills/engineering/docs/semantics/maintaining-a-taskfile.md` states
+  them. `execute.md` keeps Grove's part: the project's Taskfile survives the
+  grove, and it is distinct from the task notes under `.grove/`.
+- **Load `supervising-delegated-work` before delegating work.** A register
+  line of `SKILL.md` sends a session that delegates work to the section
+  "Visible delegated work" of `execute.md`, which directs the load. The
+  general skill keeps each task visible and the terminal with the parent.
+  `execute.md` keeps Grove's part. External one-shot work uses `grove run`
+  with a kind that the owner's policy routes, and its live transcript and its
+  log are the baseline. Grove enforces the rule on the terminal for a
+  `grove run` child.
 - **Classify each review before choosing its route.** This applies when the
   driver launched the session with a mandate, and the session adopted it by
   running the bootstrap. Ordinary checks stay in the session, with bounded
@@ -141,20 +135,17 @@ holds.
   holds the doubt and the contract, and no conclusion of the producer.
 - **Leave the escalated route to Grove.** Once a review leaf exists, Grove
   launches the command that the owner's policy selects for it.
-- **Prove a claim about the whole repository with controls.** The session
-  checks that the output resembles the request, not only the exit status. A
-  positive control and a cross-tree control turn a clean result into
-  evidence, and each control must be seen to fail first. The session
-  enumerates every candidate and then classifies it, rather than sweeping a
-  list of patterns. The sweep covers the whole claim, including files in no
-  tree and the summaries of a section that a finding names. The session states a
-  structural fact instead of a count of a string. Before removing a false
-  clause, it checks whether the clause beside it depends on it.
-- **Measure a frozen subject.** The session finishes every edit, then
-  measures. It digests each input before and after the run and names those
-  files. One output has one writer. A launcher's return does not show that a
-  background job finished. The session checks a re-run item by item, not by
-  its totals.
+- **Load `checking-a-repository-wide-claim` before such a claim.** A register
+  line of `SKILL.md` directs the load before a claim about the whole
+  repository, and before a session removes a false clause from prose. The
+  general skill holds the six rules for such a claim and its controls.
+  `skills/engineering/docs/semantics/checking-a-repository-wide-claim.md`
+  states them.
+- **Load `taking-a-measurement` before a measurement.** A register line of
+  `SKILL.md` directs the load before a session prepares a measurement, and
+  before it reports or compares a measured result. The general skill holds
+  the three rules on the provenance of a measurement.
+  `skills/engineering/docs/semantics/taking-a-measurement.md` states them.
 - **Record each decision when it settles,** in the task file's running log.
   The session never reconstructs its decisions at the end, in a summary file
   or a commit message.
@@ -195,8 +186,6 @@ holds.
   leaf, or call adversarial work a routine check.
 - It does not switch a helper's model to go around the owner's policy.
 - It does not duplicate a scheduled review with another reviewer.
-- It does not credit a clean search without controls that it saw fail.
-- It does not adjust an instrument while it measures.
 - It does not reconstruct a session's decisions at its end.
 - It does not end the session while it only waits for an answer.
 
@@ -270,10 +259,14 @@ files hold them.
   `writing-documents` for the house style and the teaching rules.
 - **Stays in `execute.md`:** the handoff that keeps a blocked leaf live while
   required input is unanswered.
-- **Stays for the sitting:** the reusable development tasks, the rules for
-  claims about the repository, the rules for measurements, and the general
-  part of "Visible delegated work". The sitting asks the owner whether a
-  further layer receives them.
+- **Moved to the engineering folder:** the reusable development tasks, the
+  rules for claims about the repository, the rules for measurements and the
+  general part of "Visible delegated work". The sitting placed them there,
+  and `engineering-skills-k188` moved them to `maintaining-a-taskfile`,
+  `checking-a-repository-wide-claim`, `taking-a-measurement` and
+  `supervising-delegated-work`. `execute.md` keeps the sentence on the task
+  notes under `.grove/` and the paragraph on `grove run`. Each directs the
+  load of its skill.
 - **Stays as conditions:** each register line of `SKILL.md` that names a
   moved file. After the move, each directs a load of the receiving skill.
   Since `process-skills-k187`, the lines on a decision record, a spec and a
@@ -300,9 +293,9 @@ rule on explicit words. Each pair names the same thing.
 | "tree verb" | "tree command" | `bootstrap.md` and `driver.md` |
 | "grilling" | "the full interview of a requirements session" | `driver.md` |
 | "TTY", "PTY wrapper" and "daemon" | "the real terminal", "no program wraps the terminal" and "no background service" | `driver.md` |
-| "dotdir" | "has a leading dot" | `execute.md` |
-| "sibling class" | "related class of cases" | `execute.md` |
-| "roll-up" | "summary" | `execute.md` |
+| "dotdir" | "has a leading dot", and "whose name starts with a dot" since the move | `execute.md`, now `checking-a-repository-wide-claim` |
+| "sibling class" | "related class of cases" | `execute.md`, now `checking-a-repository-wide-claim` |
+| "roll-up" | "summary" | `execute.md`, now `checking-a-repository-wide-claim` |
 | "as `vocabulary-before-trade-off` defines both" | "as the first rule of this list defines both" | `execute.md`, the exchange |
 
 The cleanup also added plain explanations where each file first uses a Grove
@@ -313,10 +306,12 @@ document contract. In `driver.md` the cleanup explained the walk, the
 policy, the reap and the session epoch. In `execute.md` it explained these
 names:
 
-- a Taskfile, the supervisor and its completion authority
+- a Taskfile, the supervisor and its completion authority, which moved to
+  `maintaining-a-taskfile` and `supervising-delegated-work`
 - the predicate, "doubt", the producer and the integration session
-- the research pair, the combiner, clean and dirty results, a digest and a
-  charter
+- the research pair, the combiner and a charter
+- clean and dirty results and a digest, which moved to
+  `checking-a-repository-wide-claim` and `taking-a-measurement`
 
 It kept "leaf", "node", "kind", "grove", "retire" and "handle", the names
 that Grove's programs use in their commands. It kept the names of the seven
@@ -331,8 +326,14 @@ description in the front matter says "spine" too. A proposal replaces it.
 Every phrase that a row of `rules.tsv` pins in these files is unchanged. So
 is each phrase that a Rust test or `doubt-composition.sh` pins. The rows of
 `SKILL.md` that pin no phrase carry only the assertion of the loaded path.
-Each register line keeps its file pointer, because the runner builds the
-loaded path from those pointers.
+Each register line keeps its file pointer or directs a load, because the
+runner builds the loaded path from those pointers and loads.
+
+The ten rows of the working rules moved to the engineering manifest with
+their phrases, in `engineering-skills-k188`. The records of the four
+engineering skills give each row. The binding sentence of the citation of
+`machine-environment` moved too, and the new row
+`taskfile-cites-machine-environment-with-fallback` pins it.
 
 ## The growth of the tree
 
@@ -1056,8 +1057,7 @@ The three files adapt no upstream.
   session in the same loop to behave differently.
 - **Know what binds without each cited craft skill.** Grove ships none of
   them, and an installation can omit any. Without `using-jujutsu`,
-  `references/commit.md` binds. Without `machine-environment`,
-  `references/execute.md` binds. Without `decomposition-design`, Grove's own
+  `references/commit.md` binds. Without `decomposition-design`, Grove's own
   design artifact requirements and the search of `grove-planning` bind.
   Absence changes how well a session writes, never what it writes.
 

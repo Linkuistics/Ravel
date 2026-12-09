@@ -1,53 +1,26 @@
 ## Reusable development tasks
 
-Use the repository and machine owner's documented environment to invoke
-reusable tasks. When the owner's `machine-environment` skill is installed, use
-it before setup or development commands. It chooses the tools and says who
-owns the machine's configuration. Its personal paths apply when the documented
-local setup is present.
-Elsewhere, follow the repository and machine owner's environment contract. The
-local task and environment rules below bind when the skill is absent.
+Load the `maintaining-a-taskfile` skill at the first step of work of every
+session, before any setup or development command. Its rules run a project's
+repeatable work through the project's Taskfile.
 
-A Taskfile is the file `Taskfile.yml` of the Task runner, which names the
-repeatable commands of a project. Check for a project Taskfile in **every new or existing project**. If the
-project has none, always suggest adding a repository-root `Taskfile.yml`. If one
-exists, use and extend it. Keep a settled project choice instead of repeating
-the suggestion each session.
-
-**The Taskfile is the entry point for deterministic reusable development work**:
-setup, formatting, linting, tests, builds, checks, releases, and other repeatable
-project workflows. Capture as many concrete reusable tasks as the work reveals.
-Grow the file from actual needs, and do not invent speculative tasks. Wrap
-existing scripts and tools where they already own the mechanics.
-
-Use the tasks on subsequent runs instead of having an LLM reconstruct command
-sequences each time. Check new or changed tasks before you rely on them. Keep
-explicit each step that needs human or LLM judgment. A deterministic recipe may
-invoke a configured LLM step, supply its inputs, and check its outputs. It must
-not pretend that the judgment itself is deterministic.
-
-This executable task file belongs to the project and survives the grove. It is
+The project's Taskfile belongs to the project and survives the grove. It is
 distinct from the markdown task notes under `.grove/`.
 
 ## Visible delegated work
 
-Keep background, delegated and spawned tasks visible. Announce the purpose of
-each task. When the current harness has a nested-task UI, show the progress of
-each task there. Report the outcome of each task.
+Before you delegate work, load the `supervising-delegated-work` skill. Its
+rules keep each delegated task visible, and they keep control of the terminal
+with the parent session.
 
 For external one-shot work, use `grove run` with a kind that the owner's
-policy routes. The command runs that work once, as a separate job. Its live transcript and its persistent log are the baseline. In a
-supported active multiplexer, `--ui auto` can add a view.
+policy routes. The command runs that work once, as a separate job. Its live
+transcript and its persistent log are the baseline. In a supported active
+multiplexer, `--ui auto` can add a view.
 
-Keep control of the terminal and its panes with the supervisor, the parent
-session that delegated the work. A child must not inherit the terminal, the
-multiplexer connection or the completion authority of its parent. The
-completion authority is the right to run the commands that end the parent's
-session.
-
-For a `grove run` child, Grove enforces this rule. Grove runs the child as a detached job and removes the multiplexer variables
-and the loop controls from its environment. If no embedded UI or pane is
-available, keep inline progress and a log. Do not detach silently.
+For a `grove run` child, Grove enforces the skill's rule on the terminal.
+Grove runs the child as a detached job and removes the multiplexer variables
+and the loop controls from its environment.
 
 ## Review ownership inside a picked leaf
 
@@ -117,133 +90,6 @@ combiner. The pair is `research-a` and `research-b`; the combiner is
 
 **Once review is escalated to the tree, grove owns the route.** Grove launches
 the command that the owner's policy selects for the `review-*` kind.
-
-<!-- tc: depart synonym-rotation because other documents cite this heading by its words -->
-## Verifying a claim about the repo itself
-
-A repo-wide claim about your own codebase, such as *"every X is now Y"* or
-*"that pattern is gone"*, is not evidenced by a clean grep. **Check that the
-output resembles what you asked for, not merely that the command exited 0.** A
-clean result can mislead in these ways:
-
-- The flag you meant is often a different flag. In ripgrep, `-E` is
-  `--encoding` and `-r` is `--replace`. So `rg -rn '<pat>' .` succeeds and
-  prints every match with the pattern substituted away.
-- The search space may exclude what you are searching for. The name of
-  `.grove/` has a leading dot, and ripgrep skips such a directory without
-  `--hidden`.
-- Rendered output is the wrong surface to scrape.
-- A well-formed pattern that matches nothing *anywhere* reads exactly like a
-  clean repo.
-
-**Two controls turn a clean result into evidence.** A clean result finds no
-match, and a dirty result finds one. A broken instrument reads
-clean *everywhere*, so clean-here alone proves nothing. But clean-here plus
-dirty-there cannot be produced by a broken instrument.
-
-- A **positive control**: the same command with the same flags must find
-  something you know is present in the same trees.
-- A **cross-tree control**: the same pattern must still find the class where it
-  legitimately lives. Examples are the docs that discuss it and the fixtures
-  that illustrate it.
-
-**A control that has never been seen to fail is not a control.** Take a positive
-control that would find something whatever the tree held. Take also a
-cross-tree control whose pattern matches everywhere. Each reads exactly the same
-whether or not the instrument works. That is the one property that the controls
-were introduced to exclude.
-
-Before you credit the clean read, watch each control return **dirty** against a
-subject that you know is wrong. A deliberate mutation of the pattern, of the
-flags or of a scratch file is enough, and it costs one command. Until you have
-seen it fail, a control and the broken instrument it was guarding against are
-the same observation.
-
-To see a control fail is to see it return dirty on such a subject. For example,
-take the claim that no file under `docs/` still names a retired command,
-`grove-old`:
-
-- **The clean read.** `rg -n --hidden 'grove-old' docs/` finds no match.
-- **The positive control.** `rg -n --hidden 'grove-llm' docs/` must find a
-  match, because `docs/` still names that command.
-- **The cross-tree control.** `rg -n --hidden 'grove-old' changelog/` must
-  find a match, because the changelog records the removal.
-- **The deliberate defect.** A scratch copy of one file of `docs/` gets the
-  added line `grove-old`. The command of the clean read, run on that copy,
-  must report that line.
-
-The deliberate defect is a mutation of a scratch file. It shows that the
-command and the flags that the controls share can return dirty on a subject
-that you know is wrong.
-
-**Enumerate, then classify. Do not sweep a pattern list.** A list of patterns is
-complete only as far as the list. To re-run it with a longer list moves the leak
-instead of closing it. Extract *every* candidate token from the whole surface,
-and then classify each one. That method is complete by construction, and it
-finds the related class of cases that nobody thought to list.
-
-The claim decides what a candidate token is. For the claim that a module is
-gone, a candidate is each token shaped like a module name, in every tree.
-Classify each candidate against the modules that exist on disk.
-
-**The sweep's scope is the claim's scope.** Three narrowings happen without
-anyone deciding to narrow anything. Each one was accepted as *done*, and then it
-leaked:
-
-- **Grep the claim, not a file list.** A file list is written *before* the work
-  and goes stale. The claim names the stale thing itself, so a search for what
-  the claim names finds that thing in any file.
-- **A path scope goes stale the same way.** It can never reach the files that
-  are in **no** tree at all, such as a root manifest or a dotfile.
-- **A finding against a *section* does not reach the summary layer.** A summary
-  covers several sections, and an edit to one section leaves the summary untouched.
-  So when a finding names a heading, sweep the abstract, the table and the
-  overview too.
-
-**Never document a claim with a count of itself.** *"The string occurs three
-times, only one is a heading"* is self-invalidating as soon as the sentence that
-states it adds another occurrence. State the structural fact instead, such as
-*only the heading is ever a whole line*. Say explicitly not to replace it with a
-count.
-
-<!-- tc: depart synonym-rotation because "correct" is an adjective in the pinned rule statement, not the verb "fix" -->
-**A clause rescued by its neighbour is not correct.** It is load-bearing on the
-sentence that you are about to remove. Before you remove a false clause, check
-whether the true one beside it only reads as true in its company.
-
-## The provenance of a measurement
-
-The section above is about the *pattern you searched for*. This section is about
-the *run*, and a run fails more quietly. Nothing errors, and every command exits
-0. But the run returns a number that describes something other than what you
-meant to measure. **A suite, a script, a sweep is an instrument, and an
-instrument you adjust mid-reading has not read anything.**
-
-**Finish every edit, then measure.** A script rewritten under the shell that
-runs it is undefined, not merely untidy. So is an input rewritten under the loop
-that reads it. *The edit looked harmless* is not the test. You cannot tell a
-harmless edit from a load-bearing one, except by the reading that you no longer
-have. To restart a run two minutes in costs less than the run that you have to
-discard.
-
-**Digest every subject before and after, and say which files those were.** A
-digest is a hash of a file's content. A run's subjects are everything that it *reads*, not only what it executes. They
-include the manifest that it takes its work from, the notes that it takes its
-exclusions from and the fixtures that it compares against. Freezing is the point
-of the digest. A run whose subject moved under it does not measure the thing
-that it reports on, however small the move.
-
-**One measurement, one writer.** When two runs append to one output, they
-produce a reading that is self-contradictory, not merely incomplete. The
-contradiction is visible only if you read the whole of it. Also, **never infer
-that a background job has finished from the return of the thing that launched
-it**. A launcher returns when the launch succeeded, and that says nothing about
-the work.
-
-<!-- tc: depart synonym-rotation because the pinned rule statement says "confirm", and the rest of the file says "check" -->
-**Confirm a re-run item by item, not by matching totals.** Two runs can agree on
-a total and still disagree about which item did what. Compare the per-item
-record. Where there is no per-item record, the re-run confirms nothing.
 
 ## Recording decisions as they settle
 

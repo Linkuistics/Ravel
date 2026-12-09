@@ -77,3 +77,12 @@ results.
   agreement point. So the draft stage can reach all three. Supply them at the
   commit of the run, as the note above requires. No screened skill's own text
   changed in that leaf.
+- `engineering-skills-k188` added four general skills of the engineering
+  folder: `maintaining-a-taskfile`, `checking-a-repository-wide-claim`,
+  `taking-a-measurement` and `supervising-delegated-work`. The common skill
+  loads `maintaining-a-taskfile` in every session, and the other three under
+  the conditions of its register. So the draft stage can reach all four.
+  Supply them at the commit of the run, as the note above requires. The
+  pinned spine must be a commit at or after `engineering-skills-k188`, or the
+  spine and the new skills hold the working rules twice. No screened skill's
+  own text changed in that leaf.

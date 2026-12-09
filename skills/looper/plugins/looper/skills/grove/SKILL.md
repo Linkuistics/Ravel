@@ -132,8 +132,13 @@ When the situation holds, read that file and follow it.
   done or abandoned, stop as `references/bootstrap.md` directs.
 - When considering a review, choose its route in
   `references/execute.md`.
-- When about to make a claim about the whole repository, check it as
-  `references/execute.md` requires.
+- When about to make a claim about the whole repository, load the
+  `checking-a-repository-wide-claim` skill and follow it. Load it also before
+  you delete a false clause from prose.
+- When about to prepare a measurement, or to report or compare a measured
+  result, load the `taking-a-measurement` skill and follow it.
+- When delegating work to a subagent or a background job, follow the section
+  on visible delegated work in `references/execute.md`.
 - When a decision settles, record it as `references/execute.md` directs.
 - When handing a question back to a human or awaiting required input, follow
   `references/execute.md`.

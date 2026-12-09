@@ -2,7 +2,7 @@
 
 EngineeringSkills is the engineering pack of
 [Grove](https://github.com/Linkuistics/grove). It ships Grove's `impl` and
-`prototype` session kinds, their review and integration steps, and nine
+`prototype` session kinds, their review and integration steps, and thirteen
 engineering craft skills as agent skills. Grove's core supplies the spine that
 each kind loads.
 
@@ -41,9 +41,18 @@ kinds loads the `grove` skill and then reads its family file there.
 | `using-codebase-memory` | Queries a knowledge graph of a codebase through the command line of `codebase-memory-mcp` |
 | `simplify-project` | Simplifies a mature repository and keeps each contract that its consumers use |
 | `doubt-driven-development` | Tests a non-trivial decision while the work is in progress. A fresh subagent that has not seen the agent's reasoning tries to disprove it |
+| `maintaining-a-taskfile` | Runs a project's repeatable development work through its Taskfile, and adds each reusable task that the work reveals |
+| `checking-a-repository-wide-claim` | Checks a claim about a whole repository with controls that must fail on a known defect. It also covers the removal of a false clause from prose |
+| `taking-a-measurement` | Takes a measurement whose subjects stay frozen during the run, and checks a rerun item by item |
+| `supervising-delegated-work` | Keeps each delegated task visible, and keeps the terminal and the completion authority with the parent session |
 
 A craft skill is guidance that a session of any kind can use. No Grove mandate
 names it.
+
+The last four skills hold the working rules that left Grove's common skill,
+`grove`, in `engineering-skills-k188`. Grove's common skill loads each of them,
+so every Grove session reaches them. A session outside Grove finds each one by
+its description.
 
 `doubt-driven-development` has a section, "Composition with Grove", that yields
 to Grove's review routing inside a Grove leaf. The doubt check below compares
@@ -56,7 +65,7 @@ directory, in Ravel's one skill form, with no harness manifest. It has two
 roots:
 
 - `skills` holds the six kind skills.
-- `craft` holds the nine craft skills.
+- `craft` holds the thirteen craft skills.
 
 Ravel reads both roots. `plugins/engineering/PROVENANCE.md` holds the
 sources of the craft skills. The repository root holds the files that the pack
@@ -90,6 +99,10 @@ proposed.
 | `docs/semantics/doubt-driven-development.md` | The record of the intended semantics of `doubt-driven-development` |
 | `docs/semantics/simplify-project.md` | The record of the intended semantics of `simplify-project` |
 | `docs/semantics/using-codebase-memory.md` | The record of the intended semantics of `using-codebase-memory` |
+| `docs/semantics/maintaining-a-taskfile.md` | The record of the intended semantics of `maintaining-a-taskfile` |
+| `docs/semantics/checking-a-repository-wide-claim.md` | The record of the intended semantics of `checking-a-repository-wide-claim` |
+| `docs/semantics/taking-a-measurement.md` | The record of the intended semantics of `taking-a-measurement` |
+| `docs/semantics/supervising-delegated-work.md` | The record of the intended semantics of `supervising-delegated-work` |
 | `docs/semantics/proposals.md` | The substantive changes to the engineering skills that the corpus review proposed. The owner decided each of them |
 
 ## Install
@@ -182,6 +195,8 @@ it uses.
 | `coding-style-swift` | Swift and SwiftPM, with swift-format and SwiftLint |
 | `coding-style-typescript` | TypeScript, Biome and vitest. Node.js, pnpm or Bun as the project configures |
 | `using-codebase-memory` | `codebase-memory-mcp`. The skill names the version that its behaviour notes describe |
+| `maintaining-a-taskfile` | Task |
+| `checking-a-repository-wide-claim` | ripgrep, in its examples. Any search tool can do the checks |
 
 The checks of this pack need Bash, Git and Task.
 
@@ -226,6 +241,14 @@ it. The move made these changes:
   other eight craft skills have no section there.
 
 The other craft skills have no change.
+
+The four skills of the working rules came later. Their source is Grove's
+`references/execute.md` at the Grove snapshot: the snapshot commit `d6f362ff`
+on Ravel's `main` holds it, at `looper/plugins/grove/skills/grove/`. That
+commit holds Grove's `main` at commit `a0e7825e`, the release commit of Grove
+v22.15.0. `plugins/engineering/PROVENANCE.md` names the section of each skill.
+Ten rows of `plugins/engineering/conformance/rules.tsv` moved with them from
+the manifest of Grove's core.
 
 Grove commit `f45c5a53796f2a5bf634fec340cb0d7aef63e184` removed Grove's copies
 of these files. Grove's core in `skills/looper` keeps that removal, so the

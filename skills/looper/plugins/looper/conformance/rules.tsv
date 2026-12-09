@@ -130,23 +130,13 @@ pick-walk-order	grove/references/driver.md	B	on(how this session was launched ma
 restart-equals-continuation	grove/references/driver.md	B	on(resuming) @ grove/references/driver.md	**restart ≡ continuation**
 scaffold-is-the-drivers	grove/references/driver.md	B	on(the tree was just created) @ grove/references/driver.md	a session **never scaffolds the tree itself**
 session-name-suggested-once	grove/references/driver.md	B	on(the session name does not match) @ grove/references/driver.md	suggest `/rename
-check-the-rescued-clause	grove/references/execute.md	B	on(deleting prose) @ grove/references/execute.md	A clause rescued by its neighbour is not correct
-control-must-be-seen-to-fail	grove/references/execute.md	B+S	on(making a repo-wide claim) @ grove/references/execute.md	A control that has never been seen to fail is not a control
 decisions-land-as-they-settle	grove/references/execute.md	B	on(a decision settles) @ grove/SKILL.md	Never reconstruct a session's decisions at the end of it
 doubt-pass-procedure	grove/references/execute.md	B	on(preparing adversarial review) @ grove/references/execute.md	stripping the conclusion
-enumerate-then-classify	grove/references/execute.md	B	on(making a repo-wide claim) @ grove/references/execute.md	Enumerate, then classify. Do not sweep a pattern list
 escalated-review-routes-through-policy	grove/references/execute.md	B	on(a review leaf exists) @ grove/references/execute.md	Once review is escalated to the tree, grove owns the route
-measure-a-frozen-subject	grove/references/execute.md	B+S	on(reporting a measured result) @ grove/references/execute.md	an instrument you adjust mid-reading has not read anything
-no-self-invalidating-count	grove/references/execute.md	B	on(making a repo-wide claim) @ grove/references/execute.md	Never document a claim with a count of itself
-one-measurement-one-writer	grove/references/execute.md	B+S	on(reporting a measured result) @ grove/references/execute.md	never infer that a background job has finished from the return of the thing that launched it
-re-run-is-confirmed-item-by-item	grove/references/execute.md	B+S	on(reporting a measured result) @ grove/references/execute.md	Confirm a re-run item by item, not by matching totals
-reusable-development-tasks	grove/references/execute.md	B	on(starting or continuing work in any project) @ grove/SKILL.md	The Taskfile is the entry point for deterministic reusable development work
 review-budget	grove/references/execute.md	B*	on(considering a reviewer) @ grove/SKILL.md	Routine checks have no per-leaf reviewer quota
 different-model-routes-through-policy	grove/references/execute.md	B	on(work needs a different model) @ grove/references/execute.md	Work that requires a different model belongs in a separate Grove task
 review-budget-by-kind	grove/references/execute.md	B	on(considering a reviewer) @ grove/references/execute.md	Research pairs retain their independent corpora
 review-budget-predicate	grove/references/execute.md	B	on(considering a reviewer) @ grove/references/execute.md	adopted that mandate by running Bootstrap
-sweep-scope-is-the-claim	grove/references/execute.md	B	on(making a repo-wide claim) @ grove/references/execute.md	The sweep's scope is the claim's scope
-verify-repo-claims-with-controls	grove/references/execute.md	B	on(about to make a repo-wide claim) @ grove/SKILL.md	clean-here plus dirty-there cannot be produced by a broken instrument
 absent-tree-proves-nothing	grove-finish/SKILL.md	B	static({finish})	
 declined-finish-stays-live	grove-finish/SKILL.md	B	static({finish})	
 finish-confirmation-gate	grove-finish/SKILL.md	B	static({finish})	
