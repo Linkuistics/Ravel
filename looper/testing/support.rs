@@ -321,7 +321,7 @@ pub fn core_kind_labels() -> Vec<String> {
 /// The pack name of core in the last column of the kind table.
 pub const CORE_PACK: &str = "grove";
 
-/// One row of the kind table in the spine's `TASK-FORMAT.md`: the labels that
+/// One row of the kind table in the spine's `task-format.md`: the labels that
 /// its first three columns name in code spans, and the pack that its last
 /// column names.
 #[derive(Debug)]
@@ -377,7 +377,7 @@ pub fn kind_table(text: &str) -> Vec<KindRow> {
 /// core. Core cannot read another pack's skills, so the table is its only
 /// record of those kinds.
 pub fn external_kind_labels() -> Vec<String> {
-    let path = core_source_dir().join("skills/grove/TASK-FORMAT.md");
+    let path = core_source_dir().join("skills/grove/task-format.md");
     let text = fs::read_to_string(&path)
         .unwrap_or_else(|error| panic!("reading {}: {error}", path.display()));
     kind_table(&text)

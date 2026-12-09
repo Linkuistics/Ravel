@@ -32,8 +32,10 @@ explains the layout.
     ships the `impl` and `prototype` kinds and engineering craft skills.
   - **[Research](skills/research/)**, in `skills/research/`. It ships the
     research kinds.
-  - **[Writing](skills/writing/)**, in `skills/writing/`. It ships the
-    editorial kinds and writing craft skills.
+  - **[Communication](skills/communication/)**, in `skills/communication/`.
+    It ships the editorial kinds and writing craft skills.
+  - **[Process](skills/process/)**, in `skills/process/`. It is for the
+    general skills that keep a project's records, and it holds no skill yet.
   - **[Design](skills/design/)**, in `skills/design/`. It ships the design
     kinds and design craft skills.
 - **Universal Refinement Grammar**, in `universal-grammar/`. Its two

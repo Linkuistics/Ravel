@@ -30,5 +30,5 @@ If any tree command reports malformed names or levels, report its refusal
 verbatim. Then stop without running either ending command of the launch
 prompt. The operator, the person who runs Grove, repairs the tree before a
 restart. A session does not repair entries by hand, and it does not bypass the
-refusal through another command. `BRIEF-FORMAT.md` owns the grammar of a node
+refusal through another command. `brief-format.md` owns the grammar of a node
 file and the shape of a brief's body.

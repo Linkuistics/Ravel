@@ -62,7 +62,7 @@ mixed adds a second search path and gives nothing for it.
 
 A grove session reads only the ADRs that its brief chain cites: three ADRs, not
 fifty. The brief chain is the brief of each node of the task tree, from the root
-down to the session's leaf (`BRIEF-FORMAT.md`). That curation works only when `docs/adr/` is a **minimum coherent set
+down to the session's leaf (`brief-format.md`). That curation works only when `docs/adr/` is a **minimum coherent set
 describing the current design**, not a chronology that only grows.
 
 So a session that *changes* a decision that an ADR already records **reworks

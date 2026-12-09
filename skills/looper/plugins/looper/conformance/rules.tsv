@@ -62,16 +62,16 @@ adr-set-is-minimum-coherent	grove/ADR-FORMAT.md	B+S	on(changing a recorded decis
 adr-split-is-conditional-on-repo-shape	grove/ADR-FORMAT.md	B	on(writing an ADR in a multi-context repo) @ grove/ADR-FORMAT.md	
 adr-when-to-write	grove/ADR-FORMAT.md	B+S	on(considering an ADR) @ grove/SKILL.md	All three, not any one
 research-to-adr-bridge	grove/ADR-FORMAT.md	B	on(adopting a research finding) @ grove/ADR-FORMAT.md	bridge pointing both ways
-brief-content-is-durable	grove/BRIEF-FORMAT.md	B	on(writing a brief) @ grove/references/decompose.md	
-brief-is-never-marked-done	grove/BRIEF-FORMAT.md	B	on(a node closes) @ grove/references/retire.md	
-brief-is-process-scaffolding	grove/BRIEF-FORMAT.md	B	on(writing a brief) @ grove/references/decompose.md	
-briefs-inherit	grove/BRIEF-FORMAT.md	B	on(writing a brief) @ grove/references/decompose.md	
-every-node-carries-a-brief	grove/BRIEF-FORMAT.md	B	on(cutting a node) @ grove/references/decompose.md	The node file is mandatory; its body is freeform
-horizon-note-shape	grove/BRIEF-FORMAT.md	B	on(recording fog) @ grove/references/decompose.md	
-series-brief-declares-four-things	grove/BRIEF-FORMAT.md	B	on(writing a series brief) @ grove/references/decompose.md	A node whose children happen to repeat, with none of those four written down, is not a series
-series-cap-bounds-the-series-not-the-work	grove/BRIEF-FORMAT.md	B	on(writing a series brief) @ grove/references/decompose.md	The cap bounds the series, not the work
-series-cap-escalation-is-recorded-in-the-brief	grove/BRIEF-FORMAT.md	B	on(reaching the cap) @ grove/references/decompose.md	which pass reached it, and what was still unfinished
-series-exit-condition-is-not-a-trend	grove/BRIEF-FORMAT.md	B	on(writing a series brief) @ grove/references/decompose.md	never a trend in what the passes are finding
+brief-content-is-durable	grove/brief-format.md	B	on(writing a brief) @ grove/references/decompose.md	
+brief-is-never-marked-done	grove/brief-format.md	B	on(a node closes) @ grove/references/retire.md	
+brief-is-process-scaffolding	grove/brief-format.md	B	on(writing a brief) @ grove/references/decompose.md	
+briefs-inherit	grove/brief-format.md	B	on(writing a brief) @ grove/references/decompose.md	
+every-node-carries-a-brief	grove/brief-format.md	B	on(cutting a node) @ grove/references/decompose.md	The node file is mandatory; its body is freeform
+horizon-note-shape	grove/brief-format.md	B	on(recording fog) @ grove/references/decompose.md	
+series-brief-declares-four-things	grove/brief-format.md	B	on(writing a series brief) @ grove/references/decompose.md	A node whose children happen to repeat, with none of those four written down, is not a series
+series-cap-bounds-the-series-not-the-work	grove/brief-format.md	B	on(writing a series brief) @ grove/references/decompose.md	The cap bounds the series, not the work
+series-cap-escalation-is-recorded-in-the-brief	grove/brief-format.md	B	on(reaching the cap) @ grove/references/decompose.md	which pass reached it, and what was still unfinished
+series-exit-condition-is-not-a-trend	grove/brief-format.md	B	on(writing a series brief) @ grove/references/decompose.md	never a trend in what the passes are finding
 challenge-and-sharpen-terms	grove/CONTEXT-FORMAT.md	B	on(a term is used loosely) @ grove/CONTEXT-FORMAT.md	Propose a precise canonical term for a fuzzy one
 context-map-when-multiple	grove/CONTEXT-FORMAT.md	B	on(the repo has a context map) @ grove/CONTEXT-FORMAT.md	
 glossary-is-only-a-glossary	grove/CONTEXT-FORMAT.md	B	on(writing a glossary entry) @ grove/CONTEXT-FORMAT.md	
@@ -129,13 +129,13 @@ spec-membership-test	grove/SPEC-FORMAT.md	B	on(writing a spec) @ grove/SPEC-FORM
 spec-set-is-current-state	grove/SPEC-FORMAT.md	B+S	on(changing a spec) @ grove/SKILL.md	never append a superseding spec
 spec-synthesises-never-re-interviews	grove/SPEC-FORMAT.md	B	on(writing a spec) @ grove/SPEC-FORMAT.md	
 test-seams-agreed-and-recorded	grove/SPEC-FORMAT.md	B	on(the increment covers tested code) @ grove/SPEC-FORMAT.md	
-body-carries-no-launch-metadata	grove/TASK-FORMAT.md	B	on(writing a task body) @ grove/references/decompose.md	The body carries nothing that routes its own session
-convention-not-grammar	grove/TASK-FORMAT.md	B+S	on(cutting a step) @ grove/references/decompose.md	What is convention rather than grammar
-handle-is-slug-key	grove/TASK-FORMAT.md	B	on(naming a work item) @ grove/references/decompose.md	
-header-is-position-free	grove/TASK-FORMAT.md	B	on(writing a task body) @ grove/references/decompose.md	
-kind-set-belongs-to-the-methodology	grove/TASK-FORMAT.md	B	on(cutting a leaf) @ grove/references/decompose.md	the next one is authored, not compiled
-leaf-name-grammar	grove/TASK-FORMAT.md	B+S	on(cutting or reading a leaf) @ grove/references/decompose.md	Five fields, all parsed
-suggested-body-shape	grove/TASK-FORMAT.md	B	on(writing a task body) @ grove/references/decompose.md	A sixth section appears when a session is keeping one
+body-carries-no-launch-metadata	grove/task-format.md	B	on(writing a task body) @ grove/references/decompose.md	The body carries nothing that routes its own session
+convention-not-grammar	grove/task-format.md	B+S	on(cutting a step) @ grove/references/decompose.md	What is convention rather than grammar
+handle-is-slug-key	grove/task-format.md	B	on(naming a work item) @ grove/references/decompose.md	
+header-is-position-free	grove/task-format.md	B	on(writing a task body) @ grove/references/decompose.md	
+kind-set-belongs-to-the-methodology	grove/task-format.md	B	on(cutting a leaf) @ grove/references/decompose.md	the next one is authored, not compiled
+leaf-name-grammar	grove/task-format.md	B+S	on(cutting or reading a leaf) @ grove/references/decompose.md	Five fields, all parsed
+suggested-body-shape	grove/task-format.md	B	on(writing a task body) @ grove/references/decompose.md	A sixth section appears when a session is keeping one
 brief-chain-refuses-gaps	grove/references/bootstrap.md	B	on(reading the brief chain) @ grove/references/bootstrap.md	It refuses malformed levels
 stale-launch-stops	grove/references/bootstrap.md	B*	on(the handle does not resolve to a live leaf) @ grove/SKILL.md	is a stale or hand-edited launch — not work to redo
 jj-seal	grove/references/commit.md	B	on(the stated VCS is jj) @ grove/references/commit.md	`jj new` after describing, once the rename has landed

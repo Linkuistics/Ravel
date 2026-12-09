@@ -1,4 +1,4 @@
-# The rules that the files of the writing pack own, as data.
+# The rules that the files of the communication pack own, as data.
 #
 # Grove's core manifest, `skills/looper/plugins/looper/conformance/rules.tsv`,
 # states the five tab-separated columns: rule, owner, class, load and phrase.

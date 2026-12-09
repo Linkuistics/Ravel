@@ -212,19 +212,19 @@ fi
 
 # The marketplace files of the hook adapters: the manifest lists exactly the
 # files of assets/keg-root, and each file names the hooks plugin of the
-# private writing source in the keg, not its public alias. "Hook adapters" of
+# private communication source in the keg, not its public alias. "Hook adapters" of
 # docs/specs/codex-skill-provisioning.md.
 (cd "$repo_root/assets/keg-root" && find . ! -type d | sed 's|^\./||' | LC_ALL=C sort) >"$scratch/keg-root-source"
 grep -v -e '^bin/' -e '^libexec/' -e '^share/' -e '^LICENSE$' -e '^README.md$' <<<"$paths" |
   LC_ALL=C sort >"$scratch/keg-root-manifest"
 diff -u "$scratch/keg-root-source" "$scratch/keg-root-manifest" >&2 ||
   fail "the archive manifest's keg-root files differ from assets/keg-root"
-pack_record_members "$repo_root/plugins/packs.json" | cut -f2 | grep -Fxq writing ||
-  fail 'the pack record has no writing source for the hook adapters'
+pack_record_members "$repo_root/plugins/packs.json" | cut -f2 | grep -Fxq communication ||
+  fail 'the pack record has no communication source for the hook adapters'
 python3 -I - "$repo_root/assets/keg-root" "$KEG_SKILL_SOURCES" <<'PY' || fail 'a marketplace file of the hook adapters is wrong; see above'
 import json, sys
 root, private = sys.argv[1:]
-plugin_root = f"./{private}/writing/craft/technical-communication"
+plugin_root = f"./{private}/communication/craft/technical-communication"
 expected = {
     ".claude-plugin/marketplace.json": ("technical-communication-hooks", lambda p: p["source"]),
     ".agents/plugins/marketplace.json": ("technical-communication", lambda p: p["source"]["path"]),

@@ -38,3 +38,13 @@ notes for installed users. Record how the outcome relates to issues 4, 5 and
   users of the provenance wrapper. `provider-evidence-removal-k177` records
   the change here. The existing skills take new names, and
   `skill-renames-k179` lists each rename here.
+- The migration notes also cover the renamed skill folder.
+  `folder-layout-k183` renamed the source `writing` to `communication`. So
+  each skill identifier of that folder takes the new namespace, such as
+  `communication:grove-draft` and `communication:technical-communication`.
+  A configuration that applies or makes available a `writing:` skill must
+  name the new identifier. The owner's `config.rhai` and its Lua translation
+  are such configurations. A keg built from this tree holds the source at
+  `share/ravel/skills/communication`, so the link of the Pi extension changes
+  too. The hook marketplace keeps the name `writing-hooks`, and
+  `pack-shipping-k12` decides whether it changes.

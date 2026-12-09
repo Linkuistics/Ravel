@@ -456,7 +456,7 @@ repository, and the commit is `c0b3465a` unless a source says otherwise.
 - Grove's house style,
   `skills/looper/plugins/looper/skills/grove/references/house-style.md`.
 - The writing rules,
-  `skills/writing/plugins/writing/craft/technical-communication/`. This file
+  `skills/communication/plugins/communication/craft/technical-communication/`. This file
   uses its aim, its scope, `references/words.md` for the rule `domain-terms`
   and `references/descriptions.md` for `gradual-order` and
   `repeat-key-terms`.

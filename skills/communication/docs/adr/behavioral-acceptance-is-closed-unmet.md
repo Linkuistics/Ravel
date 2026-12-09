@@ -15,7 +15,7 @@ was weighed against closing the conjunct. Installed skill bytes, command
 construction, request identifiers, usage counts, client-side prompt captures,
 and local file-read events are not substitutes for that final-boundary evidence.
 The plugin's durable provenance record carries the same closure in
-[`plugins/writing/PROVENANCE.md`](../../plugins/writing/PROVENANCE.md).
+[`plugins/communication/PROVENANCE.md`](../../plugins/communication/PROVENANCE.md).
 
 ## Considered options
 

@@ -48,9 +48,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-PACKS = ("looper", "requirements", "engineering", "research", "writing", "design")
-RULES = "writing:technical-communication"
-RULES_DIR = Path("writing/plugins/writing/craft/technical-communication")
+PACKS = ("looper", "requirements", "engineering", "research", "communication", "design")
+RULES = "communication:technical-communication"
+RULES_DIR = Path("communication/plugins/communication/craft/technical-communication")
 EVENTS = ("session-start", "delegate-start", "prompt", "after-write", "question",
           "reply", "delegate-reply")
 CONTEXT_EVENTS = ("session-start", "delegate-start", "prompt", "after-write")
@@ -549,9 +549,9 @@ def mutate(packs: Path, target: Path, name: str) -> str:
     skill_file = rules / "SKILL.md"
     text = skill_file.read_text(encoding="utf-8")
     if name == "manifest":
-        manifest = target / "writing/plugins/writing/.claude-plugin/plugin.json"
+        manifest = target / "communication/plugins/communication/.claude-plugin/plugin.json"
         manifest.parent.mkdir()
-        manifest.write_text('{"name": "writing"}\n', encoding="utf-8")
+        manifest.write_text('{"name": "communication"}\n', encoding="utf-8")
         return "harness manifest"
     if name == "no-execute-bit":
         (rules / HANDLER[0]).chmod(0o644)
@@ -571,7 +571,7 @@ def mutate(packs: Path, target: Path, name: str) -> str:
         return "is not run"
     if name == "bare-name-clash":
         shutil.copytree(target / "engineering/plugins/engineering/skills/grove-impl",
-                        target / "writing/plugins/writing/skills/grove-impl")
+                        target / "communication/plugins/communication/skills/grove-impl")
         return "refuses or lacks full skill support"
     if name == "bytecode":
         guard, core = rules / "scripts/tc-hook", rules / "scripts/tc_hook.py"

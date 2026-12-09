@@ -119,7 +119,7 @@ preparation of a measurement are two such moments.
 | Human-facing communication | The rules for each reply, report, recommendation and question to a person | Every Grove session loads the skill | The common skill's `SKILL.md` |
 | The set of decision records | The set is minimum and coherent, and a change edits it in place | The bootstrap reads the records that the briefs cite, and retirement reconciles the set | `SKILL.md` and `references/retire.md`, unchanged |
 | When a spec is written | A spec is written at an agreement point, and most work writes none | A `design` task writes it. Without a spec, the agreed design goes into the node's brief | `grove-design` unchanged, and `references/grove.md` |
-| The membership of specs | A text that no reader of an unrelated future task needs is not a spec | A node brief holds such a text, and it ends with `.grove/` | `BRIEF-FORMAT.md`, unchanged |
+| The membership of specs | A text that no reader of an unrelated future task needs is not a spec | A node brief holds such a text, and it ends with `.grove/` | `brief-format.md`, unchanged |
 | The synthesis of a spec | A spec synthesises the agreed requirements and their decision log, and it asks no question again | The agreed requirements are in the running log of the `requirements` leaf upstream | `references/grove.md` |
 | Test seams | The person agrees the seams before the spec. The three rules on seams choose them | Without a spec, the agreed seams go into the node's brief | `references/grove.md` |
 | The durable records | Each process skill states where its record lives | The task tree is the only record that ends with the grove. A finding, decision, term or agreed design lands in a durable record while the grove runs | `references/grove.md` |

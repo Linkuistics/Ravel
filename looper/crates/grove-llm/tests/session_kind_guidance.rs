@@ -14,7 +14,7 @@
 //!
 //! * The **set** comes from [`shipped_kinds`] — the `grove-<kind>` skills that
 //!   core ships — so a kind added by authoring a core skill fails until
-//!   `TASK-FORMAT.md` gives it a row whose pack is `grove`. The kinds of an
+//!   `task-format.md` gives it a row whose pack is `grove`. The kinds of an
 //!   external pack are outside this test, and the table states no count of the
 //!   whole set. The set came from a compiled `Kind::ALL` until `open-kind-k20`
 //!   deleted it; the plugin is now where the set exists, which is also the only
@@ -86,7 +86,7 @@ use std::path::{Path, PathBuf};
 // The surfaces
 
 const TASK_FORMAT: &str =
-    include_str!("../../../../skills/looper/plugins/looper/skills/grove/TASK-FORMAT.md");
+    include_str!("../../../../skills/looper/plugins/looper/skills/grove/task-format.md");
 // The spine's `SKILL.md` is deliberately not a surface here. It carried the
 // kind-routing table until `plugin-spine-k16`, which is why the taxonomy claims
 // below used to be asserted over it as well; it now holds no list of kinds and
@@ -268,7 +268,7 @@ fn every_session_kind_is_named_by_the_provisioned_taxonomy() {
         .collect();
     assert!(
         missing.is_empty(),
-        "the spine's TASK-FORMAT.md is the taxonomy's home and does not name {missing:?}"
+        "the spine's task-format.md is the taxonomy's home and does not name {missing:?}"
     );
 
     // The kinds a summarising surface must spell out rather than derive: the
@@ -294,16 +294,16 @@ fn every_session_kind_is_named_by_the_provisioned_taxonomy() {
 ///
 /// Kinds ship in several packs, and a kind exists iff its skill is installed.
 /// A count in core would state facts about other repositories that this test
-/// cannot read, so `TASK-FORMAT.md` states no count.
+/// cannot read, so `task-format.md` states no count.
 /// `docs/specs/external-pack-contract.md`, "The kind table", states this check.
 /// No check covers a row of an external pack. A pack that adds or removes a
 /// kind changes core's table by hand.
 ///
 /// **One surface, not two.** The spine's `SKILL.md` carries no list of kinds
-/// since `plugin-spine-k16`, so the taxonomy's only home is `TASK-FORMAT.md`.
+/// since `plugin-spine-k16`, so the taxonomy's only home is `task-format.md`.
 #[test]
 fn the_kind_table_agrees_with_core_and_counts_no_set() {
-    const SURFACE: &str = "grove/TASK-FORMAT.md";
+    const SURFACE: &str = "grove/task-format.md";
     let problems = kind_table_problems(TASK_FORMAT, &shipped_kinds());
     assert!(problems.is_empty(), "{SURFACE}: {problems:#?}");
     let counts = whole_set_counts(TASK_FORMAT);

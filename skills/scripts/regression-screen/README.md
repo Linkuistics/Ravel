@@ -32,6 +32,12 @@ simplified text keeps the exceptions of the skill.
 The original variant takes the text of each skill from its snapshot commit:
 `bfe85a9e` for the writing skills and `9d1911bf` for the engineering skills.
 
+The writing folder is now `skills/communication`, but the screen keeps the
+namespace `writing` in its identifiers. The constant `COMMUNICATION` in
+`harness.py` maps each of those identifiers to the renamed folder. Each
+snapshot path keeps the old folder, because the path names the file at its
+snapshot commit.
+
 ## The layout
 
 Each task has a folder in `tasks/`:

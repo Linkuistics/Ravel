@@ -56,7 +56,7 @@ pack. The skill declares its hooks in its own front matter, in Ravel's one
 skill form. The pack holds no manifest and no hook file for any harness.
 
 ```text
-plugins/writing/
+plugins/communication/
 └── craft/technical-communication/
     ├── SKILL.md                     the skill, with its hooks in the front matter
     ├── references/                  one file for each section of the standard's Part 1

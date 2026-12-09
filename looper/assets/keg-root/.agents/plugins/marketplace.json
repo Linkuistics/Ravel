@@ -8,7 +8,7 @@
       "name": "technical-communication",
       "source": {
         "source": "local",
-        "path": "./libexec/skill-sources/writing/craft/technical-communication"
+        "path": "./libexec/skill-sources/communication/craft/technical-communication"
       },
       "policy": {
         "installation": "AVAILABLE",

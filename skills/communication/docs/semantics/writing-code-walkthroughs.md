@@ -21,7 +21,7 @@ owner approved.
   `31ec9117c9dacfe993e80313addd432f2930d679`.
 - **Upstream.** The skill adapts no upstream prose. It cites published
   sources on instruction, program comprehension, literate programming and
-  documentation style. The pack's `plugins/writing/PROVENANCE.md` records
+  documentation style. The pack's `plugins/communication/PROVENANCE.md` records
   them and their limits.
 - **Changes before this cleanup.** The move from `packs/` to `skills/`
   renamed the file, and it changed no byte. Then `editorial-skills-k77`

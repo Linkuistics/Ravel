@@ -26,7 +26,7 @@ Each proposal gives four things:
 Some proposals also state a **cost**. A paragraph in quotation marks inside a
 proposal is a quotation of the skill. A path without a folder is relative to
 the skill's directory, for example
-`plugins/writing/craft/technical-communication/` for the writing rules.
+`plugins/communication/craft/technical-communication/` for the writing rules.
 
 ## technical-communication: the core and the always-on layers
 
@@ -696,7 +696,7 @@ These proposals come from the cleanup of `editorial-family`, the four stage
 skills `grove-draft`, `grove-copy-edit`, `grove-art` and `grove-proof`, and
 the craft skill `writing-code-walkthroughs`. The cleanup made its other edits
 without a change of a rule. A path in this section is relative to
-`plugins/writing/`.
+`plugins/communication/`.
 
 ### The review section of the family follows the current spine
 

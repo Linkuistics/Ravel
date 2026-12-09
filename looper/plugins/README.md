@@ -12,7 +12,7 @@ them with Grove as the Ravel source `grove-core`, and Ravel delivers them to
 each session. The Grove binary embeds and installs no skill.
 
 The five domain packs `requirements`, `design`, `engineering`, `research` and
-`writing` are skill folders of the Ravel repository too. Grove's pack record,
+`communication` are skill folders of the Ravel repository too. Grove's pack record,
 [`packs.json`](packs.json), names the directory of each pack, and Grove's
 `task check:packs` checks each one. Grove's formula installs each pack from
 the tree of a release, beside `grove-core`. The `personal`, `testanyware`, `superpowers` and
@@ -168,14 +168,17 @@ with this tree's core. Grove's formula installs the source directory as
 `research`. [`docs/specs/external-pack-contract.md`](../docs/specs/external-pack-contract.md)
 states the contract that the pack follows.
 
-## `writing` — the editorial kinds and writing craft skills, from WritingSkills
+## `communication` — the editorial kinds and writing craft skills
 
-The editorial kinds `draft`, `copy-edit`, `art` and `proof` ship in their own
-repository, [WritingSkills](https://github.com/Linkuistics/WritingSkills). Its
-plugin `writing` also holds the `editorial-family` skill, the procedure that
-the four stages share. This repository holds no copy of those skills.
+The editorial kinds `draft`, `copy-edit`, `art` and `proof` ship in the skill
+folder [`skills/communication`](../../skills/communication/README.md). Until 9 December
+2026, that folder was `skills/writing`, and before the first
+merge stage it was the repository
+[WritingSkills](https://github.com/Linkuistics/WritingSkills). Its plugin
+`communication` also holds the `editorial-family` skill, the procedure that
+the four stages share.
 
-The plugin `writing` also holds two craft skills in its `craft/` root:
+The plugin `communication` also holds two craft skills in its `craft/` root:
 
 | Skill | Loads when | Notes |
 |-------|-----------|-------|
@@ -189,7 +192,7 @@ file therefore turns all of its layers off.
 Ravel delivers the skill, but it installs no hook. Grove's keg therefore holds
 the marketplace file `writing-hooks` for Claude Code and for Codex. Each file
 names the skill directory `craft/technical-communication` of the keg's
-`writing` source as its plugin root. On Claude Code, the plugin is
+`communication` source as its plugin root. On Claude Code, the plugin is
 `technical-communication-hooks@writing-hooks`. On Codex, it is
 `technical-communication@writing-hooks`, and the human trusts its hooks after
 each installation or upgrade of Grove.
@@ -197,14 +200,14 @@ each installation or upgrade of Grove.
 Pi gets an extension by one link command, and Gemini CLI gets the skill only.
 [The hook adapters](../docs/USAGE.md#usage-hook-adapters) of the usage guide
 give each command. The
-[user document](https://github.com/Linkuistics/WritingSkills/blob/main/docs/TECHNICAL-COMMUNICATION.md)
-in WritingSkills gives the switch and the reply log.
+[user guide](../../skills/communication/docs/technical-communication.md)
+gives the switch and the reply log.
 
-Grove's pack record names the source directory `plugins/writing` and one
-WritingSkills commit. Grove's `task check:packs` checks that commit alone and
-with this tree's core. Conformance reads only `skills/`. The pack's own
+Grove's pack record names the source directory
+`skills/communication/plugins/communication`. Grove's `task check:packs`
+checks it alone and with this tree's core. Conformance reads only `skills/`. The pack's own
 `task check` checks the craft skills and counts the hook declarations of each
-installation. Grove's formula installs the source directory as `writing`.
+installation. Grove's formula installs the source directory as `communication`.
 
 <!-- tc: pending because the conversion has not reached this part of the document -->
 

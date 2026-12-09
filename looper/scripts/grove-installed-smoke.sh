@@ -98,12 +98,12 @@ EOF
 }
 
 # The source IDs of Grove's keg, in byte order, as Ravel lists them.
-expected_sources='design
+expected_sources='communication
+design
 engineering
 grove-core
 requirements
-research
-writing'
+research'
 
 # The keg's sources through a private copy of the 2.0 front RAVEL. Ravel finds
 # the installation record beside its canonical executable. It reads the

@@ -113,7 +113,7 @@ build_target() {
   cp -R "$REPO_ROOT/assets/ravel-policy" "$stage/libexec/ravel-policy" || return 1
   copy_skill_sources "$stage/$ARCHIVE_SKILLS" >&2 || return 1
   # The marketplace files of the hook adapters sit at the keg root and name
-  # the hooks plugin inside the writing source. "Hook adapters" of
+  # the hooks plugin inside the communication source. "Hook adapters" of
   # docs/specs/codex-skill-provisioning.md.
   cp -R "$REPO_ROOT/assets/keg-root/." "$stage/" || return 1
   cp "$REPO_ROOT/LICENSE" "$REPO_ROOT/README.md" "$stage/" || return 1

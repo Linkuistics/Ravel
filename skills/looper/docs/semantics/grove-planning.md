@@ -29,7 +29,7 @@ design history. It changed no rule.
 - **Dependencies.** The skill loads the `grove` skill, Grove's common skill in
   `skills/looper`. It sends the session to `grove/references/decompose.md` for
   the admission test, the response to stalled handoffs and the placement
-  test. It names `BRIEF-FORMAT.md` for the format of a brief. It names the
+  test. It names `brief-format.md` for the format of a brief. It names the
   skill `decomposition-design`, and it binds without that skill.
 
 ## Purpose and when the skill applies
@@ -86,7 +86,7 @@ human present. It is the only kind that grows the tree from a design.
 - **Justify each node.** The session records why each proposed node earns
   another level. It assesses the reading burden from the root to each leaf.
 - **Write the tree.** It writes the ordered task files, and only the node
-  briefs that the placement test justifies, in the format of `BRIEF-FORMAT.md`.
+  briefs that the placement test justifies, in the format of `brief-format.md`.
 
 ## What the skill forbids
 

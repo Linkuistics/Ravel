@@ -479,7 +479,7 @@ resolved = json.load(open(sys.argv[1]))
 keg = os.path.realpath(sys.argv[2])
 ids = [source["id"] for source in resolved["sources"]]
 assert resolved["status"] == "resolved", resolved["status"]
-assert ids == sorted(os.listdir(keg)) == ["design", "engineering", "grove-core", "requirements", "research", "writing"], ids
+assert ids == sorted(os.listdir(keg)) == ["communication", "design", "engineering", "grove-core", "requirements", "research"], ids
 for source in resolved["sources"]:
     assert source["originPath"] == os.path.join(keg, source["id"]), source["originPath"]
 print("resolved:", " ".join(ids), "from", keg)

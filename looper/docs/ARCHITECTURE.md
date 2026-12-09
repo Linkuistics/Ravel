@@ -111,7 +111,7 @@ skills live beside it, in the Ravel repository's `skills/looper/`. Ravel is an i
 | Grove CLI | `crates/` | Homebrew and the release archives install `grove` and `grove-llm`. |
 | Grove caller assets | `assets/ravel-policy/` | Rhai configurations for Ravel 2, using schema 4 and path imports. Grove archives and the formula install `libexec/ravel-policy`. The formula depends on separately versioned Ravel. [Delivery boundary](grove-delivery-contraction.md). |
 | Agent skill plugins | `skills/looper/plugins/looper/` in the Ravel repository | Grove's formula stores it at `libexec/skill-sources/grove-core/` of the keg. A relative directory symlink at `share/ravel/skills/grove-core` exposes it to Homebrew. Ravel delivers the intact source. |
-| External packs | The skill folders of the Ravel repository, such as `skills/requirements/plugins/requirements/`, `skills/design/plugins/design/`, `skills/engineering/plugins/engineering/`, `skills/research/plugins/research/` and `skills/writing/plugins/writing/`. Other repositories hold `plugins/personal/` in PersonalSkills and `plugins/testanyware/` in TestAnyware. The writing folder also holds the hooks plugin `technical-communication-hooks`, and PersonalSkills holds the native plugin `guardrail` | Grove's record `plugins/packs.json` names each domain pack's directory in the Ravel repository, and Grove's formula installs it. The `personal` and `testanyware` formulae install the other two. [External pack contract](specs/external-pack-contract.md). |
+| External packs | The skill folders of the Ravel repository, such as `skills/requirements/plugins/requirements/`, `skills/design/plugins/design/`, `skills/engineering/plugins/engineering/`, `skills/research/plugins/research/` and `skills/communication/plugins/communication/`. Other repositories hold `plugins/personal/` in PersonalSkills and `plugins/testanyware/` in TestAnyware. The writing folder also holds the hooks plugin `technical-communication-hooks`, and PersonalSkills holds the native plugin `guardrail` | Grove's record `plugins/packs.json` names each domain pack's directory in the Ravel repository, and Grove's formula installs it. The `personal` and `testanyware` formulae install the other two. [External pack contract](specs/external-pack-contract.md). |
 
 Their documented interfaces evolve together. The Ravel repository's `skills/`
 is the authoritative skill source. Neither binary embeds or installs it
@@ -1077,7 +1077,7 @@ A chain's steps declare their relationships in their bodies: the review carries
 `**Reviews:** <producer-handle>` and the integration carries `**Integrates:**
 <review-handle>`. Those lines are **written by hand by the session authoring the
 body and parsed by none of Grove's binaries** — a documented convention (the
-spine's `TASK-FORMAT.md`) for the human and for the session that picks the step
+spine's `task-format.md`) for the human and for the session that picks the step
 up, which is constraint 3: task files are freeform markdown and Grove validates
 nothing in them. A review may carry one more hand-written line, `**Creator:**`,
 which the session that finishes its producer writes or removes

@@ -28,7 +28,7 @@ mechanisms assume that one location:
   `<root>/grove`. It resolves a reference only in the referring skill or in
   the spine.
 - A research kind reaches its family file as a resource of the spine.
-- `TASK-FORMAT.md` counts every kind. A test compares that count with the
+- `task-format.md` counts every kind. A test compares that count with the
   directories of one plugin.
 - The marketplace lists plugin roots inside Grove. The manual installer links
   skills from Grove's checkout only.
@@ -175,6 +175,44 @@ The design rejected these alternatives:
 The plugins reference states no rule for two installed plugins with one
 manifest name. A user who also installs another plugin named `research` can
 meet that conflict.
+
+#### Names in a skill folder
+
+This section is the spec of the skill folders, by the record
+[project data has one naming grammar](../../../docs/adr/project-data-has-one-naming-grammar.md).
+In the Ravel repository, each skill source lives at
+`skills/<source-id>/plugins/<source-id>/`. The roots `skills` and `craft`
+hold one directory for each skill.
+
+Each token that the project chooses uses lower-case ASCII letters, digits and
+single hyphens. A file adds its extension. The chosen tokens are the source
+ID, the skill name, each folder name and the stem of each file name.
+CamelCase appears only in a name for people to read, such as
+`CommunicationSkills`, and no file or folder takes such a name.
+
+A person or a tool finds a fixed name by a name that never changes. These are
+the fixed names of a skill folder:
+
+- `SKILL.md`, `README.md` and `PROVENANCE.md`.
+- `LICENSE` and the directory `LICENSES`. A notice in `LICENSES` has a chosen
+  stem and the fixed suffix `.LICENSE`.
+- `Taskfile.yml`, `mise.toml`, `Cargo.toml` and `Cargo.lock`.
+- `conformance/rules.tsv` and `conformance/removed-paraphrases.tsv`.
+
+A tool reads these names from this list, and it never infers them. An author
+who adds a fixed name keeps the spelling of an outside tool or convention,
+such as `Taskfile.yml`. A fixed name that the project sets is upper case,
+such as `PROVENANCE.md`.
+
+Five format files of Grove's common skill still have upper-case names:
+`ADR-FORMAT.md`, `CONTEXT-FORMAT.md`, `SPEC-FORMAT.md`,
+`DOCUMENT-CONTRACT-FORMAT.md` and `FIGURE-FORMAT.md`. Each takes the
+lower-case name that its new skill gives it, when the rule move takes it out
+of the common skill.
+
+A task tree is not a skill folder. The record
+[a task name has exactly one spelling](../adr/task-names-are-canonical.md)
+is its spec, and this list changes nothing in it.
 
 ### The family procedure
 
@@ -411,7 +449,7 @@ function keeps both in the spine.
 
 ### The kind table
 
-`TASK-FORMAT.md` stops counting the whole set of kinds. Kinds ship in several
+`task-format.md` stops counting the whole set of kinds. Kinds ship in several
 packs, and a kind exists if and only if its skill is installed. A count in core
 would claim facts about other repositories that core's tests cannot read.
 

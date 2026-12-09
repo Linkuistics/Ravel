@@ -1206,7 +1206,7 @@ Then the template itself, and the one helper the lint needs.
 /// **One template, no parameters beyond the handle.** Session kind and harness
 /// are launch-time configuration, and a step's relationship to its neighbours is
 /// prose the *creating session* writes into the body afterwards
-/// (`content/TASK-FORMAT.md`, the `**Reviews:**` / `**Integrates:**`
+/// (`content/task-format.md`, the `**Reviews:**` / `**Integrates:**`
 /// convention). That is the whole point of creating a review step late: the
 /// session that cuts it knows the specific finding the step exists for, which no
 /// constructor rendering a goal sentence from a handle could.

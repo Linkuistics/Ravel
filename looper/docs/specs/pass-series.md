@@ -130,7 +130,7 @@ just met, and the condition is what stops a queue regrowing its own tail.
 stem as its whole slug.** No pass number, no step word. The kind field says which
 step this is, and the position says which pass — both already parsed. A `pass-2`
 slug sitting at position `03` after any insert is the disagreement
-`TASK-FORMAT.md` warns a duplicating convention produces. The cost is real and
+`task-format.md` warns a duplicating convention produces. The cost is real and
 already paid elsewhere: `grove-llm resolve <stem>` on a series' stem is ambiguous
 and answers by listing every match with its key, which is what that verb is built
 to do.
@@ -245,7 +245,7 @@ inherits. The surface is `SKILL.md`'s loop register — which is a list of
 conditions each naming the file whose procedure answers it — pointing at
 `references/decompose.md`, whose *Choosing a composition shape* section already
 owns the chain and the pair and gains the series as a third shape; and
-`BRIEF-FORMAT.md`, which is where a brief's shape is stated and is therefore
+`brief-format.md`, which is where a brief's shape is stated and is therefore
 where the four declarations belong. Two conditions are decomposition-shaped and
 already fit that register: *when this work is to be done again, on a declared
 sequence with a declared bound*, and *when a repetition was not declared in

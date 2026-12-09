@@ -198,11 +198,11 @@ assert_output "no grove-<kind> skill is in this run" \
 
 root="$(new_skill_set node-file-references)"
 expect_clean "${root}" "node-file references: the fixture reads clean"
-printf '\nRead `_BRIEF.md` and `_extract.md`; their shape is in `BRIEF-FORMAT.md`.\n' \
+printf '\nRead `_BRIEF.md` and `_extract.md`; their shape is in `brief-format.md`.\n' \
   >>"${root}/grove/SKILL.md"
 expect_clean "${root}" "root and titled node files are working-tree references"
 run_core "${root}" --verbose
-assert_output 'ref tree grove/BRIEF-FORMAT.md -> .grove/_BRIEF.md' \
+assert_output 'ref tree grove/brief-format.md -> .grove/_BRIEF.md' \
   "a path under .grove/ is a working-tree reference"
 
 root="$(new_skill_set leaf-position-reference)"
@@ -214,8 +214,8 @@ expect_clean "${root}" "leaf positions may use more than two digits"
 
 root="$(new_skill_set missing-brief-format)"
 expect_clean "${root}" "missing brief format: the fixture reads clean"
-rm "${root}/grove/BRIEF-FORMAT.md"
-expect_dirty "${root}" 'names `BRIEF-FORMAT.md`' \
+rm "${root}/grove/brief-format.md"
+expect_dirty "${root}" 'names `brief-format.md`' \
   "the brief format remains a checked skill reference"
 
 root="$(new_skill_set dangling)"
@@ -228,7 +228,7 @@ expect_dirty "${root}" 'missing file: grove/SKILL.md names `references/does-not-
 
 root="$(new_skill_set missing-node-rule)"
 expect_clean "${root}" "missing node rule: the fixture reads clean"
-drop_lines "${root}/grove/BRIEF-FORMAT.md" 'The node file is mandatory; its body is freeform'
+drop_lines "${root}/grove/brief-format.md" 'The node file is mandatory; its body is freeform'
 expect_dirty "${root}" "every-node-carries-a-brief" \
   "removing the mandatory node-file rule is caught"
 

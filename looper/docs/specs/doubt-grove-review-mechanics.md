@@ -117,7 +117,7 @@ and, for an integration:
 
 **Grove's binaries neither write those lines nor parse them.** Its caller-owned
 adapter parses them only when explicitly imported by owner policy. They are a
-documented convention (`skills/looper/plugins/looper/skills/grove/TASK-FORMAT.md`) for the human reading `find
+documented convention (`skills/looper/plugins/looper/skills/grove/task-format.md`) for the human reading `find
 .grove` and for the session that picks the step up, which is Grove constraint 3:
 task files are freeform markdown and Grove validates nothing in them. A leaf
 carries no `**Kind:**`, `**Harness:**`, or producer target metadata. The one

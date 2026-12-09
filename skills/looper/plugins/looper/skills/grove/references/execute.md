@@ -248,7 +248,7 @@ record. Where there is no per-item record, the re-run confirms nothing.
 ## Recording decisions as they settle
 
 Append each settled decision to the task file's `## Decisions (running log)`
-section **at the moment it settles** (`TASK-FORMAT.md` for the section's shape).
+section **at the moment it settles** (`task-format.md` for the section's shape).
 That survives interruption. If a long session drops, the log is still the source
 of truth for what has and has not been settled. The log also produces an audit
 trail without the phase file that constraint 1 forbids.

@@ -104,7 +104,7 @@ fn root_init_creates_root_brief_and_first_requirements_leaf() {
         .join(".grove/01-requirements--plan-k1.md")
         .is_file());
 
-    // The root brief carries the BRIEF-FORMAT headers and a `— brief` title.
+    // The root brief carries the `brief-format.md` headers and a `— brief` title.
     let brief = read(tmp.path(), ".grove/_BRIEF.md");
     assert!(
         brief.contains("— brief\n"),

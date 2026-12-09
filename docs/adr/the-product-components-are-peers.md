@@ -24,14 +24,13 @@ separate run, with `mise exec -C <component> -- task check`.
 
 `skills/` has one folder for each skill source, and each folder takes the
 source ID as its name. The folders are `looper` for Grove's core skills,
-`requirements`, `engineering`, `research`, `writing` and `design`. Each folder
-holds its source directory at `plugins/<source-id>/`, with its README, licence
-and Taskfile beside it.
+`requirements`, `engineering`, `research`, `communication`, `process` and
+`design`. Each folder holds its source directory at `plugins/<source-id>/`,
+with its README, licence and Taskfile beside it.
 
 [Skills are layered by
-subject](skills-are-layered-by-subject.md) renames `writing` to
-`communication` and adds `process`. The application of the corpus review
-makes both changes. The folders share their tool pins in
+subject](skills-are-layered-by-subject.md) renamed `writing` to
+`communication` and added `process`. The folders share their tool pins in
 `skills/mise.toml`, and each folder runs its own `check`. A folder that needs a
 further tool pins it in a `mise.toml` of its own. `design` pins Rust there for
 its catalogue crate.

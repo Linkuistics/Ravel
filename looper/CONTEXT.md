@@ -932,7 +932,7 @@ leaf species, so [[Pick]]'s existing pre-order walk visits passes in pass order
 and `find .grove` shows which ran and where each stopped with grove uninstalled.
 The rules a session acts on are the shipped ones and are not restated here:
 `skills/looper/plugins/looper/skills/grove/references/decompose.md` for the shape and how a
-series is built pass by pass, `skills/looper/plugins/looper/skills/grove/BRIEF-FORMAT.md` for
+series is built pass by pass, `skills/looper/plugins/looper/skills/grove/brief-format.md` for
 the declarations and what each may say.
 `docs/specs/pass-series.md` is the design; `docs/adr/iteration-reuses-the-existing-species.md`
 is the shape and the rejected marker.

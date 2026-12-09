@@ -127,7 +127,7 @@ beside the executables, one Ravel source each:
 | `design` | The design kinds and the design craft skills, from DesignSkills | `skills` and `craft` |
 | `engineering` | The impl and prototype kinds and the engineering craft skills, from EngineeringSkills | `skills` and `craft` |
 | `research` | The research kinds, from ResearchSkills | `skills` |
-| `writing` | The editorial kinds and the writing craft skills, from WritingSkills | `skills` and `craft` |
+| `communication` | The editorial kinds and the writing craft skills, from WritingSkills | `skills` and `craft` |
 
 Homebrew links each source into Ravel's default skill directory,
 `$(brew --prefix)/share/ravel/skills/`. Ravel 2.0.0 reads that directory when your settings
@@ -158,7 +158,7 @@ one command registers it from the keg. No remote marketplace lists a hook adapte
 | Claude Code | `claude plugin marketplace add "$(brew --prefix)/opt/grove"`, then `claude plugin install technical-communication-hooks@writing-hooks` | Once |
 | Claude Code, `guardrail` | `claude plugin marketplace add "$(brew --prefix)/opt/personal"`, then `claude plugin install guardrail@personal` | Once, after `brew install linkuistics/taps/personal` |
 | Codex | `codex plugin marketplace add "$(brew --prefix)/opt/grove"`, then `codex plugin add technical-communication@writing-hooks`. Then run `codex` once and choose "Trust all and continue" at its hook review | After each installation or upgrade of Grove |
-| Pi | `ln -s "$(brew --prefix)/share/ravel/skills/writing/craft/technical-communication/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/` | Once |
+| Pi | `ln -s "$(brew --prefix)/share/ravel/skills/communication/craft/technical-communication/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/` | Once |
 
 Claude Code runs the plugin through the stable `opt` path, so an upgrade needs no new
 registration. Codex stores the path of the versioned keg and copies the plugin. After an

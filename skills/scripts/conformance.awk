@@ -251,7 +251,7 @@ function prose(s) {
 # token that fits none fails, because a pattern list is complete only as far
 # as the list.
 #
-#   skill    skill-relative: `SKILL.md`, `TASK-FORMAT.md`, `references/x.md`.
+#   skill    skill-relative: `SKILL.md`, `task-format.md`, `references/x.md`.
 #            It must resolve by rule 3 of "References between skills".
 #   sibling  `../<skill>/<path>.md`, a file of another skill in the same pack.
 #            A pack is one skill source, and a `../` path that stays inside

@@ -1,6 +1,6 @@
 version: '3'
 
-# The writing pack's checks. Grove's
+# The communication pack's checks. Grove's
 # `looper/docs/specs/external-pack-contract.md`, "The checker without a copy",
 # states the conformance tasks.
 #
@@ -17,7 +17,7 @@ set: [errexit, nounset, pipefail]
 
 vars:
   RUNNER: '{{.ROOT_DIR}}/../scripts/conformance.sh'
-  PACK: plugins/writing
+  PACK: plugins/communication
 
 tasks:
   check:conformance:

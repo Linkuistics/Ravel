@@ -120,7 +120,7 @@ habit. A rule usually belongs to all of them. Take the placement rule for an
 kinds, concerns positions among siblings, and is a judgement that a session
 makes. Filing by topic sends it to every file that owns one of those axes, and
 that happened. Six full statements existed, in `SKILL.md`,
-`references/decompose.md`, `driving.md`, `TASK-FORMAT.md`, `CONTEXT.md` and a
+`references/decompose.md`, `driving.md`, `task-format.md`, `CONTEXT.md` and a
 spec.
 
 The length is not the failure. The failure is that nothing decides which

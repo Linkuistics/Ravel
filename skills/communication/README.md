@@ -1,6 +1,6 @@
-# WritingSkills
+# CommunicationSkills
 
-WritingSkills is the writing pack of
+CommunicationSkills is the communication pack of
 [Grove](https://github.com/Linkuistics/grove). It ships Grove's editorial
 session kinds, their shared procedure and two writing craft skills as agent
 skills. Grove's core supplies the spine that each kind loads.
@@ -51,17 +51,17 @@ Ravel runs those hooks in each session that applies the skill, on Claude Code
 or Codex. Ravel refuses such a session on Gemini CLI and on a command route,
 because those routes cannot carry each handler. The pack holds no manifest and
 no hook file for any harness. The
-[user guide](docs/TECHNICAL-COMMUNICATION.md) states the layers on each harness.
+[user guide](docs/technical-communication.md) states the layers on each harness.
 
 ## Layout
 
-The source directory is `plugins/writing`. It is the Ravel source directory,
+The source directory is `plugins/communication`. It is the Ravel source directory,
 and it has two roots:
 
 - `skills` holds the four kind skills and the family skill.
 - `craft` holds the two craft skills.
 
-Ravel reads both roots. `plugins/writing/PROVENANCE.md` holds the sources of
+Ravel reads both roots. `plugins/communication/PROVENANCE.md` holds the sources of
 the craft skills.
 
 The pack directory holds the files that the pack does not deliver. They are
@@ -81,7 +81,7 @@ corpus review of the Ravel repository wrote those.
 | Path | What it is |
 | --- | --- |
 | `docs/specs/technical-communication.md` | The specification of `technical-communication` |
-| `docs/TECHNICAL-COMMUNICATION.md` | The user guide of `technical-communication` |
+| `docs/technical-communication.md` | The user guide of `technical-communication` |
 | `docs/design/technical-communication/` | The design views of the specification. `task design:technical-communication` serves them |
 | `docs/adr/the-off-file-is-the-only-switch.md` | The decision that one off file turns off every always-on layer |
 | `docs/adr/documents-and-questions-are-gated-replies-are-measured-and-sent-back.md` | The decision on the four hooks: the document gate, the question check, the log of each text and the blocked stop |
@@ -121,8 +121,8 @@ in Grove's README gives Homebrew's rules.
 Grove's formula, from the release after 22.8, carries Grove's core and the five
 domain packs, and this pack is one of them. Each pack is at the commit that
 Grove's pack check accepted, so a change to this pack reaches users through a
-Grove release. The keg holds the source directory `plugins/writing` at
-`share/ravel/skills/writing`. Homebrew links it into
+Grove release. The keg holds the source directory `plugins/communication` at
+`share/ravel/skills/communication`. Homebrew links it into
 `$(brew --prefix)/share/ravel/skills/`.
 
 Ravel 2 delivers the skills. Ravel 2.0.0 reads that directory when its settings
@@ -139,16 +139,16 @@ the commands and the upgrade order.
 ### Hooks
 
 Ravel runs the hooks, and you register nothing in a harness. Apply
-`writing:technical-communication` in the Lua configuration, and route each
+`communication:technical-communication` in the Lua configuration, and route each
 kind that applies it to Claude Code or Codex. An earlier Grove asked you to
 register a hooks plugin in each harness. The
-[user guide](docs/TECHNICAL-COMMUNICATION.md#install) gives the commands that
+[user guide](docs/technical-communication.md#install) gives the commands that
 uninstall it, because a session would otherwise run each hook twice.
 
 ### Development
 
 A checkout of this repository can serve as a trial source. Name
-`<checkout>/plugins/writing` with the roots `skills` and `craft` in the
+`<checkout>/skills/communication/plugins/communication` with the roots `skills` and `craft` in the
 `skills` object of the Ravel settings. Ravel captures the uncommitted changes
 of the checkout. It does not fetch or update the checkout.
 
@@ -217,7 +217,7 @@ The craft skills and their documents come from Grove commit
   file
 - `plugins/linkuistics/skills/writing-code-walkthroughs/`
 - The two sections of `plugins/linkuistics/PROVENANCE.md` for these skills,
-  which are now in `plugins/writing/PROVENANCE.md`
+  which are now in `plugins/communication/PROVENANCE.md`
 - Each document in [Documents](#documents), at the same path
 - `scripts/pi-extension-load.test.sh`
 
@@ -250,13 +250,13 @@ The move of the craft skills made these changes:
 
 - `technical-communication/.codex-plugin/plugin.json` names this repository.
   Its description names the routes that install the skill from this pack.
-- `docs/TECHNICAL-COMMUNICATION.md` links the skill at its path in this pack.
+- `docs/technical-communication.md` links the skill at its path in this pack.
   It links Grove's README by its public URL.
 - `docs/adr/behavioral-acceptance-is-closed-unmet.md` links
-  `plugins/writing/PROVENANCE.md`.
+  `plugins/communication/PROVENANCE.md`.
 - `scripts/pi-extension-load.test.sh` and the four evaluation scripts name the
   skill's path in this pack.
-- `plugins/writing/PROVENANCE.md` has its own opening paragraphs. Two paths in
+- `plugins/communication/PROVENANCE.md` has its own opening paragraphs. Two paths in
   the section of `technical-communication` start with `craft/`.
 
 The commit that records Grove's removal corrected the claims that the moved
@@ -266,7 +266,7 @@ checks of Grove's `scripts/check.sh`:
 - `docs/specs/technical-communication.md` states the layout in this pack. It
   names the hooks plugin as the Claude Code entry, Grove's
   `install.sh --pack` as the Pi route and the `check:tc-*` tasks as the checks.
-- `docs/TECHNICAL-COMMUNICATION.md` installs the writing plugin or the hooks
+- `docs/technical-communication.md` installs the writing plugin or the hooks
   plugin, the Codex marketplace of this repository and Grove's installer with
   `--pack`. Its checker paths and its issue link name this repository.
 - `docs/adr/the-off-file-is-the-only-switch.md` names the Claude Code hooks
@@ -303,5 +303,5 @@ editorial skills adapt no passage of a third party.
 
 ## Licence
 
-WritingSkills uses the Apache License 2.0, as Grove does. The `LICENSE` file
+CommunicationSkills uses the Apache License 2.0, as Grove does. The `LICENSE` file
 holds the full text.

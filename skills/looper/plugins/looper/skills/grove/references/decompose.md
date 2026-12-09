@@ -123,7 +123,7 @@ a new contract can justify a node. A declared pass series follows the series
 rules below. An unbounded chain of remaining-work nodes is not a series.
 
 **Grove holds no list of kinds.** Its code has none, and the table of kinds in
-`TASK-FORMAT.md` describes the kinds of this methodology without deciding which
+`task-format.md` describes the kinds of this methodology without deciding which
 kinds exist. A kind is any well-formed token of lowercase
 ASCII letters, digits and single dashes. It names the `grove-<kind>` skill that
 a session of that kind loads. So the set of kinds is exactly the set of
@@ -131,15 +131,15 @@ installed skills.
 
 A token that no skill exists for is still written. Where the owner's policy
 routes it, it is also launched, and the session that could not load it reports
-it. The gain is that the set of kinds in `TASK-FORMAT.md` belongs to the
+it. The gain is that the set of kinds in `task-format.md` belongs to the
 methodology, not to the compiled program. The cost is that a mistyped kind is caught when
 its leaf launches, not at the verb.
 
 Every grow verb makes a change in the working tree only, and the commit of the
 enclosing task includes it. The CLI states what each verb *does*: what it moves,
 retitles, creates, gates and prints. So read `--help`, not a transcription that
-goes out of date as the binary changes. `TASK-FORMAT.md` states what the name
-and body of a cut leaf must look like. `BRIEF-FORMAT.md` states what the brief
+goes out of date as the binary changes. `task-format.md` states what the name
+and body of a cut leaf must look like. `brief-format.md` states what the brief
 of a new node must carry.
 
 ## What a good child leaf looks like
@@ -186,7 +186,7 @@ The test asks whether you
 can state the question precisely *right now*, not whether you can answer it. A
 question that you can already phrase precisely gets a leaf at once, even if it
 is blocked and unanswerable today. A question still too dim to phrase stays an
-**On the horizon** note in the nearest brief (`BRIEF-FORMAT.md`).
+**On the horizon** note in the nearest brief (`brief-format.md`).
 
 The note stays there until a later session sharpens the question enough to
 become a leaf. There is no third option. Laziness means that a leaf either
@@ -310,7 +310,7 @@ a checkable exit condition, a cap and a stated consequence at the cap.
 
 All four are written down before the first pass runs. They live in the brief of
 the series node. They make it a series, not a node whose children happen to
-repeat. `BRIEF-FORMAT.md` states what each may say.
+repeat. `brief-format.md` states what each may say.
 
 **Nothing in any name marks a series, a pass or a step.** Every entry is an ordinary
 node or an ordinary leaf. So the pre-order walk of `pick` visits
@@ -491,7 +491,7 @@ any other node. Nothing is marked. The existence of the next pass expresses
 
 **Reaching the cap escalates rather than exits, and the escalation is a write.**
 A session that would cut pass `cap + 1` cuts nothing. It records what happened in
-the series brief, and it says so. `BRIEF-FORMAT.md` states what that entry
+the series brief, and it says so. `brief-format.md` states what that entry
 carries. The session still finishes its own step in the ordinary way, and it
 retires and commits like any other leaf. The series stops, not this session.
 

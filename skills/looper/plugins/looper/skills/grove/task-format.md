@@ -1,10 +1,10 @@
 <!-- grove reference file — the task-file shape -->
 
-# TASK-FORMAT — the leaf task file
+# task-format — the leaf task file
 
 Grove keeps a workstream as a tree of task files under `.grove/`. A **leaf** is
 one task file, and one session does its work. A **node** is a directory that
-groups leaves, and `BRIEF-FORMAT.md` states its format. The **driver** is the
+groups leaves, and `brief-format.md` states its format. The **driver** is the
 `grove` program. It picks the next live leaf and launches a session for it.
 
 This file states the format of a leaf. It names the parts that Grove's programs
@@ -35,7 +35,7 @@ fields, all parsed and all structural:
 The slug and the key together are the **work-item handle** that `resolve`
 finds. The next key is allocated above the highest key in the tree. A leaf's
 title comes from its filename. A node's title and handle follow
-`BRIEF-FORMAT.md`. The file itself is freeform Markdown. A guide follows, not a
+`brief-format.md`. The file itself is freeform Markdown. A guide follows, not a
 schema.
 
 **What is convention rather than grammar** is everything that a name might

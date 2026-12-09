@@ -96,4 +96,4 @@ Record why each proposed node earns another level. Then assess the reading
 burden: the briefs that a session reads on its way from the root of the tree
 to its leaf. Dependency order alone belongs in the positions of the siblings.
 Write the ordered task files, and only the node briefs that this test
-justifies. `BRIEF-FORMAT.md` in the `grove` skill gives their format.
+justifies. `brief-format.md` in the `grove` skill gives their format.

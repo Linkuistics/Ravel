@@ -91,7 +91,7 @@ declared. A leaf left live, or a node left open, finishes nothing and writes
 nothing. The committed inline receipt pins the finishing attempt for review
 retries, even if routing changes.
 
-`TASK-FORMAT.md` owns the body grammar. Grove's `docs/grove-provider-evidence.md`
+`task-format.md` owns the body grammar. Grove's `docs/grove-provider-evidence.md`
 specifies its caller implementation and its context. The ending command or
 channel that the session inherits remains the one in the launch prompt.
 
@@ -217,7 +217,7 @@ the context that those sessions needed. Every close has the same four steps:
      `<slug>-k<key>` handle, alongside the leaf's own.
 
    A brief is context, not a task. So it is never marked done, and promotion is
-   what a close does with it (`BRIEF-FORMAT.md`). The human reviews the close
+   what a close does with it (`brief-format.md`). The human reviews the close
    after the fact, in the diff. The brief and its now-terminal leaves stay
    exactly where they are (nothing moves).
 

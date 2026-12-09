@@ -11,7 +11,7 @@
   "research": {
     "path": "skills/research/plugins/research"
   },
-  "writing": {
-    "path": "skills/writing/plugins/writing"
+  "communication": {
+    "path": "skills/communication/plugins/communication"
   }
 }

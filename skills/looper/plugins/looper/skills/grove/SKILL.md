@@ -81,7 +81,7 @@ skill is your kind's procedure, and you open it before you act. For everything
 that skill does not own, it directs you to this skill.
 
 A kind exists **if and only if** a skill of that name exists. The table of
-kinds in `TASK-FORMAT.md` describes the kinds of this methodology. That table
+kinds in `task-format.md` describes the kinds of this methodology. That table
 does not decide which kinds exist, and Grove's code holds no list of them.
 
 ## The seven constraints
@@ -96,7 +96,7 @@ These constraints are non-negotiable, and the Grove skills cite them by number.
 3. **Suggested shape, not enforced schema.** Task files and briefs are freeform.
    The format documents suggest a shape for their bodies, and nothing enforces
    it. The names of leaves, nodes and node files follow a strict grammar, which
-   `TASK-FORMAT.md` states.
+   `task-format.md` states.
 4. **Lazy and optional.** A session creates an artifact only when the artifact
    is worth its cost. The aim is to create it just in time, not to keep
    artifacts few.

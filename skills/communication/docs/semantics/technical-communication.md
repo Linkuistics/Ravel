@@ -32,7 +32,7 @@ rule before the code's word, in `synonym-rotation`.
   holds the trunk of the WritingSkills repository at commit `c15934c3`,
   unchanged.
 - **Grove.** Grove's authors wrote the skill in Grove, and WritingSkills took it
-  from there. The pack's `plugins/writing/PROVENANCE.md` names Grove commit
+  from there. The pack's `plugins/communication/PROVENANCE.md` names Grove commit
   `31ec9117c9dacfe993e80313addd432f2930d679` as the source of its provenance
   text.
 - **Upstream.** The checker `scripts/ste-lint.py` is vendored code from

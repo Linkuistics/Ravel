@@ -11,7 +11,7 @@ by using it.
 
 The decisions behind the skill are in
 [the spec](specs/technical-communication.md). The skill itself is in
-[`plugins/writing/craft/technical-communication/`](../plugins/writing/craft/technical-communication/SKILL.md).
+[`plugins/communication/craft/technical-communication/`](../plugins/communication/craft/technical-communication/SKILL.md).
 
 ## What it does
 
@@ -82,7 +82,7 @@ this repository states the details.
 that applies it to Claude Code or Codex. You register nothing in a harness.
 
 ```lua
-applied = { "writing:technical-communication" },
+applied = { "communication:technical-communication" },
 ```
 
 Claude Code runs the hooks of an interactive session only after you accept
@@ -214,8 +214,8 @@ The checker needs Python 3.9 or later and nothing else. It reads files, or
 standard input.
 
 ```sh
-python3 plugins/writing/craft/technical-communication/scripts/ste-lint.py README.md
-echo "Run the tests before you merge." | python3 plugins/writing/craft/technical-communication/scripts/ste-lint.py
+python3 plugins/communication/craft/technical-communication/scripts/ste-lint.py README.md
+echo "Run the tests before you merge." | python3 plugins/communication/craft/technical-communication/scripts/ste-lint.py
 ```
 
 The checker uses patterns, not a parser. It can raise a false alarm. When a

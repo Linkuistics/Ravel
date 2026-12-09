@@ -109,13 +109,18 @@ class Skill:
         return self.identifier.split(":", 1)[1]
 
 
+# The screen keeps its identifiers and its frozen inputs. The writing folder
+# became the communication folder after the screen froze, so the identifiers
+# of the namespace `writing` name skills in that folder. Each snapshot path
+# keeps the old folder, because it names the file at its snapshot commit.
+COMMUNICATION = "skills/communication/plugins/communication"
 TC = "writing/plugins/writing/craft/technical-communication"
 SKILLS = {
     skill.identifier: skill
     for skill in (
         Skill(
             "writing:technical-communication",
-            f"skills/{TC}",
+            f"{COMMUNICATION}/craft/technical-communication",
             WRITING_SNAPSHOT,
             f"packs/{TC}",
             Form(
@@ -126,13 +131,13 @@ SKILLS = {
         ),
         Skill(
             "writing:grove-draft",
-            "skills/writing/plugins/writing/skills/grove-draft",
+            f"{COMMUNICATION}/skills/grove-draft",
             WRITING_SNAPSHOT,
             "packs/writing/plugins/writing/skills/grove-draft",
         ),
         Skill(
             "writing:editorial-family",
-            "skills/writing/plugins/writing/skills/editorial-family",
+            f"{COMMUNICATION}/skills/editorial-family",
             WRITING_SNAPSHOT,
             "packs/writing/plugins/writing/skills/editorial-family",
         ),

@@ -4,7 +4,7 @@ const GROVE_SKILL: &str =
     include_str!("../../../../skills/looper/plugins/looper/skills/grove/SKILL.md");
 const CONTEXT: &str = include_str!("../../../CONTEXT.md");
 const TASK_FORMAT: &str =
-    include_str!("../../../../skills/looper/plugins/looper/skills/grove/TASK-FORMAT.md");
+    include_str!("../../../../skills/looper/plugins/looper/skills/grove/task-format.md");
 const PLANNING_REFERENCE: &str =
     include_str!("../../../../skills/looper/plugins/looper/skills/grove-planning/SKILL.md");
 // The universal reference files the loop page's conditions defer to. A claim
@@ -18,7 +18,7 @@ const DECOMPOSE_REFERENCE: &str =
 const RETIRE_REFERENCE: &str =
     include_str!("../../../../skills/looper/plugins/looper/skills/grove/references/retire.md");
 const BRIEF_FORMAT: &str =
-    include_str!("../../../../skills/looper/plugins/looper/skills/grove/BRIEF-FORMAT.md");
+    include_str!("../../../../skills/looper/plugins/looper/skills/grove/brief-format.md");
 const ARCHITECTURE: &str = include_str!("../../../docs/ARCHITECTURE.md");
 const USAGE: &str = include_str!("../../../docs/USAGE.md");
 const SPEC: &str = include_str!("../../../docs/specs/doubt-grove-review-mechanics.md");
@@ -46,7 +46,7 @@ fn assert_absent(surface: &str, text: &str, rejected: &str) {
 fn grove_guidance_replaces_the_old_in_session_review_loop() {
     // One surface owns the routing policy:
     // `references/execute.md`'s alone, and the two files that used to restate it
-    // — `driving.md` and `TASK-FORMAT.md`'s doubt-budget table — have shed it
+    // — `driving.md` and `task-format.md`'s doubt-budget table — have shed it
     // (`skills/looper/plugins/looper/conformance/rules.tsv`, `review-budget`).
     const OWNER: &str = "content/references/execute.md";
     assert_contains(
@@ -97,7 +97,7 @@ fn grove_guidance_replaces_the_old_in_session_review_loop() {
         "big enough that a subagent cannot hold it",
     );
     assert_absent(
-        "content/TASK-FORMAT.md",
+        "content/task-format.md",
         TASK_FORMAT,
         "there is deliberately no retrofit verb",
     );
@@ -127,8 +127,8 @@ fn no_provisioned_surface_instructs_a_deleted_composition_verb() {
         ("content/references/execute.md", EXECUTE_REFERENCE),
         ("content/references/decompose.md", DECOMPOSE_REFERENCE),
         ("content/references/retire.md", RETIRE_REFERENCE),
-        ("content/TASK-FORMAT.md", TASK_FORMAT),
-        ("content/BRIEF-FORMAT.md", BRIEF_FORMAT),
+        ("content/task-format.md", TASK_FORMAT),
+        ("content/brief-format.md", BRIEF_FORMAT),
         ("docs/ARCHITECTURE.md", ARCHITECTURE),
         ("docs/USAGE.md", USAGE),
     ] {
@@ -144,7 +144,7 @@ fn no_provisioned_surface_instructs_a_deleted_composition_verb() {
             "grove-llm leaf-add <parent> <stem> --kind review-<producer>",
         ),
         (
-            "content/BRIEF-FORMAT.md",
+            "content/brief-format.md",
             BRIEF_FORMAT,
             "There is one node species, and it always has one",
         ),
@@ -317,7 +317,7 @@ fn guidance_cuts_the_integrate_step_where_pick_reaches_it_next() {
     // the loop entirely, for the reason recorded above the first test.
     for (surface, text) in [
         ("content/SKILL.md", GROVE_SKILL),
-        ("content/TASK-FORMAT.md", TASK_FORMAT),
+        ("content/task-format.md", TASK_FORMAT),
         ("CONTEXT.md", CONTEXT),
         ("docs/USAGE.md", USAGE),
         ("review mechanics spec", SPEC),
@@ -336,7 +336,7 @@ fn guidance_cuts_the_integrate_step_where_pick_reaches_it_next() {
     // record exist precisely to name a withdrawn rule and say it is withdrawn.
     for (surface, text) in [
         ("content/SKILL.md", GROVE_SKILL),
-        ("content/TASK-FORMAT.md", TASK_FORMAT),
+        ("content/task-format.md", TASK_FORMAT),
         ("docs/USAGE.md", USAGE),
     ] {
         assert_absent(surface, text, "touches no file the findings cite");
@@ -359,7 +359,7 @@ fn guidance_cuts_the_integrate_step_where_pick_reaches_it_next() {
 /// rule lives nowhere else: no verb enforces it and no filename records it.
 #[test]
 fn guidance_states_that_each_step_is_created_only_when_required() {
-    // `content/TASK-FORMAT.md` stated the chain's laziness too, until
+    // `content/task-format.md` stated the chain's laziness too, until
     // `corpus-split-k6` shed the composition shapes to the file that owns them.
     const CHAIN_OWNER: &str = "content/references/decompose.md";
     assert_contains(
@@ -451,7 +451,7 @@ fn every_ambiguity_cost_statement_matches_resolves_pick_style_contract() {
 /// kind's own reference file and `references/execute.md` — which a session of
 /// every kind reads — states none of it
 /// (`skills/looper/plugins/looper/conformance/rules.tsv`). The prose that used to sit in
-/// `driving.md`, `TASK-FORMAT.md` and `execute.md` is gone from all three; no
+/// `driving.md`, `task-format.md` and `execute.md` is gone from all three; no
 /// claim moved with it.
 #[test]
 fn planning_guidance_prefers_dependency_ordered_working_increments() {
@@ -691,7 +691,7 @@ fn llm_help_teaches_the_lazy_review_chain_on_the_verb_that_builds_it() {
 fn canonical_guidance_drops_receipt_and_diversity_era_review_routing() {
     for (surface, text) in [
         ("content/SKILL.md", GROVE_SKILL),
-        ("content/TASK-FORMAT.md", TASK_FORMAT),
+        ("content/task-format.md", TASK_FORMAT),
     ] {
         for rejected in [
             "Producer launch",
@@ -729,7 +729,7 @@ fn canonical_guidance_drops_receipt_and_diversity_era_review_routing() {
         // record, and `the_creator_reference_amendment_is_stated_where_each_rule_lives`
         // holds that half.
         (
-            "content/TASK-FORMAT.md",
+            "content/task-format.md",
             TASK_FORMAT,
             "**The body carries nothing that routes its own session**",
         ),
@@ -832,17 +832,17 @@ fn the_creator_reference_amendment_is_stated_where_each_rule_lives() {
 
     for (surface, text, expected) in [
         (
-            "content/TASK-FORMAT.md",
+            "content/task-format.md",
             TASK_FORMAT,
             "the only record of a past session any body carries",
         ),
         (
-            "content/TASK-FORMAT.md",
+            "content/task-format.md",
             TASK_FORMAT,
             "**Creator:** run <run-id>",
         ),
         (
-            "content/TASK-FORMAT.md",
+            "content/task-format.md",
             TASK_FORMAT,
             "**Creator:** recorded <canonical JSON receipt>",
         ),
@@ -920,7 +920,7 @@ fn the_creator_reference_amendment_is_stated_where_each_rule_lives() {
             "compares providers from that line",
         ),
         (
-            "content/TASK-FORMAT.md",
+            "content/task-format.md",
             TASK_FORMAT,
             "parsed by none of Grove's binaries",
         ),
@@ -946,9 +946,9 @@ fn the_creator_reference_amendment_is_stated_where_each_rule_lives() {
     }
 
     for (surface, text, rejected) in [
-        ("content/TASK-FORMAT.md", TASK_FORMAT, "parsed by nothing"),
+        ("content/task-format.md", TASK_FORMAT, "parsed by nothing"),
         (
-            "content/TASK-FORMAT.md",
+            "content/task-format.md",
             TASK_FORMAT,
             "no record of how any past session ran",
         ),

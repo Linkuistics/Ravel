@@ -35,7 +35,7 @@ Briefs and the glossary divide the work along independent axes, so neither
 replaces the other. The domain can divide into contexts. In each context, a
 term has one meaning, and each context has its own glossary. A node of the
 task tree divides the *process*, not the domain. It carries a brief, not a
-glossary of its own (`BRIEF-FORMAT.md`).
+glossary of its own (`brief-format.md`).
 
 Each of the three durable sets has its own format file. That file holds the
 rules of the set:

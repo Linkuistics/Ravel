@@ -1,9 +1,9 @@
 <!-- grove reference file — the node-file and brief shape -->
 
-# BRIEF-FORMAT — the node briefing
+# brief-format — the node briefing
 
 Grove keeps a workstream as a tree of task files under `.grove/`. A leaf is one
-task file, and one session does its work. `TASK-FORMAT.md` states the format of
+task file, and one session does its work. `task-format.md` states the format of
 a leaf. A node groups leaves that share a goal and its context. This file
 states the format of a node and of its brief, the text that holds that shared
 context.
@@ -56,7 +56,7 @@ A review chain's steps are flat siblings, and each session cuts the next step
 as its last act. The research pair's steps are three flat siblings. A pass
 series is a node, because its declarations give its passes shared context.
 `references/decompose.md` states the three shapes, in "Choosing a composition
-shape". `TASK-FORMAT.md` states the convention that relates the steps of a
+shape". `task-format.md` states the convention that relates the steps of a
 chain and a pair.
 
 A node's close therefore has

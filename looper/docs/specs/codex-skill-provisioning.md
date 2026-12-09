@@ -317,7 +317,7 @@ The plugin root of each technical-communication adapter is the skill directory
 [pack membership design](pack-membership.md#the-always-on-hooks) states why.
 
 Both marketplace files sit at the keg root and name the private payload
-directly, at `./libexec/skill-sources/writing/craft/technical-communication`.
+directly, at `./libexec/skill-sources/communication/craft/technical-communication`.
 They do not traverse the source alias under `share`. Codex
 resolves a `local` source only inside its marketplace root. No
 marketplace has the name `linkuistics`. The Codex marketplace keeps the name
@@ -329,7 +329,7 @@ marketplace file.
 | Claude Code | `claude plugin marketplace add "$(brew --prefix)/opt/grove"`, then `claude plugin install technical-communication-hooks@writing-hooks` | Once |
 | Claude Code, `guardrail` | `claude plugin marketplace add "$(brew --prefix)/opt/personal"`, then `claude plugin install guardrail@personal` | Once |
 | Codex | `codex plugin marketplace add "$(brew --prefix)/opt/grove"`, then `codex plugin add technical-communication@writing-hooks`. Then run `codex` once and choose "Trust all and continue" at its hook review | After each installation or upgrade of Grove |
-| Pi | `ln -s "$(brew --prefix)/share/ravel/skills/writing/craft/technical-communication/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/` | Once |
+| Pi | `ln -s "$(brew --prefix)/share/ravel/skills/communication/craft/technical-communication/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/` | Once |
 
 The [readings on the projected keg](../homebrew-skill-delivery-evidence.md#the-hook-adapters-on-the-projected-keg)
 support the registration lifecycle below on actual formula output. They

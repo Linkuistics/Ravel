@@ -140,6 +140,6 @@ None beyond the shared points of `editorial-family.md`.
 
 ## Pinned wording
 
-The folder's conformance manifest, `plugins/writing/conformance/rules.tsv`,
+The folder's conformance manifest, `plugins/communication/conformance/rules.tsv`,
 pins one phrase of each rule of this skill. The cleanup kept each phrase word
 for word, and it changed no row.

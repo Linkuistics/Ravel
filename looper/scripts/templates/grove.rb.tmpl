@@ -32,7 +32,7 @@ class Grove < Formula
   # share/ravel/skills is its public alias. Homebrew links each alias into
   # $(brew --prefix)/share/ravel/skills, Ravel's default skill directory.
   # docs/specs/codex-skill-provisioning.md, "The keg layout".
-  SKILL_SOURCES = %w[design engineering grove-core requirements research writing].freeze
+  SKILL_SOURCES = %w[communication design engineering grove-core requirements research].freeze
 
   def install
     # The archive carries executables, caller assets, core and the five domain
@@ -60,7 +60,7 @@ class Grove < Formula
     end
     # The marketplace files of the hook adapters stay at the keg root, which
     # Homebrew links nowhere. Each names the hooks plugin inside the private
-    # writing source by a path relative to that root.
+    # communication source by a path relative to that root.
     prefix.install ".claude-plugin", ".agents"
   end
 
@@ -96,7 +96,7 @@ class Grove < Formula
         codex plugin marketplace add "$(brew --prefix)/opt/grove"
         codex plugin add technical-communication@writing-hooks
         # Pi, once:
-        ln -s "$(brew --prefix)/share/ravel/skills/writing/craft/technical-communication/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/
+        ln -s "$(brew --prefix)/share/ravel/skills/communication/craft/technical-communication/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/
 
       After the two Codex commands, run codex once and choose "Trust all
       and continue" at its hook review. Codex runs no hook until you trust

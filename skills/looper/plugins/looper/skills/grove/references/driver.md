@@ -18,7 +18,7 @@ the driver. The walk passes over it while any ordinary work is live. The
 The first character of a foreign file's name is neither a digit nor an
 underscore, as in a README file. A name whose first character is a digit or an
 underscore, but which breaks the grammar, is not foreign. It is malformed, and
-it stops every tree operation, as `TASK-FORMAT.md` states.
+it stops every tree operation, as `task-format.md` states.
 
 Nothing else changes the walk: no priority, no grouping, and no set of leaves
 that must finish before the walk considers another. The driver hands you the
@@ -171,7 +171,7 @@ workspace belongs to. It is not the path of the working tree itself.
 
 ## A tree must satisfy the grammar before driving
 
-**Grove performs no migration.** The driver opens only the grammar that `TASK-FORMAT.md`
-and `BRIEF-FORMAT.md` state. The driver refuses a malformed tree. It reports the
+**Grove performs no migration.** The driver opens only the grammar that `task-format.md`
+and `brief-format.md` state. The driver refuses a malformed tree. It reports the
 offending names and the canonical form. A read changes nothing. An operator, the
 person who runs Grove, must resolve the refusal before rerunning `grove`.

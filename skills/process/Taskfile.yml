@@ -1,0 +1,32 @@
+version: '3'
+
+# The process pack's checks.
+#
+# The folder holds no skill yet, and the conformance runner
+# `skills/scripts/conformance.sh` reads only a pack that holds `skills/`. So
+# the check states the shape of the empty folder: the craft directory exists,
+# and the manifest holds no row. The runner checks the folder when it reads
+# general skills, and that check then replaces this one.
+
+set: [errexit, nounset, pipefail]
+
+vars:
+  PACK: plugins/process
+
+tasks:
+  check:layout:
+    desc: Check that the craft directory exists and that the manifest holds no row
+    cmds:
+      - test -d '{{.ROOT_DIR}}/{{.PACK}}/craft'
+      - |
+        rows="$(awk '!/^#/ && NF' '{{.ROOT_DIR}}/{{.PACK}}/conformance/rules.tsv')"
+        if [ -n "$rows" ]; then
+          echo "the manifest of the process pack holds a row, so it needs the conformance runner:" >&2
+          echo "$rows" >&2
+          exit 1
+        fi
+
+  check:
+    desc: Run every check of the pack
+    cmds:
+      - task: check:layout

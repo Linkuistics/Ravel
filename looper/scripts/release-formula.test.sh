@@ -19,7 +19,7 @@
 #    target/external-packs, and for core a plain checkout of HEAD. Core's
 #    working files must therefore equal HEAD.
 #    Each marketplace file at the keg root names a plugin inside the private
-#    writing source, through no symlink, and `claude plugin validate` accepts
+#    communication source, through no symlink, and `claude plugin validate` accepts
 #    the keg.
 # 4. scripts/grove-tap-states.sh installs and upgrades that keg in a private
 #    Homebrew-shaped prefix at each tap state A to D of the coordinated
@@ -92,7 +92,7 @@ done < <(skills_manifest)
 echo "release-formula: every installed skill file in $KEG_SKILL_SOURCES keeps the Git mode of the manifest"
 
 # The marketplace files at the keg root name a plugin root inside the keg's
-# private writing source, through no symlink, so neither traverses the public
+# private communication source, through no symlink, so neither traverses the public
 # alias. Each harness's plugin manifest there carries the name that the file
 # lists. Claude Code validates its file against the keg, where
 # the source resolves. Not --strict: the plugin has no version, by design
@@ -109,8 +109,8 @@ for marketplace, manifest, source in (
         root = os.path.normpath(os.path.join(keg, source(plugin)))
         path = os.path.join(root, manifest)
         name = json.load(open(path))["name"] if os.path.isfile(path) else None
-        if not root.startswith(os.path.join(keg, private, "writing") + os.sep) or os.path.realpath(root) != root:
-            print(f"{marketplace}: {plugin['name']} at {root} is not in the private writing source", file=sys.stderr)
+        if not root.startswith(os.path.join(keg, private, "communication") + os.sep) or os.path.realpath(root) != root:
+            print(f"{marketplace}: {plugin['name']} at {root} is not in the private communication source", file=sys.stderr)
             failed = True
         elif name != plugin["name"]:
             print(f"{marketplace}: {plugin['name']} at {root} has the manifest name {name!r}", file=sys.stderr)

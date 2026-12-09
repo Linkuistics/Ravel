@@ -13,7 +13,7 @@ part of this record. Each part covers a set of files of the skill.
 |---|---|---|
 | The loop | `SKILL.md`, `references/bootstrap.md`, `references/driver.md` and `references/execute.md` | `spine-loop-k95` |
 | The growth of the tree | `references/decompose.md`, `references/retire.md` and `references/commit.md` | `spine-growth-k96` |
-| The formats | `ADR-FORMAT.md`, `BRIEF-FORMAT.md`, `CONTEXT-FORMAT.md`, `SPEC-FORMAT.md` and `TASK-FORMAT.md` | `spine-formats-k97` |
+| The formats | `ADR-FORMAT.md`, `brief-format.md`, `CONTEXT-FORMAT.md`, `SPEC-FORMAT.md` and `task-format.md` | `spine-formats-k97` |
 | The documents | `DOCUMENT-CONTRACT-FORMAT.md`, `FIGURE-FORMAT.md`, `references/house-style.md`, `references/documentation-toolchain.md`, `references/grove.md`, `references/review.md` and `references/integrate-review.md` | `spine-documents-k98` |
 
 ## Sources
@@ -22,7 +22,9 @@ part of this record. Each part covers a set of files of the skill.
   at `looper/plugins/grove/skills/grove/`. That commit holds Grove's `main` at
   commit `a0e7825e`, the release commit of Grove v22.15.0. Commit `f8ca3a1d`
   moved the files to `skills/looper/plugins/looper/skills/grove/`, and it
-  changed no byte of them.
+  changed no byte of them. At the snapshot, `task-format.md` and
+  `brief-format.md` were `TASK-FORMAT.md` and `BRIEF-FORMAT.md`. They took
+  lower-case names by the record `project-data-has-one-naming-grammar`.
 - **Upstream.** The files of the loop part carry no provenance comment, no
   quotation of a person and no licence text. The other parts name their own
   upstream sources.
@@ -458,12 +460,12 @@ holds the notice. `retire.md` and `commit.md` adapt no upstream.
   it keeps moved requirements binding.
 - **Treat the set of kinds as open.** A kind is any token of lowercase ASCII
   letters, digits and single dashes, and it names the `grove-<kind>` skill.
-  Grove's code holds no list of kinds. The table in `TASK-FORMAT.md` describes
+  Grove's code holds no list of kinds. The table in `task-format.md` describes
   the methodology's kinds, and it does not decide which exist. A mistyped kind
   is caught when its leaf launches.
 - **Read `--help` for what a verb does.** Every grow verb changes the working
-  tree only, and the task's commit includes the change. `TASK-FORMAT.md` and
-  `BRIEF-FORMAT.md` state what a leaf and a brief must hold.
+  tree only, and the task's commit includes the change. `task-format.md` and
+  `brief-format.md` state what a leaf and a brief must hold.
 - **Cut vertical slices.** A good child leaf cuts a narrow, complete path
   through everything its goal touches. Someone can check it without waiting
   for a sibling. This test stands beside "fits one session".
@@ -653,7 +655,7 @@ holds the notice. `retire.md` and `commit.md` adapt no upstream.
 - **"Retire writes everything".** `commit.md` now separates the retirement
   procedure from the command `leaf-retire`, which writes one filename.
 - **"Grove holds no list of kinds".** The heading stays. The text now says
-  that Grove's code holds no list, and that the table of `TASK-FORMAT.md`
+  that Grove's code holds no list, and that the table of `task-format.md`
   describes kinds without deciding which exist. The loop part settled the
   same reading for `SKILL.md`.
 
@@ -718,7 +720,7 @@ explains provider evidence, a prune, a review chain and terminal reviews.
 a triage and the decision records. `commit.md` explains jj, `@` and the
 teardown.
 
-The cleanup kept "fog-or-ticket test", because `BRIEF-FORMAT.md` cites it by
+The cleanup kept "fog-or-ticket test", because `brief-format.md` cites it by
 name. It kept "cross-leaf grammar", "vertical slice", "load-bearing" and
 "Diversity is the policy's", because tests or rows pin them. It kept
 "task-tree-scheme §5", a section of Grove's design, and added a plain
@@ -733,7 +735,7 @@ loosely, and it reports no phrase that the three files lost.
 
 ## The formats
 
-The format part covers `TASK-FORMAT.md`, `BRIEF-FORMAT.md`,
+The format part covers `task-format.md`, `brief-format.md`,
 `CONTEXT-FORMAT.md`, `ADR-FORMAT.md` and `SPEC-FORMAT.md`. They state the
 shape of a leaf, of a node and its brief, of the glossary, of a decision
 record and of a spec. They also state when a session writes each of the last
@@ -741,7 +743,7 @@ three.
 
 ### Purpose and when each file applies
 
-A session reads `TASK-FORMAT.md` and `BRIEF-FORMAT.md` when it cuts, names,
+A session reads `task-format.md` and `brief-format.md` when it cuts, names,
 reads or writes a leaf or a node. `references/decompose.md` and
 `references/retire.md` send it there. It reads `CONTEXT-FORMAT.md` when a term
 is resolved or used loosely. It reads `ADR-FORMAT.md` when it considers a
@@ -752,7 +754,7 @@ three conditions.
 
 Three files adapt upstream text, and each keeps its provenance comment:
 
-- `BRIEF-FORMAT.md` adapts "Durability over precision" from
+- `brief-format.md` adapts "Durability over precision" from
   `mattpocock/skills` at commit `d574778f`, `triage/AGENT-BRIEF.md`.
 - `CONTEXT-FORMAT.md` adapts `mattpocock/skills` at commit `b8be62ff`. One
   rule comes from `teach/GLOSSARY-FORMAT.md` at `d574778f`. The section
@@ -763,7 +765,7 @@ Three files adapt upstream text, and each keeps its provenance comment:
   OpenSpec, `Fission-AI/OpenSpec`.
 
 All three upstreams are under the MIT licence. `LICENSES/mattpocock-skills.LICENSE`
-and `LICENSES/openspec.LICENSE` hold the notices. `TASK-FORMAT.md` and
+and `LICENSES/openspec.LICENSE` hold the notices. `task-format.md` and
 `ADR-FORMAT.md` adapt no upstream.
 
 ### What the agent must do: leaves and nodes
@@ -956,7 +958,7 @@ raised each of these points.
   concerns code that moves. The cleanup reads the ban as a ban on paths of
   code files and line numbers. A pointer to a decision record, a spec or the
   glossary stays.
-- **Two independent corpora.** `TASK-FORMAT.md` called "two independent
+- **Two independent corpora.** `task-format.md` called "two independent
   corpora" a fact in the tree. `decompose.md` leaves diversity to the owner's
   policy. The cleanup reads the fact as two separate survey kinds. Whether
   they draw on two corpora depends on the policy.
@@ -964,15 +966,15 @@ raised each of these points.
   unique to this context or a general programming concept. Its own examples,
   Invoice and Customer, are terms of a domain that other projects share. The
   cleanup reads the test as domain against general programming.
-- **The scope of `TASK-FORMAT.md`.** It called itself the leaf's grammar "and
+- **The scope of `task-format.md`.** It called itself the leaf's grammar "and
   nothing else", and it also states conventions. The cleanup says that the
   file states both, and that each part says which it is.
-- **Pointers to a "Retire" heading.** `BRIEF-FORMAT.md` pointed twice to
+- **Pointers to a "Retire" heading.** `brief-format.md` pointed twice to
   `SKILL.md`, "Retire", which has no such heading. The cleanup points to
   `references/retire.md`, "Closing a node: the four steps".
-- **"flat-lazy-review".** `BRIEF-FORMAT.md` said "see flat-lazy-review". That
+- **"flat-lazy-review".** `brief-format.md` said "see flat-lazy-review". That
   name occurs only in Grove's code comments, and no document of that name
-  exists. The cleanup keeps the pointer to `TASK-FORMAT.md` alone.
+  exists. The cleanup keeps the pointer to `task-format.md` alone.
 
 ### Where the rule move draws its boundary
 
@@ -982,7 +984,7 @@ The design `core-rules-move-k94` and the decision records
 application `looper-changes-k101` applies it. Until then, these files hold
 every rule above.
 
-- **Stay in the common skill:** `TASK-FORMAT.md` and `BRIEF-FORMAT.md`. They
+- **Stay in the common skill:** `task-format.md` and `brief-format.md`. They
   take the names `task-format.md` and `brief-format.md`.
 - **Move to the skill for decision records:** `ADR-FORMAT.md`. The rows
   `adr-minimal-template`, `adr-placement-and-slug-identity`,
@@ -1002,27 +1004,27 @@ every rule above.
 - **Move to the skill for the glossary:** `CONTEXT-FORMAT.md`. Four rows move
   their trigger. `glossary-is-the-forcing-function` keeps its trigger in
   `SKILL.md`.
-- **Stay in `BRIEF-FORMAT.md`:** the node brief that holds a text which is
+- **Stay in `brief-format.md`:** the node brief that holds a text which is
   not a spec, by the membership test of specs.
 
 ### Names that changed
 
 | Original name | Name now | Where |
 |---|---|---|
-| "the leaf's grammar: what constrains bytes on disk, and nothing else" | "the format of a leaf", with the parts that programs read and the conventions apart | `TASK-FORMAT.md`, the opening |
-| "the `pick` walk" | "the walk of `grove-llm pick`, which finds the next live leaf" | `TASK-FORMAT.md` |
-| "no step of that species" | "no step of that column" | `TASK-FORMAT.md` |
-| "root scaffolding" and "the teardown sentinel" | "the scaffolding of a new grove's root" and "the leaf of the teardown at the end of a grove" | `TASK-FORMAT.md` |
-| "the driver's own sentinel" | "the leaf that the driver reserves" | `TASK-FORMAT.md` |
-| "the spine" | "this common skill, `grove`" | `TASK-FORMAT.md` |
-| "The kind's HITL/AFK mark" | "Whether a kind runs with a human present or alone" | `TASK-FORMAT.md` |
-| "the routing kind" | "the kind" | `TASK-FORMAT.md` |
-| "the charter" of a node | "a brief" | `BRIEF-FORMAT.md` |
-| "A vendor pair" | "The research pair" | `BRIEF-FORMAT.md` |
-| "Nothing composes leaves into a node any more" | "No node exists only because its steps serve one artifact", with the placement test and the three composition shapes | `BRIEF-FORMAT.md` |
-| "The close in the Retire cascade" | "A node's close", with a pointer to `references/retire.md` | `BRIEF-FORMAT.md` |
-| "`leaf-decompose` inherits the parent's kind" | "`leaf-decompose` gives the new node's first leaf the kind of the leaf that it decomposed, unless `--kind` names another" | `BRIEF-FORMAT.md` |
-| "Briefs inherit" | "Each brief adds only what is new at its level" | `BRIEF-FORMAT.md`, a heading |
+| "the leaf's grammar: what constrains bytes on disk, and nothing else" | "the format of a leaf", with the parts that programs read and the conventions apart | `task-format.md`, the opening |
+| "the `pick` walk" | "the walk of `grove-llm pick`, which finds the next live leaf" | `task-format.md` |
+| "no step of that species" | "no step of that column" | `task-format.md` |
+| "root scaffolding" and "the teardown sentinel" | "the scaffolding of a new grove's root" and "the leaf of the teardown at the end of a grove" | `task-format.md` |
+| "the driver's own sentinel" | "the leaf that the driver reserves" | `task-format.md` |
+| "the spine" | "this common skill, `grove`" | `task-format.md` |
+| "The kind's HITL/AFK mark" | "Whether a kind runs with a human present or alone" | `task-format.md` |
+| "the routing kind" | "the kind" | `task-format.md` |
+| "the charter" of a node | "a brief" | `brief-format.md` |
+| "A vendor pair" | "The research pair" | `brief-format.md` |
+| "Nothing composes leaves into a node any more" | "No node exists only because its steps serve one artifact", with the placement test and the three composition shapes | `brief-format.md` |
+| "The close in the Retire cascade" | "A node's close", with a pointer to `references/retire.md` | `brief-format.md` |
+| "`leaf-decompose` inherits the parent's kind" | "`leaf-decompose` gives the new node's first leaf the kind of the leaf that it decomposed, unless `--kind` names another" | `brief-format.md` |
+| "Briefs inherit" | "Each brief adds only what is new at its level" | `brief-format.md`, a heading |
 | "Record a term inline, never batched" | "Record a term at once, never at the end of the session" | `CONTEXT-FORMAT.md`, a heading |
 | "the forcing function against that drift" | "defends against that drift" | `CONTEXT-FORMAT.md` |
 | "The skill infers" | "The session works out" | `CONTEXT-FORMAT.md` |

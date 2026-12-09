@@ -18,7 +18,8 @@ tasks:
       - mise exec -C skills/requirements -- task check
       - mise exec -C skills/engineering -- task check
       - mise exec -C skills/research -- task check
-      - mise exec -C skills/writing -- task check
+      - mise exec -C skills/communication -- task check
+      - mise exec -C skills/process -- task check
       - mise exec -C skills/design -- task check
       - task: check:pack-form
       - mise exec -C skills/scripts/regression-screen -- task check

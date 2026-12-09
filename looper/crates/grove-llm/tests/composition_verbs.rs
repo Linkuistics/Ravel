@@ -563,7 +563,7 @@ fn a_kind_list_lands_three_flat_siblings_at_consecutive_positions_and_keys() {
 /// The pair's half of the compatibility promise, which the *chain* node fixture
 /// above cannot make.
 ///
-/// `content/TASK-FORMAT.md` and `task_grow::leaf_add_pair` both promise that both
+/// `content/task-format.md` and `task_grow::leaf_add_pair` both promise that both
 /// slug spellings stay legal and no existing tree is invalidated, and the review
 /// chain's half is guarded above. The pair's is a genuinely different parse and
 /// was left uncovered: the moment the generator stopped emitting `-a` / `-b` /
