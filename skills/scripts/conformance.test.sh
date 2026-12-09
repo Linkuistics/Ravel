@@ -17,11 +17,11 @@
 # only those rows of core's manifest whose owner skills it ships. The external
 # pack is a fixture too, never the real research pack, and so are the general
 # folders. A core fixture gets only the general folders that `--general`
-# names. The spine loads general skills of the communication folder, so each
-# core fixture also gets a fixture general folder `documents`. It holds copies
-# of the four general skills that moved out of the spine, and of
-# `technical-communication`, whose file on decision requests one of them
-# names. "Controls that must fail" in
+# names. The spine loads general skills of the communication and process
+# folders, so each core fixture also gets a fixture general folder
+# `documents`. It holds copies of the seven general skills that moved out of
+# the spine, and of `technical-communication`, whose file on decision requests
+# one of them names. "Controls that must fail" in
 # `looper/docs/specs/external-pack-contract.md` lists the pack controls.
 #
 # Dependency-free bash: a scratch directory per case, no network, no package
@@ -42,6 +42,7 @@ runner="${script_dir}/conformance.sh"
 spine_source="${core_dir}/skills/grove"
 core_manifest="${core_dir}/conformance/rules.tsv"
 communication_dir="${skills_root}/communication/plugins/communication"
+process_dir="${skills_root}/process/plugins/process"
 
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/grove-conformance.XXXXXX")"
 trap 'rm -rf "${scratch}"' EXIT
@@ -114,7 +115,9 @@ assert_usage() {
 # and beside it the fixture general folder `documents`. That folder holds
 # copies of the general skills that the spine and its kinds load:
 # `communicating-clearly`, `asking-a-person-to-decide`, `drawing-figures` and
-# `writing-documents`. It also holds `technical-communication`, because
+# `writing-documents` from the communication folder, and
+# `recording-decisions`, `writing-specs` and `keeping-the-glossary` from the
+# process folder. It also holds `technical-communication`, because
 # `asking-a-person-to-decide` names a file of that skill. Prints the skills
 # root.
 new_skill_set() {
@@ -125,12 +128,15 @@ new_skill_set() {
     technical-communication; do
     cp -R "${communication_dir}/craft/${skill}" "${docs}/craft/"
   done
+  for skill in recording-decisions writing-specs keeping-the-glossary; do
+    cp -R "${process_dir}/craft/${skill}" "${docs}/craft/"
+  done
   printf '%s\n' "${root}"
 }
 
 # write_documents_manifest <docs> <kinds>: the manifest of the fixture folder
-# `documents`. It holds the rows of the communication manifest whose owner
-# skills the folder ships. <kinds> is the kinds of the run, separated by
+# `documents`. It holds the rows of the communication and process manifests
+# whose owner skills the folder ships. <kinds> is the kinds of the run, separated by
 # spaces, or `alone` for an alone run, which takes every such row.
 #
 # A run of core fails a general row that binds no kind of the run, and a
@@ -161,7 +167,8 @@ write_documents_manifest() {
       }
       if (keep) print
     }
-  ' "${communication_dir}/conformance/rules.tsv" >"${docs}/conformance/rules.tsv"
+  ' "${communication_dir}/conformance/rules.tsv" "${process_dir}/conformance/rules.tsv" \
+    >"${docs}/conformance/rules.tsv"
 }
 
 # fixture_documents <root> <argument>...: the fixture folder `documents` of a
@@ -578,7 +585,7 @@ expect_dirty "${root}" "bootstrap-order: grove/SKILL.md is not on grove-planning
 
 # -- Assertion 3: a supporting file resolves through its skill's loads -------
 #
-# `grove-interview/procedure.md` names `ADR-FORMAT.md` and loads no skill
+# `grove-interview/procedure.md` names `brief-format.md` and loads no skill
 # itself. It resolves in the spine because `grove-interview/SKILL.md` loads it,
 # and a session reads the supporting file only after that `SKILL.md`. No core
 # kind ships a supporting file, so the kind is a fixture.
@@ -601,11 +608,11 @@ EOF
 cat >"${root}/grove-interview/procedure.md" <<'EOF'
 # The interview procedure
 
-When an answer settles a decision, test it against `ADR-FORMAT.md`.
+When an answer settles a decision, write it into the brief by `brief-format.md`.
 EOF
 expect_clean "${root}" "a supporting file resolves through its skill's load"
 replace_text "${root}/grove-interview/SKILL.md" '**Load the `grove` skill now**' '**Read the spine now**'
-expect_dirty "${root}" 'missing file: grove-interview/procedure.md names `ADR-FORMAT.md`' \
+expect_dirty "${root}" 'missing file: grove-interview/procedure.md names `brief-format.md`' \
   "a supporting file loses the spine with its skill's load"
 
 # -- Assertion 2: two kinds stating one kind-owned rule ----------------------
@@ -1158,11 +1165,11 @@ run_general_core "${fixture}" --verbose
 assert_clean "the run of core with three general folders reads clean"
 assert_output 'path     fixture-asking: 2 files' \
   "a general skill's loaded path starts at its own SKILL.md"
-# The three fixture skills hold 4 rows. The folder `documents` adds its five
-# skills and its 18 behavioural rows that a trigger binds, because the run has
+# The three fixture skills hold 4 rows. The folder `documents` adds its eight
+# skills and its 38 behavioural rows that a trigger binds, because the run has
 # kinds. Its rows that list kinds name no kind of this run, so the fixture
 # manifest leaves them out.
-assert_output '8 general skill(s), 22 entry-path checked, 0 with the Grove half not checked' \
+assert_output '11 general skill(s), 42 entry-path checked, 0 with the Grove half not checked' \
   "the run of core checks the entry half of each general row"
 run_general_alone "${fixture}" asking
 assert_clean "the asking folder alone reads clean"
@@ -1245,7 +1252,7 @@ run_general_core "${fixture}"
 assert_clean "a general row that lists only an absent kind reads clean in the run of core"
 assert_output 'not checked: the Grove half of fixture-record-for-an-absent-kind, whose predicate `static({absent})` lists only kinds that no folder of the run ships' \
   "a general row that lists only an absent kind has its Grove half not checked"
-assert_output '8 general skill(s), 23 entry-path checked, 1 with the Grove half not checked' \
+assert_output '11 general skill(s), 43 entry-path checked, 1 with the Grove half not checked' \
   "a general row that lists only an absent kind is counted apart"
 
 # -- A general folder named twice is read once --------------------------------

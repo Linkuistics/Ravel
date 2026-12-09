@@ -161,8 +161,8 @@ Anything else the executing session should know.
 ```
 
 The example is complete. The brief chain is the brief of each node from the
-root down to the leaf. An ADR is a decision record, and `ADR-FORMAT.md` states
-its format.
+root down to the leaf. An ADR is a decision record, and the
+`recording-decisions` skill states its format.
 
 A sixth section appears when a session is keeping one: **`## Decisions (running
 log)`**, with one paragraph for each settled question. It is part of the body's

@@ -74,7 +74,11 @@ writes a leaf that holds questions for a person.
   There the session asks the person to restate the decision in their own
   words. It asks in the same message that asks for the decision. It records
   the restatement beside the person's answer. The rule holds for a choice
-  between options and for the approval of a spec.
+  between options and for the approval of a spec. Before it asks, the session
+  loads `recording-decisions` to tell whether a decision meets the bar of a
+  record. It loads `writing-specs` to tell whether a design reaches an
+  agreement point. `process-skills-k187` added these loads, as the node brief's map
+  directs. The two skills did not exist when this skill was written.
 - **Word questions for a later session plainly.** When a text hands questions
   to a later session that will put them to a person, it words each question
   and each option plainly. Internal codes, such as the code of an item or an

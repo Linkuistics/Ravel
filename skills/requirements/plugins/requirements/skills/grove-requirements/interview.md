@@ -7,11 +7,12 @@
 <!-- The upstream wrappers `<supporting-info>` and `<what-to-do>` are gone. The
      interview text speaks to the agent about the human, in Grove's voice. -->
 <!-- Upstream also carried sections on the glossary, on the placement of ADRs
-     and on test seams. Grove states each of those rules once, elsewhere: the
-     glossary rules in CONTEXT-FORMAT.md, the placement of ADRs in
-     ADR-FORMAT.md, the timing of the seam check in this skill's SKILL.md, and
-     what a seam is and where the agreement is recorded in SPEC-FORMAT.md. This
-     file points to them and does not restate them. -->
+     and on test seams. Each of those rules is stated once, elsewhere: the
+     glossary rules in the keeping-the-glossary skill, the placement of ADRs in
+     the recording-decisions skill, the timing of the seam check in this
+     skill's SKILL.md, and what a seam is and where the agreement is recorded
+     in the writing-specs skill. This file points to them and does not restate
+     them. -->
 
 # The full interview of a `requirements` session
 
@@ -50,13 +51,14 @@ state the boundaries between concepts precisely.
 
 ## The files that hold the rules for what the interview writes
 
-The interview writes into artifacts. One file states the rules of each
-artifact, and a session opens that file before it writes the artifact. The
-`grove` skill holds each file, except this skill's own `SKILL.md`:
+The interview writes into artifacts. One skill states the rules of each
+artifact, and a session loads that skill before it writes the artifact. Each
+is a general skill, except this skill's own `SKILL.md`:
 
 - How to resolve a term, challenge a term that conflicts with the glossary and
-  sharpen a fuzzy term: `CONTEXT-FORMAT.md`.
+  sharpen a fuzzy term: load the `keeping-the-glossary` skill.
 - When to offer a decision record (an ADR), and where records live in a
-  repository with one domain context or several: `ADR-FORMAT.md`.
+  repository with one domain context or several: load the
+  `recording-decisions` skill.
 - How to put the test seams to the human while they are here: this skill's
-  `SKILL.md`. `SPEC-FORMAT.md` says where to record the agreement.
+  `SKILL.md`. The `writing-specs` skill says where to record the agreement.

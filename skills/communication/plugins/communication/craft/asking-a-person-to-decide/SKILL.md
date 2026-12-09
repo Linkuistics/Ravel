@@ -80,6 +80,11 @@ the restatement beside their answer.**
 
 The rule holds for a choice between options and for the approval of a spec.
 
+To tell whether a decision meets the bar of a decision record, load the
+`recording-decisions` skill. To tell whether a design reaches an agreement
+point that a spec records, load the `writing-specs` skill. Load each one
+before you ask the question.
+
 ## Word the questions for a later session plainly
 
 **When a text hands questions to a later session that will put them to a

@@ -208,12 +208,13 @@ who adds a fixed name keeps the spelling of an outside tool or convention,
 such as `Taskfile.yml`. A fixed name that the project sets is upper case,
 such as `PROVENANCE.md`.
 
-Three format files of Grove's common skill still have upper-case names:
-`ADR-FORMAT.md`, `CONTEXT-FORMAT.md` and `SPEC-FORMAT.md`. Each takes the
-lower-case name that its new skill gives it, when the rule move takes it out
-of the common skill. The document contract format and the figure format
-moved first, as `document-contract-format.md` of `writing-documents` and
-`figure-format.md` of `drawing-figures`.
+No format file has an upper-case name. The rule move took five format files
+out of Grove's common skill, and each took the lower-case name that its new
+skill gives it. The document contract format and the figure format became
+`document-contract-format.md` of `writing-documents` and `figure-format.md`
+of `drawing-figures`. The decision record, spec and glossary formats became
+`decision-record-format.md` of `recording-decisions`, `spec-format.md` of
+`writing-specs` and `glossary-format.md` of `keeping-the-glossary`.
 
 A task tree is not a skill folder. The record
 [a task name has exactly one spelling](../adr/task-names-are-canonical.md)
@@ -710,13 +711,15 @@ with the real research pack. Each control must be seen to fail:
 | A sibling path from a general skill names a kind skill of its folder | General folder alone | A missing file |
 
 The general controls use fixture general folders. The spine loads general
-skills of the communication folder, so each core fixture also gets a fixture
-folder with copies of them. They are `communicating-clearly`,
-`asking-a-person-to-decide`, `drawing-figures` and `writing-documents`. The
+skills of the communication and process folders, so each core fixture also
+gets a fixture folder with copies of them. They are `communicating-clearly`,
+`asking-a-person-to-decide`, `drawing-figures` and `writing-documents` from
+the communication folder. They are also `recording-decisions`,
+`writing-specs` and `keeping-the-glossary` from the process folder. The
 folder also holds `technical-communication`, because
 `asking-a-person-to-decide` names its file on decision requests. The
-folder's manifest takes the rows of those skills that can bind a kind of the
-fixture.
+folder's manifest takes the rows of those skills from both manifests that
+can bind a kind of the fixture.
 
 Two clean readings rule out a runner that always fails. The fixture aggregate
 passes, and the run of core over the shipped skills passes.

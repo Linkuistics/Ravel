@@ -1,10 +1,15 @@
-# ADR-FORMAT — when and where to record a decision
+<!-- recording-decisions reference file — the decision record format -->
+<!-- Provenance: this file is Grove's ADR-FORMAT.md, moved here from Grove's
+     common skill with its Grove words made general. -->
+
+# The decision record format — when and where to record a decision
 
 An ADR, an architecture decision record, is a short file that records one
-decision of a project and the reason for it. This file holds grove's own rules
-for ADRs. They say when a decision justifies a record, where the records live,
-and what keeps the set current. The `decision-records` skill goes deeper into
-the philosophy and the template. What binds without it is stated here.
+decision of a project and the reason for it. This file holds the rules for
+decision records. They say when a decision justifies a record, where the
+records live, and what keeps the set current. The `decision-records` skill
+goes deeper into the philosophy and the template. What binds without it is
+stated here.
 
 ## When a decision justifies a record
 
@@ -39,8 +44,8 @@ ADR by its slug or its title, never by a number. Create the `docs/adr/`
 directory only when the first ADR is needed.
 
 A multi-context repo is a repo with a root `CONTEXT-MAP.md`, a list of its
-glossaries (`CONTEXT-FORMAT.md`). In such a repo, a
-split of the set is **conditional on the repo's shape**, not automatic:
+glossaries. The `keeping-the-glossary` skill states that file. In such a repo,
+a split of the set is **conditional on the repo's shape**, not automatic:
 
 - **Split** the set when the contexts are *peers*, each with its own subtree as
   its root. System-wide decisions go under the root `docs/adr/`. The decisions
@@ -60,10 +65,9 @@ mixed adds a second search path and gives nothing for it.
 
 ## The set is a minimum coherent set
 
-A grove session reads only the ADRs that its brief chain cites: three ADRs, not
-fifty. The brief chain is the brief of each node of the task tree, from the root
-down to the session's leaf (`brief-format.md`). That curation works only when `docs/adr/` is a **minimum coherent set
-describing the current design**, not a chronology that only grows.
+A session reads only the ADRs that its task cites: three ADRs, not fifty. That
+curation works only when `docs/adr/` is a **minimum coherent set describing
+the current design**, not a chronology that only grows.
 
 So a session that *changes* a decision that an ADR already records **reworks
 the set in place**. It **never appends a superseding record**:
@@ -71,16 +75,15 @@ the set in place**. It **never appends a superseding record**:
 - **Edit in place.** Rewrite the affected record to state what *now* binds and
   why. Merge two records whose decisions converged. Split a record that turned
   out to cover two independent decisions. Delete a record whose decision no
-  longer holds. Write no `superseded by` and no status line. The artifacts hold
-  the present, and the version control system holds the past. That is
-  constraint 1 of `SKILL.md`, "Artifacts, not state".
+  longer holds. Write no `superseded by` and no status line. The records hold
+  the present, and the version control system holds the past.
 - **Keep the set minimal.** After the edit, the set should be the fewest
   records that coherently explain the current design. A rework that leaves both
   the old record *and* a new one live fails the test.
 - **Reconcile every citation.** A merged or deleted record leaves dangling
-  references. Search for its slug in the briefs, in the other records and in
-  `docs/`. Fix or delete each pointer. A dangling citation is a defect, not an
-  acceptable side effect.
+  references. Search for its slug in the notes that plan the work, in the
+  other records and in `docs/`. Fix or delete each pointer. A dangling
+  citation is a defect, not an acceptable side effect.
 
 ## Bringing a research finding into the set
 

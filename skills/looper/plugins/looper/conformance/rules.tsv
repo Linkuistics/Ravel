@@ -56,12 +56,6 @@
 # A row whose owner file this pack does not ship fails. A row left here after
 # its owner moved to another pack would otherwise pass in silence. Such a row
 # moves to the manifest of the pack that ships its owner.
-adr-minimal-template	grove/ADR-FORMAT.md	B	on(writing an ADR) @ grove/ADR-FORMAT.md	
-adr-placement-and-slug-identity	grove/ADR-FORMAT.md	B	on(writing an ADR) @ grove/ADR-FORMAT.md	
-adr-set-is-minimum-coherent	grove/ADR-FORMAT.md	B+S	on(changing a recorded decision) @ grove/SKILL.md	never appends a superseding record
-adr-split-is-conditional-on-repo-shape	grove/ADR-FORMAT.md	B	on(writing an ADR in a multi-context repo) @ grove/ADR-FORMAT.md	
-adr-when-to-write	grove/ADR-FORMAT.md	B+S	on(considering an ADR) @ grove/SKILL.md	All three, not any one
-research-to-adr-bridge	grove/ADR-FORMAT.md	B	on(adopting a research finding) @ grove/ADR-FORMAT.md	bridge pointing both ways
 brief-content-is-durable	grove/brief-format.md	B	on(writing a brief) @ grove/references/decompose.md	
 brief-is-never-marked-done	grove/brief-format.md	B	on(a node closes) @ grove/references/retire.md	
 brief-is-process-scaffolding	grove/brief-format.md	B	on(writing a brief) @ grove/references/decompose.md	
@@ -72,11 +66,6 @@ series-brief-declares-four-things	grove/brief-format.md	B	on(writing a series br
 series-cap-bounds-the-series-not-the-work	grove/brief-format.md	B	on(writing a series brief) @ grove/references/decompose.md	The cap bounds the series, not the work
 series-cap-escalation-is-recorded-in-the-brief	grove/brief-format.md	B	on(reaching the cap) @ grove/references/decompose.md	which pass reached it, and what was still unfinished
 series-exit-condition-is-not-a-trend	grove/brief-format.md	B	on(writing a series brief) @ grove/references/decompose.md	never a trend in what the passes are finding
-challenge-and-sharpen-terms	grove/CONTEXT-FORMAT.md	B	on(a term is used loosely) @ grove/CONTEXT-FORMAT.md	Propose a precise canonical term for a fuzzy one
-context-map-when-multiple	grove/CONTEXT-FORMAT.md	B	on(the repo has a context map) @ grove/CONTEXT-FORMAT.md	
-glossary-is-only-a-glossary	grove/CONTEXT-FORMAT.md	B	on(writing a glossary entry) @ grove/CONTEXT-FORMAT.md	
-glossary-is-the-forcing-function	grove/CONTEXT-FORMAT.md	B+S	on(a term is resolved) @ grove/SKILL.md	Never batch a session's terms for the end
-terms-are-context-specific	grove/CONTEXT-FORMAT.md	B	on(writing a glossary entry) @ grove/CONTEXT-FORMAT.md	
 signal-is-the-last-action	${prompt}	B*	static(all)	
 bootstrap-order	grove/SKILL.md	B	static(all)	
 hitl-afk-mark-predicts	grove/SKILL.md	B	static(all)	
@@ -86,13 +75,6 @@ no-second-pick	grove/SKILL.md	B*	static(all)
 one-task-is-one-session	grove/SKILL.md	B+S	static(all)	
 spine-seven-constraints	grove/SKILL.md	B+S	static(all)	
 stated-vcs-is-definitive	grove/SKILL.md	B*	static(all)	
-spec-at-an-agreement-point	grove/SPEC-FORMAT.md	B	on(the increment may be an agreement point) @ grove/SKILL.md	
-spec-grain-rule	grove/SPEC-FORMAT.md	B+S	on(writing a spec) @ grove/SPEC-FORMAT.md	
-spec-is-behavioural-not-procedural	grove/SPEC-FORMAT.md	B	on(writing a spec) @ grove/SPEC-FORMAT.md	
-spec-membership-test	grove/SPEC-FORMAT.md	B	on(writing a spec) @ grove/SPEC-FORMAT.md	
-spec-set-is-current-state	grove/SPEC-FORMAT.md	B+S	on(changing a spec) @ grove/SKILL.md	never append a superseding spec
-spec-synthesises-never-re-interviews	grove/SPEC-FORMAT.md	B	on(writing a spec) @ grove/SPEC-FORMAT.md	
-test-seams-agreed-and-recorded	grove/SPEC-FORMAT.md	B	on(the increment covers tested code) @ grove/SPEC-FORMAT.md	
 body-carries-no-launch-metadata	grove/task-format.md	B	on(writing a task body) @ grove/references/decompose.md	The body carries nothing that routes its own session
 convention-not-grammar	grove/task-format.md	B+S	on(cutting a step) @ grove/references/decompose.md	What is convention rather than grammar
 handle-is-slug-key	grove/task-format.md	B	on(naming a work item) @ grove/references/decompose.md	
@@ -176,7 +158,7 @@ nothing-after-finish	grove-finish/SKILL.md	B+S	static({finish})
 recovery-pending-stops	grove-finish/SKILL.md	B	static({finish})	
 teardown-via-finish-commit	grove-finish/SKILL.md	B	static({finish})	
 build-boundary-is-the-binary	grove/references/grove.md	B	on(the grove's subject is grove) @ grove/references/grove.md	editing the binary reaches no session until it is rebuilt and installed
-durable-artifact-set	grove/references/grove.md	B	on(deciding where a durable artifact belongs) @ grove/SKILL.md	The first three **outlive the grove**
+durable-artifact-set	grove/references/grove.md	B	on(deciding where a durable artifact belongs) @ grove/SKILL.md	The three durable records **outlive the grove**
 plugin-prerequisite	grove/references/grove.md	S	on(a rule cites a craft skill) @ grove/SKILL.md	each citation therefore states what binds in the skill's absence
 findings-read-from-the-reviews-commit	grove/references/integrate-review.md	B+S	static(integrate-review-*)	Read the findings from the review's commit, not from this task's body
 integration-escalates-redesign	grove/references/integrate-review.md	B	static(integrate-review-*)	

@@ -111,8 +111,9 @@ tests will exercise, sketch the seams that the tests will go through. Put them
 to the human *before* the design is committed: "these are the seams — do they
 match what you expected?" That check is one of the interview's questions, but
 it does not wait for the threshold. Make it in every `requirements` session
-whose work covers code that tests will exercise. `SPEC-FORMAT.md` says where
-to record the agreement.
+whose work covers code that tests will exercise. Before you sketch the seams,
+load the `writing-specs` skill. Its `spec-format.md` holds the rules for
+choosing seams, and it says where to record the agreement.
 
 ## A leaf that holds a reader checkpoint
 

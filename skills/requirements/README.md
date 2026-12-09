@@ -24,9 +24,11 @@ several packs. Their family procedures therefore stay in Grove's common
 skill, as `references/review.md` and `references/integrate-review.md`. Each of the two
 kinds loads the `grove` skill and then reads its family file there.
 
-The ADR, spec and glossary formats also stay in Grove's core, in the common
-skill's `ADR-FORMAT.md`, `SPEC-FORMAT.md` and `CONTEXT-FORMAT.md`. The moved text names
-those files, and each route resolves them in the `grove` skill.
+The ADR, spec and glossary formats are in the general skills of the process
+folder: `recording-decisions`, `writing-specs` and `keeping-the-glossary`.
+`grove-requirements` and its interview procedure load each skill before the
+artifact that it governs. The aggregate run with core supplies the process
+folder.
 
 ## Layout
 

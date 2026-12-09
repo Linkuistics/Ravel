@@ -130,7 +130,7 @@ per child is enough; retain only context new at this level.
 - ADRs a session here must read: docs/adr/<slug>.md, …
 - Glossary terms in play: <term>, <term> (see CONTEXT.md)
 - Specs covering this area: docs/specs/<slug>.md
-- Test seams this subtree's leaves share: <seam> (see SPEC-FORMAT.md)
+- Test seams this subtree's leaves share: <seam> (see the writing-specs skill)
 
 ## Series                                       (a pass series node only)
 The step sequence, the exit condition, the cap, and what happens at the cap —

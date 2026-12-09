@@ -70,3 +70,10 @@ results.
   a person. The draft stage therefore loads both new skills. Supply them at
   the commit of the run, as the note above requires. No screened skill's own
   text changed in that leaf.
+- `process-skills-k187` added three general skills of the process folder:
+  `recording-decisions`, `writing-specs` and `keeping-the-glossary`. The
+  register of the common skill loads each one under a condition, and
+  `asking-a-person-to-decide` loads the first two before a decision at an
+  agreement point. So the draft stage can reach all three. Supply them at the
+  commit of the run, as the note above requires. No screened skill's own text
+  changed in that leaf.

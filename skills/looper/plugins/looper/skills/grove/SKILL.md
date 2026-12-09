@@ -193,14 +193,18 @@ record.
 - When a rule cites a craft skill, read what binds without it in
   `references/grove.md`. A craft skill is a skill outside Grove, such as
   `codebase-design`.
-- When considering a decision record (ADR), apply the test in
-  `ADR-FORMAT.md`.
-- When changing a recorded decision, rework the set as `ADR-FORMAT.md` directs.
-- When this increment may be an agreement point, consult `SPEC-FORMAT.md`. An
-  agreement point is a decision that a spec or a decision record will hold.
-- When changing a spec, keep its set current as `SPEC-FORMAT.md` directs.
-- When the meaning of a term is settled, record it as `CONTEXT-FORMAT.md`
-  directs.
+- When considering a decision record (ADR), load the `recording-decisions`
+  skill and apply the test in its `decision-record-format.md`.
+- When changing a recorded decision, load the `recording-decisions` skill and
+  rework the set as its `decision-record-format.md` directs.
+- When this increment may be an agreement point, load the `writing-specs`
+  skill and consult its `spec-format.md`. An agreement point is a decision that
+  a spec or a decision record will hold. The parts of a spec that name Grove's
+  own records are in `references/grove.md`.
+- When changing a spec, load the `writing-specs` skill and keep its set
+  current as its `spec-format.md` directs.
+- When the meaning of a term is settled, load the `keeping-the-glossary`
+  skill and record the term as its `glossary-format.md` directs.
 - When writing or reading a document contract, load the `writing-documents`
   skill and follow its `document-contract-format.md`. A document contract
   states a document's reader, structure, prose style and format.

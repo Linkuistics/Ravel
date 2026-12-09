@@ -87,3 +87,24 @@ the texts that the sitting worded.
   names Grove's section "Human-facing communication". The source table of
   `skills/communication/docs/clarity-reviewer.md` lists Grove's exchange
   rules. The reviewer's list of sources already names the new skills.
+- `process-skills-k187` moved `ADR-FORMAT.md`, `SPEC-FORMAT.md` and
+  `CONTEXT-FORMAT.md` to `recording-decisions`, `writing-specs` and
+  `keeping-the-glossary`, as `decision-record-format.md`, `spec-format.md`
+  and `glossary-format.md`. It changed the live readers: the skills, the
+  tests, the runner's controls, the pack contract's paragraph on format
+  files, three READMEs and the records of intended semantics. These records
+  still name the old places:
+  - `docs/adr/skills-are-layered-by-subject.md`, "What moves", and the
+    option text of `docs/adr/project-data-has-one-naming-grammar.md`
+  - `looper/plugins/README.md`, `looper/docs/specs/pack-membership.md`,
+    `looper/docs/specs/documentation-guidance.md` and the design view
+    `looper/docs/design/external-pack-contract/membership-formats.mmd`
+  - `looper/CONTEXT.md`, `looper/CONTEXT-MAP.md` and
+    `looper/docs/ARCHITECTURE.md`
+  - `looper/docs/ordinal-fs-tree/CLI.md`,
+    `looper/docs/adr/obligations-follow-context-not-artifact.md`,
+    `looper/docs/research/specification-capture.md` and
+    `looper/docs/ravel-caller-surface-inventory.tsv`
+
+  The changelog, the evaluation logs, the acceptance records and the two
+  folders' `proposals.md` are dated records, and they keep the old names.

@@ -1,19 +1,23 @@
-<!-- adapted in grove from mattpocock/skills@b8be62ffacb0118fa3eaa29a0923c87c8c11985c
-     — MIT licensed; see LICENSES/mattpocock-skills.LICENSE. Deliberately NOT
-     re-synced to upstream's later trim (which removed the example-dialogue,
-     relationships, and flagged-ambiguities rules) — grove keeps the richer
-     pre-trim superset. One rule below is a further deliberate addition past
-     that pin, from mattpocock/skills@d574778f94cf620fcc8ce741584093bc650a61d3
+<!-- keeping-the-glossary reference file — the glossary format -->
+<!-- Provenance: this file is Grove's CONTEXT-FORMAT.md, moved here from
+     Grove's common skill. Its rules named no Grove part, so the move changed
+     only this comment and the title. -->
+<!-- adapted from mattpocock/skills@b8be62ffacb0118fa3eaa29a0923c87c8c11985c
+     by Grove — MIT licensed; see LICENSES/mattpocock-skills.LICENSE.
+     Deliberately NOT re-synced to upstream's later trim (which removed the
+     example-dialogue, relationships, and flagged-ambiguities rules) — Grove
+     kept the richer pre-trim superset. One rule below is a further deliberate
+     addition past that pin, from mattpocock/skills@d574778f94cf620fcc8ce741584093bc650a61d3
      (skills/productivity/teach/GLOSSARY-FORMAT.md). *Keeping the language
      sharp* below, and the *Rules* list's "It is a glossary and nothing else"
      bullet, are from the same later pin's
      skills/engineering/domain-modeling/SKILL.md, and reached this file from
-     grove's own `grilling.md`, which bundled that skill and stated the rules a
+     Grove's own `grilling.md`, which bundled that skill and stated the rules a
      second time; the bullet is a paraphrase of grilling.md's sentence rather
      than a quotation of it. grilling.md now ships in the RequirementsSkills
      pack as interview.md. -->
 
-# CONTEXT.md Format
+# The glossary format — `CONTEXT.md`
 
 `CONTEXT.md` is the project's glossary. It records the one word that the
 project uses for each concept of its domain, with a short definition. This

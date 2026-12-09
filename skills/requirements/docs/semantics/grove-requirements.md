@@ -52,9 +52,12 @@ cleanup or the application changed.
 - **Dependencies.** The skill loads the `grove` skill, Grove's common skill in
   `skills/looper`, and then the general skill `drawing-figures`. Its figure
   rules bind each view that the session draws in its exchange with the human.
-  `documents-and-figures-k186` added that load. The skill cites three files
-  of the `grove` skill: `SPEC-FORMAT.md`, `CONTEXT-FORMAT.md` and
-  `ADR-FORMAT.md`. Through the document contract, it also cites
+  `documents-and-figures-k186` added that load. It loads the three general
+  skills of the process folder: `writing-specs` before it sketches the seams,
+  and `keeping-the-glossary` and `recording-decisions` from `interview.md`.
+  `process-skills-k187` added those loads, because the three format files
+  that the skill named left the `grove` skill. Through the document contract,
+  it also cites
   `document-contract-format.md` of the general skill `writing-documents`. `reader-test.md` cites the rules of a
   correction run, which the `editorial-family` skill of the writing folder
   states.
@@ -257,10 +260,11 @@ These rules bind only when the threshold is met.
 - When the discussion turns to domain relationships, it stress-tests them
   with specific scenarios. It invents scenarios that probe edge cases, and it
   makes the human state the boundaries between concepts precisely.
-- What the interview writes follows the file that owns each artifact.
-  `CONTEXT-FORMAT.md` owns terms and the glossary. `ADR-FORMAT.md` owns a
-  decision record and its place. `SPEC-FORMAT.md` says where the agreement on
-  seams is recorded.
+- What the interview writes follows the skill that owns each artifact. The
+  session loads that skill before it writes the artifact.
+  `keeping-the-glossary` owns terms and the glossary. `recording-decisions`
+  owns a decision record and its place. `writing-specs` says where the
+  agreement on seams is recorded.
 
 ### Agree the test seams with the human
 
@@ -271,7 +275,9 @@ These rules bind only when the threshold is met.
 - The check is one of the interview's questions, but it does not wait for the
   threshold. Every `requirements` session whose work covers code that tests
   will exercise makes it.
-- `SPEC-FORMAT.md` says where the session records the agreement.
+- Before it sketches the seams, the session loads `writing-specs`. That
+  skill's `spec-format.md` holds the rules for choosing seams, and it says
+  where the session records the agreement.
 
 ### Run a reader checkpoint (`reader-test.md`)
 

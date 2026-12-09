@@ -13,7 +13,7 @@ part of this record. Each part covers a set of files of the skill.
 |---|---|---|
 | The loop | `SKILL.md`, `references/bootstrap.md`, `references/driver.md` and `references/execute.md` | `spine-loop-k95` |
 | The growth of the tree | `references/decompose.md`, `references/retire.md` and `references/commit.md` | `spine-growth-k96` |
-| The formats | `ADR-FORMAT.md`, `brief-format.md`, `CONTEXT-FORMAT.md`, `SPEC-FORMAT.md` and `task-format.md` | `spine-formats-k97` |
+| The formats | `brief-format.md` and `task-format.md`. The cleanup also covered `ADR-FORMAT.md`, `CONTEXT-FORMAT.md` and `SPEC-FORMAT.md`, which moved out | `spine-formats-k97` |
 | The documents | `references/grove.md`, `references/review.md` and `references/integrate-review.md`. The cleanup also covered `DOCUMENT-CONTRACT-FORMAT.md`, `FIGURE-FORMAT.md`, `references/house-style.md` and `references/documentation-toolchain.md`, which moved out | `spine-documents-k98` |
 
 ## Sources
@@ -276,6 +276,9 @@ files hold them.
   further layer receives them.
 - **Stays as conditions:** each register line of `SKILL.md` that names a
   moved file. After the move, each directs a load of the receiving skill.
+  Since `process-skills-k187`, the lines on a decision record, a spec and a
+  settled term load `recording-decisions`, `writing-specs` and
+  `keeping-the-glossary`.
 
 ### Names that changed
 
@@ -529,7 +532,8 @@ holds the notice. `retire.md` and `commit.md` adapt no upstream.
   <path>`. Given a node, the command marks each live leaf below it. When the
   human abandons a reviewed path, the session prunes each live step. The
   durable reason goes to the decision records when it clears their bar, and
-  otherwise the mark and the commit message suffice.
+  otherwise the mark and the commit message suffice. Before the session tests
+  the bar, it loads `recording-decisions`.
 - **Pick the verb for a doubted leaf by the true sentence.** "Not now, but
   still ours" is a reorder. "Not ours at all" is a GitHub issue, and an
   existing leaf is pruned only on the human's confirmation. "Considered and
@@ -542,8 +546,12 @@ holds the notice. `retire.md` and `commit.md` adapt no upstream.
   3. When the gap has no name, escalate: stop and say so.
   4. When the check passes, finish the close. Promote what is still relevant
      upward, and name provider evidence on the node's reviews. Name the
-     node's handle in the commit message.
-- **Reconcile the decision records at retirement,** by `ADR-FORMAT.md`.
+     node's handle in the commit message. Before the session promotes a
+     decision or a term, it loads `recording-decisions` or
+     `keeping-the-glossary`.
+- **Reconcile the decision records at retirement.** The session loads
+  `recording-decisions`, and its `decision-record-format.md` says how a set
+  is reworked and how its citations are chased.
 - **Recurse the close silently** up the ancestors, until a node still has a
   live leaf or the walk reaches the root.
 - **Commit one task as one focused commit.** It holds the artifact, the grow
@@ -617,11 +625,14 @@ is one of these three files. Two things still touch them at
   `decompose.md` holds Grove's half of two rows of the documents skill. A leaf
   body or a node brief declares a document contract by path. A reader
   checkpoint is cut as a `requirements` leaf after the document's `proof`.
-- **Pointers to moved files.** `retire.md` points to `ADR-FORMAT.md`, to "the
-  ADR set" and to the glossary, whose rules move to the process skills. The
-  map does not name these pointers. The application decides how each one
-  directs a load. The reconciliation at retirement is the row
-  `reconcile-records-at-retire`, and it stays in `retire.md`.
+- **Pointers to moved files.** `retire.md` pointed to `ADR-FORMAT.md`, to
+  "the ADR set" and to the glossary, whose rules moved to the process skills
+  in `process-skills-k187`. Each pointer now directs the load of its
+  receiving skill. `recording-decisions` serves the bar of a record, the
+  reason of a superseded path, a promoted decision and the reconciliation.
+  `keeping-the-glossary` serves a promoted term. The reconciliation at
+  retirement is the row `reconcile-records-at-retire`, and it stays in
+  `retire.md`.
 
 ### Names that changed
 
@@ -680,38 +691,39 @@ loosely, and it reports no phrase that the three files lost.
 
 ## The formats
 
-The format part covers `task-format.md`, `brief-format.md`,
-`CONTEXT-FORMAT.md`, `ADR-FORMAT.md` and `SPEC-FORMAT.md`. They state the
-shape of a leaf, of a node and its brief, of the glossary, of a decision
-record and of a spec. They also state when a session writes each of the last
-three.
+The format part covered five files. Three of them moved to three general
+skills of the process folder in `process-skills-k187`. `ADR-FORMAT.md` went
+to `recording-decisions` as `decision-record-format.md`. `SPEC-FORMAT.md`
+went to `writing-specs` as `spec-format.md`. `CONTEXT-FORMAT.md` went to
+`keeping-the-glossary` as `glossary-format.md`.
+
+The records `skills/process/docs/semantics/recording-decisions.md`,
+`writing-specs.md` and `keeping-the-glossary.md` state their rules now. This
+part keeps the
+readings and names that the cleanup settled for them, and it states the
+Grove parts that stayed.
+
+Two files remain. `task-format.md` and `brief-format.md` state the shape of a
+leaf, and of a node and its brief.
 
 ### Purpose and when each file applies
 
 A session reads `task-format.md` and `brief-format.md` when it cuts, names,
 reads or writes a leaf or a node. `references/decompose.md` and
-`references/retire.md` send it there. It reads `CONTEXT-FORMAT.md` when a term
-is resolved or used loosely. It reads `ADR-FORMAT.md` when it considers a
-decision record, changes one or adopts a research finding. It reads
-`SPEC-FORMAT.md` when an increment may be an agreement point, or when it
-writes or changes a spec. The register lines of `SKILL.md` name the last
-three conditions.
+`references/retire.md` send it there.
 
-Three files adapt upstream text, and each keeps its provenance comment:
+The common skill loads `keeping-the-glossary` when the meaning of a term is
+settled. It loads `recording-decisions` when a session considers a decision
+record or changes a recorded decision. It loads `writing-specs` when an
+increment may be an agreement point, or when a session changes a spec. The
+register lines of `SKILL.md` name these conditions.
 
-- `brief-format.md` adapts "Durability over precision" from
-  `mattpocock/skills` at commit `d574778f`, `triage/AGENT-BRIEF.md`.
-- `CONTEXT-FORMAT.md` adapts `mattpocock/skills` at commit `b8be62ff`. One
-  rule comes from `teach/GLOSSARY-FORMAT.md` at `d574778f`. The section
-  "Keeping the language sharp" and the rule "It is a glossary and nothing
-  else" come from `domain-modeling/SKILL.md` at `d574778f`, through Grove's
-  `grilling.md`. That file is now `interview.md` in the requirements pack.
-- `SPEC-FORMAT.md` adapts the language of requirements and scenarios from
-  OpenSpec, `Fission-AI/OpenSpec`.
-
-All three upstreams are under the MIT licence. `LICENSES/mattpocock-skills.LICENSE`
-and `LICENSES/openspec.LICENSE` hold the notices. `task-format.md` and
-`ADR-FORMAT.md` adapt no upstream.
+`brief-format.md` adapts "Durability over precision" from
+`mattpocock/skills` at commit `d574778f`, `triage/AGENT-BRIEF.md`, under the
+MIT licence. It keeps its provenance comment, and
+`LICENSES/mattpocock-skills.LICENSE` holds the notice. `task-format.md`
+adapts no upstream. The OpenSpec notice moved to `writing-specs` with the
+spec format.
 
 ### What the agent must do: leaves and nodes
 
@@ -790,67 +802,24 @@ and `LICENSES/openspec.LICENSE` hold the notices. `task-format.md` and
 - **Write only what is new in a child brief.** A session reads the whole
   brief chain, and pointers accumulate down it.
 
-### What the agent must do: glossary, decision records and specs
+### What stays in Grove of the glossary, decision records and specs
 
-- **Write each term into `CONTEXT.md` when it is resolved,** never in a batch
-  at the end of the session.
-- **Challenge each word as it is used.** The session challenges a term that
-  conflicts with the glossary. It proposes a precise canonical term for a
-  fuzzy one. It checks a stated behaviour against the code, and it states a
-  contradiction.
-- **Follow the glossary's rules.** Choose one word and list the aliases to
-  avoid. Flag a term with more than one meaning under "Flagged ambiguities".
-  Keep each definition to one or two sentences, about what the term is. Hold
-  only terms, never implementation, design or notes. Use glossary terms in
-  definitions, and prefer them everywhere. Show relationships with the term
-  names in bold, and state the cardinality where it is obvious. Include only
-  terms of the project's domain. Group the terms when natural groups appear. Write an
-  example dialogue.
-- **Choose one or several glossaries by the repository.** One root
-  `CONTEXT.md` is the common case. Several contexts need a root
-  `CONTEXT-MAP.md`. Without either file, the session creates `CONTEXT.md` at
-  the first resolved term. When the context of a topic is unclear, it asks.
-- **Write a decision record only when all three conditions hold.** The
-  decision is hard to reverse, surprising without context, and the result of
-  a real trade-off. Otherwise the decision lands in the code, the spec or the
-  commit.
-- **Keep a record minimal.** It holds a slug title, the decision, the
-  trade-off and the rejected alternative with its reason. It has no status,
-  date or number.
-- **Place records in `docs/adr/<slug>.md`.** The slug is the identity. The
-  directory appears with the first record. In a repository with several
-  contexts, the set splits only when the contexts are peers with their own
-  subtrees. Otherwise it stays flat, and `CONTEXT-MAP.md` names each record's
-  owning context.
-- **Rework the set of records in place.** The session edits, merges, splits or
-  removes records, so the set stays the fewest records that explain the
-  current design. It never appends a superseding record. It reconciles every
-  citation of a merged or removed record.
-- **Bridge an adopted research finding both ways.** The survey names the
-  records where its findings landed, and each record cites the survey.
-- **Write a spec only at a genuine agreement point,** in a `design` task. Most
-  increments write none, and their design goes in the node's brief.
-- **Keep the set of specs current.** The session edits, merges, splits or
-  removes specs in place, with no date or number and no superseding spec. A
-  text that no session of an unrelated future grove needs is a brief, not a
-  spec. A spec cites the decision records of its area and never restates
-  them.
-- **Shape a spec as a guide suggests.** The sections are Problem, Solution,
-  Decisions, Test seams and Out of scope. User stories and a section of
-  requirements with scenarios are optional.
-- **Synthesise a spec from the requirements leaf.** The spec uses that leaf's
-  running log and its understanding of the code. It asks no question again.
-- **Write behaviour, not procedure.** A spec holds interfaces, types and
-  contracts, with no file paths, line numbers or code. A prototype's snippet
-  may stay only when it encodes a decision more precisely than prose can. It
-  sits inline in that decision, trimmed to the part that holds the decision,
-  and it says that it came from a prototype.
-- **Use the project's language.** The spec uses the glossary's words and
-  respects the area's decision records.
-- **Agree the test seams with the human before the spec.** The session
-  prefers existing seams, puts a new seam as high as it can and uses as few
-  as it can. Those rules bind without `codebase-design`. An increment with
-  tested code and no spec records its seams in the node's brief.
+The rules of the three records are in the process skills. Grove keeps these
+parts:
+
+- **Load the receiving skill at the first moment of its rules.** The register
+  lines of `SKILL.md` direct each load. `references/grove.md` repeats them for
+  the durable records. `references/retire.md` and
+  `references/integrate-review.md` load `recording-decisions`, and
+  `references/retire.md` loads `keeping-the-glossary` for a promoted term.
+- **Place a spec in Grove's flow of kinds.** `references/grove.md` states the
+  flow from requirements to execution. A spec synthesises the running log of
+  the `requirements` leaf before the `design` leaf. The design and the agreed
+  seams that no spec records go into the node's brief.
+- **Keep a text that is not a spec in a brief.** `brief-format.md` holds it,
+  and the brief ends with `.grove/`.
+- **Read the records that the briefs cite, and the glossary, at the
+  bootstrap.** `SKILL.md` states this read.
 
 ### What the format part forbids
 
@@ -862,25 +831,14 @@ and `LICENSES/openspec.LICENSE` hold the notices. `task-format.md` and
   misplaced.
 - No brief states code paths or line numbers.
 - A series exit is never a trend in what the passes find.
-- No term waits for the end of a session.
-- The glossary holds no implementation, design, notes or general programming
-  concepts.
-- No decision record is written when one of the three conditions fails. No
-  record carries a status, date or number. No record supersedes another.
-- No spec is dated, numbered or superseded. No spec restates a decision
-  record, asks the requirements questions again, or holds paths, line numbers
-  or working code.
+
+The records of the three process skills state what their rules forbid.
 
 ### What the format part leaves the agent free to do
 
-- Any section of a task body, a brief or a spec can be missing, reordered or
+- Any section of a task body or a brief can be missing, reordered or
   renamed. A section appears only when it is worth its cost.
 - `leaf-insert` can put ordinary work before `finish`.
-- A flat set of decision records in a repository with several contexts, when
-  a split cannot give a clean partition or the set is small.
-- A prototype's snippet inline in a spec, when it encodes a decision more
-  precisely than prose can.
-- User stories and a section of requirements in a spec.
 
 ### Readings that the cleanup settled
 
@@ -925,32 +883,33 @@ raised each of these points.
 
 The design `core-rules-move-k94` and the decision records
 `docs/adr/skills-are-layered-by-subject.md` and
-`docs/adr/project-data-has-one-naming-grammar.md` settle this boundary. The
-application `looper-changes-k101` applies it. Until then, these files hold
-every rule above.
+`docs/adr/project-data-has-one-naming-grammar.md` settle this boundary.
+`process-skills-k187` applied it to the three record formats.
 
 - **Stay in the common skill:** `task-format.md` and `brief-format.md`. They
-  take the names `task-format.md` and `brief-format.md`.
-- **Move to the skill for decision records:** `ADR-FORMAT.md`. The rows
-  `adr-minimal-template`, `adr-placement-and-slug-identity`,
-  `adr-split-is-conditional-on-repo-shape` and `research-to-adr-bridge` move
-  their trigger. The rows `adr-when-to-write` and
-  `adr-set-is-minimum-coherent` keep their trigger in `SKILL.md`. Their
-  reasons that name the brief chain and the constraints become general words.
-  The citation of `decision-records` moves with the file.
-- **Move to the skill for specs:** `SPEC-FORMAT.md`, with the three rules on
-  test seams and the citation of `codebase-design`. Five rows move their
-  trigger. "An unrelated future grove" becomes an unrelated future task.
-  Grove keeps three halves in `references/grove.md`. The first is the flow
-  line from requirements to execution. The second is the design and the seams
-  that no spec records, which go in the node's brief. The third is the
-  running log of the requirements leaf as the source of a spec. `spec-at-an-agreement-point` and
-  `spec-set-is-current-state` keep their trigger in `SKILL.md`.
-- **Move to the skill for the glossary:** `CONTEXT-FORMAT.md`. Four rows move
-  their trigger. `glossary-is-the-forcing-function` keeps its trigger in
-  `SKILL.md`.
-- **Stay in `brief-format.md`:** the node brief that holds a text which is
-  not a spec, by the membership test of specs.
+  took the lower-case names `task-format.md` and `brief-format.md`.
+- **Moved to `recording-decisions`:** `ADR-FORMAT.md`, as
+  `decision-record-format.md`. The rows `adr-minimal-template`,
+  `adr-placement-and-slug-identity`, `adr-split-is-conditional-on-repo-shape`
+  and `research-to-adr-bridge` moved their trigger to that file. The rows
+  `adr-when-to-write` and `adr-set-is-minimum-coherent` keep their trigger in
+  `SKILL.md`. The reasons that named the brief chain and the constraints
+  became general words. The citation of `decision-records` moved with the
+  file.
+- **Moved to `writing-specs`:** `SPEC-FORMAT.md`, as `spec-format.md`, with
+  the three rules on test seams and the citation of `codebase-design`. Five
+  rows moved their trigger. "An unrelated future grove" became an unrelated
+  future task. Grove keeps three halves in `references/grove.md`. They are
+  the flow line from requirements to execution, and the design and the seams
+  that no spec records. They are also the running log of the requirements
+  leaf as the source of a spec. `spec-at-an-agreement-point` and `spec-set-is-current-state` keep
+  their trigger in `SKILL.md`.
+- **Moved to `keeping-the-glossary`:** `CONTEXT-FORMAT.md`, as
+  `glossary-format.md`. Four rows moved their trigger.
+  `glossary-is-the-forcing-function` keeps its trigger in `SKILL.md`.
+- **Stays in `brief-format.md`:** the node brief that holds a text which is
+  not a spec, by the membership test of specs. Its template of pointers names
+  the `writing-specs` skill for test seams.
 
 ### Names that changed
 
@@ -981,6 +940,10 @@ every rule above.
 | "grilling" and "a grilling move" | "the full interview" and "a question of the interview" | `SPEC-FORMAT.md` |
 | "the `requirements` leaf upstream" | "the `requirements` leaf before the `design` leaf" | `SPEC-FORMAT.md` |
 | "the gloss" | "the short explanation" | `SPEC-FORMAT.md` |
+
+The rows on `CONTEXT-FORMAT.md`, `ADR-FORMAT.md` and `SPEC-FORMAT.md`
+record the cleanup before the move. The records of the three process skills
+give the names that the move changed.
 
 The cleanup removed two passages of design history that the agent does not
 act on. One told why the columns of the kind table have possessive headings.
@@ -1065,18 +1028,25 @@ The three files adapt no upstream.
 
 ### What the agent must do: durable records, Grove itself and craft skills
 
-- **Put each durable result into one of the three durable artifacts.** They
-  are the glossary in `CONTEXT.md`, the decision records in `docs/adr/` and
-  the specs in `docs/specs/`. They outlive the grove, by constraint 6, and any
-  reader can use them without the skill or `.grove/`. The task tree is the
-  only short-lived artifact: the finish cycle removes `.grove/`, briefs
-  included. A finding, a decision, a term or an agreed design goes into a
-  durable artifact while the grove still runs.
+- **Put each durable result into one of the three durable records.** They
+  are the glossary, the decision records and the specs. They outlive the
+  grove, by constraint 6, and any reader can use them without the skill or
+  `.grove/`. The task tree is the only short-lived record: the finish cycle
+  removes `.grove/`, briefs included. A finding, a decision, a term or an
+  agreed design goes into a durable record while the grove still runs.
 - **Keep briefs and glossaries apart.** A context divides the domain and has
   its own glossary. A node divides the process and carries a brief, not a
   glossary.
-- **Follow each durable set's format file.** `CONTEXT-FORMAT.md`,
-  `ADR-FORMAT.md` and `SPEC-FORMAT.md` hold the rules of their sets.
+- **Load the general skill of each durable record.** `references/grove.md`
+  loads `keeping-the-glossary` when a term is resolved or used loosely. It
+  loads `recording-decisions` when a session considers, writes or changes a
+  decision record. It loads `writing-specs` at an agreement point, or when a
+  session writes or changes a spec. Each skill states where its record lives.
+- **Place a spec in Grove's flow.** The section "Where a spec sits in a
+  grove" states the flow of Grove's kinds from requirements to execution. A
+  spec synthesises the running log of the `requirements` leaf before the
+  `design` leaf. The design and the agreed seams that no spec records go into
+  the node's brief, which carries them to the node's `impl` leaves.
 - **Check work on Grove by reading the files and the tests.** A skill and
   Grove's programs have separate lifetimes. An edited skill reaches a session
   at its next launch only when the owner's Ravel settings name the checkout,
@@ -1085,10 +1055,8 @@ The three files adapt no upstream.
   them, so the session notices it. The session does not expect the next
   session in the same loop to behave differently.
 - **Know what binds without each cited craft skill.** Grove ships none of
-  them, and an installation can omit any. Without `decision-records`,
-  `ADR-FORMAT.md` binds. Without `codebase-design`, the seam rules of
-  `SPEC-FORMAT.md` bind. Without `using-jujutsu`, `references/commit.md`
-  binds. Without `machine-environment`,
+  them, and an installation can omit any. Without `using-jujutsu`,
+  `references/commit.md` binds. Without `machine-environment`,
   `references/execute.md` binds. Without `decomposition-design`, Grove's own
   design artifact requirements and the search of `grove-planning` bind.
   Absence changes how well a session writes, never what it writes.
@@ -1244,8 +1212,9 @@ of a set that has no existing format. The owner approved it in
 The design `core-rules-move-k94` and the decision record
 `docs/adr/skills-are-layered-by-subject.md` settle this boundary, and the node
 brief maps each row. `documents-and-figures-k186` applied the four moves to
-the skills for documents and figures. The rest waits for the other slices of
-`looper-changes-k101`.
+the skills for documents and figures. `process-skills-k187` applied the
+changes of `references/grove.md` for the process skills. The rest waits for
+the other slices of `looper-changes-k101`.
 
 - **Moved to `writing-documents`:** `references/house-style.md`, whole.
   Its 15 rows move their trigger to the documents skill's contract file.
@@ -1265,14 +1234,20 @@ the skills for documents and figures. The rest waits for the other slices of
   `sketch-clauses`, "a live requirements or design exchange" becomes a live
   exchange that settles requirements or a design.
 - **Stays in `references/grove.md`:** `durable-artifact-set`, without the
-  table of record locations, which goes to the process skills. Grove keeps the
+  table of record locations, which went to the process skills. Grove keeps the
   task tree's short life and the rule that a durable result lands in a
-  durable record. It loads the process skills there.
+  durable record. It loads the process skills there. The row's phrase is now
+  "The three durable records **outlive the grove**", and "The first three
+  outlive the grove" joined the folder's list of removed paraphrases. The
+  section "Where a spec sits in a grove" holds the Grove halves of the spec
+  rules.
   `build-boundary-is-the-binary` stays.
 - **Stays in `references/grove.md`, smaller:** `plugin-prerequisite`. The
   entries for `technical-communication`, `codebase-design` and
-  `decision-records` leave the list with their rules. Each citation that moves
-  leaves the registry of `plugin_fallback.rs`.
+  `decision-records` left the list with their rules. Each citation that moved
+  left the registry of `plugin_fallback.rs`. The citation of
+  `codebase-design` in `references/review.md` stays, with its own binding
+  sentence.
 - **Stay in Grove's core:** `references/review.md` and
   `references/integrate-review.md`. The node brief's map moves none of their
   rows.

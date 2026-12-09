@@ -47,10 +47,11 @@ names it.
 entries, and no trial has tested them yet. Linkuistics/Ravel#9 continues its
 work.
 
-The ADR and spec formats stay in Grove's core, in the spine's `ADR-FORMAT.md`
-and `SPEC-FORMAT.md`. The craft skills `decision-records` and
+The ADR and spec formats are in the general skills `recording-decisions` and
+`writing-specs` of the process folder. The craft skills `decision-records` and
 `codebase-design` deepen those two formats. Without the craft skills, the
-formats in core still bind.
+formats in the process folder still bind. `decision-records` merges into
+`recording-decisions` at this folder's sitting.
 
 ## Layout
 

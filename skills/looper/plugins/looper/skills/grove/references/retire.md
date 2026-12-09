@@ -140,10 +140,12 @@ already decided that a review was required. An integrate leaf exists only when
 that review found something.
 
 The finish cycle removes `.grove/`, so the mark records only *that* the path
-closed. The durable *why* goes to the **ADR set**, if it clears the
-when-to-write bar. That *why* is what was rejected, why, and what would reopen
-it. In the ADR set, it is the positive fact that the abandonment establishes.
-Otherwise, the mark and the commit message of the prune are enough.
+closed. The durable *why* goes to the **set of decision records (ADRs)**, if
+it clears the bar for writing a record. Before you test it against that bar,
+load the `recording-decisions` skill. That *why* is what was rejected, why,
+and what would reopen it. In the set of records, it is the positive fact that
+the abandonment establishes. Otherwise, the mark and the commit message of the
+prune are enough.
 
 ## When a leaf's place is in doubt, the sentence picks the verb
 
@@ -181,8 +183,9 @@ has a place:
   the `finish` session when no live leaf is left. So a `pick` that skipped a
   blocked leaf would launch the finish while work remains.
 - `deferred` is a reorder or an issue.
-- `superseded` differs only in *reason*. The reason is prose for the ADR set,
-  and never a filename.
+- `superseded` differs only in *reason*. The reason is prose for the set of
+  decision records, and never a filename. Before you write it there, load the
+  `recording-decisions` skill.
 
 ## Closing a node: the four steps
 
@@ -207,8 +210,10 @@ the context that those sessions needed. Every close has the same four steps:
    routine gate.
 4. If the check passes, finish the close with these three actions:
    - **Promote** anything still relevant from the brief upward, to the parent
-     brief, an ADR or the glossary. Then it stays in the brief chain of future
-     siblings.
+     brief, a decision record or the glossary. Then it stays in the brief chain
+     of future siblings. Before you write a decision record, load the
+     `recording-decisions` skill. Before you write a term into the glossary,
+     load the `keeping-the-glossary` skill.
    - On the node's reviews, **name your provider evidence**, as *Naming your
      provider evidence on what you finish* (above) directs. Here a node you
      close is a producer you finished, so take that section for the node's
@@ -221,9 +226,10 @@ the context that those sessions needed. Every close has the same four steps:
    after the fact, in the diff. The brief and its now-terminal leaves stay
    exactly where they are (nothing moves).
 
-Retirement is also the moment to **reconcile the ADR set** with what the
-finished work established. `ADR-FORMAT.md` carries how a set is reworked and how
-its citations are chased.
+Retirement is also the moment to **reconcile the set of decision records**
+with what the finished work established. Load the `recording-decisions` skill.
+Its `decision-record-format.md` carries how a set is reworked and how its
+citations are chased.
 
 That may leave the next ancestor with no live leaf either. Then check again and
 recurse, until a node still has a live leaf or you reach the grove root. Do it

@@ -16,8 +16,8 @@ with it only for show. Then classify it as one of these four:
 The five kinds differ in **what the session may change**:
 
 - `integrate-review-impl` edits code freely.
-- `integrate-review-design` reworks the decision records as `ADR-FORMAT.md`
-  directs.
+- `integrate-review-design` reworks the decision records as the
+  `recording-decisions` skill directs. Load that skill before the rework.
 - `integrate-review-planning` reshapes the tree.
 - `integrate-review-prototype` decides what the prototype *taught*, and it
   normally discards the prototype.

@@ -6,30 +6,36 @@ section says where a durable result of that workstream belongs. The second
 applies when the workstream changes Grove itself. The third says what binds
 when a skill that Grove cites is not installed.
 
-## The four artifacts, and which of them outlive the grove
+## The durable records, and the task tree that ends with the grove
 
 A grove delivers its work, such as code, documents and tests. Besides that
-work, it writes what it learns and decides into four artifacts. Only one of
-them is specific to the grove.
+work, it writes what it learns and decides into three durable records: the
+glossary, the decision records (ADRs, architecture decision records) and the
+specs. A general skill states the format of each record and where it lives.
+Load that skill at the moment that the line names:
 
-| Artifact | Path | Role |
-|---|---|---|
-| Glossary | `CONTEXT.md` (+ `CONTEXT-MAP.md`) | The shared vocabulary: the terms that the sessions of this repository share |
-| Decision records (ADRs, architecture decision records) | `docs/adr/<slug>.md` | Each record holds one decision and its trade-off |
-| Specs | `docs/specs/<slug>.md` | How one area works. A spec is where the human agrees a design |
-| Task tree | `.grove/`, inside the working tree of the grove | The process: the tasks of the work, which sessions split into smaller tasks as the work goes |
+- When a term is resolved or used loosely, load the `keeping-the-glossary`
+  skill.
+- When considering, writing or changing a decision record, load the
+  `recording-decisions` skill.
+- When an increment may be an agreement point, or when writing or changing a
+  spec, load the `writing-specs` skill.
 
-The first three **outlive the grove**, by constraint 6, "walk-away-able". They
-are ordinary Markdown files in the repository, and any member of the team can
-read them. A reader needs neither this skill nor `.grove/` to use them.
+The three durable records **outlive the grove**, by constraint 6,
+"walk-away-able". They are ordinary Markdown files in the repository, and any
+member of the team can read them. A reader needs neither this skill nor
+`.grove/` to use them.
 
-The task tree is the **only short-lived** one. The `finish` session at the end
-of a grove deletes `.grove/` whole, so it destroys everything under it, the
-briefs in the node files included. A node is a directory of the task tree, and
-its brief states the context that its tasks share. That is the purpose of a
-brief: it holds the context of the process, and that context ends with the
-process. A finding, a decision, a term or an agreed design does not end with
-the process. It goes into one of the other three while the grove still runs.
+The task tree, `.grove/` inside the working tree of the grove, is the **only
+short-lived** record. It holds the process: the tasks of the work, which
+sessions split into smaller tasks as the work goes. The `finish` session at
+the end of a grove deletes `.grove/` whole, so it destroys everything under
+it, the briefs in the node files included. A node is a directory of the task
+tree, and its brief states the context that its tasks share. That is the
+purpose of a brief: it holds the context of the process, and that context ends
+with the process. A finding, a decision, a term or an agreed design does not
+end with the process. It goes into one of the three durable records while the
+grove still runs.
 
 Briefs and the glossary divide the work along independent axes, so neither
 replaces the other. The domain can divide into contexts. In each context, a
@@ -37,15 +43,29 @@ term has one meaning, and each context has its own glossary. A node of the
 task tree divides the *process*, not the domain. It carries a brief, not a
 glossary of its own (`brief-format.md`).
 
-Each of the three durable sets has its own format file. That file holds the
-rules of the set:
+### Where a spec sits in a grove
 
-- `CONTEXT-FORMAT.md` for the glossary
-- `ADR-FORMAT.md` for the decision records
-- `SPEC-FORMAT.md` for the specs. It also says when a spec is worth writing at
-  all. Its membership test says which text belongs in a spec, and its grain
-  rule keeps a spec from restating a decision record. Both keep the set
-  accurate.
+The rules of `writing-specs` name no Grove record. In a grove, a spec sits in
+this flow of Grove's kinds of session:
+
+1. A `requirements` session holds the full interview with the human.
+2. A `design` session writes the spec. The spec is reviewed and agreed.
+3. A `planning` session splits the work into tasks.
+4. `impl` sessions do the tasks.
+
+Three rules of `writing-specs` name a place for their input or their result.
+In a grove, these are the places:
+
+- **The agreed requirements that a spec synthesises** are in the running log
+  of the `requirements` leaf before the `design` leaf.
+- **The design that no spec records** goes into the node's brief. A `design`
+  task writes a spec only at an agreement point, and most increments write
+  none.
+- **The agreed test seams of an increment that writes no spec** go into the
+  node's brief. The brief chain carries a node's settled design to its child
+  `impl` leaves, and it binds them without a new artifact. The brief ends with
+  `.grove/`, and that is correct: once the tests exist at the seam, the tests
+  are the record.
 
 ## When the grove's subject is grove itself
 
@@ -71,17 +91,6 @@ a practice and runs no session kind. Grove does not ship these skills, and an
 installation can omit any of them. Each citation therefore states what binds in
 the skill's absence:
 
-- **The `decision-records` skill** — the practice of decision records. What
-  binds without it is `ADR-FORMAT.md`. There Grove states its own test of
-  when to write a record, and where the records go. It also states the rule
-  that the set holds the fewest records that explain the design. The citation is
-  attribution rather than a dependency.
-- **The `codebase-design` skill** — module depth, structural simplicity and
-  test seams, for software design and design review. A seam is a place where a
-  test can replace behaviour without an edit to the code under test. Grove's
-  own operative rules are in `SPEC-FORMAT.md` and bind without the skill. They
-  prefer an existing seam, put a new one at the highest point, and keep the
-  count near one.
 - **The `using-jujutsu` skill** — work in jj, where the working copy is itself
   a commit. What binds without it is `references/commit.md`. That file holds
   the whole boundary that a grove session needs. The skill deepens that way of

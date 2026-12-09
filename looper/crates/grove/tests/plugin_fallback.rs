@@ -113,12 +113,39 @@ fn shipped_skills() -> BTreeSet<String> {
 /// its craft directory. `docs/adr/skills-are-layered-by-subject.md` names them.
 const GENERAL_FOLDERS: &[&str] = &["communication", "process", "engineering"];
 
-/// The skills of the craft directories of the [`GENERAL_FOLDERS`].
-fn general_skills() -> BTreeSet<String> {
-    let ravel_skills = support::core_source_dir()
+/// The Ravel repository's skills directory, which holds every skill folder.
+fn ravel_skills_root() -> PathBuf {
+    support::core_source_dir()
         .join("../../..")
         .canonicalize()
-        .expect("the Ravel repository's skills directory must exist");
+        .expect("the Ravel repository's skills directory must exist")
+}
+
+/// One file of a general skill, [`marked`]. The path is `<folder>/<skill>/<file>`,
+/// relative to the folder's craft directory, such as
+/// `process/writing-specs/spec-format.md`.
+fn general_file(path: &str) -> String {
+    let (folder, rest) = path
+        .split_once('/')
+        .unwrap_or_else(|| panic!("{path} must start with a general folder"));
+    assert!(
+        GENERAL_FOLDERS.contains(&folder),
+        "{path} must start with a general folder: {GENERAL_FOLDERS:?}"
+    );
+    let file = ravel_skills_root()
+        .join(folder)
+        .join("plugins")
+        .join(folder)
+        .join("craft")
+        .join(rest);
+    let text = std::fs::read_to_string(&file)
+        .unwrap_or_else(|error| panic!("{} must be readable: {error}", file.display()));
+    marked(&text)
+}
+
+/// The skills of the craft directories of the [`GENERAL_FOLDERS`].
+fn general_skills() -> BTreeSet<String> {
+    let ravel_skills = ravel_skills_root();
     let mut out = BTreeSet::new();
     for folder in GENERAL_FOLDERS {
         let craft = ravel_skills
@@ -155,7 +182,9 @@ fn general_skills() -> BTreeSet<String> {
 /// names without a load stays a citation. `technical-communication` was one
 /// until `person-skills-k185` moved its citation, with the section that it
 /// supports, to the general skill `communicating-clearly`. That skill's folder
-/// pins the binding sentence.
+/// pins the binding sentence. `process-skills-k187` moved the citations of
+/// `decision-records` and `codebase-design` with the decision record and spec
+/// formats to the process folder, whose manifest pins their binding sentences.
 fn required_skills(corpus: &BTreeMap<String, String>) -> BTreeSet<String> {
     let general = general_skills();
     let mut out = shipped_skills();
@@ -198,10 +227,13 @@ struct Citation {
 /// carried over from the design's table. Four of the design's fourteen rows —
 /// `references/execute.md`, `references/retire.md` and `grilling.md` twice —
 /// discharged themselves when `loop-step-references-k11` and `corpus-split-k6`
-/// repointed those citations at `ADR-FORMAT.md` and `references/requirements.md`;
-/// the files no longer name the plugin at all, which is why they have no row.
-/// `grilling.md` has since moved to the RequirementsSkills pack, outside this
-/// corpus.
+/// repointed those citations at the decision record format and
+/// `references/requirements.md`; the files no longer name the plugin at all,
+/// which is why they have no row. `grilling.md` has since moved to the
+/// RequirementsSkills pack, outside this corpus. The decision record and spec
+/// formats moved to the process folder with their citations of
+/// `decision-records` and `codebase-design`, and that folder's manifest pins
+/// both binding sentences.
 ///
 /// The registry covers core alone. `grove-design/SKILL.md` moved to the
 /// DesignSkills pack with its citation of `codebase-design`, and that pack's
@@ -226,16 +258,6 @@ const CITATIONS: &[Citation] = &[
         binds: "what binds without it is grove's own design artifact requirements",
     },
     Citation {
-        file: "grove/ADR-FORMAT.md",
-        skill: "decision-records",
-        binds: "what binds without it is stated here",
-    },
-    Citation {
-        file: "grove/SPEC-FORMAT.md",
-        skill: "codebase-design",
-        binds: "those three rules are grove's own and bind without the `codebase-design` skill",
-    },
-    Citation {
         file: "grove/references/commit.md",
         skill: "using-jujutsu",
         binds: "the boundary above is the whole of what a grove session needs, \
@@ -245,16 +267,6 @@ const CITATIONS: &[Citation] = &[
         file: "grove/references/execute.md",
         skill: "machine-environment",
         binds: "the local task and environment rules below bind when the skill is absent",
-    },
-    Citation {
-        file: "grove/references/grove.md",
-        skill: "decision-records",
-        binds: "what binds without it is adr-format.md",
-    },
-    Citation {
-        file: "grove/references/grove.md",
-        skill: "codebase-design",
-        binds: "are in spec-format.md and bind without the skill",
     },
     Citation {
         file: "grove/references/grove.md",
@@ -365,8 +377,8 @@ fn the_citation_registry_is_exhaustive_over_the_corpus() {
     // broken-marker failure cannot pass as a clean audit.
     assert_eq!(
         found.len(),
-        11,
-        "the shipped skill set carries eleven audited citations across seven files: {found:?}"
+        7,
+        "the shipped skill set carries seven audited citations across five files: {found:?}"
     );
 }
 
@@ -481,7 +493,9 @@ fn the_hub_is_reachable_from_the_condition_register() {
 /// **The acceptance test.** A session in a checkout without the plugin runs an
 /// ordinary task end to end — bootstrap, produce, retire, commit, signal —
 /// reading no plugin skill. Each row is the grove-local statement one step needs,
-/// asserted present in the file that step opens.
+/// asserted present in the file that step opens. A general skill that core
+/// loads is a required dependency, not a plugin, so a step may open its file.
+/// The rules for decision records and specs are in the process folder.
 ///
 /// Commit is the row whose absence is unrecoverable: a session that commits with
 /// git in a jj tree bypasses the operation log, and a session that cannot commit
@@ -489,8 +503,11 @@ fn the_hub_is_reachable_from_the_condition_register() {
 #[test]
 fn an_ordinary_task_completes_without_reading_a_plugin_skill() {
     let corpus = corpus();
-    let shipped = shipped_skills();
+    let required = required_skills(&corpus);
     let text = |path: &str| {
+        if path.starts_with("process/") {
+            return general_file(path);
+        }
         corpus
             .get(path)
             .unwrap_or_else(|| panic!("{path} must be a shipped skill file"))
@@ -504,23 +521,30 @@ fn an_ordinary_task_completes_without_reading_a_plugin_skill() {
             "grove/references/bootstrap.md",
             "grove-llm brief-chain",
         ),
-        // Produce — the ADR when-to-write test is stated locally, in AND form.
+        // Produce — the ADR when-to-write test is stated in the general skill
+        // that core loads, in AND form.
         (
             "produce (adr)",
-            "grove/ADR-FORMAT.md",
+            "process/recording-decisions/decision-record-format.md",
             "write one only when all three hold",
         ),
-        // Produce — the operative seam rules are grove's own.
+        // Produce — the operative seam rules are the general skill's own.
         (
             "produce (seams)",
-            "grove/SPEC-FORMAT.md",
+            "process/writing-specs/spec-format.md",
             "prefer existing seams to new ones",
         ),
-        // Retire — never append a superseding record.
+        // Retire — never append a superseding record. Retirement loads the
+        // skill that states how.
         (
             "retire",
             "grove/references/retire.md",
-            "adr-format.md carries how a set is reworked",
+            "load the `recording-decisions` skill",
+        ),
+        (
+            "retire (rework)",
+            "grove/references/retire.md",
+            "decision-record-format.md carries how a set is reworked",
         ),
         // Commit — complete without the plugin.
         (
@@ -548,15 +572,16 @@ fn an_ordinary_task_completes_without_reading_a_plugin_skill() {
     // its own signalling contract in `${prompt}` now, and `finish`'s three
     // endings are inline in its skill, which is why that skill takes their place
     // here.
+    // A general skill that core loads is no citation there, as everywhere.
     for path in [
         "grove/references/bootstrap.md",
         "grove/references/retire.md",
         "grove-finish/SKILL.md",
     ] {
         assert!(
-            cited_skills(&text(path), &shipped).is_empty(),
+            cited_skills(&text(path), &required).is_empty(),
             "{path} must cite no craft skill: {:?}",
-            cited_skills(&text(path), &shipped)
+            cited_skills(&text(path), &required)
         );
     }
 }

@@ -5,21 +5,41 @@ skills that keep a project's records: its decision records, its specs and its
 glossary. A session of any kind can load such a skill, and no Grove mandate
 names it.
 
-The folder holds no skill yet. The record
+The folder holds three general skills, under `plugins/process/craft/`:
+
+- `recording-decisions` records a decision of a project in a decision record
+  (an ADR), and it keeps the set of records current. The records live in
+  `docs/adr/<slug>.md`.
+- `writing-specs` writes a spec, the agreed design of one area of a system,
+  and it keeps the set of specs current. It also holds the rules for choosing
+  test seams. The specs live in `docs/specs/<slug>.md`.
+- `keeping-the-glossary` keeps the glossary, the one word that a project uses
+  for each concept of its domain. The glossary is `CONTEXT.md`, and a
+  repository with several contexts adds `CONTEXT-MAP.md`.
+
+Their rules moved here from Grove's common skill, `grove`. The record
 [skills are layered by subject](../../docs/adr/skills-are-layered-by-subject.md)
-states which rules move here, and from where.
+states the move. Grove's common skill loads each skill at the moment that
+its rules apply. A session outside Grove finds a skill by its description.
+
+The craft skill `decision-records` in the design folder overlaps
+`recording-decisions`. It merges into `recording-decisions` at the design
+folder's sitting.
 
 ## Layout
 
 The source directory is `plugins/process`. It has one root, `craft`, for the
-craft skills. The empty file `craft/.gitkeep` keeps that directory in version
-control until the first skill arrives.
+craft skills. Each skill holds a `SKILL.md` and one format file.
+`writing-specs` and `keeping-the-glossary` also hold the licence notice of
+the upstream text that they adapt, in `LICENSES/`.
+`plugins/process/PROVENANCE.md` names the source of each skill.
 
 `plugins/process/conformance/rules.tsv` is the manifest of the rules that the
-files of this pack own. It holds no row yet.
+files of this pack own. The records of intended semantics are in
+`docs/semantics/`, one for each skill.
 
 The pack directory holds the files that the pack does not deliver. They are
-this README, the licence and the Taskfile.
+this README, the records, the licence and the Taskfile.
 
 ## Checks
 
