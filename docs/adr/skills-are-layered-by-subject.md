@@ -101,6 +101,13 @@ the exchange bind an exchange that settles requirements or a design. A wider
 reach for them is a proposal. A moved text that uses a Grove example, or cites
 one of Grove's seven constraints, states its point in its own words.
 
+The move also keeps the moment at which each rule first binds. Every Grove
+session opens `references/execute.md` at its first step of work, so it holds
+each rule of that file from that step. A rule that leaves the file loses that
+early read. So the directed load of its new skill names the first moment at
+which the rule applies, not a later one. The removal of a false clause and the
+preparation of a measurement are two such moments.
+
 | Rule | General guarantee | Grove operation that stays | Grove owner |
 |---|---|---|---|
 | Declaring a document contract | A document declares its contract by path, and a part can be a shared file | The path sits in the leaf body or the node brief of the document's task | `references/decompose.md` |
@@ -117,8 +124,8 @@ one of Grove's seven constraints, states its point in its own words.
 | Test seams | The person agrees the seams before the spec. The three rules on seams choose them | Without a spec, the agreed seams go into the node's brief | `references/grove.md` |
 | The durable records | Each process skill states where its record lives | The task tree is the only record that ends with the grove. A finding, decision, term or agreed design lands in a durable record while the grove runs | `references/grove.md` |
 | Reusable development tasks | A project's repeatable work runs through its Taskfile, and each reusable task joins it | The project's Taskfile is not the task notes under `.grove/`. That section directs the load at each session's first step of work | `references/execute.md` |
-| The check of a claim about a whole repository | Six rules check such a claim with controls that must fail on a known defect | None. The register line directs the load before such a claim | The common skill's `SKILL.md` |
-| The provenance of a measurement | Three rules keep the subject frozen and compare a rerun with the first run item by item | None. A new register line directs the load before a session reports a measured result | The common skill's `SKILL.md` |
+| The check of a claim about a whole repository | Six rules check such a claim with controls that must fail on a known defect | None. The register line directs the load before such a claim, and before a session removes a false clause from prose | The common skill's `SKILL.md` |
+| The provenance of a measurement | Three rules keep the subject frozen and compare a rerun with the first run item by item | None. A new register line directs the load before a session prepares a measurement, and before it reports or compares a measured result | The common skill's `SKILL.md` |
 | Visible delegated work | Each delegated task stays visible, and the parent session keeps the terminal and the completion authority | The paragraph on `grove run` and on what Grove enforces for its child job. That paragraph directs the load. A new register line points to it when a session delegates work | `references/execute.md` |
 
 ## How a session reaches a general skill
@@ -137,8 +144,9 @@ loads each other general skill under the condition that its register names,
 such as considering a decision record.
 
 A session that runs no Grove task finds a general skill by its description.
-Only the always-on parts of the communication folder reach every session
-unasked.
+So each description names every occasion of the skill's rules, and the
+earliest comes first. Only the always-on parts of the communication folder
+reach every session unasked.
 
 ## Checks
 
@@ -175,6 +183,10 @@ not the session that follows it. No check measures how a session outside Grove
 finds a general skill by its description. The hook checks of the
 communication folder keep the check of its always-on parts.
 
+The runner reads only the file of a load predicate, not its trigger. So no run
+shows that a load comes at the first moment of its rules. The application
+reads each changed register line and description for that moment instead.
+
 The draft stage is one of the four skills of the regression screen, and its
 text changes. So the application runs that skill's part of the screen again,
 with the general skills that the draft stage now loads. The text of the
@@ -197,7 +209,8 @@ puts the communication rules beside the writing rules.
 It costs more loads. A requirements or design session loads the common skill,
 its own skill and up to four general skills. Every Grove session also loads
 `maintaining-a-taskfile` from the engineering folder. A session that checks a
-claim, takes a measurement or delegates work loads one more skill for each. A
+claim or removes a false clause loads one more skill. A session that takes a
+measurement or delegates work loads one more skill for each. A
 design session loads the skill for talking with a person from another folder.
 
 A split rule has two owners for its two parts, and Grove's owner must keep its
@@ -263,7 +276,7 @@ others, PROFES 2020. The owner restated the move in these words:
   Grove's common skill until then. It would still depend on Grove.
 - **A move of whole files, with each Grove reference replaced by a general
   word.** It is rejected because several rules schedule tasks or name where a
-  task records its input. A general word would delete that operation.
+  task records its input. A general word would remove that operation.
 - **A separate design for the process layer.** It is rejected because one
   principle decides both layers. The cleanups of the common skill need both
   answers before they convert its files.

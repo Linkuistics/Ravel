@@ -141,8 +141,8 @@ folder's manifest receives the rows.
 | `reusable-development-tasks` | `maintaining-a-taskfile` | Unchanged. The register line of `SKILL.md` points to `references/execute.md`, and that section directs the load | The sentence that the Taskfile is not the task notes under `.grove/` stays in `references/execute.md`. The sentence on the owner's `machine-environment` skill moves in the text of question 10 |
 | `verify-repo-claims-with-controls` | `checking-a-repository-wide-claim` | Unchanged. The register line of `SKILL.md` directs the load | The example of `.grove/` becomes a directory whose name starts with a dot |
 | `control-must-be-seen-to-fail`, `enumerate-then-classify`, `sweep-scope-is-the-claim`, `no-self-invalidating-count` | `checking-a-repository-wide-claim` | Moved trigger | The commands `grove-old` and `grove-llm` of the example take neutral names |
-| `check-the-rescued-clause` | `checking-a-repository-wide-claim` | Moved trigger, with the trigger "deleting prose" | None |
-| `measure-a-frozen-subject`, `one-measurement-one-writer`, `re-run-is-confirmed-item-by-item` | `taking-a-measurement` | Moved trigger. A new register line of `SKILL.md` directs the load when a session reports a measured result | The opening names `checking-a-repository-wide-claim` in place of "the section above" |
+| `check-the-rescued-clause` | `checking-a-repository-wide-claim` | The trigger moves to the register. The predicate becomes `on(deleting prose) @ grove/SKILL.md`. The register line of the claim also directs the load before a session removes a false clause from prose | None |
+| `measure-a-frozen-subject`, `one-measurement-one-writer`, `re-run-is-confirmed-item-by-item` | `taking-a-measurement` | Moved trigger, with the trigger "preparing a measurement". A new register line of `SKILL.md` directs the load before a session prepares a measurement, and before it reports or compares a measured result | The opening names `checking-a-repository-wide-claim` in place of "the section above" |
 | New: `taskfile-cites-machine-environment-with-fallback` | `maintaining-a-taskfile` | The predicate of `reusable-development-tasks` | It pins the sentence that states what binds without the owner's `machine-environment` skill |
 
 No pinned phrase changes its words, so the list of removed paraphrases does
@@ -167,8 +167,14 @@ not change.
   `skills/engineering/plugins/engineering/PROVENANCE.md` name the four skills
   and their source, `references/execute.md` at the Grove snapshot.
 - The conformance runner reads the four skills as entry points, as the record
-  on layers defines for the general skills. The run of core supplies the
-  engineering folder too.
+  on layers defines for the general skills. Each run that reads core supplies
+  the engineering folder, as it supplies the other two general folders. That
+  covers the run of core, the aggregate run of each pack and
+  `looper/scripts/check-packs.sh`.
+- The runner reads no trigger, so it cannot show that a load comes early
+  enough. `looper-changes-k101` reads the register lines and the descriptions
+  of the claim and measurement skills. Each names the first moment of its
+  rules: the removal of a false clause and the preparation of a measurement.
 - The design folder's `model-led-development` repeats the pinned phrase of
   `verify-repo-claims-with-controls` in `references/instruments.md`. The
   design folder's cleanup replaces that copy before a run reads both folders.
@@ -176,8 +182,10 @@ not change.
 - No screened skill changes. The rerun of the draft stage supplies the new
   skills that the draft stage loads.
 
-The descriptions of the four skills are the session's words. A review reads
-them after `looper-changes-k101` writes them:
+The descriptions of the four skills are the session's words.
+`practices-move-k182` added the first moment of each rule to the descriptions
+of the claim and measurement skills. A review reads all four after
+`looper-changes-k101` writes them:
 
 - `maintaining-a-taskfile`: "Run a project's repeatable development work
   through its Taskfile, and add each reusable task that the work reveals. Use
@@ -186,10 +194,10 @@ them after `looper-changes-k101` writes them:
 - `checking-a-repository-wide-claim`: "Check a claim about a whole repository,
   such as 'every X is now Y' or 'that pattern is gone'. Each check has a
   control that must fail on a known defect. Use before you make or correct
-  such a claim."
+  such a claim, or remove a false clause from prose."
 - `taking-a-measurement`: "Take a measurement with a suite, a script or a
-  sweep whose subjects stay frozen during the run. Use before you report a
-  measured result or compare two runs."
+  sweep whose subjects stay frozen during the run. Use before you start such
+  a run, and before you report a measured result or compare two runs."
 - `supervising-delegated-work`: "Delegate work to a subagent or a background
   job, keep each task visible, and keep control in the parent session. Use
   when you start, watch or report delegated work."

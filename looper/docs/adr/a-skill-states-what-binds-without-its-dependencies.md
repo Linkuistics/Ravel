@@ -45,10 +45,11 @@ deferring sentence names the grove file that holds the part that binds.
 A citation that leaves this unstated is the silent dependency, whichever way
 the decision went.
 
-**A general rule is loaded, not stated locally.** The question above applies
-only to a rule of Grove's machinery. A rule whose subject is communication or
-a project record lives in a general skill of the communication or process
-folder. Grove does not state it locally. Each Grove skill that the rule binds
+**A general rule is loaded, not stated locally.** Inside Grove's skills, the
+question above applies only to a rule of Grove's machinery. A rule whose
+subject is communication, a project record or a working practice lives in a
+general skill of the communication, process or engineering folder. Grove does
+not state it locally. Each Grove skill that the rule binds
 directs a load of that skill instead. So the rule is a required dependency,
 never a citation.
 
@@ -59,8 +60,17 @@ A citation of a craft skill moves with the general rule that it supports. The
 citation of `technical-communication` moves with the section on human-facing
 communication. The citation of `codebase-design` moves with the three rules on
 test seams, and the citation of `decision-records` moves with the format of
-decision records. The receiving folder pins each moved citation as a row of
-its manifest, as a pack does below.
+decision records. The citation of `machine-environment` moves with the
+Taskfile rule to `maintaining-a-taskfile`. The receiving folder pins each
+moved citation as a row of its manifest, as a pack does below.
+
+A moved citation stays a citation. Grove's load of the receiving general
+skill is required, but the craft skill that the general skill cites stays
+optional. So the general skill states what binds without it, by the question
+above. The absence of `machine-environment` changes how well a session
+chooses its tools. It does not change what binds, because the Taskfile rule
+and the documented environment of the repository and machine owner bind
+without it.
 
 **The local statement is the rule, never a summary of the skill.** Grove owns
 its commit boundary, because it changes what a session *writes*. The format of

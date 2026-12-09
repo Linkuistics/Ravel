@@ -30,8 +30,8 @@ cleanup protocol in the corpus-review brief.
     of core, for a row that binds that kind.
   - A general skill whose `SKILL.md` no longer reaches a rule's owner fails
     its alone run.
-  - A run of core without one of the two folders fails on the unanswered
-    load.
+  - A run of core without one of the three general folders fails on the
+    unanswered load.
   - A moved behavioural row whose predicate binds no kind fails the run of
     core.
 - When this leaf changes the text of a screened skill, it cuts an `impl`
@@ -102,6 +102,29 @@ cleanup protocol in the corpus-review brief.
     person.
   - The working rules go to the engineering folder, by the design of
     `practices-move-k176`. Apply that design too.
+- `practices-move-k182` changed the engineering design after its review. The
+  node brief's map holds the result:
+  - The register line of the claim also directs the load of
+    `checking-a-repository-wide-claim` before a session removes a false
+    clause from prose. `check-the-rescued-clause` takes the predicate
+    `on(deleting prose) @ grove/SKILL.md`.
+  - The register line of the measurement directs the load of
+    `taking-a-measurement` before a session prepares a measurement. It keeps
+    the report and the comparison of a measured result as later occasions.
+    The three measurement rows take the trigger "preparing a measurement".
+  - The descriptions of those two skills name the same occasions, in the
+    words of the node brief.
+  - The runner reads no trigger. So read each changed register line and
+    description, and check that each names the first moment of its rules.
+    Record that reading in the running log.
+  - Each run that reads core supplies the three general folders. That covers
+    the run of core, the aggregate run of each pack and
+    `looper/scripts/check-packs.sh`. Change the inventory and path checks of
+    `skills/scripts/conformance.awk` as well as `conformance.sh`.
+  - The records `corpus-rules-have-one-owner` and
+    `a-skill-states-what-binds-without-its-dependencies` already name the
+    engineering folder. Leave their layer test and their general loads as
+    they are.
 - Bring the decision records `skills-are-layered-by-subject` and
   `project-data-has-one-naming-grammar` into line. They state the four
   communication skills, the names, the wider reach and the owner's rule for

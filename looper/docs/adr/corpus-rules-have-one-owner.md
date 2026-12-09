@@ -15,20 +15,24 @@ Neither that move nor the move of a family to an external pack changed the
 function below. Each move changed only the names of its outputs.
 
 **The layer test comes first.** It asks two questions. Is the rule about
-communicating with a person, or about a project record? Would it still bind a
-session that runs no Grove task? A rule that answers yes to both leaves
-Grove's skills.
+communicating with a person, about a project record or about a working
+practice of implementation work? Would it still bind a session that runs no
+Grove task? A rule that answers yes to both leaves Grove's skills.
 
 A rule about communicating with a person goes to a general skill of the
 communication folder. A rule about a project record goes to a general skill
-of the process folder. When a rule has both subjects, communication wins.
+of the process folder. A rule about a working practice goes to a general
+skill of the engineering folder. Examples are a project's reusable tasks, the
+check of a claim about the repository and a measurement.
+
+When a rule has more than one of these subjects, the order above decides.
+Communication wins over the other two, and a project record wins over a
+working practice. That is the order of the layers in the layering record.
 
 A rule that also carries a Grove operation splits. Its general guarantee
 leaves, and its Grove operation stays in Grove's skills and directs the load.
 The layering record names the owner of each such part. Every other rule stays
-in Grove's skills, and the function below places it. That includes a rule of
-general working practice that would bind outside Grove, such as the check of
-a claim about the repository.
+in Grove's skills, and the function below places it.
 
 Each rule records two facts. `Bound(R)` is the set of session kinds that must
 obey it. `Occasion(R)` is a **non-empty set** of moments at which it applies.
@@ -56,10 +60,10 @@ the first match wins:
 No other file states R. The order **is** the tie-break: a rule with two
 plausible homes has exactly one, and the rule that fires first decides it.
 
-**The layer test names two subjects, not every topic.** Filing by topic fails
-because a rule has several topics, as the next section shows. The layer test
-asks about two named subjects only, and the order of the two decides a rule
-that has both. A split gives the general guarantee one home and the Grove
+**The layer test names three subjects, not every topic.** Filing by topic
+fails because a rule has several topics, as the next section shows. The layer
+test asks about three named subjects only, and their order decides a rule
+that has more than one. A split gives the general guarantee one home and the Grove
 operation one home. So each part of a rule still has exactly one home.
 
 **`Occasion` is a set because real rules cross moments.** A session hands a
