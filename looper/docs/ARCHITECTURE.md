@@ -1573,8 +1573,8 @@ Grove 22.8, when Homebrew and Ravel took over skill delivery.
 
 **Behavioural coverage remains the plugin's own assertion.**
 `skills/scripts/conformance.sh` checks the loaded path of every kind, rule
-ownership and referenced files. It checks core alone, and `task check:packs`
-runs it with each pack that the pack record `plugins/packs.json` names. Rust delivery tests separately check that
+ownership and referenced files. It checks core with the three general folders,
+and `task check:packs` runs it with each pack that the pack record `plugins/packs.json` names. Rust delivery tests separately check that
 startup writes no native skill entry and that a native-only lifecycle completes.
 
 ### The seven constraints, argued
@@ -1662,9 +1662,11 @@ function's own first case read backwards rather than a separate boundary.
 standing instrument: every behavioural rule present on the composed loaded path
 of every kind that binds it, no rule with two owners, and every file a skill
 names by path existing. It asserts nothing about how many kinds there are, on
-purpose — a kind exists iff a skill of that name exists. It reads core alone,
-an external pack alone, or the aggregate of core and the supplied packs. The
-loaded path then follows directed loads across packs. `task check:packs` runs
+purpose — a kind exists iff a skill of that name exists. It reads core with
+the general folders that its kinds load, a pack or a general folder alone, or
+the aggregate of core and the supplied packs. The loaded path then follows
+directed loads across packs. Each general skill is an entry point, as a kind
+is. `task check:packs` runs
 each pack that the pack record `plugins/packs.json` names, alone and in the
 aggregate
 ([`external-pack-contract`](specs/external-pack-contract.md#conformance)).

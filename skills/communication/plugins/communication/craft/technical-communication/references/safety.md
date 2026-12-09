@@ -71,7 +71,7 @@ After: Warning: Do not edit rows in the production database by hand. Instead, us
 ```
 
 Sometimes a condition decides whether the warning applies. Put the condition at the
-front, and end it with a comma (see `condition-first` in `procedures.md`).
+front, and end it with a comma (see `condition-first` in `references/procedures.md`).
 
 ```text
 Caution: Before you rebuild the index, stop the writer. A running writer corrupts the new index.
@@ -108,7 +108,7 @@ Caution: Do not overwrite `config.toml` before you copy it. The new file replace
 **Before the step.** In a reply, put the warning above the command that it governs,
 in the same message. In a procedure, put it inside the numbered step, before the
 action. A note at the end of a document is too late, and `notes-inform-only` in
-`procedures.md` forbids a warning inside a note.
+`references/procedures.md` forbids a warning inside a note.
 
 **After the step.** Some steps need a report after the model takes them. They
 are a step that cannot be undone, and a step that deletes, overwrites, migrates
@@ -123,7 +123,7 @@ I ran the migration on the staging database. The old column is gone. Restore it 
 ```
 
 **In a prompt for another model.** Give the action that the model takes first, as
-`positive-instruction` in `practices.md` asks. Then list each forbidden action as a
+`positive-instruction` in `references/practices.md` asks. Then list each forbidden action as a
 warning with its reason. The other model has no context and cannot guess what the
 damage is.
 

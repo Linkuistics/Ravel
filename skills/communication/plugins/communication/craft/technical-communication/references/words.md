@@ -82,7 +82,7 @@ Some words are real domain nouns and real domain verbs, such as "commit", "build
 "log" and "patch". Use each job in the sense that the field gives it, in its usual
 form. When the field does not use the word in that job, write the plain
 construction. A past participle can serve as an adjective: "the compiled binary".
-See `participle-adjective` in `verbs.md`.
+See `participle-adjective` in `references/verbs.md`.
 
 ## domain-terms
 
@@ -184,7 +184,7 @@ that the project gives to its own command, tool or type is a domain term too.
 ## short-terms
 
 When the field has no name for a thing, make one from common words. Use three
-words at most. Add an adjective only when it tells two things apart. `noun-cluster` in `noun-clusters.md` states the
+words at most. Add an adjective only when it tells two things apart. `noun-cluster` in `references/noun-clusters.md` states the
 limit and the ways to keep it.
 
 When something else already identifies the thing, the bare noun is enough. A path,
@@ -224,7 +224,7 @@ things. The same holds for actions.
 The checker knows groups of verbs that models often rotate, such as "start",
 "launch" and "begin". It keeps the first word that it meets and flags each later
 member of the group. It does not know nouns, so read for them. A related rule,
-`repeat-key-terms` in `descriptions.md`, says the same for adjacent sentences.
+`repeat-key-terms` in `references/descriptions.md`, says the same for adjacent sentences.
 
 To choose the one word among synonyms, use the word that the code uses. When
 the code calls a thing `queue`, the text says "queue". In text that a person
@@ -251,7 +251,7 @@ these verbs often. The skill admits such a verb under three tests. A verb must p
 When a test fails, use a common verb or a plain construction. The admission does
 not cover general business or fashion verbs, such as "leverage", "orchestrate" or
 "unlock". It does not cover soft phrasal verbs either (see `phrasal-verb` in
-`verbs.md`).
+`references/verbs.md`).
 
 ```text
 Before: Leverage the schema to surface invalid rows.

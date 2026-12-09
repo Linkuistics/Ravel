@@ -167,9 +167,10 @@ Both are in this repository, so a check needs no checkout and no network.
 
 - `task check:tc-checker` runs the self-test of the checker `ste-lint.py`.
 - `task check:tc-hook-lint` runs ShellCheck on the hook guard `tc-hook`.
-- `task check:conformance` checks the pack alone, then the aggregate of
-  Grove's core and this pack. Conformance covers only the kind skills in
-  `skills/`. It does not read `craft/`.
+- `task check:conformance` checks the folder alone, then the run of Grove's
+  core. This folder is a general folder, so conformance reads the kind skills
+  in `skills/` and the general skills in `craft/`. The run of core supplies
+  the communication, process and engineering folders.
 
 The two `check:tc-*` tasks are the checks of `technical-communication`. They
 came from Grove's `scripts/check.sh` and need no Grove checkout.

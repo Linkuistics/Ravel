@@ -6,9 +6,9 @@ English that this skill takes as its model. That section holds four rules (9.1 t
 alone does not give the right sentence. Two of the four rules are in other files, so
 each rule has one owner:
 
-- Rule 9.2 is split. `one-meaning` and `word-class` in `words.md` cover the sense
+- Rule 9.2 is split. `one-meaning` and `word-class` in `references/words.md` cover the sense
   and the job of a word. `literal-sense` below covers the rest of it.
-- Rule 9.3 is `phrasal-verb` in `verbs.md`.
+- Rule 9.3 is `phrasal-verb` in `references/verbs.md`.
 
 The first three identifiers in the table below restate rules. The identifiers after
 `consistent-wording` restate the eight recommendations, and `clear-pronoun` covers
@@ -96,7 +96,7 @@ After: Make sure that the latency is less than 200 ms.
 ```
 
 A word that the field defines keeps the sense that the field gives it. "A thread
-waits on a lock" is plain. `no-slang` in `words.md` covers idioms and private jargon,
+waits on a lock" is plain. `no-slang` in `references/words.md` covers idioms and private jargon,
 and `one-meaning` covers a word with two senses in one text. This rule covers the
 ordinary word that a writer stretches.
 
@@ -193,9 +193,9 @@ After: Restart the worker. Load the saved queue at start.
 ```
 
 When "with" gives a condition, put the condition first (see `condition-first` in
-`procedures.md`). When "with" gives a means, the action stays the verb of the
+`references/procedures.md`). When "with" gives a means, the action stays the verb of the
 sentence. A weak verb such as "use" or "perform" must not carry the action (see
-`verb-for-action` in `verbs.md`).
+`verb-for-action` in `references/verbs.md`).
 
 ## no-latin-abbreviation
 
@@ -290,7 +290,7 @@ act that it forbids, and it gives the model no direction. So write the positive
 action first. Some prohibitions must stay, because the action alone loses an exact
 restriction. Such a prohibition comes after the positive action.
 
-Text for a person keeps the direct "Do not" before a danger. `safety.md` states
+Text for a person keeps the direct "Do not" before a danger. `references/safety.md` states
 where that text goes.
 
 ```text
@@ -323,5 +323,5 @@ each identifier restates. GR-1 to GR-8 are the eight recommendations.
 | `possessive-care` | GR-8 |
 
 `positive-instruction` has no number, because it restates nothing of the standard.
-`one-meaning` and `word-class` in `words.md` also cover rule 9.2. `phrasal-verb` in
-`verbs.md` covers rule 9.3.
+`one-meaning` and `word-class` in `references/words.md` also cover rule 9.2. `phrasal-verb` in
+`references/verbs.md` covers rule 9.3.

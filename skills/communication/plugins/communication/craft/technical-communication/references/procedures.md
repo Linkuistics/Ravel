@@ -11,7 +11,7 @@ reader what to do, one step at a time. These are procedures:
 - A prompt that tells another model what to do, when it lists actions.
 - A commit or pull request section that tells a reviewer how to test.
 
-The rules for any sentence (`sentences.md`) also apply here.
+The rules for any sentence (`references/sentences.md`) also apply here.
 
 | Identifier | Level | Idea |
 |---|---|---|
@@ -78,7 +78,7 @@ are two steps.
 ## notes-inform-only
 
 A note is background for the reader. It is descriptive text, so the rules of
-`descriptions.md` apply to it. A note carries background only. Move each of these out
+`references/descriptions.md` apply to it. A note carries background only. Move each of these out
 of the note:
 
 - An order. An imperative verb turns the note into a step.

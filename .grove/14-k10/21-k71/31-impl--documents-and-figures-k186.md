@@ -44,9 +44,11 @@ add the directed loads that the move design names.
 - Each record of intended semantics describes the new text. Each new skill
   has a record in `skills/communication/docs/semantics/`.
 - The checks of each touched folder and the root `check` pass.
-- This leaf changes the text of `grove-draft`, a screened skill. So it cuts
-  an `impl` leaf `screen-rerun` with `leaf-add` in this node. That leaf runs
-  the draft stage's part of the screen on its new text. It uses the frozen
+- This leaf changes the text of `grove-draft`, a screened skill. So it adds
+  the draft stage's part to the existing `impl` leaf `screen-rerun-k190` in
+  this node, which `general-skill-conformance-k184` cut for two other
+  screened skills. That leaf then runs the draft stage's part of the screen
+  on its new text. It uses the frozen
   manifest of `screen-fixtures-k63` and the task of `screen-harness-k64`, and
   it amends the summary report of `screen-run-k70`. Its body carries the
   notes of `looper-changes-k101` on the screen. They cover the pinned spine

@@ -4,7 +4,7 @@ A decision request asks a person to choose between options. The person must
 understand each option before they choose. Otherwise they choose on trust, and
 the answer shows nothing about what they understood. This file gives the order
 of a decision request. It does not restate a section of ASD-STE100. The rules
-of `sentences.md` and `descriptions.md` also apply.
+of `references/sentences.md` and `references/descriptions.md` also apply.
 
 | Identifier | Level | Idea |
 |---|---|---|

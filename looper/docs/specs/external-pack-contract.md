@@ -81,6 +81,10 @@ the edges between skills and the conformance runs.
   any family skill of the pack.
 - **Craft directory**: `craft/` in a source directory. It holds standalone craft
   skills, such as `decision-records`.
+- **General folder**: a pack whose craft directory the conformance runner
+  reads. The communication, process and engineering folders are the general
+  folders. Each skill of their craft directories is a general skill, by the
+  record [skills are layered by subject](../../../docs/adr/skills-are-layered-by-subject.md).
 - **Family skill**: the skill that carries the family file of a family whose
   kinds all ship in one external pack. Its name is `<family>-family`.
 - **External resource**: a supporting resource that a pack's text names and
@@ -292,8 +296,10 @@ These rules bind the text of every pack:
    in. It never climbs out with `../`, except in one form. A sibling path,
    `../<skill>/<path>.md`, names a file of another skill of the same pack. A
    pack is one skill source, and Ravel keeps a `../` reference inside a source
-   working. The path resolves only in a skill of its own pack. Any other path
-   with a leading `../` fails, in both modes.
+   working. The path resolves only in a skill of its own pack, in the same
+   root as the referring skill. `skills/` and `craft/` are separate roots, so
+   on disk a sibling path from a craft skill reaches only another craft skill.
+   Any other path with a leading `../` fails, in both modes.
 5. A directed load that crosses a pack boundary has one more sentence. It sends
    the session to the launch prompt's rule for a missing kind skill.
 
@@ -487,18 +493,32 @@ disagree.
 #### Inputs
 
 The runner `skills/scripts/conformance.sh` keeps its current arguments and adds
-two:
+three:
 
 | Argument | Meaning |
 | --- | --- |
-| `--pack <dir>` | Adds an external pack. `<dir>` is its source directory, which holds `skills/` and `conformance/rules.tsv`. Repeat it for each pack |
-| `--alone` | Checks exactly one `--pack` without core. The runner then reads neither core's skills nor core's manifest |
+| `--pack <dir>` | Adds an external pack. `<dir>` is its source directory, which holds `skills/` or `craft/`, and `conformance/rules.tsv`. Repeat it for each pack |
+| `--general <dir>` | Names a general folder. Repeat it for each folder. The named folders replace the default set |
+| `--alone` | Checks exactly one `--pack` or `--general` folder without core. The runner then reads neither core's skills nor core's manifest |
 
-Without `--pack`, the runner checks core alone, as it does today. Core alone
-is the aggregate with no external pack, so a directed load in core that no core
-skill answers fails. With `--pack` and without `--alone`, it checks the
-aggregate of core and each named pack. `--skills` and `--rules` keep their
-meaning for core, and the runner refuses them with `--alone`.
+A run that reads core supplies the general folders, because core's kinds load
+their skills. Without `--general`, the shipped core comes with the shipped
+communication, process and engineering folders. A core that `--skills` names
+is a fixture, and it comes with the folders that `--general` names alone.
+The shipped folders would mix two skill sets with it.
+
+Without `--pack`, the runner checks the run of core: core and the general
+folders. A directed load in core that none of them answers fails.
+
+With `--pack` and without `--alone`, it checks the aggregate of the run of core and
+each named pack. The runner reads a `--pack` that is a general folder of the
+run once, as a general folder. So `check:packs` can name the communication
+and engineering folders as members. `--skills` and `--rules` keep their meaning
+for core, and the runner refuses them with `--alone`.
+
+The runner reads the craft directory of a general folder only. Each general
+skill is an entry point, as a kind is. Its own `SKILL.md` is the first file
+of its loaded path.
 
 An optional `conformance/removed-paraphrases.tsv` beside a pack's manifest
 lists the retired paraphrases of that pack's rules.
@@ -533,6 +553,16 @@ skills of its own pack.
 A pack alone therefore passes without core's content. It needs core only for
 the runner.
 
+A general folder alone also checks the entry half of each behavioural row
+that a general skill owns. The owner file is on the loaded path of that
+general skill.
+
+The run checks the Grove half only for the kinds that the folder ships. The
+run lists a row as not checked when its predicate can bind
+a kind of another folder. It counts such a row apart from the delivered rows.
+Only `static({a,b})` lists its kinds. So the run checks the whole Grove half
+of a row only when the row lists its kinds and the folder ships each of them.
+
 #### What the aggregate checks
 
 The aggregate is the union of the skills of core and of each supplied pack:
@@ -552,6 +582,9 @@ The aggregate is the union of the skills of core and of each supplied pack:
   supplied packs. The spine's `SKILL.md` states no row's phrase.
 - Each behavioural row is on the path of each kind that it binds, in any pack.
   `static(all)` binds every kind of the aggregate.
+- Each behavioural row that a general skill owns is on that general skill's
+  loaded path. A predicate of such a row that binds no kind fails, because
+  no Grove kind reaches the rule. It does not count as unbound.
 - The retired paraphrases of every pack are absent from every pack.
 
 The runner reads directories and runs no VCS command. The task that supplies a
@@ -614,7 +647,9 @@ states.
 The record names the five domain packs only. TestAnyware and PersonalSkills
 ship craft skills in formulae of their own, and their own `task check` is
 their check. The directory-only check of a source without a kind skill
-therefore leaves `check:packs`.
+therefore leaves `check:packs`. Each run of `check:packs` reads core, so the
+runner supplies the three general folders to it. The process folder is not a
+member, and every aggregate run of `check:packs` still checks it.
 
 A change that breaks a pack lands in one commit, which changes core and the
 pack together. The root check reads both in that commit. The separate
@@ -655,9 +690,17 @@ with the real research pack. Each control must be seen to fail:
 | Two packs ship skills of one name | Aggregate | A duplicate skill |
 | Two manifests hold one rule ID | Aggregate | A duplicate row |
 | A manifest row names an absent owner, or an owner in another pack | Alone and aggregate | An unshipped owner |
+| A Grove kind no longer loads a general skill that a row binds it to | Run of core | The row is off that kind's path |
+| A general skill's `SKILL.md` no longer reaches the owner of its row | General folder alone | The owner is off the general skill's loaded path |
+| A run of core lacks one of its general folders | Run of core | An unresolved load |
+| A general row's predicate binds no kind | Run of core | A general row that binds no kind. The same folder alone lists its Grove half as not checked |
+| A sibling path from a general skill names a kind skill of its folder | General folder alone | A missing file |
+
+The general controls use fixture general folders, because no row is in a
+shipped general folder yet.
 
 Two clean readings rule out a runner that always fails. The fixture aggregate
-passes, and core alone gives its earlier result.
+passes, and the run of core over the shipped skills passes.
 
 The fixture pack also proves the edge form and the external resource. These
 facts hold in its clean readings:
@@ -854,8 +897,8 @@ therefore serves the checkout proof and the working-copy proof.
 ## Test seams
 
 - **The runner.** `conformance.test.sh` proves each
-  [control](#controls-that-must-fail) with a fixture pack, and core alone keeps
-  its result.
+  [control](#controls-that-must-fail) with a fixture pack, and the run of core
+  over the shipped skills keeps its result.
 - **The pack.** `task check` passes from a clean checkout of the published
   ResearchSkills commit, with its committed public `GROVE_REPOSITORY`.
 - **Grove.** `bash scripts/check.sh` passes, with `task check:packs` over each
@@ -995,8 +1038,10 @@ applies it.
 - **A marketplace for the packs.** skill-marketplace-decision-k201 removed
   native distribution. homebrew-skill-delivery-k215 delivers Homebrew
   installation in its place.
-- **Checks of craft skills.** The methodology's conformance covers kind
-  directories. A pack's craft skills keep the checks of their own repository.
+- **Checks of other craft skills.** The methodology's conformance covers the
+  kind directories and the craft directories of the three general folders.
+  The craft skills of any other pack keep the checks of their own folder or
+  repository.
 - **The editorial family.** This contract kept it in the spine. Its move to
   WritingSkills follows `docs/specs/pack-membership.md`.
 - **A kind registry.** Neither executable reads a pack to admit a kind. The

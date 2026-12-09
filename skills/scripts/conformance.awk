@@ -4,9 +4,15 @@
 # `conformance.sh` writes one inventory and gives it to this program. Each line
 # of the inventory is one record, with tab-separated fields:
 #
-#   P  <pack> <label> <skills root> <manifest> <removed paraphrases or empty>
-#   S  <pack> <skill> <skill directory>
+#   P  <pack> <label> <shown path> <manifest> <removed paraphrases or empty>
+#      <`general` or `pack`>
+#   S  <pack> <skill> <skill directory> <`kind-dir` or `craft`>
 #   F  <pack> <skill> <path inside the skill> <absolute path>
+#
+# A skill of the class `craft` is a general skill. Only a general folder ships
+# one. A general skill is an entry point, as a kind is, and its loaded path
+# starts at its own `SKILL.md`. A skill named `grove-<kind>` is a kind only in
+# a kind directory.
 #
 # The program reads each markdown file, each manifest and each paraphrase list
 # itself, with `getline`. It runs no other process. It keeps to POSIX awk, so
@@ -19,7 +25,8 @@
 #
 # A file is named by its skill-qualified path, such as `grove/SKILL.md` or
 # `grove-planning/SKILL.md`. Rows of a manifest name owners and triggers at
-# the same grain.
+# the same grain. A loaded path is named by the full name of its entry skill,
+# such as `grove-planning` or `writing-documents`.
 
 BEGIN {
   FS = "\t"
@@ -28,6 +35,7 @@ BEGIN {
   npacks = 0
   nskills = 0
   nkinds = 0
+  ngenerals = 0
   nfiles = 0
   nduplicates = 0
 }
@@ -39,6 +47,7 @@ $1 == "P" {
   pack_root[$2] = $4
   pack_manifest[$2] = $5
   pack_paraphrases[$2] = $6
+  pack_general[$2] = ($7 == "general")
   next
 }
 
@@ -55,9 +64,14 @@ $1 == "S" {
   }
   skill_pack[$3] = $2
   skill_dir[$3] = $4
+  skill_root[$3] = parent_directory($4)
   nskills++
   skill_list[nskills] = $3
-  if ($3 ~ /^grove-./) {
+  if ($5 == "craft") {
+    skill_general[$3] = 1
+    ngenerals++
+    general_list[ngenerals] = $3
+  } else if ($3 ~ /^grove-./) {
     nkinds++
     kind_list[nkinds] = substr($3, 7)
   }
@@ -99,6 +113,13 @@ function note(message) {
 
 function detail(message) {
   if (verbose) printf "       %s\n", message
+}
+
+# parent_directory <path>: the path without its last component.
+function parent_directory(path) {
+  sub(/\/+$/, "", path)
+  sub(/\/[^\/]*$/, "", path)
+  return path
 }
 
 # ---------------------------------------------------------------------------
@@ -256,14 +277,18 @@ function prose(s) {
 #   sibling  `../<skill>/<path>.md`, a file of another skill in the same pack.
 #            A pack is one skill source, and a `../` path that stays inside
 #            the source works. It must resolve by rule 4 of "References between
-#            skills". No `.` or `..` segment follows the skill name.
+#            skills". No `.` or `..` segment follows the skill name. `skills/`
+#            and `craft/` are separate roots, so the other skill sits in the
+#            referring skill's own root.
 #   grammar  a filename template or a fragment, not a file: anything with `<`
 #            or `>`, and a bare extension or suffix such as `-a.md`.
 #   tree     an artifact of the grove working tree: a node file, the glossary,
 #            a leaf filename, or a path under `.grove/`.
 #   repo     a path into the repository under review, such as `docs/adr/x.md`.
 #            That repository decides whether it resolves. A concrete tree path
-#            such as `01-k7/_extract.md` also lands here.
+#            such as `01-k7/_extract.md` also lands here. So does the
+#            instruction file of a harness, `AGENTS.md` or `CLAUDE.md`, which a
+#            project keeps and no skill ships.
 #
 # Any other token that starts with `../` fits no class. It climbs out of the
 # skills directory, or it hides a climb behind a sibling's name. A token that
@@ -280,6 +305,7 @@ function classify(token) {
   if (token ~ /^[-.]/) return ""
   if (token ~ /^references\/.*\.md$/) return "skill"
   if (token ~ /\//) return "repo"
+  if (token == "AGENTS.md" || token == "CLAUDE.md") return "repo"
   if (token == "_BRIEF.md" || token == "CONTEXT.md" || token == "CONTEXT-MAP.md") return "tree"
   if (token ~ /^_[a-z0-9]+(-[a-z0-9]+)*\.md$/) return "tree"
   if (token ~ /^[0-9][0-9]+-.*-k[0-9]+\.md$/) return "tree"
@@ -338,16 +364,19 @@ function resolve(i, token,   s, n, k, loads, l) {
 
 # resolve_sibling <i> <token>: where a sibling path of file i resolves, by rule
 # 4. It returns the skill-qualified path of the resource when the pack of file
-# i ships that skill and the file exists. When another pack ships the skill,
-# it returns `foreign:` and the label of that pack. The path then reaches into
-# another skill source. It returns the empty string for a missing file. An
-# alone run has no other pack, so a sibling path into a skill that the pack
-# does not ship is a missing file there.
+# i ships that skill beside the skill of file i, and the file exists. When
+# another pack ships the skill, it returns `foreign:` and the label of that
+# pack. The path then reaches into another skill source. It returns the empty
+# string for a missing file. An alone run has no other pack, so a sibling path
+# into a skill that the pack does not ship is a missing file there. A skill of
+# the pack in the other root, `skills/` or `craft/`, is a missing file too: on
+# disk, the path does not reach it.
 function resolve_sibling(i, token,   r, s) {
   r = substr(token, 4)
   s = substr(r, 1, index(r, "/") - 1)
   if (!(s in skill_pack) || !(r in file_index)) return ""
   if (skill_pack[s] != file_pack[i]) return "foreign:" pack_label[skill_pack[s]]
+  if (skill_root[s] != skill_root[file_skill[i]]) return ""
   return r
 }
 
@@ -359,17 +388,18 @@ function resolve_sibling(i, token,   r, s) {
 # directed load to the loaded skill's `SKILL.md`, and each skill-relative path
 # and each sibling path to the file where it resolves. The spine is on the path
 # only because the kind loads it. In a pack alone, the path follows loads
-# inside the pack only.
+# inside the pack only. A general skill's loaded path is composed the same way,
+# from its own `SKILL.md`.
 #
 # This is the pointer graph that the corpus itself realises, read from the
 # shipped bytes. A path computed from a parallel table of what a session reads
 # drifts from the real one.
 
-function compose_path(kind,   queue, head, tail, id, i, k, n, loads, l, token, class, r) {
+function compose_path(entry,   queue, head, tail, id, i, k, n, loads, l, token, class, r) {
   head = 1
   tail = 0
-  id = "grove-" kind "/SKILL.md"
-  on_path[kind, id] = 1
+  id = entry "/SKILL.md"
+  on_path[entry, id] = 1
   queue[++tail] = id
   while (head <= tail) {
     id = queue[head++]
@@ -380,8 +410,8 @@ function compose_path(kind,   queue, head, tail, id, i, k, n, loads, l, token, c
       l = loads[k]
       if (!(l in skill_pack)) continue
       r = l "/SKILL.md"
-      if ((kind SUBSEP r) in on_path) continue
-      on_path[kind, r] = 1
+      if ((entry SUBSEP r) in on_path) continue
+      on_path[entry, r] = 1
       queue[++tail] = r
     }
     for (k = 1; k <= file_nrefs[i]; k++) {
@@ -395,13 +425,12 @@ function compose_path(kind,   queue, head, tail, id, i, k, n, loads, l, token, c
         continue
       }
       if (r == "" || r ~ /^(external|foreign):/) continue
-      if ((kind SUBSEP r) in on_path) continue
-      on_path[kind, r] = 1
+      if ((entry SUBSEP r) in on_path) continue
+      on_path[entry, r] = 1
       queue[++tail] = r
     }
   }
-  path_length[kind] = tail
-  detail("path     grove-" kind ": " tail " files")
+  detail("path     " entry ": " tail " files")
 }
 
 # ---------------------------------------------------------------------------
@@ -431,7 +460,7 @@ function check_file(i,   id, k, l, token, class, r) {
     if (class == "sibling") {
       r = resolve_sibling(i, token)
       if (r == "") {
-        fail("missing file: " id " names the sibling path `" token "`, which is not a file of a skill that " pack_label[file_pack[i]] " ships")
+        fail("missing file: " id " names the sibling path `" token "`, which is not a file of a skill that " pack_label[file_pack[i]] " ships beside " file_skill[i])
       } else if (r ~ /^foreign:/) {
         fail("foreign sibling: " id " names the sibling path `" token "`, which reaches a skill of " substr(r, 9) " — a path into another skill source is forbidden")
       } else {
@@ -537,14 +566,29 @@ function bound_kinds(load, out,   n, set, k, kind, names, wanted, m, j, trigger,
     }
     if (!found || trigger == "" || trigger !~ /\//) return -1
     for (k = 1; k <= nkinds; k++)
-      if ((kind_list[k] SUBSEP trigger) in on_path) out[++n] = kind_list[k]
+      if (("grove-" kind_list[k] SUBSEP trigger) in on_path) out[++n] = kind_list[k]
     return n
   }
   return -1
 }
 
+# every_kind_shipped <load>: whether the predicate lists its kinds, as
+# `static({a,b})` does, and the run ships each of them. Only then can an alone
+# run see every kind that the predicate binds.
+function every_kind_shipped(load,   set, names, m, j) {
+  if (load !~ /^static\(\{.*\}\)$/) return 0
+  set = substr(load, 9, length(load) - 10)
+  m = split(set, names, ",")
+  for (j = 1; j <= m; j++) {
+    gsub(/^[ \t]+|[ \t]+$/, "", names[j])
+    if (!(("grove-" names[j]) in skill_pack)) return 0
+    if (("grove-" names[j]) in skill_general) return 0
+  }
+  return 1
+}
+
 # check_row: the three assertions for one row of pack p's manifest.
-function check_row(p, rule, owner, class, load, phrase,   owners, n, k, o, s, shipped, needle, found, want, bound, nb, kind, ok) {
+function check_row(p, rule, owner, class, load, phrase,   owners, n, k, o, s, shipped, needle, found, want, bound, nb, kind, ok, general, unseen) {
   if (rule in row_pack) {
     fail("duplicate row: rule `" rule "` is in the manifest of " pack_label[row_pack[rule]] " and in the manifest of " pack_label[p])
   } else {
@@ -593,19 +637,49 @@ function check_row(p, rule, owner, class, load, phrase,   owners, n, k, o, s, sh
 
   # -- 1. Behavioural rules on the composed loaded path -----------------------
   if (class !~ /B/) return
+
+  # The entry half of a general row: a session that loads the general skill
+  # by its description reaches the rule.
+  general = 0
+  for (k = 1; k <= n; k++) {
+    s = owners[k]
+    sub(/\/.*/, "", s)
+    if (!(s in skill_general)) continue
+    general = 1
+    if ((s SUBSEP owners[k]) in on_path) {
+      entry_checks++
+    } else {
+      fail(rule ": " owners[k] " is not on the loaded path of the general skill " s ", which holds it — a session that loads the skill by its description never reaches the rule")
+    }
+  }
+
   nb = bound_kinds(load, bound)
   if (nb < 0) {
     fail(rule ": load predicate `" load "` is neither static(K) nor on(t) @ F")
     return
   }
+
+  # The Grove half of a general row. An alone run cannot see a kind of another
+  # folder, so the row is not checked unless the folder ships each bound kind.
+  # A run of core reads every folder that a kind can come from, so a general
+  # row that binds no kind there is a rule that no Grove kind reaches.
+  unseen = general && mode == "alone" && !every_kind_shipped(load)
+  if (unseen) {
+    grove_unchecked++
+    note("not checked: the Grove half of " rule ", whose predicate `" load "` can bind a kind that " pack_label[p] " does not ship")
+  }
   if (nb == 0) {
-    unbound_rows++
+    if (general && mode != "alone") {
+      fail(rule ": load predicate `" load "` binds no kind of the run — a general rule needs a Grove kind that reaches it, so it does not count as unbound")
+    } else if (!unseen) {
+      unbound_rows++
+    }
     return
   }
   for (k = 1; k <= nb; k++) {
     kind = bound[k]
     ok = 1
-    for (o = 1; o <= n; o++) if (!((kind SUBSEP owners[o]) in on_path)) ok = 0
+    for (o = 1; o <= n; o++) if (!(("grove-" kind SUBSEP owners[o]) in on_path)) ok = 0
     if (ok) {
       path_checks++
     } else {
@@ -657,13 +731,14 @@ function run(   i, k, p) {
   }
   for (k = 1; k <= npacks; k++) {
     p = pack_order[k]
-    printf "pack   %s %s\n", pack_label[p], pack_root[p]
+    printf "%s %s %s\n", (pack_general[p] ? "general" : "pack   "), pack_label[p], pack_root[p]
   }
 
   for (k = 1; k <= nduplicates; k++) fail(duplicate_message[k])
   for (i = 1; i <= nfiles; i++) read_file(i)
   for (i = 1; i <= nfiles; i++) check_file(i)
-  for (k = 1; k <= nkinds; k++) compose_path(kind_list[k])
+  for (k = 1; k <= nkinds; k++) compose_path("grove-" kind_list[k])
+  for (k = 1; k <= ngenerals; k++) compose_path(general_list[k])
   for (k = 1; k <= npacks; k++) check_manifest(pack_order[k])
   for (k = 1; k <= npacks; k++) check_paraphrases(pack_order[k])
 
@@ -672,6 +747,8 @@ function run(   i, k, p) {
   printf "rules  %d single-source checked, %d loaded-path checked\n", single_source_rows, path_checks
   printf "       %d with no pinned wording, %d bound to no shipped kind, %d delivered by ${prompt}\n", \
     unpinned_rows, unbound_rows, prompt_rows
+  printf "       %d general skill(s), %d entry-path checked, %d with the Grove half not checked\n", \
+    ngenerals, entry_checks, grove_unchecked
   if (mode == "alone")
     printf "       %d external edge(s) and %d external resource(s), which the aggregate resolves\n", \
       external_edges, external_resources

@@ -22,7 +22,7 @@ Parentheses carry four kinds of extra information, and nothing else:
    that the reader may use instead. Examples: "Use the staging key (the one that
    starts with `stg_`)." "Pass the host name (or the IP address) of the server."
 2. **An abbreviation** after the full name (see `short-form-after-full` in
-   `noun-clusters.md`).
+   `references/noun-clusters.md`).
 3. **A label or a pointer.** A label is an identifier or a step number. A pointer is a
    reference to another place. Examples: "(see section 3)", "(line 42 of
    `build.sh`)", "the two failing jobs (3 and 7)", "(1)". In Markdown, a list marker
@@ -45,7 +45,7 @@ After: The job retries before it fails. It retries only when the queue is not fu
 A hyphen joins words that act together as one unit. Without it, the reader may attach
 a word to the wrong neighbour. A "case insensitive match" can be a match that is
 insensitive, or an insensitive case. "Case-insensitive match" has one reading.
-`hyphen-unit` in `noun-clusters.md` covers the hyphen in a noun cluster. These are
+`hyphen-unit` in `references/noun-clusters.md` covers the hyphen in a noun cluster. These are
 the other jobs:
 
 1. **A modifier before a noun.** Join the words that describe the noun:
@@ -57,7 +57,7 @@ the other jobs:
 3. **A number that you write in words.** Join the two parts: "forty-two".
 4. **A verb that the field writes with a hyphen.** The field decides, as in
    "cherry-pick" and "force-push". Hyphenate only a verb that the field already
-   writes with a hyphen (see `no-coined-words` in `words.md`).
+   writes with a hyphen (see `no-coined-words` in `references/words.md`).
 
 Write an adverb that ends in "-ly" and the word after it as two words: "a newly
 created file". Leave a pair that is clear alone without a hyphen.
@@ -75,7 +75,7 @@ After: The retry logic is a best effort. It gives up after three tries.
 
 A semicolon joins two sentences into one long one, and writers often place it badly.
 Replace it with a full stop. When the second sentence gives a result or a reason, a
-connector shows the link (see `connect-sentences` in `sentences.md`).
+connector shows the link (see `connect-sentences` in `references/sentences.md`).
 
 ```text
 Before: The importer skips empty rows; it logs each skipped row at debug level.

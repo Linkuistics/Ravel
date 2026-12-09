@@ -24,9 +24,9 @@ gives the rules.
 
 > **Provenance.** This method combines evidence from four fields: program
 > comprehension, instruction, literate programming and developer
-> documentation. The pack's provenance file,
-> [`../../PROVENANCE.md`](../../PROVENANCE.md#writing-code-walkthroughs),
-> records the adopted sources and their limits.
+> documentation. The pack's
+> [provenance file](../../PROVENANCE.md#writing-code-walkthroughs) records the
+> adopted sources and their limits.
 
 ## Establish the authoring contract
 

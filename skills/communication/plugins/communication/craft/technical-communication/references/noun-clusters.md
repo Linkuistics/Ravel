@@ -47,7 +47,7 @@ An official name can be longer than three words. A product, a setting, a documen
 or a tool can have one. Keep the name as it is, and write it in full at its first
 use. At that point, give a short form of three words or fewer. When the reader
 cannot tell what the name means, say what it means. After that, use only the short form (see
-`synonym-rotation` in `words.md`).
+`synonym-rotation` in `references/words.md`).
 
 ```text
 The Regional Replica Lag Alert Rule (the lag rule, from here on) pages the
@@ -66,7 +66,7 @@ After: When the dead-letter queue fills, the retry manager pauses.
 ```
 
 An abbreviation that the whole field knows, such as "API", "URL" or "CPU", needs no
-definition. One that only a team knows is slang (see `no-slang` in `words.md`).
+definition. One that only a team knows is slang (see `no-slang` in `references/words.md`).
 
 ## hyphen-unit
 

@@ -36,9 +36,10 @@ build on top of it. By the time a review of finished work runs, other work
 already rests on the wrong direction.
 
 > The discipline below is adapted from the skill `doubt-driven-development` of
-> `addyosmani/agent-skills` (MIT). [`../../PROVENANCE.md`](../../PROVENANCE.md)
-> gives the source and the snapshot. Two other projects reached the rule "do not
-> bias the reviewer" independently: gstack and Superpowers. What transfers is
+> `addyosmani/agent-skills` (MIT). The pack's
+> [provenance file](../../PROVENANCE.md) gives the source and the snapshot.
+> Two other projects reached the rule "do not bias the reviewer"
+> independently: gstack and Superpowers. What transfers is
 > the *discipline*, not the tooling around the upstream skill.
 
 > **Measurements.** Every figure below comes from one workstream, which two
@@ -143,8 +144,8 @@ Grove owns review escalation only when both of these are true:
 A `.grove/` directory or an inherited Grove control variable is not enough.
 Outside that predicate, use the standalone process below unchanged.
 
-Inside it, Grove's `references/execute.md` owns the route of every review in
-the picked leaf. The rules here replace the in-session doubt cycles of the
+Inside it, the `grove` skill owns the route of every review in the picked
+leaf. The rules here replace the in-session doubt cycles of the
 standalone process:
 
 - **Routine checks stay in the session.** Checking a named requirement,
@@ -172,8 +173,8 @@ standalone process:
 
 **Grove owns the tree-level form of RECONCILE's rule on task statements, and
 that form applies without this skill.** Do not read it here. Follow the
-`grove` skill's own `references/decompose.md` and
-`references/integrate-review.md`, which state it canonically. RECONCILE adds
+`grove` skill's own procedures for decomposition and for the integration of a
+review, which state it canonically. RECONCILE adds
 only the same rule for the handoffs of a doubt cycle itself, which Grove does
 not cover. Outside a Grove mandate there is no leaf body to write, so nothing
 is lost in the other direction either.

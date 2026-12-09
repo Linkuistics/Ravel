@@ -245,5 +245,7 @@ became full stops.
 
 ## Pinned wording
 
-The conformance runner reads only the kind skills in `skills/`, so the
-folder's manifest has no row for this skill.
+The folder's manifest has no row for this skill. The conformance runner
+reads the skill as a general skill. It fails each path in the skill's files
+that does not resolve, and each directed load of a skill that the run does
+not ship.

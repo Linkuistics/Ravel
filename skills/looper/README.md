@@ -254,7 +254,7 @@ and lists the packs, the skills and the files. The awk program
 `conformance.awk` beside it does the checks.
 
 ```
-skills/scripts/conformance.sh          # core alone
+skills/scripts/conformance.sh          # the run of core
 skills/scripts/conformance.test.sh     # the controls over the runner
 ```
 
@@ -270,9 +270,10 @@ runs no VCS command.
 
 | Run | Arguments | What it checks |
 | --- | --- | --- |
-| Core alone | none | Core's skills against core's manifest. Core alone is the aggregate with no external pack |
+| Run of core | none | Core and the three general folders, against their manifests. It is the aggregate with no external pack |
 | Pack alone | `--pack <dir> --alone` | One pack against its own manifest, without core |
-| Aggregate | `--pack <dir>`, once for each pack | Core and each supplied pack together |
+| General folder alone | `--general <dir> --alone` | One general folder against its own manifest, without core, with its `craft/` skills as entry points |
+| Aggregate | `--pack <dir>`, once for each pack | The run of core and each supplied pack together |
 
 Three assertions hold in each run:
 

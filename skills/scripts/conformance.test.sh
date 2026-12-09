@@ -15,8 +15,10 @@
 # Each fixture ships the owner of each row in each manifest that its run reads.
 # A core fixture copies the spine and some kinds, and it reads a manifest of
 # only those rows of core's manifest whose owner skills it ships. The external
-# pack is a fixture too, never the real research pack. "Controls that must
-# fail" in `looper/docs/specs/external-pack-contract.md` lists the pack controls.
+# pack is a fixture too, never the real research pack, and so are the general
+# folders. A core fixture gets only the general folders that `--general`
+# names. "Controls that must fail" in
+# `looper/docs/specs/external-pack-contract.md` lists the pack controls.
 #
 # Dependency-free bash: a scratch directory per case, no network, no package
 # manager, nothing written outside the temporary tree.
@@ -184,10 +186,13 @@ replace_text() {
   mv "$1.tmp" "$1"
 }
 
-# -- Core alone, over the shipped plugin -------------------------------------
+# -- The run of core, over the shipped skills ---------------------------------
 
 run
-assert_clean "core alone reads clean over the shipped plugin"
+assert_clean "the run of core reads clean over the shipped skills"
+for folder in communication process engineering; do
+  assert_output "general ${folder} " "the run of core supplies the shipped ${folder} folder"
+done
 
 # -- The clean readings of a spine-only fixture ------------------------------
 
@@ -209,6 +214,17 @@ root="$(new_skill_set leaf-position-reference)"
 expect_clean "${root}" "leaf positions: the fixture reads clean"
 printf '\nRead `100-impl--extract-k101.md`.\n' >>"${root}/grove/SKILL.md"
 expect_clean "${root}" "leaf positions may use more than two digits"
+
+root="$(new_skill_set instruction-file-reference)"
+expect_clean "${root}" "instruction files: the fixture reads clean"
+printf '\nA project keeps its rules in `AGENTS.md` or `CLAUDE.md`.\n' >>"${root}/grove/SKILL.md"
+run_core "${root}" --verbose
+assert_clean "a harness's instruction file is a reference into the project"
+assert_output 'ref repo grove/SKILL.md -> AGENTS.md' \
+  "the instruction file AGENTS.md is in the repo class"
+replace_text "${root}/grove/SKILL.md" '`AGENTS.md`' '`AGENT.md`'
+expect_dirty "${root}" 'missing file: grove/SKILL.md names `AGENT.md`' \
+  "a name beside an instruction file's is still a skill-relative path"
 
 # -- Assertion 3: a named path that does not exist ---------------------------
 
@@ -530,8 +546,8 @@ assert_dirty 'load predicate `static(22)` is neither' "the dropped kind count st
 
 # -- The forms of a directed load --------------------------------------------
 #
-# Core alone is the aggregate of core only, so a directed load of a skill that
-# core does not ship fails. Each case shows that one form gives an edge, or
+# A core fixture without a general folder is the aggregate of core only, so a
+# directed load of a skill that core does not ship fails. Each case shows that one form gives an edge, or
 # that one form gives none until its mutation.
 
 root="$(new_skill_set load-across-lines)"
@@ -891,6 +907,224 @@ run_core "${root}" --pack "${pack}"
 assert_dirty 'sibling path `../grove/references/execute.md`' \
   "a sibling path into a skill of another pack is caught where that skill exists"
 
+# ---------------------------------------------------------------------------
+# General folders
+# ---------------------------------------------------------------------------
+#
+# `docs/adr/skills-are-layered-by-subject.md`, "Checks", states the rule. No
+# row has moved into a general folder yet, so these controls use fixture
+# general folders. A fixture core gets only the general folders that
+# `--general` names.
+#
+# The fixture core is the spine with the real `grove-planning`. The planning
+# kind loads `fixture-asking`, and the spine loads `fixture-records` under a
+# condition and `fixture-practice` always. Each of the three general folders
+# holds one of those skills under `craft/`:
+#
+#   asking    `fixture-asking`, whose `SKILL.md` names the owner file of its
+#             rows, and the kind `grove-ask` that loads it
+#   records   `fixture-records`, with no kind directory, as the process folder
+#   practice  `fixture-practice`, whose row binds every kind
+#
+# The asking folder has two rows. One binds only its own kind, so its alone
+# run checks the whole Grove half. The other also binds `planning`, which
+# the folder does not ship, so its alone run reports that half as not checked.
+
+# write_general <source> <manifest rows>: an empty general folder with a
+# manifest that holds the rows.
+write_general() {
+  mkdir -p "$1/craft" "$1/conformance"
+  printf '%s\n' "# A fixture general folder of the conformance controls." "$2" >"$1/conformance/rules.tsv"
+}
+
+# new_general_fixture <name>: a core fixture and three general folders beside
+# it. Prints the fixture directory, which holds `core/`, `asking/`,
+# `records/` and `practice/`.
+new_general_fixture() {
+  local fixture="${scratch}/$1" root
+  root="$(new_skill_set "$1")"
+  add_kind "${root}" planning
+  printf '\nBefore you ask a person to decide, load the `fixture-asking` skill.\n' \
+    >>"${root}/grove-planning/SKILL.md"
+  printf '\nWhen considering a fixture record, load the `fixture-records` skill.\n\nAt your first step of work, load the `fixture-practice` skill.\n' \
+    >>"${root}/grove/SKILL.md"
+
+  write_general "${fixture}/asking" "$(printf '%s\n' \
+    "$(printf 'fixture-asking-states-the-cost\tfixture-asking/references/rules.md\tB\tstatic({ask})\tA fixture request states what the problem costs')" \
+    "$(printf 'fixture-asking-names-the-trade-off\tfixture-asking/references/rules.md\tB\tstatic({planning,ask})\tA fixture request names the trade-off it wants input on')")"
+  mkdir -p "${fixture}/asking/craft/fixture-asking/references" "${fixture}/asking/skills/grove-ask"
+  cat >"${fixture}/asking/craft/fixture-asking/SKILL.md" <<'EOF'
+---
+name: fixture-asking
+description: Ask a fixture person to decide. Use before you ask a person to decide.
+---
+
+# fixture-asking
+
+Before you ask, read `references/rules.md`.
+EOF
+  cat >"${fixture}/asking/craft/fixture-asking/references/rules.md" <<'EOF'
+# The rules for a request
+
+A fixture request states what the problem costs. A fixture request names the
+trade-off it wants input on.
+EOF
+  cat >"${fixture}/asking/skills/grove-ask/SKILL.md" <<'EOF'
+---
+name: grove-ask
+description: A fixture kind of the conformance controls, in a general folder.
+---
+
+# ask
+
+**Load the `grove` skill now.** Then load the `fixture-asking` skill.
+EOF
+
+  write_general "${fixture}/records" \
+    "$(printf 'fixture-record-names-its-decision\tfixture-records/SKILL.md\tB\ton(considering a fixture record) @ grove/SKILL.md\tA fixture record names its decision in its title')"
+  mkdir -p "${fixture}/records/craft/fixture-records"
+  cat >"${fixture}/records/craft/fixture-records/SKILL.md" <<'EOF'
+---
+name: fixture-records
+description: Keep a fixture record. Use when you consider a fixture record.
+---
+
+# fixture-records
+
+A fixture record names its decision in its title.
+EOF
+
+  write_general "${fixture}/practice" \
+    "$(printf 'fixture-practice-runs-the-task-file\tfixture-practice/SKILL.md\tB\tstatic(all)\tA fixture practice runs through the fixture task file')"
+  mkdir -p "${fixture}/practice/craft/fixture-practice"
+  cat >"${fixture}/practice/craft/fixture-practice/SKILL.md" <<'EOF'
+---
+name: fixture-practice
+description: Run fixture work through its task file. Use at your first step of work.
+---
+
+# fixture-practice
+
+A fixture practice runs through the fixture task file.
+EOF
+  printf '%s\n' "${fixture}"
+}
+
+# run_general_core <fixture> <argument>...: the run of core over the fixture
+# core and its three general folders.
+run_general_core() {
+  local fixture="$1"
+  shift
+  run_core "${fixture}/core" --general "${fixture}/asking" --general "${fixture}/records" \
+    --general "${fixture}/practice" "$@"
+}
+
+# run_general_alone <fixture> <folder>: one fixture general folder alone.
+run_general_alone() { run --general "$1/$2" --alone; }
+
+# -- The clean readings of the general folders -------------------------------
+
+fixture="$(new_general_fixture general-clean)"
+run_general_core "${fixture}" --verbose
+assert_clean "the run of core with three general folders reads clean"
+assert_output 'path     fixture-asking: 2 files' \
+  "a general skill's loaded path starts at its own SKILL.md"
+assert_output '3 general skill(s), 4 entry-path checked, 0 with the Grove half not checked' \
+  "the run of core checks the entry half of each general row"
+run_general_alone "${fixture}" asking
+assert_clean "the asking folder alone reads clean"
+assert_output 'not checked: the Grove half of fixture-asking-names-the-trade-off' \
+  "alone, a row that binds a kind of another folder has its Grove half not checked"
+if printf '%s\n' "${out}" | command grep -qF 'not checked: the Grove half of fixture-asking-states-the-cost'; then
+  bad "alone, a row whose kinds the folder ships has its Grove half checked"
+else
+  ok "alone, a row whose kinds the folder ships has its Grove half checked"
+fi
+assert_output '1 general skill(s), 2 entry-path checked, 1 with the Grove half not checked' \
+  "alone, a row whose Grove half is not checked is counted apart"
+run_general_alone "${fixture}" records
+assert_clean "a general folder without a kind directory reads clean alone"
+assert_output 'not checked: the Grove half of fixture-record-names-its-decision' \
+  "alone, a row that a trigger binds has its Grove half not checked"
+
+# -- Controls that must fail --------------------------------------------------
+
+fixture="$(new_general_fixture general-kind-without-load)"
+run_general_core "${fixture}"
+assert_clean "kind without general load: the run of core reads clean"
+drop_lines "${fixture}/core/grove-planning/SKILL.md" 'load the `fixture-asking` skill'
+run_general_core "${fixture}"
+assert_dirty "fixture-asking-names-the-trade-off: fixture-asking/references/rules.md is not on grove-planning's composed loaded path" \
+  "a Grove skill without its directed load of a general skill fails the run of core"
+
+fixture="$(new_general_fixture general-entry-unreached)"
+run_general_alone "${fixture}" asking
+assert_clean "entry half: the asking folder alone reads clean"
+drop_lines "${fixture}/asking/craft/fixture-asking/SKILL.md" 'references/rules.md'
+run_general_alone "${fixture}" asking
+assert_dirty "fixture-asking-states-the-cost: fixture-asking/references/rules.md is not on the loaded path of the general skill fixture-asking" \
+  "a general skill whose SKILL.md no longer reaches a rule's owner fails its alone run"
+
+fixture="$(new_general_fixture general-folder-missing)"
+run_general_core "${fixture}"
+assert_clean "missing general folder: the run of core reads clean"
+run_core "${fixture}/core" --general "${fixture}/asking" --general "${fixture}/records"
+assert_dirty 'unresolved load: grove/SKILL.md loads `fixture-practice`, which no supplied pack ships' \
+  "a run of core without one of the general folders fails on the unanswered load"
+
+fixture="$(new_general_fixture general-row-binds-no-kind)"
+run_general_core "${fixture}"
+assert_clean "row that binds no kind: the run of core reads clean"
+replace_text "${fixture}/records/conformance/rules.tsv" '@ grove/SKILL.md' '@ grove/references/absent-trigger.md'
+run_general_core "${fixture}"
+assert_dirty 'fixture-record-names-its-decision: load predicate `on(considering a fixture record) @ grove/references/absent-trigger.md` binds no kind of the run' \
+  "a general row whose predicate binds no kind fails the run of core"
+run_general_alone "${fixture}" records
+assert_clean "alone, the same row reads clean"
+assert_output 'not checked: the Grove half of fixture-record-names-its-decision' \
+  "alone, the same row has its Grove half not checked"
+
+# -- A general folder named twice is read once --------------------------------
+#
+# The pack record names communication and engineering, so `check-packs.sh`
+# names a general folder with --pack. A copy of the folder at another path is
+# a second folder, and its skills are duplicates.
+
+fixture="$(new_general_fixture general-named-twice)"
+run_general_core "${fixture}" --pack "${fixture}/asking"
+assert_clean "a --pack that is a general folder of the run is read once"
+cp -R "${fixture}/asking" "${fixture}/asking-copy"
+run_general_core "${fixture}" --general "${fixture}/asking-copy"
+assert_dirty 'duplicate skill: `fixture-asking` is shipped by asking' \
+  "a copy of a general folder at another path is a duplicate"
+
+# -- Only a general folder has its craft directory read -----------------------
+
+fixture="$(new_general_fixture general-craft-of-a-pack)"
+run_core "${fixture}/core" --general "${fixture}/asking" --general "${fixture}/records" \
+  --pack "${fixture}/practice"
+assert_dirty 'unresolved load: grove/SKILL.md loads `fixture-practice`' \
+  "the craft directory of a folder that is not general is not read"
+
+# -- A sibling path stays in its own root --------------------------------------
+#
+# `skills/` and `craft/` are separate roots. A sibling path from a general
+# skill reaches another general skill. The same path into a kind skill of the
+# folder does not resolve on disk.
+
+fixture="$(new_general_fixture general-sibling)"
+mkdir -p "${fixture}/asking/craft/fixture-helper"
+printf -- '---\nname: fixture-helper\ndescription: A fixture helper.\n---\n\n# fixture-helper\n' \
+  >"${fixture}/asking/craft/fixture-helper/SKILL.md"
+printf '\nThe helper is `../fixture-helper/SKILL.md`.\n' \
+  >>"${fixture}/asking/craft/fixture-asking/SKILL.md"
+run_general_alone "${fixture}" asking
+assert_clean "a sibling path into another general skill resolves"
+replace_text "${fixture}/asking/craft/fixture-asking/SKILL.md" '`../fixture-helper/SKILL.md`' '`../grove-ask/SKILL.md`'
+run_general_alone "${fixture}" asking
+assert_dirty 'missing file: fixture-asking/SKILL.md names the sibling path `../grove-ask/SKILL.md`' \
+  "a sibling path from a general skill into the kind directory is caught"
+
 # -- Usage --------------------------------------------------------------------
 
 run --alone
@@ -900,6 +1134,12 @@ run --pack "${fixture}/pack" --pack "${fixture}/pack" --alone
 assert_usage "--alone with two packs is refused"
 run --pack "${fixture}/pack" --alone --skills "${fixture}/core"
 assert_usage "--alone with core's --skills is refused"
+run --pack "${fixture}/pack" --general "${fixture}/pack" --alone
+assert_usage "--alone with a pack and a general folder is refused"
+mkdir -p "${scratch}/usage-empty/conformance"
+printf '# No rows.\n' >"${scratch}/usage-empty/conformance/rules.tsv"
+run --general "${scratch}/usage-empty"
+assert_usage "a general folder without skills/ or craft/ is refused"
 rm "${fixture}/pack/conformance/rules.tsv"
 run --pack "${fixture}/pack"
 assert_usage "a pack without a manifest is refused"

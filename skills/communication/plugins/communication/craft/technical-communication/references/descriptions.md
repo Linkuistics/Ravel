@@ -12,8 +12,8 @@ descriptions:
 - An explanation of why a design decision stands.
 - An explanation of how a system works and what parts it has.
 
-The rules for any sentence (`sentences.md`) also apply here. A text that tells the
-reader to act is a procedure, and `procedures.md` governs it.
+The rules for any sentence (`references/sentences.md`) also apply here. A text that tells the
+reader to act is a procedure, and `references/procedures.md` governs it.
 
 | Identifier | Level | Idea |
 |---|---|---|

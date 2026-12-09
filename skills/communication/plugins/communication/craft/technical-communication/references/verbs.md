@@ -89,7 +89,7 @@ Active: The release bot merged the branch.
 ```
 
 Use a participle that readers know as an adjective. An invented one is a coined word
-(see `no-coined-words` in `words.md`). The checker flags "is closed" by word shape
+(see `no-coined-words` in `references/words.md`). The checker flags "is closed" by word shape
 even when it is a condition. When you judge the sentence to be a condition, accept
 that false alarm.
 
@@ -178,7 +178,7 @@ After: The service restarts when the health check fails.
 
 When a word names the thing and not the action, the noun is correct. "A commit" is
 a thing. A verb that the field does not use is not a better choice than the noun
-(see `domain-verbs` in `words.md`).
+(see `domain-verbs` in `references/words.md`).
 
 ## nominalisation
 
@@ -204,7 +204,7 @@ After: Start a worker. Then report the numbers.
 The checker finds a short list of soft phrasal verbs and reports `phrasal-verb` at
 the hard level. Some phrasal verbs are not soft. A field can name an action with
 one, such as "roll back" or "log in", and no single verb is as clear. Such a verb
-passes the tests of `domain-verbs` in `words.md`. When one verb says the same
+passes the tests of `domain-verbs` in `references/words.md`. When one verb says the same
 thing as one of the other phrasal verbs, use that verb.
 
 ## Coverage

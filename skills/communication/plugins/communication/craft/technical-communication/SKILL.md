@@ -151,17 +151,17 @@ cannot tell whether a plain statement came first. Judge each by reading.
 | `rewrite-not-swap`, `literal-sense`, `consistent-wording`, `keep-that`, `with-one-meaning`, `clear-pronoun`, `false-friend`, `no-latin-abbreviation`, `neutral-people`, `possessive-care`, `positive-instruction` | `references/practices.md` |
 | `decision-request` | `references/decision-requests.md` |
 
-Read a reference file when the task needs it. Read `procedures.md` for steps,
-`descriptions.md` for explanations, and `sentences.md` for lists, articles and
-sentence form. Read `words.md` to choose a word. Read `noun-clusters.md` for a long
-run of nouns, and `verbs.md` for tenses and voice. Each file restates the rules of
+Read a reference file when the task needs it. Read `references/procedures.md` for steps,
+`references/descriptions.md` for explanations, and `references/sentences.md` for lists, articles and
+sentence form. Read `references/words.md` to choose a word. Read `references/noun-clusters.md` for a long
+run of nouns, and `references/verbs.md` for tenses and voice. Each file restates the rules of
 one section of the standard, and it names that section by its number.
 
-Read `safety.md` before you write a warning. Read it also before you write a text
+Read `references/safety.md` before you write a warning. Read it also before you write a text
 that proposes or reports a step that deletes, overwrites or publishes. Read
-`punctuation.md` for hyphens, parentheses and word counts. Read `practices.md` when a
+`references/punctuation.md` for hyphens, parentheses and word counts. Read `references/practices.md` when a
 word swap fails or a sentence has two readings. Read it also before you write
-instructions for a model. Read `decision-requests.md` before you ask the human to
+instructions for a model. Read `references/decision-requests.md` before you ask the human to
 choose between options.
 
 ## Markers

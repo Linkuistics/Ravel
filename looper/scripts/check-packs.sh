@@ -17,6 +17,12 @@
 # rules manifest, so every member goes to the runner. A source with no kind
 # skill and no manifest is not a member, and the runner refuses it.
 #
+# Each run reads core, so the runner supplies the three general folders,
+# communication, process and engineering, to each aggregate. A member that is
+# a general folder is read once, as a general folder, and its alone run reads
+# its craft skills too. The process folder is not a member, and each aggregate
+# still checks it.
+#
 # A key outside the source-ID grammar fails, and so does a member whose
 # directory does not exist. A missing, malformed or empty record fails.
 #

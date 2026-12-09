@@ -153,9 +153,10 @@ check needs no checkout and no network.
   `scripts/doubt-composition.test.sh` runs the controls. For each assertion,
   a mutated copy of the skill and a mutated copy of Grove's file must each
   fail that assertion alone.
-- `task check:conformance` checks the pack alone, then the aggregate of
-  Grove's core and this pack. Conformance covers only the kind skills in
-  `skills/`. It does not read `craft/`.
+- `task check:conformance` checks the folder alone, then the run of Grove's
+  core. This folder is a general folder, so conformance reads the kind skills
+  in `skills/` and the general skills in `craft/`. The run of core supplies
+  the communication, process and engineering folders.
 
 `check:doubt` is the check of the craft skills. The root task
 `check:pack-form` of the Ravel repository checks that every skill of the pack

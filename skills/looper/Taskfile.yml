@@ -5,7 +5,8 @@ version: '3'
 # core checks.
 #
 # Core needs no --pack. The runner reads core by default, so a run without a
-# pack checks core alone, which is the aggregate of core only. The controls of
+# pack checks the run of core: core and the communication, process and
+# engineering folders, whose general skills core's kinds load. The controls of
 # the shared runner copy core's skills into their fixtures, so this folder's
 # check runs them too.
 
@@ -16,7 +17,7 @@ vars:
 
 tasks:
   check:conformance:
-    desc: Check Grove's core skills, which is the aggregate of core only
+    desc: Check Grove's core skills with the three general folders that they load
     cmds:
       - bash '{{.SCRIPTS}}/conformance.sh'
 

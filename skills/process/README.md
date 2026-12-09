@@ -30,9 +30,11 @@ the checks call, from `skills/mise.toml`:
 task check
 ```
 
-The check tests that the craft directory exists and that the manifest holds
-no row. The conformance runner reads only a pack that holds `skills/`, so it
-does not read this pack yet.
+The check runs the shared conformance runner `skills/scripts/conformance.sh`
+over this folder alone, then the run of Grove's core. This folder is a
+general folder, so the runner reads each skill under `craft/` as an entry
+point. The run of core supplies it with the communication and engineering
+folders.
 
 ## Licence
 

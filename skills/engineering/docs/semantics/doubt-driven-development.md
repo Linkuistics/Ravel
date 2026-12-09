@@ -50,9 +50,12 @@ that the owner approved" states them.
   section "Changes before this cleanup" gives the snapshot's rule. Then
   `doubt-driven-k90` converted the files and cleaned them up, and
   `doubt-driven-k152` integrated its review.
-- **Dependencies.** The skill names Grove's `grove` skill, with its
-  `references/execute.md`, `references/decompose.md` and
-  `references/integrate-review.md`, and the command `grove-llm leaf-add`. It
+- **Dependencies.** The skill names Grove's `grove` skill and the command
+  `grove-llm leaf-add`. It names the `grove` skill's procedures for the route
+  of a review, for decomposition and for the integration of a review. The skill
+  names those procedures in words, not by path. The conformance runner reads
+  the skill as a general skill, and a path of another skill does not resolve
+  from it. `general-skill-conformance-k184` made that change. It
   names `/code-review` and the skills `requesting-code-review`,
   `receiving-code-review`, `test-driven-development` and
   `systematic-debugging`. `references/harness-spawns.md` names Claude Code,
@@ -162,7 +165,7 @@ session adopted that mandate by running Grove's Bootstrap. A `.grove/`
 directory or an inherited control variable is not enough. Outside that
 predicate, the agent uses the standalone process unchanged.
 
-Inside it, Grove's `references/execute.md` owns the route of every review:
+Inside it, the `grove` skill owns the route of every review:
 
 - Routine checks stay in the session, with no per-leaf quota. Examples are a
   check of a named requirement, a comparison with the contract and a check of
@@ -183,9 +186,9 @@ Inside it, Grove's `references/execute.md` owns the route of every review:
   boundary. It retires the producer, and then it commits the artifact, the new
   leaf and the retirement together, under the producer's handle. It ends the
   session as the prompt directs.
-- It follows Grove's `references/decompose.md` and
-  `references/integrate-review.md` for the tree-level form of the rule on
-  task statements.
+- It follows the `grove` skill's procedures for decomposition and for the
+  integration of a review, for the tree-level form of the rule on task
+  statements.
 
 ## What the skill forbids
 

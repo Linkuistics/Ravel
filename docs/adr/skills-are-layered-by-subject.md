@@ -150,10 +150,9 @@ reach every session unasked.
 
 ## Checks
 
-The conformance runner reads only the kind directories today. The application
-of the review extends it to the general skills of the communication, process
-and engineering folders. The rows of the moved rules then move into the
-manifests of those folders. There are 51 rows for communication, 18 for
+The conformance runner reads the kind directories and the general skills of
+the communication, process and engineering folders. The rows of the moved
+rules move into the manifests of those folders. There are 51 rows for communication, 18 for
 process and 10 for engineering. One new row of the engineering folder pins
 the sentence that states what binds without `machine-environment`. The rows
 of the writing stages that quote the old places change their wording.

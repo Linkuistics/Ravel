@@ -4,7 +4,7 @@ This file restates section 4 of Part 1 of ASD-STE100 (rules 4.1 to 4.5). ASD-STE
 is the standard of controlled English that this skill takes as its model.
 
 This file holds the rules for any sentence, in a procedure or in a description.
-`procedures.md` and `descriptions.md` add the rules for each type.
+`references/procedures.md` and `references/descriptions.md` add the rules for each type.
 
 | Identifier | Level | Idea |
 |---|---|---|
@@ -156,7 +156,7 @@ each item says, and how you mark the list.
 - A list holds one type of text: all instructions or all descriptions.
 - In text for a model, each item of a list of instructions says what to do. A
   prohibition that must stay follows the positive action in its own item (see
-  `positive-instruction` in `practices.md`).
+  `positive-instruction` in `references/practices.md`).
 - In text for a person, a list of prohibitions starts each item with "Do not". A
   single "Do not" in the lead-in is easy to miss.
 

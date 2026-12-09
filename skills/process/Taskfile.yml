@@ -2,31 +2,30 @@ version: '3'
 
 # The process pack's checks.
 #
-# The folder holds no skill yet, and the conformance runner
-# `skills/scripts/conformance.sh` reads only a pack that holds `skills/`. So
-# the check states the shape of the empty folder: the craft directory exists,
-# and the manifest holds no row. The runner checks the folder when it reads
-# general skills, and that check then replaces this one.
+# The conformance runner and Grove's core skills are in this repository. The
+# runner is the shared tool `skills/scripts/conformance.sh`, and core is the
+# skill folder `skills/looper`. So each check reads the core of the same
+# working tree, and it needs no checkout and no network.
+#
+# This folder is a general folder, so the runner reads its `craft/` skills.
+# `docs/adr/skills-are-layered-by-subject.md`, "Checks", states what the alone
+# run and the run of core check. The second command is the run of core,
+# which supplies all three general folders, this one included.
 
 set: [errexit, nounset, pipefail]
 
 vars:
+  RUNNER: '{{.ROOT_DIR}}/../scripts/conformance.sh'
   PACK: plugins/process
 
 tasks:
-  check:layout:
-    desc: Check that the craft directory exists and that the manifest holds no row
+  check:conformance:
+    desc: Check the general folder alone, then the run of Grove's core, which reads the three general folders
     cmds:
-      - test -d '{{.ROOT_DIR}}/{{.PACK}}/craft'
-      - |
-        rows="$(awk '!/^#/ && NF' '{{.ROOT_DIR}}/{{.PACK}}/conformance/rules.tsv')"
-        if [ -n "$rows" ]; then
-          echo "the manifest of the process pack holds a row, so it needs the conformance runner:" >&2
-          echo "$rows" >&2
-          exit 1
-        fi
+      - bash '{{.RUNNER}}' --general '{{.PACK}}' --alone
+      - bash '{{.RUNNER}}'
 
   check:
     desc: Run every check of the pack
     cmds:
-      - task: check:layout
+      - task: check:conformance
