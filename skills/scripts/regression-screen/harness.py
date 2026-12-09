@@ -79,8 +79,14 @@ ENGINEERING_SNAPSHOT = "9d1911bf18f4e1abcf52b94b72e7ff2753cdff85"
 # variant takes the parts of the skill form from this commit.
 PACK_FORM_COMMIT = "f854ecfe3fd71e7ad3e8c4eae4fb200338d87ff9"
 # The commit that put Grove's core skills into skills/looper (looper-skills-k58),
-# before any review. Both guided variants of the draft stage carry this spine.
-SPINE_COMMIT = "f8ca3a1d12d1512ad4d3a3fb4f839763f262a9b5"
+# before any review. The first run, screen-run-k70, carried this spine. A run
+# record that names no spine of its own names this one.
+FIRST_SPINE_COMMIT = "f8ca3a1d12d1512ad4d3a3fb4f839763f262a9b5"
+# The spine of each later run (screen-rerun-k190). It follows
+# documents-and-figures-k186 and engineering-skills-k188, so it no longer holds
+# the rules that moved into the general skills below. Both guided variants of
+# the draft stage carry this spine.
+SPINE_COMMIT = "bf071d57971008ade28639907ecb765f04a44c82"
 
 
 @dataclass(frozen=True)
@@ -157,9 +163,40 @@ SKILLS = {
 }
 SPINE = ("looper:grove", "skills/looper/plugins/looper/skills/grove")
 
+# The general skills that the draft stage loads, directly or through the spine
+# and the skills that it loads (screen-rerun-k190). No variant screens them, so
+# both guided variants take each one from the simplified commit, and a run
+# refuses copies that differ. They are not part of the freeze, so they take the
+# namespace of their folder. The spine only mentions
+# `doubt-driven-development`, and two of these skills cite
+# `technical-communication` with a fallback, so the runner supplies neither.
+ENGINEERING_CRAFT = "skills/engineering/plugins/engineering/craft"
+PROCESS_CRAFT = "skills/process/plugins/process/craft"
+GENERAL = {
+    **{
+        f"communication:{name}": f"{COMMUNICATION}/craft/{name}"
+        for name in ("asking-a-person-to-decide", "communicating-clearly", "drawing-figures", "writing-documents")
+    },
+    **{
+        f"engineering:{name}": f"{ENGINEERING_CRAFT}/{name}"
+        for name in (
+            "checking-a-repository-wide-claim",
+            "maintaining-a-taskfile",
+            "supervising-delegated-work",
+            "taking-a-measurement",
+        )
+    },
+    **{
+        f"process:{name}": f"{PROCESS_CRAFT}/{name}"
+        for name in ("keeping-the-glossary", "recording-decisions", "writing-specs")
+    },
+}
+# The skills that both guided variants carry with the same bytes.
+SHARED = (SPINE[0], *GENERAL)
+
 # The skills that a screened skill loads by name. They are available skills of
 # its guided variants.
-DEPENDENCIES = {"writing:grove-draft": ("looper:grove", "writing:editorial-family")}
+DEPENDENCIES = {"writing:grove-draft": ("looper:grove", "writing:editorial-family", *sorted(GENERAL))}
 
 # The route arguments of each harness, after Ravel's own options. Each harness
 # writes and runs commands without a question, so that a session can run its
@@ -343,6 +380,8 @@ def build_original(root: Path, skill: Skill, destination: Path) -> None:
 def build_skill(root: Path, identifier: str, variant: str, simplified: str, destination: Path) -> None:
     if identifier == SPINE[0]:
         extract(root, SPINE_COMMIT, SPINE[1], destination)
+    elif identifier in GENERAL:
+        extract(root, simplified, GENERAL[identifier], destination)
     elif variant == "original":
         build_original(root, SKILLS[identifier], destination)
     else:
@@ -375,9 +414,9 @@ def build_variants(root: Path, skills: set[str], simplified: str, store: Path) -
             destination = store / variant / namespace / name
             build_skill(root, identifier, variant, simplified, destination)
             digests[variant][identifier] = tree_digest(destination)
-    spine = {digests[v].get(SPINE[0]) for v in digests if SPINE[0] in digests[v]}
-    if len(spine) > 1:
-        raise HarnessError("the Grove spine differs between the guided variants")
+    for identifier in SHARED:
+        if len({digests[v].get(identifier) for v in digests if identifier in digests[v]}) > 1:
+            raise HarnessError(f"{identifier} differs between the guided variants")
     return digests
 
 
@@ -1154,6 +1193,24 @@ REPORT_LIMITS = """## Limitations
   session whose own evidence names one of them.
 """
 
+# The limitation of a run whose spine follows the rule move (screen-rerun-k190).
+MOVED_RULES_LIMIT = """\
+- The spine of this run no longer holds the rules that moved into the general
+  skills. The original text of `writing:grove-draft` and of
+  `writing:editorial-family` still names `DOCUMENT-CONTRACT-FORMAT.md`, and
+  the original draft stage names the section "Teaching the reader" of
+  `references/execute.md`. Neither exists in this spine. Their rules are in
+  `communication:writing-documents`, which the original variant reaches only
+  through the spine's direction to load it for a document contract. The
+  simplified text loads it by name.
+- The original `writing:editorial-family` leaves out one moved rule: the
+  copy-edit stage sends missing teaching back to the draft stage. The old
+  spine held it, and the simplified `writing:editorial-family` holds it now.
+  It binds the copy-edit stage, which no task runs.
+- This spine holds none of the moved rules. So no variant gets a moved rule
+  twice, once from the spine and once from a general skill.
+"""
+
 
 def write_report(report: Path) -> dict[str, Any]:
     summary = summarise(report)
@@ -1165,10 +1222,18 @@ def write_report(report: Path) -> dict[str, Any]:
     lines.append(
         f"- The original text: `{WRITING_SNAPSHOT[:8]}` for the writing skills and `{ENGINEERING_SNAPSHOT[:8]}` for the engineering skills."
     )
+    spine = run_record.get("spine", FIRST_SPINE_COMMIT)
     lines.append(
-        f"- The skill form of the original writing rules: `{PACK_FORM_COMMIT[:8]}`. The Grove spine: `{SPINE_COMMIT[:8]}`."
+        f"- The skill form of the original writing rules: `{PACK_FORM_COMMIT[:8]}`. The Grove spine: `{spine[:8]}`."
     )
     lines.append(f"- The simplified text: `{run_record['simplified'][:8]}`.")
+    general = sorted(set(GENERAL) & set(run_record["digests"].get("simplified", {})))
+    if general:
+        lines.append(
+            "- The general skills of the draft stage, from the simplified text in both guided variants: "
+            + ", ".join(f"`{g}`" for g in general)
+            + "."
+        )
     lines.append(f"- The manifest of the freeze: `{run_record['manifest'][:12]}`.")
     lines.append("")
     lines.append("The digest of each skill tree, by variant:\n")
@@ -1266,6 +1331,8 @@ def write_report(report: Path) -> dict[str, Any]:
             lines.append(f"- `{session}`")
     lines.append("")
     lines.append(REPORT_LIMITS)
+    if general:
+        lines.append(MOVED_RULES_LIMIT)
     (report / "report.md").write_text("\n".join(lines), encoding="utf-8")
     public = {k: v for k, v in summary.items() if k not in ("run", "records")}
     (report / "summary.json").write_text(json.dumps(public, indent=2) + "\n", encoding="utf-8")
@@ -1339,7 +1406,10 @@ def run_screen(ravel_option: str, client_option: str | None) -> int:
     simplified = full_commit(root, os.environ.get("SCREEN_SIMPLIFIED_COMMIT", "HEAD"))
     screened = sorted({facts[t]["skill"] for t in tasks})
     tree_paths = [SKILLS[s].tree for s in screened] + [
-        SKILLS[d].tree for s in screened for d in DEPENDENCIES.get(s, ()) if d in SKILLS
+        SKILLS[d].tree if d in SKILLS else GENERAL[d]
+        for s in screened
+        for d in DEPENDENCIES.get(s, ())
+        if d in SKILLS or d in GENERAL
     ]
     changed = run(["git", "status", "--porcelain", "--", *tree_paths], root)
     if changed.stdout.strip() and simplified == full_commit(root, "HEAD"):
@@ -1388,6 +1458,7 @@ def run_screen(ravel_option: str, client_option: str | None) -> int:
                 h: {"model": routes[h].model, "effort": routes[h].effort, "version": versions[h]} for h in harnesses
             },
             "simplified": simplified,
+            "spine": SPINE_COMMIT,
             "manifest": hashlib.sha256((HERE / "manifest.json").read_bytes()).hexdigest(),
             "digests": digests,
             "order": [p.session for p in plans],

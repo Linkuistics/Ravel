@@ -200,7 +200,14 @@ def test_selection() -> None:
     draft = harness.selection("writing:grove-draft", "original")
     check(draft.applied == ("writing:grove-draft",), "the draft stage is applied")
     check(
-        draft.available == ("looper:grove", "writing:editorial-family"), "the draft stage's dependencies are available"
+        draft.available[:2] == ("looper:grove", "writing:editorial-family")
+        and set(draft.available[2:]) == set(harness.GENERAL),
+        "the draft stage's dependencies and general skills are available",
+    )
+    check(len(harness.GENERAL) == 11, "the draft stage gets the eleven general skills that it loads")
+    check(
+        all(name.split(":", 1)[0] in ("communication", "engineering", "process") for name in harness.GENERAL),
+        "each general skill takes the namespace of its folder",
     )
     check(harness.selection("writing:grove-draft", "none") == harness.Selection((), ()), "no guidance selects no skill")
     route = harness.Route("codex", Path("/x"), "m", "medium", True)
@@ -463,8 +470,9 @@ def test_run(ravel: Path, client: Path, root: Path, folder: Path) -> None:
         parts = {p["part"]: p.get("skills") for p in ((preview.get("delivery") or {}).get("parts") or [])}
         if session["task"] == "draft-missing" and session["variant"] != "none":
             check(
-                parts.get("available") == ["looper:grove", "writing:editorial-family"],
-                "a guided draft session has the spine and editorial-family available",
+                sorted(parts.get("available") or [])
+                == sorted(["looper:grove", "writing:editorial-family", *harness.GENERAL]),
+                "a guided draft session has the spine, editorial-family and the general skills available",
             )
         if session["variant"] == "none":
             check(preview.get("delivery") is None, "a session without guidance has no delivery")
@@ -475,6 +483,11 @@ def test_run(ravel: Path, client: Path, root: Path, folder: Path) -> None:
         "both guided variants carry the same spine",
     )
     check(set(digests["original"]) == set(digests["simplified"]), "both guided variants hold the same skills")
+    check(
+        all(digests["original"][g] == digests["simplified"][g] for g in harness.GENERAL),
+        "both guided variants carry the same general skills",
+    )
+    check(run_record["spine"] == harness.SPINE_COMMIT, "the run records its spine")
 
     # The judges: a packet for each task with judged criteria, with labels of their own.
     key = json.loads((report / "key" / "judges.json").read_text())
@@ -495,6 +508,8 @@ def test_run(ravel: Path, client: Path, root: Path, folder: Path) -> None:
     report_text = (report / "report.md").read_text()
     check("verdicts are still missing" in report_text, "the first report says that the verdicts are missing")
     check("No provider proves what reached the model" in report_text, "the report states its limitations")
+    check(f"The Grove spine: `{harness.SPINE_COMMIT[:8]}`" in report_text, "the report names the spine of its run")
+    check("no longer holds the rules that moved" in report_text, "the report names the moved rules as a limitation")
 
     # The judges answer, and disagree once. The owner then settles it.
     first: tuple[str, str, str] | None = None

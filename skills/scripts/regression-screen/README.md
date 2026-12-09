@@ -181,8 +181,16 @@ the harnesses, the models and the efforts.
    - The simplified variant takes each skill from one commit, `HEAD` by
      default. When the working tree changes a screened skill, the run refuses.
    - The original and simplified variants of the draft stage also hold the
-     Grove spine from `f8ca3a1d` and `writing:editorial-family`. The spine is
-     the same in both variants.
+     Grove spine and `writing:editorial-family`. The spine comes from
+     `bf071d57`, and it is the same in both variants. The first run used the
+     spine from `f8ca3a1d`. Each run records its spine in `run.json`.
+   - The guided variants of the draft stage also hold the eleven general
+     skills that the draft stage loads, such as
+     `communication:writing-documents`. The constant `GENERAL` in
+     `harness.py` lists them. Each comes from the simplified commit and is the
+     same in both variants. The spine no longer holds the rules that moved
+     into these skills. The report names what the original text of the draft
+     stage still points to in the old spine.
 3. It checks the sign-in of each harness in a sandbox home.
 4. It runs the sessions in a random order. Each session gets a new sandbox home
    with a random name. That home holds Ravel's settings and configuration, the
@@ -194,9 +202,9 @@ the harnesses, the models and the efforts.
 ### One session
 
 - Each variant is one skill selection of the kind `screen`. The screened skill
-  is an applied skill. The Grove spine and `writing:editorial-family` are
-  available skills of the draft stage. The no-guidance variant selects no
-  skill.
+  is an applied skill. The Grove spine, `writing:editorial-family` and the
+  general skills are available skills of the draft stage. The no-guidance
+  variant selects no skill.
 - The task text, the fixture, the model, the effort and the route arguments
   are the same in each variant.
 - `ravel preview-session` records the exact prompt and the delivery of each
