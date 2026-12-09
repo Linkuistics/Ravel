@@ -86,10 +86,10 @@ The `ROUTES` map of the sample assigns roles and efforts to kinds. `ARRANGEMENTS
 `MODIFIERS` offer `codex-sol` and `high-effort`. `DEFAULT` applies without a choice file.
 A missing route refuses. A wrapper must exec its harness.
 
-The readable `examples/grove-static.rhai` and `examples/grove-review.rhai`
-import other assets by path, including Grove’s copy `examples/static.rhai`.
-Ravel embeds no Grove module. Copy the required directory structure, or import
-an explicitly authorised absolute file.
+The readable `examples/grove-static.rhai` imports Grove’s copy
+`examples/static.rhai` by its path. Ravel embeds no Grove module. Keep the two
+files together in the same directory structure, or import an explicitly
+authorised absolute file.
 
 `.ravel-choice` in the launch cwd names offered options. Whitespace separates the names:
 
