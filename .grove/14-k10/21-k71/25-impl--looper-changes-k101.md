@@ -87,3 +87,34 @@ cleanup protocol in the corpus-review brief.
   the pinned spine and on moved rules that a variant repeats or leaves out.
 - If the work does not fit one session, decompose it as
   `references/decompose.md` directs.
+- The sitting `looper-decisions-k100` decided every proposal of this folder,
+  the four suggestions of issue 8 and the names of the new skills. Its running
+  log holds each approved text. Apply them from that log, and not from
+  `proposals.md` alone.
+- The owner's decisions change the agreed design of the move:
+  - The communication folder gets four new skills: `communicating-clearly`,
+    `asking-a-person-to-decide`, `drawing-figures` and `writing-documents`.
+    The running log says which rules each skill holds.
+  - The process folder's skills are `recording-decisions`, `writing-specs` and
+    `keeping-the-glossary`.
+  - The rules for asking bind each exchange in which a session asks a person
+    to decide. The rules on terms and plain names bind every text for a
+    person.
+  - The working rules go to the engineering folder, by the design of
+    `practices-move-k176`. Apply that design too.
+- Bring the decision records `skills-are-layered-by-subject` and
+  `project-data-has-one-naming-grammar` into line. They state the four
+  communication skills, the names, the wider reach and the owner's rule for
+  names.
+- Leave the provider evidence alone here. `provider-evidence-removal-k177`
+  removes it after this task.
+- Leave the sentence of question 15 to `configure-grove-rewrite-k180`.
+- The session worded several approved texts, so a review reads them after
+  this task writes them. They are the scope sentence of question 1, the clause
+  of question 2 and the rule of question 3. They are also the checklist of
+  question 4, the figure rule of question 7 and the passage of question 12.
+  The changed phrases of question 17 and the description of question 18
+  complete the list.
+- As the last act of the work, cut a `review-impl` of these texts with
+  `leaf-insert` on the next sibling entry, so that the review runs before
+  `provider-evidence-removal-k177`.

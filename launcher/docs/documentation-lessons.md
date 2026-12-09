@@ -2865,6 +2865,119 @@ repository root and enter `looper/`. The record of the skill lists them.
 **Check:** For each moved file, resolve each relative link from the file's new
 directory. Each target and each anchor exists.
 
+### L143. Show what the person will see before you list the rules
+
+The first explanation of a question on the reach of five rules listed the
+rules in the skill's own words. The owner chose the recommended option, and
+then asked for the explanation again. The second explanation opened with
+what the owner sees in a session. It showed a coded question beside its plain
+form, and it gave each option as what the owner receives and what it costs. The
+owner then restated the choice correctly.
+
+So open with the person's own experience and one concrete example. The rules
+can follow.
+
+**Source:** Owner, `looper-decisions-k100`, on 2026-12-09:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> Please explain it to me again
+<!-- tc: on -->
+
+**Ravel application:** The later questions of that sitting took the form of
+the second explanation.
+
+**Check:** Before you ask, read the question as the person. Find the sentence
+that says what they will see, and the example that shows it.
+
+### L144. Ask for the choice and the sentence in one plain message
+
+A dialog with options returned only the chosen option, although its question
+asked for a sentence in a note. A plain message that asked for the choice and
+one sentence brought back both, in one reply. So when a decision record will
+hold a decision, ask in plain text. Then one reply carries the choice and the
+person's own sentence.
+
+**Source:** Session evidence, `looper-decisions-k100`, questions 1 and 8, on
+2026-12-09.
+
+**Ravel application:** That sitting asked each question that a decision record
+would hold in plain text, and it kept the dialog for the other questions.
+
+**Check:** At an agreement point, one reply can hold both the choice and the
+sentence.
+
+### L145. Name a skill for the activity that it lets the model do
+
+The owner rejected names of things for new skills, such as `figures` and
+`documents`, and chose names of activities. A name of an activity tells a
+person and a model what the skill makes possible. A general noun can mislead
+about the skill's scope.
+
+**Source:** Owner, `looper-decisions-k100`, on 2026-12-09:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> Skill names should be as specific as possible, avoiding misleading
+> generality.
+
+> I would like all skills to be named for the the activity it enables the LLM
+> to do.
+<!-- tc: on -->
+
+**Ravel application:** The new skills are `communicating-clearly`,
+`asking-a-person-to-decide`, `drawing-figures`, `writing-documents`,
+`recording-decisions`, `writing-specs` and `keeping-the-glossary`. A task
+renames the existing skills by the same rule.
+
+**Check:** Read each skill's name as a phrase with a verb. It names one
+activity, and no broader one.
+
+### L146. Check a category's name against the domain's classifications
+
+The design of the move placed general working rules in a folder named
+"process". The owner then saw two meanings in the word: the development
+process of a lifecycle, and the practices of implementation work. The owner
+asked for an ontology of development. SWEBOK, ISO/IEC/IEEE 12207 and the
+Essence standard agreed that such rules are practices of a team's way of
+working, not steps of a lifecycle.
+
+So before a word names a category, check it against the classifications that
+the domain already has.
+
+**Source:** Owner, `looper-decisions-k100`, on 2026-12-09:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> We really need an ontology about development to work out where these
+> things go - I'm sure people have worked this out and written about it.
+<!-- tc: on -->
+
+**Ravel application:** The working rules go to the engineering folder, as
+practices that improve implementation work.
+
+**Check:** For each category's name, find its term in an established
+classification of the domain, or state why none fits.
+
+### L147. State a rule for explaining as moves in an order
+
+The owner observed that the order of a decision request, and the rules of its
+checklist, match the Universal Refinement Grammar. That grammar represents how
+authors explain technical subjects, as moves in an order, and the owner meant
+it for this use. A rule stated as moves in an order is one that a grammar can
+check.
+
+**Source:** Owner, `looper-decisions-k100`, on 2026-12-09:
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+> BTW: these sequencing and content rules are an exact match to the URG
+> system, which is what I was intending it to be used for.
+<!-- tc: on -->
+
+**Ravel application:** The first line of the checklist of
+`asking-a-person-to-decide` gives the order of a request. The coordination of skills through grammars stays
+a later step of the root brief.
+
+**Check:** A rule for explaining names its moves, and the order in which they
+come.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

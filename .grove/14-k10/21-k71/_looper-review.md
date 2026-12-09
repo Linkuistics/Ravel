@@ -17,6 +17,7 @@ changes.
 - The review chain of each cleanup leaf is settled.
 - The owner decided every proposal of the folder in one sitting.
 - The application applied the approved changes and the agreed move.
+- Grove's provider evidence is gone, as the owner decided in the sitting.
 
 ## Decomposition
 
@@ -30,7 +31,11 @@ changes.
 4. `looper-kinds` cleans up `configure-grove`, `grove-finish` and the three
    planning kinds.
 5. `looper-decisions` is the sitting.
-6. `looper-changes` is the application.
+6. `practices-move` (`design`) places the general working rules in the
+   engineering folder, as the sitting decided. Its review chain follows it.
+7. `looper-changes` is the application. Its review follows it.
+8. `provider-evidence-removal` removes Grove's provider evidence, rule and
+   mechanism, as the sitting decided.
 
 Each cleanup leaf inserts its review before the sitting.
 
@@ -162,3 +167,8 @@ communication nor a project record. They stay in `references/execute.md`, and
   `references/driver.md`, and the provenance comment of `CONTEXT-FORMAT.md`
   names `grilling.md`. The running log of `requirements-changes-k85` lists
   the explicit words of the requirements skills.
+- The sitting `looper-decisions-k100` changed the agreed design of the move.
+  The communication folder gets four skills, and the rules for asking reach
+  every question that asks a person to decide. The working rules go to the
+  engineering folder, and Grove's provider evidence goes. Its running log
+  holds each decision in the owner's words.

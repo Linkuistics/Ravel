@@ -121,7 +121,9 @@ this order, and each increment leaves the product working.
     owner to sign in to Gemini CLI. It sits after the work that does
     not use its result, and before the book and the release, which do.
 11. **Book and release** (`book`, `release`). The book follows its editorial
-    pipeline, and the release ships migration notes.
+    pipeline, and the release ships migration notes. Before them,
+    `configure-grove-rewrite` brings `configure-grove` up to date with the
+    release.
 
 A node holds an increment whose leaves share a subgoal, a joint completion
 condition and context that the other leaves do not need. The research pair,
@@ -166,7 +168,9 @@ confirmation.
   Linkuistics/Ravel#9 continues the closed Grove workstream, and
   Linkuistics/Ravel#10 holds the later unification. Linkuistics/Ravel#24 holds
   the whole merge, and Linkuistics/Ravel#21 separated the skill repositories.
-  Both came from Grove, as grove#28 and grove#25.
+  Both came from Grove, as grove#28 and grove#25. Linkuistics/Ravel#34 holds a
+  later classification of the skill folders by an ontology of software
+  development.
 
 ## Test seams
 
@@ -199,7 +203,10 @@ installation.
 - The remaining work of the closed Grove workstream, after its first task. Its
   own grove continues it from Linkuistics/Ravel#9.
 - Skill coordination through grammars, in the manner of UniversalGrammar. The
-  owner named it as a later step on 2026-11-29.
+  owner named it as a later step on 2026-11-29. On 2026-12-09 the owner noted
+  that the order and the content rules of a decision request match the
+  Universal Refinement Grammar. The owner meant that grammar for this use, and
+  `looper-decisions-k100` records the remark.
 - The merge of Ravel-Strategies, after its workstream finishes.
 - Hooks on generic harnesses such as Pi, beyond what prompt delivery gives.
   A generic hook bridge is out of scope too, because the owner narrowed full

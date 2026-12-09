@@ -33,3 +33,8 @@ notes for installed users. Record how the outcome relates to issues 4, 5 and
   the owner's publication decision in `merge-terms-k15`.
 - A release is outward-facing and hard to reverse. Ask the owner to approve
   each publication step.
+- The migration notes also cover two decisions of `looper-decisions-k100`.
+  Grove's provider evidence is gone, which changes the review policies of
+  users of the provenance wrapper. `provider-evidence-removal-k177` records
+  the change here. The existing skills take new names, and
+  `skill-renames-k179` lists each rename here.

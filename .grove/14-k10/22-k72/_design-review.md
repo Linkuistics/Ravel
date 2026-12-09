@@ -48,3 +48,8 @@ Each cleanup leaf inserts its review before the sitting.
   cleanup covers them.
 - The rule move puts no rule into this folder. `decision-records` leaves it
   for the process folder, by `docs/adr/skills-are-layered-by-subject.md`.
+- Skill names. The owner's rule names each skill for the activity that it
+  lets the model do, as `looper-decisions-k100` records.
+  `skill-renames-k178` puts every new name to the owner, so this node's
+  cleanups and sitting decide no names. The skill `decision-records` takes
+  the name `recording-decisions` when it merges into the process folder.

@@ -22,6 +22,9 @@ substantive change of policy.
 - The review took on all of Linkuistics/Ravel#8, including the change of the
   skill form that its two hook checks need.
 - A purpose-built kind carries the clarity reviewer, after the review.
+- Each skill is named for the activity that it lets the model do, as the
+  owner decided in `looper-decisions-k100`. The skill of each kind of session
+  and the common skill keep their names.
 - The original material and its provenance stay available.
 - The review recorded its findings on TestAnyware, superpowers and Quint for a
   later stage, and it changed none of them.
@@ -63,6 +66,9 @@ harness mechanics Ravel now owns, so the review can remove them from the text.
 13. `skill-findings` records the findings on TestAnyware, superpowers and
     Quint, and edits none of them.
 14. `clarity-kind` turns the clarity reviewer into a purpose-built kind.
+15. `skill-renames` puts a new name for each existing skill to the owner, by
+    the owner's rule for names. Then it applies the renames before the
+    release. `looper-decisions-k100` holds the rule.
 
 Three skills are too large for one session: `technical-communication`,
 `grove` and `model-led-development`. In their folder nodes, conversion
