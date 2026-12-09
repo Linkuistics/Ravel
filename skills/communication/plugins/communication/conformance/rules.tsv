@@ -98,3 +98,17 @@ domain-roles-and-choices-kept-distinct	writing-documents/references/teaching-the
 normative-text-traces-and-ambiguity-surfaces	writing-documents/references/teaching-the-reader.md	B+S	static({draft,requirements,design})	a rejected form names the rule that rejects it
 no-invented-observations	writing-documents/references/teaching-the-reader.md	B+S	static({draft,requirements,design})	no output is shown that no tool produced
 positive-subject-restrictions-recoverable	writing-documents/references/teaching-the-reader.md	B+S	static({copy-edit,requirements,design})	every exact prohibition and rejection condition stays recoverable from its rule
+
+# The rules of the general skills `communicating-clearly` and
+# `asking-a-person-to-decide`. They moved here from Grove's common skill. The
+# common skill loads both skills in every session, so a trigger in
+# `grove/SKILL.md` binds every kind. The rule on questions for a later session
+# binds through the load in `grove/references/decompose.md`.
+clear-communication-cites-technical-communication-with-fallback	communicating-clearly/SKILL.md	B	on(writing a text for a person) @ grove/SKILL.md	Without the skill, this section binds as it stands
+vocabulary-before-trade-off	communicating-clearly/SKILL.md	B	on(writing a text for a person) @ grove/SKILL.md	Using, quoting or asking about a term is not that evidence
+exchange-prose-follows-the-house-style	communicating-clearly/SKILL.md	B	on(writing a text for a person) @ grove/SKILL.md	follows the house style's points wherever their form occurs
+exchange-reaches-the-teaching-rules	communicating-clearly/SKILL.md	B	on(writing a text for a person) @ grove/SKILL.md	The rules reach every part the person reads
+escalation-names-the-tradeoff	asking-a-person-to-decide/SKILL.md	B	on(handing a question back to a human) @ grove/SKILL.md	name the trade-off you want input on
+problem-before-proposal	asking-a-person-to-decide/SKILL.md	B	on(handing a question back to a human) @ grove/SKILL.md	The question states the problem and what it costs before any option
+restate-agreement-point-decisions	asking-a-person-to-decide/SKILL.md	B	on(handing a question back to a human) @ grove/SKILL.md	asks the person to restate the decision in their own words, in the same message that asks for the decision
+questions-for-a-later-session-are-plain	asking-a-person-to-decide/SKILL.md	B	on(writing a leaf that holds questions for a person) @ grove/references/decompose.md	Internal codes, such as the code of an item or an option, go into a separate table

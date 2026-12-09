@@ -11,3 +11,5 @@ no-stage-is-skipped-on-judgement	editorial-family/SKILL.md	Do not skip a stage b
 copy-edit-binds-the-teaching-rules	grove-copy-edit/SKILL.md	The rules in `references/execute.md` under *Teaching the reader* bind this sentence work
 draft-binds-the-teaching-rules	grove-draft/SKILL.md	The rules in `references/execute.md` under *Teaching the reader* bind this drafting
 contract-declared-by-path	writing-documents/document-contract-format.md	declares its contract by path from its leaf body or node brief
+restate-agreement-point-decisions	grove/references/execute.md	asks the human to restate the decision in their own words
+exchange-reaches-the-teaching-rules	grove/references/execute.md	The rules reach every part the human decides from

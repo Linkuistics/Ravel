@@ -64,3 +64,9 @@ results.
   draft stage loads at the commit of the run.
 - The screen spends subscription usage, and the owner's sign-in must be live.
   If it is not, ask the owner, and keep this leaf live.
+- `person-skills-k185` added two general skills that the common skill loads
+  in every session: `communicating-clearly` and `asking-a-person-to-decide`.
+  `communicating-clearly` loads `writing-documents` before the first text for
+  a person. The draft stage therefore loads both new skills. Supply them at
+  the commit of the run, as the note above requires. No screened skill's own
+  text changed in that leaf.

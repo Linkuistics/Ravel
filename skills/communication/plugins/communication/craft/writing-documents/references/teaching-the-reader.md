@@ -7,13 +7,13 @@
 
 These rules bind drafting and copy-editing, two stages of the editorial work
 on a document. They teach the reader that the document's contract declares.
-They also bind an exchange that settles requirements or a design with a
-person, and there that person is the reader.
+They also bind each text that a session writes for a person, such as a reply
+or a question. There that person is the reader.
 
 Each rule applies within the charter of the stage that applies it. A charter
 is a stage's statement of what it may change. A rule marked with one stage,
 such as *drafting alone*, binds that editorial stage and no other editorial
-stage. The mark does not remove the rule from an exchange.
+stage. The mark does not remove the rule from a text for a person.
 
 Drafting writes what the text teaches. Copy-editing fixes how its sentences
 carry that teaching.

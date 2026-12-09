@@ -3,9 +3,9 @@
 This record states what the general skill `writing-documents` makes an agent
 do, what it forbids the agent, and what it leaves the agent free to do. The
 agent is any session that writes or reads a document contract. It is also
-any session that drafts, copy-edits or proofreads a document, or that settles
-requirements or a design with a person. A review compares each later change of the skill with this
-record. A change that would make the record false is substantive, and the
+any session that drafts, copy-edits or proofreads a document, or that writes
+any text for a person. A review compares each later change of the skill with
+this record. A change that would make the record false is substantive, and the
 owner decides it.
 
 The skill is new in `documents-and-figures-k186`. That task moved its files
@@ -14,6 +14,12 @@ and the owner's decisions in `looper-decisions-k100`. The rules came through
 the cleanup `spine-documents-k98` and the application `looper-changes-k101`.
 The move changed no rule. It replaced Grove's words with words for any
 session, as `docs/adr/skills-are-layered-by-subject.md` directs.
+
+`person-skills-k185` then widened the reach of the teaching rules and the
+house style. They bound an exchange that settles requirements or a design.
+Now they bind each text that a session writes for a person, as follow-up A
+of `looper-decisions-k100` decided. The rule that carries that reach is in
+the general skill `communicating-clearly`, which loads this skill.
 
 ## Sources
 
@@ -47,17 +53,18 @@ understand and use. Its `SKILL.md` names four files and the moment for each:
 - `document-contract-format.md`, before the session writes or reads a
   contract, and before any editorial work on a document.
 - `references/teaching-the-reader.md`, before the session drafts or
-  copy-edits a document, or holds an exchange that settles requirements or a
-  design with a person.
+  copy-edits a document, and before its first text for a person.
 - `references/house-style.md`, when a set takes the house style, or when the
-  walk of a prose contract reaches it.
+  walk of a prose contract reaches it. A text for a person with no document
+  contract also takes the house style.
 - `references/documentation-toolchain.md`, before a choice of format,
   renderer or viewing environment turns on a dated fact.
 
 The description names the same occasions, the contract first. A Grove
 session reaches the skill through directed loads. The common skill loads it
 when a session writes or reads a contract, or cuts a document's task. The
-exchange section of its `references/execute.md` loads it for an exchange.
+general skill `communicating-clearly` loads it before the first text for a
+person, and the common skill loads that skill in every session.
 `editorial-family`, `grove-draft` and `grove-copy-edit` load it for the
 editorial stages.
 
@@ -146,9 +153,10 @@ them.
 ### Teach the reader
 
 - **Apply the teaching rules** in drafting and in copy-editing. They also
-  bind an exchange that settles requirements or a design with a person. Each rule
-  binds within the stage's charter, and a rule marked for one editorial stage
-  binds that stage alone. The mark does not remove the rule from an exchange.
+  bind each text that a session writes for a person, such as a reply or a
+  question. Each rule binds within the stage's charter, and a rule marked for
+  one editorial stage binds that stage alone. The mark does not remove the
+  rule from a text for a person.
   Drafting writes what the text teaches. Copy-editing repairs how the
   sentences carry that teaching. The rules are these:
   - Teach the subject model and the reader's task before the notation,

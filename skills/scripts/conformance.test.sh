@@ -17,9 +17,11 @@
 # only those rows of core's manifest whose owner skills it ships. The external
 # pack is a fixture too, never the real research pack, and so are the general
 # folders. A core fixture gets only the general folders that `--general`
-# names. The spine loads the general skill `writing-documents`, so each core
-# fixture also gets a fixture general folder `documents` with copies of the
-# two general skills that moved out of the spine. "Controls that must fail" in
+# names. The spine loads general skills of the communication folder, so each
+# core fixture also gets a fixture general folder `documents`. It holds copies
+# of the four general skills that moved out of the spine, and of
+# `technical-communication`, whose file on decision requests one of them
+# names. "Controls that must fail" in
 # `looper/docs/specs/external-pack-contract.md` lists the pack controls.
 #
 # Dependency-free bash: a scratch directory per case, no network, no package
@@ -110,14 +112,19 @@ assert_usage() {
 
 # new_skill_set <name>: a fresh copy of the spine under its own skills root,
 # and beside it the fixture general folder `documents`. That folder holds
-# copies of `drawing-figures` and `writing-documents`, which the spine and
-# its kinds load. Prints the skills root.
+# copies of the general skills that the spine and its kinds load:
+# `communicating-clearly`, `asking-a-person-to-decide`, `drawing-figures` and
+# `writing-documents`. It also holds `technical-communication`, because
+# `asking-a-person-to-decide` names a file of that skill. Prints the skills
+# root.
 new_skill_set() {
-  local root="${scratch}/$1/core" docs="${scratch}/$1/documents"
+  local root="${scratch}/$1/core" docs="${scratch}/$1/documents" skill
   mkdir -p "${root}" "${docs}/craft" "${docs}/conformance"
   cp -R "${spine_source}" "${root}/grove"
-  cp -R "${communication_dir}/craft/drawing-figures" "${communication_dir}/craft/writing-documents" \
-    "${docs}/craft/"
+  for skill in communicating-clearly asking-a-person-to-decide drawing-figures writing-documents \
+    technical-communication; do
+    cp -R "${communication_dir}/craft/${skill}" "${docs}/craft/"
+  done
   printf '%s\n' "${root}"
 }
 
@@ -183,7 +190,7 @@ fixture_documents() {
 }
 
 # run_documents_alone <root>: the fixture folder `documents` of a core
-# fixture, alone, with every row of its two skills.
+# fixture, alone, with every row of its skills.
 run_documents_alone() {
   local docs="${1%/core}/documents"
   write_documents_manifest "${docs}" alone
@@ -381,20 +388,29 @@ expect_dirty "${root}" "is not on grove-planning's composed loaded path" \
 
 # -- Assertion 1: a kind reaches the document contract through its loads ----
 #
-# The contract format is in the general skill `writing-documents`. Three
-# spine files load that skill: the register line of `grove/SKILL.md` on a
-# document contract, the section of `decompose.md` on the tasks of a
-# document, and the exchange section of `execute.md`. Each is on every
-# kind's path. The fixture removes all three loads and the paths beside
-# them. Without them, the contract rules leave each kind's composed path.
+# The contract format is in the general skill `writing-documents`. Two spine
+# files load that skill: the register line of `grove/SKILL.md` on a document
+# contract, and the section of `decompose.md` on the tasks of a document.
+# Each is on every kind's path. The spine also loads
+# `communicating-clearly` and `asking-a-person-to-decide` in every session.
+# The first loads `writing-documents` for its teaching rules and house style.
+# The second loads `drawing-figures`, which loads `writing-documents` for its
+# dated facts. The fixture removes every one of those loads and the paths
+# beside them. Without them, the contract rules leave each kind's composed
+# path.
 
 root="$(new_skill_set contract-trigger)"
 add_kind "${root}" planning
 expect_clean "${root}" "contract trigger: the fixture reads clean"
-for file in SKILL.md references/decompose.md references/execute.md; do
+for file in SKILL.md references/decompose.md; do
   replace_text "${root}/grove/${file}" 'load the `writing-documents`' 'load the documents'
-  replace_text "${root}/grove/${file}" 'Load the `writing-documents`' 'Load the documents'
   replace_text "${root}/grove/${file}" '`document-contract-format.md`' 'the contract format'
+done
+for file in communicating-clearly/SKILL.md drawing-figures/figure-format.md; do
+  replace_text "${root%/core}/documents/craft/${file}" 'load the `writing-documents`' 'load the documents'
+  for path in references/teaching-the-reader.md references/house-style.md references/documentation-toolchain.md; do
+    replace_text "${root%/core}/documents/craft/${file}" "\`${path}\`" 'its file'
+  done
 done
 expect_dirty "${root}" "contract-declared-by-path: writing-documents/document-contract-format.md is not on grove-planning's composed loaded path" \
   "a document contract that no load reaches is caught"
@@ -403,9 +419,9 @@ expect_dirty "${root}" "contract-declared-by-path: writing-documents/document-co
 #
 # Each case drops one line of a pinned statement. The teaching rule
 # `establish-actors-before-labels` pins both of its tests, so dropping the
-# passage test alone must fail. The rules of the two general skills run in an
-# alone run of the fixture folder `documents`, which takes every row of the
-# two skills. The rules that stay in the spine run in a run of core.
+# passage test alone must fail. The rules of the general skills run in an
+# alone run of the fixture folder `documents`, which takes every row of its
+# skills. The rules that stay in the spine run in a run of core.
 
 root="$(new_skill_set contract-and-teaching)"
 expect_clean "${root}" "contract and teaching rules: the fixture reads clean"
@@ -417,11 +433,6 @@ while IFS='|' read -r rule file line; do
   expect_dirty "${root}" "${rule}: stated in [nowhere]" \
     "removing the statement of ${rule} is caught"
 done <<'CASES'
-vocabulary-before-trade-off|references/execute.md|asking about a term is not that evidence
-problem-before-proposal|references/execute.md|states the problem and what it costs
-restate-agreement-point-decisions|references/execute.md|restate the decision in their own words
-exchange-prose-follows-the-house-style|references/execute.md|points wherever their form occurs
-exchange-reaches-the-teaching-rules|references/execute.md|reach every part the human decides from
 document-task-names-its-contract-path|references/decompose.md|node brief of a document's task names the path
 reader-checkpoint-leaf-follows-proof|references/decompose.md|document's `proof` by the session
 CASES
@@ -432,6 +443,14 @@ while IFS='|' read -r rule file line; do
   assert_dirty "${rule}: stated in [nowhere]" \
     "removing the statement of ${rule} is caught"
 done <<'CASES'
+clear-communication-cites-technical-communication-with-fallback|communicating-clearly/SKILL.md|this section binds as it stands
+vocabulary-before-trade-off|communicating-clearly/SKILL.md|asking about a term is not that evidence
+exchange-prose-follows-the-house-style|communicating-clearly/SKILL.md|house style's points wherever
+exchange-reaches-the-teaching-rules|communicating-clearly/SKILL.md|reach every part the person reads
+escalation-names-the-tradeoff|asking-a-person-to-decide/SKILL.md|name the trade-off you want input on
+problem-before-proposal|asking-a-person-to-decide/SKILL.md|states the problem and what it costs
+restate-agreement-point-decisions|asking-a-person-to-decide/SKILL.md|asks the person to restate the decision in
+questions-for-a-later-session-are-plain|asking-a-person-to-decide/SKILL.md|as the code of an item or an option
 contract-declared-by-path|writing-documents/document-contract-format.md|declares its contract by path
 contract-structure-decided-by-the-human|writing-documents/document-contract-format.md|locations they identify
 contract-outcome-is-find-understand-use|writing-documents/document-contract-format.md|gates nothing
@@ -497,16 +516,20 @@ expect_dirty "${root}" "house-style-task-headings: stated in [" \
 
 # -- Assertion 1: an exchange reaches the figure contract and the house style -
 #
-# The exchange section of `references/execute.md` loads `writing-documents`
-# for the house style and the teaching rules of the exchange. The kinds of an
-# exchange load `drawing-figures` themselves. No core kind binds the figure
-# rules, so a stub `requirements` kind stands in for the session kinds that
-# do. Without its load, the figure contract leaves that kind's path. The
-# verbose run shows the exchange section's edge to `writing-documents`.
+# The spine loads `communicating-clearly` in every session, and that skill
+# loads `writing-documents` for the house style and the teaching rules. The
+# kinds of an exchange load `drawing-figures` themselves, and
+# `asking-a-person-to-decide` loads it for a view drawn for a question. No
+# core kind binds the figure rules, so a stub `requirements` kind stands in for
+# the session kinds that do. Without both loads, the figure contract leaves
+# that kind's path. The verbose run shows the edge from
+# `communicating-clearly` to `writing-documents`.
 
-root="$(new_skill_set exchange-edges)"
-mkdir -p "${root}/grove-requirements"
-cat >"${root}/grove-requirements/SKILL.md" <<'EOF'
+# exchange_kind <root>: a stub `grove-requirements` that loads the spine and
+# `drawing-figures`.
+exchange_kind() {
+  mkdir -p "$1/grove-requirements"
+  cat >"$1/grove-requirements/SKILL.md" <<'EOF'
 ---
 name: grove-requirements
 description: A fixture kind of the conformance controls, bound by the exchange rules.
@@ -518,20 +541,31 @@ description: A fixture kind of the conformance controls, bound by the exchange r
 this kind does not own. `grove` is the bare skill name. Then load the
 `drawing-figures` skill.
 EOF
+}
+
+root="$(new_skill_set exchange-edges)"
+exchange_kind "${root}"
 expect_clean "${root}" "exchange edges: the fixture reads clean"
 run_core "${root}" --verbose
-assert_output 'load     grove/references/execute.md -> writing-documents' \
-  "the exchange section gives an edge to writing-documents"
-replace_text "${root}/grove/references/execute.md" 'Load the `writing-documents`' 'Load the documents'
+assert_output 'load     communicating-clearly/SKILL.md -> writing-documents' \
+  "communicating-clearly gives an edge to writing-documents"
+replace_text "${root%/core}/documents/craft/communicating-clearly/SKILL.md" \
+  'load the `writing-documents`' 'load the documents'
 run_core "${root}" --verbose
-if printf '%s\n' "${out}" | command grep -qF 'grove/references/execute.md -> writing-documents'; then
-  bad "an exchange section without the load gives no edge to writing-documents"
+if printf '%s\n' "${out}" | command grep -qF 'communicating-clearly/SKILL.md -> writing-documents'; then
+  bad "communicating-clearly without the load gives no edge to writing-documents"
 else
-  ok "an exchange section without the load gives no edge to writing-documents"
+  ok "communicating-clearly without the load gives no edge to writing-documents"
 fi
+
+root="$(new_skill_set exchange-figures)"
+exchange_kind "${root}"
 replace_text "${root}/grove-requirements/SKILL.md" 'Then load the' 'Then read the'
+expect_clean "${root}" "the load of asking-a-person-to-decide alone reaches the figure contract"
+replace_text "${root%/core}/documents/craft/asking-a-person-to-decide/SKILL.md" \
+  'load the `drawing-figures`' 'load the figures'
 expect_dirty "${root}" "figure-answers-a-question-at-a-level: drawing-figures/figure-format.md is not on grove-requirements's composed loaded path" \
-  "a figure contract that no exchange kind reaches is caught"
+  "a figure contract that no load of an exchange kind reaches is caught"
 
 # -- Assertion 1: the spine is on a kind's path only through its load --------
 
@@ -1124,11 +1158,11 @@ run_general_core "${fixture}" --verbose
 assert_clean "the run of core with three general folders reads clean"
 assert_output 'path     fixture-asking: 2 files' \
   "a general skill's loaded path starts at its own SKILL.md"
-# The three fixture skills hold 4 rows. The folder `documents` adds its two
-# skills and its 10 behavioural rows that a trigger binds, because the run has
+# The three fixture skills hold 4 rows. The folder `documents` adds its five
+# skills and its 18 behavioural rows that a trigger binds, because the run has
 # kinds. Its rows that list kinds name no kind of this run, so the fixture
 # manifest leaves them out.
-assert_output '5 general skill(s), 14 entry-path checked, 0 with the Grove half not checked' \
+assert_output '8 general skill(s), 22 entry-path checked, 0 with the Grove half not checked' \
   "the run of core checks the entry half of each general row"
 run_general_alone "${fixture}" asking
 assert_clean "the asking folder alone reads clean"
@@ -1211,7 +1245,7 @@ run_general_core "${fixture}"
 assert_clean "a general row that lists only an absent kind reads clean in the run of core"
 assert_output 'not checked: the Grove half of fixture-record-for-an-absent-kind, whose predicate `static({absent})` lists only kinds that no folder of the run ships' \
   "a general row that lists only an absent kind has its Grove half not checked"
-assert_output '5 general skill(s), 15 entry-path checked, 1 with the Grove half not checked' \
+assert_output '8 general skill(s), 23 entry-path checked, 1 with the Grove half not checked' \
   "a general row that lists only an absent kind is counted apart"
 
 # -- A general folder named twice is read once --------------------------------

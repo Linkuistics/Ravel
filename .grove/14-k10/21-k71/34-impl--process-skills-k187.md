@@ -59,3 +59,11 @@ the common skill, and add the directed loads that the move design names.
 - The spec format still says "grilling". The requirements skills say "the
   full interview". Use the explicit words of the requirements skills in the
   moved text.
+- The node brief's map says that the restatement rule points to the skills
+  for decision records and specs at an agreement point. `person-skills-k185`
+  moved that rule to `asking-a-person-to-decide`, in its section "Ask for the
+  person's own sentence at an agreement point". The two process skills did
+  not exist then, so the pointer waits for this leaf. Add it there, in words
+  for any session, and bring the record
+  `skills/communication/docs/semantics/asking-a-person-to-decide.md` into
+  line.

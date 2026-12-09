@@ -262,72 +262,16 @@ conversation, and the ADR is for the durable record.
 
 ## Handing a question back to a human
 
-When you hand a question back, **name the trade-off you want input on**. *"Let
-me know if you have any questions"* is not a prompt. A vague invitation gets a
-vague response, and the human has to invent your agenda before they can answer
-it. A handback has three parts, and the third is what makes the escalation
-answerable:
-
-1. **Name the specific trade-off** — the decision, and the two or three ways it
-   could go.
-2. **Propose a recommended answer.** Deference that withholds a recommendation
-   costs the human the one view they cannot get anywhere else.
-3. **Give the evidence** behind that recommendation, so disagreement is a debate
-   about the evidence rather than about whose preference wins.
-
-That turns an escalation into a decision instead of an open-ended handback.
-
-### The exchange in a requirements or design session
-
-A `requirements` or `design` session hands the human questions in an
-exchange, and these rules bind that exchange. Load the `writing-documents`
-skill before the exchange. Its house style and its teaching rules bind the
-prose of the exchange. A view drawn for the exchange meets the figure rules of
-`drawing-figures`, the general skill that the skill of each such kind loads.
-
-The exchange has no document contract, so its prose takes the house style
-directly. A point of the house style applies only where its form occurs. A
-comparison of options follows the teaching rule on comparison, which this
-section does not restate.
-
-<!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
-- **Before a trade-off that depends on a term or domain fact, the question
-  defines it or asks about it, unless the exchange has already explained it or
-  the human has shown they know what the trade-off needs of it. The human has
-  shown that by stating it, reasoning with it correctly, or confirming it as
-  the exchange stated it, in the exchange or in their own writing the session
-  has read. Using, quoting or asking about a term is not that evidence. A
-  doubt they voice about a meaning outweighs any earlier explanation or
-  evidence.**
-- **The question states the problem and what it costs before any option.**
-<!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
-- **At an agreement point (a spec or a decision that meets the ADR bar), the
-  session asks the human to restate the decision in their own words and
-  records the restatement beside their answer.**
-- **Prose handed to the human in the exchange follows the house style's
-  points wherever their form occurs.**
-<!-- tc: depart long-sentence,semicolon because the conformance inventory pins this rule statement verbatim -->
-- **Prose handed to the human in the exchange follows the teaching rules,
-  with the human as their reader. What the exchange has already explained, and
-  what the human has shown they know, as the first rule of this list defines
-  both, is what they already read. A name they have used for an entity is
-  kept rather than replaced by a synonym, whether or not they have shown they
-  know what it names; where the project uses that name for a different
-  entity, the question says which is meant. A question reasons with plain
-  names: an identifier, code or file name, the human's own included, follows
-  the plain statement of what it names, only as a pointer where the human
-  needs to find the thing. Where a name or notation is itself what the human
-  decides, the candidates follow the plain statement of what they express.
-  The rules reach every part the human decides from: the message, a
-  question's header, each option's label and description, and the text of any
-  view drawn for it.**
+Before you hand a question back, load the `asking-a-person-to-decide` skill.
+Its rules bind each question that asks a person to decide. The question names
+the trade-off, recommends an answer and gives the evidence.
 
 **Required unanswered input keeps the leaf live and the interactive harness
 session open.** Follow this handoff:
 
-1. Ask the question with the recommendation and evidence above. An asynchronous
-   tool's acknowledgement that it accepted the question is not the human's
-   answer.
+1. Ask the question with the recommendation and evidence that the skill
+   requires. An asynchronous tool's acknowledgement that it accepted the
+   question is not the human's answer.
 2. Complete useful work that is independent of the answer. Keep dependent work
    pending until the human supplies the required input.
 3. When only the answer remains, state the pending decision and **finish the

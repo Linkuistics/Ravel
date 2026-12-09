@@ -64,6 +64,11 @@ so no fact is only in the figure. The figure's text alternative, such as its
 alt text, describes it too. Where the subject has an equivalent textual form,
 such as a grammar, that form is also within the reader's reach.
 
+**The text of a figure for a person follows the same rules for communicating
+clearly as any other text for a person.** That text is the title, the labels,
+the key and the text alternative. Before you write it, load the
+`communicating-clearly` skill.
+
 <!-- tc: depart long-sentence because the conformance inventory pins this rule statement verbatim -->
 **Place a figure where its question is asked: a semantic relationship with its
 explanation, and a lookup view at its lookup destination with links from

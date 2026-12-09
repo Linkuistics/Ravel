@@ -154,7 +154,6 @@ decisions-land-as-they-settle	grove/references/execute.md	B	on(a decision settle
 doubt-pass-procedure	grove/references/execute.md	B	on(preparing adversarial review) @ grove/references/execute.md	stripping the conclusion
 enumerate-then-classify	grove/references/execute.md	B	on(making a repo-wide claim) @ grove/references/execute.md	Enumerate, then classify. Do not sweep a pattern list
 escalated-review-routes-through-policy	grove/references/execute.md	B	on(a review leaf exists) @ grove/references/execute.md	Once review is escalated to the tree, grove owns the route
-escalation-names-the-tradeoff	grove/references/execute.md	B	on(handing a question back to a human) @ grove/SKILL.md	name the trade-off you want input on
 measure-a-frozen-subject	grove/references/execute.md	B+S	on(reporting a measured result) @ grove/references/execute.md	an instrument you adjust mid-reading has not read anything
 no-self-invalidating-count	grove/references/execute.md	B	on(making a repo-wide claim) @ grove/references/execute.md	Never document a claim with a count of itself
 one-measurement-one-writer	grove/references/execute.md	B+S	on(reporting a measured result) @ grove/references/execute.md	never infer that a background job has finished from the return of the thing that launched it
@@ -166,11 +165,6 @@ review-budget-by-kind	grove/references/execute.md	B	on(considering a reviewer) @
 review-budget-predicate	grove/references/execute.md	B	on(considering a reviewer) @ grove/references/execute.md	adopted that mandate by running Bootstrap
 sweep-scope-is-the-claim	grove/references/execute.md	B	on(making a repo-wide claim) @ grove/references/execute.md	The sweep's scope is the claim's scope
 verify-repo-claims-with-controls	grove/references/execute.md	B	on(about to make a repo-wide claim) @ grove/SKILL.md	clean-here plus dirty-there cannot be produced by a broken instrument
-vocabulary-before-trade-off	grove/references/execute.md	B	on(handing a question back to a human) @ grove/SKILL.md	Using, quoting or asking about a term is not that evidence
-problem-before-proposal	grove/references/execute.md	B	on(handing a question back to a human) @ grove/SKILL.md	The question states the problem and what it costs before any option
-restate-agreement-point-decisions	grove/references/execute.md	B	on(handing a question back to a human) @ grove/SKILL.md	asks the human to restate the decision in their own words
-exchange-prose-follows-the-house-style	grove/references/execute.md	B	on(handing a question back to a human) @ grove/SKILL.md	follows the house style's points wherever their form occurs
-exchange-reaches-the-teaching-rules	grove/references/execute.md	B	on(handing a question back to a human) @ grove/SKILL.md	The rules reach every part the human decides from
 absent-tree-proves-nothing	grove-finish/SKILL.md	B	static({finish})	
 declined-finish-stays-live	grove-finish/SKILL.md	B	static({finish})	
 finish-confirmation-gate	grove-finish/SKILL.md	B	static({finish})	

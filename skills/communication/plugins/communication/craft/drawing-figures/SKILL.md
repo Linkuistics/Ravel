@@ -23,6 +23,9 @@ The file covers four subjects:
 - How a figure keeps its source and its rendered form in agreement.
 - How a sketch in a live exchange differs from a figure in a document.
 
+The text of a figure follows the rules of the `communicating-clearly` skill,
+and `figure-format.md` says when to load it.
+
 A choice of renderer can turn on a dated fact about a tool. The
 `writing-documents` skill holds those facts, and `figure-format.md` says when
 to load it.

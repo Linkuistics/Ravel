@@ -158,8 +158,9 @@ holds.
 - **Record each decision when it settles,** in the task file's running log.
   The session never reconstructs its decisions at the end, in a summary file
   or a commit message.
-- **Hand a question back with its trade-off.** The question names the
-  trade-off, recommends an answer and gives the evidence.
+- **Load `asking-a-person-to-decide` before it hands a question back.**
+  `references/execute.md` directs the load. The general skill's rules then
+  bind the question: the trade-off, a recommended answer and the evidence.
 - **Keep the leaf live while required input is unanswered.** The session asks
   the question. It does the work that does not depend on the answer. When
   only the answer remains, it states the pending decision and finishes its
@@ -167,53 +168,21 @@ holds.
   waits. When the answer comes, it records the decision and completes the
   work, then retires, commits and ends as usual. An explicit request from the
   human to stop goes through the launch contract's stop procedure.
-- **Apply the exchange rules** in a `requirements` or `design` session. They
-  bind each question that the session hands to the human:
-  <!-- tc: depart synonym-rotation because "confirming" is the word of the rule that this item records, and "check" names another act in this record -->
-  - Before a trade-off that depends on a term or a domain fact, the question
-    defines it or asks about it. The exception is a term that the exchange
-    already explained, or that the human showed they know. The human shows
-    it by stating it, by reasoning with it correctly, or by confirming it as
-    the exchange stated it. The evidence can come from the exchange or from
-    the human's own writing that the session read.
-  - Using, quoting or asking about a term is not that evidence. A doubt that
-    the human voices about a meaning outweighs any earlier explanation or
-    evidence.
-  - The question states the problem and its cost before any option.
-  - An agreement point is a spec or a decision that meets the bar of an ADR.
-    There the session asks the human to restate the decision in their own
-    words. It records the restatement beside the human's answer.
-  - The session loads the general skill `writing-documents` before the
-    exchange. A view drawn for the exchange meets the figure rules of the
-    general skill `drawing-figures`, which the skill of each such kind
-    loads. The prose follows the points of the house style wherever their
-    form occurs.
-  - The prose follows the teaching rules of `writing-documents`, with the
-    human as the reader.
-  - The session keeps a name that the human used for an entity, even when
-    the human has not shown that they know what it names. Where the project
-    uses that name for another entity, the question says which one it means.
-  - A question reasons with plain names. An identifier, code or file name,
-    the human's own included, follows the plain statement of what it names.
-    It appears only as a pointer, where the human needs to find the thing.
-  - Where a name or a notation is itself the decision, the candidates follow
-    the plain statement of what they express.
-  - The rules reach every part that the human decides from. That is the
-    message, the question's header, each option's label and description, and
-    the text of any view drawn for it.
+- **Load the two general skills for a person in every session.** The
+  section "Communicating with a person" of `SKILL.md` loads
+  `communicating-clearly` and `asking-a-person-to-decide` before the first
+  text for a person. Their records in `skills/communication/docs/semantics/`
+  state their rules. `communicating-clearly` holds the guided, explanatory
+  style and the rules on terms, plain names and the house style.
+  `asking-a-person-to-decide` holds the request in three parts and the
+  problem before any option. It also holds the restatement at an agreement
+  point and the rule on questions for a later session.
 - **Reach the teaching rules through `writing-documents`.** The rules that
-  teach a reader moved to that general skill, in
+  teach a reader are in that general skill, in
   `references/teaching-the-reader.md`.
-  `skills/communication/docs/semantics/writing-documents.md` states them. The
-  exchange section loads the skill, and so do the skills of the editorial
-  stages.
-- **Communicate with the human in connected, explanatory prose.** The reply
-  opens with the outcome or the question. It explains what the session tried
-  and what it means, and it introduces each technical term in plain words.
-  Detail goes to a linked technical section. Before a decision, the reply
-  explains what accepting the recommendation means. The
-  `technical-communication` skill, when it is on, governs the words. Without
-  the skill, this section binds as it stands.
+  `skills/communication/docs/semantics/writing-documents.md` states them.
+  `communicating-clearly` loads the skill before the first text for a
+  person, and the skills of the editorial stages load it too.
 
 ### What the skill forbids
 
@@ -289,16 +258,16 @@ The design `core-rules-move-k94`, with its decision record
 core. The application `looper-changes-k101` moves them. Until then, these
 files hold them.
 
-- **Moves to the skill for talking with a person:** the section "Human-facing
-  communication" of `SKILL.md`, with its citation of
+- **Moved to `communicating-clearly` and `asking-a-person-to-decide`:** the
+  section "Human-facing communication" of `SKILL.md`, with its citation of
   `technical-communication`. The general part of "Handing a question back to
-  a human" moves too: the three parts of a handback. So does the section "The
-  exchange in a requirements or design session". After the move, the common
-  skill directs a load of that skill for every session.
+  a human" moved too, and so did the section "The exchange in a requirements
+  or design session". `person-skills-k185` moved them. The common skill's section
+  "Communicating with a person" now loads both skills in every session.
 - **Moved to `writing-documents`:** the section "Teaching the reader". It is
   that skill's `references/teaching-the-reader.md` since
-  `documents-and-figures-k186`. The exchange section now directs the load of
-  `writing-documents`, and it names `drawing-figures` for a view.
+  `documents-and-figures-k186`. `communicating-clearly` now loads
+  `writing-documents` for the house style and the teaching rules.
 - **Stays in `execute.md`:** the handoff that keeps a blocked leaf live while
   required input is unanswered.
 - **Stays for the sitting:** the reusable development tasks, the rules for
@@ -1087,6 +1056,12 @@ The three files adapt no upstream.
   the stage before it. The checkpoint runs outside the four stages, and it
   creates no kind. The `requirements` skill holds its procedure, and it
   reaches that procedure only in such a leaf.
+- **Load `asking-a-person-to-decide` before a leaf that holds questions for
+  a person.** The section "A task that holds questions for a person" in
+  `references/decompose.md` directs the load, and a register line of
+  `SKILL.md` points to it. The general skill's rule then binds the leaf: it
+  words each question and each option plainly, and it keeps internal codes in
+  a separate table.
 
 ### What the agent must do: durable records, Grove itself and craft skills
 
@@ -1113,8 +1088,7 @@ The three files adapt no upstream.
   them, and an installation can omit any. Without `decision-records`,
   `ADR-FORMAT.md` binds. Without `codebase-design`, the seam rules of
   `SPEC-FORMAT.md` bind. Without `using-jujutsu`, `references/commit.md`
-  binds. Without `technical-communication`, the section "Human-facing
-  communication" of `SKILL.md` binds. Without `machine-environment`,
+  binds. Without `machine-environment`,
   `references/execute.md` binds. Without `decomposition-design`, Grove's own
   design artifact requirements and the search of `grove-planning` bind.
   Absence changes how well a session writes, never what it writes.
@@ -1201,6 +1175,7 @@ decision records supports one reading.
   produces code, documents and tests. The section concerns where a result
   belongs that outlives the task tree. The cleanup bounds the list to what the
   grove learns and decides, beside the work that it delivers.
+<!-- tc: depart synonym-rotation because "confirm" is the word of the reader checkpoint's procedure, which this item quotes in substance -->
 - **The request for a local read in VS Code.** The toolchain file says that it
   states no rule, and its last item for VS Code was an instruction. The design
   places that item beside the facts as an example recipe from its evidence.

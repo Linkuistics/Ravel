@@ -47,31 +47,16 @@ is a situation that calls for something other than what you are doing. Each
 one names the file whose procedure answers it. Nothing here summarises those
 files, so read the named file when its condition holds.
 
-## Human-facing communication
+## Communicating with a person
 
-Use a guided, explanatory style for **all communication with the human**. This
-covers progress updates, reports, recommendations, questions and final replies.
-Write connected prose. The reader must be able to follow the work without
-decoding compressed technical shorthand.
+Every session writes for a person, so two general skills bind every session.
+Load both before your first text for a person.
 
-Start with the concrete outcome or the question. Then explain what you tried and
-why the step mattered. Say what you saw and what it means for the human's goal.
-Build each idea on the one before.
-
-When you first need a technical term, introduce it in plain words. Give the
-reader enough context to form an opinion. State the practical consequence of
-each material limitation or trade-off.
-
-Keep the main explanation readable alone. Put detailed logs, identifiers,
-checks and provenance in a linked technical section or a separate evidence
-document. Before you ask for a decision, explain what accepting the
-recommendation means and which questions stay open. What needs explaining sets
-the length of an explanation. No word budget sets it.
-
-When the `technical-communication` skill is on, its rules govern the words and
-sentences. This section governs what to explain and in what order. The
-human's explicit request for one output comes before both. Without the skill,
-this section binds as it stands.
+- Load the `communicating-clearly` skill. Its rules bind each text for a
+  person, such as a report, a question, a final reply or the text of a
+  figure.
+- Load the `asking-a-person-to-decide` skill. Its rules bind each question
+  that asks a person to decide.
 
 ## Your kind's skill was named for you
 
@@ -170,6 +155,8 @@ When the situation holds, read that file and follow it.
   the test in `references/decompose.md`.
 - When you foresee work you cannot yet state precisely, follow
   `references/decompose.md`.
+- When a new leaf holds questions for a person, word them as
+  `references/decompose.md` directs.
 - When a session grows or closes structure, compare the tree with the root brief
   as `references/decompose.md` directs. That covers a decomposition, a review
   chain's first step, a node's close and a series' next pass.

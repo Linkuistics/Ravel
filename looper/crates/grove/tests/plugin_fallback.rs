@@ -152,7 +152,10 @@ fn general_skills() -> BTreeSet<String> {
 /// that core directs a load of ("load the `<name>` skill"). The layering record
 /// makes such a load a required dependency, as the load of the common skill
 /// is, so no sentence states what binds without it. A general skill that core
-/// names without a load stays a citation, as `technical-communication` does.
+/// names without a load stays a citation. `technical-communication` was one
+/// until `person-skills-k185` moved its citation, with the section that it
+/// supports, to the general skill `communicating-clearly`. That skill's folder
+/// pins the binding sentence.
 fn required_skills(corpus: &BTreeMap<String, String>) -> BTreeSet<String> {
     let general = general_skills();
     let mut out = shipped_skills();
@@ -260,18 +263,8 @@ const CITATIONS: &[Citation] = &[
     },
     Citation {
         file: "grove/references/grove.md",
-        skill: "technical-communication",
-        binds: "that section says what to explain and in what order, and it stands on its own",
-    },
-    Citation {
-        file: "grove/references/grove.md",
         skill: "machine-environment",
         binds: "what binds without it is references/execute.md",
-    },
-    Citation {
-        file: "grove/SKILL.md",
-        skill: "technical-communication",
-        binds: "without the skill, this section binds as it stands",
     },
     Citation {
         file: "grove/references/review.md",
@@ -372,8 +365,8 @@ fn the_citation_registry_is_exhaustive_over_the_corpus() {
     // broken-marker failure cannot pass as a clean audit.
     assert_eq!(
         found.len(),
-        13,
-        "the shipped skill set carries thirteen audited citations across eight files: {found:?}"
+        11,
+        "the shipped skill set carries eleven audited citations across seven files: {found:?}"
     );
 }
 

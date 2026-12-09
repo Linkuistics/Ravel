@@ -2,9 +2,11 @@
 
 CommunicationSkills is the communication pack of
 [Grove](https://github.com/Linkuistics/grove). It ships Grove's editorial
-session kinds, their shared procedure and four craft skills as agent skills.
+session kinds, their shared procedure and six craft skills as agent skills.
 Two craft skills hold writing rules, and two hold the rules for documents and
-figures. Grove's core supplies the spine that each kind loads.
+figures. Two hold the rules for each text for a person and for a question
+that asks a person to decide. Grove's core supplies the spine that each kind
+loads.
 
 ## Kinds
 
@@ -28,6 +30,8 @@ skill. The family skill is not a kind, because its name has no `grove-` prefix.
 | `writing-code-walkthroughs` | Concept-ordered, source-exact code walkthroughs for Markdown books and subsystem guides |
 | `writing-documents` | The document contract, the rules that teach a document's reader, the house style and dated facts about documentation tools. A general skill |
 | `drawing-figures` | The figure format: what a diagram, a chart or a sketch promises its reader. A general skill |
+| `communicating-clearly` | The rules for each text for a person: connected, explanatory prose, each term explained and each thing named in plain words. A general skill |
+| `asking-a-person-to-decide` | The rules for a question that asks a person to decide. The question names the trade-off, states the problem and its cost first, and asks for the person's own sentence at an agreement point. A general skill |
 
 A craft skill is guidance that a session of any kind can use. No Grove mandate
 names it. This folder is a general folder, so each of its craft skills is a
@@ -191,7 +195,10 @@ fail.
 
 The general skills `writing-documents` and `drawing-figures` hold the
 document contract, the teaching rules, the house style and the figure
-contract. The stage skills load them. The pack passes alone. The aggregate
+contract. The stage skills load them. The general skills
+`communicating-clearly` and `asking-a-person-to-decide` hold the rules for
+each text for a person and for each question. Grove's common skill loads
+them in every session. The pack passes alone. The aggregate
 reads each editorial skill and each moved rule once.
 
 ## Tool requirements
@@ -200,7 +207,7 @@ reads each editorial skill and each moved rule once.
 | --- | --- |
 | `technical-communication` | `python3`, version 3.9 or later, for the checker and the hook core. A POSIX `/bin/sh` for the hook guard `tc-hook` |
 | `writing-code-walkthroughs` | None |
-| `writing-documents` and `drawing-figures` | None |
+| `writing-documents`, `drawing-figures`, `communicating-clearly` and `asking-a-person-to-decide` | None |
 | The hooks | `python3` and `/bin/sh`, as for `technical-communication`. Ravel runs `scripts/tc-hook` as a program |
 | `task check` | Bash, Git, Task, Python 3 and ShellCheck |
 | `task design:technical-communication:render` | D2 |
@@ -216,6 +223,14 @@ the snapshot commit `d6f362ff` of this repository. Their files were
 `references/house-style.md`, `references/documentation-toolchain.md`, the
 section "Teaching the reader" of `references/execute.md` and
 `FIGURE-FORMAT.md`. The task `documents-and-figures-k186` moved them here.
+
+`communicating-clearly` and `asking-a-person-to-decide` came from the same
+commit. Their text was the section "Human-facing communication" of
+`SKILL.md` and the section "Handing a question back to a human" of
+`references/execute.md`, with its subsection on the exchange. The task
+`person-skills-k185` moved them here, and it added the texts that the owner
+approved in the looper sitting.
+
 The records of intended semantics in `docs/semantics/` list each change. Each
 skill keeps the licence notice of the upstream that it adapts in its own
 `LICENSES/`.

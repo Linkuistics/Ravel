@@ -452,9 +452,11 @@ repository, and the commit is `c0b3465a` unless a source says otherwise.
   2026-11-29. Its findings 1 to 6 and its suggestions apply.
 - The teaching rules,
   `skills/communication/plugins/communication/craft/writing-documents/references/teaching-the-reader.md`.
-- Grove's exchange rules: the section "The exchange in a requirements or
-  design session" of
-  `skills/looper/plugins/looper/skills/grove/references/execute.md`.
+- The rules for each text for a person and for a question, which were
+  Grove's exchange rules:
+  `skills/communication/plugins/communication/craft/communicating-clearly/SKILL.md`
+  and
+  `skills/communication/plugins/communication/craft/asking-a-person-to-decide/SKILL.md`.
 - The house style,
   `skills/communication/plugins/communication/craft/writing-documents/references/house-style.md`.
 - The writing rules,

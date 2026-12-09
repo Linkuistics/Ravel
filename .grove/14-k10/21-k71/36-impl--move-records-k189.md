@@ -78,3 +78,12 @@ the texts that the sitting worded.
   decision records `a-document-declares-its-contract` and
   `a-rendered-figure-ships-with-its-source`, the design views of
   documentation guidance and `skills/communication/docs/clarity-reviewer.md`.
+- The draft checklist of question 4 is in no repository file except the
+  running log of `person-skills-k185`, which quotes it verbatim. The review
+  compares the checklist of `asking-a-person-to-decide` with that draft. The
+  record of the skill lists the three changes that match the rules.
+- `person-skills-k185` left two records that name the old places of the
+  moved communication rules. `skills/communication/docs/specs/technical-communication.md`
+  names Grove's section "Human-facing communication". The source table of
+  `skills/communication/docs/clarity-reviewer.md` lists Grove's exchange
+  rules. The reviewer's list of sources already names the new skills.

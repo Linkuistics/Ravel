@@ -216,6 +216,13 @@ kind of session. A `requirements` session has a person present. The skill of
 the `requirements` kind holds the checkpoint's procedure, and it reaches that
 procedure only in such a leaf.
 
+## A task that holds questions for a person
+
+Sometimes a new leaf holds questions that its session will put to a person.
+Before you write such a leaf, load the `asking-a-person-to-decide` skill. Its
+rule for the questions that a text hands to a later session governs how the
+leaf words them.
+
 ## Checking the tree against its purpose
 
 Two failures grow one sound-looking leaf at a time, so no single session sees

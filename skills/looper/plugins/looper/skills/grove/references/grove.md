@@ -86,11 +86,6 @@ the skill's absence:
   a commit. What binds without it is `references/commit.md`. That file holds
   the whole boundary that a grove session needs. The skill deepens that way of
   working, and it does not complete it.
-- **The `technical-communication` skill** — controlled English for all natural
-  language that a session writes. What binds without it is the "Human-facing
-  communication" section of `SKILL.md`. That section says what to explain and
-  in what order, and it stands on its own. The skill adds rules for words and
-  sentences.
 - **The `machine-environment` skill** — the personal machine's tool selection,
   configuration ownership and operating-manual locations. What binds without
   it is `references/execute.md`. Use the documented project and machine

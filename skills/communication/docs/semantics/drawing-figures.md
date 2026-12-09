@@ -37,13 +37,21 @@ figure, and before it sketches a view in an exchange with a person. The
 description names the same occasions.
 
 A Grove session reaches the skill through directed loads. `grove-art`,
-`grove-proof`, `grove-design` and `grove-requirements` load it. The
-exchange section of Grove's `references/execute.md` names it for a view in
-an exchange.
+`grove-proof`, `grove-design` and `grove-requirements` load it. The general
+skill `asking-a-person-to-decide` loads it before a session draws a view for
+a question, and Grove's common skill loads that skill in every session.
 
-The rule of question 7 of `looper-decisions-k100` is not in the skill yet.
-It makes the text of a figure follow the rules for communicating clearly.
-`person-skills-k185` adds it with the load of `communicating-clearly`.
+`person-skills-k185` added the rule of question 7 of `looper-decisions-k100`.
+The owner approved its content, which the running log of that sitting states
+in this sentence:
+
+<!-- tc: off because the sentence is quoted verbatim from the running log -->
+> The text of a figure for a person follows the same rules for communicating
+> clearly as any other text for a person.
+<!-- tc: on -->
+
+The wording in `figure-format.md` is the work of `person-skills-k185`, and a
+review reads it.
 
 ## What the skill makes the agent do
 
@@ -74,6 +82,10 @@ It makes the text of a figure follow the rules for communicating clearly.
 - **Make the information reachable in text.** Prose, an equivalent textual
   form such as the grammar, and a text alternative reach it. They do not
   narrate notation that a fluent reader reads.
+- **Write the text of a figure by the rules for any text for a person.** The
+  title, the labels, the key and the text alternative follow the rules of the
+  general skill `communicating-clearly`. The session loads that skill before
+  it writes that text.
 - **Place a figure where its question is asked.** A semantic relationship sits
   with its explanation. A lookup view sits at its lookup destination, with
   links from elsewhere.

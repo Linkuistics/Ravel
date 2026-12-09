@@ -7,8 +7,8 @@ originally discovered them.
 
 The sections below come from `plugins/linkuistics/PROVENANCE.md` in Grove, at
 Grove commit `31ec9117c9dacfe993e80313addd432f2930d679`. They cover two
-craft skills of this pack. A last section covers `writing-documents` and
-`drawing-figures`. The four kind skills and `editorial-family` are
+craft skills of this pack. Two last sections cover the general skills that
+moved out of Grove's common skill. The four kind skills and `editorial-family` are
 Grove's own text, and the repository's README names their source. In the
 section of `technical-communication`, the paths of the checker and of its
 licence now start with `craft/`, the root of the skill in this pack. In both
@@ -89,3 +89,12 @@ rules, and two passages adapt public prior art:
 |---|---|---|---|
 | `writing-documents` | `references/house-style.md` | [Google developer documentation style guide](https://developers.google.com/style), as checked on 2026-09-30 | CC BY 4.0. The notice is `craft/writing-documents/LICENSES/google-developer-documentation-style-guide.LICENSE` |
 | `drawing-figures` | `figure-format.md` | [The C4 model](https://c4model.com) by Simon Brown | CC BY 4.0. The notice is `craft/drawing-figures/LICENSES/c4-model.LICENSE` |
+
+### `communicating-clearly` and `asking-a-person-to-decide`
+
+Both skills came from Grove's common skill, `grove`, at the same snapshot
+commit `d6f362ff`. Grove wrote their rules, and they adapt no public prior
+art. The owner approved four of their texts in the looper sitting of
+9 December 2026. They are the scope sentence of the rules for a question and
+the clause on the same message. They are also the rule on questions for a
+later session and the checklist.
