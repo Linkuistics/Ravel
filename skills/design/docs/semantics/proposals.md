@@ -527,9 +527,12 @@ the owner intends.
 - Option B: say that the browser presentation and the visual document apply
   only when a person takes part. A session with no human present then writes
   only the spec or the decision records.
-- Option C: leave the text as it is. The record of intended semantics then
-  states that the agent serves the document whether or not a person takes
-  part.
+- Option C: leave the text as it is. The skill then still does not say what
+  the agent does when no person takes part. The record of intended semantics
+  keeps the question as an open point.
+- Option D: say that the agent serves the visual document at a browser URL
+  whether or not a person takes part. The original text does not say this.
+  So this option is a new policy, like options A and B.
 
 **Recommendation.** Option A. It keeps the diagrams that a later reader and
 the review of the design use. It avoids a server that nobody opens.

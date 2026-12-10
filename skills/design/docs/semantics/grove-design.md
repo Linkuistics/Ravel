@@ -210,7 +210,10 @@ The guide's rules hold in a `design` session and outside Grove.
 
 ### What the viewer does
 
-The agent copies the viewer and does not change it. The guide describes it.
+The agent reuses an existing viewer, or it copies the bundled viewer to a
+presentation directory as `index.html`. The skill does not forbid a change to
+the copy. A delegate can own viewer files, as the delegation rule above says.
+The guide describes the bundled viewer.
 
 The viewer refuses a manifest without a nonblank `title`, an `intro`
 string and at least one diagram. It refuses a diagram without a unique `id`,

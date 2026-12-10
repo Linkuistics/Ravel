@@ -9,7 +9,7 @@ harnesses: [any]
 A `review-design` session reads one design artifact in a fresh context,
 without the conversation that produced it, and tries to break it. It inspects
 without changing anything, and it reports findings without fixes.
-`references/review.md` names what it reads.
+The file `references/review.md` of the `grove` skill names what it reads.
 
 **Load the `grove` skill now**, and read `references/review.md` in it.
 `grove` is the bare skill name. If your harness requires a plugin namespace, use
