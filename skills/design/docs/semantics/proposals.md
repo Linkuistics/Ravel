@@ -14,7 +14,10 @@ model and good for the skill's purpose.
 ## model-led-development
 
 The cleanup of `model-led-core-k102` wrote the proposals in this section.
-Each path is relative to `plugins/design/craft/model-led-development/`.
+The cleanup of `model-led-references-k103` found no substantive change in
+`references/routing-table.md` or `references/instruments.md`, and it added no
+proposal. Each path is relative to
+`plugins/design/craft/model-led-development/`.
 
 ### A plain description for model-led-development
 

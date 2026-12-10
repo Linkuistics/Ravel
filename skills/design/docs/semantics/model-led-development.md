@@ -7,11 +7,10 @@ whether to model a property, or implements against a model. A review compares
 each cleanup of the skill with this record. A change that would make the
 record false is substantive, and the owner decides it.
 
-The skill has four files, and two cleanups share them. This record covers
-`SKILL.md` and `references/keeping-a-log.md`, which `model-led-core-k102`
-cleaned up. The cleanup `model-led-references-k103` adds the part for
-`references/routing-table.md` and `references/instruments.md`. Until then,
-those two files are outside this record.
+The skill has four files, and two cleanups share them. `model-led-core-k102`
+cleaned up `SKILL.md` and `references/keeping-a-log.md`.
+`model-led-references-k103` cleaned up `references/routing-table.md` and
+`references/instruments.md`. This record covers all four files.
 
 Two conversion leaves converted the four files by the writing rules first:
 `model-led-core-conversion-k116` and `model-led-references-conversion-k117`.
@@ -22,8 +21,10 @@ rule. Its proposals are in `proposals.md`, in the section
 "model-led-development".
 
 The integration `model-led-core-k200` corrected four statements of the
-evidence. It also explained the library's terms in the examples. The section
-"Corrections of the evidence" lists the corrections.
+evidence. It also explained the library's terms in the examples. The cleanup
+`model-led-references-k103` explained the same terms in the two reference
+files, and it corrected two more statements. The section "Corrections of the
+evidence" lists the corrections.
 
 ## Sources
 
@@ -47,8 +48,11 @@ evidence. It also explained the library's terms in the examples. The section
   cleanup read them there to state the log's words correctly. The links still
   point to Grove.
 - **Dependencies.** The skill names the skill `doubt-driven-development` for
-  an adversarial reader. It names the tools Alloy, Quint, `quint run` and a
-  JVM. It names no Grove command and no personal setup.
+  an adversarial reader. `references/instruments.md` names the engineering
+  skill `checking-a-repository-wide-claim` for the two controls of a sweep. The
+  skill names the tools Alloy, Quint, `quint run`, Lean, `cargo test` and a
+  JVM, and the file system APFS. It names no Grove command and no personal
+  setup.
 
 ## Purpose and when the skill applies
 
@@ -195,6 +199,80 @@ detail.
   records what it says. To act on what the sweep finds may cost far more, and
   that work can be cut as its own task.
 
+### Look up a question in the routing table
+
+`references/routing-table.md` is a lookup table, not a reading order. Each row
+takes one kind of question, and it names the instrument that answered it and
+the evidence. Most rows restate a rule of `SKILL.md` with its evidence. These
+rows add a move that `SKILL.md` does not state:
+
+- When two tool families model one subject, the agent builds the two models
+  independently. Then it replays each family's unique findings in the other
+  family's models, once. It budgets a further run for each finding carried
+  across, because a negative result from a bounded tool is ambiguous.
+- When it compares two behavioural formalisms, it controls for the shape that
+  each property is stated in, and for what meets it.
+- A comparator with `k` keys gets `k` controls, each with its entries out of
+  order.
+- For a fixture of someone else's checker, it reads the checker's parameter
+  documentation as a checklist of what to supply.
+- For a claim about a guard, it plants the violation and watches the guard
+  fail.
+- A boundary guard that reads source text uses the language's own lexer.
+- It counts a per-test convention, and then it reads what the count could not
+  classify.
+- It runs a review finding's counterexample before it believes the finding.
+- For a case that the platform makes untestable, it asserts which fact is true
+  on the host. It never skips the test.
+- To show that the bytes of a file did not change, it compares the inode, not
+  the content.
+- When a witness calls the definition that it is about, the agent writes its
+  conjuncts inline, freezes them and renames the witness.
+- For code that uses a checked library, it transcribes a design-time
+  reachability table into the suite. It builds the fixture of an inherited row
+  and writes its filenames out in full. A row must say whether a person who
+  runs the commands reaches it, or a call to the library's planning functions.
+  A refusal that depends on the order of a plan's steps is checked against the
+  code that executes the plan.
+- It counts the checks that the using code needs for its own reasons before
+  it counts the library's refusals. Its pre-check is the library's own
+  predicate.
+- It composes one example message in the using code's vocabulary at design
+  time.
+- It runs an equivalence test while both implementations of a contract are
+  live, before the old one is removed.
+- The table names two instruments that the log never ran, property-based
+  testing and Lean, and it marks them *untested*.
+
+### Use the detail of the instruments
+
+`references/instruments.md` gives the detail behind the list in `SKILL.md`. It
+adds these rules:
+
+- The agent mutates the repair, not only the original. It counts mechanisms
+  across module boundaries.
+- It names the judgement that an adversarial reader attacks, and it does not
+  ask for a general review. It runs the reader before the tasks that depend on
+  the code. It treats each finding as a hypothesis.
+- A reachability row in the using code is a claim about the combination of
+  that code's preconditions with the library. The agent marks such a table
+  *checked by X against revision Y*. A table over commands that name their
+  target by key gets a row for two entries that share the key.
+- An enumeration has two limits. A path scope cannot reach a file in no tree,
+  so the agent reads the summary and overview layers as a separate pass. A
+  token sweep cannot find a stale claim that holds no name.
+- It pairs an enumeration with a positive control and a cross-tree control.
+  The skill `checking-a-repository-wide-claim` states the controls.
+- When a predicate is tightened, it searches the test side for filters built
+  against the loose one.
+- It reads an error message that describes a persistent state as a
+  specification. It checks the message clause by clause against the glossary,
+  not a summary of the message.
+- It defends against an instrument that succeeds and reports nothing. Its
+  suite holds must-be-reached claims, it asserts host facts instead of
+  skipping, and each runner finds its own toolchain. A runner aborts on a
+  signature that the tool did not run.
+
 ### Keep a log
 
 `references/keeping-a-log.md` holds these rules. `SKILL.md` points to them in
@@ -241,11 +319,16 @@ its opening.
 - It does not let an error message claim more than its predicate proves.
 - It does not quote a figure aggregated over the ledger without saying which
   measures were kept.
+- It does not skip a test that the platform makes untestable.
+- It does not believe a review finding before it runs the finding's
+  counterexample.
+- It does not check a summary of an error message in place of the message.
 
 ## What the skill leaves the agent free to do
 
 - The agent may reach for no formalism. "None" is a valid routing answer and
   a valid log entry.
+- It reads the routing table as a lookup, in any order.
 - It chooses the tool, the model's structure and its constants within the
   rules above.
 - It may narrow a world to hunt a counterexample.
@@ -366,7 +449,89 @@ The cleanup also added these explanations:
 - A statement of the modules that change a model on purpose, before
   `mutant_`, `relax_` and `scenario_`.
 
-The cleanup kept these words: "witness", "invariant", "trace", "green" and
+`model-led-references-k103` made these changes in the two reference files.
+The first table lists the names, and "Where" names the file.
+
+| Original name | Name now | Where |
+|---|---|---|
+| "leaf", "leaves" | "task", "tasks" | Both files. Each file states that a task is one unit of planned work, done in one session. The library's words "leaf" and "node" stay only where the routing table explains them, and in the quoted message *a leaf, which holds nothing* |
+| "column" | "family" or "the tool's models" | `routing-table.md`, the replay and the shared catalogue |
+| "this corpus" and "a clean corpus" | "the log" and "the examples clean" | `instruments.md` |
+| "argument surface" | "the set of arguments that each command accepts" | `routing-table.md`, the free questions |
+| "*the species follows from the parts*" | "the assumption that an entry's kind follows from its parts" | `routing-table.md` |
+| "two positioned species, so *the entry is a leaf* already says *the parts make a node*" | "an ordinary entry has one of two kinds. So when a change of kind is refused, *the entry is a file* already says *the new parts make a directory*" | `routing-table.md` |
+| "discharge", "discharged", "partial discharge" | "meet", "met", "proved" and "partly met" | `routing-table.md` and `instruments.md` |
+| "consumer", "consumer-side" | "the code that uses the library", "the tool" or "a user of the library" | Both files |
+| "the algebra" | "the library's planning functions" | Both files |
+| "verb set", "verb group" | "your own commands", "a group of commands" | `instruments.md` |
+| "by-key surface" | "commands that name their target by key" | `instruments.md` |
+| "resolution" and "the walk" | "a lookup by key" and "the library's traversal of the tree" | Both files |
+| "the plan is folded through the snapshot in effect order", "the order effects are folded" | "the library checks its plan against a copy of the tree one rename at a time, in the order the renames take effect" | Both files |
+| "the interpreter" | "the code that executes the plan" | Both files |
+| "the applier" and "a layer-crossing defect" | "the code that applies the plan" and "a defect between two layers" | `routing-table.md` |
+| "the occupying name" and "a `DONE` twin" | "the name already at the destination" and "a finished copy of a task" | Both files |
+| "an operator" | "a person who runs the commands" | `routing-table.md` |
+| "the contract stage" | "before the old implementation is removed" | Both files |
+| "a fault seam" | "a hook that injects a fault into the implementation" | `routing-table.md` |
+| "landings" and "any shift order" | "shifts" and "whatever order the entries shift in" | `routing-table.md` |
+| "the one-instance witness" | "the witness reached in only one configuration of the model" | `routing-table.md` |
+| "the model's own dial spelled backwards" and "grain check" | "the model's own setting, negated" and "a check of whether a property is stated over the pair or over the trace" | `routing-table.md` |
+| "the one arm that depended on eventualities" | "one hypothesis depended on claims that something eventually happens" | `routing-table.md` |
+| "Budget its tax" | "Budget its cost" | `routing-table.md` |
+| "the canonicity gap" and "canonicity check" | "the gap that let two filenames name one entry" and "the check that each name has one spelling" | `routing-table.md` |
+| "A conforming domain" | "An implementation that obeyed every trait law" | `routing-table.md` |
+| "the prose baseline" | "the first review of the prose" | `routing-table.md` |
+| "an account is counted and read" | "a count must be read as well as counted" | `routing-table.md` |
+| "the modal outcome" and "the consuming phase" | "the most common outcome" and "the phase that uses the findings" | `routing-table.md` |
+| "briefs" | "planning documents" | Both files |
+| "dependants" and "a rework of the subtree" | "the tasks that depend on the code" and "reworking all of them" | `instruments.md` |
+| "partition by their own abstraction boundaries" | "each divide the code at the boundaries of their own modules. So each misses a mechanism that crosses a boundary" | `instruments.md` |
+| "sharpenings" | "refinements" | `instruments.md` |
+| "five dresses", "dress" | "five forms", "where" | `instruments.md` |
+| "The transferable defence is one shape" | "One defence works for every form" | `instruments.md` |
+| "The scheduling constraint is the whole trick" | "The schedule is what makes the instrument work" | `instruments.md` |
+| "re-aiming one oracle at a canonical grammar" | "a task moved a test from a lenient grammar to the canonical one, which accepts one spelling for each name" | `instruments.md` |
+| "distilled" and "accumulating before distilling" | "drawn from" and "the log was kept before the skill was written" | Both files |
+| "adjudication" | "judgements" | `routing-table.md` |
+
+The cleanup retitled these headings in the two reference files:
+
+| Original heading | Heading now |
+|---|---|
+| "Routing itself" | "Choosing what answers the question" |
+| "Consumer-side questions" | "Questions for code that uses a checked library" |
+| "The instrument-reports-less-than-it-has failure" | "An instrument that succeeds and reports nothing" |
+
+It also added these explanations to the two reference files:
+
+- An opening in each file that says what the file holds and when to read it.
+  `routing-table.md` says what an instrument is.
+- In `routing-table.md`, a new section, "Where the evidence comes from, and
+  the words that the rows use". It states these things:
+  - the two campaigns and a task
+  - a formalism, Alloy and Quint
+  - a witness and an invariant
+  - a refusal, a control and a mutation
+  - a handoff block and the misses
+  - a world and a focused instance
+  - green and red, and the catalogue
+  - the library's entry, its kind, a position, a key and the parts
+  - the library's leaf and node, a plan and the planning functions
+- In `instruments.md`, a statement of green and red, of a refusal and of a
+  witness, where each first appears.
+- Lean, as a proof assistant that proves a claim for every input.
+- APFS, as the macOS file system, in both files.
+- What the replay is, what an opaque sort is, and what a discriminating
+  predicate does not say.
+- `promote`, as the operation that turns a file into a directory, and the
+  moment when both are on disk with one position and one key.
+- The assumption behind `(1/k)^20`, in the row on a witness that never lands,
+  as `SKILL.md` states it.
+- What the linkage claim says, in both files.
+- In `instruments.md`, a pointer to `checking-a-repository-wide-claim` in
+  place of its pinned sentence on the two controls.
+
+Both cleanups kept these words: "witness", "invariant", "trace", "green" and
 "red", "control", "mutation", "obligation" and "catalogue". Each is a word of
 the field or is explained where the file first uses it. It kept the citation
 keys, the tool names and every code span.
@@ -395,6 +560,22 @@ statements. None of them changes a rule.
 The trap "Satisfied by construction" now says that the invariant's violation
 is unreachable. Its old wording said that the invariant is unreachable.
 
+The cleanup `model-led-references-k103` corrected two more statements, after
+it read the log. Neither changes a rule.
+
+- **The cost of the instruments.** `instruments.md` said that every
+  instrument costs minutes and needs no tooling. The log records a cost for
+  some of them only. A mutation round took minutes `[006]`. The sweep and the
+  re-aimed test took under an hour together `[025]`. The opening now says that they
+  need no modelling tool and nothing new to learn, and it gives those two
+  recorded costs. The row on mutation keeps its own claim, which entry 006
+  supports.
+- **The inode.** The row said that "an unchanged inode says nothing read
+  them". The words read both as "shows that nothing read them" and as "says
+  nothing about a read". Entry 016 means the first: the tests show that the
+  library did not read the file and write it again. The row now says so, and
+  it adds the entry's condition that the library supports only Unix.
+
 ## Open points
 
 - **The links to the evidence.** The skill links Grove's log and its
@@ -405,11 +586,22 @@ is unreachable. Its old wording said that the invariant is unreachable.
   body no longer uses. A change of description is substantive, so
   `proposals.md` proposes one.
 - **The location of the log.** `proposals.md` proposes a rule.
+- **Lean.** The log names Lean and gives no statement of it. The routing
+  table now calls it a proof assistant that proves a claim for every input.
+  That statement comes from general knowledge, not from the log.
+- **The rule in the evidence note.** The rule on when to spend equivalence
+  tests comes from the log's note on the distillation, not from an entry.
+  `instruments.md` says so.
 
 ## Pinned wording
 
 The folder's conformance manifest, `plugins/design/conformance/rules.tsv`,
-pins no phrase of these two files. Conformance does not read `craft/`. The
-design brief notes that `references/instruments.md` repeats a phrase that the
-engineering skill `checking-a-repository-wide-claim` pins. That file is
-outside this cleanup, and `model-led-references-k103` replaces the copy.
+pins no phrase of the four files. Conformance does not read `craft/`.
+
+`references/instruments.md` repeated word for word a phrase that the
+engineering skill `checking-a-repository-wide-claim` pins: "clean-here plus
+dirty-there cannot be produced by a broken instrument". A conformance run that
+read both folders would fail on a phrase with two sites.
+`model-led-references-k103` replaced the copy with a pointer to that skill.
+The section "Enumerate, then classify" keeps the rule to pair a sweep with
+both controls.
