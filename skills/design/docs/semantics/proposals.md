@@ -456,3 +456,145 @@ folder's sitting, and `looper-decisions-k100` chose the name
 9 of `review-method-k29` counts it as substantive.
 
 **Axis.** Good for the skill's purpose.
+
+## grove-design
+
+The cleanup of `design-kinds-k105` wrote the proposals in this section. Each
+path is relative to `plugins/design/skills/grove-design/`.
+
+### A plain description for grove-design
+
+**Original text.** The description in the front matter of `SKILL.md`. The
+conversion and the cleanup did not change it.
+
+```text
+The `design` session kind — given requirements, establish how, and deliver a spec, an ADR set, or both. Use when a grove mandate names this skill, or when running a `design` session in a grove working tree.
+```
+
+**Proposed text.**
+
+```text
+The skill for a Grove `design` session. The session takes settled requirements and establishes how to build them. It delivers a spec, a set of decision records, or both, and it leads its discussions with diagrams. Use when the launch prompt names this skill, or when running a `design` session in a Grove working tree.
+```
+
+**Reason.** A harness shows the description when it lists the skills. A
+person and a model read it to decide whether the skill applies. The first
+sentence of the original has no verb. "ADR set" and "grove mandate" are
+Grove's own words, which the cleaned-up body explains or replaces.
+
+The proposed text follows the descriptions that the owner approved for the kinds
+of the engineering and looper folders. It adds the visual discussion, which
+is the default working surface of the body. The cases of use stay the same.
+
+Question 9 of `review-method-k29` counts a changed description as
+substantive.
+
+**Axis.** Clear for a person.
+
+### Say what the visual document is for in a session with no human present
+
+**Original text.** `references/visual-design-discussion.md`, the first
+paragraph of the section "Present in a browser". The conversion split its
+sentences.
+
+```text
+When the design discussion starts, start or reuse a browser presentation.
+Give the human its URL. Serve the visual document at a stable browser URL. Do
+not wait for a separate request for diagrams or for hosting.
+```
+
+**Proposed text.** Option A adds a paragraph after it:
+
+```text
+A `design` session normally runs with no human present. When no person takes
+part in the discussion, still write the visual document and keep it beside
+the spec or the decision records. Do not start a server. Name the path of
+the visual document in the session's report instead of a URL.
+```
+
+**Reason.** `SKILL.md` says that a `design` session normally runs with no
+human present. The guide tells the agent to start a browser presentation when
+the discussion starts, and to give the human its URL. The skill does not say
+what the agent does when no person takes part.
+
+A model can start a server
+that nobody opens. It can also skip the visual document, although the skill
+makes it the default working surface. A person cannot tell which of the two
+the owner intends.
+
+**Alternatives.**
+
+- Option B: say that the browser presentation and the visual document apply
+  only when a person takes part. A session with no human present then writes
+  only the spec or the decision records.
+- Option C: leave the text as it is. The record of intended semantics then
+  states that the agent serves the document whether or not a person takes
+  part.
+
+**Recommendation.** Option A. It keeps the diagrams that a later reader and
+the review of the design use. It avoids a server that nobody opens.
+
+**Axis.** Effective for the model.
+
+## grove-review-design
+
+The cleanup of `design-kinds-k105` wrote the proposal in this section.
+
+### A plain description for grove-review-design
+
+**Original text.** The description in the front matter of `SKILL.md`. The
+conversion and the cleanup did not change it.
+
+```text
+The `review-design` session kind — a fresh-context, inspection-only adversarial read of one design artifact — a spec, an ADR set, or both, producing findings and no fixes. Use when a grove mandate names this skill, or when running a `review-design` session in a grove working tree.
+```
+
+**Proposed text.**
+
+```text
+The skill for a Grove `review-design` session. The session reads one design artifact without the conversation that produced it, and tries to break it. The artifact is a spec, a set of decision records, or both. The session inspects without changing anything, and it reports findings without fixes. Use when the launch prompt names this skill, or when running a `review-design` session in a Grove working tree.
+```
+
+**Reason.** The first sentence of the original has no verb, and it nests one
+dash inside another. "Fresh-context", "inspection-only" and "ADR set" are
+compressed words that the cleaned-up body explains. The proposed text follows
+the description that the owner approved for `grove-review-impl`. The cases of
+use stay the same.
+
+Question 9 of `review-method-k29` counts a changed description as
+substantive.
+
+**Axis.** Clear for a person.
+
+## grove-integrate-review-design
+
+The cleanup of `design-kinds-k105` wrote the proposal in this section.
+
+### A plain description for grove-integrate-review-design
+
+**Original text.** The description in the front matter of `SKILL.md`. The
+conversion and the cleanup did not change it.
+
+```text
+The `integrate-review-design` session kind — triage one `review-design` leaf's findings and apply the real ones. Use when a grove mandate names this skill, or when running an `integrate-review-design` session in a grove working tree.
+```
+
+**Proposed text.**
+
+```text
+The skill for a Grove `integrate-review-design` session. The session checks each finding of one `review-design` session, and it applies the findings that are real. Use when the launch prompt names this skill, or when running an `integrate-review-design` session in a Grove working tree.
+```
+
+**Reason.** "Triage" and "leaf" are words that a person must learn first.
+The proposed text follows the description that the owner approved for
+`grove-integrate-review-impl`. The cases of use stay the same.
+
+Question 9 of `review-method-k29` counts a changed description as
+substantive.
+
+**Axis.** Clear for a person.
+
+## visual-design-discussion
+
+The cleanup of `design-kinds-k105` found no substantive change in this
+skill, and it added no proposal.

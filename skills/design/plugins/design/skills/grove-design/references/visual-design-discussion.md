@@ -1,5 +1,9 @@
 # Visual design discussion
 
+This guide is for an agent that discusses a design with a human through
+diagrams. A Grove `design` session reads it as a reference of its skill. Work
+outside Grove reaches it through the `visual-design-discussion` skill.
+
 Use a highly visual document as the default working surface for design
 discussions. Lead with the diagram that makes the current question concrete.
 Use prose to explain contracts, trade-offs and open questions. Label proposals
@@ -7,32 +11,51 @@ and open questions so that they look different from agreements. Do this in
 captions and overview diagrams too.
 
 Start from the requirements and the accepted decisions that the work already
-records. In Grove, that record is the brief chain. Outside Grove, it is the
-record of requirements and decisions that the work keeps. Frame each question
-as one concrete decision, with a recommendation and its trade-off. Record the
-human's answer when it settles. In Grove, the spine's question-framing and
-decision-recording procedures govern both steps.
+records. In Grove, that record is the chain of briefs. A brief is the file
+that states the goal and the context of one level of the task tree. The chain
+runs from the root of the tree down to the task. Outside Grove, the record is
+the one of requirements and decisions that the work keeps.
+
+Frame each question as one concrete decision, with a recommendation and its
+trade-off. Record the human's answer when it settles. In Grove, the common
+skill's procedures govern both steps: how to put a question to the human, and
+how to record a decision.
 
 When the human corrects the design, update the decision record. Update the
 diagram source and the prose beside it too. This presentation method does not
 by itself authorise you to implement the system or to add Grove stages.
 
-## Draw each view to the figure contract
+## Draw each view by the figure format
 
-Each view in the discussion meets `figure-format.md`. That file states how to
+Each view in the discussion meets the figure format of the `drawing-figures`
+skill, in its file `figure-format.md`. That file states how to
 choose the question, level, notation and renderer, and how to keep the source
 editable. It also states what a committed export records, and how a sketch in
 the live exchange differs from a committed figure.
 
-Keep one discussion document even when it mixes renderers. An interactive C4
-presentation may use its own viewer. That viewer keeps the topic hierarchy and
-the stable discussion links.
+Keep one discussion document even when it mixes renderers. A renderer is the
+tool that draws a diagram from its source text. The C4 model shows a software
+system at four zoom levels: its context, its containers, its components and
+its code. An interactive presentation of a C4 model may use its own viewer.
+That viewer keeps the topic hierarchy and the stable discussion links.
 
-## Tool candidates
+## Choose a notation and a tool
+
+The table below starts from the question that a view answers. For each
+question, it names a notation and the tools that can draw it. Each of these
+tools draws a diagram from a source text that people can edit:
+
+- Structurizr and LikeC4 draw the views of a C4 model from one shared model.
+- PlantUML draws UML diagrams, the standard notation of the Unified Modeling
+  Language.
+- D2 is a language for diagrams. TALA, ELK and Dagre are layout engines that
+  place its shapes.
+- Mermaid is a language for diagrams that GitHub draws in a Markdown file.
 
 **The tool-candidate table reflects the capability snapshot's current facts
 and its check date.** The snapshot is the toolchain reference of the
-`writing-documents` skill. The table reflects these facts of the snapshot:
+`writing-documents` skill. It records facts about each tool, with the date on
+which someone checked them. The table reflects these facts of the snapshot:
 
 - Structurizr's cloud service ended. Its SVG export needs a Playwright build.
 - LikeC4 exports no SVG.
@@ -69,7 +92,7 @@ Primary references: [C4 views](https://c4model.com/diagrams),
 [D2 layouts](https://d2lang.com/tour/layouts/) and
 [sequences](https://d2lang.com/tour/sequence-diagrams/).
 
-## Make the discussion locatable
+## Make each view and each change easy to find
 
 Organise the visual document around a topic outline. Nest each diagram and
 its decision notes under the module, behaviour or contract that it concerns.
@@ -82,8 +105,9 @@ the packages or of their composition beside the focused views. Show the packages
 and their connections. Label the unresolved boundaries. Distinguish source
 packages from deployment containers.
 
-Keep a prominent current-discussion panel. It holds the question or decision,
-its status and links to the relevant diagrams. Examples of a status are
+Keep a prominent current-discussion panel: a panel that shows the discussion
+in progress. It holds the question or decision, its status and links to the
+relevant diagrams. Examples of a status are
 "proposed" and "approved". Mark which diagrams changed in that update of the
 discussion.
 
@@ -107,7 +131,8 @@ view keeps it.
 
 The bundled viewer lets the page fill the window. So a wider window shows a
 wide view without horizontal scrolling. Keep the views legible at that width.
-Do not rely on the native-size option.
+Do not rely on the viewer's native-size option. That option shows a diagram
+at its own size, and the reader then scrolls.
 
 Give each diagram and each prose section a descriptive title and a stable
 link. In conversation, refer to a view by its topic and title, and link
@@ -172,6 +197,11 @@ viewer, or the bundled [static viewer](../assets/diagram-viewer.html):
 While you revise the discussion, keep the server handle and the base URL.
 After a source changes, refresh the page.
 
+The viewer refuses a manifest without a nonblank `title`, an `intro` string
+and at least one diagram. Each diagram needs a unique `id`, a `title` and a
+`source`. Each topic in `groups` needs a unique `id`, a `title` and a
+`description`.
+
 The bundled viewer orders the topics by `groups`. Within each topic, it keeps
 the diagram order of `diagrams`. Each diagram's `group` names one topic. The
 discussion's `diagramIds` lists the relevant views, including unchanged
@@ -189,7 +219,7 @@ manifest that supplies both is in error. Groups and discussion are optional,
 so older flat manifests still render. Topic links use `#group-<id>`, and
 diagram links use `#diagram-<id>`.
 
-### Mix rendered SVG with Mermaid
+### Add a diagram that another tool exported as SVG
 
 The example above uses Mermaid. An entry without `renderer` is the same as an
 entry with `"renderer": "mermaid"`, and its `source` must end in `.mmd`. For
@@ -227,7 +257,8 @@ d2 --layout=tala --theme=0 --dark-theme=200 --tala-seeds=1,2,3 choices.d2 choice
 
 Use the same entry shape for other renderers. Point `source` at their
 editable text, and `rendered` at their SVG export. Both URLs must be on the
-presentation's origin. The URL of the export must end in `.svg`. Export
+presentation's origin: the same scheme, host and port as the page. The URL of
+the export must end in `.svg`. Export
 self-contained images with readable fonts.
 
 The viewer shows an SVG as an image, so the interactive links and the scripts
@@ -250,10 +281,11 @@ Other preview tools may hold a snapshot in memory. Check whether your edits
 reach the served page, or whether the tool needs a restart. Serve the
 presentation directory, not the workspace root.
 
-## Check meaning and delivery
+## Check what each diagram means and what the human sees
 
-For each decision node, identify the information needed to decide. For each
-action, identify its owner and its result. Trace the branches and the loops.
+Check that each diagram means what the design means. For each decision node,
+identify the information needed to decide. For each action, identify its
+owner and its result. Trace the branches and the loops.
 
 For example, choices that depend on state need **query → derive options →
 present → choose → act**. A diagram of the action path alone loses part of
@@ -274,11 +306,12 @@ captions. When wrapping or edge crossings hide the meaning, try another
 standard layout direction or engine. Keep the notation's semantics through
 that change.
 
-## Delegate bounded presentation work
+## Delegate the work on diagrams and the viewer
 
 When delegation is authorised and useful, give an agent ownership of named
 diagram or viewer files. Give it the accepted facts, the current proposal, the
 open questions and the relevant source evidence too. Keep the design decisions
 in the main conversation. Have the agent report the changed files and the
 unresolved rendering issues. Check the served result before you present it as
-checked. When the human changes a decision, update the agent's contract.
+checked. When the human changes a decision, update the instructions that you
+gave the agent.
