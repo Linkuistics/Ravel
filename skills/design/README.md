@@ -75,6 +75,9 @@ deliver: this README, the licence, the Taskfile and the material below.
 - `docs/research`, `docs/specs` and `docs/catalogue-evidence` hold the
   method's research, its specs and the evidence records of the catalogue.
   `docs/adr` holds the pack's decision record.
+- `docs/semantics` holds the record of intended semantics of each skill that
+  the corpus review cleaned up. Its `proposals.md` lists the changes that wait
+  for the owner's decision.
 
 The crate and the scripts are authoring tools. No skill tells an agent to run
 them, and nothing that a user installs reads them.
