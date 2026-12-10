@@ -224,16 +224,17 @@ rows add a move that `SKILL.md` does not state:
 - It runs a review finding's counterexample before it believes the finding.
 - For a case that the platform makes untestable, it asserts which fact is true
   on the host. It never skips the test.
-- To show that the bytes of a file did not change, it compares the inode, not
-  the content.
+- To show that a file kept its bytes and is still the same file, it compares
+  the content and the inode. It does not take an unchanged inode as proof that
+  nothing read the file or wrote to it.
 - When a witness calls the definition that it is about, the agent writes its
   conjuncts inline, freezes them and renames the witness.
 - For code that uses a checked library, it transcribes a design-time
   reachability table into the suite. It builds the fixture of an inherited row
   and writes its filenames out in full. A row must say whether a person who
   runs the commands reaches it, or a call to the library's planning functions.
-  A refusal that depends on the order of a plan's steps is checked against the
-  code that executes the plan.
+  It checks a refusal that depends on the order of a plan's steps against the
+  library's check of the plan. That check runs before any step executes.
 - It counts the checks that the using code needs for its own reasons before
   it counts the library's refusals. Its pre-check is the library's own
   predicate.
@@ -467,7 +468,7 @@ The first table lists the names, and "Where" names the file.
 | "by-key surface" | "commands that name their target by key" | `instruments.md` |
 | "resolution" and "the walk" | "a lookup by key" and "the library's traversal of the tree" | Both files |
 | "the plan is folded through the snapshot in effect order", "the order effects are folded" | "the library checks its plan against a copy of the tree one rename at a time, in the order the renames take effect" | Both files |
-| "the interpreter" | "the code that executes the plan" | Both files |
+| "the interpreter" | "the library's check of the plan, which runs before any step executes" | Both files |
 | "the applier" and "a layer-crossing defect" | "the code that applies the plan" and "a defect between two layers" | `routing-table.md` |
 | "the occupying name" and "a `DONE` twin" | "the name already at the destination" and "a finished copy of a task" | Both files |
 | "an operator" | "a person who runs the commands" | `routing-table.md` |
@@ -572,9 +573,35 @@ it read the log. Neither changes a rule.
   supports.
 - **The inode.** The row said that "an unchanged inode says nothing read
   them". The words read both as "shows that nothing read them" and as "says
-  nothing about a read". Entry 016 means the first: the tests show that the
-  library did not read the file and write it again. The row now says so, and
-  it adds the entry's condition that the library supports only Unix.
+  nothing about a read". Entry 016 means the first, and the cleanup wrote it
+  out. The row also adds the entry's condition that the library supports only
+  Unix.
+
+The review `model-led-references-k201` compared these two files with the log
+and with the library's source. The integration `model-led-references-k202`
+corrected three more statements. None of them changes a rule.
+
+- **What the inode shows.** Entry 016's inference is false. A write to an
+  open file keeps its inode, so an unchanged inode cannot show that nothing
+  read the file or wrote to it. It shows that the path still holds the same
+  file, and not a copy. The library's tests compare the content and the
+  inode, and they observe no read or write. The row now says what each
+  comparison shows and what neither shows.
+- **Which code decides an order-dependent refusal.** The snapshot said "the
+  interpreter", and the cleanup said "the code that executes the plan".
+  Entry 023 names the decisive read as `plan.rs::refusal`. That function
+  checks the plan against a copy of the tree before any step executes. The
+  code that executes the plan runs only a plan that the check accepted. Both
+  files now point to the check.
+- **The negative result of the reachability table.** Entry 019 says that each
+  reachable refusal got a witness test, and each unreachable one got none.
+  None of the unreachable ones turned out to be reachable. The row left out
+  the unreachable group, so "not one" seemed to name the reachable six. The row
+  now names both groups.
+
+The passage on error messages in `instruments.md` now calls the variant that
+reports an unchanged artifact "the contrasting case". The snapshot called it
+"the control", which this skill otherwise uses for a check that must fail.
 
 ## Open points
 

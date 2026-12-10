@@ -110,7 +110,7 @@ four corrected rows — by four *different* mechanisms:
 |---|---|---|
 | 1 | the row's fixture put a finished copy of a task beside the live task. The name already at the destination and the live task's name must share a key. That is a fact about how two names compose, visible only by writing the filenames out in full | `[022]` |
 | 2 | the row's own next clause said *we keep our own check in front of it* — legible by reading, and not read | `[023]` |
-| 3 | the library checks its plan against a copy of the tree one rename at a time, in the order the renames take effect. So the only possible occupant has already moved away — visible only in the code that executes the plan | `[023]` |
+| 3 | the library checks its plan against a copy of the tree one rename at a time, in the order the renames take effect. So the only possible occupant has already moved away — visible only in the library's check of the plan, which runs before any step executes | `[023]` |
 | 4 | a check in the tool, added two tasks earlier for an unrelated reason, refuses before anything is planned | `[024]` |
 
 The transcription is what repeats. **What it takes to falsify a row is not.** A
@@ -172,8 +172,8 @@ artifact. Ask **which of your own commands can meet that state later**.
 
 Of nine variants in one library, three described a persistent state. One of them
 had no owner at all, because the process that produced the message reported and
-exited. Every later command met the damaged tree in silence `[024]`. The control
-is the variant that says in as many words that the artifact is as it was found.
+exited. Every later command met the damaged tree in silence `[024]`. The
+contrasting case is the variant that says in as many words that the artifact is as it was found.
 A retry is safe, and nothing needs to recognise anything.
 
 The same reading applies to any store whose failures persist. Where a design
