@@ -72,6 +72,10 @@ explain the step.
 Export the report. The file must be under 5 MB.
 ```
 
+A step that carries a risk also holds its warning. The whole warning comes first in
+the step, before the command: the label, the order and what goes wrong.
+`references/safety.md` gives the words of a warning.
+
 Test a step like this: if the reader could do the two parts at different times, they
 are two steps.
 

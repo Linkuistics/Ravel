@@ -25,6 +25,13 @@ states the rule after that change. The rule now reaches skill files, because
 a person reads them too. The integration `explicit-terms-k145` then put the
 rule before the code's word, in `synonym-rotation`.
 
+The regression screen then found that a guide could move the risk of a step
+after its command. The task `warning-order-k197` changed the wording of
+`safety.md` and `procedures.md` in reply. The whole warning of a step, with
+its risk, comes before the command of the step. The order for a prompt covers
+a prohibition that limits the work of another model, and the order itself did
+not change.
+
 ## Sources
 
 - **The original text.** The snapshot commit `bfe85a9e` on `main` holds it, at
@@ -275,17 +282,23 @@ enforces none of their rules except `long-sentence` and `long-paragraph`.
   action that prevents the harm, or its condition. A safe action follows in a
   sentence that starts with "Instead". Then the warning says what suffers, the
   result and, where the reader needs it, whether the harm can be undone. The
-  warning goes before the step: above the command in a reply, or inside the
-  numbered step. A prompt for another model first gives the action that the
-  model takes. Then it lists each forbidden action as a warning with its
-  reason. Each sentence of safety text has 20 words at most.
+  whole warning, with its label, its order and its risk, goes before the
+  step. In a reply, it goes above the command. In a procedure, it goes inside
+  the numbered step, before the command of the step. A sentence after the
+  command can explain the command, but it does not replace the risk in the
+  warning. A prompt that limits the work of another model first gives the
+  action that the model takes. Then it lists each forbidden action as a
+  warning with its reason. A procedure or a document that the model writes
+  for a person keeps the whole warning before each step. Each sentence of
+  safety text has 20 words at most.
 - **`safety.md`, after the step.** The agent reports two kinds of step after
   it takes them. One cannot be undone. The other deletes, overwrites, migrates
   or publishes. It reports in a description. It gives
   what it did, what changed, whether the change can be undone, and, if it can,
   how.
 - **`procedures.md`, section 5.** A step is a command, with one action, and
-  the steps carry numbers or letters. "Must" stays only for a limit that a
+  the steps carry numbers or letters. A step that carries a risk holds its
+  whole warning, before its command. "Must" stays only for a limit that a
   result has to meet, and for safety text. A note gives background only. A
   condition comes first, and a comma ends it. A long step splits into its
   actions, or into its setting and its action.

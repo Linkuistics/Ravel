@@ -61,9 +61,7 @@ does not regulate them.
 
 Start the warning with the action that prevents the harm. Write a prohibition as
 "Do not" and the verb. Write a requirement as a command. The reader acts on the
-first words, so the first words are the instruction. In a prompt for another model,
-the warning comes after the action that it limits (see "Where and when to write
-safety text").
+first words, so the first words are the instruction.
 
 ```text
 Before: The production database holds the data of every customer, so be aware that a manual change is dangerous.
@@ -81,10 +79,15 @@ Background does not come first. A sentence of context before the command delays 
 instruction, and the reader may stop before the command. When a safe action exists,
 give it in a second sentence. Start it with "Instead".
 
+A reply, a procedure and a document put the whole warning before the step that it
+governs. A prompt that limits the work of another model has a different order. There,
+each prohibition comes after the instruction that tells the model what to do (see
+"Where and when to write safety text").
+
 ## state-the-risk
 
-After the command, say what goes wrong. Name the thing that suffers, the result and,
-where the reader needs it, whether the harm can be undone. The result tells the
+After the order of the warning, say what goes wrong. Name the thing that suffers, the
+result and, where the reader needs it, whether the harm can be undone. The result tells the
 reader how much care to take. It also helps with a case that the warning did not
 foresee.
 
@@ -105,9 +108,23 @@ Caution: Do not overwrite `config.toml` before you copy it. The new file replace
 
 ## Where and when to write safety text
 
-**Before the step.** In a reply, put the warning above the command that it governs,
-in the same message. In a procedure, put it inside the numbered step, before the
-action. A note at the end of a document is too late, and `notes-inform-only` in
+**Before the step.** Put the whole warning before the command that it governs. The
+whole warning is the label, the order and the risk. In a reply, put it above the
+command, in the same message. In a procedure, put it inside the numbered step, before
+the command of the step. The reader then knows what the step can destroy before they
+run it.
+
+```text
+Before:
+5. Run `dbtool drop orders_old`. The command deletes every row of the table.
+   Warning: You cannot undo this step.
+After:
+5. Warning: Do not run this command before you check the backup. It deletes every row of `orders_old`, and you cannot undo it.
+   Run `dbtool drop orders_old`.
+```
+
+A sentence after the command can explain the command. It does not replace the risk in
+the warning. A note at the end of a document is too late, and `notes-inform-only` in
 `references/procedures.md` forbids a warning inside a note.
 
 **After the step.** Some steps need a report after the model takes them. They
@@ -122,10 +139,12 @@ I deleted the `build/` folder. The next build creates it again, so nothing is lo
 I ran the migration on the staging database. The old column is gone. Restore it from the backup of 14:00.
 ```
 
-**In a prompt for another model.** Give the action that the model takes first, as
-`positive-instruction` in `references/practices.md` asks. Then list each forbidden action as a
+**In a prompt for another model.** When a prompt limits the work of another model,
+give the action that the model takes first, as `positive-instruction` in
+`references/practices.md` asks. Then list each forbidden action as a
 warning with its reason. The other model has no context and cannot guess what the
-damage is.
+damage is. A procedure or a document that the model writes for a person keeps the
+whole warning before each step.
 
 ```text
 Change only the files inside `src/`.
