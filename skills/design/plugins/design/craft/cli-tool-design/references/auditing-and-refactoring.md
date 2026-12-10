@@ -1,94 +1,97 @@
 # Auditing and Refactoring an Existing CLI
 
-Companion reference to the `cli-tool-design` skill. Load this when auditing an
-existing CLI, flagging anti-patterns, or planning a refactor.
+This is the companion reference to the `cli-tool-design` skill. Load it when
+you audit an existing CLI, flag anti-patterns or plan a refactor.
 
 ## Audit checklist
 
-Scope the list before walking it. `cli-tool-design`'s *Applicability* section
-names what excuses a line — the tool's shape, its audience, and an established
-convention it already follows — so settle those first and strike the lines they
-excuse. A finding against a guideline the tool was never bound by is noise, and
-it teaches the reader to discount the rest.
+Scope the list before you walk it. The *Applicability* section of
+`cli-tool-design` names what excuses a line. That is the shape of the tool,
+its audience, and an established convention that it already follows. Settle
+those first, and strike the lines that they excuse. A finding against a
+guideline that never bound the tool is noise. It teaches the reader to discount
+the rest.
 
 Each remaining "no" is a finding.
 
 **Output**
 
-- [ ] Every command whose output a caller parses supports `--json` (or equivalent).
-- [ ] JSON schema is documented and stable.
+- [ ] Every command whose output a caller parses supports `--json` (or an equivalent).
+- [ ] The JSON schema is documented and stable.
 - [ ] Errors in JSON mode are also JSON, with a stable `code` field.
 - [ ] List commands with unbounded results have a default limit and indicate truncation.
 - [ ] No ANSI colour or progress animation in non-TTY output.
 
 **Help**
 
-- [ ] Top-level `--help` lists all subcommands with one-line descriptions.
-- [ ] Every subcommand an agent invokes directly has concrete examples in `--help`.
-- [ ] Help text states which output formats are stable and which are not.
-- [ ] Exit codes are documented if non-trivial.
+- [ ] The top-level `--help` lists all subcommands with one-line descriptions.
+- [ ] Every subcommand that an agent invokes directly has concrete examples in `--help`.
+- [ ] The help text states which output formats are stable and which are not.
+- [ ] The exit codes are documented if they are not trivial.
 
 **Errors**
 
-- [ ] Common errors name their remediation.
-- [ ] Errors distinguish "your fault" from "system fault" via exit code or code field.
-- [ ] No silent failures (commands either succeed or exit non-zero).
+- [ ] Common errors name their remedy.
+- [ ] Errors distinguish "your fault" from "system fault" through the exit code or the code field.
+- [ ] No silent failures: each command either succeeds or exits non-zero.
 
 **Conventions**
 
-- [ ] Flag vocabulary is consistent across all subcommands.
-- [ ] Verb/noun ordering is consistent across all subcommands.
-- [ ] Synonyms have aliases (rm/remove/delete, ls/list).
+- [ ] The flag vocabulary is consistent across all subcommands.
+- [ ] The verb/noun ordering is consistent across all subcommands.
+- [ ] Synonyms have aliases (`rm`/`remove`/`delete`, `ls`/`list`).
 - [ ] Identifiers are prefix-typed and round-trippable.
 
 **Behaviour**
 
 - [ ] Destructive commands support `--yes` or `--force` for non-interactive use.
 - [ ] Mutating commands document idempotency and retry safety.
-- [ ] No interactive prompts trigger when stdout is non-TTY without an escape flag.
+- [ ] No interactive prompt appears when stdout is not a TTY, unless a flag can skip it.
 - [ ] `--dry-run` is available on commands with significant side effects.
 
 **Discoverability (optional but valuable)**
 
 - [ ] `tool version --json` or `tool capabilities` exists.
 - [ ] `tool schema <cmd>` exists for commands with complex output.
-- [ ] `tool llm-instructions` exists if there's meaningful workflow guidance that doesn't fit in `--help`.
+- [ ] `tool llm-instructions` exists if there is meaningful workflow guidance that does not fit in `--help`.
 
 ---
 
 ## Anti-patterns to flag
 
-- **Pretty output as the only output.** If parsing requires regex on prose, the command is broken for agents.
-- **Unstable JSON.** Adding fields is fine; renaming or removing them between minor versions is not.
-- **Help text without examples.** Flag listings alone produce guesswork.
-- **Vague errors.** "Something went wrong" with no code, no remediation, no context.
+- **Pretty output as the only output.** If parsing needs a regular expression over prose, the command is broken for agents.
+- **Unstable JSON.** Added fields are fine. Renamed or removed fields between minor versions are not.
+- **Help text without examples.** Lists of flags alone produce guesswork.
+- **Vague errors.** "Something went wrong", with no code, no remedy and no context.
 - **Mixed flag vocabulary.** `--yes` here, `--confirm` there, `--noprompt` somewhere else.
-- **Required interactive prompts.** Anything that blocks on stdin without a flag override.
-- **Unbounded default lists.** `tool list everything` returning the entire dataset.
-- **Bare-integer IDs.** Forces agents to track types externally.
-- **Hidden state.** Commands whose behaviour depends on a config file or environment variable that isn't surfaced in help or errors.
-- **Inconsistent exit codes.** Returning `1` for everything, or `0` on partial failures.
-- **Opaque retries.** Mutating commands with no documented idempotency story.
+- **Required interactive prompts.** Anything that blocks on stdin without a flag to override it.
+- **Unbounded default lists.** `tool list everything` returns the entire dataset.
+- **Bare-integer IDs.** They force agents to track types outside the tool.
+- **Hidden state.** Commands whose behaviour depends on a config file or an environment variable that the help and the errors do not show.
+- **Inconsistent exit codes.** `1` for everything, or `0` on partial failures.
+- **Opaque retries.** Mutating commands with no documented statement of idempotency.
 
 ---
 
 ## When refactoring an existing tool
 
-Scope this sequence through the same applicability decision the audit used. A step
-whose guideline the tool's shape, audience or established convention excused is
-excused here too — a single-purpose status script does not acquire `--json` and a
-stable schema because a refactor reached step 1. Settle the three first, then walk
-only the steps that survive.
+Scope this sequence through the same decision on applicability that the audit
+used. A step can rest on a guideline that the shape, the audience or an
+established convention of the tool excused. That step is excused here too. A
+single-purpose status script does not gain `--json` and a stable schema because
+a refactor reached step 1. Settle the three first, and then walk only the steps
+that remain.
 
 Order of operations, for the steps in scope:
 
-1. Add `--json` everywhere it's missing. Don't change defaults.
+1. Add `--json` everywhere that it is missing. Do not change defaults.
 2. Stabilise and document the JSON schema.
-3. Audit and rewrite error messages — actionable remediation, error codes.
+3. Audit and rewrite the error messages, with an actionable remedy and error codes.
 4. Add examples to every `--help`.
-5. Normalise flag vocabulary. Introduce new flag names; keep old ones as aliases for backwards compatibility.
-6. Add exit code documentation; tighten exit code usage.
-7. Add `--yes` / `--dry-run` / non-TTY behaviour.
-8. Optionally: add `capabilities`, `schema`, `llm-instructions`.
+5. Normalise the flag vocabulary. Introduce the new flag names, and keep the old ones as aliases for backwards compatibility.
+6. Document the exit codes, and tighten their use.
+7. Add `--yes`, `--dry-run` and non-TTY behaviour.
+8. Optionally, add `capabilities`, `schema` and `llm-instructions`.
 
-Steps 1–4 are nearly always backwards-compatible and deliver most of the value. Steps 5–7 may require a major version bump. Step 8 is pure addition.
+Steps 1 to 4 are nearly always backwards-compatible, and they deliver most of
+the value. Steps 5 to 7 may need a major version bump. Step 8 is pure addition.
