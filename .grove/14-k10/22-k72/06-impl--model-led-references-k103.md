@@ -13,6 +13,9 @@ protocol in the corpus-review brief.
   `skills/design/plugins/design/craft/model-led-development/`.
 - The shared instructions of the clarity reviewer, from
   `clarity-reviewer-k62`.
+- The commit of `model-led-core-k199` records a fresh reader's marks on this
+  leaf's two files, under "Out-of-scope reader observations". This leaf
+  judges them as part of its cleanup.
 
 ## Comparisons
 

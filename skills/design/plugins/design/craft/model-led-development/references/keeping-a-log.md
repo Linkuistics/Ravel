@@ -67,9 +67,9 @@ contains wins produces a skill that only knows how to succeed.
 This is the one instruction in this file that was **measured on itself**, and the
 result is not flattering. A later campaign pre-registered **eight measures**,
 each to be recorded per finding, before the fix. At the end, **two were kept as
-specified, one is a structural zero, and five were kept unevenly**. The entries
-for one tool's models carry no class tag and no counterexample-usefulness score
-at all. That second measure was the *entire operand* of one hypothesis. So that
+specified, one is a structural zero, and five were kept unevenly**. Nine
+findings of one tool's model of the finish protocol carry no class tag and no
+counterexample-usefulness score at all. That second measure was the *entire operand* of one hypothesis. So that
 hypothesis is recorded as inconclusive, not decided `[synthesis]`.
 
 Two things about **how** it decayed matter more than the count.
@@ -101,8 +101,10 @@ The same campaign shows the gap in a second place. This gap is worse than the
 decay, because it is invisible from inside the log. **Its second half was
 written by the sessions that built the models, and by nobody else.**
 
-That half holds five entries. Three of them are one for each tool's models. Two of them are a
-building session's account of an experiment and of a cross-model replay. The
+That half holds five entries. Three of them are one for each of Quint's three
+models: the task tree, the finish protocol and the system lifecycle. The other
+two are a building session's account of an experiment and of a cross-model
+replay. The
 replay checked each tool's findings against the other tool's models.
 
 <!-- tc: depart synonym-rotation because "fix" names the resolution of a finding, "repair" names a change to code, a model or a control, and "correct" names a change to prose -->

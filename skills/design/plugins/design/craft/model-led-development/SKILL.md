@@ -115,13 +115,17 @@ Each question costs no tooling and no run, and each one removed real work.
    `[004]`. Look for candidates in **the model's explanatory comments**. Its
    unenforced invariants hide there `[009, 014]`.
 2. **Do the command's arguments already forbid it?** The set of arguments that
-   a command accepts can meet an obligation the way a type does. One model
-   assumed that the kind of an entry follows from its parts. That assumption
+   a command accepts can meet an obligation the way a type does. In the
+   library, an entry is a file or a directory, and that is its kind. One model
+   assumed that the kind of an entry follows from its parts. The parts are the
+   piece of its name that the library leaves to its user. That assumption
    became a rule of the command grammar: an argument names a kind only where
-   the operator chooses one. As a result, one refusal became unreachable by
-   construction `[018]`. Another refusal was reachable, in all three of its
-   messages, from a command that took a position number. It was unreachable
-   from a command that took the entry already in that position `[021]`.
+   the operator chooses one. No command that builds a directory accepts the
+   content of a file. So the refusal of file content for a directory became
+   unreachable by construction `[018]`. Another refusal said that no entry
+   held a given position. A command that took a position number could reach
+   it, in all three of its messages. A command that took an existing entry
+   could not reach it, because that entry already holds its position `[021]`.
 3. **Of every claimed isomorphism, are both directions stated?** The document
    said "isomorphic", and it stated only `parse(format(n)) == n`. The missing
    half meant that two filenames could name one entry. That is one key, one
@@ -131,18 +135,29 @@ Each question costs no tooling and no run, and each one removed real work.
    two boundaries. It turned an escape from a locked tree into a refusal with
    recovery advice `[011]`.
 5. **Does the language meet only part of the obligation?** *The language
-   forbids this* is a proof that you did not write down. One accessor,
-   `triple()`, was meant to make a name positioned or distinguished, never
-   neither and never both. Its type ruled out *neither*, and it still allowed
-   *both*. The file that made the claim stated that limit. **None** of the
-   three documents that repeated the claim kept it. Split a partly met
+   forbids this* is a proof that you did not write down. In the library, a
+   name has one of two forms. A *positioned* name carries a position number,
+   a key and its parts. A *distinguished* name marks the one special child of
+   a directory, and it has no position and no key. Every name must have
+   exactly one of the two forms. One accessor, `triple()`, returned the
+   position, the key and the parts, or nothing. Its type ruled out a name
+   that is *neither*. But a separate method reported the form of the name. So
+   a name could return a triple and also report itself distinguished, and the
+   type still allowed *both*. The file that made the claim stated that limit.
+   **None** of the three documents that repeated the claim kept it. Split a partly met
    obligation into two named obligations. Never record it as one met
    obligation `[005]`.
 6. **Is the language's comparison as fine as the model's?** A model compares
-   its opaque sort by *identity*. `Eq` is any lawful equivalence, `Ord` is a
-   total preorder, and `Hash` is neither. An implementation that obeyed every
-   trait law compared two different parts as equal. Every promotion then
-   failed with a refusal that should not have happened `[015]`. List the
+   its opaque sort by *identity*. An opaque sort is a type whose values the
+   model never looks inside. Two of its values are equal only when they are
+   the same value. `Eq` is any lawful equivalence, so two different values
+   can compare equal. `Ord` is a total preorder, and `Hash` is neither. A
+   *promotion* turns a file into a directory with the same position and key.
+   The content of the file becomes the directory's distinguished child. An
+   implementation that obeyed every trait law compared the parts of a file
+   and of its new directory as equal. So the file seemed to hold the new
+   directory's place already. Every promotion then failed with a refusal that
+   should not have happened `[015]`. List the
    model's opaque atoms beside the trait bounds on the types that they stand
    for.
 
@@ -190,11 +205,13 @@ one*. So neither figure is an estimate for a new scope `[synthesis]`.
 
 Roughly **4.2 h** went to work on the tool rather than on the problem. Its
 largest single item was three hours in one session, on performance cliffs,
-output-format discovery and a dead end `[synthesis]`. The warning is about
-machine time. One tool's models cost 6888 s of CPU, against 1209 s for the
-other tool's models, which ran *more* commands. The difference is that only
-one of the two files carries integers, and their bitwidth arithmetic dominates
-its cost. **Run cost tracks the data structure in the model, not the tool
+output-format discovery and a dead end `[synthesis]`.
+
+The warning is about machine time, on one scope, the task tree. There, one
+tool's model cost 6888 s of CPU. The other tool's model of the same scope
+cost 1209 s, and it ran *more* commands. The difference is that only the
+first of those two files carries integers, and their bitwidth arithmetic
+dominates its cost. **Run cost tracks the data structure in the model, not the tool
 family** `[synthesis]`.
 
 ### Questions no model can hold
@@ -282,11 +299,11 @@ were still producing findings five tasks later `[022]`.
 
 | trap | what it looks like | evidence |
 |---|---|---|
-| **Satisfied by construction** | An invariant the model's own construction makes unreachable is indistinguishable, from outside, from one that checked it. Subtree preservation was *arranged*, not checked | `[003, 012]` |
+| **Satisfied by construction** | An invariant whose violation the model's own construction makes unreachable is indistinguishable, from outside, from one that checked it. Subtree preservation was *arranged*, not checked | `[003, 012]` |
 | **A scope constant in the specification** | A bound meant to limit *exploration*, used inside a pure function of the design, does not limit the search. It changes the spec | `[003]` |
 | **Checking your own plumbing** | An executable state machine must *maintain* facts that a structural model can assert. Checking those facts tests your transition relation, not the design | `[003]` |
 | **Prose inside a checked file is not checked** | A witness's doc comment said "a gap in the middle". Its predicate said only `at < max`. The refusal message transcribed the comment and was wrong for every leading hole | `[013]` |
-| **A self-certifying claim** | A claim stated over the model's own history, flags or classifier cannot fail. The facts that it reads are written by exactly the steps that it is about. **And the repair carries the trap one level down.** The repair is *record the fact at the step that establishes it*, and it puts the flag in the hands of the same steps. So **every recorded fact owes a control that can make a step omit or falsify it**. One group of related tasks hit this trap four times. It hit it in three places in one claim's expression, and a fourth time in the repair of the first three <!-- tc: depart synonym-rotation because "repair" names a change to code, a model or a control, and "correct" names a change to prose or a specification --> | `[c2]` |
+| **A self-certifying claim** | A claim stated over the model's own history, flags or classifier cannot fail. The facts that it reads are written by exactly the steps that it is about. **And the repair carries the trap one level down.** The repair is *record the fact at the step that establishes it*, and it puts the flag in the hands of the same steps. So **every recorded fact owes a control that can make a step omit or falsify it**. One group of related tasks hit this trap four times. Three were in three different claims: the antecedent of one, the guard of another and the consequent of a third. The fourth was in the repair of the third claim <!-- tc: depart synonym-rotation because "repair" names a change to code, a model or a control, and "correct" names a change to prose or a specification --> | `[c2]` |
 | **A self-calling witness** | A witness written by calling the definition that it is about stops measuring the moment that definition is repaired. One went from reached in 3,410 traces to unreached in 8,000 samples the instant its subject was repaired: *"not because the defect went away but because the sentence had come to mean something else"*. There was no error, no red and no signal at all. The repair is to write the pre-repair conjuncts **inline** and to rename the witness. That makes it an A/B comparison within one model | `[c5]` |
 
 Two sampling notes apply. First, unreachability under `quint run` is **sampled,
@@ -297,16 +314,23 @@ own sample budget `[003]`. Cost rises suddenly, not gradually `[002]`.
 **A long transaction starves its own witnesses, and the arithmetic shows why.**
 Take a transaction of roughly twenty steps, with every environment action
 enabled at every step. An unfocused search reaches the end with probability
-`(1/k)^20`, where `k` is the number of actions enabled at each step. At 8,000
-samples, **every claim from the commit onward would have been reported green on a
-witness that never landed** `[045]`.
+`(1/k)^20` `[045]`. At 8,000 samples, **every claim from the commit onward
+would have been reported green on a witness that never landed** `[045]`.
+
+The log does not define `k`. The formula assumes that each of the twenty steps
+must make one advancing choice among `k` equally likely choices. Read it as an
+estimate under that assumption, not as a measurement.
 
 The remedy is a *search dial* (a budget, a phase set and a kind set), plus
-focused instances built on it. The dial must **remove no behaviour**. The
-unfocused world, the model with no narrowing, grants a budget that no trace can spend, at every phase, of
-every kind. Every property is still checked there. A third of that model's
-authoring cost went to making witnesses reachable. Two rounds of *this witness
-does not land, why* were findings in their own right `[045]`.
+focused instances built on it. The dial must **remove no behaviour** from the
+unfocused world, the model with no narrowing. That world grants a budget that
+no trace can spend, at every phase, of every kind. Every property is still
+checked there.
+
+The focused instances do narrow the world, so that a witness can land. A third
+of that model's authoring cost went to making witnesses reachable. Two rounds
+of *this witness does not land, why* were findings in their own right `[045]`.
+The next section says what a passing result from a narrowed world can show.
 
 **Quote a model-checked result with its depth, or it is the scope trap restated
 as a result.** The depth is the number of steps that the check explored. A
@@ -354,6 +378,12 @@ drew**. It is an unsound way to **read a green**. Three places in the evidence
 reached the same summary independently. It is the sentence to carry: **a
 mutant module's environment is part of its control.**
 
+A violation found in a narrowed world that is a strict subset is a violation in
+the wide world. A narrowed green means nothing until the narrowed world reaches
+the subject. Even then, it covers only the behaviours that the narrowed world
+keeps. It never shows that the wide world is green. That claim rests on the
+unfocused world, where every property is checked.
+
 **The earlier form, *false greens are found by narrowing, not widening*, is
 retired, not softened.** A *false green* is a check that passes when it should
 not. The evidence runs five to one against the form's first half. Its second
@@ -381,14 +411,19 @@ by running the deeper attempt, never by costing it in prose** `[c3]`.
 2. **The idealisation list**, the ways in which the model simplifies the real
    system. Each idealisation is a **refusal class** that the implementation
    will need and the model cannot name. Three are no strings, no bytes and
-   unbounded integers. Reading the list in advance produces all of them at
+   unbounded integers. For example, both models treated integers as
+   unbounded, but the library stored a key in 32 bits. So the implementation
+   needed a refusal for a name that already carries the largest key, because
+   no next key exists. Reading the list in advance produces all of them at
    once. Otherwise they come one at a time, as the types demand them `[009]`.
 3. **The witnesses.** They are the test suite, and they say which cases are live
    `[004, 012]`.
 4. **The comments.** The hardest arithmetic of `promote` existed nowhere but in
-   one paragraph of prose inside the model `[014]`. That arithmetic is that a
-   promotion consumes no key. So a first child takes `freshKey`, not
-   `freshKey + 1`.
+   one paragraph of prose inside the model `[014]`. A promotion gives the new
+   directory the key that the file already had, so it consumes no key. So the
+   first child added to the new directory takes `freshKey`, the next unused
+   key, not `freshKey + 1`. The wrong choice leaves a permanent hole in the
+   sequence of keys, and every invariant still passes.
 5. **The invariants**, last. For three tasks running, they agreed with what the
    document already said `[012, 016]`.
 

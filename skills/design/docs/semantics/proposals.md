@@ -72,9 +72,12 @@ or how an entry joins it. A person cannot tell whether the skill expects one
 log for each project, each model or each session. A model can write the
 entry into its reply, where no later session reads it.
 
-The rule in the last sentence comes from the file itself. Its section on
-decay shows the harm when a session copies or annotates another session's
-entry instead of writing its own.
+The last sentence of option A adds a rule that the skill does not state
+today. The file's section on decay shows the harm when a session copies or
+annotates another session's entry instead of writing its own. That evidence
+does not forbid an annotation beside a new entry. The source log itself
+revised some entries in place, such as entry 045. So the owner can take
+option A without its last sentence.
 
 **Alternatives.**
 

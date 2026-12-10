@@ -21,6 +21,10 @@ ones, and the section "Names that changed" lists them. The cleanup changed no
 rule. Its proposals are in `proposals.md`, in the section
 "model-led-development".
 
+The integration `model-led-core-k200` corrected four statements of the
+evidence. It also explained the library's terms in the examples. The section
+"Corrections of the evidence" lists the corrections.
+
 ## Sources
 
 - **The original text.** The snapshot commit `0a294100` holds it, at
@@ -126,20 +130,25 @@ The agent applies the skill in these cases:
   - a self-certifying claim
   - a self-calling witness
 
+  <!-- tc: depart synonym-rotation because "repair" names a change to code, a model or a control, and "correct" names a change to prose or a specification -->
   Each recorded fact owes a control that can make a step omit or falsify it.
   A self-calling witness is repaired by writing the pre-repair conjuncts
   inline and renaming it.
 - It treats unreachability under `quint run` as sampled, not proved. It puts a
   failure mode that is enabled at every step behind a constant, and it gives
   the rare instance its own sample budget.
-- For a long transaction, it builds a search dial and focused instances that
-  remove no behaviour. The unfocused world still checks every property.
+- For a long transaction, it builds a search dial and focused instances on
+  it. The dial removes no behaviour from the unfocused world, and that world
+  still checks every property. The focused instances narrow the world, so
+  that witnesses land.
 - It quotes a model-checked result with its depth. It prices the property
   count as cheap, and it expects depth and state width to cost the time.
 - It treats a narrowed world as evidence about the wide one only when the
   narrowing is a strict subset that still reaches the subject. It uses
-  narrowing to hunt a counterexample, not to read a green. A mutant module's
-  environment is part of its control.
+  narrowing to hunt a counterexample, not to read a green. A narrowed green
+  covers at most the behaviours that the narrowed world keeps. It never shows
+  that the wide world is green, and that claim rests on the unfocused world.
+  A mutant module's environment is part of its control.
 - It establishes that a modelling language cannot meet a catalogue row by
   running the deeper attempt, never by costing it in prose.
 
@@ -257,7 +266,8 @@ its opening.
 - A property over one action's pair cannot discover a claim quantified too
   widely.
 - A long transaction starves its witnesses: an unfocused search reaches the
-  end with probability `(1/k)^20`.
+  end with probability `(1/k)^20`. The skill states the assumption behind
+  that estimate.
 - The evidence does not support "a model beats prose of equivalent length at
   the implementation site". A model pays for itself upstream, in the prose
   that it improves.
@@ -278,13 +288,14 @@ its opening.
 ## Names that changed
 
 The cleanup replaced these words with more explicit words, by the owner's
-rule on explicit words. Each pair names the same thing.
+rule on explicit words. Each pair names the same thing in the passages that
+its row lists.
 
 | Original name | Name now | Where |
 |---|---|---|
 | "leaf", "leaves" | "task", "tasks" | Both files. Each file states that a task is one unit of planned work, done in one session |
 | "One node" | "One group of related tasks" | The trap "A self-certifying claim" |
-| "column" | "one tool's models", "the other tool" | `SKILL.md`, the cost figures and the last two items. `keeping-a-log.md`, the decay and the hypotheses |
+| "column" | "one tool's models" and "the other tool", where the column is one tool family across scopes. "One tool's model" of a named scope, where the column is one family's model of one scope | `SKILL.md`, the cost figures and the last two items. `keeping-a-log.md`, the decay, the entries of the second half and the hypotheses |
 | "slice" | "increment" | `SKILL.md`, the cost figures and the finding counts. `keeping-a-log.md`, the reviewer that checked the model |
 | "census" and "pre-replay census" | "the count" and "a count of findings taken before the replay" | The finding counts |
 | "producers" | "the sessions that built the models" | `keeping-a-log.md` |
@@ -339,9 +350,18 @@ The cleanup also added these explanations:
 - A statement of a runner, a witness, a world, a depth and a false green.
 - A statement of the misses and of the idealisation list, in the reading
   order.
-- A statement of `k` in `(1/k)^20`: the number of actions enabled at each
-  step. Entry 045 of the log does not define `k`. This is the plain reading
-  of the formula.
+- A statement of the assumption behind `(1/k)^20`. Entry 045 of the log does
+  not define `k`, and the skill says so. The formula assumes that each of the
+  twenty steps makes one advancing choice among `k` equally likely choices.
+  The skill calls it an estimate, not a measurement.
+- In the second, fifth and sixth questions, a statement of an entry's kind,
+  of a positioned name and a distinguished name, and of a promotion. The
+  comment on `promote` says why a first child takes `freshKey`.
+- In the idealisation list, one example: the 32-bit key against the models'
+  unbounded integers.
+- In the section on the search dial, a statement of what the focused
+  instances narrow. In the section on narrowed models, a statement of what a
+  narrowed violation and a narrowed green can show.
 - A statement of the replay, in both files.
 - A statement of the modules that change a model on purpose, before
   `mutant_`, `relax_` and `scenario_`.
@@ -350,6 +370,30 @@ The cleanup kept these words: "witness", "invariant", "trace", "green" and
 "red", "control", "mutation", "obligation" and "catalogue". Each is a word of
 the field or is explained where the file first uses it. It kept the citation
 keys, the tool names and every code span.
+
+## Corrections of the evidence
+
+The review `model-led-core-k199` compared the text with the log and the
+candidate lessons. The integration `model-led-core-k200` corrected these
+statements. None of them changes a rule.
+
+- **The cost figures.** 6888 s and 1209 s are the two tools' models of the
+  task tree, not every model of each tool. The synthesis gives the finish
+  models separate timings.
+- **The decay of the tags.** Nine findings of one tool's model of the finish
+  protocol, in entries 034 to 039, carry no class tag. The snapshot said "one
+  whole column", and the cleanup said "the entries for one tool's models".
+  Both were wider than the source.
+- **The entries of the log's second half.** Entries 044, 045 and 046 are one
+  for each of Quint's three models. The cleanup's "one for each tool's
+  models" could not explain why there were three.
+- **The self-certifying claim.** The trap hit three different claims, not
+  three places in one claim, and the fourth time was in the repair of the
+  third claim. The snapshot already had the error. Candidate lesson 2 names
+  the claims: `FN-32`, `FN-24.a` and `FN-28`.
+
+The trap "Satisfied by construction" now says that the invariant's violation
+is unreachable. Its old wording said that the invariant is unreachable.
 
 ## Open points
 
