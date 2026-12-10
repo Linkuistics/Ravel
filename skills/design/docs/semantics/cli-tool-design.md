@@ -88,20 +88,24 @@ fixes only a few things fixes them in that order.
   status line, a diff or prose for a human needs no structured mode. Neither
   does a tool that no driving agent will run. The schema stays stable across
   patch and minor versions, and a breaking change goes in a major version
-  only, with its documentation. Each logical record is one object, with
-  enough metadata to avoid a second call. Streaming or long output uses JSON
-  Lines. Errors in structured mode are structured too.
-- **2. Help with examples.** Each command that a driving agent is expected to
-  invoke directly has two or three concrete examples at the bottom of its
-  `--help`. A rarely used internal subcommand can rely on its parent's
+  only, with its documentation. The agent prefers one object for each
+  logical record over nested structures that read like prose. Each record
+  includes enough metadata to avoid a second call. For streaming or long
+  output, the agent prefers JSON Lines over one very large array. These two
+  are preferences, not rules. Errors in structured mode should also be
+  structured.
+- **2. Help with examples.** The target is two or three concrete examples at
+  the bottom of the `--help` of each command that a driving agent is
+  expected to invoke directly. A rarely used internal subcommand can rely on its parent's
   examples. The help text has seven parts, in this order. They are a
   one-line summary, a one-paragraph description and a usage synopsis. Then
   come the arguments and flags in groups, and the exit codes if they are not
   trivial. The examples and references to related subcommands close it.
 - **3. Actionable errors.** An error with a known remedy names it. An error with
   no remedy says so, so that the driving agent stops retrying. This item
-  holds for every tool. Errors carry a code or category. In structured mode,
-  they carry a stable `code` field.
+  holds for every tool. For a program that reads the errors, the agent adds
+  an error code or category. In structured mode, errors should carry a stable
+  `code` field.
 - **4. One flag name for each concept.** The agent picks one name for each
   concept and uses it everywhere. This item has no exception, because it is
   internal to the tool. The skill lists a baseline of ten flags, for the
@@ -166,6 +170,11 @@ tool is noise. The agent answers each remaining line with yes or no, and each
 The checklist has five groups: output, help, errors, conventions and
 behaviour. A sixth group covers the optional subcommands. The reference also
 lists eleven anti-patterns to flag.
+
+Some short lines of the reference state a rule of `SKILL.md` without its
+exception or its option. In those lines, the audit records a finding where
+`SKILL.md` allows the choice. The section "Open points" lists each case, and
+two proposals put them to the owner.
 
 ### Refactor an existing tool
 
@@ -272,12 +281,39 @@ meaning of the earlier one.
   skill now says "patch and minor versions", which the second clause and the
   audit's anti-patterns already implied.
 - **The audit line on identifiers.** The audit checklist requires a prefix on
-  every identifier, and it leaves out stability. Item 10 prefers a prefix,
-  requires stability, and passes foreign identifiers through unchanged. A
-  proposal makes the line agree with item 10.
+  every identifier, and it leaves out stability. Its anti-pattern "Bare-integer
+  IDs" has no exception either. Item 10 prefers a prefix, requires stability,
+  and passes foreign identifiers through unchanged. A proposal makes the line
+  and the anti-pattern agree with item 10.
 - **A line that only the audit holds.** The audit checklist asks that the help
   text state which output formats are stable. `SKILL.md` asks only that the
   help text document the schema.
+- **Confirmation and a safety override.** The audit line "Destructive commands
+  support `--yes` or `--force`" accepts either flag. Item 4 gives `--yes` to
+  confirmation and `--force` to an override of safety checks. A tool with only
+  `--force` passes the audit, although unattended use then skips its safety
+  checks. A proposal separates the two.
+- **Short audit lines without the exceptions of `SKILL.md`.** In these cases,
+  the audit records a finding where `SKILL.md` allows the choice. A proposal
+  puts the exceptions into the lines.
+  - "Each 'no' is a finding" also covers the group "Discoverability", whose
+    subcommands `SKILL.md` calls optional.
+  - "No ANSI colour" leaves out the caller's `--color always`.
+  - "Common errors name their remedy" leaves out an error with no remedy,
+    which says so. Step 3 of the refactor has the same gap.
+  - "`1` for everything" counts as inconsistent even where no caller branches
+    on the reason. Item 8 makes zero and non-zero the minimum.
+  - Steps 1 and 4 of the refactor say "everywhere" and "every `--help`". Item
+    1 excuses a command that emits no data, and item 2 excuses a rarely used
+    internal subcommand. The scoping paragraph names only the three factors.
+- **Two orders of priority.** The core principle puts the first `--help` and
+  the first failure before anything else. The checklist puts structured
+  output first. The skill does not say which order decides, or whether each
+  has its own scope.
+- **One spelling and its aliases.** Item 4 says that one name for each concept
+  has no exception. Step 5 of the refactor keeps old flag names as aliases.
+  The skill does not say that an alias for compatibility is allowed beside
+  the one name.
 
 ## Pinned wording
 

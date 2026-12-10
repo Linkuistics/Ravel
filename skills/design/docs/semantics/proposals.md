@@ -96,8 +96,11 @@ evidence where the design documents and their reviewers can find it.
 
 ## cli-tool-design
 
-The cleanup of `design-crafts-k104` wrote the proposals in this section. Each
-path is relative to `plugins/design/craft/cli-tool-design/`.
+The cleanup of `design-crafts-k104` wrote the first two proposals in this
+section. Its review, `design-crafts-k203`, found that the proposal on
+identifiers kept a compulsory prefix. The integration `design-crafts-k204`
+revised that proposal and added the last two. Each path is relative to
+`plugins/design/craft/cli-tool-design/`.
 
 ### A plain description for cli-tool-design
 
@@ -135,29 +138,203 @@ of the original line, "Identifiers are prefix-typed and round-trippable".
 - [ ] Identifiers carry a prefix that names their type, and other commands accept them unchanged.
 ```
 
-**Proposed text.**
+The same reference, the section "Anti-patterns to flag":
 
 ```text
-- [ ] The identifiers that the tool returns are unambiguous and stable, and other commands accept them unchanged. The tool's own identifiers carry a prefix that names their type.
+- **Bare-integer IDs.** They force agents to remember the type of each ID themselves.
 ```
 
-**Reason.** The line restates item 10 of `SKILL.md`, "Stable, parseable
-identifiers". Item 10 prefers a prefix that names the type, and it tells the
+**Proposed text.** Option A keeps the preference of item 10. It replaces the
+audit line:
+
+```text
+- [ ] The identifiers that the tool returns are unambiguous and stable, and other commands accept them unchanged. Identifiers that the tool does not own pass through unchanged.
+- [ ] Where the tool's own identifiers could be ambiguous, a prefix names their type.
+```
+
+It also replaces the anti-pattern:
+
+```text
+- **Bare integers as the tool's own IDs.** They force agents to remember the type of each ID themselves. An integer ID that the tool does not own, such as one from an upstream API, passes through unchanged.
+```
+
+**Reason.** The audit line restates item 10 of `SKILL.md`, "Stable,
+parseable identifiers". Item 10 requires identifiers that are unambiguous,
+stable and accepted by other commands unchanged. It says that a prefix that
+names the type "beats" a bare integer, which is a preference. It tells the
 tool to pass identifiers that it does not own through unchanged. Examples
 are a file path and a git SHA.
 
 The audit line requires a prefix on every identifier. An audit then records a
 finding against each tool that obeys item 10 for a git SHA. The line also
-leaves out the stability that item 10 requires. The proposal makes the line
-agree with item 10. It changes which findings an audit records, so it is
-substantive.
+leaves out the stability that item 10 requires. The anti-pattern flags an
+integer from an upstream API, which item 10 tells the tool to pass through.
 
-**Alternative.** Leave the line as it is. The record of intended semantics
-then states that the audit line is stricter than item 10.
+Option A makes both lines agree with item 10. A tool whose own identifiers
+are unambiguous and stable without a prefix, such as UUIDs, passes. Both
+options change which findings an audit records, so they are substantive.
 
-**Recommendation.** The proposed text.
+**Alternatives.**
+
+- Option B: require a prefix on the tool's own identifiers. The second
+  checklist line of option A then reads "The tool's own identifiers carry a
+  prefix that names their type." This rule is stronger than item 10, so item
+  10 would change to match it.
+- Option C: leave both lines as they are. The record of intended semantics
+  then states that the audit is stricter than item 10.
+
+**Recommendation.** Option A. It changes no rule of `SKILL.md`, and it stops
+findings against identifiers that item 10 allows.
 
 **Axis.** Good for the skill's purpose.
+
+### The audit separates confirmation from a safety override
+
+**Original text.** `references/auditing-and-refactoring.md`, the section
+"Audit checklist", under "Behaviour".
+
+```text
+- [ ] Destructive commands support `--yes` or `--force` for non-interactive use.
+```
+
+**Proposed text.** Option A:
+
+```text
+- [ ] Destructive commands support `--yes` for non-interactive confirmation. `--force` overrides safety checks, and it does not replace `--yes`.
+```
+
+**Reason.** Item 4 of `SKILL.md` gives the two flags different jobs. `--yes`
+gives "non-interactive confirmation". `--force` overrides safety checks, and
+it is "distinct from `--yes`". Item 7 asks for a `--yes` alternative to each
+interactive confirmation.
+
+The audit line accepts either flag. A new destructive tool with only
+`--force` passes the audit, although a driving agent that runs it unattended
+then turns off its safety checks.
+
+The three factors that excuse a line do not excuse this case. The tool can
+have the intended shape and audience, and no convention that it must keep.
+The line comes from the snapshot `0a294100`. The conversion did not cause it.
+The proposal changes which findings an audit records, so it is substantive.
+
+**Alternative.** Option B: leave the line as it is. The record of intended
+semantics then states that the audit accepts `--force` as the
+non-interactive path.
+
+**Recommendation.** Option A. A driving agent that runs a destructive
+command without a prompt then keeps the safety checks of the tool.
+
+**Axis.** Effective for the model, and good for the skill's purpose.
+
+### The short audit lines keep the exceptions of SKILL.md
+
+**Original text.** These passages of `references/auditing-and-refactoring.md`.
+The section "Audit checklist", after the scoping paragraph:
+
+```text
+Answer each remaining line with yes or no. Each "no" is a finding.
+```
+
+The same section, under "Output" and under "Errors":
+
+```text
+- [ ] No ANSI colour or progress animation in non-TTY output.
+```
+
+```text
+- [ ] Common errors name their remedy.
+```
+
+The section "Anti-patterns to flag":
+
+```text
+- **Inconsistent exit codes.** `1` for everything, or `0` on partial failures.
+```
+
+The section "When refactoring an existing tool", steps 1, 3 and 4:
+
+```text
+1. Add `--json` everywhere that it is missing. Do not change defaults.
+```
+
+```text
+3. Audit and rewrite the error messages, with an actionable remedy and error codes.
+4. Add examples to every `--help`.
+```
+
+**Proposed text.** Option A changes each passage.
+
+```text
+Answer each remaining line with yes or no. A "no" in the first five groups is a finding. A "no" in the group "Discoverability" is an observation, because `SKILL.md` makes those subcommands optional.
+```
+
+```text
+- [ ] No progress animation in non-TTY output, and no ANSI colour there unless the caller asks for it, such as with `--color always`.
+```
+
+```text
+- [ ] Common errors name their remedy, or say that none exists.
+```
+
+```text
+- **Inconsistent exit codes.** `0` on partial failures, or `1` for every failure where a caller needs to branch on the reason.
+```
+
+```text
+1. Add `--json` to each command that emits data and lacks it. Do not change defaults.
+```
+
+```text
+3. Audit and rewrite the error messages. Each names its remedy, or says that none exists, and carries an error code where a program reads it.
+4. Add examples to the `--help` of each command that an agent invokes directly.
+```
+
+Option A also adds a sentence at the end of the scoping paragraph of the
+refactor section:
+
+```text
+The exceptions that `SKILL.md` gives for one command also hold here.
+```
+
+**Reason.** The audit reference gives short forms of the rules in `SKILL.md`.
+Six of them leave out an exception or an option that `SKILL.md` states. In
+each case below, the audit records a finding where `SKILL.md` allows the
+choice:
+
+- A tool without `capabilities`, `schema` or `llm-instructions`. "Optional
+  but valuable" calls these subcommands optional. The rule "Each 'no' is a
+  finding" gives no way to tell an optional choice from a failed rule.
+- A caller that gives `--color always` for captured output. Item 7 allows the
+  colour.
+- An error that has no remedy and says so. Item 3 allows it, so that the
+  driving agent stops retrying.
+- A tool with one non-zero code, whose callers never branch on the reason.
+  Item 8 makes zero and non-zero the minimum.
+- A command that emits only a status line, or a rarely used internal
+  subcommand. Items 1 and 2 excuse them. Steps 1 and 4 say "everywhere" and
+  "every `--help`". The scoping paragraph of the refactor names only the
+  three factors for a whole tool.
+
+The anti-pattern on bare integers has the same gap. The proposal "The audit
+line on identifiers follows the skill's rule" takes it. Each passage comes
+from the snapshot `0a294100`, and the conversion did not cause it. The
+proposal changes which findings an audit records, so it is substantive. It
+adds none of the optional subcommands.
+
+**Alternatives.**
+
+- Option B: change no line, and add one sentence before the checklist: "Each
+  line is a short form of a rule in `SKILL.md`. Where they differ, the rule
+  in `SKILL.md` decides, with its exceptions." It is shorter, but a model that
+  walks the lines must still find each exception itself.
+- Option C: leave the passages as they are. The record of intended semantics
+  then lists each case where the audit is stricter than `SKILL.md`.
+
+**Recommendation.** Option A. Each line then gives the right answer where it
+is read, without a second look at `SKILL.md`.
+
+**Axis.** Clear for a person, effective for the model, and good for the
+skill's purpose.
 
 ## codebase-design
 

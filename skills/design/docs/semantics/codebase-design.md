@@ -117,8 +117,8 @@ existing domain vocabulary. The glossary defines these terms:
 - Separate independent concerns, and combine shared knowledge. Decisions or
   invariants justify a group. Counts of files, methods and services decide
   neither depth nor simplicity.
-- Separate calculation from changing context. Computation takes explicit
-  values. Necessary state has a clear owner and a contract for its
+- Separate calculation from changing context. The agent prefers explicit
+  values for computation. Necessary state has a clear owner and a contract for its
   transitions. The analysis exposes hidden I/O, ambient context and
   dependencies on time.
 - Pull common complexity down into the responsible module, and keep special
@@ -164,8 +164,9 @@ table of evidence, caller obligation, entangled concerns and consequence.
   hypothetical implementation is no reason for an extension system.
 - Dependencies enter at the responsible composition point. A public caller
   need not assemble every internal dependency.
-- Calculation returns values that tests can inspect. Required mutation gets
-  explicit tests of its ownership, transitions and concurrent effects.
+- The agent prefers values for the results of calculation, because tests can
+  inspect them. Where mutation is required, it gets explicit tests of its
+  ownership, transitions and concurrent effects.
 - Contracts are tested at the appropriate interface, and private seams stay
   private. Behaviours and state combinations determine the coverage.
 
@@ -214,7 +215,6 @@ automatic findings.
 
 ## What the skill forbids
 
-- An architecture exercise for a short fix.
 - Edits in a review, unless the request asks for them.
 - A claim that tests or points of substitution establish either kind of
   simplicity.
@@ -231,6 +231,8 @@ automatic findings.
 ## What the skill leaves the agent free to do
 
 - Use only the relevant parts for a local change.
+- Do a short fix without an architecture exercise. The skill says that a
+  short fix does not need one. It does not forbid one.
 - Keep the current design, when that is reasonable. The examples call a sound
   existing design a valid outcome.
 - Keep a short adapter that carries a real contract.
@@ -283,6 +285,11 @@ meaning of the earlier one.
   record `skills-are-layered-by-subject` forbids a Grove reference in the
   general skills of the communication, process and engineering folders. It
   says nothing of the design folder's craft skills.
+- **Dependency categories that overlap.** The table of the four categories
+  lets one dependency fit two rows. An owned remote service or a third-party
+  service can also have a local stand-in. The skill does not say whether the
+  two strategies combine or which row decides. Each row keeps its own rule of
+  verification.
 
 ## Pinned wording
 
