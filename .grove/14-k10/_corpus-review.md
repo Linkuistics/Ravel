@@ -170,3 +170,16 @@ owner changed its text.
 - `decomposition-design` stays out of the review. Linkuistics/Ravel#9 applies
   the review's rules when it revises the skill.
 - PersonalSkills keeps its own repository, and this node does not review it.
+
+## Notes
+
+- The owner's word for Grove's spine, the skill `grove`, is "the common
+  skill". The running log of `requirements-decisions-k84` holds the owner's
+  words. `looper-review-k71` promoted this note when it closed.
+- Questions 5 and 9 of `review-method-k29` make the screen measure the final
+  text. So a later leaf that changes the text of a screened skill cuts a run
+  of that skill's part of the screen. `screen-rerun-k190` and
+  `tc-screen-rerun-k198` show how such a run goes, and each amends the
+  report of `screen-run-k70`. The screen keeps its frozen identifiers. A
+  renamed folder or skill maps to them in `harness.py`, as the constant
+  `COMMUNICATION` does.
