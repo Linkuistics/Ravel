@@ -4,20 +4,28 @@ description: Guidelines for designing LLM-friendly command-line tools — struct
 harnesses: [any]
 ---
 
-# CLI Design Guidelines for LLM Agents
+# Designing command-line tools for AI agents
+
+This skill applies when you design, write, audit or refactor a command-line
+tool (a CLI). Its defaults aim at a tool that agents will run. In this skill,
+an agent is a program, driven by a language model (an LLM), that runs commands
+on its own and reads their output. Such an agent learns a tool from its help
+text and its error messages, and it parses what the tool prints. The section
+"Applicability" says how the defaults narrow for other tools.
 
 ## Core principle
 
-LLM-friendliness is not a feature that you add with a special command. It is a
-property of the whole CLI surface: help text, flag conventions, output
-formats, error messages, exit codes and defaults. Two moments decide most of an
-agent's experience of your tool. The first is what the agent sees the first
-time it runs `--help`. The second is what it sees when something goes wrong.
-Optimise those two, in that order, before anything else.
+Ease of use for an agent is not a feature that you add with a special command.
+It is a property of everything that the tool shows: help text, flag
+conventions, output formats, error messages, exit codes and defaults. Two
+moments decide most of an agent's experience of your tool. The first is what
+the agent sees the first time it runs `--help`. The second is what it sees when
+something goes wrong. Optimise those two, in that order, before anything else.
 
-A separate `llm-instructions` command can add to this, but it cannot replace
-it. Many agents will never call that command. Treat it as the manual, and treat
-`--help` as the reference.
+A separate `llm-instructions` subcommand, which prints a manual for agents,
+can add to this, but it cannot replace it. The section "Optional but valuable"
+describes that subcommand. Many agents will never call it. Treat it as the
+manual, and treat `--help` as the reference.
 
 ## Applicability
 
@@ -26,36 +34,37 @@ drive**, not laws. Three things narrow them. It is worth naming which of them
 apply before you audit a tool against the list:
 
 - **Shape.** Some tools are a single-purpose command, a filter that reads stdin
-  and writes stdout, or a script with one flag. Such a tool inherits the
+  and writes stdout, or a script with one flag. Such a tool follows the
   guidance on errors, exit codes and non-interactive use, and little else. The
   structural items of the checklist assume a tree of subcommands.
-- **Audience.** A tool that no agent will ever invoke keeps the guidance for
-  human readers. It drops the guarantees for parsing.
+- **Audience.** A tool that no agent will ever run keeps the guidance that
+  serves human readers. It drops the guarantees that let a program parse its
+  output.
 - **An existing convention outranks this file.** A tool can follow POSIX, git's
-  verb layout, `kubectl`'s noun layout or its own established surface. Such a
-  tool should stay consistent with that convention. Consistency inside a tool
-  beats conformity to any external checklist. A breaking change to an
-  established surface needs a reason bigger than this list.
+  verb layout, `kubectl`'s noun layout or its own established commands and
+  flags. Such a tool should stay consistent with that convention. Consistency
+  inside a tool beats conformity to any external checklist. A breaking change
+  to established commands and flags needs a reason bigger than this list.
 
-Where a guideline below does not apply, say which of the three excused it. Do
-not skip it silently.
+Where a guideline below does not apply, say in your design or audit which of
+the three excused it. Do not skip it silently.
 
-## Discovery loop assumptions
+## How an agent learns and drives a tool
 
 Assume that the agent's loop looks like this:
 
 1. Run `tool --help` to see the top-level subcommands.
 2. Pick a likely subcommand, and run `tool <sub> --help`.
-3. Possibly recurse one more level.
-4. Execute, parse the output, and branch on the exit code.
+3. Possibly run `--help` one level deeper.
+4. Run the command, parse the output, and branch on the exit code.
 5. On failure, read stderr and try once more.
 
-Each point of friction in this loop costs tokens, latency or correctness.
-Design for that.
+Each obstacle in this loop costs tokens, time or correctness. Design the tool
+for this loop.
 
 ---
 
-## The high-impact checklist
+## The checklist, most valuable item first
 
 The items are in order of return on the effort. If you fix only a few things,
 fix them in this order.
@@ -71,8 +80,8 @@ This item applies to commands that emit *data*. Some commands emit only a
 status line, a diff or prose for a human. Such a command does not need a
 structured mode, and neither does a tool that no agent will drive.
 
-- Keep the schema stable across patch versions. Put breaking changes in major
-  versions, and document them.
+- Keep the schema stable across patch and minor versions. Put breaking
+  changes in major versions only, and document them.
 - Prefer one object for each logical record over nested structures that read
   like prose.
 - Include enough metadata in each record to avoid a second call, such as IDs,
@@ -96,7 +105,8 @@ $ tool list users
 
 ### 2. Help text with examples
 
-LLMs match patterns in examples far more reliably than in lists of flags. So a
+LLMs learn the use of a command from examples far more reliably than from
+lists of flags. So a
 help page without examples produces guesswork. The target is two or three
 concrete invocations at the bottom of each `--help`. The target applies to each
 command that an agent is expected to invoke directly. A rarely used internal
@@ -128,7 +138,7 @@ Error: permission denied — no valid credentials found.
 Run `tool auth login` to authenticate, or set TOOL_API_KEY in the environment.
 ```
 
-For machine consumption, add an error code or category. In structured mode,
+For a program that reads the errors, add an error code or category. In structured mode,
 errors should carry a stable `code` field, such as `"AUTH_REQUIRED"`,
 `"NOT_FOUND"` or `"RATE_LIMITED"`. Agents can branch on that field without
 parsing the message.
@@ -172,7 +182,7 @@ reduce the failures where an agent guesses the verb.
 ### 6. Default output limits on unbounded lists
 
 A `list` command that returns 50,000 rows by default can fill an agent's
-context in one call. Where the result set of a command has no bound, default to
+context window in one call. Where the result set of a command has no bound, default to
 a page of 50 or 100 rows. Give `--limit N` and `--all` to override that
 default. A command whose result is small and bounded by nature needs none of
 this.
@@ -217,9 +227,10 @@ ecosystem keeps those meanings.
 
 ### 9. Idempotency and side-effect clarity
 
-For every mutating command, document whether it is idempotent and whether it is
-safe to retry after a transient failure. Document also whether it has
-partial-failure semantics. If a command is *not* safe to retry, say so
+For every command that changes state, document whether it is idempotent:
+whether a repeat of the same call changes nothing more. Document whether it is
+safe to retry after a transient failure. Document also what it leaves behind
+when it fails part-way. If a command is *not* safe to retry, say so
 prominently in its help text, because agents retry by default.
 
 Idempotency keys (`--idempotency-key <uuid>`) are worth their cost on
@@ -243,13 +254,16 @@ scheme.
 
 ## Optional but valuable
 
+These subcommands are optional. Each one helps agents most in the case that its
+section names.
+
 ### `tool capabilities` or `tool version --json`
 
-This command gives a machine-readable summary of what the tool can do: its
+This subcommand gives a machine-readable summary of what the tool can do: its
 version, supported subcommands, output formats and available features. Agents
 can then check whether a feature is available without parsing help text. It is
-cheap to implement. It is most useful for a tool with a wide surface or a
-feature set that changes fast.
+cheap to implement. It is most useful for a tool with many commands and flags,
+or with a feature set that changes fast.
 
 ```json
 {
@@ -262,13 +276,13 @@ feature set that changes fast.
 
 ### `tool schema <command>`
 
-This command emits the JSON schema for the structured output of a command.
+This subcommand emits the JSON schema for the structured output of a command.
 Agents can then check their parsing, and fail loudly when their assumptions
 break. It pays for itself where many subcommands have distinct output shapes.
 
 ### `tool llm-instructions`
 
-This is a single command that prints a focused supplementary manual for what
+This is a single subcommand that prints a focused supplementary manual for what
 does not fit in `--help`. The manual covers these subjects:
 
 - What the tool is and is not.

@@ -6,12 +6,17 @@ harnesses: [any]
 
 # Decision Records
 
+This skill applies when you write, revise, prune, cite or review the decision
+records of a project. It says what the set of records holds, what one record
+holds, and when a decision justifies a record.
+
 An **Architecture Decision Record (ADR)** captures one design decision: what
 was decided, and why it binds. The set under `docs/adr/` is **the minimum
 coherent set describing the design's current state**. It holds as few records
 as coherently explain three things. They are what the design *is* today, its
 still-binding constraints, and the alternatives rejected for a reason. **ADRs
-hold the present. The VCS holds the past.**
+hold the present. The history of the version control system holds the
+past.**
 
 > This skill distils its minimal template, its three-part when-to-write test
 > and its qualifying examples from the ADR-format material in
@@ -49,7 +54,8 @@ One ADR holds the **distilled lesson**, not the meeting minutes:
    non-obvious and someone will otherwise propose it again.
 
 Discard how the team arrived there: who argued what, which options were
-floated, and the order of the reasoning. That story belongs to the VCS.
+floated, and the order of the reasoning. That story belongs to the history of
+the version control system.
 
 ## Keep the set minimal and coherent
 
@@ -66,10 +72,11 @@ merge or a deletion that leaves a dangling reference is a defect.
 
 ## Cite by slug, never by number
 
-The identity of an ADR is its **slug / title**. A number encodes the order of
-creation. That order is chronology, the thing that the current-state rule
-discards. A number also fights the rework above. Merge two ADRs, and every
-later number is a lie about position.
+The identity of an ADR is its **slug / title**. The slug is the short
+hyphenated name in the filename, such as `event-sourced-write-model`. A number
+encodes the order of creation. That order is chronology, the thing that the
+current-state rule discards. A number also fights the rework above. Merge two
+ADRs, and every later number then states a wrong position.
 
 - Filenames are slug-only: `docs/adr/event-sourced-write-model.md`, not
   `0007-event-sourced-write-model.md`.
@@ -115,14 +122,14 @@ was made and *why*. It is not in a full set of sections.
 Add a section only when it pays for itself. Most ADRs need none:
 
 - **Considered options**, when the rejected alternatives are worth
-  remembering. Each option should name **what would reopen it**. Without a
-  trigger, a rejection is a **tombstone**. With one, it is a **gate with a
-  key**. A future reader tests the trigger against present conditions, instead
-  of arguing the decision again from the start. Some rejections are closed
+  remembering. Each option should name **what would reopen it**. Without such
+  a trigger, a future reader cannot tell when the rejection stops holding. With
+  a trigger, a future reader tests it against present conditions, instead of
+  arguing the decision again from the start. Some rejections are closed
   forever, such as a naming call or a dead technology. "Nothing would reopen
   this" is then a legitimate answer. The point is to ask.
 - **Consequences**, when non-obvious downstream effects need to be stated.
 
-Do **not** add a `Status` line. Status framing is changelog machinery. An ADR
+Do **not** add a `Status` line. A status line belongs to a changelog. An ADR
 that exists *is* the current decision. An ADR that no longer describes the
 design is edited or deleted, not marked "superseded."

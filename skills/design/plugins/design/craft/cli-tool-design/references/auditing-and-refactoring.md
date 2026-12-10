@@ -12,7 +12,7 @@ those first, and strike the lines that they excuse. A finding against a
 guideline that never bound the tool is noise. It teaches the reader to discount
 the rest.
 
-Each remaining "no" is a finding.
+Answer each remaining line with yes or no. Each "no" is a finding.
 
 **Output**
 
@@ -32,7 +32,7 @@ Each remaining "no" is a finding.
 **Errors**
 
 - [ ] Common errors name their remedy.
-- [ ] Errors distinguish "your fault" from "system fault" through the exit code or the code field.
+- [ ] Errors distinguish a fault of the caller from a fault of the system, through the exit code or the `code` field.
 - [ ] No silent failures: each command either succeeds or exits non-zero.
 
 **Conventions**
@@ -40,12 +40,12 @@ Each remaining "no" is a finding.
 - [ ] The flag vocabulary is consistent across all subcommands.
 - [ ] The verb/noun ordering is consistent across all subcommands.
 - [ ] Synonyms have aliases (`rm`/`remove`/`delete`, `ls`/`list`).
-- [ ] Identifiers are prefix-typed and round-trippable.
+- [ ] Identifiers carry a prefix that names their type, and other commands accept them unchanged.
 
 **Behaviour**
 
 - [ ] Destructive commands support `--yes` or `--force` for non-interactive use.
-- [ ] Mutating commands document idempotency and retry safety.
+- [ ] Commands that change state document whether they are idempotent and safe to retry.
 - [ ] No interactive prompt appears when stdout is not a TTY, unless a flag can skip it.
 - [ ] `--dry-run` is available on commands with significant side effects.
 
@@ -66,10 +66,10 @@ Each remaining "no" is a finding.
 - **Mixed flag vocabulary.** `--yes` here, `--confirm` there, `--noprompt` somewhere else.
 - **Required interactive prompts.** Anything that blocks on stdin without a flag to override it.
 - **Unbounded default lists.** `tool list everything` returns the entire dataset.
-- **Bare-integer IDs.** They force agents to track types outside the tool.
+- **Bare-integer IDs.** They force agents to remember the type of each ID themselves.
 - **Hidden state.** Commands whose behaviour depends on a config file or an environment variable that the help and the errors do not show.
 - **Inconsistent exit codes.** `1` for everything, or `0` on partial failures.
-- **Opaque retries.** Mutating commands with no documented statement of idempotency.
+- **Opaque retries.** Commands that change state, with no documented statement of idempotency.
 
 ---
 

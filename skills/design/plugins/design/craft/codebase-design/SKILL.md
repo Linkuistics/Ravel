@@ -6,17 +6,27 @@ harnesses: [any]
 
 # Codebase Design
 
-Design modules whose interfaces reduce what a caller must know, and whose
+This skill applies when you design or review the structure of code. It covers
+the interface of a module, and code or state whose parts depend on each other
+too much. It also covers the places where a test can replace behaviour. It
+gives one vocabulary and a set of principles for a design or a review.
+
+The aim is this. Design modules whose interfaces reduce what a caller must know, and whose
 internals separate concerns that can vary independently. Place test seams
 where behaviour actually needs substitution. Preserve the required behaviour.
 Account for the cost of migration as well as for the resulting design.
 
-These terms apply to a function, a class, a package or a slice that spans
-tiers. For a local change, use the relevant parts of this skill. A short fix
+The skill's terms apply to code of any size. That can be a function, a class,
+a package, or a slice of a feature that crosses several layers of a system. For a local
+change, use the relevant parts of this skill. A short fix
 does not need an architecture exercise. A review produces findings, unless the
 request asks for edits.
 
 ## Three distinct contributions
+
+The skill draws on three authors. John Ousterhout writes on software design,
+Rich Hickey on simplicity, and Michael Feathers on legacy code and its tests.
+Each author answers a different design question.
 
 | Source | Design question | Evidence |
 |---|---|---|
@@ -28,10 +38,12 @@ A convenient interface can hide entangled internals. Independent internals can
 impose an awkward protocol on callers. Evaluate both. Tests and substitution
 points do not by themselves establish either kind of simplicity.
 
-The workflow and the decision rules here are a **Linkuistics synthesis**. They
-are not a method that these authors endorse jointly.
+The workflow and the decision rules here are a **Linkuistics synthesis**.
+Linkuistics, who maintain this skill, combined the three sources. The result
+is not a method that these authors endorse jointly.
 [The provenance record](../../PROVENANCE.md#codebase-design) maps the source
-keys `O1–O5`, `H1–H2` and `F1–F2`.
+keys `O1–O5`, `H1–H2` and `F1–F2`. Each key in parentheses below, such as
+`O2`, names a source in that record.
 
 ## Glossary
 
@@ -131,7 +143,8 @@ choice remains unclear.
    would reverse the decision. When that evidence is missing, use a focused
    experiment.
 6. **Make the smallest coherent change.** When the request asks for
-   implementation, preserve the contract or name its authorised change. Update
+   implementation, preserve the contract, or name the change to it that
+   someone authorised. Update
    the affected callers and the documentation together. Verify meaningful
    outcomes. Stop when the task is satisfied. Give deferred work a concrete
    condition for a revisit.
@@ -161,10 +174,11 @@ when the same remedy improves both. A useful compact record is:
   contract tests. Fewer entry points may reduce setup. Behaviours and state
   combinations still determine the coverage that is needed.
 
-### Deepening a cluster
+### Merging a cluster of modules into a deeper module
 
-First establish that the code shares a responsibility or an invariant. Then
-use the dependency category to choose the verification. The category does not
+Deepening a cluster means merging a group of related modules behind one deeper
+interface. First establish that the code shares a responsibility or an
+invariant. Then use the dependency category to choose the verification. The category does not
 decide whether to merge the modules.
 
 | Dependency category | Test strategy |
@@ -203,15 +217,18 @@ the verification and the remaining uncertainty. For a finding, include the
 location, the consequence and the smallest useful correction. Report when no
 material issue is supported.
 
-## Composition with other skills
+## How this skill works with other skills
 
 Use `model-led-development` when you decide whether a property warrants a
 model. Use `doubt-driven-development` for independent adversarial review,
-under its own trigger and coordination rules. Parallel design exploration,
-when it is warranted, compares alternatives. It does not replace that review.
-This skill adds no required agent count, review gate or formal-model step.
+under its own trigger and coordination rules. Design explorations that run in
+parallel, when they are warranted, compare alternatives. They do not replace
+that review. This skill adds no required number of agents, no review gate and
+no step with a formal model.
 
-Use `decision-records` when a durable design decision needs an ADR. In a Grove
-session, Grove owns the session procedures, the artifact formats and the review
-scheduling. Fit the design evidence into the artifact that Grove requires. Do
+Use `decision-records` when a durable design decision needs an ADR, a
+decision record. Grove is a tool that runs sessions from a tree of task files.
+In a Grove session, Grove's skills own the session procedures, the artifact
+formats and the review scheduling. Fit the design evidence into the artifact
+that Grove requires. Do
 not add a second report with a competing format.

@@ -1,10 +1,18 @@
 # Design examples and trade-offs
 
 Read this file when a choice remains ambiguous after you apply
-`codebase-design`. These are Linkuistics examples, not examples reproduced from
-the authors. [The provenance record](../../../PROVENANCE.md#codebase-design)
-maps the conceptual sources. The signatures below are language-neutral
-sketches.
+`codebase-design`. Linkuistics, who maintain the skill, wrote these examples.
+They are not reproduced from the authors.
+[The provenance record](../../../PROVENANCE.md#codebase-design) maps the
+conceptual sources. The signatures below are language-neutral sketches.
+
+The examples use the terms of the skill's glossary. Ousterhout, Hickey and
+Feathers are the three authors that the skill draws on. A *deep* module asks
+little of its callers for the work that it does. *Entangled* concerns are
+joined so that a reader cannot reason about one without the others. A *seam*
+is a point where behaviour can be replaced without editing the code there. Its
+*enabling point* is the place that selects the replacement, such as an
+argument.
 
 ## Trade-offs to resolve explicitly
 
