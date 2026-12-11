@@ -3020,6 +3020,83 @@ moves, what stays in Grove and how a session loads each skill.
 **Check:** A fresh reader restates every part that agreement approves, and
 not only the option that the person chooses.
 
+### L150. Put a lesson where the next session will read it
+
+A sitting asked for the owner's sentence in the text before a dialog with
+options. Twice the dialog returned only the chosen option. A plain message
+then brought the sentence in one reply. Lesson L144 recorded the same failure
+two days earlier, and this record held its rule. But the sitting did not read
+this record before its questions, and its skills and briefs did not carry the
+rule.
+
+So when a lesson changes how a session works, also put its rule in a text
+that the session reads. That text is a skill that the session loads, or a
+brief in its chain.
+
+**Source:** Session evidence, `design-decisions-k106`, questions 2 and 6, on
+2026-12-11.
+
+**Ravel application:** The brief of the corpus review gained a note for the
+remaining sitting, `skill-renames-k178`. The skill `asking-a-person-to-decide`
+asks for the sentence "in the same message that asks for the decision". It
+does not say that a dialog returns only the chosen option. The owner chose a
+task, `sentence-in-plain-message-k207`, that adds the rule to the skill.
+
+**Check:** A new session follows the rule of a recorded lesson without
+reading this record.
+
+### L151. Give a rejection a reason that shows when it stops holding
+
+A decision record that names a rejected alternative can read as final. Then
+nobody reopens the alternative when its circumstances change. A rule that
+asks the writer to name what would reopen it needs foresight of each such
+change. The owner asked instead for a reason so specific that any change
+that makes it false reopens the alternative. A later decision can then reject
+it again.
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+**Source:** The owner, in `design-decisions-k106`, questions 3 and 8, on
+2026-12-11: "We should maybe ensure that the rejection reason is *so
+specific* that any change that invalidates that reason brings it back as an
+option. We can always re-reject it, but at least we don't remain commited to
+obsolete decisions."
+<!-- tc: on -->
+
+**Ravel application:** The merged format of decision records in
+`recording-decisions`, which `design-changes-k107` writes. Its minimal record
+asks for the specific reason for each rejection.
+
+**Check:** For each rejected alternative, a reader can name a fact whose
+change would make the reason false.
+
+### L152. State a general rule in its general form, and keep the project's case in the project
+
+A sitting drafted a rule for a general skill on design. The project's
+decision record called the rule general design policy. But the draft named
+the project's own cases, such as decision records, task trees and a status
+word in a file name. So the owner read it as a rule about Grove's own
+mechanisms. The redraft stated why the rule holds for any system, and it left
+the project's details to the project's record.
+
+So when a rule goes into a general skill, state it for any system. Keep the
+project's choices in the project's own record. That record names the general
+rule.
+
+<!-- tc: off because the owner's words are quoted verbatim -->
+**Source:** The owner, in `design-decisions-k106`, in the answer to its
+summary on 2026-12-12: "I'm worried that the discussion of persistent files
+is too specific to grove itself. It is a general architectural principle, but
+you seem to be phrasing it only in relation to the grove mechanisms."
+<!-- tc: on -->
+
+**Ravel application:** The principle "Treat stored files as an interface" in
+`codebase-design`, which `design-changes-k107` writes. The section "The
+policy" of `docs/adr/project-data-has-one-naming-grammar.md` states Ravel's
+application, and it names the principle.
+
+**Check:** The rule reads true for a system that shares none of the project's
+mechanisms.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

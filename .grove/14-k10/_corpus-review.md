@@ -183,3 +183,9 @@ owner changed its text.
   report of `screen-run-k70`. The screen keeps its frozen identifiers. A
   renamed folder or skill maps to them in `harness.py`, as the constant
   `COMMUNICATION` does.
+- When a decision record or a spec will hold a decision, a sitting asks for
+  the choice and the owner's sentence in one plain message. A dialog with
+  options returns only the chosen option. Lessons L144 and L150 of
+  `launcher/docs/documentation-lessons.md` hold the evidence.
+  `sentence-in-plain-message-k207` adds the rule to
+  `asking-a-person-to-decide`. `design-decisions-k106` added this note.
