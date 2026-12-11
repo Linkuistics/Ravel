@@ -2,12 +2,10 @@ flowchart TB
     S["Start here · a session of any kind"]
     SP["Core · grove<br/>the common skill"]
     FMT["Process · recording-decisions<br/>and writing-specs<br/>hold the two formats"]
-    DR["DesignSkills · decision-records"]
     CD["DesignSkills · codebase-design"]
     S -->|"1 Load the grove skill"| SP
     SP -->|"2 a register line<br/>directs the load"| FMT
-    DR -.->|"deepens"| FMT
-    CD -.->|"deepens"| FMT
+    CD -.->|"deepens the spec format"| FMT
     classDef start fill:#16354a,color:#fff,stroke:#16354a,font-weight:bold
     classDef core fill:#dcebf7,stroke:#2f6690,color:#222
     classDef process fill:#dff2e1,stroke:#2e7d4f,color:#222
@@ -15,4 +13,4 @@ flowchart TB
     class S start
     class SP core
     class FMT process
-    class DR,CD pack
+    class CD pack

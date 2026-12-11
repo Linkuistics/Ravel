@@ -24,8 +24,10 @@ moments:
 
 The file covers four subjects:
 
-- The test of when a decision justifies a record.
-- What a minimal record holds.
+- The test of when a decision justifies a record, with the kinds of decision
+  that usually pass it.
+- What a minimal record holds, with a template and the sections that a record
+  can add.
 - Where the records live, and when the set splits by context.
 - How the set stays the fewest records that explain the current design.
 

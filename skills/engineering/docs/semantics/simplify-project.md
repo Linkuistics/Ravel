@@ -38,8 +38,9 @@ that the owner approved" states them.
   the file and cleaned it up, and `project-tools-k154` integrated its
   review.
 - **Dependencies.** The skill names the deletion test of the skill
-  `codebase-design` and the skill `decision-records`. Both are in
-  `skills/design/`.
+  `codebase-design`, in `skills/design/`. It also names the skill
+  `recording-decisions`, in `skills/process/`. It named `decision-records`
+  until `design-changes-k107` merged that skill into `recording-decisions`.
 
 ## Purpose and when the skill applies
 
@@ -127,8 +128,8 @@ integration points.
   - **Defer:** reachability, compatibility policy, ownership or legal
     provenance remains uncertain.
 - **It applies two other skills.** It uses the deletion test from
-  `codebase-design` for modules and abstractions. It uses `decision-records`
-  when it prunes ADRs.
+  `codebase-design` for modules and abstractions. It uses
+  `recording-decisions` when it prunes ADRs.
 - **It knows the typical candidates to delete.** They are completed plans,
   superseded specs, task logs, research whose durable findings were promoted,
   stale generated state, one-off experiments, unreachable packages and their

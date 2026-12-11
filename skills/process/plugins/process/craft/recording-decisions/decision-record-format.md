@@ -1,15 +1,18 @@
 <!-- recording-decisions reference file — the decision record format -->
 <!-- Provenance: this file is Grove's ADR-FORMAT.md, moved here from Grove's
-     common skill with its Grove words made general. -->
+     common skill with its Grove words made general. It is adapted: it also
+     holds the content of the design folder's skill `decision-records`, merged
+     here. That content adapts the template and the examples of decisions from
+     mattpocock/skills at b8be62ff (MIT), and `decision-records` credited its
+     three-part test to the same source. LICENSES/mattpocock-skills.LICENSE
+     holds the notice. -->
 
 # The decision record format — when and where to record a decision
 
 An ADR, an architecture decision record, is a short file that records one
 decision of a project and the reason for it. This file holds the rules for
-decision records. They say when a decision justifies a record, where the
-records live, and what keeps the set current. The `decision-records` skill
-goes deeper into the philosophy and the template. What binds without it is
-stated here.
+decision records. They say when a decision justifies a record, what a record
+holds, where the records live, and what keeps the set current.
 
 ## When a decision justifies a record
 
@@ -24,6 +27,17 @@ is recorded where it lands: in the code, the spec or the commit. This is an AND
 test. A looser paraphrase of it, such as "raise ADRs sparingly", is not the
 test.
 
+These kinds of decision usually pass all three conditions:
+
+- The shape of the architecture, such as "we use a monorepo".
+- How contexts integrate, such as "Ordering and Billing communicate via domain events, not synchronous HTTP".
+- A choice of technology with real lock-in, such as the database, the message
+  bus or the auth provider. Not every library is such a choice.
+- A decision on a boundary or a scope, where each explicit "no" matters as
+  much as each "yes".
+- A deliberate departure from the obvious path, such as "manual SQL instead of an ORM because X". The record stops the next engineer from "fixing" something intentional.
+- A constraint that the code does not show, such as "response times must stay under 200ms because of the partner API contract".
+
 ## The minimal record
 
 A record holds four things:
@@ -31,10 +45,35 @@ A record holds four things:
 - A slug title.
 - The decision, in a sentence or two.
 - The trade-off that it settles.
-- The rejected alternative, and the reason for its rejection.
+- The rejected alternative, and the specific reason for its rejection.
+
+State the reason for a rejection so specifically that a reader can tell when it stops holding. Any change that makes the reason false reopens the alternative. A reopened alternative is an option again, and a later decision can reject it again. The writer does not need to foresee the changes that would reopen it.
 
 A record has no status line, no date, no number and no template sections that
-carry nothing.
+carry nothing. A status line belongs to a changelog. A record that exists is
+the current decision.
+
+A record holds the lesson of the decision, not the story of the discussion.
+Leave out who argued what, which options came up, and the order of the
+reasoning. The history of the version control system holds that story.
+
+### The template
+
+A record can be a single paragraph. Its value is that it records the
+decision and the reason for it. A full set of sections does not add to that
+value.
+
+```md
+# {Short title of the decision}
+
+{A few sentences: the decision, the trade-off that it settles, and the rejected alternative with the specific reason for its rejection.}
+```
+
+Add a section only when it pays for itself. Most records need none:
+
+- **Considered options**, when more than one rejected alternative is worth remembering. Give each option the specific reason for its rejection, as the minimal record does. A future reader then tests each reason against present conditions, instead of arguing the decision again from the start. When a change that would reopen an option is already known, name it too.
+- **Consequences**, when the decision has effects elsewhere that a reader
+  would not expect.
 
 ## Where ADRs live
 
@@ -42,6 +81,13 @@ ADRs live in `docs/adr/`, one file for each record, and each file is
 **slug-named**: `docs/adr/<slug>.md`. The slug *is* the ADR's identity. Cite an
 ADR by its slug or its title, never by a number. Create the `docs/adr/`
 directory only when the first ADR is needed.
+
+A number encodes the order in which the records were created. That order is
+chronology, which the set leaves to the version control system. A number also
+breaks when the set is reworked. After a merge of two records, each later
+number states a wrong position. So a file name is
+`docs/adr/event-sourced-write-model.md`, not
+`docs/adr/0007-event-sourced-write-model.md`.
 
 A multi-context repo is a repo with a root `CONTEXT-MAP.md`, a list of its
 glossaries. The `keeping-the-glossary` skill states that file. In such a repo,

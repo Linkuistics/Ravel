@@ -33,7 +33,10 @@ The skill makes a `review-design` session read one design artifact
 adversarially, in a fresh context. The artifact is a spec, a set of decision
 records (ADRs), or both. The session inspects the artifact only, and it
 produces findings and no fixes. The description in the front matter says the
-same.
+same in plain words, since `design-changes-k107` applied the plain
+description that the owner approved in `design-decisions-k106`. It says that
+the session reads the artifact "without the conversation that produced it",
+and tries to break it.
 
 A session applies the skill when a Grove mandate names it, or when it runs a
 `review-design` session in a Grove working tree.

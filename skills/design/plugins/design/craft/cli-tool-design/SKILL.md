@@ -1,6 +1,6 @@
 ---
 name: cli-tool-design
-description: Guidelines for designing LLM-friendly command-line tools — structured output, help text with examples, actionable errors, exit codes, consistent flags. Use when designing, writing, auditing, or refactoring a CLI tool.
+description: Design a command-line tool that AI agents can learn and drive. It covers structured output, help text with examples, errors that name a remedy, exit codes and consistent flags. Use when you design, write, audit or refactor a command-line tool.
 harnesses: [any]
 ---
 

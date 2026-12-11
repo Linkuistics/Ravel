@@ -20,6 +20,10 @@ ones, and the section "Names that changed" lists them. The cleanup changed no
 rule. Its proposals are in `proposals.md`, in the section
 "model-led-development".
 
+The owner decided the two proposals in the sitting `design-decisions-k106`.
+`design-changes-k107` applied both. The description now uses the words of
+the body, and `references/keeping-a-log.md` says where the log lives.
+
 The integration `model-led-core-k200` corrected four statements of the
 evidence. It also explained the library's terms in the examples. The cleanup
 `model-led-references-k103` explained the same terms in the two reference
@@ -279,6 +283,9 @@ adds these rules:
 `references/keeping-a-log.md` holds these rules. `SKILL.md` points to them in
 its opening.
 
+- The log is one Markdown file in the project's repository, beside its design
+  documents. A session appends to that log when it exists. When it does not
+  exist, the first session that needs the log creates it.
 - Every session that reaches for a formalism or runs one appends an entry to
   the log before it finishes. A sweep, a control, a scope run and a review
   each count as running an instrument. One later session turns the whole log
@@ -335,8 +342,9 @@ its opening.
 - It may narrow a world to hunt a counterexample.
 - It may cut the work on what a sweep finds as its own task. The skill's
   example of such a task was abandoned.
-- The skill does not say where the log lives, or what file holds it.
-  `proposals.md` proposes a rule.
+- The skill does not say whether a session may revise or annotate an earlier
+  entry. The owner took the rule on the log's location without the proposed
+  sentence that forbade such a change.
 
 ## Reasons that the skill gives
 
@@ -384,7 +392,7 @@ its row lists.
 | "census" and "pre-replay census" | "the count" and "a count of findings taken before the replay" | The finding counts |
 | "producers" | "the sessions that built the models" | `keeping-a-log.md` |
 | "corpus" and "this corpus" | "the log", "these campaigns", "both campaigns" or "the evidence" | Both files |
-| "argument surface" | "the set of arguments that a command accepts" | The second free question. The description keeps the old words, and a proposal changes it |
+| "argument surface" | "the set of arguments that a command accepts" | The second free question, and the description since `design-changes-k107`. The description says "the arguments that a command accepts" |
 | "discharge", "discharged" | "meet", "met" | The fifth free question and the property met by a configuration |
 | "*The species follows from the parts*" | "the kind of an entry follows from its parts" | The second free question |
 | "a CLI that took an ordinal" and "the entry whose slot is taken" | "a command that took a position number" and "the entry already in that position" | The second free question |
@@ -609,10 +617,6 @@ reports an unchanged artifact "the contrasting case". The snapshot called it
   candidate lessons on GitHub. Grove is archived, and Ravel holds the same
   files in `looper/docs/`. The links still resolve, so the cleanup kept them.
   The pack `README.md` still says that "Those records stay in Grove".
-- **The description.** It keeps "argument surface" and "for free", which the
-  body no longer uses. A change of description is substantive, so
-  `proposals.md` proposes one.
-- **The location of the log.** `proposals.md` proposes a rule.
 - **Lean.** The log names Lean and gives no statement of it. The routing
   table now calls it a proof assistant that proves a claim for every input.
   That statement comes from general knowledge, not from the log.

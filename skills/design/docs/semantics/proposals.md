@@ -7,6 +7,10 @@ cleanup lists such a change here, and it does not apply it. The owner decides
 every proposal of this folder in one sitting, `design-decisions-k106`. A later
 step, `design-changes-k107`, applies the approved proposals and nothing else.
 
+The owner decided every proposal in that sitting, and its running log records
+each decision in the owner's words. `design-changes-k107` applied the
+approved changes. This file keeps each proposal as the cleanup wrote it.
+
 Each proposal gives the original text, the proposed text, the reason and the
 axis that it serves. The three axes are clear for a person, effective for the
 model and good for the skill's purpose.

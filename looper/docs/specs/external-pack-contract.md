@@ -80,7 +80,7 @@ the edges between skills and the conformance runs.
 - **Kind directory**: `skills/` in a source directory. It holds kind skills and
   any family skill of the pack.
 - **Craft directory**: `craft/` in a source directory. It holds standalone craft
-  skills, such as `decision-records`.
+  skills, such as `codebase-design`.
 - **General folder**: a pack whose craft directory the conformance runner
   reads. The communication, process and engineering folders are the general
   folders. Each skill of their craft directories is a general skill, by the

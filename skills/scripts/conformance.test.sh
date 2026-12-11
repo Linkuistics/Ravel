@@ -1172,10 +1172,10 @@ assert_clean "the run of core with three general folders reads clean"
 assert_output 'path     fixture-asking: 2 files' \
   "a general skill's loaded path starts at its own SKILL.md"
 # The three fixture skills hold 4 rows. The folder `documents` adds its twelve
-# skills and its 49 behavioural rows that a trigger binds, because the run has
+# skills and its 48 behavioural rows that a trigger binds, because the run has
 # kinds. Its rows that list kinds name no kind of this run, so the fixture
 # manifest leaves them out.
-assert_output '15 general skill(s), 53 entry-path checked, 0 with the Grove half not checked' \
+assert_output '15 general skill(s), 52 entry-path checked, 0 with the Grove half not checked' \
   "the run of core checks the entry half of each general row"
 run_general_alone "${fixture}" asking
 assert_clean "the asking folder alone reads clean"
@@ -1258,7 +1258,7 @@ run_general_core "${fixture}"
 assert_clean "a general row that lists only an absent kind reads clean in the run of core"
 assert_output 'not checked: the Grove half of fixture-record-for-an-absent-kind, whose predicate `static({absent})` lists only kinds that no folder of the run ships' \
   "a general row that lists only an absent kind has its Grove half not checked"
-assert_output '15 general skill(s), 54 entry-path checked, 1 with the Grove half not checked' \
+assert_output '15 general skill(s), 53 entry-path checked, 1 with the Grove half not checked' \
   "a general row that lists only an absent kind is counted apart"
 
 # -- A general folder named twice is read once --------------------------------

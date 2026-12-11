@@ -36,6 +36,10 @@ words *or runs one* matter. A sweep, a control, a scope run and a review are
 each an instrument reading. The campaign that measured this practice on itself
 found that exactly those sessions are the ones that stop appending (below).
 
+Keep the log as one Markdown file in the project's repository, beside its
+design documents. If the project already has such a log, append to it. If it
+has none, the first session that needs the log creates it.
+
 ## Six fields, and the last two are the ones that matter
 
 An entry saying "Quint was helpful here" is worth nothing.

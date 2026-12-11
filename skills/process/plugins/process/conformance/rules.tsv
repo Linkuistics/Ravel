@@ -13,8 +13,9 @@
 # whose trigger is in `grove/SKILL.md` binds every kind, because the common
 # skill's register directs the load of the skill. A row whose trigger is in a
 # file of these skills binds each kind that reaches that file through a load.
-# The two citation rows pin the sentences that state what binds without the
-# cited craft skill.
+# The citation row pins the sentence that states what binds without the cited
+# craft skill. The format of decision records cites no craft skill, because
+# `decision-records` merged into `recording-decisions`.
 adr-minimal-template	recording-decisions/decision-record-format.md	B	on(writing an ADR) @ recording-decisions/decision-record-format.md	
 adr-placement-and-slug-identity	recording-decisions/decision-record-format.md	B	on(writing an ADR) @ recording-decisions/decision-record-format.md	
 adr-set-is-minimum-coherent	recording-decisions/decision-record-format.md	B+S	on(changing a recorded decision) @ grove/SKILL.md	never appends a superseding record
@@ -33,5 +34,4 @@ context-map-when-multiple	keeping-the-glossary/glossary-format.md	B	on(the repo 
 glossary-is-only-a-glossary	keeping-the-glossary/glossary-format.md	B	on(writing a glossary entry) @ keeping-the-glossary/glossary-format.md	
 glossary-is-the-forcing-function	keeping-the-glossary/glossary-format.md	B+S	on(a term is resolved) @ grove/SKILL.md	Never batch a session's terms for the end
 terms-are-context-specific	keeping-the-glossary/glossary-format.md	B	on(writing a glossary entry) @ keeping-the-glossary/glossary-format.md	
-decision-record-format-cites-decision-records-with-fallback	recording-decisions/decision-record-format.md	B	on(considering an ADR) @ grove/SKILL.md	What binds without it is stated here
 spec-format-cites-codebase-design-with-fallback	writing-specs/spec-format.md	B	on(the increment covers tested code) @ writing-specs/spec-format.md	Without that skill, these three rules and the definition of a seam above bind as they stand

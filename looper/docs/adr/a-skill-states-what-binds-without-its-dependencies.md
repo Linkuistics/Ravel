@@ -59,8 +59,11 @@ process folder, and each kind that writes decision records loads it there.
 A citation of a craft skill moves with the general rule that it supports. The
 citation of `technical-communication` moves with the section on human-facing
 communication. The citation of `codebase-design` moves with the three rules on
-test seams, and the citation of `decision-records` moves with the format of
-decision records. The citation of `machine-environment` moves with the
+test seams.
+
+The citation of `decision-records` moved with the format of
+decision records. It ended when `decision-records` merged into
+`recording-decisions`. The citation of `machine-environment` moves with the
 Taskfile rule to `maintaining-a-taskfile`. The receiving folder pins each
 moved citation as a row of its manifest, as a pack does below.
 

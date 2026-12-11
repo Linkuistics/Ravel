@@ -128,10 +128,13 @@ section.
 
 ## The policy
 
-A short spec for each family of persistent artifacts is general design policy,
-not only a rule of this repository. It becomes a rule of the general skills
-for design and implementation. The sitting of the design folder decides which
-skill holds it.
+This record applies a general principle of design to Ravel's project data.
+When a system keeps data in files that people or other tools use directly,
+those files are an interface of the system. Other tools compose with them,
+reuse them and integrate through them. The principle "Treat stored files as an
+interface" in `codebase-design` states the general form. This record states
+Ravel's application: a short spec for each family of its files, and one
+grammar for the tokens that the project chooses.
 
 ## The trade-off
 

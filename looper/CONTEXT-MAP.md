@@ -107,9 +107,9 @@ of scope.
 ## Relationships
 
 - **grove → skills, a documentation-level prerequisite that binds without the
-  install.** grove's methodology cites the `decision-records` skill for ADR
-  philosophy and the `codebase-design` skill for seam judgement, by bare names. Grove's
-  formula installs the `design` source that holds both, but nothing enforces the
+  install.** grove's methodology cites the `codebase-design` skill for seam
+  judgement, by its bare name. Grove's
+  formula installs the `design` source that holds it, but nothing enforces the
   dependency, and the `grove` binary installs no skills. The methodological
   prerequisite still binds without the dependency installed. Every citation states what binds in the skill's absence.
 

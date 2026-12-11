@@ -7,7 +7,8 @@ originally discovered them.
 
 The sections below come from `plugins/linkuistics/PROVENANCE.md` in Grove. Each
 covers one craft skill of this pack. `cli-tool-design` had no section there and
-has none here. The three kind skills are Grove's own text, and the repository's
+has none here. The section for `decision-records` moved to the provenance file
+of the process folder, when that skill merged into `recording-decisions`. The three kind skills are Grove's own text, and the repository's
 README names their source.
 
 ## Individual skills
@@ -34,7 +35,9 @@ support the Ousterhout guidance. This is not a claim to reproduce the full book.
 
 The workflow, evidence table, deletion test, dependency categories, review
 checklist, tradeoff rules, adapter vocabulary, and worked examples are Linkuistics
-synthesis. They are not a joint method proposed by the three authors. In
+synthesis. The principle "Treat stored files as an interface" states in general
+form the policy of the decision record `project-data-has-one-naming-grammar` in
+the Ravel repository. They are not a joint method proposed by the three authors. In
 particular, neither interface depth nor an immutable representation establishes
 independence by itself, and testability is not a proxy for either.
 
@@ -42,15 +45,6 @@ The earlier skill also credited [`mattpocock/skills`](https://github.com/mattpoc
 for its design-it-twice exercise. That inherited attribution is retained here.
 The exact upstream snapshot is **UNVERIFIED**. The revised skill cites Ousterhout
 for comparing designs and does not retain a required number of design agents.
-
-### `decision-records`
-
-The minimal template, examples, and three-part when-to-write test were adapted
-from [`mattpocock/skills`](https://github.com/mattpocock/skills) at `b8be62ff`
-(MIT). The minimum-coherent-set framing, in-place rework, and slug identity are
-original to Linkuistics.
-`decision-records/LICENSES/mattpocock-skills.LICENSE` holds the MIT licence
-text of that source.
 
 ### `model-led-development`
 

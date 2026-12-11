@@ -1,6 +1,6 @@
 ---
 name: grove-design
-description: The `design` session kind — given requirements, establish how, and deliver a spec, an ADR set, or both. Use when a grove mandate names this skill, or when running a `design` session in a grove working tree.
+description: The skill for a Grove `design` session. The session takes settled requirements and establishes how to build them. It delivers a spec, a set of decision records, or both, and it leads its discussions with diagrams. Use when the launch prompt names this skill, or when running a `design` session in a Grove working tree.
 harnesses: [any]
 ---
 

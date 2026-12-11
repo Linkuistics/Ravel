@@ -2,7 +2,7 @@
 
 DesignSkills is the design pack of
 [Grove](https://github.com/Linkuistics/grove). It ships Grove's design session
-kinds, five design craft skills and one entry skill as agent skills. Grove's
+kinds, four design craft skills and one entry skill as agent skills. Grove's
 core supplies the spine that each kind loads.
 
 ## Kinds
@@ -34,7 +34,6 @@ kinds loads the `grove` skill and then reads its family file there.
 
 | Skill | Purpose |
 | --- | --- |
-| `decision-records` | Keeps decision records as the minimum coherent set that describes the design's current state |
 | `codebase-design` | Designs and reviews module interfaces, coupling and test seams |
 | `cli-tool-design` | Designs and audits command-line tools that agents can drive |
 | `model-led-development` | Routes a specification question to the instrument that answers it, and lets a checked model lead the implementation |
@@ -48,10 +47,10 @@ entries, and no trial has tested them yet. Linkuistics/Ravel#9 continues its
 work.
 
 The ADR and spec formats are in the general skills `recording-decisions` and
-`writing-specs` of the process folder. The craft skills `decision-records` and
-`codebase-design` deepen those two formats. Without the craft skills, the
-formats in the process folder still bind. `decision-records` merges into
-`recording-decisions` at this folder's sitting.
+`writing-specs` of the process folder. The craft skill `codebase-design`
+deepens the spec format, and the format still binds without it. The craft
+skill `decision-records` merged into `recording-decisions` after this
+folder's sitting, so this folder no longer ships it.
 
 ## Layout
 
@@ -59,7 +58,7 @@ The source directory is `plugins/design`. It is the Ravel source directory, in
 Ravel's one skill form, with no harness manifest. It has two roots:
 
 - `skills` holds the three kind skills and `visual-design-discussion`.
-- `craft` holds the five craft skills.
+- `craft` holds the four craft skills.
 
 Ravel reads both roots. `plugins/design/PROVENANCE.md` holds the sources of
 the craft skills. The pack's folder holds the files that the pack does not
@@ -215,10 +214,11 @@ Grove commit `84fba18c1f98b694bcf440181c3853a6ec343772` removed Grove's copies
 of these files. Grove's core in `skills/looper` keeps that removal, so the
 aggregate check reads each design kind once.
 
-`decision-records` adapts passages of
+`decision-records` adapted passages of
 [mattpocock/skills](https://github.com/mattpocock/skills), which uses the MIT
-licence. `decision-records/LICENSES/mattpocock-skills.LICENSE` holds that
-licence text.
+licence. It merged into the process folder's `recording-decisions` after this
+folder's sitting. Its licence notice and its section of the provenance moved
+with it.
 
 ## Licence
 

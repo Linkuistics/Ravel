@@ -1,6 +1,6 @@
 ---
 name: grove-integrate-review-design
-description: The `integrate-review-design` session kind — triage one `review-design` leaf's findings and apply the real ones. Use when a grove mandate names this skill, or when running an `integrate-review-design` session in a grove working tree.
+description: The skill for a Grove `integrate-review-design` session. The session checks each finding of one `review-design` session, and it applies the findings that are real. Use when the launch prompt names this skill, or when running an `integrate-review-design` session in a Grove working tree.
 harnesses: [any]
 ---
 

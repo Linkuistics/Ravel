@@ -105,7 +105,7 @@ Give every candidate one of these five outcomes:
 | **Defer** | Reachability, compatibility policy, ownership or legal provenance remains uncertain. |
 
 Use the deletion test from `codebase-design` for modules and abstractions. Use
-`decision-records` when you prune ADRs.
+`recording-decisions` when you prune ADRs.
 
 These are typical candidates to delete:
 

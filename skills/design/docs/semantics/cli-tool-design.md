@@ -17,6 +17,12 @@ opening, gave each role one name and replaced coined words with explicit
 ones. The section "Names that changed" lists them. The cleanup changed no
 rule. Its proposals are in `proposals.md`, in the section "cli-tool-design".
 
+The owner decided the four proposals of the skill in the sitting
+`design-decisions-k106`. `design-changes-k107` applied all four. The
+description is plain, and the short lines of the audit reference carry the
+exceptions of `SKILL.md`. The audit line on destructive commands requires
+`--yes`.
+
 ## Sources
 
 - **The original text.** The snapshot commit `0a294100` holds it, at
@@ -164,28 +170,47 @@ For an audit, a walk through a checklist, a search for anti-patterns or a plan
 for a refactor, the agent loads `references/auditing-and-refactoring.md`. It
 scopes the audit checklist by the three factors first, and it strikes the
 lines that they excuse. A finding against a guideline that never bound the
-tool is noise. The agent answers each remaining line with yes or no, and each
-"no" is a finding.
+tool is noise. The agent answers each remaining line with yes or no. A "no" in
+the first five groups is a finding. A "no" in the group of optional
+subcommands is an observation, because `SKILL.md` makes them optional.
 
 The checklist has five groups: output, help, errors, conventions and
 behaviour. A sixth group covers the optional subcommands. The reference also
 lists eleven anti-patterns to flag.
 
-Some short lines of the reference state a rule of `SKILL.md` without its
-exception or its option. In those lines, the audit records a finding where
-`SKILL.md` allows the choice. The section "Open points" lists each case, and
-two proposals put them to the owner.
+The short lines of the reference keep the exceptions and the options of
+`SKILL.md`, so the audit records no finding where `SKILL.md` allows the
+choice:
+
+- Output without a TTY has no progress animation. It has no ANSI colour
+  unless the caller asks for it, such as with `--color always`.
+- A common error names its remedy, or it says that none exists.
+- The identifiers that the tool returns are unambiguous and stable, and other
+  commands accept them unchanged. Identifiers that the tool does not own pass
+  through unchanged. Where the tool's own identifiers could be ambiguous, a
+  prefix names their type.
+- A destructive command supports `--yes` for non-interactive confirmation.
+  `--force` overrides safety checks, and it does not replace `--yes`.
+- The anti-pattern on exit codes is `0` on a partial failure, or `1` for
+  every failure where a caller needs to branch on the reason.
+- The anti-pattern on identifiers is a bare integer as the tool's own ID. An
+  integer ID that the tool does not own, such as one from an upstream API,
+  passes through unchanged.
 
 ### Refactor an existing tool
 
 The agent scopes the refactoring sequence by the same three factors. A step
-whose guideline a factor excused stays excused. The sequence has eight steps,
-in this order:
+whose guideline a factor excused stays excused. The exceptions that
+`SKILL.md` gives for one command also hold in the sequence. It has eight
+steps, in this order:
 
-1. Add `--json` where it is missing, and change no default.
+1. Add `--json` to each command that emits data and lacks it, and change no
+   default.
 2. Stabilise and document the JSON schema.
-3. Rewrite the error messages, with a remedy and error codes.
-4. Add examples to every `--help`.
+3. Rewrite the error messages. Each names its remedy, or says that none
+   exists, and carries an error code where a program reads it.
+4. Add examples to the `--help` of each command that an agent invokes
+   directly.
 5. Normalise the flag vocabulary, and keep the old names as aliases.
 6. Document the exit codes, and tighten their use.
 7. Add `--yes`, `--dry-run` and non-TTY behaviour.
@@ -280,32 +305,9 @@ meaning of the earlier one.
   "across patch versions", and it put breaking changes in major versions. The
   skill now says "patch and minor versions", which the second clause and the
   audit's anti-patterns already implied.
-- **The audit line on identifiers.** The audit checklist requires a prefix on
-  every identifier, and it leaves out stability. Its anti-pattern "Bare-integer
-  IDs" has no exception either. Item 10 prefers a prefix, requires stability,
-  and passes foreign identifiers through unchanged. A proposal makes the line
-  and the anti-pattern agree with item 10.
 - **A line that only the audit holds.** The audit checklist asks that the help
   text state which output formats are stable. `SKILL.md` asks only that the
   help text document the schema.
-- **Confirmation and a safety override.** The audit line "Destructive commands
-  support `--yes` or `--force`" accepts either flag. Item 4 gives `--yes` to
-  confirmation and `--force` to an override of safety checks. A tool with only
-  `--force` passes the audit, although unattended use then skips its safety
-  checks. A proposal separates the two.
-- **Short audit lines without the exceptions of `SKILL.md`.** In these cases,
-  the audit records a finding where `SKILL.md` allows the choice. A proposal
-  puts the exceptions into the lines.
-  - "Each 'no' is a finding" also covers the group "Discoverability", whose
-    subcommands `SKILL.md` calls optional.
-  - "No ANSI colour" leaves out the caller's `--color always`.
-  - "Common errors name their remedy" leaves out an error with no remedy,
-    which says so. Step 3 of the refactor has the same gap.
-  - "`1` for everything" counts as inconsistent even where no caller branches
-    on the reason. Item 8 makes zero and non-zero the minimum.
-  - Steps 1 and 4 of the refactor say "everywhere" and "every `--help`". Item
-    1 excuses a command that emits no data, and item 2 excuses a rarely used
-    internal subcommand. The scoping paragraph names only the three factors.
 - **Two orders of priority.** The core principle puts the first `--help` and
   the first failure before anything else. The checklist puts structured
   output first. The skill does not say which order decides, or whether each

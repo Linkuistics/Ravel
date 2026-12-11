@@ -86,13 +86,14 @@ The plugin `design` also holds four craft skills in its `craft/` root:
 |-------|-----------|-------|
 | `cli-tool-design` | by description | checklist in `SKILL.md`, audit detail in `references/` |
 | `codebase-design` | by description | deep modules, structural simplicity and testable seams by Ousterhout, Hickey and Feathers. Its worked examples are in `references/` |
-| `decision-records` | by description | ADRs as a minimum coherent set that describes the design's current state, with identity by slug |
+| `decomposition-design` | by description | runs a bounded redesign campaign that changes the decisions that keep a system's parts from being understood, changed or checked separately. No trial has tested it yet |
 | `model-led-development` | by description | routes a specification question to the instrument that answers it, then lets the checked model lead the implementation. The routing table and the log format are in `references/` |
 
 The ADR and spec formats are in the process folder, as
 `decision-record-format.md` of `recording-decisions` and `spec-format.md` of
-`writing-specs`. `decision-records` and `codebase-design` deepen those
-formats, and the formats bind without them.
+`writing-specs`. `codebase-design` deepens the spec format, and the format
+binds without it. `recording-decisions` also holds the content of
+`decision-records`, which this table listed until the two skills merged.
 
 The review and integration kinds are families across packs, as for
 `requirements`. The two family members of the pack load `grove` and read their

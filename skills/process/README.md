@@ -22,16 +22,16 @@ Their rules moved here from Grove's common skill, `grove`. The record
 states the move. Grove's common skill loads each skill at the moment that
 its rules apply. A session outside Grove finds a skill by its description.
 
-The craft skill `decision-records` in the design folder overlaps
-`recording-decisions`. It merges into `recording-decisions` at the design
-folder's sitting.
+`recording-decisions` also holds the content of the craft skill
+`decision-records`, which the design folder shipped until its sitting. The
+owner decided the merge there.
 
 ## Layout
 
 The source directory is `plugins/process`. It has one root, `craft`, for the
 craft skills. Each skill holds a `SKILL.md` and one format file.
-`writing-specs` and `keeping-the-glossary` also hold the licence notice of
-the upstream text that they adapt, in `LICENSES/`.
+Each skill also holds the licence notice of the upstream text that it
+adapts, in `LICENSES/`.
 `plugins/process/PROVENANCE.md` names the source of each skill.
 
 `plugins/process/conformance/rules.tsv` is the manifest of the rules that the

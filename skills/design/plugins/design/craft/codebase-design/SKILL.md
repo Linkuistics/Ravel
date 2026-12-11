@@ -1,6 +1,6 @@
 ---
 name: codebase-design
-description: Shared vocabulary and checkable principles for deep modules, structural simplicity, and testable seams — Ousterhout, Hickey, and Feathers, language-neutral. Use when designing or reviewing a module's interface, restructuring coupled code or state, or deciding where a seam goes. Use also when judging whether an abstraction earns its place, or making code more testable.
+description: Design or review the structure of code with one vocabulary and principles drawn from Ousterhout, Hickey and Feathers, in any language. It covers modules with simple interfaces, concerns that vary independently, and places where a test can replace behaviour. It also treats the files that other tools use directly as an interface of the system that keeps them. Use when you design or review a module's interface, restructure coupled code or state, or decide where a seam goes. Use also when you judge whether an abstraction pays for itself, make code easier to test, or design files that people or other tools use directly.
 harnesses: [any]
 ---
 
@@ -92,6 +92,7 @@ seam. It is a role, not a measure of the size of an implementation.
   and algorithm an owner. Keep the required semantics of failure, lifetime,
   ordering and consistency in the interface. Removing their documentation
   removes no obligation.
+- **Treat stored files as an interface.** When a system keeps data in files that people or other tools use directly, those files are an interface of the system. Other tools compose with them, reuse them and integrate through them, without the system's code. So give each set of such files a short layout spec, as a schema states an interchange format. The spec states where the files live, the grammar of their names, and what each kind of file holds, in which format. Another tool then reads and writes the files from the spec alone. Treat a change to the spec as a change to an interface, because other tools rely on it. The spec exposes the guarantees, and the code that writes the files stays hidden, as "Hide decisions, expose guarantees" asks.
 - **The deletion test.** Imagine removing a module while you preserve its
   behaviour. If complexity disappears, inspect whether it was redundant. If the
   same work spreads across callers, the module pays for itself. Include the
@@ -112,8 +113,11 @@ seam. It is a role, not a measure of the size of an implementation.
   semantics that are absent from signatures. An interface that is difficult to
   explain is a reason to reconsider the design, not to omit the explanation.
 
-These rules apply `O1–O5` and `H1–H2`. The deletion test is a retained
-Linkuistics heuristic. For worked applications, counterexamples and longer
+Two rules have their own sources. The deletion test is a retained
+Linkuistics heuristic. "Treat stored files as an interface" states in general
+form the policy of the decision record `project-data-has-one-naming-grammar`
+in the Ravel repository. The other rules apply `O1–O5` and `H1–H2`. For
+worked applications, counterexamples and longer
 trade-offs, read [Design examples](references/design-examples.md) when the
 choice remains unclear.
 
@@ -226,7 +230,7 @@ parallel, when they are warranted, compare alternatives. They do not replace
 that review. This skill adds no required number of agents, no review gate and
 no step with a formal model.
 
-Use `decision-records` when a durable design decision needs an ADR, a
+Use `recording-decisions` when a durable design decision needs an ADR, a
 decision record. Grove is a tool that runs sessions from a tree of task files.
 In a Grove session, Grove's skills own the session procedures, the artifact
 formats and the review scheduling. Fit the design evidence into the artifact

@@ -96,7 +96,7 @@
       "group": "membership",
       "title": "The format files are in the process folder",
       "source": "membership-formats.mmd",
-      "caption": "The blue node is core, the green node is the process folder, and the amber nodes ship in DesignSkills. Every kind reaches the two formats through the loads of the common skill. The craft skills deepen the formats, and the formats bind without them."
+      "caption": "The blue node is core, the green node is the process folder, and the amber node ships in DesignSkills. Every kind reaches the two formats through the loads of the common skill. The craft skill codebase-design deepens the spec format, and the format binds without it. The format of decision records also holds the content of decision-records, which merged into recording-decisions."
     },
     {
       "id": "membership-hooks",

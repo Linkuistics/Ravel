@@ -13,7 +13,7 @@ general.
 | `writing-specs` | `SPEC-FORMAT.md` | `spec-format.md` |
 | `keeping-the-glossary` | `CONTEXT-FORMAT.md` | `glossary-format.md` |
 
-Two files adapt upstream text under the MIT licence. Each keeps its
+Three files adapt upstream text under the MIT licence. Each keeps its
 provenance comment, and its skill keeps the licence notice in `LICENSES/`.
 
 - `spec-format.md` adapts the language of requirements and scenarios of
@@ -23,5 +23,20 @@ provenance comment, and its skill keeps the licence notice in `LICENSES/`.
   further rules from commit `d574778f`. Its provenance comment names each
   source file. `keeping-the-glossary/LICENSES/mattpocock-skills.LICENSE`
   holds the notice.
+- `decision-record-format.md` adapts `mattpocock/skills` too, as the next
+  section states.
 
-`decision-record-format.md` adapts no upstream text.
+## The merge of `decision-records`
+
+`decision-record-format.md` also holds the content of the design folder's
+craft skill `decision-records`. The task `design-changes-k107` merged that
+skill into `recording-decisions`, as the owner decided in
+`design-decisions-k106`. The skill's provenance moved here with it:
+
+- The minimal template, the examples and the three-part when-to-write test
+  were adapted from [`mattpocock/skills`](https://github.com/mattpocock/skills)
+  at `b8be62ff`, under the MIT licence.
+- Three ideas are original to Linkuistics. The set is the fewest records that
+  explain the current design. A rework edits the set in place. A slug gives a
+  record its identity.
+- `recording-decisions/LICENSES/mattpocock-skills.LICENSE` holds the notice.

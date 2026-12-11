@@ -15,12 +15,30 @@ follow-up B of that sitting. The move changed no rule. It replaced Grove's
 words with words for any session, as
 `docs/adr/skills-are-layered-by-subject.md` directs.
 
+The owner then decided to merge the design folder's craft skill
+`decision-records` into this skill, in the sitting `design-decisions-k106`.
+`design-changes-k107` applied the merge. The format took the content that only
+`decision-records` held. The owner also settled where the two texts conflicted
+on the rejected alternative, and agreed the wording on reopening a rejection.
+
 ## Sources
 
 - **The original text.** The snapshot commit `d6f362ff` on `main` holds it,
   at `looper/plugins/grove/skills/grove/ADR-FORMAT.md`. That commit holds
   Grove's `main` at commit `a0e7825e`, the release commit of Grove v22.15.0.
-- **Upstream.** The file adapts no upstream text.
+- **The original of the merged content.** The snapshot commit `0a294100`
+  holds `decision-records`, at
+  `skills/design/plugins/design/craft/decision-records/`. It came from
+  `plugins/linkuistics/skills/decision-records/` in Grove commit
+  `c800d311a541b02237f06b5a9b5ddba4c2993765`. The cleanup
+  `design-crafts-k104` converted it, and its record of intended semantics was
+  `skills/design/docs/semantics/decision-records.md` until the merge.
+- **Upstream.** Grove's `ADR-FORMAT.md` adapted no upstream text. The merged
+  content adapts the template and the examples of decisions from
+  `mattpocock/skills` at `b8be62ff`, under the MIT licence.
+  `decision-records` credited its three-part test to the same source.
+  `LICENSES/mattpocock-skills.LICENSE` holds the notice, and
+  `plugins/process/PROVENANCE.md` states the source.
 - **Changes before the move.** The conversion `spine-formats-conversion-k114`
   and the cleanup `spine-formats-k97` reworded the file by the writing rules.
   The record `skills/looper/docs/semantics/grove.md` gives their names that
@@ -51,11 +69,29 @@ every session.
   hard to reverse, surprising without context, and the result of a real
   trade-off. Otherwise the decision lands in the code, the spec or the
   commit. The test is an AND test, and a looser paraphrase is not the test.
+  A list of six kinds of decision that usually pass the test helps the agent
+  judge it.
 - **Keep a record minimal.** It holds a slug title, the decision, the
-  trade-off and the rejected alternative with its reason.
+  trade-off and the rejected alternative with the specific reason for its
+  rejection. Every record names its rejected alternative.
+- **State each reason for a rejection specifically.** A reader can then tell
+  when the reason stops holding. Any change that makes the reason false
+  reopens the alternative, and a later decision can reject it again. The
+  writer need not foresee the changes that would reopen it.
+- **Keep the lesson, not the story.** A record leaves out who argued what,
+  which options came up and the order of the reasoning. The history of the
+  version control system holds that story.
+- **Start from the template.** A record can be one paragraph: a title, then
+  the decision, the trade-off and the rejected alternative with its reason.
+- **Add a section only when it pays for itself.** "Considered options" serves
+  when more than one rejected alternative is worth remembering. Each option
+  gets the specific reason for its rejection, and a change already known to
+  reopen it. "Consequences" serves when the decision has effects elsewhere
+  that a reader would not expect.
 - **Place records in `docs/adr/<slug>.md`.** The slug is the identity, and a
-  citation uses the slug or the title. The directory appears with the first
-  record.
+  citation uses the slug or the title. A number would encode chronology, and
+  it would state a wrong position after a merge. The directory appears with
+  the first record.
 - **Split the set by the repository's shape.** In a repository with several
   contexts, the set splits only when the contexts are peers with their own
   subtrees. Otherwise it stays flat, and `CONTEXT-MAP.md` names each record's
@@ -81,8 +117,10 @@ every session.
 
 - A flat set in a repository with several contexts. It serves when a split
   cannot give a partition that a reader can trust, or when the set is small.
-- The depth of the philosophy and the template, which the `decision-records`
-  skill adds. Without that skill, this file binds as it stands.
+- The sections "Considered options" and "Consequences", which most records
+  do not need.
+- A record that exists today keeps its form until a session revises it. The
+  rule on specific reasons binds a record that a session writes or changes.
 
 ## What stays in Grove
 
@@ -91,15 +129,37 @@ notes. Grove's part is the loads above, the bootstrap's read of the records
 that the briefs cite, and the reconciliation at retirement. The row
 `reconcile-records-at-retire` stays in `references/retire.md`.
 
-## The overlap with `decision-records`
+## The merge of `decision-records`
 
-The craft skill `decision-records` in the design folder also states the
-when-to-write test, the minimal template and the current-state rule. The two
-skills overlap until the design folder's sitting. There `decision-records`
-merges into this skill, and the merged skill keeps the name
-`recording-decisions`, as follow-up B of `looper-decisions-k100` decided.
-Until then, this file cites `decision-records` and states what binds without
-it.
+The craft skill `decision-records` stated the when-to-write test, the minimal
+record and the rework in place in other words. The merge kept each rule that
+both texts stated once, in the words of the format, and it added the content
+that only `decision-records` held:
+
+- the reason not to number records
+- what a record leaves out
+- the kinds of decision that usually pass the test
+- the template
+- the section on considered options
+- the section on consequences
+
+The merge settled two conflicts, by the owner's decisions in
+`design-decisions-k106`:
+
+- `decision-records` named the rejected alternative "only when the rejection
+  is non-obvious". The format's rule stands: every record names it.
+- `decision-records` called some rejections "closed forever", with "Nothing
+  would reopen this" as a legitimate answer. Under the owner's wording, a
+  rejection stays closed only while its specific reason holds.
+
+The format no longer cites a craft skill, and the process manifest lost the
+row that pinned that citation. The description did not change, because it
+already covers the writing of a record.
+
+The template of `decision-records` asked for "the context, what was decided,
+and why it binds". The merged template asks for the decision, the trade-off
+and the rejected alternative with its specific reason. That follows the
+minimal record, which the owner's decision kept.
 
 ## Names that changed in the move
 
@@ -115,12 +175,12 @@ it.
 
 ## Pinned wording
 
-The process manifest pins seven rows of this skill. `adr-when-to-write`
+The process manifest pins six rows of this skill. `adr-when-to-write`
 pins "All three, not any one", `adr-set-is-minimum-coherent` pins "never
 appends a superseding record", and `research-to-adr-bridge` pins "bridge
-pointing both ways". The row
-`decision-record-format-cites-decision-records-with-fallback` pins "What
-binds without it is stated here". The rows `adr-minimal-template`,
+pointing both ways". The merge deleted the row
+`decision-record-format-cites-decision-records-with-fallback`, with the
+citation that it pinned. The rows `adr-minimal-template`,
 `adr-placement-and-slug-identity` and
 `adr-split-is-conditional-on-repo-shape` pin no phrase. Grove's test
 `plugin_fallback.rs` pins "write one only when all three hold" in this file.

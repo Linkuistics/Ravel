@@ -153,9 +153,15 @@ the cited view or section stays identifiable.
 
 When the design discussion starts, start or reuse a browser presentation.
 Give the human its URL. Serve the visual document at a stable browser URL. Do
-not wait for a separate request for diagrams or for hosting. An inline
-visualisation in the chat is a different delivery mechanism. Reuse an existing
-viewer, or the bundled [static viewer](../assets/diagram-viewer.html):
+not wait for a separate request for diagrams or for hosting.
+
+A `design` session normally runs with no human present. When no person takes
+part in the discussion, still write the visual document and keep it beside
+the spec or the decision records. Do not start a server. Name the path of
+the visual document in the session's report instead of a URL.
+
+An inline visualisation in the chat is a different delivery mechanism. Reuse
+an existing viewer, or the bundled [static viewer](../assets/diagram-viewer.html):
 
 1. Copy the viewer to a dedicated presentation directory as `index.html`.
 2. Put the diagram sources in that directory.

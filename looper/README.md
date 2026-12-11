@@ -75,10 +75,10 @@ policy offers. [Launch policy](docs/USAGE.md#usage-launch-policy) has the rest.
 
 <!-- tc: on -->
 
-Grove's methodology cites the craft skill `decision-records` for ADR discipline
-and `codebase-design` for module design, structural simplicity and test seams.
-Both skills ship in the `design` source of DesignSkills, which Grove's formula
-installs.
+Grove's methodology cites the craft skill `codebase-design` for module design,
+structural simplicity and test seams. The skill ships in the `design` source
+of DesignSkills, which Grove's formula installs. The rules for decision
+records are in the general skill `recording-decisions` of the process folder.
 
 ## Browse a task tree
 
@@ -124,7 +124,7 @@ Grove's formula installs six skill sources. Each is one Ravel source:
 | --- | --- | --- |
 | `grove-core` | The Ravel repository, [`skills/looper`](../skills/looper/README.md) | Grove's methodology: the spine, the kinds of core and `configure-grove` |
 | `requirements` | The Ravel repository, [`skills/requirements`](../skills/requirements/README.md) | The requirements kinds. The first leaf of a fresh grove is a `requirements` leaf |
-| `design` | The Ravel repository, [`skills/design`](../skills/design/README.md) | The design kinds, and the craft skills `decision-records`, `codebase-design`, `cli-tool-design` and `model-led-development` |
+| `design` | The Ravel repository, [`skills/design`](../skills/design/README.md) | The design kinds, and the craft skills `codebase-design`, `cli-tool-design` and `model-led-development` |
 | `engineering` | The Ravel repository, [`skills/engineering`](../skills/engineering/README.md) | The impl and prototype kinds, and the craft skills: six `coding-style-*` skills, `using-codebase-memory`, `simplify-project` and `doubt-driven-development` |
 | `research` | The Ravel repository, [`skills/research`](../skills/research/README.md) | The research kinds |
 | `communication` | The Ravel repository, [`skills/communication`](../skills/communication/README.md) | The editorial kinds `draft`, `copy-edit`, `art` and `proof`, and the craft skills `technical-communication` and `writing-code-walkthroughs` |

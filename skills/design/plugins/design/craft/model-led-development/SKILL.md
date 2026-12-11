@@ -1,6 +1,6 @@
 ---
 name: model-led-development
-description: Route a specification question to the instrument that answers it, then let the checked model lead the implementation. Alloy answers with counterexample structures, and Quint answers with counterexample traces. A type system or an argument surface answers some questions for free, and often no model is needed at all. Use it when you write a design document or a specification, or implement against a model that already exists. Use it when you decide whether a property is worth modelling before you build it. Use it also when you distrust a green suite, a coverage report or a reachability table.
+description: Choose what can answer a question about a specification, then let a checked model lead the implementation. Alloy models structure and answers with counterexample structures, and Quint models state machines and answers with counterexample traces. The type system or the arguments that a command accepts answer some questions at no cost, and often no model is needed at all. Use it when you write a design document or a specification, or implement against a model that already exists. Use it when you decide whether a property is worth modelling before you build it. Use it also when you distrust a green test suite, a coverage report or a reachability table.
 harnesses: [any]
 ---
 

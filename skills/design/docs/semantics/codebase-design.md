@@ -18,6 +18,13 @@ changed" lists the renamed words.
 The cleanup changed no rule. Its proposal is in `proposals.md`, in the
 section "codebase-design".
 
+The owner decided that proposal in the sitting `design-decisions-k106`, and
+chose this skill as the home of a new principle. `design-changes-k107`
+applied both in the owner's text. The principle is "Treat stored files as an
+interface", and the description gained its case of use. The task also changed
+the citation of `decision-records` to `recording-decisions`, because the
+owner merged the two skills.
+
 ## Sources
 
 - **The original text.** The snapshot commit `0a294100` holds it, at
@@ -36,8 +43,13 @@ section "codebase-design".
   examples. It also keeps an inherited credit to `mattpocock/skills` for the
   exercise of designing twice, with an unverified snapshot. The skill has no
   licence file, and the cleanup changed no provenance text.
+- **The new principle.** "Treat stored files as an interface" states in
+  general form the policy of the decision record
+  `project-data-has-one-naming-grammar` in the Ravel repository. The skill
+  and `plugins/design/PROVENANCE.md` name that record. The owner agreed the
+  text in `design-decisions-k106`.
 - **Dependencies.** The skill names the skills `model-led-development`,
-  `doubt-driven-development` and `decision-records`. It names Grove, a tool
+  `doubt-driven-development` and `recording-decisions`. It names Grove, a tool
   that runs sessions from a tree of task files. It names no Grove command and
   no personal setup.
 
@@ -54,6 +66,10 @@ Its aim has four parts. Interfaces reduce what a caller must know. Internals
 separate the concerns that can vary independently. Test seams sit where
 behaviour needs substitution. The required behaviour survives, and the agent
 accounts for the cost of migration as well as for the result.
+
+The skill also applies when the agent designs files that people or other
+tools use directly. Those files are an interface of the system that keeps
+them. The description names this case of use.
 
 For a local change, the agent uses only the relevant parts, and a short fix
 needs no architecture exercise. A review produces findings, unless the request
@@ -110,6 +126,14 @@ existing domain vocabulary. The glossary defines these terms:
 - Hide decisions and expose guarantees. The knowledge of representation and
   algorithm has an owner. The semantics of failure, lifetime, ordering and
   consistency stay in the interface, documented or not.
+- Treat stored files as an interface. When a system keeps data in files that
+  people or other tools use directly, those files are an interface. The
+  agent gives each set of such files a short layout spec. The spec states
+  where the files live, the grammar of their names, and what each kind of
+  file holds, in which format. Another tool can then read and write the files
+  from the spec alone. A change to the spec is a change to an interface. The
+  code that writes the files stays hidden behind the spec. Files that only the
+  system's own code reads need no such spec.
 - Apply the deletion test. Imagine the module removed, with its behaviour
   kept. If complexity disappears, the agent inspects whether it was
   redundant. If the work spreads across callers, the module pays for itself.
@@ -126,6 +150,11 @@ existing domain vocabulary. The glossary defines these terms:
   speculative points of variation.
 - Explain what the code cannot say. An interface that is hard to explain is a
   reason to reconsider the design, not to omit the explanation.
+
+Two principles have their own sources, and the skill names them. The
+deletion test is a Linkuistics heuristic. The principle on stored files comes
+from the decision record `project-data-has-one-naming-grammar`. The other
+principles apply the works of Ousterhout and Hickey.
 
 When a choice stays unclear, the agent reads `references/design-examples.md`.
 
@@ -198,7 +227,7 @@ reports when no material issue is supported.
 - `model-led-development` decides whether a property warrants a model.
 - `doubt-driven-development` gives independent adversarial review, under its
   own trigger and rules. Parallel design explorations do not replace it.
-- `decision-records` covers a durable design decision that needs an ADR.
+- `recording-decisions` covers a durable design decision that needs an ADR.
 - In a Grove session, Grove's skills own the session procedures, the artifact
   formats and the review scheduling. The agent fits the design evidence into
   the artifact that Grove requires.
@@ -275,12 +304,14 @@ meaning of the earlier one.
 
 ## Open points
 
-- **The description.** It uses "deep modules", "structural simplicity",
-  "testable seams" and "earns its place" before the body explains them. A
-  proposal gives a plain description.
-- **The citation of `decision-records`.** The skill names `decision-records`
-  for an ADR. The proposal to merge that skill into `recording-decisions`
-  changes this citation.
+- **Two conditions in the description.** The third sentence of the
+  description says "the files that other tools use directly". The principle
+  and the last case of use say "files that people or other tools use
+  directly". The owner agreed the description as it stands, and the review of
+  `design-changes-k107` weighs the difference.
+- **A long sentence in the description.** The last sentence of the
+  description has 26 words, over the limit of 20 for an instruction. The
+  owner agreed the text word for word, so it keeps its length.
 - **Grove in a craft skill.** The skill names Grove in one paragraph. The
   record `skills-are-layered-by-subject` forbids a Grove reference in the
   general skills of the communication, process and engineering folders. It

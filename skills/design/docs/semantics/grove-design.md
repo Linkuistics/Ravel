@@ -20,6 +20,10 @@ coined words with explicit ones. The section "Names that changed" lists them.
 The cleanup changed no rule. Its proposals are in `proposals.md`, in the
 section "grove-design".
 
+The owner decided both proposals in the sitting `design-decisions-k106`.
+`design-changes-k107` applied both. The description is plain, and the guide
+says what a session does with its visual document when no person takes part.
+
 ## Sources
 
 - **The original text.** The snapshot commit `0a294100` holds it, at
@@ -73,7 +77,9 @@ When it discusses the design with a person, it leads with diagrams.
 
 A session applies the skill when a Grove mandate names it, or when it runs a
 `design` session in a Grove working tree. The description in the front matter
-says the same. The guide applies also outside Grove, through the skill
+says the same. It also says that the session takes settled requirements,
+delivers a spec, a set of decision records or both, and leads its discussions
+with diagrams. The guide applies also outside Grove, through the skill
 `visual-design-discussion`.
 
 ## What the skill makes the agent do
@@ -175,6 +181,11 @@ The guide's rules hold in a `design` session and outside Grove.
   for the bundled viewer and an example manifest, `diagrams.json`. The agent
   keeps the server handle and the base URL while it revises, and it refreshes
   the page after a change of a source.
+- **No person present.** A `design` session normally runs with no human
+  present. When no person takes part in the discussion, the agent still
+  writes the visual document and keeps it beside the spec or the decision
+  records. It runs no server. Its report names the path of the visual
+  document instead of a URL.
 - **The manifest.** For a new manifest, the agent uses `updatedDiagrams`,
   with a unique existing `id` and a nonblank `summary` in each entry. It uses
   an empty array when no diagram changed. With `discussion`, it supplies
@@ -278,7 +289,8 @@ replaced these words with more explicit ones:
   the design". "Has drifted into planning's job" became "That is the job of a
   `planning` session". "Externalise" became "create a separate".
 - "ADR set" became "a set of decision records" in the body, with "ADR"
-  explained once. The description keeps its words.
+  explained once. The description said "an ADR set" until
+  `design-changes-k107` applied the plain description.
 - "The notation palette" became "the notations to choose from, and the tools
   that draw them".
 - "The brief chain" became "the chain of briefs", with a brief explained.
@@ -328,11 +340,6 @@ These additions explain the existing text, and they add no rule:
 
 ## Open points
 
-- **A browser presentation in a session with no human present.** A `design`
-  session normally runs alone. The guide still tells the agent to open a
-  browser presentation when the discussion opens, and to give the human its
-  URL. The skill does not say what the agent does with the visual document
-  when no person takes part. `proposals.md` holds a proposal.
 - **"Grove stages".** The guide says that its method does not authorise the
   agent "to add Grove stages". The text does not say whether a stage is a
   task, a session or a kind. The cleanup kept the words.

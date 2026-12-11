@@ -1,6 +1,6 @@
 ---
 name: grove-review-design
-description: The `review-design` session kind — a fresh-context, inspection-only adversarial read of one design artifact — a spec, an ADR set, or both, producing findings and no fixes. Use when a grove mandate names this skill, or when running a `review-design` session in a grove working tree.
+description: The skill for a Grove `review-design` session. The session reads one design artifact without the conversation that produced it, and tries to break it. The artifact is a spec, a set of decision records, or both. The session inspects without changing anything, and it reports findings without fixes. Use when the launch prompt names this skill, or when running a `review-design` session in a Grove working tree.
 harnesses: [any]
 ---
 

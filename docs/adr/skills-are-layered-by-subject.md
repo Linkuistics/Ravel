@@ -68,16 +68,16 @@ glossary as `glossary-format.md`. Each of these skills states where its
 record lives, so the table of record locations in `references/grove.md`
 moves too.
 
-The general skill `decision-records` overlaps the format of
-decision records. It moves from the design folder to the process folder at
-the design folder's sitting. The two merge there, under the name
-`recording-decisions`.
+The craft skill `decision-records` overlapped the format of decision records.
+At the design folder's sitting, the owner decided to merge it into
+`recording-decisions`, and the merged skill keeps that name. The design folder
+no longer ships `decision-records`.
 
 A citation of a craft skill moves with the rule that it supports. The citation
 of `technical-communication` moves with the section on human-facing
 communication. The citation of `codebase-design` moves with the three rules
-on test seams in the format of specs. The citation of `decision-records` moves
-with the format of decision records, and it ends when the two merge.
+on test seams in the format of specs. The citation of `decision-records` moved
+with the format of decision records, and it ended when the two merged.
 
 The writing rules, `technical-communication`, stay as they are.
 `asking-a-person-to-decide` points to their reference on decision requests
@@ -176,8 +176,9 @@ to process and 10 to engineering. Five new rows join them:
 - In the communication folder, one row pins the rule on questions for a later
   session. Another pins the sentence that states what binds without
   `technical-communication`.
-- In the process folder, two rows pin what binds without `decision-records`
-  and without `codebase-design`.
+- In the process folder, one row pins what binds without `codebase-design`.
+  A second row pinned what binds without `decision-records`, until the merge
+  removed it.
 - In the engineering folder, one row pins what binds without
   `machine-environment`.
 

@@ -87,7 +87,11 @@ The skill leaves the agent free in everything that the guide leaves open.
 
 ## Open points
 
-None.
+- **A discussion with no person present.** `design-changes-k107` added a
+  paragraph to the guide for that case. It opens with a `design` session,
+  which normally runs with no human present. Its rule depends only on whether
+  a person takes part, so it reads as binding outside Grove too. The skill
+  does not say so.
 
 ## Pinned wording
 

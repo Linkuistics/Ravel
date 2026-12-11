@@ -32,7 +32,10 @@ loads". It changed no rule.
 
 The skill makes an `integrate-review-design` session triage the findings of
 one `review-design` leaf and apply the real ones. The description in the
-front matter says the same.
+front matter says the same in plain words, since `design-changes-k107`
+applied the plain description that the owner approved in
+`design-decisions-k106`. It says that the session checks each finding and
+applies the findings that are real.
 
 A session applies the skill when a Grove mandate names it, or when it runs an
 `integrate-review-design` session in a Grove working tree.

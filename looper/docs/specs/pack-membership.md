@@ -41,7 +41,8 @@ Two moves could then give different answers.
 - The two format files do not go to DesignSkills, which receives the craft
   skills that deepen them. The formats stayed in the spine until the rule
   move of the corpus review. They are now in the process folder, in the
-  general skills `recording-decisions` and `writing-specs`.
+  general skills `recording-decisions` and `writing-specs`. The craft skill
+  `decision-records` later merged into `recording-decisions`.
 - WritingSkills owns the always-on hooks and both hooks plugins. Its ordinary
   writing plugin gets the hooks through a dependency on the Claude Code hooks
   plugin. PersonalSkills owns the native-only `guardrail` plugin.
@@ -70,6 +71,10 @@ They are now `decision-record-format.md` of `recording-decisions` and
 `spec-format.md` of `writing-specs`, in the general process folder. Grove's
 formula carries that folder, so the reason below still holds.
 
+DesignSkills no longer ships `decision-records`. After the design folder's
+sitting, that skill merged into `recording-decisions`, so the format of
+decision records now holds its content.
+
 These facts decide it:
 
 - **Every kind meets these rules.** Register lines of the common skill's
@@ -82,8 +87,9 @@ These facts decide it:
 - **The files are Grove's fallback.** Sometimes the absence of a craft skill
   changes what a session writes. The methodology then states the rule locally, as
   [a skill states what binds without its dependencies](../adr/a-skill-states-what-binds-without-its-dependencies.md)
-  requires. The two files are that statement for `decision-records` and
-  `codebase-design`.
+  requires. The spec format is that statement for `codebase-design`. The
+  format of decision records was that statement for `decision-records`, until
+  the two skills merged.
 
 The design rejected these options:
 
