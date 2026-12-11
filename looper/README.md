@@ -148,7 +148,7 @@ and executable selection.
 To disable directory delivery, set
 `{"skills": {"schemaVersion": 1, "sources": []}}` in Ravel's optional
 `settings.json`, with no mandatory file. Such a launch uses existing native
-guidance, if available; Grove installs none. A session that cannot read its
+guidance, if available. Grove installs none. A session that cannot read its
 required kind skill reports the missing guidance and force-stops.
 
 Other formulae of the tap install more skill sources in the same way:

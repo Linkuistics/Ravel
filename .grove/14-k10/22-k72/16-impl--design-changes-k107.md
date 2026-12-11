@@ -50,3 +50,29 @@ cleanup protocol in the corpus-review brief.
 - The running log names one difference for the review. The new third sentence
   of the description says "files that other tools use directly". The
   principle says "files that people or other tools use directly".
+
+## Decisions (running log)
+
+**`owner-skill-delivery.md` keeps its two mentions.** This is the session's
+judgement. The spec opens as a "Historical rollout plan" that "preserves the
+original cutover's decisions". No commit changed it after the snapshot
+`d6f362ff`, and the earlier moves of skills left its table of sources alone.
+So its mentions are history, and this task's own rule keeps history. The
+review weighs this departure from the list of seven files.
+
+**The figure `membership-formats.mmd` changes too.** This is the session's
+finding. The sitting's search named seven files, and this figure of the
+external pack contract is a current eighth. It shows `decision-records` as a
+DesignSkills node that deepens the formats. Its caption in `diagrams.json`
+changes with it.
+
+**The layering record and `pack-membership.md` take present-state notes.**
+This is the session's judgement. Both state the merge as a future event.
+`decision-record-format.md` asks every citation of a merged record to be
+reconciled. The notes follow the pattern of `move-records-k189`, which added
+one paragraph for the rule move.
+
+**The design folder's `PROVENANCE.md` converts first.** This is a fact. It has
+ten hard findings of the checker. The writing rules convert an existing
+document as its own change before an edit. `looper/README.md` has one
+semicolon, which the same change repairs.
