@@ -81,3 +81,34 @@ Record whether it marks each failure.
 - The report labels axis 1 as judged by a model that reads for a person.
 - An `integrate-review-impl` sibling follows, if any finding blocks
   acceptance.
+
+## Decisions (running log)
+
+**The review is inspection-only.** The artifact is commit `96f83ad7`, with
+`990e13d6` as the earlier reader instructions. No test, build, lint, format,
+writing checker or real harness trial ran. The graph CLI refused to start
+because an incompatible active generation prevented coordination. Exact
+source and committed history supply the evidence instead.
+
+**Two fresh readers supplied bounded evidence.** One received the complete
+new skill directory and its unchanged reader instructions. The other received
+the same reader instructions and one invented, two-file skill. Each received
+the mandatory Ravel delegate guidance separately, without the task tree,
+contract, earlier version, diff or parent conclusions. The second reader
+marked the planted contradictions, lost retention condition, retry reset and
+question failures. It listed the unseen configuration example without
+claiming to verify it. These are model reads, not human evidence or a trial
+of a full session of the kind.
+
+**Two source issues need triage.** The maintainers' default source revision
+does not contain its added lessons or renamed source paths. Its attribution
+of a warning about agreement between readers also exceeds the evidence of
+the cited editorial review. The findings and their evidence are in this
+session's commit description. The integration reads them there and can
+reject them under the acceptance and material-risk threshold.
+
+**One integration directly serves the existing acceptance.** It follows this
+review before the naming sitting. It triages the source issues and owns any
+repair and verification. No new evaluation campaign or adversarial round is
+required. The corpus-review node and its ancestors retain live work, so this
+retirement closes no parent.
