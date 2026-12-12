@@ -3097,6 +3097,45 @@ application, and it names the principle.
 **Check:** The rule reads true for a system that shares none of the project's
 mechanisms.
 
+### L153. Check each quotation of a delegated reader with a script before it enters a document
+
+A lead split the reading of 19 skills among six readers of the same model.
+Each reader returned its passages as a file, a line and a quotation. A script
+looked for each quotation at its line in the installed file. All 254
+quotations occurred in their files, and six gave a line that was off inside
+the stated range. The lead's own draft then lost the code marks of one
+quotation, and the same script found that fault.
+
+So give every cited passage one form: a path with a line, then the
+quotation. Run the script over the whole document before it lands. This
+lesson applies L23 and L35 to work that a lead delegates.
+
+**Source:** Session evidence, `skill-findings-k73`, on 2026-12-12.
+
+**Ravel application:** `skills/communication/docs/research/skill-findings-a.md`.
+The script checked each of its 172 cited passages.
+
+**Check:** The script finds each quotation at its cited line. Before the clean
+run, it reported a failure on a quotation that was known to be wrong.
+
+### L154. Keep each quotation on one source line in a document that the writing checker reads
+
+The checker of the writing rules masks a quotation in double quotes only
+within one line of the source. It checks a quotation that wraps across lines
+as the writer's own prose. A reworded quotation breaks L23, so the writer
+cannot correct such a finding inside the quotation. Keep each quotation on one
+source line, and let that line run long. Put a quotation that holds its own
+double quotes in code font, which the checker also masks.
+
+**Source:** Session evidence, `skill-findings-k73`, on 2026-12-12. A quoted
+sentence of the owner's Jujutsu skill holds a semicolon. The checker reported
+the semicolon while the quotation wrapped, and it reported nothing once the
+quotation stood on one line.
+
+**Ravel application:** `skills/communication/docs/research/skill-findings-a.md`.
+
+**Check:** The checker reports no finding inside a quotation.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.
