@@ -44,3 +44,33 @@ to check what each skill should do.
 
 The root brief's blind review restrictions apply. Leave the subscription
 runs to their own tasks.
+
+## Decisions (running log)
+
+**The review inspects and does not run checks.** The artifact is commit
+`6aced954`, with `51efc1c0` as its parent. No test, build, lint, format,
+conformance run or harness session ran. Scripts in a scratch directory
+compared the two trees from version control. Each instrument had a
+control that failed on a planted defect before its clean result counted.
+No fresh reader ran, because this leaf checks names, loads and evidence,
+not the clarity of new text.
+
+**The renames themselves hold.** Exactly the 17 approved skills changed
+names, and each folder matches its front matter. Every directed load in
+the new tree reaches a skill that exists. Outside the decomposition
+catalogue, 13 changed files carry edits that the reversal of the
+substitutions does not explain. Each of those edits is deliberate. The
+catalogue cards differ only in their digests and card links.
+
+**The exception holds for each screened skill.** A separate script
+reproduced every count and digest in the report on the renames. Each
+substitution site in the screened skills names the skill. None is a path,
+a plugin identifier or a quotation. So the reversal hides no edit there.
+No screened skill needs a rerun under the owner's rule.
+
+**Two findings earn an integration step.** The findings are in this
+session's commit description. One concerns the hook layers of installed
+users. The other concerns the shared spine in a future rerun of the draft
+stage. Four smaller findings are optional. The integration step goes
+before `sentence-in-plain-message-k207`, because that is the first entry
+with live work after this review.
