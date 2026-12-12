@@ -40,3 +40,20 @@ use a dialog with fixed options if the dialog offers a box for a note?
 
 Give the fresh reader only the skill and the instructions in
 `skills/communication/plugins/communication/skills/grove-clarity-review/reader.md`.
+
+## Decisions (running log)
+
+**Three findings earn an integration step.** The findings are in this
+session's commit description. Each concerns the rule that the change
+exists to add. A session can still use a dialog with a note field under
+the skill's own reason. The checklist's "plain message" can also mean a
+plainly worded message. The skill does not say what the session records
+when the reply holds only the choice.
+
+Three smaller findings are optional. No later sibling entry holds live work, so `leaf-add` placed the
+integration step at the end of this node.
+
+**The fresh reader saw only the skill and its instructions.** It marked
+the first three findings without any hint from this session. Its other
+marks concern text that this change did not touch. The commit lists them
+as outside the scope of this review.
