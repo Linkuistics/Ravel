@@ -127,7 +127,7 @@ Grove's formula installs six skill sources. Each is one Ravel source:
 | `design` | The Ravel repository, [`skills/design`](../skills/design/README.md) | The design kinds, and the craft skills `codebase-design`, `cli-tool-design` and `model-led-development` |
 | `engineering` | The Ravel repository, [`skills/engineering`](../skills/engineering/README.md) | The impl and prototype kinds, and the craft skills: six `coding-style-*` skills, `using-codebase-memory`, `simplify-project` and `doubt-driven-development` |
 | `research` | The Ravel repository, [`skills/research`](../skills/research/README.md) | The research kinds |
-| `communication` | The Ravel repository, [`skills/communication`](../skills/communication/README.md) | The editorial kinds `draft`, `copy-edit`, `art` and `proof`, and the craft skills `technical-communication` and `writing-code-walkthroughs` |
+| `communication` | The Ravel repository, [`skills/communication`](../skills/communication/README.md) | The editorial kinds `draft`, `copy-edit`, `art` and `proof`, the `clarity-review` kind, and the craft skills `technical-communication` and `writing-code-walkthroughs` |
 
 Grove's release takes each pack at the commit that Grove's pack check accepted. A
 change to a pack therefore reaches users through a Grove release.

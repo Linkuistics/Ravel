@@ -112,3 +112,12 @@ escalation-names-the-tradeoff	asking-a-person-to-decide/SKILL.md	B	on(handing a 
 problem-before-proposal	asking-a-person-to-decide/SKILL.md	B	on(handing a question back to a human) @ grove/SKILL.md	The question states the problem and what it costs before any option
 restate-agreement-point-decisions	asking-a-person-to-decide/SKILL.md	B	on(handing a question back to a human) @ grove/SKILL.md	asks the person to restate the decision in their own words, in the same message that asks for the decision
 questions-for-a-later-session-are-plain	asking-a-person-to-decide/SKILL.md	B	on(writing a leaf that holds questions for a person) @ grove/references/decompose.md	Internal codes, such as the code of an item or an option, go into a separate table
+clarity-reader-receives-only-the-text	grove-clarity-review/SKILL.md	B	static({clarity-review})	Give the reader nothing else.
+clarity-reader-reads-the-whole-text	grove-clarity-review/SKILL.md	B	static({clarity-review})	Give the whole text, never a section or one file of it.
+clarity-one-reader-per-text	grove-clarity-review/SKILL.md	B	static({clarity-review})	One reader for each text is the default.
+clarity-session-finds-changed-meaning	grove-clarity-review/SKILL.md	B	static({clarity-review})	A meaning that the explanation narrows or widens is a finding
+clarity-review-needs-its-route	grove-clarity-review/SKILL.md	B	static({clarity-review})	So cut it only when the grove's brief or the owner says that the route exists.
+clarity-reader-explains-before-checking	grove-clarity-review/reader.md	B	static({clarity-review})	Write your explanation before you apply the checks below.
+clarity-reader-one-threshold	grove-clarity-review/reader.md	B	static({clarity-review})	One threshold governs every check.
+clarity-reader-states-the-force-of-each-rule	grove-clarity-review/reader.md	B	static({clarity-review})	For each rule, give its force and its scope with the text's own words of force.
+clarity-reader-stand-in-label	grove-clarity-review/reader.md	B	static({clarity-review})	Clarity for a person was judged by a model that reads for a person.

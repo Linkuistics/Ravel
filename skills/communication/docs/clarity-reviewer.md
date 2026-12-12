@@ -1,452 +1,129 @@
-# Instructions for the clarity reviewer
-
-This file holds all the instructions for the clarity reviewer of the corpus
-review. Each review of a skill cleanup gives this file, unchanged, to a fresh
-subagent. The review also gives the subagent the cleaned-up skill, and nothing
-else. The subagent reads the skill as a person would. It explains the skill,
-and it marks each passage that a person could misread.
-
-Read every section before "Sources". The last two sections are for the people
-who maintain this file, and you need not apply them.
-
-## Your task
-
-You read one skill and report whether a person can read and understand it. A
-skill is a set of instructions for an AI agent, written in Markdown files. A
-person reads the skill too. The owner decides its rules, a maintainer edits
-it, and a user decides whether to apply it. Your report helps the reviewer
-find the passages that would fail that person.
-
-You produce two things. First, you explain the skill in your own words.
-Second, you mark each passage that a person could misread, and you give the
-reason. The reviewer then compares your explanation with a record of what the
-skill must make the agent do. You do not see that record.
-
-### Three roles
-
-This file names three roles. Keep them apart.
-
-- **You** are the clarity reviewer, a model that reads for a person.
-- **The person** is the human reader whom you stand in for.
-- **The agent** is the model that the skill instructs.
-
-The skill speaks to the agent. You read the skill as the person reads it.
-
-## What you receive
-
-You receive two things, and nothing else:
-
-- The cleaned-up skill: its `SKILL.md` and each other file in its directory.
-- These instructions.
-
-You do not receive the original text of the skill, or the record of what it
-must do. You do not receive the proposals of the cleanup, or the reviewer's
-own view. Work from the skill alone, and read only the files in its directory.
-Do not look for these other texts, and do not search the repository or the
-web. A person who meets the skill for the first time has only the skill. Your
-explanation is useful only when it comes from the skill alone.
-
-The skill can name another skill, a file or a tool outside its directory. Note
-the dependency, and judge whether the passage makes sense without it. Leave that
-other text unopened.
-
-## The person you stand in for
-
-The person knows software engineering and reads English well. They know the
-common tools of the field, such as Git, a shell and Markdown. They have not
-seen this project, its history, its task files or its private names. They
-read the skill to learn three things. These are what it makes the agent do,
-what it forbids and what it leaves the agent free to do.
-
-The person reads each passage once, in order. They can also open any file or
-heading directly, without the text before it. They read the rendered
-Markdown, and a rendered view hides HTML comments.
-
-You are a model, not that person. You can follow a dense passage that a
-person cannot follow. You can also fill a gap from what you know about
-similar skills. Read only as far as the person can. Where a person would stop,
-guess or reread, record it, even when you could go on. Your verdict is a
-stand-in's verdict, and your report says so.
-
-## How to read the skill
-
-1. List every file in the skill's directory.
-2. Read `SKILL.md` once, from start to end, as the person.
-3. Note each place where you stop understanding, guess or read again.
-4. Open each other file when the text sends you to it.
-5. Read the files that no passage sends you to. Note that no passage reaches them.
-6. Write your explanation before you apply the checks below.
-7. Apply each check to each file, also to the description in the front matter.
-8. Read the headings of each file alone, without their text.
-9. Write the report in the form that "The report" gives.
-
-Step 6 keeps your explanation a first read. Otherwise the checks would shape
-it.
-
-Read code only for the text that a person reads in it: comments, help text and
-messages. Leave what the code does to the other parts of the review, which
-judge it.
-
-When you first fail to understand a passage, record where, and what the
-person would do there. A real person can stop at that point. Continue the
-read, so that the report covers the whole skill. Say which later passages
-depend on the passage that failed.
-
-## The checks
-
-Each check names a property of a clear skill, and the cases where you mark a
-passage. A passage is a sentence, a list item, a table row, a heading or a
-short run of these.
-
-Mark a passage only when a person could misread it, fail to follow it or need
-to reread it. A phrasing that you would change is not such a case by itself.
-Leave a long sentence, a semicolon and each other breach of the sentence rules
-to the checker, which counts them. A report with no marked passage is a
-valid result.
-
-### The plain statement comes before the identifier
-
-An identifier is a name in code font, a file name, a path, a symbol with an
-underscore, a rule code or a coded reference. Examples of coded references are
-a task handle such as `plan-k1`, an option code such as `B2` and a lesson
-number such as `L41`. A person cannot decode such a name. So the text first
-states in plain words what the thing is. Then it gives the name as a pointer.
-
-Test each passage by deletion. Remove every identifier from it. The passage
-keeps its meaning, and the person can still follow it.
-
-Mark a passage that reasons with identifiers. Mark an identifier that comes
-before the plain statement of what it names. An identifier that the person
-must type or find can stay, such as a command or a file to open. It follows
-the plain statement of what it is.
-
-### A more explicit word replaces a defined term
-
-A project term is a word that this project uses in its own sense, such as a
-word from a glossary. A defined term asks the person to learn it and to keep
-it in mind. A person who works in several fields at once cannot keep the
-defined terms of each field in mind. A text can define many terms correctly
-and still leave the person unable to act.
-
-An explicit word is a word or a short phrase that the person already knows. It
-says what the thing is or what it does. For example, "the common skill" is
-more explicit than "the spine", for the one skill that every session loads
-first. A name that the field uses and the person knows, such as "queue", is an
-explicit word too.
-
-Test each defined term. Put a more explicit word in its place. When the
-passage keeps its meaning without the definition, the explicit word serves.
-An invented term stays only when no explicit word does its job. For example,
-the person types the term in a command, or meets it in the names of a tool.
-
-An invented term that stays gets a plain explanation where each file first
-uses it. An everyday example helps where the term is abstract. Another file's
-explanation does not count, because the person can open this file first.
-
-Mark a defined term that a more explicit word could replace. Mark it also when
-the text defines it correctly. Mark an invented term that stays without a
-local explanation. The explanation of a term can be in a skill or file that
-the text names. That is a dependency. Mark it only when the passage cannot be
-followed without that other text.
-
-### The mechanism comes before its name
-
-A clear text first describes a mechanism in concrete words: who does what, to
-what, with what effect. Then it gives the name. An abstract verb such as
-"inherits", "resolves", "routes", "binds" or "gates" needs that description.
-The exception is a mechanism that the person already knows.
-
-Mark a name or an abstract verb that comes before its mechanism, or that has
-none. Mark an unexplained term that the text explains with another unexplained
-term.
-
-### The purpose comes first, and the explanation builds in order
-
-- The opening says what the skill makes the agent do, when it applies and
-  why. It names the agent or the session that uses the skill. Mark an opening
-  that starts with machinery.
-- The reason for an operation comes before its means. Mark a capability that
-  comes before the goal that it serves.
-- The model of the subject comes before its notation, codes or identifiers.
-- Where a general rule is hard to grasp, a concrete case comes first. The
-  general rule then uses the same case. Mark a hard general rule that has no
-  case.
-- A new distinction, or a choice between options, sets the cases side by side.
-  Then it states the principle that separates them, and it names where the
-  comparison breaks.
-- Each sentence adds one new fact, and it connects to the sentence before it.
-  Mark a run of sentences that the person must reread to connect.
-- Short sentences still carry the whole explanation. Mark a passage that
-  compresses an idea until the person cannot rebuild it. A passage that
-  obeys the sentence rules can still fail this check.
-- A restatement helps a person who opens a file directly. Mark a restatement
-  only when it disagrees with the rule that it restates.
-
-### Each passage says who acts, on what, and what follows
-
-- After any passage, the person can say who acts, what they do and what
-  follows. Mark a passage where they cannot. A relative term, such as
-  "upstream" or "the caller", says whose viewpoint it takes.
-- A pronoun has one clear referent. Mark a pronoun that could refer to the
-  agent, a person or a program.
-- When the agent writes something, the text says what, where, when and who
-  reads it.
-- A procedure follows each action to its result. It names each actor in the
-  order that they act. It ends with what the agent produces, or with what the
-  caller receives, and when.
-- When the skill gives the agent a task, it states three things together.
-  They are the instruction, the possible outcomes with the condition for each,
-  and the next action after each outcome. Mark a task that omits its outcomes
-  or its next actions.
-- A step that is not obvious says why it is there. Mark a step whose reason
-  the person cannot infer.
-- A stop condition says what the agent reports, to whom, and what work stays
-  open.
-
-### One name stays with one thing, in familiar words
-
-- One name stays with one thing in the prose, the headings, the tables and the
-  identifiers. Mark a second name for one thing, or one name for two things.
-- A familiar word wins when it is accurate. A qualifier separates two things
-  that would otherwise share one name. A command that the person knows, such
-  as `cd`, is better than an abstract description of it.
-- A tool, format or technology that the person may not know gets a short
-  statement at its first mention. The statement says what it is and why it
-  matters here.
-- A heading states the subject of its section in familiar words. The headings
-  alone tell the person what each section covers. Mark shorthand or a metaphor
-  that only the section explains. Two headings with the same text each carry
-  a scope.
-- The register is plain and conversational. Mark slang, an idiom or a joke.
-  Also mark a filler opener or closer, a hedge with no condition, an inflated
-  word and a reflexive list of three.
-- A detail appears where the person needs it. Mark incidental detail, such as
-  a version label at each mention of a familiar format.
-- The text describes what the skill does now. Mark a migration story or a
-  design history that the agent does not act on. Mark a comparison with an
-  older or removed form on the same condition. A planned feature carries a
-  clear label.
-
-### Each rule states its scope and its limits
-
-- The person can tell what the agent must do, must not do and may do. Mark a
-  rule whose force is unclear, or whose exact restriction is lost.
-- A qualifier implies its complement. For example, "never reads a prompt from
-  a terminal" tells the person that the agent reads a prompt from other
-  sources. Mark a qualifier that implies a case that the text does not mean.
-  Also mark a restriction without its condition, because it then reads as a
-  rule for every case.
-- A list of examples implies no rule that the list does not state. Mark a list
-  that the person could read as complete when it is not.
-- A guarantee names what it protects and when. Mark a promise that reads wider
-  than the mechanism that the text gives for it.
-- A later rule can seem to rescue a case that an earlier rule refuses. Then
-  the text says whether it does. Mark two rules whose interaction the person
-  must guess.
-- A fallback names the failures that it covers. Mark a fallback where the
-  person cannot tell which failures reach it.
-- A computed value is one formula, with the source of each input and the
-  default of each optional input. Mark prose that fits two formulas.
-- Each number has a unit. A path says what it is relative to. A variable that
-  names a directory says which level it names.
-- A promise of an exact or identical copy names each part that changes between
-  runs.
-- A statement with "yet", "until" or "for now" names the event that ends it.
-  Mark a temporary state that the text states as permanent.
-- A summary for a decision names its parts. Mark "everything", "all" or "the
-  texts" where the person cannot tell which parts.
-- A sentence about what one part adds has that part as its subject. Mark a
-  claim about a shared whole that means one part of it.
-- When the text says that a check shows something, it says what the check
-  examines.
-- A section that serves two cases, such as two harnesses, gives each clause
-  its scope. A scope in the opening does not reach a later clause.
-- Two passages that contradict each other are a finding. Report both, and
-  leave the choice between their readings open. This also holds for an
-  example that contradicts its rule.
-- A summary, a table, an overview and the description in the front matter
-  agree with the detailed rule. After one finding, check each summary of the
-  same rule.
-
-### Text that the agent passes on works for its receiver
-
-A skill often tells the agent to write for someone else. Examples are a
-question to a person, a report, a task file, a handover and a prompt for
-another model. Read each template, example or instruction for such text as its
-receiver would read it. Apply all the checks above to it.
-
-- A skill does not force codes on a person. Mark an instruction that tells the
-  agent to name options, decisions or items by codes in front of a person. The
-  codes can stay in a table that maps them, for a later session.
-- A question to a person first defines each term that the choice depends on,
-  or asks about the term. It states the problem and its cost before any
-  option.
-- A question need not define a term that the conversation already explained.
-  It also need not define a term that the person showed they know. The person
-  shows that by stating the term, by reasoning with it correctly, or by
-  agreeing to the conversation's statement of it. That evidence can come from
-  the conversation, or from the person's own writing that the agent read. A
-  use of the term, a quotation of it or a question about it is no such
-  evidence. A doubt that the person voices about a meaning outweighs any
-  earlier explanation or evidence. Mark an instruction that skips a
-  definition without this evidence. An instruction that skips it with this
-  evidence passes. An instruction that replaces the term with a more explicit
-  word also passes, because no term is left to define.
-- A decision request has a clear order. It opens with the decision in one
-  sentence. Then it says where the decision sits in what the person knows,
-  what blocks and what that costs. Each option then gives its consequences in
-  the same parts. A recommendation, the conditions for each alternative and
-  one request close it. The request asks for a restatement only at an
-  agreement point, as the item on an agreement point states.
-- A question names the trade-off, recommends an answer and gives the evidence.
-  Each option says what it changes for the person, now and later.
-- An agreement point is a decision that a spec or a decision record will
-  hold. Other decisions are not agreement points. At an agreement point, the
-  text asks the person to restate the decision in their own words. It asks
-  for the restatement together with the choice. An example is "Choose, and
-  say in a sentence what you expect it to change." The person's words then
-  show at once whether they understood the choice or chose on trust. Mark an
-  instruction that asks for the choice first and for the restatement in a
-  later step.
-- A rule that the agent must apply while it writes is short enough to hold at
-  a glance. Mark a rule statement that a writer cannot apply without rereading
-  it.
-- A handover names the document or file, its stable name, the concrete defect
-  or task, and the check that the receiver runs. It states what stays open.
-- A text that reaches readers in different situations holds only claims that
-  are true for each reader. An example is a text that reaches a main agent and
-  a delegate. Mark a claim about what the reader can see or already holds,
-  when the claim fails for one reader.
-- A person's words stay apart from the text's reading of them. A quotation
-  carries its source and its own marks. A causal claim is as strong as its
-  evidence, and no stronger.
-- A record of an agreement claims no more understanding than the person's
-  words show. When the person agreed without a restatement, the record says
-  that no restatement came. It keeps the summary that the person accepted
-  beside their reply. When a restatement covers part of a decision, the
-  record names the rules that it covers and the rules that it leaves out.
-  Mark an instruction or a template that lets a record claim a restatement
-  that never came. Also mark one that lets a record claim a wider
-  restatement than the person gave.
-- An instruction for a model says what to do. A bare prohibition names the act
-  that it forbids, and it gives the model no direction. A prohibition that
-  must stay, because the action alone loses an exact restriction, follows the
-  positive action. Mark an instruction for a model that gives only a
-  prohibition where a positive action exists. Mark a needed prohibition that
-  comes before its positive action. Text for a person keeps a direct "Do not"
-  before a danger, so leave that unmarked. The checker cannot find this
-  fault, so judge it by reading.
-
-### Examples, figures, tables, links and layout support the text
-
-- An example is a faithful copy of a real case, or it is plainly neutral. Mark
-  a plausible but wrong copy of a real file, because the agent can copy it.
-- An example says whether it is complete or a fragment. A fragment says what
-  it leaves out. A placeholder is visibly a placeholder, such as `<slug>`.
-- The values of an example agree with the text around it. Where they differ,
-  the text says why.
-- A command block says whether the agent runs it, when and with which values.
-  Mark a command that the person cannot tell from an illustration.
-- Parallel items form a list. Items compared on the same attributes form a
-  table. Mark a long run of prose that hides parallel items.
-- A note or an example beside a rule is visibly set apart and labelled. The
-  person can tell a rule from an aid.
-- A figure answers a question that the person has. Its key is in one place
-  beside it, and the text states its main point. A fact is never only in a
-  figure.
-- The text in a diagram box passes the identifier check. Mark task handles and
-  option codes in a box.
-- A table or a figure says what the text says. Mark each difference.
-- A link to another file of the skill says what that file holds, and the file
-  holds it. Check each link and anchor inside the skill. A pointer to a file
-  outside the skill names the file, and the skill keeps the explanation that
-  the person needs.
-- Mark markup that a renderer would show wrongly. Examples are an unclosed
-  code fence and a heading marker inside a paragraph.
-
-### The checker gives no evidence of clarity
-
-The writing pack has a checker for its sentence rules. It gives no evidence
-of clarity for a person. A text can pass every rule and still fail the person,
-and a text with findings can read easily. In one recorded case, the checker's
-scores did not separate a text that failed a person from a text that worked.
-Judge clarity by reading alone. Do not run the checker, and do not use its
-results in either direction.
-
-A marker comment such as `<!-- tc: depart ... -->` accepts a breach of a
-sentence rule. It says nothing about clarity. Read each passage as if the
-marker were absent.
-
-## The report
-
-Write the report in four parts, in this order.
-
-**1. The stand-in label.** Start with these two sentences, unchanged:
-
-> Clarity for a person, the first axis of this review, was judged by a model
-> that reads for a person. It is a stand-in's verdict, not a person's.
-
-**2. Your explanation.** Explain the skill in your own plain words. Cover
-these points:
-
-- Its purpose, and when it applies.
-- What it makes the agent do, in order.
-- What it forbids, and what it leaves the agent free to do.
-- Its stop conditions, its checkpoints with a person, and what it produces.
-
-Use the skill's identifiers only as pointers, after a plain statement. Where
-you could not work out a point, write "I could not work out" and the point.
-Do not fill the gap from general knowledge.
-
-**3. The marked passages.** Give one entry for each marked passage, in the
-order of the files. Each entry has these fields:
-
-- **Where:** the file, the heading and the quoted words.
-- **Class:** "misreading", "gap" or "slow". A misreading is a passage that a
-  person could take to mean something else, and act on. A gap is a passage
-  whose meaning or action the person cannot work out. A slow passage is one
-  that the person understands only after a reread, or after reading further.
-- **Check:** the heading of the check that it fails.
-- **What a person could take it to mean:** the misreading, or the question
-  that the person cannot answer.
-- **Why:** what in the text causes it.
-- **What is missing:** what the person needs. Leave the rewrite of the passage
-  to the integration of the review, which makes each correction.
-
-After one finding, look for the same pattern in the rest of the skill. Give
-each further case its own entry, or name each place in one entry.
-
-A misreading that no check names is still a finding. Give it the check "new
-pattern", and describe the pattern in one sentence. Such findings show what
-these instructions miss.
-
-**4. The limits of this read.** State these facts:
-
-- The files that you read, and each file that you could not read, such as an
-  image.
-- The files that no passage reaches.
-- The first point where a person would stop, and why, if there is one.
-- Each dependency on a text outside the skill, and the passages that depend
-  on it.
-
-Report what the text does, and leave out why the author wrote a passage as they
-did. Where you cannot tell why a passage fails, say so.
+# The clarity reviewer: sources and evidence
+
+This document is for the people who maintain the clarity reviewer. The
+reviewer is the Grove session kind `clarity-review`, in this pack. A
+`clarity-review` session gives a fresh subagent one text and a set of reader
+instructions. The subagent explains the text and marks each passage that a
+person could misread. The session then compares that explanation with the
+record of what the text must say.
+
+The kind ships two files, in
+`plugins/communication/skills/grove-clarity-review/`:
+
+- `SKILL.md` holds the procedure of the session.
+- `reader.md` holds the instructions of the subagent, the stand-in reader.
+
+Until 12 December 2026, this document held the reader instructions too. The
+corpus review gave this document to each fresh subagent. To run a clarity
+read without the kind, give the subagent `reader.md`, not this document.
+
+This document holds three things. The first is the sources of the reader
+instructions, and the second is the map from each source to a check. The
+third is the evidence of the corpus review that shaped the kind.
+
+## Changing the reader instructions
+
+Change a check of `reader.md` and its row in the map below together. Then
+test the changed instructions before a review uses them. The review of the
+first instructions did this, in commit `69ecb6c6`. A trial reader received the
+instructions and two invented skills. One skill had planted failures, and one
+was plain. The trial passed when the reader marked each planted failure and
+nothing in the plain skill.
+
+## The evidence of the corpus review
+
+The corpus review of the Ravel repository ran 30 adversarial reviews with a
+fresh reader of the shared instructions. Each review's report is in its
+commit, or in its task file under `.grove/14-k10/`. Each paired integration
+classified the reader's marks. The leaf `clarity-kind-k74` read those reports
+and built the kind from them. This section names each lesson and where the
+kind applies it.
+
+A model collected the evidence. The leaf checked four of its
+claims against the reports, and it dropped one claim that it could not find
+there.
+
+### What the reader did well
+
+The reader found passages with two readings that it could not decide between.
+Examples are the reviews `tc-core-k122`, `requirements-skills-k139`,
+`doubt-driven-k151`, `spine-loop-k166` and `design-changes-k208`. It found
+ambiguities that a cleanup had added, as in `editorial-skills-k126`,
+`spine-documents-k172` and `design-kinds-k205`. It found wrong pointers, as
+in `looper-kinds-k174`, and wrong examples, as in `tc-references-k124`. Its
+explanation, written before the checks, gave the reviewer a baseline to
+compare. The kind keeps all of this unchanged.
+
+### The limits that the kind settles
+
+| Lesson | Evidence | Where the kind applies it |
+|---|---|---|
+| "Directory" did not say whether it includes subdirectories | `writing-changes-k129`, commit `05e46175` | `reader.md`, "What you receive" and step 1 of "How to read the text" |
+| A local explanation of a term sat beside the permission to leave outside dependencies unopened | `writing-changes-k129`, repeated in `explicit-terms-k144` | `reader.md`, the paragraph on a term of a named outside text |
+| The general threshold for a mark sat beside checks that said "mark" directly | `writing-changes-k129` | `reader.md`, the threshold paragraph in "The checks" |
+| "Stating" a term was not told apart from using it | `writing-changes-k129`, repeated in `explicit-terms-k144` and `looper-changes-k193` | `reader.md`, the question item on a term that needs no definition |
+| The reader could not judge a copy of a file that it did not receive | `writing-changes-k129` | `reader.md`, the example item, and part 4 of "The report" |
+| A condition stood only in the source map, which the reader need not apply | `writing-changes-k129` F1, corrected in `writing-changes-k130` | The map stays in this document, and `reader.md` states each condition itself |
+
+### The failures that the reader could not see
+
+The reader never sees the earlier version or the record. So it repeated a
+narrowed or widened meaning as faithful, as in `research-skills-k146` and
+`coding-styles-k149`. It did not mark word swaps that changed a meaning, as in
+`project-tools-k153` and `editorial-skills-k126`. It missed new definitions
+that disagree with code or with other files, as in `spine-loop-k166`,
+`spine-growth-k168` and `spine-documents-k172`. It could not check facts that
+need a run of a program, as in `current-coding-styles-k159` and
+`codebase-memory-release-k161`.
+
+The kind gives these comparisons to the session, in "Compare the explanation
+with the record" of `SKILL.md`. To help them, `reader.md` asks the reader to
+state the force of each rule with the text's own words.
+
+The reader also missed a summary that dropped the exceptions of a full rule in
+its own input, in `looper-changes-k193` and `doubt-driven-k151`. The summary
+item of `reader.md` now asks for an item-by-item comparison of each exception
+and condition.
+
+### The marks that integration dismissed
+
+Most dismissed marks fell in four groups:
+
+- Ambiguity in text that the change did not touch. `looper-changes-k194`
+  called all 19 marks of its reader "noise for this application".
+- Grove's vocabulary and the loads of other skills, which the text means to
+  have, as in `requirements-skills-k140` and `looper-kinds-k175`.
+- Marks that came from a partial input, as in `explicit-terms-k144`, which
+  gave one reference file alone.
+- Marks that an earlier review had already raised, as in
+  `model-led-references-k201`, which repeated `model-led-core-k199`.
+
+The kind answers each group in "Sort the marks" of `SKILL.md`. It also gives
+the reader the whole text, and it asks the reader to list a dependency once,
+not to mark it.
+
+### Several readers
+
+Reviews ran from 1 to 12 readers. Three reviews warned that agreement between
+readers is not independent evidence: `editorial-skills-k126`,
+`requirements-skills-k139` and `requirements-changes-k142`. In
+`general-skill-conformance-k191`, three readers of a mostly mechanical change
+added nothing. The kind therefore creates one reader for each text. It creates
+a second reader only when the first report is unusable.
+
+### What no review measured
+
+No review measured the cost of a read in time or tokens. No person read a
+text to check a mark, so each result is a stand-in's verdict. Lesson L41 of
+`launcher/docs/documentation-lessons.md` states that limit.
 
 ## Sources
 
-This section and the next one are for the people who maintain this file.
-
-The corpus review of the Ravel repository uses this file. Each cleanup of a
-skill gets an adversarial review, and that review gives this file to its fresh
-subagent. A later Grove leaf, `clarity-kind-k74`, turns this file into a
-purpose-built kind for the clarity reviewer. Change a check and its row in the
-map below together.
-
-The file draws on these sources. Paths are relative to the root of the
+The reader instructions draw on these sources. Paths are relative to the root of the
 repository, and the commit is `c0b3465a` unless a source says otherwise.
 
 - The record of lessons about documents and communication,
-  `launcher/docs/documentation-lessons.md`, lessons L01 to L130, and L132.
+  `launcher/docs/documentation-lessons.md`, lessons L01 to L155.
 - The issue "Plain explanations for the human: reader rules and checks on
   every surface", <https://github.com/Linkuistics/Ravel/issues/8>, read on
   2026-11-29. Its findings 1 to 6 and its suggestions apply.
@@ -460,8 +137,8 @@ repository, and the commit is `c0b3465a` unless a source says otherwise.
 - The house style,
   `skills/communication/plugins/communication/craft/writing-documents/references/house-style.md`.
 - The writing rules,
-  `skills/communication/plugins/communication/craft/technical-communication/`. This file
-  uses its aim, its scope, `references/words.md` for the rule `domain-terms`
+  `skills/communication/plugins/communication/craft/technical-communication/`. The
+  reader instructions use its aim, its scope, `references/words.md` for the rule `domain-terms`
   and `references/descriptions.md` for `gradual-order` and
   `repeat-key-terms`.
 - The writing sitting of 4 December 2026, in the running log of
@@ -478,9 +155,10 @@ repository, and the commit is `c0b3465a` unless a source says otherwise.
 
 ## How the sources map to the checks
 
-Each row names a source and the part of this file that applies it. A source
+Each row names a source and the part of the reader instructions that applies
+it. A source
 that does not apply to a skill gives the reason. A cell in quotation marks
-names a section or check heading of this file. The two reasons that recur most
+names a section or check heading of `reader.md`. The two reasons that recur most
 are these:
 
 - **No run:** the source needs a run of a program or a check, and the clarity
@@ -491,7 +169,7 @@ are these:
 
 ### The record of lessons
 
-| Lesson | Where this file applies it, or why it does not apply |
+| Lesson | Where the reader instructions apply it, or why it does not apply |
 |---|---|
 | L01. Agree the reader and the tasks before the structure | "The person you stand in for", and the first item of "The purpose comes first, and the explanation builds in order" |
 | L02. Teach the current subject without an unnecessary migration story | The last item of "One name stays with one thing, in familiar words" |
@@ -504,14 +182,14 @@ are these:
 | L09. Follow an action through to the caller's result | "Each passage says who acts, on what, and what follows", the item on a procedure |
 | L10. Repeat explanations where they help the reader | "The purpose comes first, and the explanation builds in order", the item on a restatement |
 | L11. Speak to the reader in connected prose | "The purpose comes first, and the explanation builds in order", and the register item of "One name stays with one thing, in familiar words" |
-| L12. Use writing limits without removing meaning | The compression item of "The purpose comes first, and the explanation builds in order", and "The checker gives no evidence of clarity" |
+| L12. Use writing limits without removing meaning | The compression item of "The purpose comes first, and the explanation builds in order", and "The writing checker gives no evidence of clarity" |
 | L13. Give one concept one name | "One name stays with one thing, in familiar words" |
 | L14. Prefer a familiar verb and a clear referent | The pronoun item of "Each passage says who acts, on what, and what follows", and "One name stays with one thing, in familiar words" |
 | L15. Scope each guarantee to what its mechanism can establish | "Each rule states its scope and its limits", the item on a guarantee |
 | L16. Correct summaries and tables with their detailed rule | "Each rule states its scope and its limits", the last item |
 | L17. Separate a new contract from delivered behaviour | The last item of "One name stays with one thing, in familiar words", which asks for a label on a planned feature |
 | L18. Keep decisions, specifications, teaching and evidence distinct | The last item of "One name stays with one thing, in familiar words", on design history that the agent does not act on |
-| L19. Derive complete coverage from the subject | Adapted to coverage of the read: steps 1 and 5 of "How to read the skill", and part 4 of "The report" |
+| L19. Derive complete coverage from the subject | Adapted to coverage of the read: steps 1 and 5 of "How to read the text", and part 4 of "The report" |
 | L20. Check version-dependent instructions against their source | Does not apply. No source: the tool's source and help are outside the skill |
 | L21. Make the visible complete example the executable input | Its labels apply: the item on a complete example or a fragment. Its run does not apply. No run |
 | L22. Isolate examples and live reader exercises from the agent's session | Does not apply. It concerns the shell in which a reader or a checker runs an example. No run |
@@ -528,12 +206,12 @@ are these:
 | L33. Report visual limits and size costs honestly | Adapted: part 4 of "The report" names each file that the reviewer could not read |
 | L34. Explain a decision to omit a visual | Does not apply. It concerns an author's record of an editorial choice |
 | L35. Make every instrument demonstrate a failure | Does not apply. It governs how an author proves a check. A review can still test this reviewer with a planted failure |
-| L36. Enumerate the whole claim before classifying matches | Adapted: steps 1 and 5 of "How to read the skill", the pattern search in part 3 of "The report", and the summary item |
+| L36. Enumerate the whole claim before classifying matches | Adapted: steps 1 and 5 of "How to read the text", the pattern search in part 3 of "The report", and the summary item |
 | L37. Freeze inputs before measuring | Does not apply. It governs a measurement. No run |
 | L38. Keep an unexplained failure unexplained | Adapted: the last paragraph of "The report" |
 | L39. Check actual link destinations and image loading | Links inside the skill apply: the link item. External destinations do not apply. No source |
-| L40. Keep checker rules distinct from editorial judgement | The opening of "The checks", and "The checker gives no evidence of clarity" |
-| L41. Keep reader evidence separate from mechanical and model evidence | "The person you stand in for", the first failure in "How to read the skill", and parts 1 and 4 of "The report" |
+| L40. Keep checker rules distinct from editorial judgement | The opening of "The checks", and "The writing checker gives no evidence of clarity" |
+| L41. Keep reader evidence separate from mechanical and model evidence | "The person you stand in for", the first failure in "How to read the text", and parts 1 and 4 of "The report" |
 | L42. Apply the pattern of a finding across its agreed scope | The pattern search in part 3 of "The report" |
 | L43. Record the owner's words separately from your interpretation | The item on a person's words in "Text that the agent passes on works for its receiver" |
 | L44. Make a question answerable and preserve its settled answer | The item on a trade-off in "Text that the agent passes on works for its receiver" |
@@ -553,7 +231,7 @@ are these:
 | L58. Explain the task, its completion instruction and the use of its result together | The task item of "Each passage says who acts, on what, and what follows" |
 | L59. Prefer familiar terms and qualify them where precision matters | "One name stays with one thing, in familiar words" |
 | L60. Put format versions where the reader needs them | The item on incidental detail |
-| L61. Use headings that state their subject in familiar words | The heading item, and step 8 of "How to read the skill" |
+| L61. Use headings that state their subject in familiar words | The heading item, and step 8 of "How to read the text" |
 | L62. Name a familiar command instead of an abstract paraphrase | The item on a familiar word and a known command |
 | L63. Reconcile a term across prose and product names | The first item of "One name stays with one thing, in familiar words" |
 | L64. Run a recorded fragment again when its example changes | Does not apply. No run |
@@ -623,15 +301,39 @@ are these:
 | L128. Write down a predicted failure before the measurement runs | Does not apply. It governs a handoff before a measurement |
 | L129. Let an instructed model read for a person, and label it as a stand-in | The whole file. Part 1 of "The report" gives the label |
 | L130. Convert upstream prose too, so that the skillset reads as one | Does not apply. It governs how the cleanup treats upstream text |
+| L131. Test a rule that counts against the definition of what it counts | "Each rule states its scope and its limits", the item on a rule that limits a count in each unit |
 | L132. Use a more explicit word instead of defining a new term | "A more explicit word replaces a defined term", and the question item on a term that needs no definition |
+| L133. Put what a decision needs where the person will see it | The item on everything that the person needs to decide, in "Text that the agent passes on works for its receiver" |
+| L134. Quote a phrase with the grammar that it had in its sentence | The quotation item of "Text that the agent passes on works for its receiver" |
+| L135. Set each old phrase beside the plain words that replace it | Does not apply to the reader, which never sees the earlier version. `SKILL.md` applies it, in "Compare the explanation with the record" |
+| L136. Read a skill's description as the filter that chooses the skill | The item on a condition in the description, in "Each rule states its scope and its limits" |
+| L137. Say whether a changed rule covers new work or existing work | The item on a rule that changes a default |
+| L138. Ask for a general rule before the options that it would decide | The item on a recorded rule that produced the options |
+| L139. Test a tool's behaviour, and treat its own description as a claim | Does not apply. No run |
+| L140. Keep a settled dispute visible in the report that it changes | The item on a report that a person's settlement changes |
+| L141. Name the rule that produced the options, so the person can reject it | The item on a recorded rule that produced the options |
+| L142. Check each relative link of a file that moved | Adapted: the link item checks each link inside the text. The move itself does not apply. No source |
+| L143. Show what the person will see before you list the rules | The item on an explanation that opens with what the person will see |
+| L144. Ask for the choice and the sentence in one plain message | The item on an agreement point, which asks for a plain message |
+| L145. Name a skill for the activity that it lets the model do | The item on the name of a skill or a category |
+| L146. Check a category's name against the domain's classifications | Adapted: the item on the name of a skill or a category marks a misleading scope. The check against the domain's classifications does not apply. No source |
+| L147. State a rule for explaining as moves in an order | Does not apply. It governs how an author states a rule, so that a grammar can check it |
+| L148. Name the upkeep of a file with "maintaining", not "keeping" | The item on a familiar word, which must be accurate |
+| L149. Open a decision request with everything that agreement approves | The decision request item, whose opening names each thing that one agreement approves |
+| L150. Put a lesson where the next session will read it | Does not apply. It governs where an author records a lesson. The kind applies it to itself, because `reader.md` carries each rule that applies |
+| L151. Give a rejection a reason that shows when it stops holding | The item on a record that rejects an alternative |
+| L152. State a general rule in its general form, and keep the project's case in the project | The item on a general text, in "Each rule states its scope and its limits" |
+| L153. Check each quotation of a delegated reader with a script before it enters a document | Does not apply. No run |
+| L154. Keep each quotation on one source line in a document that the writing checker reads | Does not apply. It concerns how the checker reads a quotation |
+| L155. Check a delegate's claims about records against the records before they enter a document | Does not apply to the reader. This document applies it, in "The evidence of the corpus review" |
 
 ### Issue 8
 
-| Source | Where this file applies it, or why it does not apply |
+| Source | Where the reader instructions apply it, or why it does not apply |
 |---|---|
-| Finding 1. Sentence rules cannot see the reader | "The checker gives no evidence of clarity", and the three checks that the issue names |
+| Finding 1. Sentence rules cannot see the reader | "The writing checker gives no evidence of clarity", and the three checks that the issue names |
 | Finding 2. The rule `domain-terms` admits internal vocabulary without a test of need | "A more explicit word replaces a defined term" |
-| Finding 3. No hook checks the surfaces that the human reads | The surfaces apply: step 7 of "How to read the skill", "Text that the agent passes on works for its receiver" and the item on diagram boxes. The hooks do not apply, because they are mechanisms of a harness |
+| Finding 3. No hook checks the surfaces that the human reads | The surfaces apply: step 7 of "How to read the text", "Text that the agent passes on works for its receiver" and the item on diagram boxes. The hooks do not apply, because they are mechanisms of a harness |
 | Finding 4. The always-on instruction points attention at sentence form only | Adapted: the opening of "The checks" points the reviewer at the person, not at sentence form |
 | Finding 5. A charter can force codes into the exchange | The items on forced codes and on a rule held at a glance |
 | Finding 6. The structure of the rewrite gave most of the improvement | The decision request item, and "The mechanism comes before its name" |
@@ -645,28 +347,28 @@ are these:
 | Suggestion: send reply findings back | Does not apply. It changes a hook |
 | Suggestion: check diagram box text | The item on diagram boxes |
 | Suggestion: plain charters for requirements sessions | The item on forced codes |
-| Suggestion: rehearse before asking | The method of this file: a fresh reader explains the text in its own words |
+| Suggestion: rehearse before asking | The method of the kind: a fresh reader explains the text in its own words |
 | Suggestion: plain diagrams | The item on diagram boxes |
 | Suggestion: a short checklist for the exchange rules | The question items give them as short checks |
 | Suggestion: ask for the restatement with the choice | The item on an agreement point, which asks for the restatement together with the choice |
 
 ### The teaching rules, the rules for the exchange and the house style
 
-These rules were Grove's when this file was written. The rule move of the
+These rules were Grove's when the corpus review wrote the first instructions. The rule move of the
 corpus review put them in general skills of this folder. The teaching rules
 and the house style are in `writing-documents`. The rows marked "Exchange"
 are the rules for a person and for a question, in `communicating-clearly` and
 `asking-a-person-to-decide`. They now bind every text for a person and each
 question that asks a person to decide.
 
-| Source | Where this file applies it, or why it does not apply |
+| Source | Where the reader instructions apply it, or why it does not apply |
 |---|---|
 | Teaching: teach the model before the notation | "The purpose comes first, and the explanation builds in order" |
 | Teaching: establish the actors before a label | "Each passage says who acts, on what, and what follows", and "The mechanism comes before its name" |
 | Teaching: explain what this reader cannot infer | "A more explicit word replaces a defined term", the compression item and the item on incidental detail |
 | Teaching: compare, then state the principle, then name the limit | The item on a new distinction or a choice |
 | Teaching: one name for one entity | "One name stays with one thing, in familiar words" |
-| Teaching: keep the domain, the roles and the choices distinct | In part: "Three roles", and the item on a list of examples. Its judgement of a design's choices belongs to the review's read of purpose |
+| Teaching: keep the domain, the roles and the choices distinct | In part: "Four roles", and the item on a list of examples. Its judgement of a design's choices belongs to the review's read of purpose |
 | Teaching: normative text traces to its rule | Does not apply as a trace. No source. The item on the force of a rule keeps each restriction recoverable |
 | Teaching: invent no observation | Adapted: part 2 of "The report" forbids filling a gap, and its last paragraph forbids an invented cause |
 | Teaching: state the subject positively, and keep every restriction recoverable | The heading item, and the item on the force of a rule |
@@ -693,16 +395,16 @@ question that asks a person to decide.
 
 ### The writing rules, the reader checkpoint and the method
 
-| Source | Where this file applies it, or why it does not apply |
+| Source | Where the reader instructions apply it, or why it does not apply |
 |---|---|
 | Writing rules: the aim of one meaning on the first read | The standard of the whole review |
 | Writing rules: the core sentence rules | Does not apply. The checker and the writing rules own them. "The checks" tells the reviewer not to mark them |
 | Writing rules: `domain-terms` | "A more explicit word replaces a defined term", which tests each defined term against a more explicit word |
 | Writing rules: `gradual-order` and `repeat-key-terms` | The item on one new fact in each sentence, and "One name stays with one thing, in familiar words" |
-| Writing rules: markers | The last paragraph of "The checker gives no evidence of clarity" |
-| Reader checkpoint: an early failure stops the read | Adapted: "How to read the skill" records the first failure and continues, so that the report covers the whole skill |
+| Writing rules: markers | The last paragraph of "The writing checker gives no evidence of clarity" |
+| Reader checkpoint: an early failure stops the read | Adapted: "How to read the text" records the first failure and continues, so that the report covers the whole skill |
 | Reader checkpoint: label the stand-in, and keep its results apart | Part 1 of "The report" |
-| Method, question 7: the reader checks, the fresh reader and the label | The three checks that issue 8 names, "What you receive", "The checker gives no evidence of clarity" and part 1 of "The report" |
+| Method, question 7: the reader checks, the fresh reader and the label | The three checks that issue 8 names, "What you receive", "The writing checker gives no evidence of clarity" and part 1 of "The report" |
 | Method, question 8: only the skill and these instructions, an explanation and marked passages | "What you receive", and parts 2 and 3 of "The report" |
 | Method: the clarity reviewer carries every lesson learnt | This map |
 | Writing sitting, question 1: the reader joins the precedence order | The standard of the whole review: the person follows the text without decoding it |

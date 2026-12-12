@@ -189,3 +189,8 @@ owner changed its text.
   `launcher/docs/documentation-lessons.md` hold the evidence.
   `sentence-in-plain-message-k207` adds the rule to
   `asking-a-person-to-decide`. `design-decisions-k106` added this note.
+- The shared instructions of the clarity reviewer are now `reader.md` in
+  `skills/communication/plugins/communication/skills/grove-clarity-review/`.
+  The protocol above means that file. `docs/clarity-reviewer.md` in the same
+  folder now holds only the sources and the evidence, for maintainers.
+  `clarity-kind-k74` moved the instructions and added this note.

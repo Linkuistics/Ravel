@@ -98,7 +98,8 @@ leaf with no session to delegate to:
 | `prototype` | `review-prototype` | `integrate-review-prototype` | `EngineeringSkills` |
 | `impl` | `review-impl` | `integrate-review-impl` | `EngineeringSkills` |
 | `research-a` + `research-b` | — | `combine-research` | `ResearchSkills` |
-| `draft` → `copy-edit` → `art` → `proof` | — | — | `WritingSkills` |
+| `draft` → `copy-edit` → `art` → `proof` | — | — | `CommunicationSkills` |
+| `clarity-review` | — | — | `CommunicationSkills` |
 | `finish` — driver-reserved | — | — | `grove` |
 
 **A `—` says that the kind takes no step of that column at all.** It does not

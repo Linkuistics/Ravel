@@ -2533,11 +2533,12 @@ records the session that showed it. The owner wrote:
 <!-- tc: on -->
 
 **Ravel application:** In the corpus review, a fresh subagent inside each
-adversarial review judges clarity for a person. Its shared instructions draw
+adversarial review judged clarity for a person. Its shared instructions draw
 on this record, issue 8, Grove's teaching and exchange rules and the writing
-rules. They are in `skills/communication/docs/clarity-reviewer.md`, which maps each
-lesson to a check or gives the reason that it does not apply. A later leaf
-extracts the reviewer into a purpose-built kind.
+rules. On 2026-12-12, `clarity-kind-k74` turned the reviewer into the Grove
+kind `clarity-review`. The reader instructions are now `reader.md` of the
+skill `grove-clarity-review`. `skills/communication/docs/clarity-reviewer.md`
+maps each lesson to a check, or gives the reason that it does not apply.
 
 **Check:** Find the instructions that the clarity reader received. They name
 the lessons, and the reader saw only the text under review. The report labels
@@ -3135,6 +3136,29 @@ quotation stood on one line.
 **Ravel application:** `skills/communication/docs/research/skill-findings-a.md`.
 
 **Check:** The checker reports no finding inside a quotation.
+
+### L155. Check a delegate's claims about records against the records before they enter a document
+
+A lead gave one delegate the reports of 30 reviews and asked for a summary of
+the evidence. The summary named a handle and a commit for each claim. The
+lead checked four claims against the reports before it wrote them into a
+document. Two held. One was a misreading: the delegate said that a review cut
+the reader's instructions short, but the review gave them whole, by design.
+The lead could not find the fourth claim in the reports.
+
+A quotation script cannot find such faults, because the claim is the
+delegate's reading, not a quotation. So check a sample of the claims against
+their records, and drop each claim that you cannot find. Say in the document
+how many claims you checked and what you dropped. This lesson applies L46 and
+L89 to a summary that a lead delegates.
+
+**Source:** Session evidence, `clarity-kind-k74`, on 2026-12-12.
+
+**Ravel application:** `skills/communication/docs/clarity-reviewer.md`, "The
+evidence of the corpus review".
+
+**Check:** The document states how many claims the lead checked. Each claim
+in it names a record that holds it.
 
 ## On the horizon
 

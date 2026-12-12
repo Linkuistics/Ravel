@@ -27,6 +27,17 @@ The five reads look for different things:
   for? This read is *not* a code review, and polish is a defect in a prototype.
 - `review-impl`: correctness, security, tests and project conventions.
 
+When the artifact is a text that a person reads, a review can hand the read
+for a person to a `clarity-review` task. Cut that task as the next sibling,
+before the integration. Cut it only when the grove's brief or the owner says
+that the owner's configuration routes the kind. Without a route, Ravel
+refuses the session. Without that statement, or without the skill, the review
+judges the read for a person itself.
+
+The `grove-clarity-review` skill states what the body of a `clarity-review`
+task names. The body of the integration then names both handles, and the
+integration reads both commits.
+
 Judge the findings against the acceptance and material-risk threshold of
 `references/integrate-review.md`. Separate optional improvements from the work
 that meets that threshold. Do not use polish to widen the scope of the producer.

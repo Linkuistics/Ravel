@@ -62,3 +62,21 @@ notes for installed users. Record how the outcome relates to issues 4, 5 and
   `share/ravel/skills/communication`, so the link of the Pi extension changes
   too. The hook marketplace keeps the name `writing-hooks`, and
   `pack-shipping-k12` decides whether it changes.
+- **The new kind `clarity-review`.** `clarity-kind-k74` added it to the
+  communication folder, as the skill `communication:grove-clarity-review`. A
+  session of the kind judges whether a person can read and understand one
+  text. A fresh subagent reads the text alone, and the session compares its
+  explanation with the record of the text. The kind is opt-in. A
+  configuration refuses a kind that it does not list. So the notes tell each
+  user to add a route before a grove cuts a task of the kind. In the owner's
+  Lua translation, the line `["clarity-review"] = review("high"),` beside
+  the other reviewer kinds does it. The README of `skills/communication`, in
+  "The route of `clarity-review`", gives the same line. Grove's review
+  procedure lets a review cut a `clarity-review` task only when the grove's
+  brief or the owner says that the route exists. Grove's starter route tables
+  in `looper/assets/ravel-policy` do not list the kind.
+- **The reader instructions moved.** `skills/communication/docs/clarity-reviewer.md`
+  no longer holds the instructions that a fresh reader follows. They are
+  `reader.md` in the kind's skill folder. A process that gave the old file
+  to a subagent must give `reader.md` instead. The old file is now the
+  maintainers' document, with the sources and the evidence.

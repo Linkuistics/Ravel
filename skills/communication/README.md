@@ -2,7 +2,8 @@
 
 CommunicationSkills is the communication pack of
 [Grove](https://github.com/Linkuistics/grove). It ships Grove's editorial
-session kinds, their shared procedure and six craft skills as agent skills.
+session kinds, their shared procedure, the clarity-review kind and six craft
+skills as agent skills.
 Two craft skills hold writing rules, and two hold the rules for documents and
 figures. Two hold the rules for each text for a person and for a question
 that asks a person to decide. Grove's core supplies the spine that each kind
@@ -16,11 +17,20 @@ loads.
 | `copy-edit` | `grove-copy-edit` | Corrects sentences, terminology and consistency with the document's prose contract, without restructuring |
 | `art` | `grove-art` | Makes the document's figures, in the medium that its contract admits |
 | `proof` | `grove-proof` | Reads the whole document a final time, with every class in charter |
+| `clarity-review` | `grove-clarity-review` | Judges whether a person can read and understand one text, through a fresh subagent that reads only that text. It reports findings and changes nothing |
 
 The four kinds are the stages of a document's publishing pipeline. They are one
 family with one procedure. The family skill `editorial-family` holds that
 procedure. Each kind loads the `grove` skill and then the `editorial-family`
 skill. The family skill is not a kind, because its name has no `grove-` prefix.
+
+`clarity-review` is not a stage of that pipeline, and it belongs to no family.
+A review or any other session can cut a `clarity-review` task for a text that
+a person reads, such as a skill or a document. The session gives the text to a
+fresh subagent with the reader instructions in `reader.md`, and nothing else.
+The subagent explains the text and marks each passage that a person could
+misread. The session compares that explanation with the record of what the
+text must say, and its commit holds the report.
 
 ## Craft skills
 
@@ -69,7 +79,7 @@ no hook file for any harness. The
 The source directory is `plugins/communication`. It is the Ravel source directory,
 and it has two roots:
 
-- `skills` holds the four kind skills and the family skill.
+- `skills` holds the five kind skills and the family skill.
 - `craft` holds the craft skills.
 
 Ravel reads both roots. `plugins/communication/PROVENANCE.md` holds the sources of
@@ -103,7 +113,7 @@ corpus review of the Ravel repository wrote those.
 | `docs/research/skill-findings-a.md` | The findings on the TestAnyware, superpowers and Quint skills, read against the rules of the corpus review and kept for a later stage |
 | `docs/semantics/technical-communication.md` | The record of the intended semantics of `technical-communication`: what it makes an agent do, not do and be free to do |
 | `docs/semantics/proposals.md` | The substantive changes to the writing skills that the corpus review proposes, for the owner to decide |
-| `docs/clarity-reviewer.md` | The instructions of the clarity reviewer. A fresh subagent follows them to judge whether a person can read and understand a skill |
+| `docs/clarity-reviewer.md` | The maintainers' document of the `clarity-review` kind. It holds the sources of the reader instructions, their map to the checks and the evidence of the corpus review |
 | `docs/evaluations/writing-code-walkthroughs/` | The behavioural evaluations of `writing-code-walkthroughs` and their evidence |
 
 The finished evaluation records keep their bytes. Four scripts in the
@@ -147,6 +157,21 @@ Ravel 1.x delivers no skill. While the unversioned `ravel` formula is
 Ravel 1.x, use the keg-only `ravel@2` for each Grove invocation.
 [Skills](https://github.com/Linkuistics/grove#skills) in Grove's README gives
 the commands and the upgrade order.
+
+### The route of `clarity-review`
+
+Your configuration refuses a kind that it does not list. So add a route for
+`clarity-review` before a grove cuts a task of that kind. A route of the
+reviewer kinds suits it, because a session of the kind reads and reports. In
+a Lua configuration that keeps a table of harnesses by kind, the line has this
+form. Replace `review("high")` with the harness, the model and the effort of
+your choice:
+
+```lua
+["clarity-review"] = review("high"),
+```
+
+The subagent of the kind runs on the harness and model of its session.
 
 ### Hooks
 

@@ -173,3 +173,4 @@ review-output-is-findings-only	grove/references/review.md	B	static(review-*)
 the-five-reads-differ	grove/references/review.md	B	static(review-*)	
 bounded-outcome-and-stop	grove-planning/SKILL.md	B	static({planning})	When that bar is met and required work is settled, stop expanding the grove
 actionable-finding-threshold	grove/references/integrate-review.md	B	static(integrate-review-*)	A finding earns repair or further work when it blocks agreed acceptance or identifies a material risk to the intended result
+review-can-hand-clarity-to-its-kind	grove/references/review.md	B	static(review-*)	a review can hand the read for a person to a `clarity-review` task

@@ -279,6 +279,12 @@ const CITATIONS: &[Citation] = &[
         skill: "codebase-design",
         binds: "grove's procedure and artifact requirements bind when the skill is absent",
     },
+    Citation {
+        file: "grove/references/review.md",
+        skill: "grove-clarity-review",
+        binds: "without that statement, or without the skill, the review judges the read \
+                for a person itself",
+    },
 ];
 
 /// Every craft skill that `text` cites, as bare names. A citation is a code span
@@ -373,8 +379,8 @@ fn the_citation_registry_is_exhaustive_over_the_corpus() {
     // broken-marker failure cannot pass as a clean audit.
     assert_eq!(
         found.len(),
-        5,
-        "the shipped skill set carries five audited citations across four files: {found:?}"
+        6,
+        "the shipped skill set carries six audited citations across four files: {found:?}"
     );
 }
 
