@@ -43,7 +43,7 @@ These kinds of decision usually pass all three conditions:
 A record holds four things:
 
 - A slug title.
-- The decision, in a sentence or two.
+- The decision, in a sentence or two, and why it binds: the constraint that makes it non-obvious and costly to reverse.
 - The trade-off that it settles.
 - The rejected alternative, and the specific reason for its rejection.
 
@@ -66,7 +66,7 @@ value.
 ```md
 # {Short title of the decision}
 
-{A few sentences: the decision, the trade-off that it settles, and the rejected alternative with the specific reason for its rejection.}
+{A few sentences: the decision and why it binds, the trade-off that it settles, and the rejected alternative with the specific reason for its rejection.}
 ```
 
 Add a section only when it pays for itself. Most records need none:
@@ -113,7 +113,8 @@ mixed adds a second search path and gives nothing for it.
 
 A session reads only the ADRs that its task cites: three ADRs, not fifty. That
 curation works only when `docs/adr/` is a **minimum coherent set describing
-the current design**, not a chronology that only grows.
+the current design**, not a chronology that only grows. Prefer a few records
+that each make sense alone over many that depend on each other.
 
 So a session that *changes* a decision that an ADR already records **reworks
 the set in place**. It **never appends a superseding record**:

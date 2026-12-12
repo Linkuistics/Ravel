@@ -23,7 +23,8 @@ chose this skill as the home of a new principle. `design-changes-k107`
 applied both in the owner's text. The principle is "Treat stored files as an
 interface", and the description gained its case of use. The task also changed
 the citation of `decision-records` to `recording-decisions`, because the
-owner merged the two skills.
+owner merged the two skills. The integration `design-changes-k209` then
+aligned one decision rule of the examples with the new principle.
 
 ## Sources
 
@@ -242,6 +243,13 @@ retirement. It
 also holds seven diagnostic patterns, which are prompts for inspection, not
 automatic findings.
 
+The decision rule on information hiding hides the layouts of storage that only
+the system's own code reads. It sends files that people or other tools use
+directly to the principle on stored files, which gives them a layout spec. The
+review `design-changes-k208` found that the rule hid every storage layout, in
+conflict with the principle. `design-changes-k209` limited the rule to
+private storage, as the owner's question on the principle stated.
+
 ## What the skill forbids
 
 - Edits in a review, unless the request asks for them.
@@ -307,8 +315,11 @@ meaning of the earlier one.
 - **Two conditions in the description.** The third sentence of the
   description says "the files that other tools use directly". The principle
   and the last case of use say "files that people or other tools use
-  directly". The owner agreed the description as it stands, and the review of
-  `design-changes-k107` weighs the difference.
+  directly". The owner agreed the description as it stands. The review
+  `design-changes-k208` judged the difference a summary inconsistency, not a
+  defect. The whole description still selects the skill for files that only
+  people use, and the body states the rule. So the text stays as the owner
+  agreed it.
 - **A long sentence in the description.** The last sentence of the
   description has 26 words, over the limit of 20 for an instruction. The
   owner agreed the text word for word, so it keeps its length.

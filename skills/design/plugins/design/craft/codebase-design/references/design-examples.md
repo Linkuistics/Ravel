@@ -19,7 +19,7 @@ argument.
 | Tension | Decision rule |
 |---|---|
 | Deep modules and independent concerns | Group code that shares knowledge or invariants. Separate concerns that vary independently. A deep public module can compose several internal modules. |
-| Information hiding and transparent data | Expose stable domain facts when that simplifies composition. Hide storage layouts and incidental representations. A map still has a schema contract, and a class does not inherently entangle concerns. |
+| Information hiding and transparent data | Expose stable domain facts when that simplifies composition. Hide the layouts of storage that only the system's own code reads, and hide incidental representations. Files that people or other tools use directly are an interface, and the principle "Treat stored files as an interface" of `SKILL.md` gives them a layout spec. A map still has a schema contract, and a class does not inherently entangle concerns. |
 | Internal work and caller convenience | Put common mechanics with their owner. Keep genuine caller policy explicit, including freshness, durability and resource limits. Defaults must have documented semantics. |
 | Useful generality and speculative extension | Prefer operations that simplify actual uses. Add extension protocols for concrete variation or a concrete test need. Account for their costs of configuration and compatibility. |
 | Immutability and resource limits | Measure allocation, copying and retention. When mutation is justified, specify its owner, lifetime and synchronisation. Do not rely on an immutable wrapper around shared state. |

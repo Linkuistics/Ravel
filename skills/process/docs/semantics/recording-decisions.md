@@ -4,7 +4,7 @@ This record states what the general skill `recording-decisions` makes an
 agent do, what it forbids the agent, and what it leaves the agent free to do.
 The agent is any session that considers, writes or changes a decision record
 of a project. It is also a session that brings a research finding into the
-set of records. A review
+set of records, or cites or reviews records. A review
 compares each later change of the skill with this record. A change that would
 make the record false is substantive, and the owner decides it.
 
@@ -20,6 +20,12 @@ The owner then decided to merge the design folder's craft skill
 `design-changes-k107` applied the merge. The format took the content that only
 `decision-records` held. The owner also settled where the two texts conflicted
 on the rejected alternative, and agreed the wording on reopening a rejection.
+
+The review `design-changes-k208` found three parts of `decision-records` that
+the merge lost. On 12 December 2026 the owner restored them, and
+`design-changes-k209` applied them. They are the uses for citing and
+reviewing, why a decision binds, and the preference for records that stand
+alone.
 
 ## Sources
 
@@ -52,7 +58,8 @@ The skill lets a session record a decision of a project, so that a later
 reader can find the decision and the reason for it. The session reads
 `decision-record-format.md` before it decides whether a decision needs a
 record. It reads it also before it writes, changes, merges, splits or deletes
-a record, and before it brings a research finding into the set. The
+a record, and before it brings a research finding into the set. It reads it
+before it cites a record, or reviews a record or the set, too. The
 description names the same occasions, the earliest first.
 
 A Grove session reaches the skill through directed loads. The register of
@@ -73,7 +80,9 @@ every session.
   judge it.
 - **Keep a record minimal.** It holds a slug title, the decision, the
   trade-off and the rejected alternative with the specific reason for its
-  rejection. Every record names its rejected alternative.
+  rejection. Every record names its rejected alternative. The decision comes
+  with why it binds: the constraint that makes it non-obvious and costly to
+  reverse.
 - **State each reason for a rejection specifically.** A reader can then tell
   when the reason stops holding. Any change that makes the reason false
   reopens the alternative, and a later decision can reject it again. The
@@ -82,7 +91,8 @@ every session.
   which options came up and the order of the reasoning. The history of the
   version control system holds that story.
 - **Start from the template.** A record can be one paragraph: a title, then
-  the decision, the trade-off and the rejected alternative with its reason.
+  the decision and why it binds, the trade-off and the rejected alternative
+  with its reason.
 - **Add a section only when it pays for itself.** "Considered options" serves
   when more than one rejected alternative is worth remembering. Each option
   gets the specific reason for its rejection, and a change already known to
@@ -98,7 +108,8 @@ every session.
   owning context. The slug is then unique across the repository.
 - **Rework the set in place.** The session edits, merges, splits or deletes
   records, so the set stays the fewest records that explain the current
-  design. It reconciles every citation of a merged or deleted record, in the
+  design. The agent prefers a few records that each make sense alone over many
+  that depend on each other. It reconciles every citation of a merged or deleted record, in the
   notes that plan the work, the other records and `docs/`.
 - **Bridge an adopted research finding both ways.** The survey names the
   records where its findings landed, and each record cites the survey. A
@@ -153,13 +164,25 @@ The merge settled two conflicts, by the owner's decisions in
   rejection stays closed only while its specific reason holds.
 
 The format no longer cites a craft skill, and the process manifest lost the
-row that pinned that citation. The description did not change, because it
-already covers the writing of a record.
+row that pinned that citation.
+
+The first application kept each shared rule in the words of the format. So
+three parts of the wording of `decision-records` did not survive it. The
+review `design-changes-k208` found them, and the owner restored each one:
+
+- The description of `decision-records` named citing and reviewing records.
+  The description of this skill and its list of moments now name both.
+- `decision-records` asked each record to say why it binds: "the constraint
+  that makes the decision non-obvious and costly to reverse". The minimal
+  record's second entry and the template now ask for it.
+- `decision-records` preferred "a few self-contained ADRs over many that
+  cross-reference each other". The section on the minimum set now prefers a
+  few records that each make sense alone.
 
 The template of `decision-records` asked for "the context, what was decided,
-and why it binds". The merged template asks for the decision, the trade-off
-and the rejected alternative with its specific reason. That follows the
-minimal record, which the owner's decision kept.
+and why it binds". The merged template asks for the decision and why it
+binds, the trade-off, and the rejected alternative with its specific reason.
+That follows the minimal record. The context has no entry of its own.
 
 ## Names that changed in the move
 

@@ -1,6 +1,6 @@
 ---
 name: recording-decisions
-description: Record a decision of a project in a decision record (an ADR), and keep the set of records current. Use before you decide whether a decision needs a record, and before you write, change, merge or delete a record. Use also before you bring a research finding into the set.
+description: Record a decision of a project in a decision record (an ADR), and keep the set of records current. Use before you decide whether a decision needs a record, and before you write, change, merge or delete a record. Use also before you bring a research finding into the set. Use also before you cite a record, or review a record or the set of records.
 harnesses: [any]
 ---
 
@@ -21,6 +21,7 @@ moments:
 - Before you decide whether a decision needs a record.
 - Before you write, change, merge, split or delete a record.
 - Before you bring a research finding into the set of records.
+- Before you cite a record, or review a record or the set of records.
 
 The file covers four subjects:
 
