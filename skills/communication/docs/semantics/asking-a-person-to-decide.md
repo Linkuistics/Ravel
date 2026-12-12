@@ -35,6 +35,9 @@ wrote four texts that the owner approved in that sitting.
   - Question 3: the rule on questions for a later session.
   - Question 4 and its follow-up: the checklist, with its first line on the
     order of a request.
+- **The plain message.** The owner chose this change in the second side
+  question of `design-decisions-k106`. Lessons L144 and L150 in
+  `launcher/docs/documentation-lessons.md` describe what the dialogs returned.
 
 ## Purpose and when the skill applies
 
@@ -71,14 +74,18 @@ writes a leaf that holds questions for a person.
 - **State the problem and its cost before any option.**
 - **Ask for the person's own sentence at an agreement point.** An agreement
   point is a spec, or a decision that meets the bar of a decision record.
-  There the session asks the person to restate the decision in their own
-  words. It asks in the same message that asks for the decision. It records
-  the restatement beside the person's answer. The rule holds for a choice
-  between options and for the approval of a spec. Before it asks, the session
-  loads `recording-decisions` to tell whether a decision meets the bar of a
-  record. It loads `writing-specs` to tell whether a design reaches an
-  agreement point. `process-skills-k187` added these loads, as the node brief's map
-  directs. The two skills did not exist when this skill was written.
+  In one plain message, the session asks for the choice and one sentence
+  that restates the decision in the person's own words. A dialog with fixed
+  options returns only the chosen option. A plain message lets the person
+  give both in one reply, but they may still give only the choice.
+  The session records the restatement beside the person's answer.
+
+  The rule holds for a choice between options and for the approval of a
+  spec. Before it asks, the session loads `recording-decisions` to tell
+  whether a decision meets the bar of a record. It loads `writing-specs` to
+  tell whether a design reaches an agreement point. `process-skills-k187`
+  added these loads, as the node brief's map directs. The two skills did
+  not exist when this skill was written.
 - **Word questions for a later session plainly.** When a text hands questions
   to a later session that will put them to a person, it words each question
   and each option plainly. Internal codes, such as the code of an item or an
@@ -92,7 +99,8 @@ writes a leaf that holds questions for a person.
 - A vague invitation does not stand in for a request.
 - A request does not withhold a recommendation.
 - No option comes before the problem and its cost.
-- At an agreement point, the request for the person's sentence does not come
+- At an agreement point, the session does not ask for the decision in a
+  dialog with fixed options. It does not ask for the person's sentence
   after the person chose.
 - An internal code never appears in a question, its header, or an option's
   label or description.
@@ -101,8 +109,7 @@ writes a leaf that holds questions for a person.
 
 - The session chooses the evidence that supports its recommendation.
 - The session may discuss the options with the person before the person
-  chooses. The restatement rule sets only when the session asks for the
-  sentence.
+  chooses.
 - A decision that is not an agreement point needs no sentence from the
   person.
 - The session that asks may use the table of internal codes to record the

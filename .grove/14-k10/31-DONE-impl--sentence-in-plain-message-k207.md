@@ -42,3 +42,38 @@ plain message. Follow the cleanup protocol in the corpus-review brief.
   In `design-decisions-k106`, the last plain message brought the choice
   alone. By that session's reading, the owner's earlier reply already stated
   the intent.
+
+## Decisions (running log)
+
+**The checklist and the full rule both name the plain message.** The owner
+chose this change in the second side question of `design-decisions-k106`.
+The checklist can guide a session on its own. In a rehearsal with the
+original skill, a session chose a dialog for the approval of a spec.
+The session gave this reason.
+
+> The skill requires the same message to ask for both the decision and the
+> person’s own sentence. The dialog can do both.
+
+The rule governs the request. It cannot guarantee a sentence in the reply.
+The session can still discuss the options before it asks for a decision.
+
+**The review belongs beside this task.** The root brief requires an
+independent review of each cleanup. This wording needs the same review and
+the same context as the other changes in the corpus review.
+
+**Evidence from the rehearsals.** Five sessions each drafted one request
+with the original skill. Three chose a dialog that let the person add a
+note. Five fresh sessions tried the same cases with the revised skill.
+Each used one plain message to ask for both parts. The drafts tell us
+nothing about how a person would reply.
+
+**Checks.** The communication folder and the root passed. The first root
+run stopped when a launcher test found no process IDs after a timeout.
+That test passed alone and in both runs with `NEXTEST_TEST_THREADS=6`.
+The second run stopped because the regression runner used the parent of
+the jj working copy for a shared skill. The final run set `SCREEN_SIMPLIFIED_COMMIT`
+to the jj working copy's commit ID, as in `skill-renames-k179`.
+
+The SHA-256 digests of the files in `jj file list` matched before and
+after the checks. The pinned statement, manifest and screened writing
+reference matched the parent byte for byte.
