@@ -104,12 +104,25 @@ not to mark it.
 
 ### Several readers
 
-Reviews ran from 1 to 12 readers. Three reviews warned that agreement between
-readers is not independent evidence: `editorial-skills-k126`,
-`requirements-skills-k139` and `requirements-changes-k142`. In
-`general-skill-conformance-k191`, three readers of a mostly mechanical change
-added nothing. The kind therefore creates one reader for each text. It creates
-a second reader only when the first report is unusable.
+One reader per skill can mean many readers in one review. The review
+`coding-styles-k149` (`39e51e98`) used twelve readers, one for each skill.
+In `editorial-skills-k126` (`e7f5fabc`), six readers each explained a
+different skill. Each explanation largely matched that skill's record.
+This showed which instructions the readers could recover. It did not show
+whether a person understood the skill or an agent followed it.
+
+The review `requirements-changes-k142` (`ce8a0cbc`) also assigned a different
+skill to each of three readers. None checked another reader's account of the
+same skill. In `general-skill-conformance-k191` (`25fe0f20`), three readers
+raised questions about passages that the change left untouched.
+
+What if two readers agree about the same text? Finding 3 of
+`requirements-skills-k139` (`a74c9793`) distinguishes support for a specific
+criticism from evidence that a person can use the document.
+
+The kind makes a further judgement. Two readers that share a model and
+instructions can make the same mistake. So the kind uses one reader for
+each text. It creates a second reader only when the first report is unusable.
 
 ### What no review measured
 
@@ -119,8 +132,8 @@ text to check a mark, so each result is a stand-in's verdict. Lesson L41 of
 
 ## Sources
 
-The reader instructions draw on these sources. Paths are relative to the root of the
-repository, and the commit is `c0b3465a` unless a source says otherwise.
+Paths start at the repository root. The lessons, the communication skills
+and the writing sitting are at commit `96f83ad7`.
 
 - The record of lessons about documents and communication,
   `launcher/docs/documentation-lessons.md`, lessons L01 to L155.
@@ -145,7 +158,7 @@ repository, and the commit is `c0b3465a` unless a source says otherwise.
   `.grove/14-k10/12-k65/12-DONE-requirements--writing-decisions-k78.md`. Its
   approved reader rules apply, and its question 10 adds the rule for positive
   instructions.
-- The procedure of a reader checkpoint,
+- The procedure of a reader checkpoint at commit `c0b3465a`,
   `skills/requirements/plugins/requirements/skills/grove-requirements/reader-test.md`.
 - The method of the corpus review, in Grove task files at commit `c0b3465a`.
   One is the running log of `review-method-k29`, in
