@@ -183,6 +183,15 @@ owner changed its text.
   report of `screen-run-k70`. The screen keeps its frozen identifiers. A
   renamed folder or skill maps to them in `harness.py`, as the constant
   `COMMUNICATION` does.
+- **One exception for the names agreed in `skill-renames-k178`.** Skip
+  the real rerun for a screened skill only when both checks pass. In a
+  comparison copy, reversing just the approved name and path substitutions
+  restores that skill's files byte for byte. Ravel delivers the same skills
+  under their new names and each load reaches the same target. Keep the
+  automated checks and the adversarial review. A broken load needs repair.
+  For any further change to a screened skill's instructions, the usual
+  rerun rule above applies. The checks cannot show whether a name alone
+  changes a model's behaviour.
 - When a decision record or a spec will hold a decision, a sitting asks for
   the choice and the owner's sentence in one plain message. A dialog with
   options returns only the chosen option. Lessons L144 and L150 of
