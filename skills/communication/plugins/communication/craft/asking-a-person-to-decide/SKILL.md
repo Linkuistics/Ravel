@@ -43,8 +43,9 @@ below, and the rules of `communicating-clearly`, settle any doubt.
   code (`PROJ-166`)", not "PROJ-166 found".
 - Keep the name that the person uses for a thing.
 - Follow the house style and the rules for teaching the reader.
-- When a decision record or a spec will keep the decision, use one plain
-  message. Ask for both the choice and the person's own sentence.
+- When a decision record or a spec will keep the decision, send one plain
+  message outside any dialog with options. Ask the person to choose and to
+  restate the decision in one sentence in their own words.
 - When you write questions for a later session to ask a person, word them
   plainly, and keep codes in a separate table.
 
@@ -83,10 +84,12 @@ the restatement beside their answer.**
 
 The rule holds for a choice between options and for the approval of a spec.
 
-A dialog with fixed options returns only the chosen option. Ask for the
-choice and the person's own sentence in one plain message. For example,
-end the message with "Choose an option and say in one sentence what you
-expect it to change."
+Ask for the choice and the person's own sentence in one plain message.
+Do not use a dialog with options, even if it lets the person add a note.
+The person can select an option and skip the note.
+
+For example, when you offer options, end the message with "Choose an
+option and say in one sentence what you expect it to change."
 
 To tell whether a decision meets the bar of a decision record, load the
 `recording-decisions` skill. To tell whether a design reaches an agreement

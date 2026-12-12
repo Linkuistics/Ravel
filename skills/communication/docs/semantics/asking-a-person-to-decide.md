@@ -74,10 +74,11 @@ writes a leaf that holds questions for a person.
 - **State the problem and its cost before any option.**
 - **Ask for the person's own sentence at an agreement point.** An agreement
   point is a spec, or a decision that meets the bar of a decision record.
-  In one plain message, the session asks for the choice and one sentence
-  that restates the decision in the person's own words. A dialog with fixed
-  options returns only the chosen option. A plain message lets the person
-  give both in one reply, but they may still give only the choice.
+  The session sends one plain message. It asks for the choice and one
+  sentence that restates the decision in the person's own words.
+  In a dialog the person can choose an option and skip the note.
+  A plain message lets the person give both in one reply,
+  but they may still give only the choice.
   The session records the restatement beside the person's answer.
 
   The rule holds for a choice between options and for the approval of a
@@ -100,8 +101,9 @@ writes a leaf that holds questions for a person.
 - A request does not withhold a recommendation.
 - No option comes before the problem and its cost.
 - At an agreement point, the session does not ask for the decision in a
-  dialog with fixed options. It does not ask for the person's sentence
-  after the person chose.
+  dialog with options.
+  This holds even when the dialog lets the person add a note.
+  The session does not ask for the person's sentence after the person chose.
 - An internal code never appears in a question, its header, or an option's
   label or description.
 
@@ -133,18 +135,24 @@ became always-on.
 The owner approved the draft checklist of question 4, with its follow-up
 line. The applying task may change the draft's words only to match the
 rules. The running log of `person-skills-k185` holds the draft as the owner
-saw it. Three changes match the rules:
+saw it. The table shows the three changes that brought the draft into
+line with the rules at the time of the move.
 
 | Draft | Skill | Rule that it matches |
 |---|---|---|
 | "unless the person already knows it" | "Skip a term only when the conversation already explained it, or the person has shown that they know it. When the person voices a doubt about its meaning, explain it, whatever came before." | The rule on terms of `communicating-clearly`, with both of its exceptions and its clause on a voiced doubt |
+| "each option and any diagram" | "each option and any figure" | The rule on plain names, which names "any figure drawn for it" |
+| the example "the review of the loop part (`spine-loop-k166`)", not "k166 found" | the example "the review of the start-up code (`PROJ-166`)", not "PROJ-166 found" | A general skill names no Grove task, by the record on layers |
 
 The review `looper-changes-k193` found that the first change kept only one
 of the two exceptions of the rule on terms. It also lost the clause on a
 voiced doubt. `looper-changes-k194` restored both, so the line now matches
 the rule.
-| "each option and any diagram" | "each option and any figure" | The rule on plain names, which names "any figure drawn for it" |
-| the example "the review of the loop part (`spine-loop-k166`)", not "k166 found" | the example "the review of the start-up code (`PROJ-166`)", not "PROJ-166 found" | A general skill names no Grove task, by the record on layers |
+
+The draft asked for the person's own sentence in the same message as
+the request to decide. After the second side question of
+`design-decisions-k106`, the checklist also specifies the medium.
+The session sends one plain message outside any dialog with options.
 
 The skill also names the writing rules' file on decision requests by its
 path, `../writing-in-controlled-english/references/decision-requests.md`. A path,

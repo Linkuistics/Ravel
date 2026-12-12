@@ -7,12 +7,13 @@ cleanup lists such a change here, and it does not apply it. The owner
 decides every proposal of this folder in one sitting. A later step applies the
 approved proposals and nothing else.
 
-The owner decided every proposal below on 4 December 2026, in the writing
+The owner decided the original proposals on 4 December 2026, in the writing
 sitting `writing-decisions-k78`. Its running log holds each decision in the
 owner's words, and some decisions changed the proposed text. The application
 `writing-changes-k79` applied the approved changes to the skills. The node
 `hook-checks` builds the approved hook changes. This file keeps the proposals
-as the cleanups wrote them.
+as the cleanups wrote them. The final section holds a later proposal
+for `asking-a-person-to-decide` that still needs the owner's decision.
 
 Each proposal gives four things:
 
@@ -1087,3 +1088,42 @@ orientation.
 **Cost.** A walkthrough with fragments keeps every step. An orientation makes
 no claim of byte equality, as the skill already says. So the proposal
 drops no check that such a claim needs.
+
+## Recording an agreement when the person gives only a choice
+
+This proposal came from the review `sentence-in-plain-message-k214`,
+after the writing sitting. It awaits the owner's decision.
+
+**Original text** in
+`plugins/communication/craft/asking-a-person-to-decide/SKILL.md`
+
+```markdown
+**At an agreement point (a spec or a decision that meets the bar of a
+decision record), the session asks the person to restate the decision in
+their own words, in the same message that asks for the decision, and records
+the restatement beside their answer.**
+```
+
+**Proposed addition** after the example in that section
+
+> If the person agrees without restating the decision, quote their reply
+> exactly. Say that they gave no restatement. Keep the summary they
+> accepted beside their reply.
+
+### Reason
+
+The reply "I agree with your recommendation" shows agreement. It does
+not show how the person understood the decision. A later reader needs
+to see what the person accepted and which words were theirs. Lesson L109
+in `launcher/docs/documentation-lessons.md` describes this case. The
+clarity reviewer already checks the record for that distinction.
+
+### Axis
+
+The rule helps the model record the agreement accurately. It lets a
+person distinguish the session's summary from the person's own words.
+
+### Cost
+
+The session must keep the accepted summary even when the reply is short.
+The alternative leaves each session to decide how to record the gap.
