@@ -26,7 +26,7 @@ already been distilled into two `linkuistics` skills that ship to other
 repositories. Those skills bind every rule to a numbered entry in
 `docs/formalism-findings.md` or an adjudication in `docs/candidate-lessons.md`,
 one of them through a public URL. **A rule whose evidence has been deleted is a
-rule nothing can falsify** — which is the exact failure the `doubt-driven-development`
+rule nothing can falsify** — which is the exact failure the `challenging-decisions-during-development`
 skill exists to prevent, so deleting the evidence would have made the skills
 unfalsifiable by their own standard.
 
@@ -77,7 +77,7 @@ inferring a check from the section's existence.
 ## What would reopen this
 
 A consumer that needs to *re-run* rather than to *cite* — a repository adopting
-`model-led-development` that wants the corpus as a worked example rather than as
+`choosing-design-checks-and-implementing-from-checked-models` that wants the corpus as a worked example rather than as
 evidence. The models are in this repository's history and are recoverable by
 revision; what is not recoverable is a claim that they were ever green, which is
 why the run results stayed in `docs/formalism-findings.md` rather than only in

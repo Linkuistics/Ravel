@@ -220,7 +220,7 @@ pack_record_members "$repo_root/plugins/packs.json" | cut -f2 | grep -Fxq commun
 python3 -I - "$repo_root/assets/keg-root" "$KEG_SKILL_SOURCES" <<'PY' || fail 'a marketplace file of the hook adapters is wrong; see above'
 import json, sys
 root, private = sys.argv[1:]
-plugin_root = f"./{private}/communication/craft/technical-communication"
+plugin_root = f"./{private}/communication/craft/writing-in-controlled-english"
 expected = {
     ".claude-plugin/marketplace.json": ("technical-communication-hooks", lambda p: p["source"]),
     ".agents/plugins/marketplace.json": ("technical-communication", lambda p: p["source"]["path"]),

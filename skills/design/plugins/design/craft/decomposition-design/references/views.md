@@ -87,8 +87,8 @@ enforcer.
 **New synthesis** from [DR §1–2; S §7.1]; each view's usefulness here is a
 **hypothesis — untested**. Reuse a suitable existing view first. Generic
 notation choice belongs to `grove-design` inside Grove. Outside Grove, load
-the design pack's `visual-design-discussion` skill
-(`design:visual-design-discussion`), which reads the same guide
+the design pack's `discussing-designs-with-diagrams` skill
+(`design:discussing-designs-with-diagrams`), which reads the same guide
 without starting a session; where it is not installed, the textual contract
 here suffices.
 
@@ -162,7 +162,7 @@ is **untested**. [DR §4.1–4.3; S §7.3]
    behaviour no local party can produce. A party needing unobservable remote
    state marks missing coordination.
 4. Record the result and remaining cases (worked, with its obligation table:
-   the contrasting case in `example-from-a-brief.md`). Ask `model-led-development` for a
+   the contrasting case in `example-from-a-brief.md`). Ask `choosing-design-checks-and-implementing-from-checked-models` for a
    probe if an unresolved property warrants one; otherwise keep the
    uncertainty. A plausible story is not a proof.
 
@@ -223,6 +223,6 @@ or a favourable self-rating establish neither.
 This reference owns decomposition comparison frames, obligation overlays,
 correspondence, freshness and scoped replay. `grove-design` keeps generic
 question, abstraction and notation choice, meaning checks and presentation.
-`model-led-development` selects and runs probes. `codebase-design` keeps local
+`choosing-design-checks-and-implementing-from-checked-models` selects and runs probes. `designing-code-structure-and-interfaces` keeps local
 interface reasoning. Migration and preservation records belong to
 `existing-system.md`; views only project them.

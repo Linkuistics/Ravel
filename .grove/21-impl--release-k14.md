@@ -55,7 +55,7 @@ notes for installed users. Record how the outcome relates to issues 4, 5 and
 - The migration notes also cover the renamed skill folder.
   `folder-layout-k183` renamed the source `writing` to `communication`. So
   each skill identifier of that folder takes the new namespace, such as
-  `communication:grove-draft` and `communication:technical-communication`.
+  `communication:grove-draft` and `communication:writing-in-controlled-english`.
   A configuration that applies or makes available a `writing:` skill must
   name the new identifier. The owner's `config.rhai` and its Lua translation
   are such configurations. A keg built from this tree holds the source at
@@ -80,3 +80,31 @@ notes for installed users. Record how the outcome relates to issues 4, 5 and
   `reader.md` in the kind's skill folder. A process that gave the old file
   to a subagent must give `reader.md` instead. The old file is now the
   maintainers' document, with the sources and the evidence.
+
+## Skill names for the migration notes
+
+Update each explicit selection, mandatory file path and instruction to load
+a skill. An old name can make a launch fail. For an identifier that still
+starts with `writing:`, also change the namespace to `communication:`.
+The common skill `grove` and the session kinds keep their names. The switch
+`technical-communication/off` and the logs stay in the same state directory.
+
+| Previous identifier | New identifier |
+| --- | --- |
+| `communication:technical-communication` | `communication:writing-in-controlled-english` |
+| `communication:editorial-family` | `communication:coordinating-editorial-stages` |
+| `design:cli-tool-design` | `design:designing-command-line-tools-for-ai-agents` |
+| `design:codebase-design` | `design:designing-code-structure-and-interfaces` |
+| `design:model-led-development` | `design:choosing-design-checks-and-implementing-from-checked-models` |
+| `design:visual-design-discussion` | `design:discussing-designs-with-diagrams` |
+| `engineering:coding-style-bash` | `engineering:applying-bash-coding-conventions` |
+| `engineering:coding-style-elixir` | `engineering:applying-elixir-coding-conventions` |
+| `engineering:coding-style-python` | `engineering:applying-python-coding-conventions` |
+| `engineering:coding-style-rust` | `engineering:applying-rust-coding-conventions` |
+| `engineering:coding-style-swift` | `engineering:applying-swift-coding-conventions` |
+| `engineering:coding-style-typescript` | `engineering:applying-typescript-coding-conventions` |
+| `engineering:doubt-driven-development` | `engineering:challenging-decisions-during-development` |
+| `engineering:simplify-project` | `engineering:simplifying-a-repository-while-preserving-its-contracts` |
+| `looper:configure-grove` | `looper:configuring-grove-session-launches` |
+| `process:keeping-the-glossary` | `process:maintaining-the-glossary` |
+| `research:research-family` | `research:surveying-literature-and-prior-art` |

@@ -8,7 +8,7 @@ would make the record false is substantive, and the owner decides it.
 
 The record describes the skill after the cleanup of `editorial-skills-k77`,
 and after the application `writing-changes-k79` of the proposals that the
-owner approved. The record `editorial-family.md` holds the procedure that the
+owner approved. The record `coordinating-editorial-stages.md` holds the procedure that the
 four stages share.
 
 ## Sources
@@ -24,7 +24,7 @@ four stages share.
   renamed the file, and it changed no byte. Then `editorial-skills-k77`
   converted the text by the writing rules, in its own commit.
 - **Dependencies.** The skill loads the `grove` skill, then the
-  `editorial-family` skill and then the general skill `drawing-figures`. It
+  `coordinating-editorial-stages` skill and then the general skill `drawing-figures`. It
   cites the figure contract, `figure-format.md`, a file of `drawing-figures`.
   `documents-and-figures-k186` moved that file out of the `grove` skill and
   added the load.
@@ -38,7 +38,7 @@ document, and every class of defect is in its charter.
 
 A session applies the skill when a Grove mandate names it, or when it runs a
 `proof` session in a Grove working tree. The session runs without a human. It
-loads the `grove` skill, the `editorial-family` skill and the
+loads the `grove` skill, the `coordinating-editorial-stages` skill and the
 `drawing-figures` skill, in that order.
 
 The description in the front matter calls `proof` the last stage of Grove's
@@ -138,7 +138,7 @@ established what it contributes.
 
 ## Open points
 
-None beyond the shared points of `editorial-family.md`.
+None beyond the shared points of `coordinating-editorial-stages.md`.
 
 ## Pinned wording
 

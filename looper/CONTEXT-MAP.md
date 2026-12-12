@@ -107,7 +107,7 @@ of scope.
 ## Relationships
 
 - **grove → skills, a documentation-level prerequisite that binds without the
-  install.** grove's methodology cites the `codebase-design` skill for seam
+  install.** grove's methodology cites the `designing-code-structure-and-interfaces` skill for seam
   judgement, by its bare name. Grove's
   formula installs the `design` source that holds it, but nothing enforces the
   dependency, and the `grove` binary installs no skills. The methodological
@@ -329,12 +329,12 @@ The records of the writing craft skills live in
 those skills. They are
 [`behavioral-acceptance-is-closed-unmet`](https://github.com/Linkuistics/WritingSkills/blob/main/docs/adr/behavioral-acceptance-is-closed-unmet.md)
 for the `writing-code-walkthroughs` skill, and the spec
-[`technical-communication`](https://github.com/Linkuistics/WritingSkills/blob/main/docs/specs/technical-communication.md) with the
+[`writing-in-controlled-english`](https://github.com/Linkuistics/WritingSkills/blob/main/docs/specs/technical-communication.md) with the
 records
 [`technical-communication-carries-no-standard-text`](https://github.com/Linkuistics/WritingSkills/blob/main/docs/adr/technical-communication-carries-no-standard-text.md),
 [`documents-are-gated-replies-are-measured`](https://github.com/Linkuistics/WritingSkills/blob/main/docs/adr/documents-are-gated-replies-are-measured.md)
 and [`the-off-file-is-the-only-switch`](https://github.com/Linkuistics/WritingSkills/blob/main/docs/adr/the-off-file-is-the-only-switch.md)
-for the always-on `technical-communication` skill. No context of this
+for the always-on `writing-in-controlled-english` skill. No context of this
 repository owns them.
 
 The **ordinal-fs-tree** context owns

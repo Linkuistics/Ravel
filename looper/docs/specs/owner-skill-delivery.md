@@ -150,7 +150,7 @@ Two owner-pack skills have their own route:
 - **`guardrail`** stays a native Claude Code skill. A read cannot install its
   frontmatter hook or its `/guardrail` command. It stays outside every Ravel
   search root.
-- **`technical-communication`** splits. Ravel delivers its guidance. A
+- **`writing-in-controlled-english`** splits. Ravel delivers its guidance. A
   skill-free native plugin keeps its always-on hooks and their scripts.
 
 Pi is outside the automatic contract, because no owner policy route selects
@@ -162,12 +162,12 @@ links again.
 
 | Source ID | Formula and repository | Search roots | Delivered skills |
 | --- | --- | --- | --- |
-| `grove-core` | `grove`, from `Linkuistics/grove` | `skills` | Spine, `configure-grove`, finish, and the planning chain |
+| `grove-core` | `grove`, from `Linkuistics/grove` | `skills` | Spine, `configuring-grove-session-launches`, finish, and the planning chain |
 | `requirements` | `grove`, from RequirementsSkills | `skills` | The requirements chain |
-| `design` | `grove`, from DesignSkills | `skills` and `craft` | The design chain, `decision-records`, `codebase-design`, `cli-tool-design` and `model-led-development` |
-| `engineering` | `grove`, from EngineeringSkills | `skills` and `craft` | The impl and prototype chains, the coding styles, `using-codebase-memory`, `simplify-project` and `doubt-driven-development` |
-| `research` | `grove`, from ResearchSkills | `skills` | The research pair, the combiner and `research-family` |
-| `writing` | `grove`, from WritingSkills | `skills` and `craft` | The editorial kinds, `technical-communication` and `writing-code-walkthroughs` |
+| `design` | `grove`, from DesignSkills | `skills` and `craft` | The design chain, `decision-records`, `designing-code-structure-and-interfaces`, `designing-command-line-tools-for-ai-agents` and `choosing-design-checks-and-implementing-from-checked-models` |
+| `engineering` | `grove`, from EngineeringSkills | `skills` and `craft` | The impl and prototype chains, the coding styles, `using-codebase-memory`, `simplifying-a-repository-while-preserving-its-contracts` and `challenging-decisions-during-development` |
+| `research` | `grove`, from ResearchSkills | `skills` | The research pair, the combiner and `surveying-literature-and-prior-art` |
+| `writing` | `grove`, from WritingSkills | `skills` and `craft` | The editorial kinds, `writing-in-controlled-english` and `writing-code-walkthroughs` |
 | `personal` | `personal`, from PersonalSkills | `craft` | `machine-environment`, `using-jujutsu` and `authoring-conventions` |
 | `testanyware` | `testanyware`, from TestAnyware | `skills` | `using-testanyware` |
 | `superpowers` | `superpowers`, from `obra/superpowers` | `skills` | All fifteen superpowers skills |
@@ -326,7 +326,7 @@ copy of each pack under `~/Development/AgenticOrchestration`.
 
 The hooks plugin of [Native residue](#native-residue) is the one tool that
 runs inside a keg. Its hooks write nothing there, so the `writing` source
-keeps its accepted digest through each session. The technical-communication
+keeps its accepted digest through each session. The writing-in-controlled-english
 specification of WritingSkills owns that rule, and its script
 `scripts/hook-writes.py` enforces it.
 
@@ -425,7 +425,7 @@ The default mandatory list holds one file: superpowers
 - The file is 3,192 bytes, well under the historical 64 KiB bound. Its
   harness references are relative reads inside the same source.
 
-The always-on instruction of `technical-communication` is not mandatory. The
+The always-on instruction of `writing-in-controlled-english` is not mandatory. The
 [off-file decision](https://github.com/Linkuistics/WritingSkills/blob/main/docs/adr/the-off-file-is-the-only-switch.md) makes one file
 the only switch for every always-on layer. Ravel reads a mandatory file
 unconditionally, so it would ignore that switch. No Grove or personal guidance
@@ -449,9 +449,9 @@ output style is a harness style rather than guidance. It stays a native hook.
 The repository moves and homebrew-skill-delivery-k215 supply three packaging
 changes before the switch:
 
-- WritingSkills offers the technical-communication hooks as a Claude Code
+- WritingSkills offers the writing-in-controlled-english hooks as a Claude Code
   plugin without a `skills/` directory. A trial must show that Claude Code runs
-  the hooks and lists no native `technical-communication` skill. If Claude Code
+  the hooks and lists no native `writing-in-controlled-english` skill. If Claude Code
   lists the root `SKILL.md` as a skill, repair the layout before the switch.
 - PersonalSkills offers a Claude Code plugin that holds only `guardrail`.
 - Grove's keg carries the marketplace file `writing-hooks`, and the personal
@@ -1135,7 +1135,7 @@ and 5 describe local sources, after Ravel withdrew Git sources.
 3. Expose the descriptor path and the snapshot roots in the request. The
    configuration script can then grant reads to a harness that needs explicit
    directories.
-4. Preserve executable bits in snapshots. The technical-communication checker
+4. Preserve executable bits in snapshots. The writing-in-controlled-english checker
    runs from its skill directory.
 5. Resolve every source with no network and no Git executable.
 6. Add a loading rule for user-invoked skills. Tell the agent not to load a
@@ -1313,7 +1313,7 @@ behaviour. No fixture proves a real installation or activation.
 - Automatic configuration of independently opened sessions. A native pointer
   skill that runs `ravel skills resolve` would reintroduce a native install.
   Reopen this item if the owner wants such sessions configured automatically.
-- Installing Codex technical-communication hooks, which the owner never
+- Installing Codex writing-in-controlled-english hooks, which the owner never
   enabled.
 - A replacement route for Pi.
 - Harmonising the duplicate codebase-memory copies in Codex.

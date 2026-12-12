@@ -260,7 +260,7 @@ a retention.
 ## 8. Apply within the boundary
 
 The designer revises the candidate design; when implementation is separately
-authorised, the implementer carries out the move. Use `codebase-design` for
+authorised, the implementer carries out the move. Use `designing-code-structure-and-interfaces` for
 per-interface reasoning. Choose an **enabling move** before extraction where
 present ownership or representation prevents a separable boundary.
 [S §5.2 step 4]

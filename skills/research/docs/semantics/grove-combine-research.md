@@ -32,8 +32,8 @@ changed" gives the original name of each name that the cleanup changed.
   converted the text by the writing rules, in its own commit, and cleaned it
   up.
 - **Dependencies.** The skill loads the `grove` skill, Grove's common skill
-  in `skills/looper`. It does not load `research-family`. The surveys that it
-  merges follow that skill, whose record is `research-family.md`.
+  in `skills/looper`. It does not load `surveying-literature-and-prior-art`. The surveys that it
+  merges follow that skill, whose record is `surveying-literature-and-prior-art.md`.
 
 ## Purpose and when the skill applies
 
@@ -81,7 +81,7 @@ grove mandate" for the launch prompt.
   original states this through its reason: such a merge raises confidence
   where it should lower it.
 - The skill gives the adversarial move to this kind, not to either survey.
-  The `research-family` skill states the matching rule for the two
+  The `surveying-literature-and-prior-art` skill states the matching rule for the two
   researchers.
 
 ## What the skill leaves the agent free to do
@@ -141,7 +141,7 @@ rule on explicit words. Each pair names the same thing.
 The cleanup kept the names that Grove's core uses in its commands, such as
 "leaf", "kind" and "grove". Its opening explains each of them. The new
 explanation of `<slug>`, the name that the leaves of the pair share, comes
-from the `research-family` skill. The cleanup also moved the sentence "What
+from the `surveying-literature-and-prior-art` skill. The cleanup also moved the sentence "What
 follows belongs to `combine-research`" after the explanation of the `grove`
 skill. It still comes before the kind's own rules.
 

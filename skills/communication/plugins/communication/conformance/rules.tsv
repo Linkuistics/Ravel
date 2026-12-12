@@ -28,18 +28,18 @@ examples-labelled-canonical-complete	grove-draft/SKILL.md	B	static({draft})	Labe
 reference-entries-shaped-by-subject	grove-draft/SKILL.md	B	static({draft})	carry identifiers that survive heading edits
 draft-reads-the-contract-parts	grove-draft/SKILL.md	B+S	static({draft})	The section plan outranks a layout convention
 draft-binds-the-teaching-rules	grove-draft/SKILL.md	B+S	static({draft})	The rules in `references/teaching-the-reader.md` bind this drafting
-editorial-stage-is-a-producer	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	a **producer, not a reviewer**
-whole-document-one-charter	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	changes only what its own charter owns
-charter-overflow-is-passed-not-absorbed	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	recorded and passed on, **never absorbed**
-editorial-chain-is-lazy-and-mandatory	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	unless a live later sibling under this node already holds that stage
-no-stage-is-skipped-on-judgement	editorial-family/SKILL.md	B+S	static({draft,copy-edit,art,proof})	Keep every stage in the chain, even when you judge that it will find nothing
-stage-leaf-carries-the-documents-stem	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	carries the document's bare stem as its whole slug
-handed-forward-list-is-in-the-node-brief	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	under a running `## Handed forward` list naming the owning stage
-send-back-is-a-contiguous-run	editorial-family/SKILL.md	B+S	static({draft,copy-edit,art,proof})	a **contiguous run** that begins at the owning stage and ends at `proof`
-second-re-run-is-an-escalation	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	A second re-run of one stage against one document is an escalation, not a third leaf
-stage-review-is-not-the-next-stage	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	The next stage is not that review
-stage-leaves-it-green	editorial-family/SKILL.md	B	static({draft,copy-edit,art,proof})	passing whatever gate the repository runs over it
-editorial-stage-reads-the-document-contract	editorial-family/SKILL.md	B+S	static({draft,copy-edit,art,proof})	A document declares its contract as `document-contract-format.md` directs
+editorial-stage-is-a-producer	coordinating-editorial-stages/SKILL.md	B	static({draft,copy-edit,art,proof})	a **producer, not a reviewer**
+whole-document-one-charter	coordinating-editorial-stages/SKILL.md	B	static({draft,copy-edit,art,proof})	changes only what its own charter owns
+charter-overflow-is-passed-not-absorbed	coordinating-editorial-stages/SKILL.md	B	static({draft,copy-edit,art,proof})	recorded and passed on, **never absorbed**
+editorial-chain-is-lazy-and-mandatory	coordinating-editorial-stages/SKILL.md	B	static({draft,copy-edit,art,proof})	unless a live later sibling under this node already holds that stage
+no-stage-is-skipped-on-judgement	coordinating-editorial-stages/SKILL.md	B+S	static({draft,copy-edit,art,proof})	Keep every stage in the chain, even when you judge that it will find nothing
+stage-leaf-carries-the-documents-stem	coordinating-editorial-stages/SKILL.md	B	static({draft,copy-edit,art,proof})	carries the document's bare stem as its whole slug
+handed-forward-list-is-in-the-node-brief	coordinating-editorial-stages/SKILL.md	B	static({draft,copy-edit,art,proof})	under a running `## Handed forward` list naming the owning stage
+send-back-is-a-contiguous-run	coordinating-editorial-stages/SKILL.md	B+S	static({draft,copy-edit,art,proof})	a **contiguous run** that begins at the owning stage and ends at `proof`
+second-re-run-is-an-escalation	coordinating-editorial-stages/SKILL.md	B	static({draft,copy-edit,art,proof})	A second re-run of one stage against one document is an escalation, not a third leaf
+stage-review-is-not-the-next-stage	coordinating-editorial-stages/SKILL.md	B	static({draft,copy-edit,art,proof})	The next stage is not that review
+stage-leaves-it-green	coordinating-editorial-stages/SKILL.md	B	static({draft,copy-edit,art,proof})	passing whatever gate the repository runs over it
+editorial-stage-reads-the-document-contract	coordinating-editorial-stages/SKILL.md	B+S	static({draft,copy-edit,art,proof})	A document declares its contract as `document-contract-format.md` directs
 proof-reads-for-whole-document-coherence	grove-proof/SKILL.md	B	static({proof})	counted one way on one page and another way elsewhere. Status statements, terms and figure vocabulary agree across the set
 walk-every-declared-entry	grove-proof/SKILL.md	B	static({proof})	including the direct rule, reference, example and figure entries
 coverage-against-the-inventory	grove-proof/SKILL.md	B	static({proof})	Check coverage against the contract's inventory, when there is one
@@ -104,7 +104,7 @@ positive-subject-restrictions-recoverable	writing-documents/references/teaching-
 # common skill loads both skills in every session, so a trigger in
 # `grove/SKILL.md` binds every kind. The rule on questions for a later session
 # binds through the load in `grove/references/decompose.md`.
-clear-communication-cites-technical-communication-with-fallback	communicating-clearly/SKILL.md	B	on(writing a text for a person) @ grove/SKILL.md	Without the skill, this section binds as it stands
+clear-communication-cites-writing-in-controlled-english-with-fallback	communicating-clearly/SKILL.md	B	on(writing a text for a person) @ grove/SKILL.md	Without the skill, this section binds as it stands
 vocabulary-before-trade-off	communicating-clearly/SKILL.md	B	on(writing a text for a person) @ grove/SKILL.md	Using, quoting or asking about a term is not that evidence
 exchange-prose-follows-the-house-style	communicating-clearly/SKILL.md	B	on(writing a text for a person) @ grove/SKILL.md	follows the house style's points wherever their form occurs
 exchange-reaches-the-teaching-rules	communicating-clearly/SKILL.md	B	on(writing a text for a person) @ grove/SKILL.md	The rules reach every part the person reads

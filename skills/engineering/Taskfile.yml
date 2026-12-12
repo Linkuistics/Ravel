@@ -29,10 +29,10 @@ tasks:
       - bash '{{.RUNNER}}'
 
   check:doubt:
-    desc: Check the composition of doubt-driven-development with Grove, then the controls of that check
+    desc: Check the composition of challenging-decisions-during-development with Grove, then the controls of that check
     cmds:
-      - bash '{{.ROOT_DIR}}/scripts/doubt-composition.sh' '{{.ROOT_DIR}}/{{.PACK}}/craft/doubt-driven-development/SKILL.md' '{{.CORE_SKILLS}}'
-      - bash '{{.ROOT_DIR}}/scripts/doubt-composition.test.sh' '{{.ROOT_DIR}}/{{.PACK}}/craft/doubt-driven-development/SKILL.md' '{{.CORE_SKILLS}}'
+      - bash '{{.ROOT_DIR}}/scripts/doubt-composition.sh' '{{.ROOT_DIR}}/{{.PACK}}/craft/challenging-decisions-during-development/SKILL.md' '{{.CORE_SKILLS}}'
+      - bash '{{.ROOT_DIR}}/scripts/doubt-composition.test.sh' '{{.ROOT_DIR}}/{{.PACK}}/craft/challenging-decisions-during-development/SKILL.md' '{{.CORE_SKILLS}}'
 
   check:
     desc: Run every check of the pack

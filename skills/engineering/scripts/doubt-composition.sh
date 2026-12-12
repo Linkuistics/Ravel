@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check the composition of `doubt-driven-development` with Grove.
+# Check the composition of `challenging-decisions-during-development` with Grove.
 #
 # Usage: doubt-composition.sh <doubt SKILL.md> <Grove's core skills directory>
 #

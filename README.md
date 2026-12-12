@@ -25,7 +25,7 @@ explains the layout.
   several packs use lives in `skills/scripts/`.
   - **[Looper](skills/looper/)**, in `skills/looper/`. It ships Grove's core
     skills: the spine, the `planning` and `finish` kinds and
-    `configure-grove`.
+    `configuring-grove-session-launches`.
   - **[Requirements](skills/requirements/)**, in `skills/requirements/`. It
     ships the requirements kinds.
   - **[Engineering](skills/engineering/)**, in `skills/engineering/`. It

@@ -8,9 +8,9 @@ originally discovered them.
 The sections below come from `plugins/linkuistics/PROVENANCE.md` in Grove, at
 Grove commit `31ec9117c9dacfe993e80313addd432f2930d679`. They cover two
 craft skills of this pack. Two last sections cover the general skills that
-moved out of Grove's common skill. The four kind skills and `editorial-family` are
+moved out of Grove's common skill. The four kind skills and `coordinating-editorial-stages` are
 Grove's own text, and the repository's README names their source. In the
-section of `technical-communication`, the paths of the checker and of its
+section of `writing-in-controlled-english`, the paths of the checker and of its
 licence now start with `craft/`, the root of the skill in this pack. In both
 sections, "this repository" means Grove, where the skills were written.
 
@@ -40,7 +40,7 @@ required final-boundary attestation and controlled self-hosting was declined.
 The current decision and its reopening boundary are recorded in
 [`behavioral-acceptance-is-closed-unmet`](../../docs/adr/behavioral-acceptance-is-closed-unmet.md).
 
-### `technical-communication`
+### `writing-in-controlled-english`
 
 The skill is modelled on ASD-STE100, Issue 9. Its
 rules are restated in our own words from the standard's Part 1. The standard is
@@ -49,16 +49,16 @@ repository quotes it: no sentence, no rule title, no example and no dictionary.
 Every example is invented, about software and model work. The skill names the
 standard only to say what it is modelled on, and it does not claim to conform
 to it. The decision is
-[technical-communication carries no text from the standard](../../docs/adr/technical-communication-carries-no-standard-text.md).
+[writing-in-controlled-english carries no text from the standard](../../docs/adr/technical-communication-carries-no-standard-text.md).
 
-The checker, `craft/technical-communication/scripts/ste-lint.py`, is vendored
+The checker, `craft/writing-in-controlled-english/scripts/ste-lint.py`, is vendored
 code.
 
 | Item | Detail |
 |---|---|
 | Upstream | [`danyuchn/asd-ste100-skill`](https://github.com/danyuchn/asd-ste100-skill), file `scripts/ste-lint.py` |
 | Commit | `3944283c183eea13fe5bd902b572da3b4de8bf44` |
-| Licence | MIT, copyright (c) 2026 Dustin Yuchen Teng. The notice is `craft/technical-communication/LICENSES/danyuchn-asd-ste100-skill.LICENSE`, copied unchanged from upstream at that commit |
+| Licence | MIT, copyright (c) 2026 Dustin Yuchen Teng. The notice is `craft/writing-in-controlled-english/LICENSES/danyuchn-asd-ste100-skill.LICENSE`, copied unchanged from upstream at that commit |
 | Entered | Unchanged in `vendored-checker-k3`, apart from an attribution comment that names the commit |
 
 What we changed, after the checker came in unchanged. Every changed or added

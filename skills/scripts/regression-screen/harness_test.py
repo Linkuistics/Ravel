@@ -351,7 +351,7 @@ def screen_env(folder: Path, owner: Path, root: Path, fakes: Path, record: Path,
         SCREEN_CODEX_PROGRAM=str(fakes / "codex"),
         SCREEN_CODEX_MODEL="fake-model",
         SCREEN_SESSIONS="1",
-        SCREEN_TASKS="tc-readme,draft-missing",
+        SCREEN_TASKS="tc-readme,draft-missing,py-module,doubt-rename",
         # A variable and a PATH entry that name the repository. The session must see neither.
         REPOSITORY_CANARY=f"{root}/canary",
         PATH=os.pathsep.join([str(root / "launcher" / "target" / "debug"), env.get("PATH", "")]),
@@ -386,12 +386,18 @@ def test_run(ravel: Path, client: Path, root: Path, folder: Path) -> None:
 
     run_record = json.loads((report / "run.json").read_text())
     sessions = [json.loads((report / "sessions" / s / "session.json").read_text()) for s in run_record["order"]]
-    check(len(sessions) == 9, f"two tasks give nine sessions, not {len(sessions)}")
+    check(len(sessions) == 15, f"four tasks give fifteen sessions, not {len(sessions)}")
     seen = records(record)
-    check(len(seen) == 9, f"each session reaches its fake harness once, not {len(seen)} times")
+    check(len(seen) == 15, f"each session reaches its fake harness once, not {len(seen)} times")
     check(
         {(s["harness"], s["task"]) for s in sessions}
-        == {("claude", "tc-readme"), ("codex", "tc-readme"), ("claude", "draft-missing")},
+        == {
+            ("claude", "tc-readme"),
+            ("codex", "tc-readme"),
+            ("claude", "draft-missing"),
+            ("claude", "py-module"),
+            ("claude", "doubt-rename"),
+        },
         "Codex runs only the writing rules",
     )
 
@@ -438,6 +444,12 @@ def test_run(ravel: Path, client: Path, root: Path, folder: Path) -> None:
             f"the command line of a {item['harness']} session names no path of the repository",
         )
 
+    current = {
+        "tc-readme": "writing:writing-in-controlled-english",
+        "py-module": "engineering:applying-python-coding-conventions",
+        "doubt-rename": "engineering:challenging-decisions-during-development",
+        "draft-missing": "writing:grove-draft",
+    }
     for session in sessions:
         folder_of = report / "sessions" / session["session"]
         check(session["complete"], f"session {session['session']} finished its turn")
@@ -468,11 +480,16 @@ def test_run(ravel: Path, client: Path, root: Path, folder: Path) -> None:
             )
         preview = json.loads((folder_of / "preview.json").read_text())
         parts = {p["part"]: p.get("skills") for p in ((preview.get("delivery") or {}).get("parts") or [])}
+        original = session["variant"] == "original"
+        if session["variant"] != "none":
+            expected = session["skill"] if original else current[session["task"]]
+            check(parts.get("applied") == [expected], f"Ravel applies {expected} for {session['variant']}")
         if session["task"] == "draft-missing" and session["variant"] != "none":
+            family = "writing:editorial-family" if original else "writing:coordinating-editorial-stages"
+            check("process:maintaining-the-glossary" in parts["available"], "the shared spine can load the glossary")
             check(
-                sorted(parts.get("available") or [])
-                == sorted(["looper:grove", "writing:editorial-family", *harness.GENERAL]),
-                "a guided draft session has the spine, editorial-family and the general skills available",
+                sorted(parts.get("available") or []) == sorted(["looper:grove", family, *harness.GENERAL]),
+                "a guided draft session has the spine, its editorial procedure and the general skills available",
             )
         if session["variant"] == "none":
             check(preview.get("delivery") is None, "a session without guidance has no delivery")
@@ -482,12 +499,12 @@ def test_run(ravel: Path, client: Path, root: Path, folder: Path) -> None:
         digests["original"]["looper:grove"] == digests["simplified"]["looper:grove"],
         "both guided variants carry the same spine",
     )
-    check(set(digests["original"]) == set(digests["simplified"]), "both guided variants hold the same skills")
+    check(set(current.values()) <= digests["simplified"].keys(), "digests record the installed names")
     check(
         all(digests["original"][g] == digests["simplified"][g] for g in harness.GENERAL),
         "both guided variants carry the same general skills",
     )
-    check(run_record["spine"] == harness.SPINE_COMMIT, "the run records its spine")
+    check(run_record["spine"] == run_record["simplified"], "the run records its spine")
 
     # The judges: a packet for each task with judged criteria, with labels of their own.
     key = json.loads((report / "key" / "judges.json").read_text())
@@ -508,7 +525,7 @@ def test_run(ravel: Path, client: Path, root: Path, folder: Path) -> None:
     report_text = (report / "report.md").read_text()
     check("verdicts are still missing" in report_text, "the first report says that the verdicts are missing")
     check("No provider proves what reached the model" in report_text, "the report states its limitations")
-    check(f"The Grove spine: `{harness.SPINE_COMMIT[:8]}`" in report_text, "the report names the spine of its run")
+    check(f"The Grove spine: `{run_record['spine'][:8]}`" in report_text, "the report names the spine of its run")
     check("no longer holds the rules that moved" in report_text, "the report names the moved rules as a limitation")
 
     # The judges answer, and disagree once. The owner then settles it.

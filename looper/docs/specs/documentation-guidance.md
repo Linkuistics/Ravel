@@ -63,7 +63,7 @@ its new place:
 | the teaching section of `execute.md` | `references/teaching-the-reader.md` of `writing-documents` |
 | the exchange paragraph of `execute.md` | `communicating-clearly` and `asking-a-person-to-decide` |
 | `ADR-FORMAT.md` | `decision-record-format.md` of `recording-decisions` |
-| `editorial.md` | the skill `editorial-family` |
+| `editorial.md` | the skill `coordinating-editorial-stages` |
 | `grilling.md` | `interview.md` of `grove-requirements` |
 
 The move also widened two reaches. The rules for asking now bind each

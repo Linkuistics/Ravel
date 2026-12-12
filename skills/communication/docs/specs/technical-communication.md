@@ -1,4 +1,4 @@
-# technical-communication
+# writing-in-controlled-english
 
 ## Problem
 
@@ -35,7 +35,7 @@ turn with coded references back to the model once.
 records the four hooks that check what the human reads. [The off file is the only
 switch](../adr/the-off-file-is-the-only-switch.md) records the switch. The
 skill carries no text from the standard
-([technical-communication carries no text from the standard](../adr/technical-communication-carries-no-standard-text.md)).
+([writing-in-controlled-english carries no text from the standard](../adr/technical-communication-carries-no-standard-text.md)).
 
 The precedence order is the human's. From the highest: (1) the human's
 explicit request for one output. (2) Meaning: no rule may cost information, a
@@ -57,7 +57,7 @@ skill form. The pack holds no manifest and no hook file for any harness.
 
 ```text
 plugins/communication/
-└── craft/technical-communication/
+└── craft/writing-in-controlled-english/
     ├── SKILL.md                     the skill, with its hooks in the front matter
     ├── references/                  one file for each section of the standard's Part 1
     ├── always-on/
@@ -504,12 +504,12 @@ move of the corpus review moved it to the general skill
   what needs explaining sets the length of an explanation, and that no word
   budget does.
 - **It names the order once.** One sentence states the order. When the
-  `technical-communication` skill is on, its rules govern words and sentences,
+  `writing-in-controlled-english` skill is on, its rules govern words and sentences,
   and this section governs what to explain and in what order. The human's
   explicit request still comes first. Without the skill, the section
   binds as it stands. It restates no rule of the skill.
 - **The plugin hub lists the dependency.** `references/grove.md` lists
-  `technical-communication` by its bare name with the other craft skills that
+  `writing-in-controlled-english` by its bare name with the other craft skills that
   Grove cites, and it says that the section itself is what binds without it.
 - **Grove's commit procedure allows the conversion commit.**
   `references/commit.md` gains one sentence. It says that a change another
@@ -727,7 +727,7 @@ not how well the skill works.
   simpler switch, which acts at each layer's next event.
 - **Reply text in the log.** The human chose scores and counts only.
 - **A dictionary, or vocabulary control beyond principles.** See
-  [technical-communication carries no text from the
+  [writing-in-controlled-english carries no text from the
   standard](../adr/technical-communication-carries-no-standard-text.md).
 - **Any write to the human's global instruction files.** See *Harness
   mapping*.

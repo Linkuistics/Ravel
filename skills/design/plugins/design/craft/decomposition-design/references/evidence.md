@@ -87,7 +87,7 @@ adapted from [S §3.2].
 - A second model is a fallible critic, not ground truth; record its
   independence limits. Keep disagreement by claim; an unresolved disagreement
   that could reverse a verdict leaves it undetermined.
-- Where coordination could defeat the decision, ask `model-led-development`
+- Where coordination could defeat the decision, ask `choosing-design-checks-and-implementing-from-checked-models`
   for a focused probe. Its model-to-design correspondence remains an
   obligation.
 - The contract owner judges intention and approved trade-offs. Structural

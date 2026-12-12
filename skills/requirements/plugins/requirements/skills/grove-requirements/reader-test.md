@@ -56,7 +56,7 @@ It does not show that the document works for its intended reader.
 run, with the reader's words attached. Schedule the next read before dependent
 document work, starting it at the repaired entry.** The owner of a class is
 the editorial stage whose charter covers that class of defect. The
-`editorial-family` skill, which the editorial stages load, states the rules of
+`coordinating-editorial-stages` skill, which the editorial stages load, states the rules of
 a correction run.
 
 **Acceptance with a bounded correction can coexist with later ambitions.

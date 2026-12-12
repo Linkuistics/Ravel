@@ -29,7 +29,7 @@ mandate in its prompt and this session adopted that mandate by running Bootstrap
 That condition is the predicate of this section. A checkout's `.grove/`
 directory and inherited control variables are not that
 predicate, and outside that predicate, doubt keeps its standalone bounded
-cycles unchanged. Here "doubt" is the skill `doubt-driven-development`.
+cycles unchanged. Here "doubt" is the skill `challenging-decisions-during-development`.
 Outside the predicate, that skill runs its own review cycles in the session,
 up to its own limit.
 

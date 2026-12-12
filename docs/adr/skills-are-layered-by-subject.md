@@ -63,7 +63,7 @@ Grove's core skills named them by the owner's rule for names:
 The process folder receives three new general skills, with names of
 activities. `recording-decisions` receives the format of decision records as
 `decision-record-format.md`. `writing-specs` receives the format of specs as
-`spec-format.md`, and `keeping-the-glossary` receives the format of the
+`spec-format.md`, and `maintaining-the-glossary` receives the format of the
 glossary as `glossary-format.md`. Each of these skills states where its
 record lives, so the table of record locations in `references/grove.md`
 moves too.
@@ -74,12 +74,12 @@ At the design folder's sitting, the owner decided to merge it into
 no longer ships `decision-records`.
 
 A citation of a craft skill moves with the rule that it supports. The citation
-of `technical-communication` moves with the section on human-facing
-communication. The citation of `codebase-design` moves with the three rules
+of `writing-in-controlled-english` moves with the section on human-facing
+communication. The citation of `designing-code-structure-and-interfaces` moves with the three rules
 on test seams in the format of specs. The citation of `decision-records` moved
 with the format of decision records, and it ended when the two merged.
 
-The writing rules, `technical-communication`, stay as they are.
+The writing rules, `writing-in-controlled-english`, stay as they are.
 `asking-a-person-to-decide` points to their reference on decision requests
 for the order that both share. The first line of its checklist names that
 file.
@@ -129,7 +129,7 @@ preparation of a measurement are two such moments.
 |---|---|---|---|
 | Declaring a document contract | A document declares its contract by path, and a part can be a shared file | The path sits in the leaf body or the node brief of the document's task | `references/decompose.md` |
 | Reader checkpoints | A checkpoint names the reader's tasks, entry surfaces and viewing environment. No editorial result stands for reader understanding | The session that cuts a document's leaf cuts a `requirements` leaf after the document's `proof`. The `requirements` kind holds the checkpoint's procedure | `references/decompose.md`, and `grove-requirements` unchanged |
-| Editorial work on a document | The contract binds the editorial work. A teaching rule marked for drafting or for copy-editing binds that work alone | The four writing stages load the skill. `draft` and `copy-edit` apply the matching marks, and `copy-edit` sends missing teaching back to `draft` | `editorial-family`, `grove-draft` and `grove-copy-edit` |
+| Editorial work on a document | The contract binds the editorial work. A teaching rule marked for drafting or for copy-editing binds that work alone | The four writing stages load the skill. `draft` and `copy-edit` apply the matching marks, and `copy-edit` sends missing teaching back to `draft` | `coordinating-editorial-stages`, `grove-draft` and `grove-copy-edit` |
 | Figures | The figure rules bind each figure that a session draws, keeps or checks, and a sketch in an exchange. The text of a figure follows the rules of `communicating-clearly`. `asking-a-person-to-decide` loads the skill before a view for a question | `art`, `proof`, `design` and `requirements` load the skill | The four kind skills |
 | Asking a person to decide | The rules bind each exchange in which a session asks a person to decide. A question also follows the rules of `communicating-clearly` | Every Grove session loads the skill. A session that writes a leaf whose questions a later session puts to a person loads it first | The common skill's `SKILL.md`, and `references/decompose.md` |
 | Handing a question back | The request names the trade-off, recommends an answer and gives the evidence | A session that awaits required input keeps its leaf live and its interactive session open, and it sends no ending command | `references/execute.md` |
@@ -175,8 +175,8 @@ to process and 10 to engineering. Five new rows join them:
 
 - In the communication folder, one row pins the rule on questions for a later
   session. Another pins the sentence that states what binds without
-  `technical-communication`.
-- In the process folder, one row pins what binds without `codebase-design`.
+  `writing-in-controlled-english`.
+- In the process folder, one row pins what binds without `designing-code-structure-and-interfaces`.
   A second row pinned what binds without `decision-records`, until the merge
   removed it.
 - In the engineering folder, one row pins what binds without
@@ -223,7 +223,7 @@ The draft stage is one of the four skills of the regression screen, and its
 text changes. So the application runs that skill's part of the screen again,
 with the general skills that the draft stage now loads. The extension of
 the runner also changed the text of the writing rules and of
-`doubt-driven-development`. It repaired the paths that the runner reads, and
+`challenging-decisions-during-development`. It repaired the paths that the runner reads, and
 it changed no rule. The screen still measures the final text, so the parts
 of those two skills run again too.
 
@@ -354,7 +354,7 @@ others, PROFES 2020. The owner restated the move in these words:
   "process" has two meanings there. The folder holds the project records, and
   SWEBOK and 12207 use the word for the life cycle. Reopen it if the process
   folder takes a name that covers working practices.
-- **The claim and measurement rules in `doubt-driven-development`.** It is
+- **The claim and measurement rules in `challenging-decisions-during-development`.** It is
   the nearest existing skill, but it is a screened skill. A change would run
   its part of the screen again, which costs 18 Claude Code sessions and the
   judges. Reopen it at the next full run of the screen.

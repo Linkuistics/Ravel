@@ -242,9 +242,9 @@ struct Citation {
 /// folder's manifest pins the binding sentence.
 ///
 /// The registry covers core alone. `grove-design/SKILL.md` moved to the
-/// DesignSkills pack with its citation of `codebase-design`, and that pack's
+/// DesignSkills pack with its citation of `designing-code-structure-and-interfaces`, and that pack's
 /// manifest pins the citation's binding sentence as the row
-/// `design-cites-codebase-design-with-fallback`. Each pack pins its own
+/// `design-cites-designing-code-structure-and-interfaces-with-fallback`. Each pack pins its own
 /// citations, and no sweep here reads a pack.
 ///
 /// `grove/references/grove.md` is the **hub**: it states what binds for every
@@ -276,7 +276,7 @@ const CITATIONS: &[Citation] = &[
     },
     Citation {
         file: "grove/references/review.md",
-        skill: "codebase-design",
+        skill: "designing-code-structure-and-interfaces",
         binds: "grove's procedure and artifact requirements bind when the skill is absent",
     },
     Citation {
@@ -289,7 +289,7 @@ const CITATIONS: &[Citation] = &[
 
 /// Every craft skill that `text` cites, as bare names. A citation is a code span
 /// that holds one skill name and is followed by the word "skill", as in "the
-/// `codebase-design` skill". A name in `shipped` is core's own and is no
+/// `designing-code-structure-and-interfaces` skill". A name in `shipped` is core's own and is no
 /// citation. The scan reads [`marked`] text, so that markup and a wrap between
 /// the span and the word cannot hide one — the fail-open direction this sweep
 /// exists to close.
@@ -415,7 +415,7 @@ fn only_a_loaded_general_skill_is_no_citation() {
 fn an_unregistered_citation_is_caught() {
     let fabricated: BTreeMap<String, String> = [(
         "grove-impl/SKILL.md".to_owned(),
-        marked("Judge the seam with the `codebase-design` skill. Load the `grove` skill."),
+        marked("Judge the seam with the `designing-code-structure-and-interfaces` skill. Load the `grove` skill."),
     )]
     .into_iter()
     .collect();
@@ -424,7 +424,7 @@ fn an_unregistered_citation_is_caught() {
         citation_pairs(&fabricated, &shipped_skills()),
         [(
             "grove-impl/SKILL.md".to_owned(),
-            "codebase-design".to_owned()
+            "designing-code-structure-and-interfaces".to_owned()
         )]
         .into_iter()
         .collect::<BTreeSet<_>>(),
@@ -589,11 +589,14 @@ fn an_ordinary_task_completes_without_reading_a_plugin_skill() {
 }
 
 /// Colon-joined tokens that name no skill, each with one shipped file that
-/// holds it: the Taskfile target in `configure-grove`, and the `path:line`
+/// holds it: the Taskfile target in `configuring-grove-session-launches`, and the `path:line`
 /// coordinate form of a finding. No shipped file may write a plugin-qualified
 /// name.
 const NOT_SKILL_NAMES: &[(&str, &str)] = &[
-    ("ravel:policy", "configure-grove/SKILL.md"),
+    (
+        "ravel:policy",
+        "configuring-grove-session-launches/SKILL.md",
+    ),
     ("path:line", "grove/references/decompose.md"),
 ];
 
@@ -696,7 +699,7 @@ fn a_qualified_name_is_caught() {
     let fabricated: BTreeMap<String, String> = [
         (
             "grove/SKILL.md".to_owned(),
-            marked("Use the `newpack:codebase-design` skill, and see https://example.com/a."),
+            marked("Use the `newpack:designing-code-structure-and-interfaces` skill, and see https://example.com/a."),
         ),
         (
             "grove-planning/SKILL.md".to_owned(),
@@ -715,7 +718,7 @@ fn a_qualified_name_is_caught() {
             ),
             (
                 "grove/SKILL.md".to_owned(),
-                "newpack:codebase-design".to_owned()
+                "newpack:designing-code-structure-and-interfaces".to_owned()
             ),
         ]
         .into_iter()

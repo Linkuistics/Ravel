@@ -1,0 +1,1 @@
+The human's message arrives in a session that writes by the writing-in-controlled-english skill, within its precedence order.

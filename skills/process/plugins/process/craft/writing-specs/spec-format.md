@@ -133,7 +133,7 @@ interview, made before the spec is written, not after. Three rules govern the se
 - Propose any new seam at the highest point you can.
 - Use as few seams across the codebase as you can. The ideal number is one.
 
-The `codebase-design` skill goes deeper into what a seam *is* and how to judge
+The `designing-code-structure-and-interfaces` skill goes deeper into what a seam *is* and how to judge
 one. **Without that skill, these three rules and the definition of a seam
 above bind as they stand.**
 

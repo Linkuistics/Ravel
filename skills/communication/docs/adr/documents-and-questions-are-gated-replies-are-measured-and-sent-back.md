@@ -1,6 +1,6 @@
 # Documents and questions are gated, and replies are measured and sent back
 
-The always-on layer of `technical-communication` treats a document, a question
+The always-on layer of `writing-in-controlled-english` treats a document, a question
 and a reply differently. The owner decided each of the four hooks below in the
 writing sitting of 4 December 2026.
 

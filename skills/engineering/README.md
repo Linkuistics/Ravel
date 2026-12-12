@@ -32,15 +32,15 @@ kinds loads the `grove` skill and then reads its family file there.
 
 | Skill | Purpose |
 | --- | --- |
-| `coding-style-bash` | The default coding style for Bash scripts. The repository's own configuration wins |
-| `coding-style-elixir` | The default coding style for Elixir code. The repository's own configuration wins |
-| `coding-style-python` | The default coding style for Python code. The repository's own configuration wins |
-| `coding-style-rust` | The default coding style for Rust code. The repository's own configuration wins |
-| `coding-style-swift` | The default coding style for Swift code. The repository's own configuration wins |
-| `coding-style-typescript` | The default coding style for TypeScript code. The repository's own configuration wins |
+| `applying-bash-coding-conventions` | The default coding style for Bash scripts. The repository's own configuration wins |
+| `applying-elixir-coding-conventions` | The default coding style for Elixir code. The repository's own configuration wins |
+| `applying-python-coding-conventions` | The default coding style for Python code. The repository's own configuration wins |
+| `applying-rust-coding-conventions` | The default coding style for Rust code. The repository's own configuration wins |
+| `applying-swift-coding-conventions` | The default coding style for Swift code. The repository's own configuration wins |
+| `applying-typescript-coding-conventions` | The default coding style for TypeScript code. The repository's own configuration wins |
 | `using-codebase-memory` | Queries a knowledge graph of a codebase through the command line of `codebase-memory-mcp` |
-| `simplify-project` | Simplifies a mature repository and keeps each contract that its consumers use |
-| `doubt-driven-development` | Tests a non-trivial decision while the work is in progress. A fresh subagent that has not seen the agent's reasoning tries to disprove it |
+| `simplifying-a-repository-while-preserving-its-contracts` | Simplifies a mature repository and keeps each contract that its consumers use |
+| `challenging-decisions-during-development` | Tests a non-trivial decision while the work is in progress. A fresh subagent that has not seen the agent's reasoning tries to disprove it |
 | `maintaining-a-taskfile` | Runs a project's repeatable development work through its Taskfile, and adds each reusable task that the work reveals |
 | `checking-a-repository-wide-claim` | Checks a claim about a whole repository with controls that must fail on a known defect. It also covers the removal of a false clause from prose |
 | `taking-a-measurement` | Takes a measurement whose subjects stay frozen during the run, and checks a rerun item by item |
@@ -54,7 +54,7 @@ The last four skills hold the working rules that left Grove's common skill,
 so every Grove session reaches them. A session outside Grove finds each one by
 its description.
 
-`doubt-driven-development` has a section, "Composition with Grove", that yields
+`challenging-decisions-during-development` has a section, "Composition with Grove", that yields
 to Grove's review routing inside a Grove leaf. The doubt check below compares
 that section with Grove's text.
 
@@ -84,20 +84,20 @@ proposed.
 
 | Path | What it is |
 | --- | --- |
-| `docs/semantics/coding-style-bash.md` | The record of the intended semantics of `coding-style-bash`: what it makes an agent do, not do and be free to do |
-| `docs/semantics/coding-style-elixir.md` | The record of the intended semantics of `coding-style-elixir` |
-| `docs/semantics/coding-style-python.md` | The record of the intended semantics of `coding-style-python` |
-| `docs/semantics/coding-style-rust.md` | The record of the intended semantics of `coding-style-rust` |
-| `docs/semantics/coding-style-swift.md` | The record of the intended semantics of `coding-style-swift` |
-| `docs/semantics/coding-style-typescript.md` | The record of the intended semantics of `coding-style-typescript` |
+| `docs/semantics/applying-bash-coding-conventions.md` | The record of the intended semantics of `applying-bash-coding-conventions`: what it makes an agent do, not do and be free to do |
+| `docs/semantics/applying-elixir-coding-conventions.md` | The record of the intended semantics of `applying-elixir-coding-conventions` |
+| `docs/semantics/applying-python-coding-conventions.md` | The record of the intended semantics of `applying-python-coding-conventions` |
+| `docs/semantics/applying-rust-coding-conventions.md` | The record of the intended semantics of `applying-rust-coding-conventions` |
+| `docs/semantics/applying-swift-coding-conventions.md` | The record of the intended semantics of `applying-swift-coding-conventions` |
+| `docs/semantics/applying-typescript-coding-conventions.md` | The record of the intended semantics of `applying-typescript-coding-conventions` |
 | `docs/semantics/grove-impl.md` | The record of the intended semantics of `grove-impl` |
 | `docs/semantics/grove-review-impl.md` | The record of the intended semantics of `grove-review-impl` |
 | `docs/semantics/grove-integrate-review-impl.md` | The record of the intended semantics of `grove-integrate-review-impl` |
 | `docs/semantics/grove-prototype.md` | The record of the intended semantics of `grove-prototype` |
 | `docs/semantics/grove-review-prototype.md` | The record of the intended semantics of `grove-review-prototype` |
 | `docs/semantics/grove-integrate-review-prototype.md` | The record of the intended semantics of `grove-integrate-review-prototype` |
-| `docs/semantics/doubt-driven-development.md` | The record of the intended semantics of `doubt-driven-development` |
-| `docs/semantics/simplify-project.md` | The record of the intended semantics of `simplify-project` |
+| `docs/semantics/challenging-decisions-during-development.md` | The record of the intended semantics of `challenging-decisions-during-development` |
+| `docs/semantics/simplifying-a-repository-while-preserving-its-contracts.md` | The record of the intended semantics of `simplifying-a-repository-while-preserving-its-contracts` |
 | `docs/semantics/using-codebase-memory.md` | The record of the intended semantics of `using-codebase-memory` |
 | `docs/semantics/maintaining-a-taskfile.md` | The record of the intended semantics of `maintaining-a-taskfile` |
 | `docs/semantics/checking-a-repository-wide-claim.md` | The record of the intended semantics of `checking-a-repository-wide-claim` |
@@ -159,7 +159,7 @@ The checks use the shared conformance runner `skills/scripts/conformance.sh`
 and Grove's core skills in `skills/looper`. Both are in this repository, so a
 check needs no checkout and no network.
 
-- `task check:doubt` checks the composition of `doubt-driven-development` with
+- `task check:doubt` checks the composition of `challenging-decisions-during-development` with
   Grove. `scripts/doubt-composition.sh` holds the skill's half of seven
   assertions that Grove's tests moved to this pack. Each assertion also reads
   one matching phrase from Grove's core skills in `skills/looper`. Then
@@ -188,12 +188,12 @@ it uses.
 
 | Skill | Tools |
 | --- | --- |
-| `coding-style-bash` | Bash, ShellCheck, shfmt and bats-core |
-| `coding-style-elixir` | Elixir and Mix, with `mix format`, Credo and Dialyzer |
-| `coding-style-python` | Python, uv, Ruff, pyright and pytest. mypy is acceptable in an existing project |
-| `coding-style-rust` | Rust and Cargo, with rustfmt and Clippy |
-| `coding-style-swift` | Swift and SwiftPM, with swift-format and SwiftLint |
-| `coding-style-typescript` | TypeScript, Biome and vitest. Node.js, pnpm or Bun as the project configures |
+| `applying-bash-coding-conventions` | Bash, ShellCheck, shfmt and bats-core |
+| `applying-elixir-coding-conventions` | Elixir and Mix, with `mix format`, Credo and Dialyzer |
+| `applying-python-coding-conventions` | Python, uv, Ruff, pyright and pytest. mypy is acceptable in an existing project |
+| `applying-rust-coding-conventions` | Rust and Cargo, with rustfmt and Clippy |
+| `applying-swift-coding-conventions` | Swift and SwiftPM, with swift-format and SwiftLint |
+| `applying-typescript-coding-conventions` | TypeScript, Biome and vitest. Node.js, pnpm or Bun as the project configures |
 | `using-codebase-memory` | `codebase-memory-mcp`. The skill names the version that its behaviour notes describe |
 | `maintaining-a-taskfile` | Task |
 | `checking-a-repository-wide-claim` | ripgrep, in its examples. Any search tool can do the checks |
@@ -254,7 +254,7 @@ Grove commit `f45c5a53796f2a5bf634fec340cb0d7aef63e184` removed Grove's copies
 of these files. Grove's core in `skills/looper` keeps that removal, so the
 aggregate check reads each engineering kind once.
 
-`grove-impl` and `doubt-driven-development` adapt passages of
+`grove-impl` and `challenging-decisions-during-development` adapt passages of
 [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), which
 uses the MIT licence. Each holds that licence text in its own `LICENSES/`.
 

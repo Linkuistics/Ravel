@@ -14,7 +14,7 @@ version: '3'
 # the alone run and the run of core check. The second command is the run of
 # core, which supplies all three general folders, this one included.
 #
-# The tasks check:tc-* check the craft skill technical-communication. They came
+# The tasks check:tc-* check the craft skill writing-in-controlled-english. They came
 # from Grove's scripts/check.sh. The root task check:pack-form checks the hooks
 # of the skill through Ravel.
 
@@ -32,16 +32,16 @@ tasks:
       - bash '{{.RUNNER}}'
 
   check:tc-checker:
-    desc: Run the self-test of the technical-communication checker
+    desc: Run the self-test of the writing-in-controlled-english checker
     cmds:
       # `-I` keeps the interpreter from importing anything out of the current
       # directory or the user's site.
-      - python3 -I '{{.ROOT_DIR}}/{{.PACK}}/craft/technical-communication/scripts/ste-lint.py' --selftest
+      - python3 -I '{{.ROOT_DIR}}/{{.PACK}}/craft/writing-in-controlled-english/scripts/ste-lint.py' --selftest
 
   check:tc-hook-lint:
     desc: Lint the hook guard tc-hook with ShellCheck
     cmds:
-      - shellcheck '{{.ROOT_DIR}}/{{.PACK}}/craft/technical-communication/scripts/tc-hook'
+      - shellcheck '{{.ROOT_DIR}}/{{.PACK}}/craft/writing-in-controlled-english/scripts/tc-hook'
 
   check:
     desc: Run every check of the pack
@@ -51,14 +51,14 @@ tasks:
       - task: check:conformance
 
   design:technical-communication:
-    desc: Serve the technical-communication design views at localhost (default port 8770)
+    desc: Serve the writing-in-controlled-english design views at localhost (default port 8770)
     vars:
       PORT: '{{.PORT | default "8770"}}'
     cmds:
       - python3 -m http.server {{.PORT}} --bind 127.0.0.1 --directory '{{.ROOT_DIR}}/docs/design/technical-communication'
 
   design:technical-communication:render:
-    desc: Export the technical-communication design views from their D2 sources
+    desc: Export the writing-in-controlled-english design views from their D2 sources
     dir: docs/design/technical-communication
     sources:
       - '*.d2'

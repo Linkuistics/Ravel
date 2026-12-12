@@ -84,7 +84,7 @@ class Grove < Formula
       an earlier Grove wrote.
 
       Hook adapters: Ravel delivers skills and installs no hook. Register the
-      always-on technical-communication hooks of this keg in each harness:
+      always-on writing-in-controlled-english hooks of this keg in each harness:
 
         # Claude Code, once:
         claude plugin marketplace add "$(brew --prefix)/opt/grove"
@@ -96,7 +96,7 @@ class Grove < Formula
         codex plugin marketplace add "$(brew --prefix)/opt/grove"
         codex plugin add technical-communication@writing-hooks
         # Pi, once:
-        ln -s "$(brew --prefix)/share/ravel/skills/communication/craft/technical-communication/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/
+        ln -s "$(brew --prefix)/share/ravel/skills/communication/craft/writing-in-controlled-english/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/
 
       After the two Codex commands, run codex once and choose "Trust all
       and continue" at its hook review. Codex runs no hook until you trust

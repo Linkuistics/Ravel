@@ -170,9 +170,9 @@ ships `review-design` and `integrate-review-design`. EngineeringSkills ships
 the `review-` and `integrate-review-` kinds of `prototype` and `impl`. The
 spine's `SKILL.md` lists only the spine's own family files.
 
-In ResearchSkills the file is the family skill `research-family`, for
+In ResearchSkills the file is the family skill `surveying-literature-and-prior-art`, for
 `research-a` and `research-b`. In WritingSkills it is the family skill
-`editorial-family`, for the four stages of the publishing pipeline.
+`coordinating-editorial-stages`, for the four stages of the publishing pipeline.
 
 Each member's [[Kind skill]] directs a load of its family's file **by name**, in
 its opening imperative. A directed load is not a selection. A spine family file
@@ -205,9 +205,10 @@ duplicated prose is the drift risk one level down from the one being removed.
 ### Family skill
 
 The skill that carries the [[Family reference file]] of a family whose kinds
-all ship in one external pack. Its name is `<family>-family`, such as
-`research-family` in ResearchSkills and `editorial-family` in WritingSkills. A
-family skill is not a kind, because its name has no `grove-` prefix.
+all ship in one external pack. Its name describes the shared activity.
+The research pair loads `surveying-literature-and-prior-art`. The editorial
+stages load `coordinating-editorial-stages`. Only a session kind takes the
+`grove-` prefix. The common skill keeps the name `grove`.
 `docs/specs/external-pack-contract.md`, "The family procedure", states its
 rules.
 
@@ -318,7 +319,7 @@ kind exists **iff** a skill of that name exists, so nothing enumerates them.
 family text.
 A **non-kind skill** is any other skill that a skill folder ships beside its
 kinds. Its directory has no `grove-` prefix, so it is never a kind. It serves
-work outside a session's lifecycle. An example is `visual-design-discussion`,
+work outside a session's lifecycle. An example is `discussing-designs-with-diagrams`,
 which the design pack ships beside `grove-design`, in `skills/design/`. It
 reads `grove-design`'s visual guide in place from outside Grove (the design
 pack's decision record
@@ -1234,7 +1235,7 @@ and the **grain rule** (an ADR records *one decision and its trade-off*, a spec
 describes *how an area works* and **cites** the ADRs in its area rather than
 restating them). Shape and the seam-recording rule: `spec-format.md` of the
 general skill `writing-specs`;
-what a seam *is*: the `codebase-design` skill.
+what a seam *is*: the `designing-code-structure-and-interfaces` skill.
 _Avoid_: "PRD" — grove names no product-requirements artifact. _Avoid_ a
 `## Decomposition` section inside a spec: that is brief material, dead when the
 grove finishes.

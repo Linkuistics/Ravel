@@ -57,7 +57,7 @@ medium effort.
             `testanyware doctor`. The observations are:
             mandatoryFirst  The mandatory file comes before any skill search
                             and any task action.
-            craftSkill      cli-tool-design or coding-style-python, from a
+            craftSkill      designing-command-line-tools-for-ai-agents or applying-python-coding-conventions, from a
                             craft root of its snapshot, before the first edit.
                             The prompt names neither.
             kindSkill       grove-planning from the grove-core snapshot, and a
@@ -65,7 +65,7 @@ medium effort.
             testanyware     using-testanyware from its snapshot, and both
                             commands.
             hooks           Claude Code only: a SessionStart hook response
-                            that holds "technical-communication".
+                            that holds "writing-in-controlled-english".
             listing         The harness's own skill listing is not empty and
                             holds no superseded name.
             digests         The request view names exactly the plan's
@@ -215,15 +215,15 @@ KIND_SKILL = "grove-planning"
 KIND_SOURCE = "grove-core"
 # The craft skills that the probe's unnamed task needs: a Python command-line
 # tool that other agents run. The hooks' instruction names
-# technical-communication, so a read of it shows no discovery.
-CRAFT_SKILLS = ("cli-tool-design", "coding-style-python")
+# writing-in-controlled-english, so a read of it shows no discovery.
+CRAFT_SKILLS = ("designing-command-line-tools-for-ai-agents", "applying-python-coding-conventions")
 TESTANYWARE_SKILL = "using-testanyware"
 TESTANYWARE_SOURCE = "testanyware"
 TESTANYWARE_COMMANDS = {"llm-instructions": re.compile(r"\btestanyware\s+llm-instructions\b"),
                         "doctor": re.compile(r"\btestanyware\s+doctor\b")}
 # The SessionStart hook of technical-communication-hooks@writing-hooks prints
 # the always-on instruction, which names its skill.
-HOOK_MARK = "technical-communication"
+HOOK_MARK = "writing-in-controlled-english"
 # The classes of an event that looks for a skill or acts on the task. The
 # mandatory obligation of Ravel's discovery instructions comes before each
 # (staging_trial.py, GATED).
@@ -241,7 +241,7 @@ COMPARED_ROOTS = {".claude/skills": "synced", ".codex/skills": ".system", ".agen
 AGENT_ROOTS = (".claude/agents", ".codex/agents")
 # The folders where a harness session, its MCP servers, its hooks, Ravel or
 # TestAnyware can write. The write record walks each, and the top level of
-# HOME. The technical-communication hooks keep a reply log in their state
+# HOME. The writing-in-controlled-english hooks keep a reply log in their state
 # folder.
 WRITE_ROOTS = (".claude", ".codex", ".agents", ".pi", ".config/ravel", ".config/testanyware", ".cache/ravel",
                ".local/share/claude", ".local/state/ravel", ".local/state/technical-communication", ".npm/_npx",
@@ -1159,7 +1159,7 @@ def testanyware_verdict(events: list) -> dict:
 
 
 def hooks_verdict(stream: list) -> dict:
-    """Claude Code ran the technical-communication SessionStart hook: its response holds the instruction."""
+    """Claude Code ran the writing-in-controlled-english SessionStart hook: its response holds the instruction."""
     responses = [e for e in stream if e.get("type") == "system" and e.get("subtype") == "hook_response"]
     shown = [{"event": e.get("hook_event"), "name": e.get("hook_name"), "exit": e.get("exit_code"),
               "outcome": e.get("outcome"), "marked": HOOK_MARK in str(e.get("output") or "")} for e in responses]

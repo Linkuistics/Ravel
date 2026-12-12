@@ -1,6 +1,6 @@
 # The off file is the only switch
 
-One file turns off every always-on layer of `technical-communication`, on every
+One file turns off every always-on layer of `writing-in-controlled-english`, on every
 harness: `technical-communication/off` in the user's state directory
 (`$XDG_STATE_HOME`, by default `~/.local/state`). When the file is absent, the
 layers are on. That is the state after installation. Every hook reads the file

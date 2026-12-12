@@ -2,7 +2,7 @@
 
 This guide is for an agent that discusses a design with a human through
 diagrams. A Grove `design` session reads it as a reference of its skill. Work
-outside Grove reaches it through the `visual-design-discussion` skill.
+outside Grove reaches it through the `discussing-designs-with-diagrams` skill.
 
 Use a highly visual document as the default working surface for design
 discussions. Lead with the diagram that makes the current question concrete.

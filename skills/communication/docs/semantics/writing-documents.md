@@ -65,7 +65,7 @@ session reaches the skill through directed loads. The common skill loads it
 when a session writes or reads a contract, or cuts a document's task. The
 general skill `communicating-clearly` loads it before the first text for a
 person, and the common skill loads that skill in every session.
-`editorial-family`, `grove-draft` and `grove-copy-edit` load it for the
+`coordinating-editorial-stages`, `grove-draft` and `grove-copy-edit` load it for the
 editorial stages.
 
 The editorial work has four stages, in order: drafting, copy-editing, the
@@ -278,7 +278,7 @@ notes. Two Grove operations of the moved rules stay in Grove's
   the document's `proof` for each declared reader checkpoint. The looper row
   `reader-checkpoint-leaf-follows-proof` pins it.
 
-The family skill `editorial-family` holds the rest of the editorial
+The family skill `coordinating-editorial-stages` holds the rest of the editorial
 operation. `draft` and `copy-edit` apply the rules marked for them, and
 `copy-edit` sends missing teaching back to `draft`.
 

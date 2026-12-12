@@ -750,7 +750,7 @@ five integrations, the two research halves — the family's text is one file, an
 each member's skill directs a load of the skill that holds it by name in its
 opening imperative. The file is in the spine, except where one external pack
 ships every kind of the family. The research halves ship in ResearchSkills, so
-their file is that pack's `research-family` skill
+their file is that pack's `surveying-literature-and-prior-art` skill
 ([`external-pack-contract`](external-pack-contract.md#rule-placement)). A
 directed load is not a selection. A skill that cites a skill from
 another plugin states what binds in its absence

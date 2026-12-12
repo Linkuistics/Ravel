@@ -9,7 +9,7 @@
 # manifest and every manifest that a run supplies.
 
 # The rules of the general skills `recording-decisions`, `writing-specs` and
-# `keeping-the-glossary`. They moved here from Grove's common skill. A row
+# `maintaining-the-glossary`. They moved here from Grove's common skill. A row
 # whose trigger is in `grove/SKILL.md` binds every kind, because the common
 # skill's register directs the load of the skill. A row whose trigger is in a
 # file of these skills binds each kind that reaches that file through a load.
@@ -29,9 +29,9 @@ spec-membership-test	writing-specs/spec-format.md	B	on(writing a spec) @ writing
 spec-set-is-current-state	writing-specs/spec-format.md	B+S	on(changing a spec) @ grove/SKILL.md	never append a superseding spec
 spec-synthesises-never-re-interviews	writing-specs/spec-format.md	B	on(writing a spec) @ writing-specs/spec-format.md	
 test-seams-agreed-and-recorded	writing-specs/spec-format.md	B	on(the increment covers tested code) @ writing-specs/spec-format.md	
-challenge-and-sharpen-terms	keeping-the-glossary/glossary-format.md	B	on(a term is used loosely) @ keeping-the-glossary/glossary-format.md	Propose a precise canonical term for a fuzzy one
-context-map-when-multiple	keeping-the-glossary/glossary-format.md	B	on(the repo has a context map) @ keeping-the-glossary/glossary-format.md	
-glossary-is-only-a-glossary	keeping-the-glossary/glossary-format.md	B	on(writing a glossary entry) @ keeping-the-glossary/glossary-format.md	
-glossary-is-the-forcing-function	keeping-the-glossary/glossary-format.md	B+S	on(a term is resolved) @ grove/SKILL.md	Never batch a session's terms for the end
-terms-are-context-specific	keeping-the-glossary/glossary-format.md	B	on(writing a glossary entry) @ keeping-the-glossary/glossary-format.md	
-spec-format-cites-codebase-design-with-fallback	writing-specs/spec-format.md	B	on(the increment covers tested code) @ writing-specs/spec-format.md	Without that skill, these three rules and the definition of a seam above bind as they stand
+challenge-and-sharpen-terms	maintaining-the-glossary/glossary-format.md	B	on(a term is used loosely) @ maintaining-the-glossary/glossary-format.md	Propose a precise canonical term for a fuzzy one
+context-map-when-multiple	maintaining-the-glossary/glossary-format.md	B	on(the repo has a context map) @ maintaining-the-glossary/glossary-format.md	
+glossary-is-only-a-glossary	maintaining-the-glossary/glossary-format.md	B	on(writing a glossary entry) @ maintaining-the-glossary/glossary-format.md	
+glossary-is-the-forcing-function	maintaining-the-glossary/glossary-format.md	B+S	on(a term is resolved) @ grove/SKILL.md	Never batch a session's terms for the end
+terms-are-context-specific	maintaining-the-glossary/glossary-format.md	B	on(writing a glossary entry) @ maintaining-the-glossary/glossary-format.md	
+spec-format-cites-designing-code-structure-and-interfaces-with-fallback	writing-specs/spec-format.md	B	on(the increment covers tested code) @ writing-specs/spec-format.md	Without that skill, these three rules and the definition of a seam above bind as they stand

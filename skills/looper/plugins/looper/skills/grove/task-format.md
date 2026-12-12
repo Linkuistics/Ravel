@@ -133,7 +133,7 @@ and it takes no `review-`/`integrate-review-` pair. The stages are also
 mandatory, not lazy: each of the four runs, and no stage waits to earn its
 place. A measurement settled which stages exist.
 
-The four share one family file, the family skill `editorial-family` of
+The four share one family file, the family skill `coordinating-editorial-stages` of
 WritingSkills. Each of their skills directs a load of that skill by name.
 
 `finish` is the leaf that the driver reserves for the complete finish cycle,

@@ -116,7 +116,7 @@ changes the namespace, and the qualified name then addresses nothing.
 
 **Bare skill name**:
 The name of a [[Skill]] without a plugin namespace, such as `grove` or
-`codebase-design`. Pack text writes "Load the `<name>` skill" for a directed
+`designing-code-structure-and-interfaces`. Pack text writes "Load the `<name>` skill" for a directed
 load and "the `<name>` skill" for a citation of a craft skill. Where a harness
 needs a namespace, the session uses the namespace under which the skill is
 actually installed.
@@ -166,7 +166,7 @@ _Avoid_: "when-to-use only" (that is upstream's rule, not this one).
 **`paths:` trigger**:
 A frontmatter glob list scoping a [[Skill]] to matching files — a **Claude Code
 plugin auto-activation extension beyond the Agent Skills spec**, whose only
-activation channel is the `description`. Carried by the `coding-style*` skills of
+activation channel is the `description`. Carried by the `applying-<language>-coding-conventions` skills of
 EngineeringSkills, and inert wherever they arrive as a Ravel skill directory.
 _Avoid_: assuming a `paths:`-triggered skill fires on a spec-only harness.
 
@@ -182,7 +182,7 @@ frontmatter, and they run in every session.
 **Always-on skill**:
 A [[Skill]] whose instruction reaches every session through a [[Harness entry]],
 not only when its `description` matches. It costs context on every turn, so one
-switch turns all of its always-on layers off. `technical-communication`, in the
+switch turns all of its always-on layers off. `writing-in-controlled-english`, in the
 `writing` plugin of WritingSkills, is the instance: its off file is the switch.
 _Avoid_: "hook-carrying skill", which names a skill whose frontmatter declares
 hooks that last only while the skill is active.
@@ -192,7 +192,7 @@ The thin file, one for each harness, that maps that harness's events onto an
 [[Always-on skill]]'s shared hook script. It is a plugin `hooks/hooks.json` for
 Claude Code, a hooks plugin for Codex and an extension file for Pi. It never changes
 shape, because Codex trusts a hash of each entry. Changes of behaviour go into
-the script. `technical-communication` has three: `hooks/hooks.json` of the Claude
+the script. `writing-in-controlled-english` has three: `hooks/hooks.json` of the Claude
 Code plugin `technical-communication-hooks`, `harnesses/codex/hooks.json` and
 `harnesses/pi/technical-communication.ts`. All three are in the skill directory in
 WritingSkills. Gemini CLI has none, so it gets the skill only.
@@ -266,7 +266,7 @@ The frontmatter key by which a [[Skill]] declares that its content names the
 author's own models, subscriptions, or machine configuration — so it is correct
 here and misleading for anyone else. Orthogonal to [[Harness eligibility]]. No
 installer reads it now, so it stays as metadata for the reader. No skill here carries it. In PersonalSkills,
-`machine-environment` carries it. In EngineeringSkills, `doubt-driven-development` carries it for
+`machine-environment` carries it. In EngineeringSkills, `challenging-decisions-during-development` carries it for
 `references/harness-spawns.md`.
 _Avoid_: overloading it onto a skill that merely needs a tool installed — a missing
 `codebase-memory-mcp` binary is a dependency, not a private
@@ -296,7 +296,7 @@ the grove context's, and its packaging is this one's.
 > description out of context entirely, so nothing but you typing `/guardrail`
 > can reach it — no *context load*, at the price of *cognitive load*: you have to
 > remember it exists.
-> **Dev:** And `coding-style-rust` is model-invoked *and* carries `paths:`?
+> **Dev:** And `applying-rust-coding-conventions` is model-invoked *and* carries `paths:`?
 > **Expert:** On Claude Code, yes — belt and braces. But `paths:` is a plugin
 > auto-activation extension the Agent Skills spec doesn't define, so on codex,
 > where Ravel delivers it from a directory, the description is the only trigger.

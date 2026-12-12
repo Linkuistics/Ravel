@@ -90,7 +90,7 @@ number states a wrong position. So a file name is
 `docs/adr/0007-event-sourced-write-model.md`.
 
 A multi-context repo is a repo with a root `CONTEXT-MAP.md`, a list of its
-glossaries. The `keeping-the-glossary` skill states that file. In such a repo,
+glossaries. The `maintaining-the-glossary` skill states that file. In such a repo,
 a split of the set is **conditional on the repo's shape**, not automatic:
 
 - **Split** the set when the contexts are *peers*, each with its own subtree as

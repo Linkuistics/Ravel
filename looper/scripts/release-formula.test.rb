@@ -78,7 +78,7 @@ caveats = formula.caveats.to_s
   "the Codex hooks marketplace" => 'codex plugin marketplace add "$(brew --prefix)/opt/grove"',
   "the Codex hooks plugin" => "codex plugin add technical-communication@writing-hooks",
   "the Codex hook review" => 'choose "Trust all',
-  "the Pi extension" => 'ln -s "$(brew --prefix)/share/ravel/skills/communication/craft/technical-communication/' \
+  "the Pi extension" => 'ln -s "$(brew --prefix)/share/ravel/skills/communication/craft/writing-in-controlled-english/' \
                         'harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/',
 }.each do |subject, text|
   raise "the caveats do not show #{subject}: #{text}" unless caveats.include?(text)

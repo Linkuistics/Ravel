@@ -54,12 +54,12 @@ cleanup or the application changed.
   rules bind each view that the session draws in its exchange with the human.
   `documents-and-figures-k186` added that load. It loads the three general
   skills of the process folder: `writing-specs` before it sketches the seams,
-  and `keeping-the-glossary` and `recording-decisions` from `interview.md`.
+  and `maintaining-the-glossary` and `recording-decisions` from `interview.md`.
   `process-skills-k187` added those loads, because the three format files
   that the skill named left the `grove` skill. Through the document contract,
   it also cites
   `document-contract-format.md` of the general skill `writing-documents`. `reader-test.md` cites the rules of a
-  correction run, which the `editorial-family` skill of the writing folder
+  correction run, which the `coordinating-editorial-stages` skill of the writing folder
   states.
 
 ## Changes that the owner approved
@@ -112,7 +112,7 @@ table explains it.
 | "grow the tree" | "add leaves to the task tree" | `interview.md`, the interview | Cleanup |
 | "the user" | "the human" | `interview.md`, the scenarios | Cleanup |
 | "Confirm that figures load" | "Check that figures load" | `reader-test.md`, before the read | Cleanup |
-| "the bounded correction rule", stated by "the document's editorial stages" | "the rules of a correction run", stated by the `editorial-family` skill | `reader-test.md`, after the read | Cleanup |
+| "the bounded correction rule", stated by "the document's editorial stages" | "the rules of a correction run", stated by the `coordinating-editorial-stages` skill | `reader-test.md`, after the read | Cleanup |
 | `grilling.md` | `interview.md` | The file of the full interview | Application |
 | "Grilling — the `requirements`-task interrogation procedure" | "The full interview of a `requirements` session" | Heading of `interview.md` | Application |
 | "a full grilling", "the full one-question-at-a-time procedure" and "a full interview" | "the full interview" | `SKILL.md` and `interview.md` | Application |
@@ -129,7 +129,7 @@ table explains it.
 | "a quoted passage does not establish a route" | "A passage that the reader quotes does not show the path that they took through the document" | `reader-test.md`, the record | Integration of the application |
 
 No skill states a rule by the name "bounded correction rule" now. The
-`editorial-family` skill states the rules of a correction run, which the
+`coordinating-editorial-stages` skill states the rules of a correction run, which the
 editorial stages load. The review `requirements-skills-k139` found that the
 new name grants no new correction allowance.
 
@@ -262,7 +262,7 @@ These rules bind only when the threshold is met.
   makes the human state the boundaries between concepts precisely.
 - What the interview writes follows the skill that owns each artifact. The
   session loads that skill before it writes the artifact.
-  `keeping-the-glossary` owns terms and the glossary. `recording-decisions`
+  `maintaining-the-glossary` owns terms and the glossary. `recording-decisions`
   owns a decision record and its place. `writing-specs` says where the
   agreement on seams is recorded.
 

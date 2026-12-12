@@ -191,7 +191,7 @@ That follows the minimal record. The context has no entry of its own.
 | `ADR-FORMAT.md` | `decision-record-format.md` | the file |
 | "ADR-FORMAT — when and where to record a decision" | "The decision record format — when and where to record a decision" | the title |
 | "grove's own rules for ADRs" | "the rules for decision records" | the opening |
-| "(`CONTEXT-FORMAT.md`)" | "The `keeping-the-glossary` skill states that file" | "Where ADRs live" |
+| "(`CONTEXT-FORMAT.md`)" | "The `maintaining-the-glossary` skill states that file" | "Where ADRs live" |
 | "A grove session reads only the ADRs that its brief chain cites", with a sentence on the brief chain | "A session reads only the ADRs that its task cites" | "The set is a minimum coherent set" |
 | "The artifacts hold the present … That is constraint 1 of `SKILL.md`, "Artifacts, not state"" | "The records hold the present, and the version control system holds the past" | "Edit in place" |
 | "in the briefs" | "in the notes that plan the work" | "Reconcile every citation" |

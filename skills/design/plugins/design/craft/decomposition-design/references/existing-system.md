@@ -60,10 +60,10 @@ exhaustion, return the evidence and the open question.
 The system contract extends to persisted formats, mixed versions, errors,
 timing and resource guarantees, workflows, commands, configuration, packaging,
 installers and operational recovery. A defect may have become a dependency.
-Apply `simplify-project`'s consumer and support-policy rule before any removal.
+Apply `simplifying-a-repository-while-preserving-its-contracts`'s consumer and support-policy rule before any removal.
 [S §6.2; ES §2.2]
 
-Extend `simplify-project`'s preservation ledger with a behaviour identity,
+Extend `simplifying-a-repository-while-preserving-its-contracts`'s preservation ledger with a behaviour identity,
 observation and scope, classification, contract owner and decision evidence,
 dependencies and open question:
 
@@ -119,7 +119,7 @@ every candidate; a missing mapping makes behaviour undetermined.
 | Rehearsal, staged exposure | Transition under exercised load and cohorts | Rare paths, full load, excluded users |
 
 These limits are **sourced recommendations** [ES §6.6, §8.4, §11.3]. Route a
-gap such as crash recovery or concurrent writes to `model-led-development`.
+gap such as crash recovery or concurrent writes to `choosing-design-checks-and-implementing-from-checked-models`.
 Read shadowing must isolate candidate effects. Place characterisation tests at
 an **inflection point**, a narrow interface through which the change's effects
 pass; effects that escape it through globals, I/O or timing stay uncovered
@@ -285,8 +285,8 @@ replacement reports do not show cheaper stateful whole-system transition.
 ## Who owns what
 
 This path supplies evidence and does not run a second replace-or-modify loop.
-`simplify-project` keeps the base ledger and cleanup mechanics; compatibility
+`simplifying-a-repository-while-preserving-its-contracts` keeps the base ledger and cleanup mechanics; compatibility
 work invoked through cleanup keeps that skill's separate ledger and change.
-`codebase-design` keeps local interface and seam reasoning;
-`model-led-development` chooses and scopes probes. None of these handoffs
+`designing-code-structure-and-interfaces` keeps local interface and seam reasoning;
+`choosing-design-checks-and-implementing-from-checked-models` chooses and scopes probes. None of these handoffs
 authorises implementation.

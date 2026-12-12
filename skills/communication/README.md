@@ -20,8 +20,8 @@ loads.
 | `clarity-review` | `grove-clarity-review` | Judges whether a person can read and understand one text, through a fresh subagent that reads only that text. It reports findings and changes nothing |
 
 The four kinds are the stages of a document's publishing pipeline. They are one
-family with one procedure. The family skill `editorial-family` holds that
-procedure. Each kind loads the `grove` skill and then the `editorial-family`
+family with one procedure. The family skill `coordinating-editorial-stages` holds that
+procedure. Each kind loads the `grove` skill and then the `coordinating-editorial-stages`
 skill. The family skill is not a kind, because its name has no `grove-` prefix.
 
 `clarity-review` is not a stage of that pipeline, and it belongs to no family.
@@ -36,7 +36,7 @@ text must say, and its commit holds the report.
 
 | Skill | Purpose |
 | --- | --- |
-| `technical-communication` | Controlled-English writing rules, modelled on ASD-STE100, for all natural language that a model writes. Its always-on layers put the rules in front of the model in each session |
+| `writing-in-controlled-english` | Controlled-English writing rules, modelled on ASD-STE100, for all natural language that a model writes. Its always-on layers put the rules in front of the model in each session |
 | `writing-code-walkthroughs` | Concept-ordered, source-exact code walkthroughs for Markdown books and subsystem guides |
 | `writing-documents` | The document contract, the rules that teach a document's reader, the house style and dated facts about documentation tools. A general skill |
 | `drawing-figures` | The figure format: what a diagram, a chart or a sketch promises its reader. A general skill |
@@ -50,7 +50,7 @@ and Grove's skills load it by name. The record
 `docs/adr/skills-are-layered-by-subject.md` at the repository root states the
 rule.
 
-`technical-communication` holds more than its rules. Its directory also holds
+`writing-in-controlled-english` holds more than its rules. Its directory also holds
 these parts:
 
 - `always-on/`: the instruction and the reminder that the hooks send.
@@ -63,7 +63,7 @@ matter.
 
 ## Hooks
 
-The always-on layers of `technical-communication` run as hooks. A hook is a
+The always-on layers of `writing-in-controlled-english` run as hooks. A hook is a
 command that runs at an event of the session, such as its start. The skill
 declares one handler for each of the seven events of Ravel's skill form, in the
 front matter of its `SKILL.md`. Each handler is `run: [scripts/tc-hook]`.
@@ -101,8 +101,8 @@ corpus review of the Ravel repository wrote those.
 
 | Path | What it is |
 | --- | --- |
-| `docs/specs/technical-communication.md` | The specification of `technical-communication` |
-| `docs/technical-communication.md` | The user guide of `technical-communication` |
+| `docs/specs/technical-communication.md` | The specification of `writing-in-controlled-english` |
+| `docs/technical-communication.md` | The user guide of `writing-in-controlled-english` |
 | `docs/design/technical-communication/` | The design views of the specification. `task design:technical-communication` serves them |
 | `docs/adr/the-off-file-is-the-only-switch.md` | The decision that one off file turns off every always-on layer |
 | `docs/adr/documents-and-questions-are-gated-replies-are-measured-and-sent-back.md` | The decision on the four hooks: the document gate, the question check, the log of each text and the blocked stop |
@@ -111,7 +111,7 @@ corpus review of the Ravel repository wrote those.
 | `docs/technical-communication-publication-review.md` | The check of the skill's text against the notice of the standard |
 | `docs/research/harness-hooks-a.md` | The survey of what each harness allows for hooks |
 | `docs/research/skill-findings-a.md` | The findings on the TestAnyware, superpowers and Quint skills, read against the rules of the corpus review and kept for a later stage |
-| `docs/semantics/technical-communication.md` | The record of the intended semantics of `technical-communication`: what it makes an agent do, not do and be free to do |
+| `docs/semantics/writing-in-controlled-english.md` | The record of the intended semantics of `writing-in-controlled-english`: what it makes an agent do, not do and be free to do |
 | `docs/semantics/proposals.md` | The substantive changes to the writing skills that the corpus review proposes, for the owner to decide |
 | `docs/clarity-reviewer.md` | The maintainers' document of the `clarity-review` kind. It holds the sources of the reader instructions, their map to the checks and the evidence of the corpus review |
 | `docs/evaluations/writing-code-walkthroughs/` | The behavioural evaluations of `writing-code-walkthroughs` and their evidence |
@@ -176,7 +176,7 @@ The subagent of the kind runs on the harness and model of its session.
 ### Hooks
 
 Ravel runs the hooks, and you register nothing in a harness. Apply
-`communication:technical-communication` in the Lua configuration, and route each
+`communication:writing-in-controlled-english` in the Lua configuration, and route each
 kind that applies it to Claude Code or Codex. An earlier Grove asked you to
 register a hooks plugin in each harness. The
 [user guide](docs/technical-communication.md#install) gives the commands that
@@ -209,7 +209,7 @@ Both are in this repository, so a check needs no checkout and no network.
   in `skills/` and the general skills in `craft/`. The run of core supplies
   the communication, process and engineering folders.
 
-The two `check:tc-*` tasks are the checks of `technical-communication`. They
+The two `check:tc-*` tasks are the checks of `writing-in-controlled-english`. They
 came from Grove's `scripts/check.sh` and need no Grove checkout.
 
 The root task `check:pack-form` of the Ravel repository checks the hooks. It
@@ -231,10 +231,10 @@ reads each editorial skill and each moved rule once.
 
 | Skill or check | Tools |
 | --- | --- |
-| `technical-communication` | `python3`, version 3.9 or later, for the checker and the hook core. A POSIX `/bin/sh` for the hook guard `tc-hook` |
+| `writing-in-controlled-english` | `python3`, version 3.9 or later, for the checker and the hook core. A POSIX `/bin/sh` for the hook guard `tc-hook` |
 | `writing-code-walkthroughs` | None |
 | `writing-documents`, `drawing-figures`, `communicating-clearly` and `asking-a-person-to-decide` | None |
-| The hooks | `python3` and `/bin/sh`, as for `technical-communication`. Ravel runs `scripts/tc-hook` as a program |
+| The hooks | `python3` and `/bin/sh`, as for `writing-in-controlled-english`. Ravel runs `scripts/tc-hook` as a program |
 | `task check` | Bash, Git, Task, Python 3 and ShellCheck |
 | `task design:technical-communication:render` | D2 |
 
@@ -269,7 +269,7 @@ The editorial skills come from Grove commit
 - `plugins/grove/skills/grove-art/`
 - `plugins/grove/skills/grove-proof/`
 - `plugins/grove/skills/grove/references/editorial.md`, which is now
-  `editorial-family/SKILL.md`
+  `plugins/communication/skills/coordinating-editorial-stages/SKILL.md`
 
 The craft skills and their documents come from Grove commit
 `31ec9117c9dacfe993e80313addd432f2930d679`, at these paths:
@@ -357,7 +357,7 @@ declares the hooks, and the hook core reads Ravel's hook object.
 The dated records keep their bytes. They are the publication review, the
 harness survey and the evaluation records.
 
-`technical-communication` vendors the checker of
+`writing-in-controlled-english` vendors the checker of
 [danyuchn/asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill),
 which uses the MIT licence. Its own `LICENSES/` holds that licence text. The
 editorial skills adapt no passage of a third party.

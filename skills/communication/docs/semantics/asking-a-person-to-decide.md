@@ -140,9 +140,9 @@ the rule.
 | the example "the review of the loop part (`spine-loop-k166`)", not "k166 found" | the example "the review of the start-up code (`PROJ-166`)", not "PROJ-166 found" | A general skill names no Grove task, by the record on layers |
 
 The skill also names the writing rules' file on decision requests by its
-path, `../technical-communication/references/decision-requests.md`. A path,
+path, `../writing-in-controlled-english/references/decision-requests.md`. A path,
 and not a directed load, keeps the switch of the writing rules in force. A
-load of `technical-communication` would apply its rules when a person has
+load of `writing-in-controlled-english` would apply its rules when a person has
 turned them off.
 
 ## What stays in Grove

@@ -16,7 +16,7 @@ a list of kinds, and no assertion counts them.
 
 Prose here describes the current set. Machinery holds no such set.
 
-The separate [`configure-grove`](plugins/looper/skills/configure-grove/SKILL.md) operator skill
+The separate [`configuring-grove-session-launches`](plugins/looper/skills/configuring-grove-session-launches/SKILL.md) operator skill
 maintains the owner's Ravel policy, its settings and a checkout's
 choice file. Its name
 does not use the `grove-<kind>` prefix because it is not a lifecycle task kind.
@@ -37,8 +37,8 @@ load of the skill that holds it, by name. The family's packs decide where that
 file is:
 
 - When one external pack ships every kind of the family, the file is that
-  pack's family skill. The research pair's file is the `research-family` skill
-  of ResearchSkills. The four editorial stages' file is the `editorial-family`
+  pack's family skill. The research pair's file is the `surveying-literature-and-prior-art` skill
+  of ResearchSkills. The four editorial stages' file is the `coordinating-editorial-stages`
   skill of WritingSkills.
 - Otherwise the file is in the spine's `references/`. That covers a family that
   core ships alone. It also covers a family whose kinds ship in several packs,
@@ -226,7 +226,7 @@ holds the wording.
 
 The skill text follows the same rule as the prompt. A skill names every other
 skill by its bare name. It writes "Load the `grove` skill" for a directed load,
-and "the `codebase-design` skill" for a citation of a craft skill. It writes no
+and "the `designing-code-structure-and-interfaces` skill" for a citation of a craft skill. It writes no
 plugin-qualified name, as rule 2 of "References between skills" in
 [the external pack contract](../../looper/docs/specs/external-pack-contract.md)
 requires. A later pack move changes the plugin of a skill, and a qualified name

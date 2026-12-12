@@ -25,7 +25,7 @@ skill, as `references/review.md` and `references/integrate-review.md`. Each of t
 kinds loads the `grove` skill and then reads its family file there.
 
 The ADR, spec and glossary formats are in the general skills of the process
-folder: `recording-decisions`, `writing-specs` and `keeping-the-glossary`.
+folder: `recording-decisions`, `writing-specs` and `maintaining-the-glossary`.
 `grove-requirements` and its interview procedure load each skill before the
 artifact that it governs. The aggregate run with core supplies the process
 folder.

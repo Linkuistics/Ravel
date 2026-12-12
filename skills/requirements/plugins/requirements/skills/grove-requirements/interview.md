@@ -8,7 +8,7 @@
      interview text speaks to the agent about the human, in Grove's voice. -->
 <!-- Upstream also carried sections on the glossary, on the placement of ADRs
      and on test seams. Each of those rules is stated once, elsewhere: the
-     glossary rules in the keeping-the-glossary skill, the placement of ADRs in
+     glossary rules in the maintaining-the-glossary skill, the placement of ADRs in
      the recording-decisions skill, the timing of the seam check in this
      skill's SKILL.md, and what a seam is and where the agreement is recorded
      in the writing-specs skill. This file points to them and does not restate
@@ -56,7 +56,7 @@ artifact, and a session loads that skill before it writes the artifact. Each
 is a general skill, except this skill's own `SKILL.md`:
 
 - How to resolve a term, challenge a term that conflicts with the glossary and
-  sharpen a fuzzy term: load the `keeping-the-glossary` skill.
+  sharpen a fuzzy term: load the `maintaining-the-glossary` skill.
 - When to offer a decision record (an ADR), and where records live in a
   repository with one domain context or several: load the
   `recording-decisions` skill.

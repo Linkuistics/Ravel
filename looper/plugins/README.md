@@ -42,7 +42,7 @@ shipped skill set.
 Grove skills declare `harnesses: [any]`. The key stays as metadata, and no
 installer reads it.
 
-The `configure-grove` operator skill installs, inspects and edits the owner's
+The `configuring-grove-session-launches` operator skill installs, inspects and edits the owner's
 Ravel policy, which selects the harness, model and effort for each
 session kind, with its owner settings and per-checkout choice file. It is
 available without a task tree and is not a lifecycle kind.
@@ -84,14 +84,14 @@ The plugin `design` also holds four craft skills in its `craft/` root:
 
 | Skill | Loads when | Notes |
 |-------|-----------|-------|
-| `cli-tool-design` | by description | checklist in `SKILL.md`, audit detail in `references/` |
-| `codebase-design` | by description | deep modules, structural simplicity and testable seams by Ousterhout, Hickey and Feathers. Its worked examples are in `references/` |
+| `designing-command-line-tools-for-ai-agents` | by description | checklist in `SKILL.md`, audit detail in `references/` |
+| `designing-code-structure-and-interfaces` | by description | deep modules, structural simplicity and testable seams by Ousterhout, Hickey and Feathers. Its worked examples are in `references/` |
 | `decomposition-design` | by description | runs a bounded redesign campaign that changes the decisions that keep a system's parts from being understood, changed or checked separately. No trial has tested it yet |
-| `model-led-development` | by description | routes a specification question to the instrument that answers it, then lets the checked model lead the implementation. The routing table and the log format are in `references/` |
+| `choosing-design-checks-and-implementing-from-checked-models` | by description | routes a specification question to the instrument that answers it, then lets the checked model lead the implementation. The routing table and the log format are in `references/` |
 
 The ADR and spec formats are in the process folder, as
 `decision-record-format.md` of `recording-decisions` and `spec-format.md` of
-`writing-specs`. `codebase-design` deepens the spec format, and the format
+`writing-specs`. `designing-code-structure-and-interfaces` deepens the spec format, and the format
 binds without it. `recording-decisions` also holds the content of
 `decision-records`, which this table listed until the two skills merged.
 
@@ -122,20 +122,20 @@ The plugin `engineering` also holds nine craft skills in its `craft/` root:
 
 | Skill | Loads when | Notes |
 |-------|-----------|-------|
-| `coding-style-rust` | `*.rs` | |
-| `coding-style-python` | `*.py` | |
-| `coding-style-elixir` | `*.ex`, `*.exs` | |
-| `coding-style-bash` | `*.sh`, `*.bash` | |
-| `coding-style-swift` | `*.swift` | |
-| `coding-style-typescript` | `*.ts`, `*.tsx` | |
-| `doubt-driven-development` | by description | in-flight adversarial verification. A fresh-context reviewer tries to disprove a non-trivial decision before it stands |
-| `simplify-project` | by description | contract-preserving repository simplification. It consolidates current-state documents, removes proven-dead artifacts and reconciles every consumer |
+| `applying-rust-coding-conventions` | `*.rs` | |
+| `applying-python-coding-conventions` | `*.py` | |
+| `applying-elixir-coding-conventions` | `*.ex`, `*.exs` | |
+| `applying-bash-coding-conventions` | `*.sh`, `*.bash` | |
+| `applying-swift-coding-conventions` | `*.swift` | |
+| `applying-typescript-coding-conventions` | `*.ts`, `*.tsx` | |
+| `challenging-decisions-during-development` | by description | in-flight adversarial verification. A fresh-context reviewer tries to disprove a non-trivial decision before it stands |
+| `simplifying-a-repository-while-preserving-its-contracts` | by description | contract-preserving repository simplification. It consolidates current-state documents, removes proven-dead artifacts and reconciles every consumer |
 | `using-codebase-memory` | by description | queries a codebase knowledge graph from any shell through the `codebase-memory-mcp` command line. The silent failure modes are in `references/` |
 
 The six language skills are the whole of the coding-standard coverage. No
 language-neutral coding skill exists. A language without a skill here, such as
 Go, Java or C, therefore triggers no coding standard, and no test-first rule.
-A new language needs a new skill. The design rules in `codebase-design` apply
+A new language needs a new skill. The design rules in `designing-code-structure-and-interfaces` apply
 to every language, and the `design` plugin of DesignSkills ships that skill.
 
 In Claude Code, the `paths:` frontmatter loads each language skill by file
@@ -149,7 +149,7 @@ Grove's pack record names the source directory `plugins/engineering` and one
 EngineeringSkills commit. Grove's `task check:packs` checks that commit alone
 and with this tree's core. Conformance reads only `skills/`. The pack's own
 `task check` checks the craft skills, and its doubt check compares
-`doubt-driven-development` with Grove's text. Grove's formula installs the
+`challenging-decisions-during-development` with Grove's text. Grove's formula installs the
 source directory as `engineering`.
 
 <!-- tc: pending because the conversion has not reached this part of the document -->
@@ -161,7 +161,7 @@ source directory as `engineering`.
 The research kinds `research-a`, `research-b` and `combine-research` ship in
 their own repository,
 [ResearchSkills](https://github.com/Linkuistics/ResearchSkills). Its plugin
-`research` also holds the `research-family` skill, the procedure that the two
+`research` also holds the `surveying-literature-and-prior-art` skill, the procedure that the two
 survey halves share. This repository holds no copy of those skills.
 
 Grove's pack record names the source directory `plugins/research` and one
@@ -177,23 +177,23 @@ folder [`skills/communication`](../../skills/communication/README.md). Until 9 D
 2026, that folder was `skills/writing`, and before the first
 merge stage it was the repository
 [WritingSkills](https://github.com/Linkuistics/WritingSkills). Its plugin
-`communication` also holds the `editorial-family` skill, the procedure that
+`communication` also holds the `coordinating-editorial-stages` skill, the procedure that
 the four stages share.
 
 The plugin `communication` also holds two craft skills in its `craft/` root:
 
 | Skill | Loads when | Notes |
 |-------|-----------|-------|
-| `technical-communication` | always on, and by description | the model writes replies, documents and prompts in controlled English modelled on ASD-STE100. Hooks put it in front of every session on Claude Code, Codex and Pi, and one off file turns them off |
+| `writing-in-controlled-english` | always on, and by description | the model writes replies, documents and prompts in controlled English modelled on ASD-STE100. Hooks put it in front of every session on Claude Code, Codex and Pi, and one off file turns them off |
 | `writing-code-walkthroughs` | by description | concept-ordered, source-exact code walkthroughs for Markdown books and subsystem guides |
 
-One skill is **always on**: `technical-communication`. A harness entry gives
+One skill is **always on**: `writing-in-controlled-english`. A harness entry gives
 its instruction to every session, so it costs context on every turn. One off
 file therefore turns all of its layers off.
 
 Ravel delivers the skill, but it installs no hook. Grove's keg therefore holds
 the marketplace file `writing-hooks` for Claude Code and for Codex. Each file
-names the skill directory `craft/technical-communication` of the keg's
+names the skill directory `craft/writing-in-controlled-english` of the keg's
 `communication` source as its plugin root. On Claude Code, the plugin is
 `technical-communication-hooks@writing-hooks`. On Codex, it is
 `technical-communication@writing-hooks`, and the human trusts its hooks after

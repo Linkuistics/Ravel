@@ -208,7 +208,7 @@ document's `proof` by the session that cuts the document's leaf.** That
 session cuts one `requirements` leaf for each declared checkpoint. It places
 each of those leaves so that the read runs when the document's `proof` is
 done. The checkpoint leaves do not change how the editorial stages arrive. The
-family skill `editorial-family` creates `draft` first, and each stage cuts the
+family skill `coordinating-editorial-stages` creates `draft` first, and each stage cuts the
 next stage as its last act.
 
 The checkpoint runs outside the four editorial stages, and it creates no new

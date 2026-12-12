@@ -53,7 +53,7 @@ and "Grove" for the method and its programs.
 The design pack's vocabulary serves skills in several folders. The
 decomposition method shares it with the design, modelling, simplification and
 Grove skills. The Looper's glossary defines **Non-kind skill**, and the design
-pack's `visual-design-discussion` is one.
+pack's `discussing-designs-with-diagrams` is one.
 
 No other components share terms yet. The decision record
 [`the-product-components-are-peers`](./docs/adr/the-product-components-are-peers.md)

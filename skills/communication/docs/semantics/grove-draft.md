@@ -8,7 +8,7 @@ would make the record false is substantive, and the owner decides it.
 
 The record describes the skill after the cleanup of `editorial-skills-k77`,
 and after the application `writing-changes-k79` of the proposals that the
-owner approved. The record `editorial-family.md` holds the procedure that the
+owner approved. The record `coordinating-editorial-stages.md` holds the procedure that the
 four stages share.
 
 ## Sources
@@ -24,7 +24,7 @@ four stages share.
   renamed the file, and it changed no byte. Then `editorial-skills-k77`
   converted the text by the writing rules, in its own commit.
 - **Dependencies.** The skill loads the `grove` skill, then the
-  `editorial-family` skill and then the general skill `writing-documents`.
+  `coordinating-editorial-stages` skill and then the general skill `writing-documents`.
   It cites the format of a document contract, `document-contract-format.md`,
   and the teaching rules, `references/teaching-the-reader.md`. Both are files
   of `writing-documents`. `documents-and-figures-k186` moved them out of the
@@ -39,7 +39,7 @@ structure brief, until the final validation passes. A session applies it when
 a Grove mandate names it, or when it runs a `draft` session in a Grove working
 tree. The session runs without a human.
 
-The session loads the `grove` skill, the `editorial-family` skill and the
+The session loads the `grove` skill, the `coordinating-editorial-stages` skill and the
 `writing-documents` skill, in that order. It uses the bare skill names, or the namespace under which each skill is
 actually installed. If it cannot find or read one of them, it follows the
 rule of its launch prompt for a missing kind skill.
@@ -129,7 +129,7 @@ The session reads these parts of the document's contract:
 ### Last act
 
 The session cuts the `copy-edit` leaf with `leaf-add`, under the rule of the
-`editorial-family` skill. When a correction run already queued `copy-edit`,
+`coordinating-editorial-stages` skill. When a correction run already queued `copy-edit`,
 the session cuts nothing.
 
 ## What the skill forbids
@@ -161,7 +161,7 @@ proves nothing.
 
 ## Open points
 
-None beyond the shared points of `editorial-family.md`.
+None beyond the shared points of `coordinating-editorial-stages.md`.
 
 ## Pinned wording
 

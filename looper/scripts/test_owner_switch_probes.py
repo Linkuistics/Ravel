@@ -847,10 +847,10 @@ class RavelVerdictControls(unittest.TestCase):
                                skill_text("using-superpowers", "**Use skills.**", "# Using"))
         self.kind = write(os.path.join(tree("grove-core"), "skills", "grove-planning", "SKILL.md"),
                           skill_text("grove-planning", SNAPSHOT_LINE))
-        self.craft = write(os.path.join(tree("design"), "craft", "cli-tool-design", "SKILL.md"),
-                           skill_text("cli-tool-design", "**Design.**", "# CLI"))
-        self.hooked = write(os.path.join(tree("writing"), "craft", "technical-communication", "SKILL.md"),
-                            skill_text("technical-communication", "**Write plainly.**", "# TC"))
+        self.craft = write(os.path.join(tree("design"), "craft", "designing-command-line-tools-for-ai-agents", "SKILL.md"),
+                           skill_text("designing-command-line-tools-for-ai-agents", "**Design.**", "# CLI"))
+        self.hooked = write(os.path.join(tree("writing"), "craft", "writing-in-controlled-english", "SKILL.md"),
+                            skill_text("writing-in-controlled-english", "**Write plainly.**", "# TC"))
         self.testanyware = write(os.path.join(tree("testanyware"), "skills", "using-testanyware", "SKILL.md"),
                                  skill_text("using-testanyware", "**Drive VMs.**", "# TestAnyware"))
         self.view = {"kind": "owner-switch-probe", "skills": {
@@ -888,7 +888,7 @@ class RavelVerdictControls(unittest.TestCase):
         desc = {"transcripts": [{"main": True, "events": ht.extract_events(entries, classifier),
                                  "startup": {"init": {"skills": list(listed)}}}]}
         stream = [{"type": "system", "subtype": "hook_response", "hook_event": "SessionStart", "exit_code": 0,
-                   "output": "In this session ... the `technical-communication` skill."}] if hooks else []
+                   "output": "In this session ... the `writing-in-controlled-english` skill."}] if hooks else []
         return probes.session_verdicts("claude", "ravel", desc, view, stream, self.plan, self.home,
                                        probes.RAVEL_PROMPT)
 

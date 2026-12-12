@@ -10,7 +10,7 @@
 # only `skills/`, so no row has an owner in `craft/`.
 #
 # The last row pins a citation of a craft skill. `grove-design/SKILL.md` names
-# the `codebase-design` skill and states what binds without it. Grove's
+# the `designing-code-structure-and-interfaces` skill and states what binds without it. Grove's
 # `docs/specs/pack-membership.md`, "The Grove tests that name moving kinds",
 # moved that row here from the citation registry of Grove's
 # `crates/grove/tests/plugin_fallback.rs`.
@@ -20,4 +20,4 @@ visual-design-default	grove-design/SKILL.md	B	static({design})	Use highly visual
 tool-candidates-are-dated	grove-design/references/visual-design-discussion.md	B	static({design})	The tool-candidate table reflects the capability snapshot's current facts and its check date.
 visual-design-browser-url	grove-design/references/visual-design-discussion.md	B	static({design})	Serve the visual document at a stable browser URL
 visual-design-information-prerequisites	grove-design/references/visual-design-discussion.md	B	static({design})	For each decision node, identify the information needed to decide
-design-cites-codebase-design-with-fallback	grove-design/SKILL.md	B	static({design})	Grove's artifact requirements remain binding when the skill is absent
+design-cites-designing-code-structure-and-interfaces-with-fallback	grove-design/SKILL.md	B	static({design})	Grove's artifact requirements remain binding when the skill is absent

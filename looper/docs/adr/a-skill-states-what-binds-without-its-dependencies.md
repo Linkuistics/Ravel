@@ -57,8 +57,8 @@ The ADR when-to-write test is one such rule. It moves to the
 process folder, and each kind that writes decision records loads it there.
 
 A citation of a craft skill moves with the general rule that it supports. The
-citation of `technical-communication` moves with the section on human-facing
-communication. The citation of `codebase-design` moves with the three rules on
+citation of `writing-in-controlled-english` moves with the section on human-facing
+communication. The citation of `designing-code-structure-and-interfaces` moves with the three rules on
 test seams.
 
 The citation of `decision-records` moved with the format of
@@ -131,6 +131,6 @@ to core without a binding sentence therefore fails before it reaches a session.
 The registry covers core alone. Each pack pins its own citations as rows of its
 conformance manifest. The pack alone then checks that the owner states the
 binding sentence and that no other file of the pack states it. DesignSkills
-pins the citation of `codebase-design` in `grove-design/SKILL.md` this way. No
+pins the citation of `designing-code-structure-and-interfaces` in `grove-design/SKILL.md` this way. No
 sweep finds an unregistered citation in a pack. Reopen that gap when a pack
 adds a citation of a craft skill.

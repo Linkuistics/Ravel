@@ -197,7 +197,7 @@ record.
   A durable artifact is one that outlives the grove.
 - When a rule cites a craft skill, read what binds without it in
   `references/grove.md`. A craft skill is a skill outside Grove, such as
-  `codebase-design`.
+  `designing-code-structure-and-interfaces`.
 - When considering a decision record (ADR), load the `recording-decisions`
   skill and apply the test in its `decision-record-format.md`.
 - When changing a recorded decision, load the `recording-decisions` skill and
@@ -208,7 +208,7 @@ record.
   own records are in `references/grove.md`.
 - When changing a spec, load the `writing-specs` skill and keep its set
   current as its `spec-format.md` directs.
-- When the meaning of a term is settled, load the `keeping-the-glossary`
+- When the meaning of a term is settled, load the `maintaining-the-glossary`
   skill and record the term as its `glossary-format.md` directs.
 - When writing or reading a document contract, load the `writing-documents`
   skill and follow its `document-contract-format.md`. A document contract

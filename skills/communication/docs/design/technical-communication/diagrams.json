@@ -1,5 +1,5 @@
 {
-  "title": "technical-communication: design views",
+  "title": "writing-in-controlled-english: design views",
   "intro": "Agreed design for the always-on controlled-English skill; the spec docs/specs/technical-communication.md is the contract. Each graph view starts at the dark box whose label begins with \"Start here\"; numbered edge labels give the order of steps.",
   "groups": [
     {

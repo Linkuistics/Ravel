@@ -14,7 +14,7 @@ are the glossary, the decision records (ADRs, architecture decision records)
 and the specs. A general skill states the format of each record and where it lives.
 Load that skill at the moment that the line names:
 
-- When a term is resolved or used loosely, load the `keeping-the-glossary`
+- When a term is resolved or used loosely, load the `maintaining-the-glossary`
   skill.
 - When considering, writing or changing a decision record, load the
   `recording-decisions` skill.

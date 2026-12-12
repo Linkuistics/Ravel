@@ -2,7 +2,7 @@
 
 ## Goal
 
-Rewrite `configure-grove` for the release that ships the Lua configuration,
+Rewrite `configuring-grove-session-launches` for the release that ships the Lua configuration,
 as the owner decided in `looper-decisions-k100`, questions 15 and 16.
 
 ## Context
@@ -22,11 +22,11 @@ as the owner decided in `looper-decisions-k100`, questions 15 and 16.
   the paths that `pack-shipping-k12` settled.
 - The sentence on harness runs takes the owner's approved text, from the
   running log of `looper-decisions-k100`, question 15.
-- The record of intended semantics of `configure-grove` matches the skill.
+- The record of intended semantics of `configuring-grove-session-launches` matches the skill.
 - The folder's checks and the root `check` pass.
 - As its last act, the task cuts a `review-impl` of its changes.
 
 ## Notes
 
 - `provider-evidence-removal-k177` runs earlier, and it removes the provider
-  evidence from `configure-grove` too. This task starts from that text.
+  evidence from `configuring-grove-session-launches` too. This task starts from that text.

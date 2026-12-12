@@ -23,16 +23,16 @@ no improvement. [S §2.2, §2.8, §5]
 
 Use it when the work needs a succession of entanglement choices, a comparison
 of materially different designs, or a target and a migration design kept
-together. Use `codebase-design` directly when the boundary or change is already
+together. Use `designing-code-structure-and-interfaces` directly when the boundary or change is already
 chosen and its local workflow settles the task; size alone is not the trigger.
 If local work exposes a broader choice, bring it here. [process: Skill ownership]
 
 | Question | Owner |
 |---|---|
-| Per-interface depth, ownership, caller burden, seams | `codebase-design` |
-| Whether a formal or other discriminating probe earns its cost | `model-led-development` |
-| Base preservation ledger and contract-preserving cleanup | `simplify-project` |
-| Generic notation choice and meaning checks for a diagram | `grove-design` (inside Grove); outside Grove, `visual-design-discussion` (`design:visual-design-discussion`), and without it the textual contract in `references/views.md` |
+| Per-interface depth, ownership, caller burden, seams | `designing-code-structure-and-interfaces` |
+| Whether a formal or other discriminating probe earns its cost | `choosing-design-checks-and-implementing-from-checked-models` |
+| Base preservation ledger and contract-preserving cleanup | `simplifying-a-repository-while-preserving-its-contracts` |
+| Generic notation choice and meaning checks for a diagram | `grove-design` (inside Grove); outside Grove, `discussing-designs-with-diagrams` (`design:discussing-designs-with-diagrams`), and without it the textual contract in `references/views.md` |
 | Turning a supported design into independently useful work items | `grove-planning` (inside Grove) |
 
 This skill keeps campaign declaration, target selection, alternatives,
@@ -81,7 +81,7 @@ Read each reference when its condition holds, not before.
   `references/example-existing-system.md`. Each pairs a case with a
   contrasting one; compare the pair before copying either. They are replays,
   not evidence that the method works. For a single interface choice rather
-  than a campaign, `codebase-design`'s design examples are the closer case.
+  than a campaign, `designing-code-structure-and-interfaces`'s design examples are the closer case.
 
 ## What holds at every step
 

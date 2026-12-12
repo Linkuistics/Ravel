@@ -7,7 +7,7 @@
 # Three tab-separated columns: the rule, the file that held the wording, and
 # the retired wording. The wording must now appear in no shipped skill file.
 art-works-in-the-contracts-medium	grove-art/SKILL.md	Do not introduce a medium the contract does not name
-no-stage-is-skipped-on-judgement	editorial-family/SKILL.md	Do not skip a stage because you judge it will find nothing
+no-stage-is-skipped-on-judgement	coordinating-editorial-stages/SKILL.md	Do not skip a stage because you judge it will find nothing
 copy-edit-binds-the-teaching-rules	grove-copy-edit/SKILL.md	The rules in `references/execute.md` under *Teaching the reader* bind this sentence work
 draft-binds-the-teaching-rules	grove-draft/SKILL.md	The rules in `references/execute.md` under *Teaching the reader* bind this drafting
 contract-declared-by-path	writing-documents/document-contract-format.md	declares its contract by path from its leaf body or node brief

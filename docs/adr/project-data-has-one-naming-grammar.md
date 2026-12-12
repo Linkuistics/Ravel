@@ -27,7 +27,7 @@ matters less. The name still follows the grammar of chosen tokens above.
   all talk with a person, so it says what the skill is for.
 - A name that starts with "using" names the use of a tool. A skill that keeps
   a record takes a verb for that work, such as `recording-decisions`,
-  `writing-specs` and `keeping-the-glossary`.
+  `writing-specs` and `maintaining-the-glossary`.
 - The skill of each kind of session, `grove-<kind>`, and the common skill
   `grove` keep their names, because Grove finds them by name.
 
@@ -109,7 +109,7 @@ new skills give them:
 - `document-contract-format.md` of `writing-documents`
 - `decision-record-format.md` of `recording-decisions`
 - `spec-format.md` of `writing-specs`
-- `glossary-format.md` of `keeping-the-glossary`
+- `glossary-format.md` of `maintaining-the-glossary`
 
 The formats of a task file and a brief stay in the common skill as
 `task-format.md` and `brief-format.md`. Grove's code in
@@ -132,7 +132,7 @@ This record applies a general principle of design to Ravel's project data.
 When a system keeps data in files that people or other tools use directly,
 those files are an interface of the system. Other tools compose with them,
 reuse them and integrate through them. The principle "Treat stored files as an
-interface" in `codebase-design` states the general form. This record states
+interface" in `designing-code-structure-and-interfaces` states the general form. This record states
 Ravel's application: a short spec for each family of its files, and one
 grammar for the tokens that the project chooses.
 

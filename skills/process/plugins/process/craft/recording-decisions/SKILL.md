@@ -33,4 +33,4 @@ The file covers four subjects:
 - How the set stays the fewest records that explain the current design.
 
 The glossary that a repository with several contexts lists is in the
-`keeping-the-glossary` skill.
+`maintaining-the-glossary` skill.

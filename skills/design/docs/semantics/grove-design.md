@@ -3,7 +3,7 @@
 This record states what the skill `grove-design` makes an agent do, what it
 forbids the agent, and what it leaves the agent free to do. The agent is a
 session of Grove's `design` kind. Outside Grove, the agent is any session
-that reads the skill's visual design guide through `visual-design-discussion`.
+that reads the skill's visual design guide through `discussing-designs-with-diagrams`.
 A review compares each cleanup of the skill with this record. A change that
 would make the record false is substantive, and the owner decides it.
 
@@ -43,7 +43,7 @@ says what a session does with its visual document when no person takes part.
   the pack's.
 - **Dependencies.** The skill loads the `grove` skill, Grove's common skill in
   `skills/looper`. It loads the general skill `drawing-figures` of the
-  communication folder. It uses the craft skill `codebase-design` when that
+  communication folder. It uses the craft skill `designing-code-structure-and-interfaces` when that
   skill is available. The guide names `figure-format.md` of
   `drawing-figures`, and the toolchain reference of `writing-documents`.
 
@@ -62,7 +62,7 @@ skills of the communication and process folders.
 - The common skill sends a session to `recording-decisions` before it
   considers or changes a decision record. It sends it to `writing-specs` at an
   agreement point and before it changes a spec. It sends it to
-  `keeping-the-glossary` when the meaning of a term settles. `grove-design`
+  `maintaining-the-glossary` when the meaning of a term settles. `grove-design`
   names none of them. Its cleanup says only that the common skill sends the
   session to the rules for a spec and for a decision record.
 - `drawing-figures` sends a session to `writing-documents` before a renderer
@@ -80,7 +80,7 @@ A session applies the skill when a Grove mandate names it, or when it runs a
 says the same. It also says that the session takes settled requirements,
 delivers a spec, a set of decision records or both, and leads its discussions
 with diagrams. The guide applies also outside Grove, through the skill
-`visual-design-discussion`.
+`discussing-designs-with-diagrams`.
 
 ## What the skill makes the agent do
 
@@ -104,10 +104,10 @@ with diagrams. The guide applies also outside Grove, through the skill
 - A `design` session that finds itself cutting implementation leaves has
   moved into the job of a `planning` session. It **should** create a separate
   `planning` leaf instead. The force is "should", not "must".
-- When the skill `codebase-design` is available, the session uses it for
+- When the skill `designing-code-structure-and-interfaces` is available, the session uses it for
   software interfaces, state and test seams. It fits that skill's design
   evidence into the spec or the decision records.
-- Grove's artifact requirements stay binding when `codebase-design` is
+- Grove's artifact requirements stay binding when `designing-code-structure-and-interfaces` is
   absent.
 
 ### Lead the discussion with diagrams
@@ -329,7 +329,7 @@ These additions explain the existing text, and they add no rule:
 - An opening of each file. The guide's opening names its two kinds of reader.
 - The Grove terms of `SKILL.md`: a grove, a leaf, a kind and the common skill.
 - What a spec and a decision record are, and what a test seam is.
-- What the artifact requirements are when `codebase-design` is absent. They
+- What the artifact requirements are when `designing-code-structure-and-interfaces` is absent. They
   are the rules for a spec and for a decision record. The common skill sends
   the session to them.
 - The list of the guide's subjects in `SKILL.md` gained "How to check what
@@ -356,7 +356,7 @@ word:
 
 - `visual-design-default`: "Use highly visual documents as the default
   working surface for design discussions", in `SKILL.md`.
-- `design-cites-codebase-design-with-fallback`: "Grove's artifact
+- `design-cites-designing-code-structure-and-interfaces-with-fallback`: "Grove's artifact
   requirements remain binding when the skill is absent", in `SKILL.md`.
 - `tool-candidates-are-dated`: "The tool-candidate table reflects the
   capability snapshot's current facts and its check date.", in the guide.

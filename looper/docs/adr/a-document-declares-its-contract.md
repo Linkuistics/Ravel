@@ -16,7 +16,7 @@ by [skills are layered by subject](../../../docs/adr/skills-are-layered-by-subje
 Until the rule move of the corpus review, it was `DOCUMENT-CONTRACT-FORMAT.md`
 of the `grove` spine. Authoring sessions reach the file through one condition
 of the common skill's register, which directs the load of `writing-documents`.
-The four stages reach it through `editorial-family`, and each stage's own
+The four stages reach it through `coordinating-editorial-stages`, and each stage's own
 skill names the parts it reads.
 
 `draft`'s precondition keeps its three citable items, and each one grows.

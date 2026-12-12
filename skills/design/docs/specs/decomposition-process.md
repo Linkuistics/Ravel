@@ -308,7 +308,7 @@ under [campaign gaps](#campaign-gaps). A budget note is not acceptance.
 ### Apply within the declared boundary
 
 The designer revises the candidate design; when implementation is separately
-authorised, the implementer carries out the move. Use `codebase-design` for
+authorised, the implementer carries out the move. Use `designing-code-structure-and-interfaces` for
 per-interface reasoning. Choose an enabling move before extraction where the
 present ownership or representation prevents a separable boundary.
 [S §5.2, step 4][S5]
@@ -2197,7 +2197,7 @@ system can be built. [S §3.2, §5.5][S32]
 **New synthesis; the panel's effectiveness is a hypothesis**, adapted from
 [S §3.2][S32]. Use a non-author's replay of the fixed scenarios, including a
 failure and a challenge to the composition assumptions. Where coordination
-could defeat the decision, use `model-led-development` to select a focused
+could defeat the decision, use `choosing-design-checks-and-implementing-from-checked-models` to select a focused
 probe; a model is optional and its correspondence remains an obligation.
 The contract owner judges intention and approved trade-offs when those are in
 question. Structural tripwires can defeat a claim, never certify it.
@@ -2693,10 +2693,10 @@ budget exhaustion do not waive these obligations.
 
 An unavailable oracle or unresolved consumer prevents an unqualified
 preservation claim; the path returns the next discovery question. It owns the
-transition design and extends `simplify-project`'s preservation ledger with the
+transition design and extends `simplifying-a-repository-while-preserving-its-contracts`'s preservation ledger with the
 observation surface, protected reference, equivalence, approved exceptions and
 uncovered region. Those extensions are this reference's responsibility, not
-fields the existing ledger already supplies. When invoking `simplify-project`
+fields the existing ledger already supplies. When invoking `simplifying-a-repository-while-preserving-its-contracts`
 for cleanup, keep its separate ledger/change for compatibility work. An approved
 behaviour change can belong to the same campaign without being hidden in that
 cleanup change. Detailed discovery and migration mechanics belong to that
@@ -2720,7 +2720,7 @@ that the view states the intended composition, including failure.
 The view procedure owns decomposition-specific comparable frames, obligation
 overlays, drift and scenario replay. It references `grove-design` for the generic
 question-to-notation choice and meaning checks. Outside Grove, the design
-pack's non-kind `visual-design-discussion` skill is the entry to that guide,
+pack's non-kind `discussing-designs-with-diagrams` skill is the entry to that guide,
 read in place without the design kind's skill or bootstrap ([guide entry][guide-entry]);
 where it is not installed, the view reference's textual contract suffices
 outside a Grove campaign.
@@ -2803,7 +2803,7 @@ within the catalogue remains available.
 **New synthesis**, from [DI §15][DI15] and the existing corpus's division of
 responsibilities. Add one model-invoked **`decomposition-design`** skill to
 Linkuistics. It applies when creating or iterating a decomposition, or when
-entanglement prevents a requested change or separate check. Use `codebase-design`
+entanglement prevents a requested change or separate check. Use `designing-code-structure-and-interfaces`
 directly when the requested boundary/change is already selected and its local
 workflow can settle the task without choosing a succession of entanglements or
 coordinating a campaign's target and migration designs. Size alone is not the
@@ -2815,9 +2815,9 @@ trigger. If local work exposes that broader choice, hand it to this method.
 | Its existing-system reference | Discovery, preservation-evidence extensions and transition path; inputs to the loop's replacement comparison |
 | Its view reference | Decomposition comparison frames, obligation overlays, drift and replay; references generic notation/meaning guidance |
 | Its catalogue references | Selection procedure, entries, evidence, status and refinement |
-| `codebase-design` | Local six-step workflow, including alternatives, challenge and task stopping; interface depth, ownership, caller burden, real paths and seams |
-| `model-led-development` | Whether and how a formal or other discriminating probe earns its cost |
-| `simplify-project` | Preservation ledger and contract-preserving cleanup mechanics |
+| `designing-code-structure-and-interfaces` | Local six-step workflow, including alternatives, challenge and task stopping; interface depth, ownership, caller burden, real paths and seams |
+| `choosing-design-checks-and-implementing-from-checked-models` | Whether and how a formal or other discriminating probe earns its cost |
+| `simplifying-a-repository-while-preserving-its-contracts` | Preservation ledger and contract-preserving cleanup mechanics |
 | `grove-design` | Generic question/notation selection and meaning checks; design-session artifacts and visual discussion |
 | Grove pass series and review procedures | Session scheduling, repetition bounds, fresh review and lifecycle |
 | `grove-planning` | Independently useful working increments and task decomposition from the design |
@@ -2829,10 +2829,10 @@ skills to this owner when a redesign campaign is needed, retaining their local
 scope. In particular, “smallest coherent change” includes a justified bounded
 replacement; it is not an incremental-only policy.
 
-No local workflow moves out of `codebase-design`: within a campaign, its local
+No local workflow moves out of `designing-code-structure-and-interfaces`: within a campaign, its local
 alternatives and checks feed the campaign frame, whose owner alone decides
 continuation. No generic notation procedure moves out of `grove-design`.
-`simplify-project` retains cleanup and its ledger; the new reference owns the
+`simplifying-a-repository-while-preserving-its-contracts` retains cleanup and its ledger; the new reference owns the
 additional preservation evidence and broader transition design. Corpus integration
 must add these routing conditions and references, rather than duplicate the
 existing procedures or silently broaden cleanup to authorised behaviour change.
@@ -2844,7 +2844,7 @@ Rejected alternatives and reopen conditions:
   triggers invite conflicting loops. Reopen if trials show an independently
   useful invocation with its own inputs and output, routinely needed without
   a campaign, that references cannot serve.
-- **Put the loop into `codebase-design`.** That makes every local boundary check
+- **Put the loop into `designing-code-structure-and-interfaces`.** That makes every local boundary check
   pay for campaign control and buries next-target selection in per-step advice.
   Reopen if real use cannot distinguish the two triggers or repeatedly loads
   both without needing their separation.

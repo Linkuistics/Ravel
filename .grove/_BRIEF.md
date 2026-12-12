@@ -122,7 +122,7 @@ this order, and each increment leaves the product working.
     not use its result, and before the book and the release, which do.
 11. **Book and release** (`book`, `release`). The book follows its editorial
     pipeline, and the release ships migration notes. Before them,
-    `configure-grove-rewrite` brings `configure-grove` up to date with the
+    `configure-grove-rewrite` brings `configuring-grove-session-launches` up to date with the
     release.
 
 A node holds an increment whose leaves share a subgoal, a joint completion

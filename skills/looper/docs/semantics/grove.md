@@ -243,7 +243,7 @@ matters.
   adversarial review only when independent challenge is warranted again".
   The cleanup reads "only when" as a limit on the new review alone, and a
   sentence after it now says so. The skill's own `integrate-review.md` and
-  the skill `doubt-driven-development` state the same reading.
+  the skill `challenging-decisions-during-development` state the same reading.
 - **"Without sending an exit signal".** The cleanup reads it as "without
   either ending command of the launch prompt", so the force-stop command is
   also excluded. The earlier text named no ending command.
@@ -258,7 +258,7 @@ keep only the Grove parts below.
 
 - **Moved to `communicating-clearly` and `asking-a-person-to-decide`:** the
   section "Human-facing communication" of `SKILL.md`, with its citation of
-  `technical-communication`. The general part of "Handing a question back to
+  `writing-in-controlled-english`. The general part of "Handing a question back to
   a human" moved too, and so did the section "The exchange in a requirements
   or design session". `person-skills-k185` moved them. The common skill's section
   "Communicating with a person" now loads both skills in every session.
@@ -280,7 +280,7 @@ keep only the Grove parts below.
   moved file. Each now directs a load of the receiving skill.
   Since `process-skills-k187`, the lines on a decision record, a spec and a
   settled term load `recording-decisions`, `writing-specs` and
-  `keeping-the-glossary`.
+  `maintaining-the-glossary`.
 
 ### Names that changed
 
@@ -548,7 +548,7 @@ holds the notice. `retire.md` and `commit.md` adapt no upstream.
      upward. Name the
      node's handle in the commit message. Before the session promotes a
      decision or a term, it loads `recording-decisions` or
-     `keeping-the-glossary`.
+     `maintaining-the-glossary`.
 - **Reconcile the decision records at retirement.** The session loads
   `recording-decisions`, and its `decision-record-format.md` says how a set
   is reworked and how its citations are chased.
@@ -631,7 +631,7 @@ in three ways:
   in `process-skills-k187`. Each pointer now directs the load of its
   receiving skill. `recording-decisions` serves the bar of a record, the
   reason of a superseded path, a promoted decision and the reconciliation.
-  `keeping-the-glossary` serves a promoted term. The reconciliation at
+  `maintaining-the-glossary` serves a promoted term. The reconciliation at
   retirement is the row `reconcile-records-at-retire`, and it stays in
   `retire.md`.
 - **A load for questions for a person.** `decompose.md` gained the section
@@ -700,10 +700,10 @@ The format part covered five files. Three of them moved to three general
 skills of the process folder in `process-skills-k187`. `ADR-FORMAT.md` went
 to `recording-decisions` as `decision-record-format.md`. `SPEC-FORMAT.md`
 went to `writing-specs` as `spec-format.md`. `CONTEXT-FORMAT.md` went to
-`keeping-the-glossary` as `glossary-format.md`.
+`maintaining-the-glossary` as `glossary-format.md`.
 
 The records `skills/process/docs/semantics/recording-decisions.md`,
-`writing-specs.md` and `keeping-the-glossary.md` state their rules now. This
+`writing-specs.md` and `maintaining-the-glossary.md` state their rules now. This
 part keeps the
 readings and names that the cleanup settled for them, and it states the
 Grove parts that stayed.
@@ -717,7 +717,7 @@ A session reads `task-format.md` and `brief-format.md` when it cuts, names,
 reads or writes a leaf or a node. `references/decompose.md` and
 `references/retire.md` send it there.
 
-The common skill loads `keeping-the-glossary` when the meaning of a term is
+The common skill loads `maintaining-the-glossary` when the meaning of a term is
 settled. It loads `recording-decisions` when a session considers a decision
 record or changes a recorded decision. It loads `writing-specs` when an
 increment may be an agreement point, or when a session changes a spec. The
@@ -764,7 +764,7 @@ spec format.
   policy.
 - **Treat the editorial stages as mandatory producers.** Each stage repairs
   within its own charter, so no review pair follows it. All four run. They
-  share the family skill `editorial-family`.
+  share the family skill `coordinating-editorial-stages`.
 - **Keep `finish` for the driver.** The grow verbs refuse to create one.
   Retire, prune and decompose refuse it. `leaf-insert` may target it only to
   put work before teardown.
@@ -813,7 +813,7 @@ parts:
   lines of `SKILL.md` direct each load. `references/grove.md` repeats them for
   the durable records. `references/retire.md` and
   `references/integrate-review.md` load `recording-decisions`, and
-  `references/retire.md` loads `keeping-the-glossary` for a promoted term.
+  `references/retire.md` loads `maintaining-the-glossary` for a promoted term.
 - **Place a spec in Grove's flow of kinds.** `references/grove.md` states the
   flow from requirements to execution. A spec synthesises the running log of
   the `requirements` leaf before the `design` leaf. The design and the agreed
@@ -900,14 +900,14 @@ The design `core-rules-move-k94` and the decision records
   became general words. The citation of `decision-records` moved with the
   file.
 - **Moved to `writing-specs`:** `SPEC-FORMAT.md`, as `spec-format.md`, with
-  the three rules on test seams and the citation of `codebase-design`. Five
+  the three rules on test seams and the citation of `designing-code-structure-and-interfaces`. Five
   rows moved their trigger. "An unrelated future grove" became an unrelated
   future task. Grove keeps three halves in `references/grove.md`. They are
   the flow line from requirements to execution, and the design and the seams
   that no spec records. They are also the running log of the requirements
   leaf as the source of a spec. `spec-at-an-agreement-point` and `spec-set-is-current-state` keep
   their trigger in `SKILL.md`.
-- **Moved to `keeping-the-glossary`:** `CONTEXT-FORMAT.md`, as
+- **Moved to `maintaining-the-glossary`:** `CONTEXT-FORMAT.md`, as
   `glossary-format.md`. Four rows moved their trigger.
   `glossary-is-the-forcing-function` keeps its trigger in `SKILL.md`.
 - **Stays in `brief-format.md`:** the node brief that holds a text which is
@@ -1041,7 +1041,7 @@ The three files adapt no upstream.
   its own glossary. A node divides the process and carries a brief, not a
   glossary.
 - **Load the general skill of each durable record.** `references/grove.md`
-  loads `keeping-the-glossary` when a term is resolved or used loosely. It
+  loads `maintaining-the-glossary` when a term is resolved or used loosely. It
   loads `recording-decisions` when a session considers, writes or changes a
   decision record. It loads `writing-specs` at an agreement point, or when a
   session writes or changes a spec. Each skill states where its record lives.
@@ -1081,7 +1081,7 @@ The three files adapt no upstream.
   optional improvements from work that meets the threshold. It does not use
   polish to widen the producer's scope. It records adverse evidence and
   necessary safety findings, even when they prevent completion.
-- **Use `codebase-design` for design findings when it is available.** It
+- **Use `designing-code-structure-and-interfaces` for design findings when it is available.** It
   serves `review-design` findings about interfaces, state or test seams. The
   review still produces findings only.
 - **Triage each finding in an integration.** An integration kind normally runs
@@ -1184,7 +1184,7 @@ decision records supports one reading.
   `a-reader-checkpoint-is-a-requirements-leaf` says that the session that cuts
   the document's leaf also cuts the checkpoint leaf, placed after `proof`. The
   cleanup says both. The record does not make that session cut the editorial
-  stages. The `editorial-family` skill creates `draft` first, and each stage
+  stages. The `coordinating-editorial-stages` skill creates `draft` first, and each stage
   cuts the next stage as its last act. The cleanup had said that the session
   cuts every stage's leaf. The integration `spine-documents-k173` removed
   that claim, by the review `spine-documents-k172`.
@@ -1247,7 +1247,7 @@ changes of `references/grove.md` for the process skills.
   entries for `technical-communication`, `codebase-design` and
   `decision-records` left the list with their rules. Each citation that moved
   left the registry of `plugin_fallback.rs`. The citation of
-  `codebase-design` in `references/review.md` stays, with its own binding
+  `designing-code-structure-and-interfaces` in `references/review.md` stays, with its own binding
   sentence.
 - **Stay in Grove's core:** `references/review.md` and
   `references/integrate-review.md`. The node brief's map moves none of their

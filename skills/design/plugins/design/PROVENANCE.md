@@ -6,14 +6,14 @@ inside `SKILL.md` files without retaining the large point-in-time survey that
 originally discovered them.
 
 The sections below come from `plugins/linkuistics/PROVENANCE.md` in Grove. Each
-covers one craft skill of this pack. `cli-tool-design` had no section there and
+covers one craft skill of this pack. `designing-command-line-tools-for-ai-agents` had no section there and
 has none here. The section for `decision-records` moved to the provenance file
 of the process folder, when that skill merged into `recording-decisions`. The three kind skills are Grove's own text, and the repository's
 README names their source.
 
 ## Individual skills
 
-### `codebase-design`
+### `designing-code-structure-and-interfaces`
 
 The skill distinguishes Ousterhout's reduction of design complexity through
 interfaces and information hiding, Hickey's separation of independent concerns,
@@ -46,7 +46,7 @@ for its design-it-twice exercise. That inherited attribution is retained here.
 The exact upstream snapshot is **UNVERIFIED**. The revised skill cites Ousterhout
 for comparing designs and does not retain a required number of design agents.
 
-### `model-led-development`
+### `choosing-design-checks-and-implementing-from-checked-models`
 
 Original to Linkuistics, and unusual in this file for having **no external prior
 art at all**. Every rule in it is distilled from

@@ -148,12 +148,12 @@ not effort comparisons established by the published benchmarks.
 
 ## Configuration skill
 
-This section records the original configuration proposal. Current
-[configure-grove](../../../skills/looper/plugins/looper/skills/configure-grove/SKILL.md) works with
+This section records the original configuration proposal. The current skill
+[configuring-grove-session-launches](../../../skills/looper/plugins/looper/skills/configuring-grove-session-launches/SKILL.md) works with
 `~/.config/ravel/policy.ts`, settings and policy-read `.ravel-choice`; Grove
 ignores `.grove.kdl` and supports no `grove config` command.
 
-The new [configure-grove skill](../../../skills/looper/plugins/looper/skills/configure-grove/SKILL.md)
+The proposed `configure-grove` skill
 supports inspecting/recommending policy, applying authorized personal changes,
 and creating project deltas. It reads the task contracts, checks current model
 support and independent evidence, and validates resolved policy and provenance.

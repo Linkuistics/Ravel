@@ -11,7 +11,7 @@ general.
 |---|---|---|
 | `recording-decisions` | `ADR-FORMAT.md` | `decision-record-format.md` |
 | `writing-specs` | `SPEC-FORMAT.md` | `spec-format.md` |
-| `keeping-the-glossary` | `CONTEXT-FORMAT.md` | `glossary-format.md` |
+| `maintaining-the-glossary` | `CONTEXT-FORMAT.md` | `glossary-format.md` |
 
 Three files adapt upstream text under the MIT licence. Each keeps its
 provenance comment, and its skill keeps the licence notice in `LICENSES/`.
@@ -21,7 +21,7 @@ provenance comment, and its skill keeps the licence notice in `LICENSES/`.
   `writing-specs/LICENSES/openspec.LICENSE` holds the notice.
 - `glossary-format.md` adapts `mattpocock/skills` at commit `b8be62ff`, with
   further rules from commit `d574778f`. Its provenance comment names each
-  source file. `keeping-the-glossary/LICENSES/mattpocock-skills.LICENSE`
+  source file. `maintaining-the-glossary/LICENSES/mattpocock-skills.LICENSE`
   holds the notice.
 - `decision-record-format.md` adapts `mattpocock/skills` too, as the next
   section states.

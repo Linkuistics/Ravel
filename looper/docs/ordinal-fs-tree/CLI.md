@@ -35,7 +35,7 @@ route is real and needs no widening of the seam, and it produces a bad CLI:
   ask for, or try both and take the unique `Entry` — sound for a conforming
   domain, and one more thing to explain.
 - The help text can carry **no example**, because the library does not know what
-  a name looks like. `cli-tool-design`'s second item is examples, and a generic
+  a name looks like. `designing-command-line-tools-for-ai-agents`'s second item is examples, and a generic
   factory is structurally incapable of one.
 
 The alternative that produces good arguments is a command factory parameterised
@@ -378,7 +378,7 @@ those verbs are not idempotent.
 
 ### No `--json`, no `--limit`, no colour
 
-`cli-tool-design`'s applicability clause supplies the excuse for each, and each
+`designing-command-line-tools-for-ai-agents`'s applicability clause supplies the excuse for each, and each
 is named rather than skipped:
 
 - **No structured mode — excused by *audience*.** This is a demonstration binary
@@ -556,7 +556,7 @@ use `relabel`.
 
 ## Help text
 
-`cli-tool-design`'s structure, per verb: summary, description, synopsis, args,
+`designing-command-line-tools-for-ai-agents`'s structure, per verb: summary, description, synopsis, args,
 exit codes where non-obvious, **two or three real examples**, and a see-also.
 `grove-llm`'s habit of long doc comments on the clap types is what produces it,
 and the flat verb list is deliberate for the same reason grove gives — a single

@@ -13,7 +13,7 @@ loads.
 | `research-b` | `grove-research-b` | Writes a second survey of the same question, from the same task text |
 | `combine-research` | `grove-combine-research` | Merges everything that the two surveys cover into one document, and flags each disagreement |
 
-The `research-family` skill holds the procedure that `research-a` and
+The `surveying-literature-and-prior-art` skill holds the procedure that `research-a` and
 `research-b` share. It is not a kind. Each half loads it after Grove's `grove`
 skill.
 
@@ -37,7 +37,7 @@ proposed.
 
 | Path | What it is |
 | --- | --- |
-| `docs/semantics/research-family.md` | The record of the intended semantics of `research-family`: what it makes an agent do, not do and be free to do |
+| `docs/semantics/surveying-literature-and-prior-art.md` | The record of the intended semantics of `surveying-literature-and-prior-art`: what it makes an agent do, not do and be free to do |
 | `docs/semantics/grove-research-a.md` | The record of the intended semantics of `grove-research-a` |
 | `docs/semantics/grove-research-b.md` | The record of the intended semantics of `grove-research-b` |
 | `docs/semantics/grove-combine-research.md` | The record of the intended semantics of `grove-combine-research` |
@@ -112,7 +112,7 @@ at these paths:
 - `plugins/grove/skills/grove-research-b/`
 - `plugins/grove/skills/grove-combine-research/`
 - `plugins/grove/skills/grove/references/research.md`, which is now
-  `plugins/research/skills/research-family/SKILL.md`
+  `plugins/research/skills/surveying-literature-and-prior-art/SKILL.md`
 
 Grove keeps the full history of these files. This repository imports none of
 it. The move changed the opening paragraph of each kind skill and added the

@@ -44,7 +44,7 @@ that meets that threshold. Do not use polish to widen the scope of the producer.
 Record adverse evidence and necessary safety findings, even when they prevent
 completion.
 
-When the `codebase-design` skill is available, use it for `review-design`
+When the `designing-code-structure-and-interfaces` skill is available, use it for `review-design`
 findings about software interfaces, state or test seams. Apply its criteria to
 the inspected artifact. The review still produces findings only. Grove's
 procedure and artifact requirements bind when the skill is absent.

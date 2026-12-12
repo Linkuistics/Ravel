@@ -75,7 +75,7 @@ policy offers. [Launch policy](docs/USAGE.md#usage-launch-policy) has the rest.
 
 <!-- tc: on -->
 
-Grove's methodology cites the craft skill `codebase-design` for module design,
+Grove's methodology cites the craft skill `designing-code-structure-and-interfaces` for module design,
 structural simplicity and test seams. The skill ships in the `design` source
 of DesignSkills, which Grove's formula installs. The rules for decision
 records are in the general skill `recording-decisions` of the process folder.
@@ -122,12 +122,12 @@ Grove's formula installs six skill sources. Each is one Ravel source:
 
 | Source | Location | Content |
 | --- | --- | --- |
-| `grove-core` | The Ravel repository, [`skills/looper`](../skills/looper/README.md) | Grove's methodology: the spine, the kinds of core and `configure-grove` |
+| `grove-core` | The Ravel repository, [`skills/looper`](../skills/looper/README.md) | Grove's methodology: the spine, the kinds of core and `configuring-grove-session-launches` |
 | `requirements` | The Ravel repository, [`skills/requirements`](../skills/requirements/README.md) | The requirements kinds. The first leaf of a fresh grove is a `requirements` leaf |
-| `design` | The Ravel repository, [`skills/design`](../skills/design/README.md) | The design kinds, and the craft skills `codebase-design`, `cli-tool-design` and `model-led-development` |
-| `engineering` | The Ravel repository, [`skills/engineering`](../skills/engineering/README.md) | The impl and prototype kinds, and the craft skills: six `coding-style-*` skills, `using-codebase-memory`, `simplify-project` and `doubt-driven-development` |
+| `design` | The Ravel repository, [`skills/design`](../skills/design/README.md) | The design kinds, and the craft skills `designing-code-structure-and-interfaces`, `designing-command-line-tools-for-ai-agents` and `choosing-design-checks-and-implementing-from-checked-models` |
+| `engineering` | The Ravel repository, [`skills/engineering`](../skills/engineering/README.md) | The impl and prototype kinds, and the craft skills: six `applying-<language>-coding-conventions` skills, `using-codebase-memory`, `simplifying-a-repository-while-preserving-its-contracts` and `challenging-decisions-during-development` |
 | `research` | The Ravel repository, [`skills/research`](../skills/research/README.md) | The research kinds |
-| `communication` | The Ravel repository, [`skills/communication`](../skills/communication/README.md) | The editorial kinds `draft`, `copy-edit`, `art` and `proof`, the `clarity-review` kind, and the craft skills `technical-communication` and `writing-code-walkthroughs` |
+| `communication` | The Ravel repository, [`skills/communication`](../skills/communication/README.md) | The editorial kinds `draft`, `copy-edit`, `art` and `proof`, the `clarity-review` kind, and the craft skills `writing-in-controlled-english` and `writing-code-walkthroughs` |
 
 Grove's release takes each pack at the commit that Grove's pack check accepted. A
 change to a pack therefore reaches users through a Grove release.
@@ -160,7 +160,7 @@ Other formulae of the tap install more skill sources in the same way:
 | `superpowers` | The development workflow skills of [superpowers](https://github.com/obra/superpowers) |
 | `quint-llm-kit` | The Quint specification skills of [quint-llm-kit](https://github.com/quint-co/quint-llm-kit) |
 
-The always-on hooks of `technical-communication` and the `guardrail` hook are not
+The always-on hooks of `writing-in-controlled-english` and the `guardrail` hook are not
 skills, so Ravel does not deliver them. Register them in each harness by the
 commands of [the hook adapters](docs/USAGE.md#usage-hook-adapters). The caveats of
 `brew info grove` print the same commands. On Codex, repeat the registration after

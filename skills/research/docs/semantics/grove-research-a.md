@@ -30,9 +30,9 @@ approved one change for this skill, a plain description. The section
   converted the text by the writing rules, in its own commit, and cleaned it
   up.
 - **Dependencies.** The skill loads the `grove` skill, Grove's common skill
-  in `skills/looper`. Then it loads the `research-family` skill of this
+  in `skills/looper`. Then it loads the `surveying-literature-and-prior-art` skill of this
   folder, which holds the kind's procedure. Its record is
-  `research-family.md`.
+  `surveying-literature-and-prior-art.md`.
 
 ## Purpose and when the skill applies
 
@@ -47,13 +47,13 @@ mandate" for the launch prompt.
 
 ## What the skill makes the agent do
 
-- The session loads the `grove` skill. Then it loads the `research-family`
+- The session loads the `grove` skill. Then it loads the `surveying-literature-and-prior-art`
   skill.
 - It uses the bare skill names, or the namespace under which each skill is
   actually installed. It assumes no namespace.
 - When it cannot find or read a skill that the text names, it follows the
   launch prompt's rule for a missing kind skill.
-- It takes the family procedure from `research-family`: the goal, what the
+- It takes the family procedure from `surveying-literature-and-prior-art`: the goal, what the
   survey owes, what the pair owes each other, and which output path each
   half writes.
 - It takes everything else from Grove's common skill: the constraints, the
@@ -63,7 +63,7 @@ mandate" for the launch prompt.
 
 ## What the skill forbids
 
-The skill itself forbids nothing. The `research-family` skill states what a
+The skill itself forbids nothing. The `surveying-literature-and-prior-art` skill states what a
 research session must not do. This skill states none of the family procedure
 a second time.
 
@@ -92,8 +92,8 @@ rule on explicit words. Each pair names the same thing.
 | Original name | Name now | Where |
 |---|---|---|
 | "the spine's" | "the common skill: the skill of every kind loads it first" | The paragraph on the `grove` skill |
-| "one family with one procedure" | "one family of kinds with one procedure" | The paragraph on `research-family` |
-| "what the survey owes, what the pair owes each other, and which output path each half writes" | "what each survey must contain, how the two surveys of a pair relate, and which file each kind writes" | The paragraph on `research-family` |
+| "one family with one procedure" | "one family of kinds with one procedure" | The paragraph on `surveying-literature-and-prior-art` |
+| "what the survey owes, what the pair owes each other, and which output path each half writes" | "what each survey must contain, how the two surveys of a pair relate, and which file each kind writes" | The paragraph on `surveying-literature-and-prior-art` |
 | "where the brief bought one" | "When the tree holds a pair for your question" | The last paragraph |
 
 <!-- tc: off because the original paragraph is quoted verbatim -->
@@ -107,9 +107,9 @@ The cleanup kept the names that Grove's core uses in its commands, such as
 ## Open points
 
 The owner's decision closed the open point of the cleanup, the description.
-The family procedure has its own open points, in `research-family.md`.
+The family procedure has its own open points, in `surveying-literature-and-prior-art.md`.
 
 ## Pinned wording
 
 The folder's conformance manifest pins no rule of this skill. The family's
-rules are rows of the same manifest, owned by `research-family/SKILL.md`.
+rules are rows of the same manifest, owned by `surveying-literature-and-prior-art/SKILL.md`.

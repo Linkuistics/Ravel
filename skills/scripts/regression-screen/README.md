@@ -38,6 +38,22 @@ namespace `writing` in its identifiers. The constant `COMMUNICATION` in
 snapshot path keeps the old folder, because the path names the file at its
 snapshot commit.
 
+The task identifiers stay frozen. The original variant installs and selects
+each snapshot name. The simplified variant installs and selects the name of
+the current directory. Ravel checks that the front matter agrees with it.
+Each run records the installed identifiers with their digests.
+
+| Frozen identifier | Simplified variant |
+| --- | --- |
+| `writing:technical-communication` | `writing:writing-in-controlled-english` |
+| `engineering:coding-style-python` | `engineering:applying-python-coding-conventions` |
+| `engineering:doubt-driven-development` | `engineering:challenging-decisions-during-development` |
+| `writing:grove-draft` | `writing:grove-draft` |
+| `writing:editorial-family` (draft dependency) | `writing:coordinating-editorial-stages` |
+
+The [rename checks](reports/skill-renames.md) cover file contents and
+delivery. Earlier reports retain the names of the versions they measured.
+
 ## The layout
 
 Each task has a folder in `tasks/`:
@@ -181,9 +197,10 @@ the harnesses, the models and the efforts.
    - The simplified variant takes each skill from one commit, `HEAD` by
      default. When the working tree changes a screened skill, the run refuses.
    - The original and simplified variants of the draft stage also hold the
-     Grove spine and `writing:editorial-family`. The spine comes from
-     `bf071d57`, and it is the same in both variants. The first run used the
-     spine from `f8ca3a1d`. Each run records its spine in `run.json`.
+     Grove spine and the editorial procedure named by that variant. Both
+     take the spine from the simplified commit so it loads the same glossary
+     that the runner supplies. Earlier runs used `f8ca3a1d` or `bf071d57`.
+     Each new run records its spine in `run.json`.
    - The guided variants of the draft stage also hold the eleven general
      skills that the draft stage loads, such as
      `communication:writing-documents`. The constant `GENERAL` in
@@ -202,7 +219,7 @@ the harnesses, the models and the efforts.
 ### One session
 
 - Each variant is one skill selection of the kind `screen`. The screened skill
-  is an applied skill. The Grove spine, `writing:editorial-family` and the
+  is an applied skill. The Grove spine, the editorial procedure and the
   general skills are available skills of the draft stage. The no-guidance
   variant selects no skill.
 - The task text, the fixture, the model, the effort and the route arguments

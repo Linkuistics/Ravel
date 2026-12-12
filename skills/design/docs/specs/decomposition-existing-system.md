@@ -189,11 +189,11 @@ question; continuing needs an explicit new allocation, not a silently reset loop
 The contract extends to persisted formats, mixed versions, errors, timing and
 resource guarantees where required, user workflows, commands, configuration,
 packaging, installers and operational recovery. A defect may have become a
-consumer dependency. Apply `simplify-project`'s
+consumer dependency. Apply `simplifying-a-repository-while-preserving-its-contracts`'s
 [consumer and support-policy rule][consumer-rule] when deciding removals.
 [S §6.2][S6]; [ES §2.2][ES2]
 
-Extend `simplify-project`'s ledger with a behaviour identity, observation and its
+Extend `simplifying-a-repository-while-preserving-its-contracts`'s ledger with a behaviour identity, observation and its
 scope, classification, contract owner and decision evidence, dependencies, and
 unresolved question. Classification and permission to change are separate:
 
@@ -275,7 +275,7 @@ Scope reductions require the process's authorised frame revision and rejudgement
 
 These limits are **sourced recommendations** from [ES §6.6, §11.3][ES6] and
 [ES §8.4][ES84].
-Route a gap such as crash recovery or concurrent writes to `model-led-development`
+Route a gap such as crash recovery or concurrent writes to `choosing-design-checks-and-implementing-from-checked-models`
 to choose a discriminating probe. A focused model is an option, not a mandatory
 whole-system proof. Read shadowing must suppress or isolate candidate effects;
 running both versions against live mutating dependencies can itself violate the
@@ -626,13 +626,13 @@ reports do not demonstrate cheaper stateful whole-system transition.
 **New synthesis**, preserving [the process's skill ownership][ownership].
 The existing-system reference of `decomposition-design` will own this path.
 It supplies evidence to the loop instead of running a second replace-or-modify
-decision loop. `simplify-project` keeps the base preservation ledger and cleanup
+decision loop. `simplifying-a-repository-while-preserving-its-contracts` keeps the base preservation ledger and cleanup
 mechanics; this path owns classification, observation/reference/equivalence
 extensions, oracle protection and broader transition design. Compatibility work
 invoked through cleanup keeps that skill's separate ledger and change.
 
-`codebase-design` owns local interface depth, ownership and seam reasoning.
-`model-led-development` chooses and scopes discriminating probes; this path
+`designing-code-structure-and-interfaces` owns local interface depth, ownership and seam reasoning.
+`choosing-design-checks-and-implementing-from-checked-models` chooses and scopes discriminating probes; this path
 identifies the gap and consumes their evidence without claiming model/code
 correspondence. `grove-planning` translates the supported migration design into
 independently useful leaves and already owns the incremental invariant; this spec
@@ -718,4 +718,4 @@ use research or explicitly invented systems, leaving future trial systems out.
 [ES84]: ../research/existing-system-recomposition-a.md#84-what-an-existing-implementation-used-as-an-oracle-does-and-does-not-let-a-replacement-preserve
 [ES85]: ../research/existing-system-recomposition-a.md#85-the-limiting-scenarios
 [ES11]: ../research/existing-system-recomposition-a.md#112-what-behaviour-preserved-must-mean
-[consumer-rule]: ../../../engineering/plugins/engineering/craft/simplify-project/SKILL.md#map-ownership-and-reachability
+[consumer-rule]: ../../../engineering/plugins/engineering/craft/simplifying-a-repository-while-preserving-its-contracts/SKILL.md#map-ownership-and-reachability

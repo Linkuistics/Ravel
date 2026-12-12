@@ -96,7 +96,7 @@ every session.
 - User stories, and a section of requirements with scenarios.
 - A prototype's snippet inline in a decision, under the exception.
 - The depth on what a seam is and how to judge one, which the
-  `codebase-design` skill adds. Without that skill, the three rules and the
+  `designing-code-structure-and-interfaces` skill adds. Without that skill, the three rules and the
   definition of a seam bind as they stand.
 
 ## What stays in Grove
@@ -133,7 +133,7 @@ records into the node's brief.
 
 The process manifest pins eight rows of this skill.
 `spec-set-is-current-state` pins "never append a superseding spec", and
-`spec-format-cites-codebase-design-with-fallback` pins the binding sentence.
+`spec-format-cites-designing-code-structure-and-interfaces-with-fallback` pins the binding sentence.
 The rows `spec-at-an-agreement-point`, `spec-grain-rule`,
 `spec-is-behavioural-not-procedural`, `spec-membership-test`,
 `spec-synthesises-never-re-interviews` and `test-seams-agreed-and-recorded`

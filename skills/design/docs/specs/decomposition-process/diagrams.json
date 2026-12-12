@@ -36,7 +36,7 @@
   "discussion": {
     "title": "Reach the visual guide outside Grove",
     "status": "Shipped and exercised on Claude Code; human review pending",
-    "summary": "A non-kind grove skill, visual-design-discussion, reads grove-design's visual guide in place, without the design kind's skill or bootstrap. It has shipped, and decomposition-design routes to it by name outside Grove; where it is not installed, the view reference's textual contract stands alone. grove-design keeps the guide and its place on the design kind's loaded path. Rejected routes and reopen conditions are in ADR outside-grove-the-visual-guide-is-read-in-place.",
+    "summary": "A non-kind grove skill, discussing-designs-with-diagrams, reads grove-design's visual guide in place, without the design kind's skill or bootstrap. It has shipped, and decomposition-design routes to it by name outside Grove; where it is not installed, the view reference's textual contract stands alone. grove-design keeps the guide and its place on the design kind's loaded path. Rejected routes and reopen conditions are in ADR outside-grove-the-visual-guide-is-read-in-place.",
     "diagramIds": [
       "ownership",
       "view-selection"
@@ -173,7 +173,7 @@
       "group": "ownership",
       "title": "Keep one owner of the redesign loop",
       "source": "ownership.mmd",
-      "caption": "Responsibility view of skills and references, not deployed components. Solid edges name conditionally used design procedures; dashed edges name Grove hosting or handoff. Outside Grove, the non-kind visual-design-discussion skill reads grove-design's guide file in place, loading neither grove-design nor the spine; grove-design keeps the guide. Where that skill is not installed, the view reference's textual contract stands alone outside Grove."
+      "caption": "Responsibility view of skills and references, not deployed components. Solid edges name conditionally used design procedures; dashed edges name Grove hosting or handoff. Outside Grove, the non-kind discussing-designs-with-diagrams skill reads grove-design's guide file in place, loading neither grove-design nor the spine; grove-design keeps the guide. Where that skill is not installed, the view reference's textual contract stands alone outside Grove."
     },
     {
       "id": "discovery",

@@ -6,7 +6,7 @@ harnesses: [any]
 
 # copy-edit
 
-**Load the `grove` skill now.** Then load the `editorial-family` skill, and
+**Load the `grove` skill now.** Then load the `coordinating-editorial-stages` skill, and
 then load the `writing-documents` skill. These are bare skill names. If your harness
 requires a plugin namespace, use the namespace under which each skill is
 actually installed. Do not assume one. If
@@ -14,7 +14,7 @@ you cannot find or read a skill named here, follow the launch prompt's rule for
 a missing kind skill.
 
 `draft`, `copy-edit`, `art` and `proof` are one family with one procedure. The
-`editorial-family` skill states that procedure. It says what a stage is, and it
+`coordinating-editorial-stages` skill states that procedure. It says what a stage is, and it
 states the rule of one charter for each stage. It says how each stage cuts the
 next, how work goes forward and back, and what review a stage may use. This
 skill states none of it a second time.
@@ -84,5 +84,5 @@ test expects:
   **all** of them answered, not one.
 
 **Last act:** cut the `art` leaf with `leaf-add`, under the rule of the
-`editorial-family` skill. That rule has a condition. When a correction run
+`coordinating-editorial-stages` skill. That rule has a condition. When a correction run
 already queued `art`, you cut nothing.

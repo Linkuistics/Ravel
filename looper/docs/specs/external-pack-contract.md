@@ -71,7 +71,7 @@ the edges between skills and the conformance runs.
 - **Pack**: a repository whose plugin directories ship methodology skills or
   craft skills.
 - **Core**: the pack in Grove's repository. Its plugin `grove` holds the spine,
-  `configure-grove`, the core kind skills and the family files of core's
+  `configuring-grove-session-launches`, the core kind skills and the family files of core's
   families.
 - **External pack**: a pack in another repository. ResearchSkills is the first.
 - **Source directory**: the plugin directory `plugins/<plugin>/` inside a
@@ -80,13 +80,13 @@ the edges between skills and the conformance runs.
 - **Kind directory**: `skills/` in a source directory. It holds kind skills and
   any family skill of the pack.
 - **Craft directory**: `craft/` in a source directory. It holds standalone craft
-  skills, such as `codebase-design`.
+  skills, such as `designing-code-structure-and-interfaces`.
 - **General folder**: a pack whose craft directory the conformance runner
   reads. The communication, process and engineering folders are the general
   folders. Each skill of their craft directories is a general skill, by the
   record [skills are layered by subject](../../../docs/adr/skills-are-layered-by-subject.md).
 - **Family skill**: the skill that carries the family file of a family whose
-  kinds all ship in one external pack. Its name is `<family>-family`.
+  kinds all ship in one external pack. Its name describes the activity that the member kinds share.
 - **External resource**: a supporting resource that a pack's text names and
   that another pack's skill holds, such as the spine's `references/review.md`.
 - **Directed load**: the sentence form "Load the `<name>` skill". It names a
@@ -120,7 +120,7 @@ ResearchSkills/                     repository root, outside the source
             ├── grove-research-a/SKILL.md
             ├── grove-research-b/SKILL.md
             ├── grove-combine-research/SKILL.md
-            └── research-family/SKILL.md
+            └── surveying-literature-and-prior-art/SKILL.md
 ```
 
 These facts bind the layout:
@@ -214,7 +214,7 @@ skill gives it. The document contract format and the figure format became
 `document-contract-format.md` of `writing-documents` and `figure-format.md`
 of `drawing-figures`. The decision record, spec and glossary formats became
 `decision-record-format.md` of `recording-decisions`, `spec-format.md` of
-`writing-specs` and `glossary-format.md` of `keeping-the-glossary`.
+`writing-specs` and `glossary-format.md` of `maintaining-the-glossary`.
 
 A task tree is not a skill folder. The record
 [a task name has exactly one spelling](../adr/task-names-are-canonical.md)
@@ -222,21 +222,22 @@ is its spec, and this list changes nothing in it.
 
 ### The family procedure
 
-`references/research.md` moves from the spine to
-`plugins/research/skills/research-family/SKILL.md`. Its body stays byte for
-byte. The file gains this frontmatter and nothing else:
+The research pair shares the procedure in
+`plugins/research/skills/surveying-literature-and-prior-art/SKILL.md`.
+Its front matter names the activity that both kinds perform.
 
 ```yaml
 ---
-name: research-family
-description: The procedure that the research-a and research-b session kinds share — what a survey owes and what the pair owes each other. Use when the grove-research-a or grove-research-b skill directs you here.
+name: surveying-literature-and-prior-art
+description: The procedure that the research-a and research-b session kinds share. It states what each survey must contain, how the two surveys of a pair relate, and which file each kind writes. Use when the grove-research-a or grove-research-b skill directs you here.
 harnesses: [any]
 ---
 ```
 
 These rules bind every family skill:
 
-- A family skill is named `<family>-family`. It never has the `grove-` prefix.
+- Name a family skill for the activity that it lets the agent do. Reserve
+  the `grove-` prefix for session kinds. The common skill stays `grove`.
   A skill named `grove-<name>` is a kind by definition, so a prefixed name
   would add a kind with no charter that a leaf could launch.
 - A family skill sets no `disable-model-invocation`. On Claude Code that key
@@ -309,7 +310,7 @@ The runner reads a directed load by these rules:
 
 - The phrase is the words "load the", one code span that holds the skill name,
   and the word "skill", in that order.
-- The first letter can be either case, so "Then load the `research-family`
+- The first letter can be either case, so "Then load the `surveying-literature-and-prior-art`
   skill" is a directed load.
 - Emphasis markers do not change the match. The phrase can wrap across a line
   break inside one paragraph.
@@ -357,14 +358,14 @@ The moved kinds change only their opening imperative. `research-a` and
 its half:
 
 ```markdown
-**Load the `grove` skill now.** Then load the `research-family` skill. These
+**Load the `grove` skill now.** Then load the `surveying-literature-and-prior-art` skill. These
 are bare skill names. If your harness requires a plugin namespace, use the
 namespace under which each skill is actually installed. Do not assume one. If
 you cannot find or read a skill named here, follow the launch prompt's rule for
 a missing kind skill.
 
 `research-a` and `research-b` are one family with one procedure, and the
-`research-family` skill is it: the goal, what the survey owes, what the pair
+`surveying-literature-and-prior-art` skill is it: the goal, what the survey owes, what the pair
 owes each other, and which output path each half writes. This skill states none
 of it a second time. Everything else — the constraints, the bootstrap, and the
 execute, decompose, retire and commit procedures — is the spine's.
@@ -441,7 +442,7 @@ moved state:
   file lives in the pack that ships every kind of the family. A family whose
   kinds ship in several packs keeps its file in the spine. In core it names the
   spine's `review.md`, `integrate-review.md` and `editorial.md`. In
-  ResearchSkills it names the family skill `research-family`. The spine's
+  ResearchSkills it names the family skill `surveying-literature-and-prior-art`. The spine's
   `SKILL.md` lists only the spine's own family files.
 - **The glossary entry "Spine skill / kind skill".** It gains the family skill
   as a third species. A family skill is not a kind, because its name has no
@@ -581,7 +582,7 @@ The aggregate is the union of the skills of core and of each supplied pack:
   external resource of an alone run therefore resolves, or it fails here as a
   missing file.
 - A loaded path holds skill-qualified files, such as `grove/SKILL.md` and
-  `research-family/SKILL.md`. Its first file is the kind's own `SKILL.md`.
+  `surveying-literature-and-prior-art/SKILL.md`. Its first file is the kind's own `SKILL.md`.
   It follows directed loads, skill-relative paths and sibling paths across
   packs. The spine is on a kind's path only because the kind loads it.
 - Each row of each manifest names an owner in its own pack, and the owner file
@@ -620,7 +621,7 @@ changes:
   kinds of the run whose labels match it, in any supplied pack.
 - The eight rows that the moving files own move to
   `plugins/research/conformance/rules.tsv`. The six rows of `research.md` take
-  the owner `research-family/SKILL.md` and the load `static({research-a,research-b})`.
+  the owner `surveying-literature-and-prior-art/SKILL.md` and the load `static({research-a,research-b})`.
   The two rows of `combine-research` keep their owner and their load.
 
 #### The checker without a copy
@@ -715,12 +716,12 @@ skills of the communication, process and engineering folders, so each core
 fixture also gets a fixture folder with copies of them. They are
 `communicating-clearly`, `asking-a-person-to-decide`, `drawing-figures` and
 `writing-documents` from the communication folder. They are also
-`recording-decisions`, `writing-specs` and `keeping-the-glossary` from the
+`recording-decisions`, `writing-specs` and `maintaining-the-glossary` from the
 process folder. From the engineering folder, they are
 `maintaining-a-taskfile`, `checking-a-repository-wide-claim`,
 `taking-a-measurement` and `supervising-delegated-work`.
 
-The folder also holds `technical-communication`, because
+The folder also holds `writing-in-controlled-english`, because
 `asking-a-person-to-decide` names its file on decision requests. The
 folder's manifest takes the rows of those skills from the three manifests
 that can bind a kind of the fixture.
@@ -732,7 +733,7 @@ The fixture pack also proves the edge form and the external resource. These
 facts hold in its clean readings:
 
 - One member opens with the research kinds' exact text, so "Then load the
-  `research-family` skill" gives an edge.
+  `surveying-literature-and-prior-art` skill" gives an edge.
 - One member loads `grove` and names `references/review.md`, a resource of
   core. Alone, the run lists that path as an external resource and passes. The
   aggregate resolves it in the spine.

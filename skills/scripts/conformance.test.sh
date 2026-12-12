@@ -20,7 +20,7 @@
 # names. The spine loads general skills of the communication, process and
 # engineering folders, so each core fixture also gets a fixture general folder
 # `documents`. It holds copies of the eleven general skills that moved out of
-# the spine, and of `technical-communication`, whose file on decision requests
+# the spine, and of `writing-in-controlled-english`, whose file on decision requests
 # one of them names. "Controls that must fail" in
 # `looper/docs/specs/external-pack-contract.md` lists the pack controls.
 #
@@ -117,11 +117,11 @@ assert_usage() {
 # copies of the general skills that the spine and its kinds load:
 # `communicating-clearly`, `asking-a-person-to-decide`, `drawing-figures` and
 # `writing-documents` from the communication folder, and
-# `recording-decisions`, `writing-specs` and `keeping-the-glossary` from the
+# `recording-decisions`, `writing-specs` and `maintaining-the-glossary` from the
 # process folder, and `maintaining-a-taskfile`,
 # `checking-a-repository-wide-claim`, `taking-a-measurement` and
 # `supervising-delegated-work` from the engineering folder. It also holds
-# `technical-communication`, because
+# `writing-in-controlled-english`, because
 # `asking-a-person-to-decide` names a file of that skill. Prints the skills
 # root.
 new_skill_set() {
@@ -129,10 +129,10 @@ new_skill_set() {
   mkdir -p "${root}" "${docs}/craft" "${docs}/conformance"
   cp -R "${spine_source}" "${root}/grove"
   for skill in communicating-clearly asking-a-person-to-decide drawing-figures writing-documents \
-    technical-communication; do
+    writing-in-controlled-english; do
     cp -R "${communication_dir}/craft/${skill}" "${docs}/craft/"
   done
-  for skill in recording-decisions writing-specs keeping-the-glossary; do
+  for skill in recording-decisions writing-specs maintaining-the-glossary; do
     cp -R "${process_dir}/craft/${skill}" "${docs}/craft/"
   done
   for skill in maintaining-a-taskfile checking-a-repository-wide-claim taking-a-measurement \
@@ -459,7 +459,7 @@ while IFS='|' read -r rule file line; do
   assert_dirty "${rule}: stated in [nowhere]" \
     "removing the statement of ${rule} is caught"
 done <<'CASES'
-clear-communication-cites-technical-communication-with-fallback|communicating-clearly/SKILL.md|this section binds as it stands
+clear-communication-cites-writing-in-controlled-english-with-fallback|communicating-clearly/SKILL.md|this section binds as it stands
 vocabulary-before-trade-off|communicating-clearly/SKILL.md|asking about a term is not that evidence
 exchange-prose-follows-the-house-style|communicating-clearly/SKILL.md|house style's points wherever
 exchange-reaches-the-teaching-rules|communicating-clearly/SKILL.md|reach every part the person reads
@@ -724,7 +724,7 @@ expect_dirty "${root}" 'unresolved load: grove/SKILL.md loads `absent-quoted`' \
 # ---------------------------------------------------------------------------
 #
 # Two members of one family, `grove-survey-a` and `grove-survey-b`, open with
-# the exact text of the research kinds, so "Then load the `research-family`
+# the exact text of the research kinds, so "Then load the `surveying-literature-and-prior-art`
 # skill" gives an edge. `grove-survey-c` opens with the exact text of the
 # combine step: it loads `grove` and names `references/review.md`, a resource
 # of core. Its two fenced examples each name a skill that no pack ships.
@@ -739,14 +739,14 @@ write_member() {
   {
     printf -- '---\nname: grove-%s\ndescription: A fixture kind of the conformance controls.\n---\n\n# %s\n\n' "$2" "$2"
     cat <<'EOF'
-**Load the `grove` skill now.** Then load the `research-family` skill. These
+**Load the `grove` skill now.** Then load the `surveying-literature-and-prior-art` skill. These
 are bare skill names. If your harness requires a plugin namespace, use the
 namespace under which each skill is actually installed. Do not assume one. If
 you cannot find or read a skill named here, follow the launch prompt's rule for
 a missing kind skill.
 
 `research-a` and `research-b` are one family with one procedure, and the
-`research-family` skill is it: the goal, what the survey owes, what the pair
+`surveying-literature-and-prior-art` skill is it: the goal, what the survey owes, what the pair
 owes each other, and which output path each half writes. This skill states none
 of it a second time. Everything else — the constraints, the bootstrap, and the
 execute, decompose, retire and commit procedures — is the spine's.
@@ -763,21 +763,21 @@ new_pack_fixture() {
   new_skill_set "$1" >/dev/null
   pack="${fixture}/pack"
   skills="${pack}/skills"
-  mkdir -p "${skills}/research-family/references" "${skills}/grove-survey-a" \
+  mkdir -p "${skills}/surveying-literature-and-prior-art/references" "${skills}/grove-survey-a" \
     "${skills}/grove-survey-b" "${skills}/grove-survey-c" "${pack}/conformance"
 
-  cat >"${skills}/research-family/SKILL.md" <<'EOF'
+  cat >"${skills}/surveying-literature-and-prior-art/SKILL.md" <<'EOF'
 ---
-name: research-family
+name: surveying-literature-and-prior-art
 description: The procedure of the fixture survey pair. Use when grove-survey-a or grove-survey-b directs you here.
 ---
 
-# research-family
+# surveying-literature-and-prior-art
 
 Each half of the fixture pair writes its own survey before it reads the other
 half. The rest of the pair procedure is in `references/pair.md`.
 EOF
-  cat >"${skills}/research-family/references/pair.md" <<'EOF'
+  cat >"${skills}/surveying-literature-and-prior-art/references/pair.md" <<'EOF'
 # The pair
 
 Neither half of the fixture pair copies a finding from the other half.
@@ -822,8 +822,8 @@ EOF
 
   printf '%s\n' \
     '# The fixture pack'"'"'s rules.' \
-    "$(printf 'fixture-family-writes-first\tresearch-family/SKILL.md\tB\tstatic({survey-a,survey-b})\tEach half of the fixture pair writes its own survey before it reads the other half')" \
-    "$(printf 'fixture-pair-copies-nothing\tresearch-family/references/pair.md\tB\tstatic({survey-a,survey-b})\tNeither half of the fixture pair copies a finding from the other half')" \
+    "$(printf 'fixture-family-writes-first\tsurveying-literature-and-prior-art/SKILL.md\tB\tstatic({survey-a,survey-b})\tEach half of the fixture pair writes its own survey before it reads the other half')" \
+    "$(printf 'fixture-pair-copies-nothing\tsurveying-literature-and-prior-art/references/pair.md\tB\tstatic({survey-a,survey-b})\tNeither half of the fixture pair copies a finding from the other half')" \
     "$(printf 'fixture-combine-states-once\tgrove-survey-c/SKILL.md\tB\tstatic({survey-c})\tThe fixture combine step states each disagreement once')" \
     >"${pack}/conformance/rules.tsv"
   printf '%s\n' "${fixture}"
@@ -844,7 +844,7 @@ run_aggregate() {
 fixture="$(new_pack_fixture pack-clean)"
 run_aggregate "${fixture}" --verbose
 assert_clean "the fixture aggregate reads clean"
-assert_output 'load     grove-survey-a/SKILL.md -> research-family' \
+assert_output 'load     grove-survey-a/SKILL.md -> surveying-literature-and-prior-art' \
   "the research kinds' opening text gives an edge to the family skill"
 assert_output 'ref ok   grove-survey-c/SKILL.md -> grove/references/review.md' \
   "the aggregate resolves a resource of core in the spine"
@@ -862,12 +862,12 @@ run_alone "${fixture}"
 assert_clean "missing pack resource: the pack alone reads clean"
 run_aggregate "${fixture}"
 assert_clean "missing pack resource: the aggregate reads clean"
-printf '\nThe pair also keeps `references/absent.md`.\n' >>"${fixture}/pack/skills/research-family/SKILL.md"
+printf '\nThe pair also keeps `references/absent.md`.\n' >>"${fixture}/pack/skills/surveying-literature-and-prior-art/SKILL.md"
 run_alone "${fixture}"
-assert_dirty 'missing file: research-family/SKILL.md names `references/absent.md`' \
+assert_dirty 'missing file: surveying-literature-and-prior-art/SKILL.md names `references/absent.md`' \
   "alone, a pack resource that the pack does not ship is a missing file"
 run_aggregate "${fixture}"
-assert_dirty 'missing file: research-family/SKILL.md names `references/absent.md`' \
+assert_dirty 'missing file: surveying-literature-and-prior-art/SKILL.md names `references/absent.md`' \
   "in the aggregate, a pack resource that the pack does not ship is a missing file"
 
 fixture="$(new_pack_fixture pack-missing-core-resource)"
@@ -887,12 +887,12 @@ run_alone "${fixture}"
 assert_clean "member without family: the pack alone reads clean"
 run_aggregate "${fixture}"
 assert_clean "member without family: the aggregate reads clean"
-replace_text "${fixture}/pack/skills/grove-survey-a/SKILL.md" ' Then load the `research-family` skill.' ''
+replace_text "${fixture}/pack/skills/grove-survey-a/SKILL.md" ' Then load the `surveying-literature-and-prior-art` skill.' ''
 run_alone "${fixture}"
-assert_dirty "fixture-family-writes-first: research-family/SKILL.md is not on grove-survey-a's composed loaded path" \
+assert_dirty "fixture-family-writes-first: surveying-literature-and-prior-art/SKILL.md is not on grove-survey-a's composed loaded path" \
   "alone, a member that no longer loads its family skill is caught"
 run_aggregate "${fixture}"
-assert_dirty "fixture-family-writes-first: research-family/SKILL.md is not on grove-survey-a's composed loaded path" \
+assert_dirty "fixture-family-writes-first: surveying-literature-and-prior-art/SKILL.md is not on grove-survey-a's composed loaded path" \
   "in the aggregate, a member that no longer loads its family skill is caught"
 
 fixture="$(new_pack_fixture pack-kind-without-spine)"
@@ -957,15 +957,15 @@ printf -- '---\nname: other-skill\ndescription: A second fixture pack.\n---\n\nA
 printf '# A second fixture pack, with no rows.\n' >"${second}/conformance/rules.tsv"
 run_aggregate "${fixture}" --pack "${second}"
 assert_clean "duplicate skill: the aggregate of two packs reads clean"
-mv "${second}/skills/other-skill" "${second}/skills/research-family"
+mv "${second}/skills/other-skill" "${second}/skills/surveying-literature-and-prior-art"
 run_aggregate "${fixture}" --pack "${second}"
-assert_dirty 'duplicate skill: `research-family` is shipped by pack' \
+assert_dirty 'duplicate skill: `surveying-literature-and-prior-art` is shipped by pack' \
   "two packs that ship one skill name are caught"
 
 fixture="$(new_pack_fixture pack-duplicate-row)"
 run_aggregate "${fixture}"
 assert_clean "duplicate row: the aggregate reads clean"
-printf 'review-budget\tresearch-family/SKILL.md\tS\tstatic(all)\t\n' >>"${fixture}/pack/conformance/rules.tsv"
+printf 'review-budget\tsurveying-literature-and-prior-art/SKILL.md\tS\tstatic(all)\t\n' >>"${fixture}/pack/conformance/rules.tsv"
 run_aggregate "${fixture}"
 assert_dirty 'duplicate row: rule `review-budget` is in the manifest of core and in the manifest of pack' \
   "two manifests that hold one rule ID are caught"
@@ -975,13 +975,13 @@ run_alone "${fixture}"
 assert_clean "absent owner: the pack alone reads clean"
 run_aggregate "${fixture}"
 assert_clean "absent owner: the aggregate reads clean"
-printf 'fixture-absent-owner\tresearch-family/references/absent.md\tS\tstatic(all)\t\n' \
+printf 'fixture-absent-owner\tsurveying-literature-and-prior-art/references/absent.md\tS\tstatic(all)\t\n' \
   >>"${fixture}/pack/conformance/rules.tsv"
 run_alone "${fixture}"
-assert_dirty 'unshipped owner: fixture-absent-owner names the owner `research-family/references/absent.md`' \
+assert_dirty 'unshipped owner: fixture-absent-owner names the owner `surveying-literature-and-prior-art/references/absent.md`' \
   "alone, a row whose owner file is absent is caught"
 run_aggregate "${fixture}"
-assert_dirty 'unshipped owner: fixture-absent-owner names the owner `research-family/references/absent.md`' \
+assert_dirty 'unshipped owner: fixture-absent-owner names the owner `surveying-literature-and-prior-art/references/absent.md`' \
   "in the aggregate, a row whose owner file is absent is caught"
 
 fixture="$(new_pack_fixture pack-foreign-owner)"
@@ -1000,7 +1000,7 @@ assert_dirty 'unshipped owner: fixture-core-owner names the owner `grove/referen
 
 # -- Assertion 3: a sibling path into another skill of the pack --------------
 #
-# `visual-design-discussion` in the design pack reads `grove-design`'s guide
+# `discussing-designs-with-diagrams` in the design pack reads `grove-design`'s guide
 # through `../grove-design/...`. A pack is one skill source, and a `../` path
 # that stays inside the source works. With `grove-design` beside it, the path
 # resolves.
@@ -1025,11 +1025,11 @@ mkdir -p "${pack%/pack}"
 cp -R "${design_pack}" "${pack}"
 run --pack "${pack}" --alone --verbose
 assert_clean "the design pack alone reads clean"
-assert_output 'ref ok   visual-design-discussion/SKILL.md -> grove-design/references/visual-design-discussion.md' \
+assert_output 'ref ok   discussing-designs-with-diagrams/SKILL.md -> grove-design/references/visual-design-discussion.md' \
   "a non-kind skill's sibling path that resolves in its own pack is an edge"
 
 pack="$(new_sibling_pack sibling-dangling)"
-cp -R "${design_pack}/skills/visual-design-discussion" "${pack}/skills/visual-design-discussion"
+cp -R "${design_pack}/skills/discussing-designs-with-diagrams" "${pack}/skills/discussing-designs-with-diagrams"
 run --pack "${pack}" --alone
 assert_dirty 'sibling path `../grove-design/references/visual-design-discussion.md`' \
   "a sibling path that does not resolve is caught"

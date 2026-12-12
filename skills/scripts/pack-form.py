@@ -48,9 +48,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-PACKS = ("looper", "requirements", "engineering", "research", "communication", "design")
-RULES = "communication:technical-communication"
-RULES_DIR = Path("communication/plugins/communication/craft/technical-communication")
+PACKS = ("looper", "requirements", "engineering", "research", "communication", "process", "design")
+RULES = "communication:writing-in-controlled-english"
+RULES_DIR = Path("communication/plugins/communication/craft/writing-in-controlled-english")
 EVENTS = ("session-start", "delegate-start", "prompt", "after-write", "question",
           "reply", "delegate-reply")
 CONTEXT_EVENTS = ("session-start", "delegate-start", "prompt", "after-write")
@@ -60,11 +60,11 @@ HANDLER = ["scripts/tc-hook"]
 MANIFEST_DIRECTORIES = {".claude-plugin", ".codex-plugin", ".cursor-plugin", ".agents"}
 MANIFEST_FILES = {"plugin.json", "hooks.json", "marketplace.json", "gemini-extension.json"}
 
-INSTRUCTION_MARK = "writes its natural language by the `technical-communication` skill"
+INSTRUCTION_MARK = "writes its natural language by the `writing-in-controlled-english` skill"
 REMINDER_MARK = "The human's message arrives in a session"
-GATE_MARK = "technical-communication check of the files you wrote"
-QUESTION_MARK = "technical-communication stopped this question"
-STOP_MARK = "technical-communication held the end of this turn"
+GATE_MARK = "writing-in-controlled-english check of the files you wrote"
+QUESTION_MARK = "writing-in-controlled-english stopped this question"
+STOP_MARK = "writing-in-controlled-english held the end of this turn"
 # A question with two option codes, and a plain question. Each is a list in
 # the shape of the form's event `question`.
 CODED_QUESTION = [{"header": "Path", "question": "Take B1 or B2?",

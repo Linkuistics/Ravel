@@ -41,7 +41,7 @@ document. Before you ask for a decision, explain what accepting the
 recommendation means and which questions stay open. What needs explaining sets
 the length of an explanation. No word budget sets it.
 
-When the `technical-communication` skill is on, its rules govern the words and
+When the `writing-in-controlled-english` skill is on, its rules govern the words and
 sentences. This section governs what to explain and in what order. The
 person's explicit request for one output comes before both. Without the skill,
 this section binds as it stands.

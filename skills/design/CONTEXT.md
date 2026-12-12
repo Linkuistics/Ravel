@@ -26,7 +26,7 @@ design freedom, scenarios, investment and the exit and bound; the skill's
 `references/records.md` lists them all. In Grove, a campaign that declares repetition runs as a pass
 series, one iteration per pass. The skill's `references/campaign.md` owns it.
 _Avoid_: calling a single local interface choice a campaign; that belongs to
-`codebase-design`.
+`designing-code-structure-and-interfaces`.
 
 **Proposer / judge / contract owner / decision owner**:
 Roles, not a team size. The proposer supplies alternatives; the judge
@@ -72,7 +72,7 @@ A dependency that makes changing or checking one concern require knowledge of,
 or coordination with, another. Identify the shared decision, state, assumption
 or protocol, the affected parties, and a trace or scenario demonstrating the
 dependence: “changing or checking X requires Y because of Z.” This makes
-`codebase-design`'s concern-level meaning observable. The dependence may be
+`designing-code-structure-and-interfaces`'s concern-level meaning observable. The dependence may be
 intentional or forced by a requirement; identifying it does not condemn it.
 _Avoid_: counting every graph edge as a defect; treating a missing decision as
 an observed dependency.
@@ -595,7 +595,7 @@ operational cutover authority's powers by itself.
 **Retirement owner**:
 The named party responsible for discharging a temporary or old component's
 removal conditions and accounting for retained upkeep. Removal authority and
-consumer evidence follow `simplify-project`'s support-policy rule.
+consumer evidence follow `simplifying-a-repository-while-preserving-its-contracts`'s support-policy rule.
 
 **Boundary table**:
 An obligation-keyed projection and discovery surface for the process's single

@@ -1,6 +1,6 @@
-# technical-communication carries no text from the standard
+# writing-in-controlled-english carries no text from the standard
 
-The `technical-communication` skill is modelled on ASD-STE100 (Issue 9), and it
+The `writing-in-controlled-english` skill is modelled on ASD-STE100 (Issue 9), and it
 carries none of the standard's text. It holds no rule wording, no explanatory
 text, no example and no dictionary from the standard. It claims no conformance.
 Its name and its description never use the standard's full trademarked title.
@@ -25,7 +25,7 @@ from those routes or from the history.
   principles for choosing words, and the checker enforces only the rules that
   need no dictionary.
 - Each rule is restated from its idea, and each example is invented. The spec
-  [`technical-communication`](../specs/technical-communication.md#restatement-discipline)
+  [`writing-in-controlled-english`](../specs/technical-communication.md#restatement-discipline)
   holds the procedure, and the sweep that checks the repository before a
   release.
 - The checker comes from an MIT project, `danyuchn/asd-ste100-skill` at commit

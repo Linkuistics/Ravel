@@ -150,7 +150,7 @@ and the writing sitting are at commit `96f83ad7`.
 - The house style,
   `skills/communication/plugins/communication/craft/writing-documents/references/house-style.md`.
 - The writing rules,
-  `skills/communication/plugins/communication/craft/technical-communication/`. The
+  `skills/communication/plugins/communication/craft/writing-in-controlled-english/`. The
   reader instructions use its aim, its scope, `references/words.md` for the rule `domain-terms`
   and `references/descriptions.md` for `gradual-order` and
   `repeat-key-terms`.

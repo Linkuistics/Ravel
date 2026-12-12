@@ -1617,7 +1617,7 @@ resolved — is the one forcing function against that. Inline rather than batche
 is the whole of it: a term resolved and not written down is a term the next
 session re-resolves differently, and the batching interval is exactly the window
 in which that happens. The normative rule is in `glossary-format.md` of the
-general skill `keeping-the-glossary`; what
+general skill `maintaining-the-glossary`; what
 this section records is why the corpus spends a static-path condition on it.
 
 <a id="corpus-shape"></a>

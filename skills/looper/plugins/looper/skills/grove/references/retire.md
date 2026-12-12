@@ -148,7 +148,7 @@ the context that those sessions needed. Every close has the same four steps:
      brief, a decision record or the glossary. Then it stays in the brief chain
      of future siblings. Before you write a decision record, load the
      `recording-decisions` skill. Before you write a term into the glossary,
-     load the `keeping-the-glossary` skill.
+     load the `maintaining-the-glossary` skill.
    - In the commit message, **report** the close by naming the node's
      `<slug>-k<key>` handle, alongside the leaf's own.
 

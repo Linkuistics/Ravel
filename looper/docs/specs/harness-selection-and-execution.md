@@ -141,7 +141,7 @@ Ravel modules.
 The owner reads
 and copies the sample explicitly and keeps an existing policy. Neither Grove nor
 Ravel installs it automatically. Ravel has no init or inspection verb. The
-[configure-grove skill](../../../skills/looper/plugins/looper/skills/configure-grove/SKILL.md)
+[configuring-grove-session-launches skill](../../../skills/looper/plugins/looper/skills/configuring-grove-session-launches/SKILL.md)
 owns the workflow for the owner. The Ravel specification owns import
 resolution.
 

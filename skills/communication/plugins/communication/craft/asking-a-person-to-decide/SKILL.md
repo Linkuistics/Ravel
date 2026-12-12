@@ -48,9 +48,9 @@ below, and the rules of `communicating-clearly`, settle any doubt.
 - When you write questions for a later session to ask a person, word them
   plainly, and keep codes in a separate table.
 
-The writing rules are the `technical-communication` skill. Their file on
+The writing rules are the `writing-in-controlled-english` skill. Their file on
 decision requests is
-`../technical-communication/references/decision-requests.md`.
+`../writing-in-controlled-english/references/decision-requests.md`.
 
 ## Name the trade-off
 

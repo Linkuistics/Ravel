@@ -13,7 +13,7 @@ The folder holds three general skills, under `plugins/process/craft/`:
 - `writing-specs` writes a spec, the agreed design of one area of a system,
   and it keeps the set of specs current. It also holds the rules for choosing
   test seams. The specs live in `docs/specs/<slug>.md`.
-- `keeping-the-glossary` keeps the glossary, the one word that a project uses
+- `maintaining-the-glossary` keeps the glossary, the one word that a project uses
   for each concept of its domain. The glossary is `CONTEXT.md`, and a
   repository with several contexts adds `CONTEXT-MAP.md`.
 

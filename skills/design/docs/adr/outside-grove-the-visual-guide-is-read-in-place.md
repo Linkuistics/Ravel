@@ -6,7 +6,7 @@ question, abstraction and notation, the meaning checks, the browser
 presentation and the stable links.
 
 A reader outside a Grove session reaches that file through
-**`visual-design-discussion`**. That skill is a model-invoked skill of the
+**`discussing-designs-with-diagrams`**. That skill is a model-invoked skill of the
 design pack, beside `grove-design` in `plugins/design/skills/`, and it is not
 a kind. Its body sends the reader to `../grove-design/references/visual-design-discussion.md`,
 relative to its own directory, and it loads nothing else. It loads neither

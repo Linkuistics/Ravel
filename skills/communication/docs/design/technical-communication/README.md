@@ -1,7 +1,7 @@
-# technical-communication — design views
+# writing-in-controlled-english — design views
 
 The [spec](../../specs/technical-communication.md) is the contract for the
-always-on `technical-communication` skill. These views show its layers, its
+always-on `writing-in-controlled-english` skill. These views show its layers, its
 four events, the precedence order with its markers, and lazy conversion. They
 also show the switch, the reply log and the layers for each harness. When a
 view and the spec disagree, the spec wins, and the view is fixed.

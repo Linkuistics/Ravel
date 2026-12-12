@@ -1,6 +1,6 @@
 # Technical communication
 
-`technical-communication` is a skill for the model. It makes the model write
+`writing-in-controlled-english` is a skill for the model. It makes the model write
 in controlled English. The skill is modelled on ASD-STE100. It covers the replies
 you read, the documents the model writes for people, and the text the model
 writes for other models.
@@ -11,7 +11,7 @@ by using it.
 
 The decisions behind the skill are in
 [the spec](specs/technical-communication.md). The skill itself is in
-[`plugins/communication/craft/technical-communication/`](../plugins/communication/craft/technical-communication/SKILL.md).
+[`plugins/communication/craft/writing-in-controlled-english/`](../plugins/communication/craft/writing-in-controlled-english/SKILL.md).
 
 ## What it does
 
@@ -82,7 +82,7 @@ this repository states the details.
 that applies it to Claude Code or Codex. You register nothing in a harness.
 
 ```lua
-applied = { "communication:technical-communication" },
+applied = { "communication:writing-in-controlled-english" },
 ```
 
 Claude Code runs the hooks of an interactive session only after you accept
@@ -135,7 +135,7 @@ harness with no layer, you can paste this line into your own global `AGENTS.md`.
 This repository never writes that file.
 
 ```text
-Write natural language by the technical-communication skill, unless the file technical-communication/off exists in $XDG_STATE_HOME (default ~/.local/state).
+Write natural language by the writing-in-controlled-english skill, unless the file technical-communication/off exists in $XDG_STATE_HOME (default ~/.local/state).
 ```
 
 The line names the off file, so the switch still works there.
@@ -214,8 +214,8 @@ The checker needs Python 3.9 or later and nothing else. It reads files, or
 standard input.
 
 ```sh
-python3 plugins/communication/craft/technical-communication/scripts/ste-lint.py README.md
-echo "Run the tests before you merge." | python3 plugins/communication/craft/technical-communication/scripts/ste-lint.py
+python3 plugins/communication/craft/writing-in-controlled-english/scripts/ste-lint.py README.md
+echo "Run the tests before you merge." | python3 plugins/communication/craft/writing-in-controlled-english/scripts/ste-lint.py
 ```
 
 The checker uses patterns, not a parser. It can raise a false alarm. When a

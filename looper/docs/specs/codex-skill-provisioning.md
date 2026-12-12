@@ -309,15 +309,15 @@ path. No remote marketplace lists an adapter.
 | --- | --- | --- |
 | Technical-communication hooks for Claude Code | `grove`, `writing-hooks` | `technical-communication-hooks@writing-hooks` |
 | Technical-communication hooks for Codex | `grove`, `writing-hooks` | `technical-communication@writing-hooks` |
-| Technical-communication extension for Pi | `grove`, in the `writing` source at `craft/technical-communication/harnesses/pi/` | `~/.pi/agent/extensions/technical-communication.ts` |
+| Technical-communication extension for Pi | `grove`, in the `writing` source at `craft/writing-in-controlled-english/harnesses/pi/` | `~/.pi/agent/extensions/technical-communication.ts` |
 | `guardrail` for Claude Code | `personal`, `personal` | `guardrail@personal` |
 
-The plugin root of each technical-communication adapter is the skill directory
-`craft/technical-communication` in the `writing` source. The
+The plugin root of each writing-in-controlled-english adapter is the skill directory
+`craft/writing-in-controlled-english` in the `writing` source. The
 [pack membership design](pack-membership.md#the-always-on-hooks) states why.
 
 Both marketplace files sit at the keg root and name the private payload
-directly, at `./libexec/skill-sources/communication/craft/technical-communication`.
+directly, at `./libexec/skill-sources/communication/craft/writing-in-controlled-english`.
 They do not traverse the source alias under `share`. Codex
 resolves a `local` source only inside its marketplace root. No
 marketplace has the name `linkuistics`. The Codex marketplace keeps the name
@@ -329,7 +329,7 @@ marketplace file.
 | Claude Code | `claude plugin marketplace add "$(brew --prefix)/opt/grove"`, then `claude plugin install technical-communication-hooks@writing-hooks` | Once |
 | Claude Code, `guardrail` | `claude plugin marketplace add "$(brew --prefix)/opt/personal"`, then `claude plugin install guardrail@personal` | Once |
 | Codex | `codex plugin marketplace add "$(brew --prefix)/opt/grove"`, then `codex plugin add technical-communication@writing-hooks`. Then run `codex` once and choose "Trust all and continue" at its hook review | After each installation or upgrade of Grove |
-| Pi | `ln -s "$(brew --prefix)/share/ravel/skills/communication/craft/technical-communication/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/` | Once |
+| Pi | `ln -s "$(brew --prefix)/share/ravel/skills/communication/craft/writing-in-controlled-english/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/` | Once |
 
 The [readings on the projected keg](../homebrew-skill-delivery-evidence.md#the-hook-adapters-on-the-projected-keg)
 support the registration lifecycle below on actual formula output. They
@@ -342,7 +342,7 @@ and cleanup.
   files of the new keg.
 - A running Claude Code session keeps the hook declarations that it loaded.
   After an upgrade, it can run a new script under an old declaration. The
-  technical-communication hooks fail open, so such a call can lose one layer
+  writing-in-controlled-english hooks fail open, so such a call can lose one layer
   once and breaks nothing.
 - Codex stores the canonical path, which names the versioned keg, and copies
   the plugin into its cache. Cleanup of the earlier keg then breaks the

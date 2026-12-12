@@ -588,13 +588,13 @@ carries the fields in the same way. A refusal carries none.
 local opus = { harness = "claude", provider = "anthropic", model = "claude-opus-5-5" }
 
 return {
-  applied = { "communication:technical-communication" },
+  applied = { "communication:writing-in-controlled-english" },
   available = { "grove-core:*", "design:*", "superpowers:*" },
   bare_names = { "grove-core", "design" },
   kinds = {
     design = { opus, effort = "xhigh" },
     ["copy-edit"] = { opus, effort = "high",
-      applied = { "communication:technical-communication", "antony:house-style" } },
+      applied = { "communication:writing-in-controlled-english", "antony:house-style" } },
     ["release-notes"] = { opus, effort = "medium", applied = {} },
   },
 }

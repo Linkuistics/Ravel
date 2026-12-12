@@ -41,7 +41,7 @@ design. That is the job of a `planning` session, which turns a settled design
 into the tasks that deliver it. A `design` session in that position should
 create a separate `planning` leaf instead.
 
-When it is available, use the `codebase-design` skill for the design of
+When it is available, use the `designing-code-structure-and-interfaces` skill for the design of
 software interfaces, of state and of test seams. A test seam is a place where
 a test can replace one part of the system. Fit the skill's design evidence
 into the spec or the decision records. Grove's artifact requirements remain

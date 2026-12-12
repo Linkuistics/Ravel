@@ -112,7 +112,7 @@ The engineering manifest pins six rows of this skill.
 | `no-self-invalidating-count` | "Never document a claim with a count of itself" | making a claim, in this skill |
 | `check-the-rescued-clause` | "A clause rescued by its neighbour is not correct" | the register line on deleting prose, in `grove/SKILL.md` |
 
-The design folder's `model-led-development` repeats the first phrase in
+The design folder's `choosing-design-checks-and-implementing-from-checked-models` repeats the first phrase in
 `references/instruments.md`. No conformance run reads that folder's `craft/`
 skills, so the phrase has one owner in each run. The design folder's cleanup
 replaces that copy.

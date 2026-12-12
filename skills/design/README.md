@@ -17,7 +17,7 @@ core supplies the spine that each kind loads.
 `references/visual-design-discussion.md` holds the procedure for a visual
 design discussion, and `assets/diagram-viewer.html` is its diagram viewer.
 
-`visual-design-discussion` sits beside the kinds in `skills/`, and it is not a
+`discussing-designs-with-diagrams` sits beside the kinds in `skills/`, and it is not a
 kind. It is the entry to that visual guide for design work outside a Grove
 session. It reads the guide in place, through the sibling path
 `../grove-design/references/visual-design-discussion.md`, and it loads neither
@@ -34,9 +34,9 @@ kinds loads the `grove` skill and then reads its family file there.
 
 | Skill | Purpose |
 | --- | --- |
-| `codebase-design` | Designs and reviews module interfaces, coupling and test seams |
-| `cli-tool-design` | Designs and audits command-line tools that agents can drive |
-| `model-led-development` | Routes a specification question to the instrument that answers it, and lets a checked model lead the implementation |
+| `designing-code-structure-and-interfaces` | Designs and reviews module interfaces, coupling and test seams |
+| `designing-command-line-tools-for-ai-agents` | Designs and audits command-line tools that agents can drive |
+| `choosing-design-checks-and-implementing-from-checked-models` | Routes a specification question to the instrument that answers it, and lets a checked model lead the implementation |
 | `decomposition-design` | Runs a bounded redesign campaign that changes the decisions that keep a system's parts from being understood, changed or checked separately |
 
 A craft skill is guidance that a session of any kind can use. No Grove mandate
@@ -47,7 +47,7 @@ entries, and no trial has tested them yet. Linkuistics/Ravel#9 continues its
 work.
 
 The ADR and spec formats are in the general skills `recording-decisions` and
-`writing-specs` of the process folder. The craft skill `codebase-design`
+`writing-specs` of the process folder. The craft skill `designing-code-structure-and-interfaces`
 deepens the spec format, and the format still binds without it. The craft
 skill `decision-records` merged into `recording-decisions` after this
 folder's sitting, so this folder no longer ships it.
@@ -57,7 +57,7 @@ folder's sitting, so this folder no longer ships it.
 The source directory is `plugins/design`. It is the Ravel source directory, in
 Ravel's one skill form, with no harness manifest. It has two roots:
 
-- `skills` holds the three kind skills and `visual-design-discussion`.
+- `skills` holds the three kind skills and `discussing-designs-with-diagrams`.
 - `craft` holds the four craft skills.
 
 Ravel reads both roots. `plugins/design/PROVENANCE.md` holds the sources of
@@ -203,7 +203,7 @@ the method then moved here:
 - The 29 archives of the catalogue's evidence stay in Grove's history. The
   evidence README links each one at the Grove commit.
 
-`visual-design-discussion` comes from the line of Grove's closed workstream,
+`discussing-designs-with-diagrams` comes from the line of Grove's closed workstream,
 from commit `2482666b456`, the last version before its removal. Its text now
 names the design pack where it named Grove's `grove` plugin. The opening of
 `references/visual-design-discussion.md` comes from the same line. The

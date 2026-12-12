@@ -122,7 +122,7 @@ beside the executables, one Ravel source each:
 
 | Source | Content | Roots |
 | --- | --- | --- |
-| `grove-core` | Grove's methodology: the spine, the kinds of core and `configure-grove` | `skills` |
+| `grove-core` | Grove's methodology: the spine, the kinds of core and `configuring-grove-session-launches` | `skills` |
 | `requirements` | The requirements kinds, from RequirementsSkills | `skills` |
 | `design` | The design kinds and the design craft skills, from DesignSkills | `skills` and `craft` |
 | `engineering` | The impl and prototype kinds and the engineering craft skills, from EngineeringSkills | `skills` and `craft` |
@@ -144,7 +144,7 @@ Run `ravel skills resolve` with the Ravel of the Grove invocation. It prints the
 that a launch adds, which lists each source and its directories. Empty output means that
 delivery is off.
 
-The always-on hooks of `technical-communication` and the `guardrail` hook are not skills,
+The always-on hooks of `writing-in-controlled-english` and the `guardrail` hook are not skills,
 so Ravel does not deliver them. Register them in each harness, as
 [the hook adapters](#usage-hook-adapters) state.
 
@@ -158,7 +158,7 @@ one command registers it from the keg. No remote marketplace lists a hook adapte
 | Claude Code | `claude plugin marketplace add "$(brew --prefix)/opt/grove"`, then `claude plugin install technical-communication-hooks@writing-hooks` | Once |
 | Claude Code, `guardrail` | `claude plugin marketplace add "$(brew --prefix)/opt/personal"`, then `claude plugin install guardrail@personal` | Once, after `brew install linkuistics/taps/personal` |
 | Codex | `codex plugin marketplace add "$(brew --prefix)/opt/grove"`, then `codex plugin add technical-communication@writing-hooks`. Then run `codex` once and choose "Trust all and continue" at its hook review | After each installation or upgrade of Grove |
-| Pi | `ln -s "$(brew --prefix)/share/ravel/skills/communication/craft/technical-communication/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/` | Once |
+| Pi | `ln -s "$(brew --prefix)/share/ravel/skills/communication/craft/writing-in-controlled-english/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/` | Once |
 
 Claude Code runs the plugin through the stable `opt` path, so an upgrade needs no new
 registration. Codex stores the path of the versioned keg and copies the plugin. After an

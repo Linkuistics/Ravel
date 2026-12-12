@@ -82,11 +82,6 @@ PACK_FORM_COMMIT = "f854ecfe3fd71e7ad3e8c4eae4fb200338d87ff9"
 # before any review. The first run, screen-run-k70, carried this spine. A run
 # record that names no spine of its own names this one.
 FIRST_SPINE_COMMIT = "f8ca3a1d12d1512ad4d3a3fb4f839763f262a9b5"
-# The spine of each later run (screen-rerun-k190). It follows
-# documents-and-figures-k186 and engineering-skills-k188, so it no longer holds
-# the rules that moved into the general skills below. Both guided variants of
-# the draft stage carry this spine.
-SPINE_COMMIT = "bf071d57971008ade28639907ecb765f04a44c82"
 
 
 @dataclass(frozen=True)
@@ -107,12 +102,11 @@ class Skill:
     form: Form | None = None
 
     @property
-    def namespace(self) -> str:
-        return self.identifier.split(":", 1)[0]
-
-    @property
-    def name(self) -> str:
-        return self.identifier.split(":", 1)[1]
+    def current_id(self) -> str:
+        # Keep the screen namespace, but install the directory that agrees
+        # with the current front matter. The snapshot keeps its original ID.
+        namespace = self.identifier.split(":", 1)[0]
+        return f"{namespace}:{Path(self.tree).name}"
 
 
 # The screen keeps its identifiers and its frozen inputs. The writing folder
@@ -126,7 +120,7 @@ SKILLS = {
     for skill in (
         Skill(
             "writing:technical-communication",
-            f"{COMMUNICATION}/craft/technical-communication",
+            f"{COMMUNICATION}/craft/writing-in-controlled-english",
             WRITING_SNAPSHOT,
             f"packs/{TC}",
             Form(
@@ -143,19 +137,19 @@ SKILLS = {
         ),
         Skill(
             "writing:editorial-family",
-            f"{COMMUNICATION}/skills/editorial-family",
+            f"{COMMUNICATION}/skills/coordinating-editorial-stages",
             WRITING_SNAPSHOT,
             "packs/writing/plugins/writing/skills/editorial-family",
         ),
         Skill(
             "engineering:coding-style-python",
-            "skills/engineering/plugins/engineering/craft/coding-style-python",
+            "skills/engineering/plugins/engineering/craft/applying-python-coding-conventions",
             ENGINEERING_SNAPSHOT,
             "packs/engineering/plugins/engineering/craft/coding-style-python",
         ),
         Skill(
             "engineering:doubt-driven-development",
-            "skills/engineering/plugins/engineering/craft/doubt-driven-development",
+            "skills/engineering/plugins/engineering/craft/challenging-decisions-during-development",
             ENGINEERING_SNAPSHOT,
             "packs/engineering/plugins/engineering/craft/doubt-driven-development",
         ),
@@ -168,8 +162,8 @@ SPINE = ("looper:grove", "skills/looper/plugins/looper/skills/grove")
 # both guided variants take each one from the simplified commit, and a run
 # refuses copies that differ. They are not part of the freeze, so they take the
 # namespace of their folder. The spine only mentions
-# `doubt-driven-development`, and two of these skills cite
-# `technical-communication` with a fallback, so the runner supplies neither.
+# `challenging-decisions-during-development`, and two of these skills cite
+# `writing-in-controlled-english` with a fallback, so the runner supplies neither.
 ENGINEERING_CRAFT = "skills/engineering/plugins/engineering/craft"
 PROCESS_CRAFT = "skills/process/plugins/process/craft"
 GENERAL = {
@@ -188,11 +182,11 @@ GENERAL = {
     },
     **{
         f"process:{name}": f"{PROCESS_CRAFT}/{name}"
-        for name in ("keeping-the-glossary", "recording-decisions", "writing-specs")
+        for name in ("maintaining-the-glossary", "recording-decisions", "writing-specs")
     },
 }
-# The skills that both guided variants carry with the same bytes.
-SHARED = (SPINE[0], *GENERAL)
+# Pin the spine with its general skills so its directed loads match their names.
+SHARED = {SPINE[0]: SPINE[1], **GENERAL}
 
 # The skills that a screened skill loads by name. They are available skills of
 # its guided variants.
@@ -378,10 +372,8 @@ def build_original(root: Path, skill: Skill, destination: Path) -> None:
 
 
 def build_skill(root: Path, identifier: str, variant: str, simplified: str, destination: Path) -> None:
-    if identifier == SPINE[0]:
-        extract(root, SPINE_COMMIT, SPINE[1], destination)
-    elif identifier in GENERAL:
-        extract(root, simplified, GENERAL[identifier], destination)
+    if identifier in SHARED:
+        extract(root, simplified, SHARED[identifier], destination)
     elif variant == "original":
         build_original(root, SKILLS[identifier], destination)
     else:
@@ -394,26 +386,31 @@ class Selection:
     available: tuple[str, ...]
 
 
+def installed_id(identifier: str, variant: str) -> str:
+    if variant == "simplified" and identifier in SKILLS:
+        return SKILLS[identifier].current_id
+    return identifier
+
+
 def selection(skill: str, variant: str) -> Selection:
     if variant == "none":
         return Selection((), ())
-    return Selection((skill,), DEPENDENCIES.get(skill, ()))
+    available = tuple(installed_id(dep, variant) for dep in DEPENDENCIES.get(skill, ()))
+    return Selection((installed_id(skill, variant),), available)
 
 
 def build_variants(root: Path, skills: set[str], simplified: str, store: Path) -> dict[str, dict[str, str]]:
     """Build each variant's skill trees once, under STORE/VARIANT/NAMESPACE/NAME."""
+    needed = skills.union(*(DEPENDENCIES.get(skill, ()) for skill in skills))
     digests: dict[str, dict[str, str]] = {}
     for variant in ("original", "simplified"):
-        needed: set[str] = set()
-        for skill in skills:
-            chosen = selection(skill, variant)
-            needed.update(chosen.applied, chosen.available)
         digests[variant] = {}
         for identifier in sorted(needed):
-            namespace, name = identifier.split(":", 1)
+            installed = installed_id(identifier, variant)
+            namespace, name = installed.split(":", 1)
             destination = store / variant / namespace / name
             build_skill(root, identifier, variant, simplified, destination)
-            digests[variant][identifier] = tree_digest(destination)
+            digests[variant][installed] = tree_digest(destination)
     for identifier in SHARED:
         if len({digests[v].get(identifier) for v in digests if identifier in digests[v]}) > 1:
             raise HarnessError(f"{identifier} differs between the guided variants")
@@ -1178,7 +1175,7 @@ REPORT_LIMITS = """## Limitations
   and another difference of two sessions to regress. So the screen catches only
   large regressions.
 - The no-guidance variant gets no skill. In the draft tasks, the original and
-  simplified variants also get the Grove spine and `writing:editorial-family`,
+  simplified variants also get the Grove spine and their editorial procedure,
   because `writing:grove-draft` loads both. The difference from no guidance is
   therefore larger in those tasks.
 - The scripted criteria have the limits that README.md states, in "Limits of
@@ -1208,7 +1205,7 @@ MOVED_RULES_LIMIT = """\
   simplified text loads it by name.
 - The original `writing:editorial-family` leaves out one moved rule: the
   copy-edit stage sends missing teaching back to the draft stage. The old
-  spine held it, and the simplified `writing:editorial-family` holds it now.
+  spine held it, and the simplified editorial procedure holds it now.
   It binds the copy-edit stage, which no task runs.
 - This spine holds none of the moved rules. So no variant gets a moved rule
   twice, once from the spine and once from a general skill.
@@ -1230,7 +1227,9 @@ def write_report(report: Path) -> dict[str, Any]:
         f"- The skill form of the original writing rules: `{PACK_FORM_COMMIT[:8]}`. The Grove spine: `{spine[:8]}`."
     )
     lines.append(f"- The simplified text: `{run_record['simplified'][:8]}`.")
-    general = sorted(set(GENERAL) & set(run_record["digests"].get("simplified", {})))
+    # Read the recorded identifiers, including those of pre-rename runs.
+    digests = run_record["digests"]
+    general = sorted((set(GENERAL) | {"process:keeping-the-glossary"}) & digests["simplified"].keys())
     if general:
         lines.append(
             "- The general skills of the draft stage, from the simplified text in both guided variants: "
@@ -1242,7 +1241,6 @@ def write_report(report: Path) -> dict[str, Any]:
     lines.append("The digest of each skill tree, by variant:\n")
     lines.append("| Skill | Original | Simplified |")
     lines.append("|---|---|---|")
-    digests = run_record["digests"]
     for identifier in sorted(set(digests.get("original", {})) | set(digests.get("simplified", {}))):
         lines.append(
             f"| `{identifier}` | `{digests.get('original', {}).get(identifier, '-')[:12]}` | `{digests.get('simplified', {}).get(identifier, '-')[:12]}` |"
@@ -1411,10 +1409,7 @@ def run_screen(ravel_option: str, client_option: str | None) -> int:
     simplified = full_commit(root, os.environ.get("SCREEN_SIMPLIFIED_COMMIT", "HEAD"))
     screened = sorted({facts[t]["skill"] for t in tasks})
     tree_paths = [SKILLS[s].tree for s in screened] + [
-        SKILLS[d].tree if d in SKILLS else GENERAL[d]
-        for s in screened
-        for d in DEPENDENCIES.get(s, ())
-        if d in SKILLS or d in GENERAL
+        SKILLS[d].tree if d in SKILLS else SHARED[d] for s in screened for d in DEPENDENCIES.get(s, ())
     ]
     changed = run(["git", "status", "--porcelain", "--", *tree_paths], root)
     if changed.stdout.strip() and simplified == full_commit(root, "HEAD"):
@@ -1463,7 +1458,7 @@ def run_screen(ravel_option: str, client_option: str | None) -> int:
                 h: {"model": routes[h].model, "effort": routes[h].effort, "version": versions[h]} for h in harnesses
             },
             "simplified": simplified,
-            "spine": SPINE_COMMIT,
+            "spine": simplified,
             "manifest": hashlib.sha256((HERE / "manifest.json").read_bytes()).hexdigest(),
             "digests": digests,
             "order": [p.session for p in plans],

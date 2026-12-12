@@ -414,7 +414,7 @@ record a scoped reason. Selecting no extra view never waives the check:
    failures; seek behaviour the global story omitted, and required behaviour
    the local parties cannot produce. A party needing unobservable remote state
    indicates missing communication/coordination or an unrealised design.
-4. Record the result and remaining cases. Use `model-led-development` if an
+4. Record the result and remaining cases. Use `choosing-design-checks-and-implementing-from-checked-models` if an
    unresolved structural or temporal property warrants a discriminating probe.
    If none is available, preserve uncertainty; a plausible story is not a proof.
 
@@ -544,12 +544,12 @@ checks, browser presentation, stable links and source/export practices. Its
 guide should reference `decomposition-design` for entanglement and alternative
 comparison rather than copy this procedure. Generic guide ownership stays with
 `grove-design`. Outside Grove, the entry to that guide is the design pack's
-`visual-design-discussion` skill, which is not a kind. It reads the guide in
+`discussing-designs-with-diagrams` skill, which is not a kind. It reads the guide in
 place, loading neither the design kind's skill nor its bootstrap, and other
 skills route to it by name ([guide entry][guide-entry]). Where that skill is
 not installed, use outside Grove follows this reference's textual contract.
-`model-led-development` selects and runs probes; this interface supplies the
-question, correspondence and evidence limits. `codebase-design` retains local
+`choosing-design-checks-and-implementing-from-checked-models` selects and runs probes; this interface supplies the
+question, correspondence and evidence limits. `designing-code-structure-and-interfaces` retains local
 interface reasoning. The existing-system reference owns migration and
 preservation; its views project those records. Skill authoring and corpus
 integration remain subsequent work.

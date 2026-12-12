@@ -61,7 +61,7 @@ loads it in every session, before the first text for a person.
   what accepting the recommendation means and which questions stay open.
   What needs explaining sets the length, and no word budget sets it.
 - **Combine this skill with the writing rules.** When the
-  `technical-communication` skill is on, its rules govern the words and the
+  `writing-in-controlled-english` skill is on, its rules govern the words and the
   sentences. This skill governs what to explain and in what order. The
   person's explicit request for one output comes before both. Without the
   writing rules, the section "Human-facing communication" binds as it stands.
@@ -166,7 +166,7 @@ in every session.
 The communication manifest pins four rows of this skill. Their trigger is
 `on(writing a text for a person) @ grove/SKILL.md`, which binds every kind:
 
-- `clear-communication-cites-technical-communication-with-fallback` pins the
+- `clear-communication-cites-writing-in-controlled-english-with-fallback` pins the
   binding sentence of the citation of the writing rules. The citation left the
   registry of `looper/crates/grove/tests/plugin_fallback.rs`.
 - `vocabulary-before-trade-off` keeps its phrase.

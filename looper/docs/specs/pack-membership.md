@@ -62,7 +62,7 @@ Two moves could then give different answers.
 
 **Decision.** The ADR and spec formats do not go to DesignSkills. No move of a
 pack changes them. DesignSkills receives `decision-records` and
-`codebase-design`, the craft skills that deepen the two formats.
+`designing-code-structure-and-interfaces`, the craft skills that deepen the two formats.
 
 The formats were `ADR-FORMAT.md` and `SPEC-FORMAT.md` of the spine when this
 decision was made. The rule move of the corpus review then moved them by
@@ -87,7 +87,7 @@ These facts decide it:
 - **The files are Grove's fallback.** Sometimes the absence of a craft skill
   changes what a session writes. The methodology then states the rule locally, as
   [a skill states what binds without its dependencies](../adr/a-skill-states-what-binds-without-its-dependencies.md)
-  requires. The spec format is that statement for `codebase-design`. The
+  requires. The spec format is that statement for `designing-code-structure-and-interfaces`. The
   format of decision records was that statement for `decision-records`, until
   the two skills merged.
 
@@ -120,7 +120,7 @@ glossary, ADR and spec)". It gives DesignSkills design craft and states that
 ### The always-on hooks
 
 **Decision.** WritingSkills owns the always-on layer of
-`technical-communication`, with these parts:
+`writing-in-controlled-english`, with these parts:
 
 - The hook scripts and the always-on texts. They stay inside the skill
   directory.
@@ -160,7 +160,7 @@ The design rejected these options:
 - **PersonalSkills owns the Claude Code plugin, and WritingSkills owns the rest.**
   The Claude Code plugin has the same problem, and the layer gets two homes.
 
-The root table now gives WritingSkills "the technical-communication always-on
+The root table now gives WritingSkills "the writing-in-controlled-english always-on
 hooks plugins for Claude Code and Codex". It gives PersonalSkills the personal
 skills and "the native-only `guardrail` plugin with its user-invoked hook".
 
@@ -170,7 +170,7 @@ as a dependency, and it declares no hook. Neither its manifest nor a
 `hooks/hooks.json` at its root names a hook. Each hook therefore has one
 declaration, in the hooks plugin. Three installations follow:
 
-| Installation | Hooks | Native `technical-communication` skills |
+| Installation | Hooks | Native `writing-in-controlled-english` skills |
 | --- | --- | --- |
 | The ordinary writing plugin | The dependency installs the hooks plugin. One declaration for each hook | One, from `craft/` |
 | The hooks plugin alone, which a Ravel user enables | One declaration for each hook | None |
@@ -182,7 +182,7 @@ These facts decide it:
   turns the layers on at installation. The `linkuistics` plugin met that
   through the `hooks/hooks.json` of its root, which Claude Code discovers by
   default.
-- The hook scripts move with the skill to `craft/technical-communication/`,
+- The hook scripts move with the skill to `craft/writing-in-controlled-english/`,
   which is the root of the hooks plugin. Nothing then gives the ordinary plugin
   a hooks file.
 - The research plugin declares `"dependencies": ["grove"]`. Its native
@@ -244,7 +244,7 @@ that this leaf names. A move that finds another class applies the same rule.
 
 | Asset | Test | Disposition | Applied by |
 | --- | --- | --- | --- |
-| The `technical-communication` specification, guide and design views, and the two `design:technical-communication` tasks of the Taskfile | 2 | Move to WritingSkills | `writing-craft-pack-k181` |
+| The `writing-in-controlled-english` specification, guide and design views, and the two `design:technical-communication` tasks of the Taskfile | 2 | Move to WritingSkills | `writing-craft-pack-k181` |
 | The decision records `the-off-file-is-the-only-switch`, `documents-are-gated-replies-are-measured` and `technical-communication-carries-no-standard-text` | 2 | Move to WritingSkills | `writing-craft-pack-k181` |
 | `docs/technical-communication-publication-review.md` | 2 | Moves to WritingSkills. It checks the skill's text against the notice of the standard | `writing-craft-pack-k181` |
 | `docs/research/harness-hooks-a.md` | 3 | Moves to WritingSkills. Its citers all move: the hook script, the specification, two decision records and the provenance section | `writing-craft-pack-k181` |
@@ -316,7 +316,7 @@ A named read follows these rules:
 - No Grove unit test reads the bytes of a pack. `check:packs` reads the pinned
   pack checkouts, and the unit tests stay offline.
 
-The pinned-row case occurs once. `grove-design/SKILL.md` cites `codebase-design`
+The pinned-row case occurs once. `grove-design/SKILL.md` cites `designing-code-structure-and-interfaces`
 and states what binds without it. After that row moves, the sweep of
 `plugin_fallback.rs` for an unregistered citation covers core only. The design
 accepts that gap. Reopen it when a pack adds a citation of a craft skill.
@@ -328,7 +328,7 @@ accepts that gap. Reopen it when a pack adds a citation of a craft skill.
   file. The requirements kinds leave `MOVING_KIND_OPENINGS`.
 - `design-pack-k175`: the `two-kinds-one-rule` control stops adding the design
   kind. The design kinds leave `MOVING_KIND_OPENINGS`. The registry row for
-  `codebase-design` moves to the DesignSkills manifest. The last paragraph of
+  `designing-code-structure-and-interfaces` moves to the DesignSkills manifest. The last paragraph of
   the dependency decision record then states that the registry covers core and
   that each pack pins its own citations.
 - `engineering-pack-k177`: the controls that add the impl kind take core kinds
@@ -403,7 +403,7 @@ The design rejected these options:
 
 **Applied by:** `design-pack-k175`. Its Grove removal is the first that removes
 a path that a case requires from the prepared commit: `decision-records` and
-`cli-tool-design`. The runner change lands before that removal.
+`designing-command-line-tools-for-ai-agents`. The runner change lands before that removal.
 
 ### The acceptance of each move
 
@@ -483,7 +483,7 @@ The human approved two changes to the destination table of the root brief:
 
 - Core holds the tree and artifact formats. DesignSkills holds design craft,
   whose skills deepen the ADR and spec formats in the spine.
-- WritingSkills holds the technical-communication always-on hooks plugins.
+- WritingSkills holds the writing-in-controlled-english always-on hooks plugins.
   PersonalSkills holds personal skills and the native-only `guardrail` plugin.
 
 `pack-membership-k171` made both changes in `.grove/_BRIEF.md`.

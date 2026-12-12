@@ -21,7 +21,7 @@ invented; they are neither executions nor results. Selection comes first: read
 the route, its preconditions and the near miss before the application. The
 [guide](guide.md) owns the vocabulary, questions and counter-move rules this
 entry answers to. The skill's existing-system path owns the preservation
-claim, mixed-version rules and the retirement record, and `simplify-project`
+claim, mixed-version rules and the retirement record, and `simplifying-a-repository-while-preserving-its-contracts`
 owns the rule for when a compatibility adapter may be removed; this entry
 applies them and does not restate them.
 
@@ -183,7 +183,7 @@ that cannot be contained at all.
 6. The maintainer counts the forms carried and the work each change adds, and
    reports when a check for an old form appears in the core.
 7. Where the boundary is bounded, the oldest form is retired only at the end
-   of its stated window, under `simplify-project`'s consumer and
+   of its stated window, under `simplifying-a-repository-while-preserving-its-contracts`'s consumer and
    support-policy rule and with the requirement record below, which is owed
    whether consumers are still pinned to the form, have all moved, or none is
    known. A format that
