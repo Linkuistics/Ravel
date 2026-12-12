@@ -56,12 +56,11 @@ notes for installed users. Record how the outcome relates to issues 4, 5 and
   `folder-layout-k183` renamed the source `writing` to `communication`. So
   each skill identifier of that folder takes the new namespace, such as
   `communication:grove-draft` and `communication:writing-in-controlled-english`.
-  A configuration that applies or makes available a `writing:` skill must
-  name the new identifier. The owner's `config.rhai` and its Lua translation
-  are such configurations. A keg built from this tree holds the source at
-  `share/ravel/skills/communication`, so the link of the Pi extension changes
-  too. The hook marketplace keeps the name `writing-hooks`, and
-  `pack-shipping-k12` decides whether it changes.
+  A Lua configuration that applies or makes available a `writing:` skill
+  must name the new identifier. Check any explicit source paths and
+  mandatory files under Rhai too. The new source is at
+  `share/ravel/skills/communication`. The old Pi extension is gone. See
+  the hook migration below.
 - **The new kind `clarity-review`.** `clarity-kind-k74` added it to the
   communication folder, as the skill `communication:grove-clarity-review`. A
   session of the kind judges whether a person can read and understand one
@@ -88,6 +87,34 @@ a skill. An old name can make a launch fail. For an identifier that still
 starts with `writing:`, also change the namespace to `communication:`.
 The common skill `grove` and the session kinds keep their names. The switch
 `technical-communication/off` and the logs stay in the same state directory.
+
+### Users who registered Grove's writing hooks
+
+When you switch to the new pack, remove each registration you made.
+Follow "An earlier registration" in
+`skills/communication/docs/technical-communication.md`. Uninstall
+`technical-communication-hooks@writing-hooks` in Claude Code and
+`technical-communication@writing-hooks` in Codex, then remove the
+`writing-hooks` marketplace in each. Codex can keep running a cached copy
+that asks for the old skill. A surviving plugin can also run hooks twice.
+In Pi, remove the old `technical-communication.ts` extension link. The new
+pack has no replacement target.
+
+For the always-on hooks, apply `communication:writing-in-controlled-english`
+in the Lua configuration on a Claude Code or Codex route. Rhai directory
+delivery alone does not activate these hooks. On a Pi route under Lua,
+offer the skill as available for its text. Applying it there refuses the
+launch because Pi cannot run the hooks.
+
+At release, check an upgrade from Grove v22.15.0 with the old registrations
+in place. Verify the removal steps, including their order relative to the
+package upgrade. Check that Claude Code and Codex each receive one start
+instruction with the new name and that Pi has no broken link. The earlier
+Claude Code trial kept the same path inside the keg. It gives no evidence
+for a move or removal. Reconcile the old marketplace and formula instructions
+in `looper/` with the packaging decision before publication.
+
+### Identifier changes
 
 | Previous identifier | New identifier |
 | --- | --- |

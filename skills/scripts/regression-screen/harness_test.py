@@ -527,6 +527,11 @@ def test_run(ravel: Path, client: Path, root: Path, folder: Path) -> None:
     check("No provider proves what reached the model" in report_text, "the report states its limitations")
     check(f"The Grove spine: `{run_record['spine'][:8]}`" in report_text, "the report names the spine of its run")
     check("no longer holds the rules that moved" in report_text, "the report names the moved rules as a limitation")
+    limits = report_text.partition("## Limitations")[2]
+    check(
+        "coordinating-editorial-stages" in limits and "editorial-family" in limits,
+        "the draft report warns that the spine names a procedure missing from the original",
+    )
 
     # The judges answer, and disagree once. The owner then settles it.
     first: tuple[str, str, str] | None = None
@@ -564,6 +569,15 @@ def test_run(ravel: Path, client: Path, root: Path, folder: Path) -> None:
         readme["counts"]["none"][0] == 0 and readme["counts"]["original"][0] == 1,
         "the scores of the fakes reach the summary",
     )
+
+    # Regenerating a pre-rename report must not give it the new limitation.
+    old_name = "writing:editorial-family"
+    simplified = digests["simplified"]
+    simplified[old_name] = simplified.pop("writing:coordinating-editorial-stages")
+    (report / "run.json").write_text(json.dumps(run_record))
+    harness.write_report(report)
+    limits = (report / "report.md").read_text().partition("## Limitations")[2]
+    check("coordinating-editorial-stages" not in limits, "the old draft run used one name")
 
 
 def test_refusals(ravel: Path, client: Path, root: Path, folder: Path) -> None:

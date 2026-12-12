@@ -1211,6 +1211,15 @@ MOVED_RULES_LIMIT = """\
   twice, once from the spine and once from a general skill.
 """
 
+RENAMED_EDITORIAL_LIMIT = """\
+- The shared Grove spine names `coordinating-editorial-stages` in
+  `task-format.md` and `references/decompose.md`. Only the simplified draft
+  can load that name. The original draft loads `editorial-family` instead.
+  If a session follows the name in the spine, the mismatch could affect the
+  comparison. The spine comes from the simplified commit, so compare its
+  digest across runs before attributing a change in scores to the draft.
+"""
+
 
 def write_report(report: Path) -> dict[str, Any]:
     summary = summarise(report)
@@ -1238,7 +1247,11 @@ def write_report(report: Path) -> dict[str, Any]:
         )
     lines.append(f"- The manifest of the freeze: `{run_record['manifest'][:12]}`.")
     lines.append("")
-    lines.append("The digest of each skill tree, by variant:\n")
+    if digests["original"].keys() != digests["simplified"].keys():
+        lines.append("The table lists digests by installed identifier. A dash means that the")
+        lines.append("variant did not install that name. A renamed skill has two rows.\n")
+    else:
+        lines.append("The digest of each skill tree, by variant:\n")
     lines.append("| Skill | Original | Simplified |")
     lines.append("|---|---|---|")
     for identifier in sorted(set(digests.get("original", {})) | set(digests.get("simplified", {}))):
@@ -1331,11 +1344,15 @@ def write_report(report: Path) -> dict[str, Any]:
         for session in unmatched:
             lines.append(f"- `{session}`")
     lines.append("")
+    limits = REPORT_LIMITS
     if general:
-        lines.append(REPORT_LIMITS.rstrip("\n"))
-        lines.append(MOVED_RULES_LIMIT)
-    else:
-        lines.append(REPORT_LIMITS)
+        limits += MOVED_RULES_LIMIT
+    if (
+        "writing:editorial-family" in digests["original"]
+        and "writing:coordinating-editorial-stages" in digests["simplified"]
+    ):
+        limits += RENAMED_EDITORIAL_LIMIT
+    lines.append(limits)
     (report / "report.md").write_text("\n".join(lines), encoding="utf-8")
     public = {k: v for k, v in summary.items() if k not in ("run", "records")}
     (report / "summary.json").write_text(json.dumps(public, indent=2) + "\n", encoding="utf-8")
