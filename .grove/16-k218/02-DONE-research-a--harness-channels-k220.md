@@ -35,3 +35,22 @@ real-trial question. Give the design a small falsifying test for each
 uncertain claim. A survey earns its place here because the same vendor
 behaviour determines the design, tests and migration. Do not use a paid
 call for the survey.
+
+## Decisions (running log)
+
+**Scope and location.** Keep the survey in
+[`launcher/docs/research/harness-channels-a.md`](../../launcher/docs/research/harness-channels-a.md),
+beside the earlier harness survey. The launcher owns the adapters and
+its documents under the product layout decision. Compare the installed
+pins with vendor sources. Keep checks with synthetic inputs separate
+from the later account trials.
+
+**Evidence for design.** Use the model request to check delivery, the
+tool or terminal to check the effect and a separate control to show what
+would happen without a block. Keep the original requirements open where
+the evidence stops. In particular, the first request after automatic
+compaction in Antigravity lost the start hook's text. Kimi reported the
+end of an ACP prompt before the correction arrived. OpenCode held the
+execution through a correction on two model selections with a local
+substitute for OpenRouter. The survey gives the reproductions and the
+limits of these results. No account trial or scope change took place.
