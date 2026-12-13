@@ -10,8 +10,13 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+from collections import Counter
 from collections.abc import Callable, Mapping
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import opencode_delivery as delivery
+from opencode_delivery import Failure, require
 
 ROOT = Path(__file__).resolve().parent.parent
 PINS = tomllib.loads((ROOT / "mise.toml").read_text())["tools"]
@@ -43,15 +48,6 @@ PROMPTS = {
     "slash": "/echo-trial Repeat this whole line and wait for a second message.",
 }
 Reader = Callable[[str], str]
-
-
-class Failure(Exception):
-    """Only fixed diagnostic codes may reach the report."""
-
-
-def require(condition: bool, code: str) -> None:
-    if not condition:
-        raise Failure(code)
 
 
 def approve(env: Mapping[str, str], model: str, effort: str) -> None:
@@ -110,6 +106,23 @@ def observe(read: Reader, model: str, effort: str, phase: str, result: dict[str,
             }
         )
     require(any(r["agent"] == "parent" and r["stage"] == "primary" for r in requests), "unproved")
+    if phase == "delivery":
+        observed = {(r["agent"], r["stage"]) for r in requests}
+        require(
+            {
+                ("parent", "summary"),
+                ("parent", "second"),
+                ("child1", "delegate"),
+                ("child2", "delegate"),
+                ("child3", "delegate"),
+            }
+            <= observed,
+            "unproved",
+        )
+        checks: dict[str, str] = {}
+        result["checks"] = checks
+        delivery.confirm(read, checks, service == "claude-agent")
+        return
     if phase in {"dash", "slash"}:
         require(
             any(r["agent"] == "parent" and r["stage"] == "second" for r in requests), "unproved"
@@ -254,6 +267,10 @@ class Sandbox:
 args = sys.argv[1:]
 Path({str(self.root / "argv")!r}).write_text(json.dumps(args))
 oc = {str(self.oc)!r}
+if 'RAVEL_SKILL_DELIVERY' in os.environ:
+    entry = json.loads(os.environ['OPENCODE_CONFIG_CONTENT'])['plugins'][0]
+    Path({str(self.root / "job.json")!r}).write_text(json.dumps([
+        os.environ['RAVEL_SKILL_DELIVERY'], entry['package']]))
 if args[0] == 'run':
     os.execv(oc, [oc, *args])
 if args[0] != 'mini' or subprocess.call([oc, *args]) != 0:
@@ -263,11 +280,24 @@ ravel = {str(self.ravel)!r}
 os.execv(ravel, [ravel, 'end-session', 'mini-exited'])
 """,
         )
+        self.wrapper("python3", "os.execv(sys.executable, [sys.executable, *sys.argv[1:]])")
+        delivery.install(self.config, self.root)
         settings = {
             "harnesses": {"oc": {"program": str(wrapper), "adapter": "opencode"}},
             "timeoutMs": 180000,
             "budgets": {"harnessRuns": 1},
-            "skills": {"schemaVersion": 2, "defaults": False},
+            "skills": {
+                "schemaVersion": 2,
+                "defaults": False,
+                "sources": [
+                    {
+                        "id": "communication",
+                        "type": "local",
+                        "roots": ["craft"],
+                        "path": str(ROOT.parent / "skills/communication/plugins/communication"),
+                    }
+                ],
+            },
         }
         (self.config / "settings.json").write_text(json.dumps(settings))
         # https://opencode.ai/docs/agents/ — ordered permissions, with a narrow read exception.
@@ -296,10 +326,83 @@ local function decide(choices)
 end
 return {{contract=1,version="trial",kinds={{
     trial=route,
+    delivery={{harness="oc",provider="{model.split("/")[0]}",model="{model}"{variant},
+        applied={{"trial:probe","{delivery.WRITING}"}},
+        available={{"one:guide","two:guide"}},bare_names={{"one"}}}},
     read=decide({{amber={{route=route,when="amber"}},blue={{route=route,when="blue"}}}}),
     write=decide({{denied={{route=route,when="write refused"}},written={{route=route,when="write succeeded"}}}})
 }}}}
 """)
+
+    def trust_control(self) -> None:
+        project = self.work / "opencode.json"
+        project.write_text(json.dumps({"plugins": [str(delivery.plugin(self.root, "project"))]}))
+        for kind in ("read", "delivery"):
+            result = subprocess.run(
+                [self.ravel, "preview-session", "--kind", kind, "--prompt=test", "--json"],
+                cwd=self.work,
+                env=self.env,
+                capture_output=True,
+                check=False,
+                timeout=30,
+                stdin=subprocess.DEVNULL,
+            )
+            require(
+                result.returncode != 0
+                and b"route_unsupported" in result.stderr
+                and b"trust" in result.stderr
+                and not (self.root / "argv").exists()
+                and not (self.root / "project-loaded").exists(),
+                "trust",
+            )
+        project.unlink()
+
+    def skill_session(self, selector: str) -> Path:
+        # https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/config/plugin/agent.ts#L63-L104
+        config = self.paths["XDG_CONFIG_HOME"] / "opencode/opencode.json"
+        owner = json.loads(config.read_text())
+        owner["plugins"] = [str(delivery.plugin(self.root, "owner"))]
+        owner["permissions"] = [
+            {"action": "read", "resource": str(self.root / "outside.txt"), "effect": "deny"}
+        ]
+        config.write_text(json.dumps(owner))
+        project = self.work / "opencode.json"
+        denied = {"action": "edit", "resource": str(self.work / "denied.txt"), "effect": "deny"}
+        project.write_text(json.dumps({"permissions": [denied]}))
+        args = ["--kind", "delivery", "--prompt=" + delivery.PROMPT]
+        preview = json.loads(
+            self.invoke(self.ravel, "preview-session", "--json", *args, failure="preview")
+        )
+        info = preview["delivery"]
+        require(
+            info["fullSkillSupport"]["given"] is True
+            and info["mode"] == "opencode"
+            and {h["event"] for h in info["hooks"]} == set(delivery.EVENTS),
+            "preview",
+        )
+        record = Path(info["recordPath"])
+        prompt = preview["prompt"][0]["text"]
+        require(str(record) in prompt and delivery.PROMPT in prompt, "preview")
+        print(
+            "Follow the delivery turns in scripts/opencode-trial.md. Private home root:",
+            self.root,
+            flush=True,
+        )
+        (self.root / "exited").unlink(missing_ok=True)
+        self.invoke(self.ravel, "start-session", *args, failure="mini", interactive=True)
+        require((self.root / "exited").exists(), "mini")
+        argv = json.loads((self.root / "argv").read_text())
+        require(
+            argv[:5] == ["mini", "--standalone", "--model", selector, "--agent"]
+            and len(argv) == 7
+            and argv[5]
+            and argv[6].startswith("--prompt=")
+            and delivery.PROMPT in argv[6]
+            and str(record) in argv[6],
+            "arguments",
+        )
+        delivery.match_prompt(prompt, argv[6].removeprefix("--prompt="))
+        return record
 
     def exercise(self, phase: str, selector: str) -> None:
         prompt = PROMPTS[phase]
@@ -355,6 +458,7 @@ def conduct(box: Sandbox, model: str, effort: str, read: Reader, report: dict[st
     require(version == "opencode v" + PINS["opencode"], "version")
     report["version"] = version
     box.configure(model, effort)
+    box.trust_control()
     claude = box.claude if service == "claude-agent" else None
     marker = box.root / "claude-called"
     if service == "claude-agent":
@@ -383,13 +487,20 @@ os.execv({str(claude)!r}, [{str(claude)!r}, *sys.argv[1:]])
         report["observations"] = observations
         (box.work / "choice.txt").write_text(secrets.choice(["amber", "blue"]))
         selector = model + ("#" + effort if effort else "")
-        for phase in PROMPTS:
+        for phase in (*PROMPTS, "delivery"):
             marker.unlink(missing_ok=True)
             observations[phase] = {}
-            box.exercise(phase, selector)
+            record = box.skill_session(selector) if phase == "delivery" else None
+            if record is None:
+                box.exercise(phase, selector)
             require(not claude or marker.is_file(), "claude")
             require(box.credential(service) == identity, "credential")
             observe(read, model, effort, phase, observations[phase])
+            if record is not None:
+                events = delivery.audit(box.root, box.work, record, model)
+                observations[phase]["events"] = dict(Counter(e["event"] for e in events))
+                delivery.context(read, events)
+                observations[phase]["context"] = "matched"
     finally:
         if claude:
             box.invoke(claude, "auth", "logout", failure="logout")

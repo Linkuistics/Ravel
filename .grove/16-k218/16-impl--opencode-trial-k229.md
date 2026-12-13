@@ -72,3 +72,20 @@ by the trial driver tests.
 Request sign-in if needed. A missing account, a simulation or a refusal
 leaves the corresponding real behaviour unproved. Keep the work live
 until the acceptance is met or the owner changes it.
+
+### Delivery run
+
+Use the checkout with the communication pack present. Reserve usage
+for the two decisions, two no-skill Mini runs, eight delivery turns
+with corrections and three children, plus secondary requests. Use the
+[operator sequence](../../launcher/scripts/opencode-trial.md#delivery-turns)
+and its command and approval variables for each connection. Arrange
+private access to sender requests and Mini before starting. The
+operator needs marker order, tool outcomes and the exact time input
+was admitted, including during the experimental idle callback.
+
+Check whether this Mini can compact immediately after a write, steer
+during correction, hold queued input through settlement, cancel a
+started delegate and clear the same resumed session. Keep each gap
+visible. Test the Claude Code sender separately with permission.
+The offline controls cannot establish these capabilities or charges.

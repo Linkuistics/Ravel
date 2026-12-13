@@ -2,9 +2,12 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -42,7 +45,9 @@ def vendor() -> None:
     assert "PRIVATE_SENTINEL" not in os.environ
     assert not (home / ".config/ravel/owner").exists()
     assert Path.cwd().is_relative_to(root)
-    assert not os.environ.get("RAVEL_SKILL_DELIVERY")
+    delivery = os.environ.get("RAVEL_SKILL_DELIVERY")
+    if delivery:
+        assert args[0] in {"mini", "request"}
     if Path(__file__).name == "claude":
         if args == ["--version"]:
             print("2.1.322 (Claude Code)")
@@ -84,6 +89,8 @@ def vendor() -> None:
             {"action": "*", "resource": "*", "effect": "deny"},
             {"action": "read", "resource": str(Path.cwd() / "choice.txt"), "effect": "allow"},
         ]
+        if fault == "trust":
+            (root / "project-loaded").touch()
         if fault == "profile":
             rules.append({"action": "write", "resource": "*", "effect": "allow"})
         print(json.dumps([{"id": "reader", "permissions": rules}]))
@@ -111,6 +118,12 @@ def vendor() -> None:
     (home / "started").touch()
     if model == CLAUDE and fault != "bypass":
         subprocess.run(["claude", "request"], check=True)
+    if delivery:
+        assert args[:4] == ["mini", "--standalone", "--model", model + "#high"]
+        assert "PROMPT_RIVER" in args[-1] and delivery in args[-1]
+        assert "SYSTEM_FERN" not in args[-1]
+        play(Path(delivery), model)
+        return
     if args[0] == "mini":
         assert args[:4] == ["mini", "--standalone", "--model", model + "#high"]
         assert len(args) == 5 and args[4].startswith(("--prompt=-", "--prompt=/"))
@@ -150,6 +163,246 @@ def vendor() -> None:
         print(json.dumps({"type": kind, "sessionID": "s", "timestamp": 1, "part": part}))
 
 
+def play(record: Path, model: str) -> None:
+    """Send native events through the same command that the server plugin runs."""
+    base = Path(__file__).parent
+    with (base / "calls").open("a") as calls:
+        print(Path.home(), "delivery", file=calls)
+    entry = json.loads(os.environ["OPENCODE_CONFIG_CONTENT"])["plugins"][0]
+    front = entry["options"]["skills"]["executable"]
+    root = Path.home().parent
+    owner = json.loads((Path.home() / ".config/opencode/opencode.json").read_text())
+    assert owner["plugins"] and owner["permissions"]
+    assert json.loads(Path("opencode.json").read_text())["permissions"]
+    (root / "owner-loaded").touch()
+    markers: list[str] = []
+    data = json.loads(record.read_text())
+    assert [s["id"] for s in data["available"]] == ["one:guide", "two:guide"]
+    assert "SYSTEM_FERN" in data["instructions"] and "TOOL_CEDAR" not in data["instructions"]
+    assert data["bareNames"] == [{"name": "guide", "id": "one:guide"}]
+    for guide, word in zip(data["available"], ["TOOL_CEDAR", "TOOL_MAPLE"], strict=True):
+        assert word in (Path(guide["directory"]) / "resource.txt").read_text()
+
+    session = "original"
+
+    def send(event: str, **extra: object) -> str:
+        payload = dict(sessionId=session, model=model, cwd=str(Path.cwd()), **extra)
+        output = subprocess.check_output(
+            [
+                front,
+                "skills",
+                "hook",
+                "--delivery",
+                record,
+                "--adapter",
+                "opencode",
+                "--event",
+                event,
+            ],
+            input=json.dumps(payload),
+            text=True,
+            timeout=15,
+        )
+
+        markers.extend(re.findall(r"TRIAL_[a-z-]+_([a-f0-9]+)", output))
+        return output
+
+    def prompt() -> None:
+        assert "prompt" in send("prompt")
+
+    def reply(*texts: str, spent: bool = False) -> None:
+        result = send("reply", texts=texts, reply=texts[-1], afterBlock=spent)
+        assert (not result) if spent else "HOLD_PINE" in result
+
+    def write(name: str, value: str) -> None:
+        Path(name).write_text(value)
+        assert "after-write" in send("after-write", paths=[name])
+
+    send("session-start", source="startup")
+    prompt()
+    write("success.txt", "cedar")
+    for question, blocked in [("Which colour?", True), ("Which shade?", False)]:
+        result = send("question", questions=[{"question": question, "options": ["Blue", "Green"]}])
+        assert ("ASK_BIRCH" in result) == blocked
+    reply("Blue")
+    reply("Checking", "Corrected", spent=True)
+    prompt()
+    reply("Quiet")
+    reply("Checking", "Corrected", spent=True)
+    prompt()
+    for child, answer in [("first", "Cedar"), ("late", "Maple")]:
+        send("delegate-start", delegateId=child)
+        send("delegate-reply", delegateId=child, reply=answer)
+    reply("Waiting", "Returned")
+    reply("Checking", "Corrected", spent=True)
+    prompt()
+    send("delegate-start", delegateId="cancelled")
+    reply("Cancelling")
+    reply("Checking", "Corrected", spent=True)
+    prompt()
+    reply("Compact")
+    write("pending.txt", "pine")
+    send("session-start", source="compact")
+    prompt()
+    reply("Checking", "Steered", spent=True)
+    prompt()
+    reply("Queued")
+    reply("Checking", "Corrected", spent=True)
+    session = "previous"
+    for source in ("resume", "clear"):
+        send("session-start", source=source)
+        prompt()
+        reply(source.capitalize())
+        reply("Checking", "Corrected", spent=True)
+    # Marker positions in the actual joined hook outputs. Include the due write
+    # before the new compact context and keep each child's history separate.
+    samples = [
+        [0, 1],
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2, 3],
+        [5],
+        [6],
+        [8],
+        [10, 11],
+        [10, 11, 12],
+        [10, 11, 12, 13],
+        [14, 15],
+        [16, 17],
+    ]
+    (root / "samples").write_text(
+        "".join(" ".join(markers[i] for i in sample) + "\n" for sample in samples)
+    )
+
+
+def faults(root: Path) -> None:
+    """Break one observation at a time while the private fixtures still exist."""
+    import opencode_delivery as delivery
+    import opencode_trial as trial
+
+    def reject(code: str, operation: Callable[[], object]) -> None:
+        try:
+            operation()
+        except delivery.Failure as error:
+            assert str(error) == code, (code, error)
+        else:
+            raise AssertionError(f"accepted {code}")
+
+    launched = json.loads((root / "argv").read_text())[-1].removeprefix("--prompt=")
+    reject("arguments", partial(delivery.match_prompt, launched, launched + "extra"))
+    reject("arguments", partial(delivery.match_prompt, launched, "changed " + launched))
+    events = [json.loads(line) for line in (root / "events").read_text().splitlines()]
+    logs = delivery.writing_log(root)
+    delivery.history(events, logs, root / "work", CHAT)
+    samples = (root / "samples").read_text().splitlines()
+    sample_lines = iter(samples)
+    delivery.context(lambda _: next(sample_lines), events)
+    for i, sample in enumerate(samples):
+        for replacement in ["", sample + " " + sample, samples[(i + 3) % len(samples)]]:
+            if replacement != sample:
+                altered = samples.copy()
+                altered[i] = replacement
+                answers = iter(altered)
+                reject("context", partial(delivery.context, lambda _, it=answers: next(it), events))
+    reject("unproved", partial(delivery.context, lambda _: "unknown", events))
+
+    record, package = json.loads((root / "job.json").read_text())
+    audit = partial(delivery.audit, root, root / "work", Path(record), CHAT)
+    directories = [Path(record).parent]
+    directories.extend(
+        Path(g["directory"]) for g in json.loads(Path(record).read_text())["available"]
+    )
+    for directory in directories:
+        assert directory.is_relative_to(root)
+        mode = directory.stat().st_mode
+        directory.chmod(0o700)
+        try:
+            forbidden = directory / "denied.txt"
+            forbidden.touch()
+            reject("permissions", audit)
+            forbidden.unlink()
+        finally:
+            directory.chmod(mode)
+    for path, code in [
+        (root / "work/denied.txt", "permissions"),
+        (root / "project-loaded", "plugin"),
+    ]:
+        path.touch()
+        reject(code, audit)
+        path.unlink()
+    for path, code in [(root / "work/success.txt", "writes"), (root / "owner-loaded", "plugin")]:
+        saved = path.read_bytes()
+        path.unlink()
+        reject(code, audit)
+        path.write_bytes(saved)
+    for pair, code in [([record, str(root)], "cleanup"), (["wrong", package], "record")]:
+        (root / "job.json").write_text(json.dumps(pair))
+        reject(code, audit)
+    (root / "job.json").write_text(json.dumps([record, package]))
+
+    stages = [
+        "parent primary",
+        "parent second",
+        "parent summary",
+        "child1 delegate",
+        "child2 delegate",
+        "child3 delegate",
+    ]
+    for omitted in stages:
+        rows = iter(
+            [f"{stage} {CHAT} high same plan" for stage in stages if stage != omitted]
+            + ["complete", "yes"]
+        )
+        reject(
+            "unproved",
+            partial(trial.observe, lambda _, it=rows: next(it), CHAT, "high", "delivery", {}),
+        )
+
+    for i, row in enumerate(events):
+        missing = events[:i] + events[i + 1 :]
+        reject("events", partial(delivery.history, missing, logs, root / "work", CHAT))
+        duplicate = events[:i] + [row] + events[i:]
+        reject("events", partial(delivery.history, duplicate, logs, root / "work", CHAT))
+
+    for i, key, value, code in [
+        (0, "skill", "one:guide", "identity"),
+        (0, "model", "other/model", "identity"),
+        (1, "sessionId", "other", "identity"),
+        (2, "paths", ["failed.txt"], "writes"),
+        (3, "questions", events[4]["questions"], "question"),
+        (4, "questions", events[3]["questions"], "question"),
+        (5, "afterBlock", True, "reply"),
+        (6, "afterBlock", False, "reply"),
+        (6, "texts", ["Corrected", "Checking"], "reply"),
+        (8, "afterBlock", True, "reply"),
+        (12, "delegateId", "late", "delegate"),
+        (13, "delegateId", "first", "delegate"),
+        (14, "reply", "Cedar", "delegate"),
+        (15, "texts", ["Returned"], "reply"),
+        (18, "delegateId", "late", "delegate"),
+        (19, "texts", [], "reply"),
+        (24, "source", "resume", "session"),
+        (26, "texts", ["Steered"], "reply"),
+        (27, "sessionId", "previous", "identity"),
+        (28, "afterBlock", True, "reply"),
+        (30, "source", "startup", "session"),
+        (34, "source", "startup", "session"),
+    ]:
+        changed = events.copy()
+        changed[i] = dict(events[i], **{key: value})
+        reject(code, partial(delivery.history, changed, logs, root / "work", CHAT))
+    for changed_log in (logs[1:], logs + logs[:1], logs[:4] + logs[5:]):
+        reject("switch", partial(delivery.history, events, changed_log, root / "work", CHAT))
+
+    checks: dict[str, str] = {}
+    reject("unproved", partial(delivery.confirm, lambda _: "unknown", {}, True))
+    delivery.confirm(lambda _: "yes", checks, True)
+    for i, name in enumerate(checks):
+        responses = iter(["yes"] * i + ["no"])
+        reject(name, partial(delivery.confirm, lambda _, it=responses: next(it), {}, True))
+    print("checked missing and duplicate events, payload faults, writing log and", *checks)
+
+
 def controls() -> None:
     sys.path.insert(0, str(HERE))
     import opencode_trial as trial
@@ -181,7 +434,7 @@ def controls() -> None:
             env.update(overrides)
             billing = "paid" if model == ROUTER else "plan"
             observations: list[str] = []
-            for phase in ("read", "write", "dash", "slash"):
+            for phase in ("read", "write", "dash", "slash", "delivery"):
                 observations.extend(
                     [
                         f"parent primary {model} high same {billing}",
@@ -190,7 +443,18 @@ def controls() -> None:
                 )
                 if phase in ("dash", "slash") and fault != "second":
                     observations.append(f"parent second {model} high same {billing}")
-                observations.extend(["complete", "yes"])
+                if phase == "delivery":
+                    for agent, stage in (
+                        ("parent", "summary"),
+                        ("child1", "delegate"),
+                        ("child2", "delegate"),
+                        ("child3", "delegate"),
+                        ("parent", "second"),
+                    ):
+                        observations.append(f"{agent} {stage} {model} high same {billing}")
+                    observations.append("complete")
+                else:
+                    observations.extend(["complete", "yes"])
             if fault == "aux":
                 observations[1] = "parent title other/m high same plan"
             if fault == "account":
@@ -209,9 +473,20 @@ def controls() -> None:
                 observations.pop(0)
             lines = iter(observations)
 
-            def operator(_: str) -> str:
+            samples: list[str] = []
+
+            def operator(question: str) -> str:
                 if fault == "interrupt":
                     raise KeyboardInterrupt
+                if "marker suffixes" in question:
+                    if not samples:
+                        root = Path(calls.read_text().split()[0]).parent
+                        samples.extend((root / "samples").read_text().splitlines())
+                    return samples.pop(0)
+                if "yes/no/unknown" in question and "delivery" in calls.read_text():
+                    if fault == "ok" and model == CHAT and "injection" in question:
+                        faults(Path(calls.read_text().split()[0]).parent)
+                    return "yes"
                 return next(lines)
 
             code, report = trial.run(
@@ -226,10 +501,19 @@ def controls() -> None:
             assert data["source"] == "simulation" and "private-" not in raw
             assert not report.resolve().is_relative_to(HERE.parent.parent)
             if expected == "observed":
+                delivery = data["observations"]["delivery"]
+                assert delivery["context"] == "matched"
+                assert delivery["events"]["prompt"] == 9
+                assert delivery["events"]["delegate-reply"] == 2
+                assert delivery["checks"]["injection"] == "yes"
+                assert delivery["checks"]["receipt"] == "yes"
+                assert delivery["checks"]["action"] == "yes"
+                assert ("claude" in delivery["checks"]) == (model == CLAUDE)
+                assert "SYSTEM_FERN" not in raw and "TOOL_CEDAR" not in raw
                 assert data["model"] == model and data["version"] == "opencode v2.5.1"
-                assert list(data["observations"]) == ["read", "write", "dash", "slash"]
+                assert list(data["observations"]) == ["read", "write", "dash", "slash", "delivery"]
                 assert len(data["observations"]["slash"]["requests"]) == 3
-                assert calls.read_text().count("opencode mini") == 2
+                assert calls.read_text().count("opencode mini") == 3
                 assert calls.read_text().count("opencode run") == 2
             if expected in {"override", "approval", "route"}:
                 assert not calls.read_text()
@@ -249,6 +533,7 @@ def controls() -> None:
 
         for model in (CHAT, KIMI, CLAUDE):
             check("ok", "observed", model)
+        check("trust", "trust")
         check("router", "approval", ROUTER)
         check("approved", "observed", ROUTER, OPENCODE_TRIAL_PAID=ROUTER)
         check("wrong", "approval", OPENCODE_TRIAL_APPROVE=KIMI)
