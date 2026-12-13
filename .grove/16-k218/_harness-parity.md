@@ -33,6 +33,12 @@ real programs.
 
 ## Decomposition
 
+The OpenCode hook command (opencode-delivery-k234) handles each event
+from the server. The private plugin (opencode-context-k236) delivers
+instructions and grants reads. Its callbacks (opencode-events-k237)
+must then demonstrate the seven events, both blocks and the shared
+delivery cases below before the trial driver can rely on them.
+
 Gemini CLI removal, OpenCode and the pack checks share the same
 contract and tests. Place the OpenCode trial after the offline checks
 and before either deferred adapter. The owner's decision depends on

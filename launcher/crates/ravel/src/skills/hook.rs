@@ -21,7 +21,8 @@ use serde_json::{Value, json};
 
 use super::form::{EVENTS, INJECT_CHARS};
 use super::native::{self, Channel};
-use super::turn::{self, Turn};
+use super::turn;
+use crate::adapters::Adapter;
 
 /// The bound of the native payload on standard input.
 const PAYLOAD_BYTES: u64 = 8 * 1024 * 1024;
@@ -66,15 +67,41 @@ pub fn run(delivery: &Path, adapter: &str, event: &str) {
 
 /// The native output of the event, or `None` when the hook adds nothing.
 fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option<String> {
-    let channel = match adapter {
-        "claude-code" => Channel::ClaudeCode,
-        "codex" => Channel::Codex,
-        _ => return None,
-    };
+    let adapter = Adapter::from_name(adapter)?;
     let &(event, adds_context) = EVENTS.iter().find(|(name, _)| *name == event)?;
     let blocks = super::form::blocks(event);
-    let payload: Value = serde_json::from_slice(payload).ok()?;
-    let payload = payload.as_object()?;
+    let payload = crate::strict_json::parse(payload).ok()?;
+    let dispatch = |base| handlers(delivery, event, base, adds_context, blocks);
+    let channel = match adapter {
+        Adapter::OpenCode => {
+            let added = dispatch(opencode_object(event, &payload)?)?;
+            let key = if blocks { "block" } else { "context" };
+            return Some(format!("{}\n", json!({(key): added})));
+        }
+        Adapter::ClaudeCode => Channel::ClaudeCode,
+        Adapter::Codex => Channel::Codex,
+    };
+    let added = dispatch(direct_object(channel, event, payload.as_object()?)?)?;
+    if blocks {
+        return Some(native_block(channel, event, &added));
+    }
+    let (native, _) = channel.native_event(event)?;
+    Some(format!(
+        "{}\n",
+        json!({
+            "hookSpecificOutput": {
+                "hookEventName": native,
+                "additionalContext": added,
+            }
+        })
+    ))
+}
+
+fn direct_object(
+    channel: Channel,
+    event: &str,
+    payload: &serde_json::Map<String, Value>,
+) -> Option<Value> {
     // The matcher selects the question tool. A payload of another tool never
     // reaches a handler of `question`.
     if event == "question"
@@ -83,16 +110,102 @@ fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option
     {
         return None;
     }
-    let record = read_record(delivery)?;
     let mut base = hook_object(channel, event, payload);
     // Each handler of `reply` receives the same `texts` and `afterBlock`,
     // so the command reads the transcript once, before the handlers run.
-    let turn = (event == "reply").then(|| turn::read(channel, payload));
-    if let Some(Turn { texts, after_block }) = &turn {
-        base["texts"] = texts.as_ref().map_or(Value::Null, |texts| json!(texts));
-        base["afterBlock"] = json!(after_block);
+    if event == "reply" {
+        let turn = turn::read(channel, payload);
+        base["texts"] = json!(turn.texts);
+        base["afterBlock"] = json!(turn.after_block);
     }
+    Some(base)
+}
 
+/// The server has already correlated the root, child, writes and visible
+/// messages. Project only the fields of this event. Never take the handler
+/// identity, a transcript path or native message metadata from the plugin.
+fn opencode_object(event: &str, payload: &Value) -> Option<Value> {
+    let root = payload["sessionId"].as_str().filter(|s| !s.is_empty())?;
+    let child = match &payload["delegateId"] {
+        Value::Null => None,
+        Value::String(id) if !id.is_empty() && id != root => Some(id),
+        _ => return None,
+    };
+    match event {
+        "delegate-start" | "delegate-reply" if child.is_none() => return None,
+        "prompt" | "reply" if child.is_some() => return None,
+        _ => {}
+    }
+    let cwd = payload["cwd"]
+        .as_str()
+        .filter(|s| Path::new(s).is_absolute())?;
+    let mut object = json!({
+        "schemaVersion": 1, "event": event, "harness": "opencode",
+        "sessionId": root, "delegateId": child, "cwd": cwd,
+        "model": payload["model"].as_str(), "source": null, "paths": [],
+        "questions": null, "reply": null, "texts": null, "afterBlock": null,
+    });
+    match event {
+        "session-start" => {
+            object["source"] = match payload["source"].as_str()? {
+                source @ ("startup" | "resume" | "clear" | "compact") => json!(source),
+                _ => return None,
+            };
+        }
+        "after-write" => {
+            let mut paths = Vec::new();
+            let mut seen = std::collections::HashSet::new();
+            for path in payload["paths"].as_array()? {
+                let path = absolute(cwd, path.as_str().filter(|s| !s.is_empty())?);
+                if seen.insert(path.clone()) {
+                    paths.push(path);
+                }
+            }
+            if paths.is_empty() {
+                return None;
+            }
+            object["paths"] = json!(paths);
+        }
+        "question" => {
+            let items = questions(false, Some(payload));
+            if items.as_array()?.is_empty() {
+                return None;
+            }
+            object["questions"] = items;
+        }
+        "reply" | "delegate-reply" => {
+            object["reply"] = json!(payload["reply"].as_str()?);
+            if event == "reply" {
+                // A lost boundary and a lost block record are independent.
+                // Only an explicit false permits another block.
+                object["afterBlock"] = match &payload["afterBlock"] {
+                    Value::Bool(used) => json!(used),
+                    Value::Null => json!(true),
+                    _ => return None,
+                };
+                if !payload["texts"].is_null() {
+                    let texts = payload["texts"].as_array()?;
+                    if !texts.iter().all(Value::is_string) {
+                        return None;
+                    }
+                    object["texts"] = json!(texts);
+                }
+            }
+        }
+        "prompt" | "delegate-start" => {}
+        _ => return None,
+    }
+    Some(object)
+}
+
+fn handlers(
+    delivery: &Path,
+    event: &str,
+    base: Value,
+    adds_context: bool,
+    blocks: bool,
+) -> Option<String> {
+    let record = read_record(delivery)?;
     let mut contexts = Vec::new();
     let mut messages: Vec<(String, String)> = Vec::new();
     if event == "delegate-start" {
@@ -143,24 +256,15 @@ fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option
     if blocks {
         // Ravel lets one block of `reply` act in each turn. After a block,
         // each handler still runs, and Ravel ignores each block.
-        if messages.is_empty() || turn.is_some_and(|turn| turn.after_block) {
+        if messages.is_empty() || base["afterBlock"] == true {
             return None;
         }
-        return Some(native_block(channel, event, &messages));
+        return Some(block_message(event, &messages));
     }
     if !adds_context || contexts.is_empty() {
         return None;
     }
-    let (native, _) = channel.native_event(event)?;
-    Some(format!(
-        "{}\n",
-        json!({
-            "hookSpecificOutput": {
-                "hookEventName": native,
-                "additionalContext": contexts.join("\n\n"),
-            }
-        })
-    ))
+    Some(contexts.join("\n\n"))
 }
 
 /// The question tool of the harness of `channel`, which the matcher of
@@ -195,8 +299,7 @@ pub fn block_message(event: &str, messages: &[(String, String)]) -> String {
 /// (docs/specs/skill-discovery.md, "The native block of each event"). A
 /// denial of `PreToolUse` on Claude Code and Codex names its event in
 /// `hookSpecificOutput`. A `Stop` block is a top-level `decision` with its `reason`.
-fn native_block(channel: Channel, event: &str, messages: &[(String, String)]) -> String {
-    let message = block_message(event, messages);
+fn native_block(channel: Channel, event: &str, message: &str) -> String {
     let output = match (channel, event) {
         (Channel::ClaudeCode | Channel::Codex, "question") => json!({
             "hookSpecificOutput": {
@@ -282,7 +385,7 @@ fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, 
         _ => Vec::new(),
     };
     let questions = if event == "question" {
-        questions(channel, input)
+        questions(channel == Channel::ClaudeCode, input)
     } else {
         Value::Null
     };
@@ -316,12 +419,10 @@ fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, 
 }
 
 /// The questions of a call of the question tool, in the form's shape
-/// (docs/specs/skill-discovery.md#the-question-event). Each harness passes
-/// them as `tool_input.questions`. Only Claude Code gives an option a
-/// `preview`. A question without options gives an empty array. A malformed
-/// question makes the field `null`, as a field that the harness does not
-/// supply.
-fn questions(channel: Channel, input: Option<&Value>) -> Value {
+/// (docs/specs/skill-discovery.md#the-question-event). The server sends
+/// questions directly. The other adapters supply `tool_input`. Only Claude
+/// Code gives an option a preview. A malformed list yields `null`.
+fn questions(previews: bool, input: Option<&Value>) -> Value {
     let Some(items) = input
         .and_then(|input| input.get("questions"))
         .and_then(Value::as_array)
@@ -340,15 +441,19 @@ fn questions(channel: Channel, input: Option<&Value>) -> Value {
             return Value::Null;
         };
         let mut options = Vec::new();
-        for option in item
-            .get("options")
-            .and_then(Value::as_array)
-            .map_or(&[][..], Vec::as_slice)
-        {
-            let Some(label) = option.get("label").and_then(Value::as_str) else {
+        let choices = match item.get("options") {
+            None | Some(Value::Null) => &[][..],
+            Some(Value::Array(options)) => options.as_slice(),
+            _ => return Value::Null,
+        };
+        for option in choices {
+            let Some(label) = option
+                .as_str()
+                .or_else(|| option.get("label").and_then(Value::as_str))
+            else {
                 return Value::Null;
             };
-            let preview = if channel == Channel::ClaudeCode {
+            let preview = if previews {
                 text(option, "preview")
             } else {
                 Value::Null
@@ -519,7 +624,8 @@ fn run_handler(
     if output.iter().all(u8::is_ascii_whitespace) {
         return None;
     }
-    let value: Value = serde_json::from_slice(&output).ok()?;
+    // A repeated key would collapse to one member before the length check.
+    let value = crate::strict_json::parse(&output).ok()?;
     let object = value.as_object()?;
     if object.len() != 1 {
         return None;
@@ -759,14 +865,22 @@ mod tests {
         assert!(reply.starts_with(REPLY_LINE), "{reply}");
         let parse = |text: String| -> Value { serde_json::from_str(&text).unwrap() };
         for channel in [Channel::ClaudeCode, Channel::Codex] {
-            let denial = parse(native_block(channel, "question", &messages));
+            let denial = parse(native_block(
+                channel,
+                "question",
+                &block_message("question", &messages),
+            ));
             assert_eq!(denial["hookSpecificOutput"]["hookEventName"], "PreToolUse");
             assert_eq!(denial["hookSpecificOutput"]["permissionDecision"], "deny");
             assert_eq!(
                 denial["hookSpecificOutput"]["permissionDecisionReason"],
                 block_message("question", &messages)
             );
-            let block = parse(native_block(channel, "reply", &messages));
+            let block = parse(native_block(
+                channel,
+                "reply",
+                &block_message("reply", &messages),
+            ));
             assert_eq!(
                 block,
                 json!({"decision": "block", "reason": block_message("reply", &messages)})

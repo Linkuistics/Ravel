@@ -2,8 +2,8 @@
 //! event `reply` (docs/specs/skill-discovery.md, "The texts of a turn",
 //! "Hooks on each harness").
 //!
-//! No harness reports the texts of a turn in its payload, so each reader
-//! takes them from the transcript that the payload names. A reader reads at
+//! Claude Code and Codex name a transcript. The OpenCode plugin supplies
+//! its evidence directly to the hook command. A transcript reader reads at
 //! most the last [`TRANSCRIPT_BYTES`] of the transcript. When it cannot read
 //! the transcript, or cannot find in that window the entry that the texts
 //! follow, `texts` is `None`.

@@ -609,3 +609,247 @@ fn the_texts_of_a_turn_and_a_block_come_from_the_transcript_of_each_harness() {
     );
     assert_eq!(seen()["texts"], json!(["First, a look.", "Done."]));
 }
+
+// The record is identical on every route. Exercise the server's side of
+// skills hook independently of the Mini process that starts the plugin.
+fn opencode_record(s: &Sandbox) -> String {
+    let events = [
+        "session-start",
+        "delegate-start",
+        "prompt",
+        "after-write",
+        "question",
+        "reply",
+        "delegate-reply",
+    ];
+    let hooks: String = events
+        .iter()
+        .map(|event| format!("  {event}:\n    run: [bin/hook, {event}]\n"))
+        .collect();
+    let log = s.tmp.join("log");
+    for name in ["z", "a", "available"] {
+        skill(
+            s,
+            &log,
+            name,
+            &hooks,
+            &format!(
+                r#"case "$1" in
+            question|reply|delegate-reply) printf '{{"block":"{name}"}}' ;;
+            *) printf '{{"context":"{name}"}}' ;;
+        esac"#
+            ),
+        );
+    }
+    s.personal_lua(&config(
+        &format!("codex = {{ {CODEX} }},"),
+        r#"
+        applied = {"antony:z", "antony:a"},
+        available = {"antony:available"},
+    "#,
+    ));
+    s.recording("codex");
+    record(s, "codex")
+}
+
+#[test]
+fn opencode_joins_only_applied_context_and_preserves_the_receiving_agent() {
+    let s = sandbox();
+    let record = opencode_record(&s);
+    let log = s.tmp.join("log");
+    let directory = serde_json::from_str::<Value>(&read(Path::new(&record))).unwrap()["applied"][0]
+        ["directory"]
+        .clone();
+    for (event, child) in [
+        ("session-start", None),
+        ("prompt", None),
+        ("delegate-start", Some("child")),
+        ("after-write", Some("child")),
+    ] {
+        let payload = json!({
+            "sessionId":"root", "delegateId":child, "cwd":s.cwd,
+            "model":"openrouter/qwen/qwen3", "source":"compact",
+            "paths":["moved.md", s.cwd.join("two.md"), "moved.md"],
+            "skill":"other", "skillDirectory":"/other", "harness":"other",
+            "reply":"private", "texts":["private"], "afterBlock":true,
+        });
+        let output = hook(&s, &record, "opencode", event, &payload);
+        let response: Value =
+            serde_json::from_str(&output).unwrap_or_else(|_| panic!("{event}: {output:?}"));
+        if event == "delegate-start" {
+            let context = response["context"].as_str().unwrap();
+            assert!(context.contains(&record) && context.ends_with("\n\nz\n\na"));
+        } else {
+            assert_eq!(response, json!({"context":"z\n\na"}));
+        }
+        assert_eq!(
+            object(&log, "z", event),
+            json!({
+                "schemaVersion":1,"event":event,"skill":"antony:z","skillDirectory":directory,
+                "harness":"opencode","sessionId":"root","delegateId":child,"cwd":s.cwd,
+                "model":"openrouter/qwen/qwen3","source":(event=="session-start").then_some("compact"),
+                "paths": if event=="after-write" {vec![s.cwd.join("moved.md"),s.cwd.join("two.md")]} else {vec![]},
+                "questions":null,"reply":null,"texts":null,"afterBlock":null,
+            })
+        );
+        assert!(!log.join(format!("available-{event}.json")).exists());
+    }
+}
+
+#[test]
+fn opencode_returns_only_valid_blocks_and_keeps_the_servers_reply_boundary() {
+    let s = sandbox();
+    let record = opencode_record(&s);
+    let log = s.tmp.join("log");
+    let send = |event: &str, mut payload: Value| {
+        reset(&log);
+        payload["cwd"] = json!(s.cwd);
+        payload["sessionId"] = json!("parent");
+        hook(&s, &record, "opencode", event, &payload)
+    };
+    let question = send(
+        "question",
+        json!({"questions":[
+            {"header":"Scope","question":"Which?", "options":["Here",{"label":"There","description":"Other","preview":"private"}],"extra":1},
+            {"question":"Why?"}
+        ]}),
+    );
+    assert_eq!(
+        serde_json::from_str::<Value>(&question).unwrap(),
+        json!({"block": format!("{QUESTION_LINE}\n\nantony:z\nz\n\nantony:a\na")})
+    );
+    assert_eq!(
+        object(&log, "a", "question")["questions"],
+        json!([
+            {"header":"Scope","question":"Which?","options":[
+                {"label":"Here","description":null,"preview":null},
+                {"label":"There","description":"Other","preview":null}]},
+            {"header":null,"question":"Why?","options":[]}
+        ])
+    );
+
+    let reply = send(
+        "reply",
+        json!({"reply":"B","texts":["A","B"],"afterBlock":false}),
+    );
+    assert_eq!(
+        serde_json::from_str::<Value>(&reply).unwrap(),
+        json!({"block": format!("{REPLY_LINE}\n\nantony:z\nz\n\nantony:a\na")})
+    );
+    for name in ["z", "a"] {
+        let seen = object(&log, name, "reply");
+        assert_eq!(seen["texts"], json!(["A", "B"]));
+        assert_eq!(seen["afterBlock"], false);
+        assert_eq!(seen["reply"], "B");
+    }
+    for payload in [
+        json!({"reply":"D","texts":["C","D"],"afterBlock":true}),
+        json!({"reply":"D","texts":null}),
+    ] {
+        assert_eq!(send("reply", payload.clone()), "");
+        for name in ["z", "a"] {
+            let seen = object(&log, name, "reply");
+            assert_eq!(seen["texts"], payload["texts"]);
+            assert_eq!(seen["afterBlock"], true);
+        }
+    }
+    assert!(
+        send(
+            "reply",
+            json!({"reply":"E","texts":null,"afterBlock":false})
+        )
+        .contains(REPLY_LINE)
+    );
+    assert_eq!(
+        send(
+            "delegate-reply",
+            json!({"delegateId":"child","reply":"ok","texts":["private"],"afterBlock":false})
+        ),
+        ""
+    );
+    let seen = object(&log, "z", "delegate-reply");
+    assert_eq!(seen["sessionId"], "parent");
+    assert_eq!(seen["delegateId"], "child");
+    assert_eq!(seen["reply"], "ok");
+    assert!(seen["texts"].is_null() && seen["afterBlock"].is_null());
+}
+
+#[test]
+fn opencode_rejects_misidentified_and_malformed_events_before_dispatch() {
+    let s = sandbox();
+    let record = opencode_record(&s);
+    let log = s.tmp.join("log");
+    let valid =
+        json!({"sessionId":"root","cwd":s.cwd,"reply":"ok","texts":["ok"],"afterBlock":false});
+    assert!(hook(&s, &record, "opencode", "reply", &valid).contains(REPLY_LINE));
+    reset(&log);
+    for (event, key, bad) in [
+        ("reply", "sessionId", json!("")),
+        ("reply", "cwd", json!("relative")),
+        ("reply", "texts", json!([true])),
+        ("reply", "afterBlock", json!("false")),
+        ("reply", "delegateId", json!("child")),
+        ("delegate-reply", "delegateId", Value::Null),
+        ("delegate-start", "delegateId", json!("root")),
+        ("after-write", "paths", json!([])),
+        ("after-write", "paths", json!(["file", 3])),
+        (
+            "question",
+            "questions",
+            json!([{"question":"Q","options":[{}]}]),
+        ),
+        ("question", "questions", json!([])),
+    ] {
+        let mut payload = valid.clone();
+        payload[key] = bad;
+        assert_eq!(
+            hook(&s, &record, "opencode", event, &payload),
+            "",
+            "{event} {key}"
+        );
+        assert_eq!(fs::read_dir(&log).unwrap().count(), 0, "{event} {key}");
+    }
+}
+
+#[test]
+fn repeated_output_keys_and_failed_handlers_cannot_block_a_question() {
+    let s = sandbox();
+    let log = s.tmp.join("log");
+    let hooks = "  question:\n    run: [bin/hook, question]\n";
+    skill(
+        &s,
+        &log,
+        "ambiguous",
+        hooks,
+        r#"printf '{"block":"one","block":"two"}'"#,
+    );
+    skill(
+        &s,
+        &log,
+        "failed",
+        hooks,
+        r#"printf '{"block":"no"}'
+exit 1"#,
+    );
+    routes(&s, r#"{"antony:ambiguous","antony:failed"}"#);
+    s.recording("claude");
+    let record = record(&s, "claude");
+    for (adapter, payload) in [
+        ("claude-code", question_payload("claude-code")),
+        ("codex", question_payload("codex")),
+        (
+            "opencode",
+            json!({"sessionId":"s","cwd":s.cwd,"questions":[{"question":"OK?"}]}),
+        ),
+    ] {
+        reset(&log);
+        assert_eq!(
+            hook(&s, &record, adapter, "question", &payload),
+            "",
+            "{adapter}"
+        );
+        for name in ["ambiguous", "failed"] {
+            assert_eq!(object(&log, name, "question")["harness"], adapter);
+        }
+    }
+}
