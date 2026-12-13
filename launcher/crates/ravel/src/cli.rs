@@ -33,7 +33,7 @@ pub enum Command {
     },
     /// Evaluate a Lua launch as start-session would, and show its route, command line, skill delivery, limitations and exact prompt, without launching it
     #[command(
-        after_help = "The evaluated preview of a Lua launch. The command accepts exactly the options of start-session. It evaluates the configuration, lists the namespaces, captures the selected sources, checks the skill selection and publishes the delivery record, as a launch does. It allocates no result channel, creates no session home, writes no routing notice and launches nothing.
+        after_help = "The evaluated preview of a Lua launch. The command accepts exactly the options of start-session. It evaluates the configuration, lists the namespaces, captures the selected sources, checks the skill selection and publishes the delivery record, as a launch does. It allocates no result channel, writes no routing notice and launches nothing.
 
 The preview has real effects. Each harness run of the evaluation runs and spends the owner's subscription usage. The capture publishes snapshots and the delivery record under ~/.cache/ravel/skills/v1.
 
@@ -92,7 +92,7 @@ pub enum SkillsCommand {
     },
     /// Run the handlers of one hook event from a delivery record; the native hooks of an adapter run it, and an owner never writes it
     #[command(
-        after_help = "Each native hook that an adapter declares runs this command, with the delivery record, the adapter and the event of the form. The command reads the native payload of the harness on stdin, up to 8 MiB. It builds the hook object of the form and runs each handler of the event in the order of applied. It joins the contexts with one blank line between them and writes them in the native output of the adapter. For question and reply, it joins the blocks of the handlers into one message and writes the native block of the adapter. It lets one block of reply act in each turn. A missing record, a malformed payload and a failing handler add nothing and block nothing. The exit status is always 0, also for a command line that does not parse, because a broken hook never stops the harness.\n\nThe adapters of this release: claude-code, codex and gemini-cli. The events: session-start, delegate-start, prompt, after-write, question, reply and delegate-reply."
+        after_help = "Each native hook that an adapter declares runs this command, with the delivery record, the adapter and the event of the form. The command reads the native payload of the harness on stdin, up to 8 MiB. It builds the hook object of the form and runs each handler of the event in the order of applied. It joins the contexts with one blank line between them and writes them in the native output of the adapter. For question and reply, it joins the blocks of the handlers into one message and writes the native block of the adapter. It lets one block of reply act in each turn. A missing record, a malformed payload and a failing handler add nothing and block nothing. The exit status is always 0, also for a command line that does not parse, because a broken hook never stops the harness.\n\nThe adapters of this release: claude-code and codex. The events: session-start, delegate-start, prompt, after-write, question, reply and delegate-reply."
     )]
     Hook {
         /// The absolute path of the delivery record

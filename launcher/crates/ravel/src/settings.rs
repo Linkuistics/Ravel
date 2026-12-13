@@ -180,10 +180,11 @@ impl Settings {
 }
 
 fn problem(file: &str, problem: Problem) -> Refusal {
-    invalid(
-        file,
-        format!("is invalid at {}: it {}", problem.location, problem.what),
-    )
+    let what = format!("is invalid at {}: it {}", problem.location, problem.what);
+    match problem.remedy {
+        Some(remedy) => invalid_with(file, what, remedy),
+        None => invalid(file, what),
+    }
     .location(problem.location)
 }
 

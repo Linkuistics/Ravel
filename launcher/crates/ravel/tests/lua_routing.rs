@@ -2,8 +2,7 @@
 //! (`docs/specs/lua-configuration.md` and `docs/specs/configuration-evaluation.md`,
 //! *Configuration entry and discovery*).
 //!
-//! Everything runs in a sandbox home, with recording fakes for Claude Code,
-//! Codex and Gemini CLI on a private `PATH`.
+//! Everything runs in a sandbox home, with recording fakes on a private `PATH`.
 
 mod support;
 
@@ -73,14 +72,12 @@ fn a_harness_route_on_claude_code_builds_its_command_line_with_no_harness_run() 
 }
 
 #[test]
-fn codex_and_gemini_cli_take_their_own_forms() {
+fn codex_takes_effort_directories_and_extra_arguments() {
     let sandbox = sandbox();
     let codex = sandbox.recording("codex");
-    let gemini = sandbox.recording("gemini");
     sandbox.personal_lua(&config(
         r#"    review = { harness = "codex", provider = "openai", model = "g", effort = "xhigh",
-               directories = { "/d" }, args = { "--sandbox", "workspace-write" } },
-    draft = { harness = "gemini", provider = "google", model = "gm", directories = { "/d" } },"#,
+               directories = { "/d" }, args = { "--sandbox", "workspace-write" } },"#,
         "",
     ));
     start(&sandbox, "review", "task").report();
@@ -99,17 +96,6 @@ fn codex_and_gemini_cli_take_their_own_forms() {
             "task"
         ]
     );
-    let notice = start(&sandbox, "draft", "task").report();
-    assert_eq!(
-        gemini.argv().unwrap(),
-        [
-            "--model",
-            "gm",
-            "--include-directories=/d",
-            "--prompt-interactive=task"
-        ]
-    );
-    assert_eq!(notice["selection"]["effort"], json!(null));
 }
 
 #[test]
@@ -446,31 +432,6 @@ fn a_wrong_contract_refuses_as_unsupported() {
 }
 
 #[test]
-fn gemini_cli_refuses_an_effort_and_a_directory_with_a_comma() {
-    let sandbox = sandbox();
-    let gemini = sandbox.recording("gemini");
-    sandbox.personal_lua(&config(
-        r#"    effort = { harness = "gemini", provider = "g", model = "m", effort = "low" },
-    comma = { harness = "gemini", provider = "g", model = "m", directories = { "/work/team,private" } },"#,
-        "",
-    ));
-    let error = refused(&start(&sandbox, "effort", "p"), "route_unsupported");
-    assert!(
-        error["remedy"].as_str().unwrap().contains("effort"),
-        "{error}"
-    );
-    let error = refused(&start(&sandbox, "comma", "p"), "route_unsupported");
-    assert!(
-        error["remedy"]
-            .as_str()
-            .unwrap()
-            .contains("/work/team,private"),
-        "{error}"
-    );
-    assert_eq!(gemini.argv(), None);
-}
-
-#[test]
 fn a_harness_route_needs_an_entry_with_an_adapter() {
     let sandbox = sandbox();
     sandbox.personal_lua(&config(
@@ -572,4 +533,57 @@ fn an_explicit_lua_entry_is_evaluated_as_lua() {
         text(&fs::canonicalize(entry).unwrap())
     );
     assert!(claude.argv().is_some());
+}
+
+#[test]
+fn removed_adapter_refuses_before_evaluation_even_when_unused() {
+    let sandbox = Sandbox::new();
+    let agent = sandbox.recording("plain-agent");
+    sandbox.settings(
+        r#"{ "harnesses": {
+        "old": { "program": "plain-agent", "adapter": "gemini-cli" }
+    } }"#,
+    );
+    for source in [
+        support::lua::routed(r#"{ harness = "old", provider = "google", model = "m" }"#),
+        support::lua::routed(&support::lua::command("plain-agent", "{ ravel.prompt }")),
+        // A worker that evaluated this entry would give a parse error.
+        support::lua::UNPARSED.to_owned(),
+    ] {
+        sandbox.personal_lua(&source);
+        for verb in ["inspect-config", "preview-session", "start-session"] {
+            let mut command = sandbox.command();
+            command.args([verb, "--json"]);
+            if verb != "inspect-config" {
+                command.args(["--kind", "impl", "--prompt", "task"]);
+            }
+            let document = support::run(&mut command).refusal(2);
+            let error = &document["error"];
+            assert_eq!(error["code"], "settings_invalid", "{document}");
+            assert_eq!(error["location"], "harnesses.old.adapter");
+            let message = error["message"].as_str().unwrap();
+            assert!(
+                message.contains("settings.json") && message.contains("gemini-cli"),
+                "{error}"
+            );
+            let remedy = error["remedy"].as_str().unwrap();
+            for word in ["remove", "unused", "program", "adapter"] {
+                assert!(remedy.contains(word), "{error}");
+            }
+            assert_eq!(agent.argv(), None);
+        }
+    }
+}
+
+#[test]
+fn a_command_can_still_name_gemini() {
+    let sandbox = Sandbox::new();
+    let agent = sandbox.recording("gemini");
+    sandbox.settings(r#"{ "harnesses": { "gemini-cli": { "program": "gemini" } } }"#);
+    sandbox.personal_lua(&support::lua::routed(
+        r#"{ program = "gemini", args = { ravel.prompt }, provider = "google", model = "gemini", effort = "e" }"#,
+    ));
+    let notice = start(&sandbox, "impl", "task").report();
+    assert_eq!(notice["selection"]["form"], "command");
+    assert_eq!(agent.argv().unwrap(), ["task"]);
 }

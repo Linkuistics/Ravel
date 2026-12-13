@@ -625,9 +625,7 @@ pub fn run(
                     ),
                 ));
             };
-            let args = host::headless_of(adapter, &decision.ask).map_err(|refused| {
-                unsupported(format!("{origin}.ask: {}", refused.message), refused.remedy)
-            })?;
+            let args = host::headless_of(adapter, &decision.ask);
             let args: Vec<Value> = args.into_iter().map(Value::from).collect();
             let stdin = text(decision, request);
             let result = host::send_run(lua, state, &harness, &args, Some(&stdin), Some(deadline))

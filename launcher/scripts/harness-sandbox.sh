@@ -7,9 +7,8 @@
 #   fail() { ...; exit 1; }       # the caller's failure
 #   source "$root/scripts/harness-sandbox.sh"
 #
-# harness-smoke.sh, claude-code-trial.sh, codex-trial.sh and
-# gemini-cli-trial.sh share it, so the opt-in tasks isolate a real harness in
-# one way. Ravel reads its settings from
+# harness-smoke.sh, claude-code-trial.sh and codex-trial.sh share this
+# sandbox. Ravel reads its settings from
 # $HOME/.config/ravel and has no override, and a harness run receives the
 # caller's HOME. The sandbox home therefore holds the settings and the
 # configuration script. It reuses exactly one path from the real home: the
@@ -63,13 +62,6 @@ sandbox_refuse_inherited() {
         fail "the environment holds CODEX_HOME='$CODEX_HOME', which is in the real home $owner_home and exposes its configuration, hooks, plugins and skills; run this task again without CODEX_HOME"
       fi
       ;;
-    gemini)
-      # Ravel overlays the .gemini of an inherited GEMINI_CLI_HOME, and Gemini
-      # CLI reads its state there. The run sets its own value.
-      if [[ -n "${GEMINI_CLI_HOME+x}" ]] && in_owner_home "$GEMINI_CLI_HOME"; then
-        fail "the environment holds GEMINI_CLI_HOME='$GEMINI_CLI_HOME', which is in the real home $owner_home and exposes its settings, extensions, agents and skills; run this task again without GEMINI_CLI_HOME"
-      fi
-      ;;
   esac
 }
 
@@ -89,9 +81,8 @@ sandbox_program() {
 #
 # macOS keeps the Claude Code sign-in in the login keychain, which Claude Code
 # finds through HOME. Linux keeps it in the file .claude/.credentials.json.
-# Codex keeps it in .codex/auth.json, and Gemini CLI keeps its Google sign-in
-# in .gemini/oauth_creds.json. The sandbox owns the rest of .claude,
-# .claude.json, the rest of .codex and the rest of .gemini.
+# Codex keeps it in .codex/auth.json. The sandbox owns .claude.json and
+# the rest of .claude and .codex.
 sandbox_create() {
   local harness="$1" prefix="$2" links link tmp
   case "$harness" in
@@ -99,7 +90,6 @@ sandbox_create() {
       if [[ "$(uname -s)" == Darwin ]]; then store=Library/Keychains; else store=.claude/.credentials.json; fi
       ;;
     codex) store=.codex/auth.json ;;
-    gemini) store=.gemini/oauth_creds.json ;;
   esac
   [[ -e "$owner_home/$store" ]] ||
     fail "no sign-in store at $owner_home/$store; sign in to $harness as the owner and run this task again"
@@ -120,9 +110,7 @@ sandbox_create() {
   [[ "$links" == "$store" ]] || fail "the sandbox home holds the links '$(tr '\n' ' ' <<<"$links")', not only $store"
 
   # The effective configuration directory of the harness. A Codex run sets
-  # CODEX_HOME to the sandbox .codex, and a Gemini CLI run sets
-  # GEMINI_CLI_HOME to the sandbox home, whose .gemini Gemini CLI reads. A
-  # Claude Code run keeps the default.
+  # CODEX_HOME to the sandbox .codex. Claude Code keeps the default.
   case "$harness" in
     claude) config_dir="$home/.claude" ;;
     codex)
@@ -130,17 +118,11 @@ sandbox_create() {
       [[ -z "${CODEX_HOME+x}" ]] ||
         printf '%s: the inherited CODEX_HOME %s is outside the real home; this run uses the sandbox .codex\n' "$sandbox_label" "$CODEX_HOME"
       ;;
-    gemini)
-      config_dir="$home/.gemini"
-      [[ -z "${GEMINI_CLI_HOME+x}" ]] ||
-        printf '%s: the inherited GEMINI_CLI_HOME %s is outside the real home; this run uses the sandbox home\n' "$sandbox_label" "$GEMINI_CLI_HOME"
-      ;;
   esac
   printf '%s: configuration directory %s\n' "$sandbox_label" "$config_dir"
 
   sandbox_env=(HOME="$home" TMPDIR="$sandbox/tmp")
   [[ "$harness" != codex ]] || sandbox_env+=(CODEX_HOME="$config_dir")
-  [[ "$harness" != gemini ]] || sandbox_env+=(GEMINI_CLI_HOME="$home")
   sandbox_harness="$harness"
 }
 
@@ -152,8 +134,7 @@ check_links() {
 }
 
 # Run with the sandbox home, and with no API key in the environment, so that
-# the call proves the sign-in and bills nothing else. No inherited
-# GEMINI_CLI_TRUST_WORKSPACE trusts a folder that the run leaves untrusted. The task may run inside a
+# the call proves the sign-in and bills nothing else. The task may run inside a
 # harness session of a driver, where the environment holds the channel of that
 # session. RAVEL_EXIT_FILE would take the result of the nested session to it,
 # and RAVEL_CONFIG_RUN makes start-session refuse as config_reentry_refused.
@@ -166,7 +147,7 @@ sandboxed() {
   local name
   local -a unset_args=(-u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN -u OPENAI_API_KEY -u CODEX_API_KEY
     -u GEMINI_API_KEY -u GOOGLE_API_KEY -u GOOGLE_GENAI_USE_VERTEXAI -u GOOGLE_APPLICATION_CREDENTIALS
-    -u GEMINI_CLI_TRUST_WORKSPACE -u RAVEL_EXIT_FILE -u RAVEL_CONFIG_RUN)
+    -u RAVEL_EXIT_FILE -u RAVEL_CONFIG_RUN)
   if [[ "$sandbox_harness" == claude ]]; then
     for name in $(compgen -e); do
       [[ "$name" != CLAUDE* ]] || unset_args+=(-u "$name")
@@ -184,9 +165,7 @@ sandbox_version() {
 }
 
 # Check that the harness is signed in from the sandbox, and that Claude Code
-# reports the sandbox configuration directory. Gemini CLI 0.71.1 has no status
-# command, so a nonempty sign-in store is all that the check can see without
-# a model call. The first launch shows a sign-in that the server refuses.
+# reports the sandbox configuration directory.
 sandbox_signed_in() {
   local program="$1" signed_in=0 auth reported
   case "$sandbox_harness" in
@@ -199,7 +178,6 @@ sandbox_signed_in() {
       fi
       ;;
     codex) (cd "$work" && sandboxed "$program" login status >/dev/null 2>&1) && signed_in=1 ;;
-    gemini) [[ -s "$home/$store" ]] && signed_in=1 ;;
   esac
   check_links
   [[ "$signed_in" == 1 ]] ||

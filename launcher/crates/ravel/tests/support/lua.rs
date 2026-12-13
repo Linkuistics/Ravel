@@ -11,12 +11,11 @@ use serde_json::Value;
 
 use super::{FRONT, Sandbox, write};
 
-/// The settings of a sandbox: the three supported harnesses, each a recording
+/// The settings of a sandbox: the supported harnesses, each a recording
 /// fake on the private `PATH`.
 pub const SETTINGS: &str = r#"{ "harnesses": {
   "claude": { "program": "claude", "adapter": "claude-code" },
   "codex": { "program": "codex", "adapter": "codex" },
-  "gemini": { "program": "gemini", "adapter": "gemini-cli" },
   "plain": { "program": "plain-agent" }
 } }"#;
 

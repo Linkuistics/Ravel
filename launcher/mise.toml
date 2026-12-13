@@ -46,8 +46,6 @@ opencode = "2.5.1"
 # https://registry.npmjs.org/@moonshot-ai/kimi-code/2.10.0
 node = "26.15.0"
 "npm:@moonshot-ai/kimi-code" = "2.10.0"
-# Keep this pin until the Gemini CLI trial scripts are removed.
-gemini = "0.71.1"
 # mise sets RUSTUP_TOOLCHAIN, which rustup ranks above rust-toolchain.toml, so
 # this entry names the same release, profile, components and targets as that
 # file. Keep the two identical.

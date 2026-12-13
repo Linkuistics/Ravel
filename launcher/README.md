@@ -30,6 +30,13 @@ session receives. Ravel 2.0.0 adds the directories of the owner's local skill
 sources to the prompt of each session, and the agent reads the skills that
 apply.
 
+If `settings.json` still names the removed `gemini-cli` adapter, even an
+unused entry stops startup. Remove that entry if unused, or change its
+`program` and `adapter` together. Check scripts for direct calls to the old
+program and replace their arguments too. Run `ravel inspect-config` before
+previewing a session. A preview can spend model usage. See the
+[migration steps](docs/specs/configuration-evaluation.md#replace-a-gemini-cli-entry).
+
 Homebrew installs Ravel with `brew install linkuistics/taps/ravel`.
 [Chapter 3](docs/book/src/03-a-complete-session.md) gives the complete
 installation command and explains each part. The versioned formula `ravel@2`

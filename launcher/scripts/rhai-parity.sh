@@ -89,7 +89,8 @@ work="$(cd "$work" && pwd -P)"
 mkdir -p "$work/home" "$work/tmp" "$work/bin" "$work/record"
 
 # The fakes record each argument in a numbered file, so that empty and
-# multiline arguments survive.
+# multiline arguments survive. Keep the old executable name here so a
+# configuration that still calls it reaches only the private recorder.
 for program in claude codex gemini; do
   cat >"$work/bin/$program" <<FAKE
 #!/bin/sh

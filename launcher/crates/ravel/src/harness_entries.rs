@@ -27,6 +27,7 @@ pub struct Problem {
     /// A dotted path such as `harnesses.claude.program`.
     pub location: String,
     pub what: String,
+    pub remedy: Option<&'static str>,
 }
 
 impl Problem {
@@ -34,6 +35,7 @@ impl Problem {
         Problem {
             location: location.into(),
             what: what.into(),
+            remedy: None,
         }
     }
 }
@@ -151,6 +153,15 @@ fn harness(name: &str, entry: &Value) -> Result<Harness, Problem> {
     let adapter = string(map, &location, "adapter")?
         .map(|name| {
             Adapter::from_name(name).ok_or_else(|| {
+                if name == "gemini-cli" {
+                    return Problem {
+                        location: format!("{location}.adapter"),
+                        what: format!("names the removed adapter {name:?}"),
+                        remedy: Some(
+                            "remove this entry if it is unused, or choose a new program and adapter together",
+                        ),
+                    };
+                }
                 let known: Vec<&str> = Adapter::ALL.iter().map(|adapter| adapter.name()).collect();
                 Problem::new(
                     format!("{location}.adapter"),
@@ -184,9 +195,8 @@ mod tests {
         assert!(parsed["bare"].capabilities.is_empty());
         assert_eq!(parsed["bare"].adapter, None);
         let adapted =
-            parse_harnesses(&json!({ "g": { "program": "gemini", "adapter": "gemini-cli" } }))
-                .unwrap();
-        assert_eq!(adapted["g"].adapter, Some(Adapter::GeminiCli));
+            parse_harnesses(&json!({ "g": { "program": "agent", "adapter": "codex" } })).unwrap();
+        assert_eq!(adapted["g"].adapter, Some(Adapter::Codex));
         for (value, location) in [
             (json!(3), "harnesses"),
             (json!({ "A": { "program": "x" } }), "harnesses"),

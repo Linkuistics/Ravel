@@ -179,7 +179,7 @@ pub fn judge(
                 unsupported(
                     format!("the harness entry {name:?} names no adapter, so Ravel cannot build its command line"),
                     format!(
-                        "set adapter in harnesses.{name} of settings.json to claude-code, codex or gemini-cli, or route the kind to a command route"
+                        "set adapter in harnesses.{name} of settings.json to claude-code or codex, or route the kind to a command route"
                     ),
                 )
             })?;
@@ -191,14 +191,12 @@ pub fn judge(
                 delivery: texts.options,
                 args: &args,
             };
-            let built = adapters::interactive(adapter, &route, texts.prompt)
-                .map_err(|refused| unsupported(refused.message, refused.remedy))?;
+            let built = adapters::interactive(adapter, &route, texts.prompt);
             let shown_route = adapters::Route {
                 delivery: texts.shown_options,
                 ..route.clone()
             };
-            let shown = adapters::interactive(adapter, &shown_route, PROMPT_PLACE)
-                .map_err(|refused| unsupported(refused.message, refused.remedy))?;
+            let shown = adapters::interactive(adapter, &shown_route, PROMPT_PLACE);
             Ok(Judged {
                 command: Command {
                     program: entry.program.clone(),

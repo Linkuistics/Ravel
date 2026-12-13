@@ -69,8 +69,8 @@ declares one handler for each of the seven events of Ravel's skill form, in the
 front matter of its `SKILL.md`. Each handler is `run: [scripts/tc-hook]`.
 
 Ravel runs those hooks in each session that applies the skill, on Claude Code
-or Codex. Ravel refuses such a session on Gemini CLI and on a command route,
-because those routes cannot carry each handler. The pack holds no manifest and
+or Codex. Ravel refuses such a session on a command route because it cannot
+run the handlers there. The pack holds no manifest and
 no hook file for any harness. The
 [user guide](docs/technical-communication.md) states the layers on each harness.
 

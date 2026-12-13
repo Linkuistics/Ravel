@@ -1,6 +1,6 @@
 //! The texts of a turn and whether a block already acted in it, for the
 //! event `reply` (docs/specs/skill-discovery.md, "The texts of a turn",
-//! "Hooks on each harness" and "A block on Gemini CLI").
+//! "Hooks on each harness").
 //!
 //! No harness reports the texts of a turn in its payload, so each reader
 //! takes them from the transcript that the payload names. A reader reads at
@@ -12,7 +12,6 @@ use std::io::{Read as _, Seek as _, SeekFrom};
 
 use serde_json::{Map, Value};
 
-use super::hook::REPLY_LINE;
 use super::native::Channel;
 
 /// The bytes at the end of a transcript that a reader reads.
@@ -34,53 +33,23 @@ pub struct Turn {
     /// Each text that the model showed the human in the turn, after the
     /// newest block, or `None` when Ravel cannot read them.
     pub texts: Option<Vec<String>>,
-    /// Whether a block already acted in the turn, or Ravel cannot rule one
-    /// out.
+    /// Whether the harness reports an earlier block in this turn.
     pub after_block: bool,
 }
 
 /// The turn of a native payload of `reply` on `channel`.
 pub fn read(channel: Channel, payload: &Map<String, Value>) -> Turn {
-    let active = payload.get("stop_hook_active") == Some(&Value::Bool(true));
+    let after_block = payload.get("stop_hook_active") == Some(&Value::Bool(true));
     let lines = payload
         .get("transcript_path")
         .and_then(Value::as_str)
         .and_then(tail);
-    match channel {
-        Channel::ClaudeCode => Turn {
-            texts: lines.and_then(|lines| claude_texts(&lines, payload)),
-            after_block: active,
-        },
-        Channel::Codex => Turn {
-            texts: lines.and_then(|lines| {
-                let turn = payload.get("turn_id").and_then(Value::as_str)?;
-                codex_texts(&lines, turn)
-            }),
-            after_block: active,
-        },
-        Channel::GeminiCli => {
-            let prompt = payload.get("prompt").and_then(Value::as_str);
-            match lines
-                .zip(prompt)
-                .and_then(|(lines, prompt)| gemini_turn(&lines, prompt))
-            {
-                Some((texts, blocked)) => Turn {
-                    texts: Some(texts),
-                    after_block: active || blocked,
-                },
-                // Without the transcript, Ravel cannot rule out an earlier
-                // block, so no block acts.
-                None => Turn {
-                    texts: None,
-                    after_block: true,
-                },
-            }
-        }
-        Channel::Prompt => Turn {
-            texts: None,
-            after_block: active,
-        },
-    }
+    let texts = lines.and_then(|lines| match channel {
+        Channel::ClaudeCode => claude_texts(&lines, payload),
+        Channel::Codex => codex_texts(&lines, payload.get("turn_id")?.as_str()?),
+        Channel::Prompt => None,
+    });
+    Turn { texts, after_block }
 }
 
 /// The JSON objects on the lines of the last [`TRANSCRIPT_BYTES`] of the file
@@ -236,111 +205,6 @@ fn codex_texts(lines: &[Value], turn: &str) -> Option<Vec<String>> {
     found.then_some(texts)
 }
 
-/// The texts of the turn of `prompt` in a transcript of Gemini CLI, and
-/// whether a block record exists in it. `None` when the window holds no
-/// prompt record (docs/specs/skill-discovery.md#a-block-on-gemini-cli).
-///
-/// The reader loads the records as Gemini CLI 0.71.1 loads them
-/// (packages/core/src/services/chatRecordingService.ts, the reader of its
-/// JSON Lines). A later record with the same `id` replaces the earlier one in
-/// its place. `$rewindTo` removes its record and every later one, or every
-/// record when it names none. `$patch` replaces the content of a record,
-/// removes records and moves records to the end.
-fn gemini_turn(lines: &[Value], prompt: &str) -> Option<(Vec<String>, bool)> {
-    let records = gemini_records(lines);
-    let is_user = |record: &Value| record["type"] == "user";
-    let prompt_at = records.iter().rposition(|record| {
-        is_user(record)
-            && gemini_user_text(&record["content"])
-                .is_some_and(|text| text.starts_with(prompt) && !text.starts_with(REPLY_LINE))
-    })?;
-    let after = &records[prompt_at + 1..];
-    let block_at = after.iter().rposition(|record| {
-        is_user(record)
-            && gemini_user_text(&record["content"]).is_some_and(|text| text.starts_with(REPLY_LINE))
-    });
-    let start = block_at.map_or(0, |at| at + 1);
-    let texts = after[start..]
-        .iter()
-        .filter(|record| record["type"] == "gemini")
-        .map(|record| gemini_text(&record["content"]))
-        .filter(|text| !text.is_empty())
-        .collect();
-    Some((texts, block_at.is_some()))
-}
-
-/// The message records of a transcript of Gemini CLI, in their order, after
-/// each replacement, patch and rewind.
-fn gemini_records(lines: &[Value]) -> Vec<Value> {
-    let mut records: Vec<(String, Value)> = Vec::new();
-    let position =
-        |records: &[(String, Value)], id: &str| records.iter().position(|(other, _)| other == id);
-    for line in lines {
-        if let Some(rewind) = line.get("$rewindTo") {
-            let at = rewind.as_str().and_then(|id| position(&records, id));
-            records.truncate(at.unwrap_or(0));
-        } else if let Some(patch) = line.get("$patch") {
-            let mut patches: Vec<&Value> = vec![patch];
-            patches.extend(patch["updates"].as_array().into_iter().flatten());
-            for patch in patches {
-                if let Some(id) = patch["id"].as_str()
-                    && let Some(content) = patch.get("content")
-                    && let Some(at) = position(&records, id)
-                {
-                    records[at].1["content"] = content.clone();
-                }
-            }
-            for id in patch["removeIds"].as_array().into_iter().flatten() {
-                if let Some(at) = id.as_str().and_then(|id| position(&records, id)) {
-                    records.remove(at);
-                }
-            }
-            if let Some(order) = patch["orderIds"].as_array() {
-                let mut moved = Vec::new();
-                for id in order.iter().filter_map(Value::as_str) {
-                    if let Some(at) = position(&records, id) {
-                        moved.push(records.remove(at));
-                    }
-                }
-                records.extend(moved);
-            }
-        } else if let Some(id) = line.get("id").and_then(Value::as_str) {
-            match position(&records, id) {
-                Some(at) => records[at].1 = line.clone(),
-                None => records.push((id.to_owned(), line.clone())),
-            }
-        }
-    }
-    records.into_iter().map(|(_, record)| record).collect()
-}
-
-/// The text of the content of a user record of Gemini CLI, as `partToString`
-/// joins the text of each part. A record with a `functionResponse` part
-/// holds the response of a tool, so it gives `None`.
-fn gemini_user_text(content: &Value) -> Option<String> {
-    if let Some(parts) = content.as_array()
-        && parts
-            .iter()
-            .any(|part| part.get("functionResponse").is_some())
-    {
-        return None;
-    }
-    Some(gemini_text(content))
-}
-
-/// The text of a content of Gemini CLI: a string, or the joined text of each
-/// part.
-fn gemini_text(content: &Value) -> String {
-    match content {
-        Value::String(text) => text.clone(),
-        Value::Array(parts) => parts
-            .iter()
-            .filter_map(|part| part["text"].as_str())
-            .collect(),
-        _ => String::new(),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use serde_json::json;
@@ -470,69 +334,8 @@ mod tests {
         assert_eq!(codex_texts(&entries, "t9"), None);
     }
 
-    fn gemini_record(id: &str, kind: &str, content: Value) -> Value {
-        json!({"id": id, "timestamp": "t", "type": kind, "content": content})
-    }
-
     #[test]
-    fn gemini_cli_finds_the_prompt_record_and_each_block_record() {
-        let prompt = "Do the work.";
-        let base = lines(&[
-            json!({"sessionId": "s", "projectHash": "p", "kind": "main"}),
-            gemini_record("u0", "user", json!([{"text": REPLY_LINE}])),
-            gemini_record(
-                "u1",
-                "user",
-                json!([{"text": prompt}, {"text": "<hook context>"}]),
-            ),
-            gemini_record("g1", "gemini", json!("")),
-            gemini_record("g1", "gemini", json!("First, a look.")),
-            gemini_record("r1", "user", json!([{"functionResponse": {"name": "ls"}}])),
-            gemini_record("g2", "gemini", json!("Done.")),
-        ]);
-        // A record with Ravel's line before the prompt record belongs to an
-        // earlier turn.
-        assert_eq!(
-            gemini_turn(&base, prompt).unwrap(),
-            (vec!["First, a look.".to_owned(), "Done.".to_owned()], false)
-        );
-        // A block record after the prompt record: the texts follow it, also
-        // when the correction calls a tool.
-        let mut blocked = base.clone();
-        blocked.push(gemini_record(
-            "u2",
-            "user",
-            json!([{"text": format!("{REPLY_LINE}\n\na:b\nFix.")}]),
-        ));
-        blocked.push(gemini_record("g3", "gemini", json!("Looking again.")));
-        blocked.push(gemini_record(
-            "r2",
-            "user",
-            json!([{"functionResponse": {"name": "ls"}}]),
-        ));
-        blocked.push(gemini_record("g4", "gemini", json!("Corrected.")));
-        assert_eq!(
-            gemini_turn(&blocked, prompt).unwrap(),
-            (
-                vec!["Looking again.".to_owned(), "Corrected.".to_owned()],
-                true
-            )
-        );
-        // A patch changes a content, and a rewind removes records.
-        let mut patched = base.clone();
-        patched.push(json!({"$patch": {"id": "g2", "content": [{"text": "Done, patched."}]}}));
-        assert_eq!(
-            gemini_turn(&patched, prompt).unwrap().0[1],
-            "Done, patched."
-        );
-        let mut rewound = base.clone();
-        rewound.push(json!({"$rewindTo": "u1"}));
-        assert_eq!(gemini_turn(&rewound, prompt), None);
-        assert_eq!(gemini_turn(&base, "Another prompt."), None);
-    }
-
-    #[test]
-    fn a_missing_transcript_gives_no_texts_and_on_gemini_cli_rules_out_no_block() {
+    fn a_missing_transcript_gives_no_texts() {
         let missing = payload(json!({"transcript_path": "/absent/t.jsonl", "prompt": "p",
                                      "turn_id": "t1", "stop_hook_active": false}));
         for channel in [Channel::ClaudeCode, Channel::Codex] {
@@ -545,13 +348,6 @@ mod tests {
                 "{channel:?}"
             );
         }
-        assert_eq!(
-            read(Channel::GeminiCli, &missing),
-            Turn {
-                texts: None,
-                after_block: true
-            }
-        );
     }
 
     #[test]

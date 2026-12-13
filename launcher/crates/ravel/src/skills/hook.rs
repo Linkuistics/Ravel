@@ -33,9 +33,7 @@ const CONTEXT_CHARS: usize = 10_000;
 const BLOCK_CHARS: usize = 10_000;
 /// Ravel's line before the messages of a blocked question.
 pub const QUESTION_LINE: &str = "Ravel: an applied skill blocked this question.";
-/// Ravel's line before the messages of a blocked reply. Gemini CLI records
-/// the message of a block as a user record, and this line marks it
-/// (docs/specs/skill-discovery.md#a-block-on-gemini-cli).
+/// Ravel's line before the messages of a blocked reply.
 pub const REPLY_LINE: &str = "Ravel: an applied skill held the end of this turn.";
 /// The bytes at the end of a Claude Code transcript that the command reads to
 /// find the model of a reply.
@@ -71,7 +69,6 @@ fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option
     let channel = match adapter {
         "claude-code" => Channel::ClaudeCode,
         "codex" => Channel::Codex,
-        "gemini-cli" => Channel::GeminiCli,
         _ => return None,
     };
     let &(event, adds_context) = EVENTS.iter().find(|(name, _)| *name == event)?;
@@ -172,7 +169,6 @@ fn question_tool(channel: Channel) -> Option<&'static str> {
     match channel {
         Channel::ClaudeCode => Some("AskUserQuestion"),
         Channel::Codex => Some("request_user_input"),
-        Channel::GeminiCli => Some("ask_user"),
         Channel::Prompt => None,
     }
 }
@@ -198,8 +194,7 @@ pub fn block_message(event: &str, messages: &[(String, String)]) -> String {
 /// The native block of `event` on `channel`, with the joined message
 /// (docs/specs/skill-discovery.md, "The native block of each event"). A
 /// denial of `PreToolUse` on Claude Code and Codex names its event in
-/// `hookSpecificOutput`. A `Stop` block of Claude Code and Codex, and each
-/// block of Gemini CLI, is a top-level `decision` with its `reason`.
+/// `hookSpecificOutput`. A `Stop` block is a top-level `decision` with its `reason`.
 fn native_block(channel: Channel, event: &str, messages: &[(String, String)]) -> String {
     let message = block_message(event, messages);
     let output = match (channel, event) {
@@ -210,7 +205,6 @@ fn native_block(channel: Channel, event: &str, messages: &[(String, String)]) ->
                 "permissionDecisionReason": message,
             }
         }),
-        (Channel::GeminiCli, _) => json!({"decision": "deny", "reason": message}),
         _ => json!({"decision": "block", "reason": message}),
     };
     format!("{output}\n")
@@ -230,13 +224,11 @@ fn read_record(path: &Path) -> Option<Value> {
     (record["schemaVersion"] == 1).then_some(record)
 }
 
-/// The hook object of the form from the native payload of Claude Code, Codex
-/// or Gemini CLI, without `skill` and `skillDirectory`, which each handler
+/// The hook object from the native payload of Claude Code or Codex,
+/// without `skill` and `skillDirectory`, which each handler
 /// adds. A field that the payload lacks is `null`, or empty for `paths`
 /// (docs/specs/skill-discovery.md, "Hooks" and "Hooks on each harness").
-/// Gemini CLI 0.71.1 reports the reply of `AfterAgent` as `prompt_response`,
-/// and the input of `write_file` and `replace` holds `file_path`
-/// (docs/hooks/reference.md of its bundle). Claude Code names the model only
+/// Claude Code names the model only
 /// on `SessionStart`, so a reply event takes the model from its transcript.
 fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, Value>) -> Value {
     let text = |name: &str| -> Value {
@@ -294,9 +286,8 @@ fn hook_object(channel: Channel, event: &str, payload: &serde_json::Map<String, 
     } else {
         Value::Null
     };
-    let reply = match (event, channel) {
-        ("reply", Channel::GeminiCli) => text("prompt_response"),
-        ("reply" | "delegate-reply", _) => text("last_assistant_message"),
+    let reply = match event {
+        "reply" | "delegate-reply" => text("last_assistant_message"),
         _ => Value::Null,
     };
     let model = match (event, channel, text("model")) {
@@ -721,7 +712,7 @@ mod tests {
                          {"label": "One"}]},
             {"question": "Why?", "type": "text"}
         ]}});
-        for channel in [Channel::ClaudeCode, Channel::Codex, Channel::GeminiCli] {
+        for channel in [Channel::ClaudeCode, Channel::Codex] {
             let object = hook_object(channel, "question", &payload(input.clone()));
             let preview = if channel == Channel::ClaudeCode {
                 json!("p")
@@ -781,47 +772,5 @@ mod tests {
                 json!({"decision": "block", "reason": block_message("reply", &messages)})
             );
         }
-        for event in ["question", "reply"] {
-            let denial = parse(native_block(Channel::GeminiCli, event, &messages));
-            assert_eq!(
-                denial,
-                json!({"decision": "deny", "reason": block_message(event, &messages)})
-            );
-        }
-    }
-
-    #[test]
-    fn the_object_maps_the_native_payload_of_gemini_cli() {
-        let write = hook_object(
-            Channel::GeminiCli,
-            "after-write",
-            &payload(
-                json!({"session_id": "s1", "transcript_path": "/t.json", "cwd": "/w",
-                            "hook_event_name": "AfterTool", "timestamp": "2026-11-28T00:00:00Z",
-                            "tool_name": "replace",
-                            "tool_input": {"file_path": "notes/a.md", "old_string": "a",
-                                           "new_string": "b"},
-                            "tool_response": {"llmContent": "ok"}}),
-            ),
-        );
-        assert_eq!(write["paths"], json!(["/w/notes/a.md"]));
-        assert_eq!(write["harness"], "gemini-cli");
-        assert_eq!(write["sessionId"], "s1");
-        assert_eq!(write["delegateId"], Value::Null);
-        assert_eq!(write["model"], Value::Null);
-        let reply = hook_object(
-            Channel::GeminiCli,
-            "reply",
-            &payload(json!({"session_id": "s1", "cwd": "/w", "prompt": "hi",
-                            "prompt_response": "Done.", "stop_hook_active": false})),
-        );
-        assert_eq!(reply["reply"], "Done.");
-        // A Claude Code name is not a field of Gemini CLI.
-        let other = hook_object(
-            Channel::GeminiCli,
-            "reply",
-            &payload(json!({"last_assistant_message": "no"})),
-        );
-        assert_eq!(other["reply"], Value::Null);
     }
 }

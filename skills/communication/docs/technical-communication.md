@@ -47,17 +47,16 @@ holds a turn at most once.
 |---|---|
 | Claude Code | The skill and all four layers, in a session that Ravel starts |
 | Codex | The skill and all four layers, in a session that Ravel starts |
-| Gemini CLI and every other harness | No layer. Ravel refuses a session there that applies the skill |
+| A command route | No layer. Ravel refuses a session there that applies the skill |
 | A session that you start without Ravel | No layer |
 
 Where no layer runs, the model checks a document itself. The skill tells it to
 run the checker before it sends a document.
 
 The skill declares its layers as hooks in its own front matter. Ravel runs
-those hooks on Claude Code and Codex. Gemini CLI cannot run the instruction,
-and it cannot log the replies of a subagent. Other harnesses run no hook. So
-Ravel refuses there rather than drop a layer. A kind on such a route can still
-offer the skill as available, without a layer.
+those hooks on Claude Code and Codex. A command route runs no hooks, so
+Ravel refuses a session that applies the skill there. A kind on that route
+can still offer the skill as available, without a layer.
 
 ## Install
 

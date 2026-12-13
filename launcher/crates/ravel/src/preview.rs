@@ -3,7 +3,7 @@
 //!
 //! The preview runs every step of the order of a Lua launch up to the result
 //! channel, through the same code as `start-session`. It allocates no result
-//! channel, creates no session home, writes no routing notice and launches
+//! channel, writes no routing notice and launches
 //! nothing. It is the one output that shows a prompt body.
 
 use std::ffi::OsString;
@@ -240,14 +240,6 @@ impl<'a> Preview<'a> {
                 value.to_string_lossy().into_owned(),
             )
         }));
-        // A launch on Gemini CLI points the harness at its session home,
-        // which the preview never creates.
-        if delivery.is_some_and(|delivered| delivered.session_home.is_some()) {
-            set.push((
-                native::GEMINI_CLI_HOME.to_owned(),
-                native::SESSION_HOME_SHOWN.to_owned(),
-            ));
-        }
         let removed = run::scrubbed(None, record.as_ref())
             .into_iter()
             .map(|name| name.to_string_lossy().into_owned())
@@ -553,9 +545,6 @@ impl<'a> Preview<'a> {
                         "native, through the channels of Claude Code".to_owned()
                     }
                     native::Channel::Codex => "native, through the channels of Codex".to_owned(),
-                    native::Channel::GeminiCli => {
-                        "native, through the channels of Gemini CLI".to_owned()
-                    }
                 };
                 let _ = writeln!(text, "  mode: {mode}");
                 let _ = writeln!(

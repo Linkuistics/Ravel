@@ -21,7 +21,7 @@ const TASK: &str = "the caller's private task";
 /// The reason in every scripted answer. No notice may hold it.
 const MODEL_REASON: &str = "a tiny tweak";
 
-/// The settings: the deciding harness `decider` beside the three supported
+/// The settings: the deciding harness `decider` beside the supported
 /// harnesses, with `runs` harness runs.
 fn settings(sandbox: &Sandbox, runs: u64) {
     sandbox.settings(
@@ -29,7 +29,6 @@ fn settings(sandbox: &Sandbox, runs: u64) {
             "harnesses": {
                 "claude": { "program": "claude", "adapter": "claude-code" },
                 "codex": { "program": "codex", "adapter": "codex" },
-                "gemini": { "program": "gemini", "adapter": "gemini-cli" },
                 "plain": { "program": "plain-agent" },
                 "decider": { "program": "decider", "adapter": "claude-code" },
             },
@@ -469,50 +468,35 @@ fn a_route_function_can_return_a_decision_and_a_later_change_to_a_base_changes_n
 }
 
 #[test]
-fn a_deciding_model_without_an_adapter_or_with_an_unwritable_route_is_unsupported() {
-    for (ask, expected) in [
-        (
-            r#"{ harness = "plain", provider = "p", model = "m" }"#,
-            "no adapter",
-        ),
-        (
-            r#"{ harness = "gemini", provider = "google", model = "m", effort = "low" }"#,
-            "effort",
-        ),
-    ] {
-        let sandbox = Sandbox::new();
-        settings(&sandbox, 1);
-        sandbox.personal_lua(&config(
-            &format!(
-                r#"    triage = ravel.decide {{ ask = {ask}, fallback = "a",
+fn a_deciding_model_without_an_adapter_is_unsupported() {
+    let ask = r#"{ harness = "plain", provider = "p", model = "m" }"#;
+    let sandbox = Sandbox::new();
+    settings(&sandbox, 1);
+    sandbox.personal_lua(&config(
+        &format!(
+            r#"    triage = ravel.decide {{ ask = {ask}, fallback = "a",
       choose = {{ a = {{ route = claude, when = "w" }} }} }},"#
-            ),
-            "",
-        ));
-        let error = refused(&start(&sandbox, "triage", &[]), "route_unsupported");
-        let message = error["message"].as_str().unwrap();
-        assert!(message.contains("kinds.triage.ask"), "{message}");
-        assert!(
-            format!("{message} {}", error["remedy"]).contains(expected),
-            "{expected:?} in {error}"
-        );
-    }
+        ),
+        "",
+    ));
+    let error = refused(&start(&sandbox, "triage", &[]), "route_unsupported");
+    let message = error["message"].as_str().unwrap();
+    assert!(message.contains("kinds.triage.ask"), "{message}");
+    assert!(message.contains("no adapter"), "{error}");
 }
 
 #[test]
 fn a_script_run_with_headless_args_takes_the_headless_form_of_each_adapter() {
     let sandbox = Sandbox::new();
-    settings(&sandbox, 3);
+    settings(&sandbox, 2);
     let agent = sandbox.recording("plain-agent");
     let claude = sandbox.deciding("claude", "echo claude-answer");
     let codex = sandbox.deciding("codex", "echo codex-answer");
-    let gemini = sandbox.deciding("gemini", "echo gemini-answer");
     sandbox.personal_lua(&config(
         r#"    impl = function(request)
       local routes = {
         { harness = "claude", provider = "anthropic", model = "cm", effort = "high", directories = { "/d" } },
         { harness = "codex", provider = "openai", model = "xm", effort = "low", args = { "--sandbox", "read-only" } },
-        { harness = "gemini", provider = "google", model = "gm", directories = { "/g" } },
       }
       local answers = {}
       for index, route in ipairs(routes) do
@@ -544,20 +528,8 @@ fn a_script_run_with_headless_args_takes_the_headless_form_of_each_adapter() {
             "read-only"
         ]
     );
-    assert_eq!(
-        gemini.argv().unwrap(),
-        [
-            "--model",
-            "gm",
-            "--include-directories=/g",
-            "--prompt=Answer the request above."
-        ]
-    );
-    for (index, recorded) in [&claude, &codex, &gemini].into_iter().enumerate() {
+    for (index, recorded) in [&claude, &codex].into_iter().enumerate() {
         assert_eq!(recorded.stdin(), format!("question {}", index + 1));
     }
-    assert_eq!(
-        agent.argv().unwrap(),
-        ["claude-answer", "codex-answer", "gemini-answer"]
-    );
+    assert_eq!(agent.argv().unwrap(), ["claude-answer", "codex-answer"]);
 }

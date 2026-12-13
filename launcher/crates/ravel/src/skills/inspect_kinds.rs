@@ -19,7 +19,7 @@ use serde_json::{Map, Value, json};
 use super::catalog::{Catalog, Skill};
 use super::delivery::{self, Blocked, Requested, Route};
 use super::native::{self, Channel};
-use crate::adapters::{self, Adapter};
+use crate::adapters::Adapter;
 use crate::limits::Limits;
 use crate::lua_worker::{DEFAULT_QUESTION, SHORTEST_MS, reserve_ms};
 use crate::refusal::Refusal;
@@ -401,49 +401,20 @@ fn decision(context: &Context<'_>, kind: &str, from: &str, decision: &Value) -> 
                  no fallback"
             ),
         })
-    } else if never_runs {
+    } else if never_runs || adapter.is_some() {
         Value::Null
     } else {
-        ask_refusal(ask, harness, adapter)
-    };
-    facts.insert("menu".into(), json!(menu));
-    facts.insert("refusal".into(), refusal);
-    facts
-}
-
-/// The refusal `route_unsupported` of a deciding model that a launch cannot
-/// run: its harness entry has no adapter, or the adapter cannot write its
-/// route in the headless form.
-fn ask_refusal(ask: &Value, harness: &str, adapter: Option<Adapter>) -> Value {
-    let Some(adapter) = adapter else {
-        return json!({
+        json!({
             "code": "route_unsupported",
             "message": format!(
                 "the deciding model names the harness entry {harness:?}, which the settings do \
                  not hold or which names no adapter"
             ),
-        });
+        })
     };
-    let strings = |field: &str| -> Vec<String> {
-        ask[field]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|item| item.as_str().map(str::to_owned))
-            .collect()
-    };
-    let (directories, args) = (strings("directories"), strings("args"));
-    let route = adapters::Route {
-        model: ask["model"].as_str().unwrap_or_default(),
-        effort: ask["effort"].as_str(),
-        directories: &directories,
-        delivery: &[],
-        args: &args,
-    };
-    match adapters::headless(adapter, &route) {
-        Ok(_) => Value::Null,
-        Err(refused) => json!({"code": "route_unsupported", "message": refused.message}),
-    }
+    facts.insert("menu".into(), json!(menu));
+    facts.insert("refusal".into(), refusal);
+    facts
 }
 
 /// The skill references that the shown kinds name, for `--kind`.

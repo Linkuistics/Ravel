@@ -705,8 +705,7 @@ fn headless_args(lua: &Lua, state: &State, args: MultiValue) -> mlua::Result<Mul
             ),
         ));
     };
-    let built = headless_of(adapter, &selection)
-        .map_err(|unsupported| invalid(lua, state, FUNCTION, "route", &unsupported.message))?;
+    let built = headless_of(adapter, &selection);
     let list = lua.create_table()?;
     for (index, word) in built.iter().enumerate() {
         list.raw_set(index + 1, word.as_str())?;
@@ -732,10 +731,7 @@ pub(super) fn adapter_of(lua: &Lua, state: &State, harness: &str) -> mlua::Resul
 }
 
 /// The headless arguments that `adapter` writes for a checked harness route.
-pub(super) fn headless_of(
-    adapter: Adapter,
-    selection: &Value,
-) -> Result<Vec<String>, adapters::Unsupported> {
+pub(super) fn headless_of(adapter: Adapter, selection: &Value) -> Vec<String> {
     let strings = |field: &str| -> Vec<String> {
         selection
             .get(field)

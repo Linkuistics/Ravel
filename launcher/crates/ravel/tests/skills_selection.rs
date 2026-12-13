@@ -7,9 +7,8 @@
 //! prompt, the two skill variables of its environment and the delivery
 //! record that `RAVEL_SKILL_DELIVERY` names. A command route delivers through
 //! the prompt, so the fake stands for any harness without an adapter. The
-//! native deliveries of `claude-code`, `codex` and `gemini-cli` have their
-//! own cases in `claude_code_adapter.rs`, `codex_adapter.rs` and
-//! `gemini_cli_adapter.rs`.
+//! native deliveries have their own cases in `claude_code_adapter.rs` and
+//! `codex_adapter.rs`.
 
 mod support;
 
@@ -375,34 +374,24 @@ fn each_marker_places_its_text_and_a_route_without_a_marker_gets_none() {
     assert_eq!(empty.argv().unwrap(), ["", TASK, TASK]);
 }
 
-/// A route to the harness entry `gemini`, whose adapter carries no
-/// `delegate-reply` handler.
-const GEMINI: &str = "{ harness = \"gemini\", provider = \"google\", model = \"m\" }";
-
 #[test]
 fn a_harness_route_receives_the_prepared_prompt_through_its_adapter() {
     let sandbox = sandbox();
     antony(&sandbox);
-    let gemini = sandbox.recording("gemini");
+    let claude = sandbox.recording("claude");
     sandbox.personal_lua(&routing(
-        GEMINI,
+        "claude",
         "  applied = { \"antony:commit-style\" },\n",
     ));
     let notice = launch(&sandbox, "impl", TASK).report();
-    let argv = gemini.argv().unwrap();
+    let argv = claude.argv().unwrap();
     assert_eq!(argv[..2], ["--model", "m"]);
-    assert_eq!(argv.len(), 3, "{argv:?}");
-    let prompt = argv[2]
-        .strip_prefix("--prompt-interactive=")
-        .expect("the prompt is the value of its option");
-    // The short preamble: the context file carries the skill text.
+    let prompt = argv.last().unwrap();
+    assert_eq!(notice["selection"]["effort"], json!(null));
     assert!(prompt.starts_with("Ravel skill delivery\n"), "{argv:?}");
-    assert!(
-        prompt.contains("The context file of the extension ravel-skills"),
-        "{prompt}"
-    );
+    assert!(prompt.contains("The system prompt holds"), "{prompt}");
     caller_block(prompt, TASK);
-    assert_eq!(notice["skills"]["channel"], "gemini-cli");
+    assert_eq!(notice["skills"]["channel"], "claude-code");
 }
 
 #[test]
@@ -681,7 +670,6 @@ fn a_count_over_its_bound_refuses_and_the_bound_itself_passes() {
 fn an_applied_skill_with_a_hook_refuses_on_a_route_without_handlers_and_launches_as_available() {
     let sandbox = sandbox();
     let agent = agent(&sandbox);
-    let gemini = sandbox.recording("gemini");
     let claude = sandbox.recording("claude");
     let codex = sandbox.recording("codex");
     owner(
@@ -692,20 +680,21 @@ fn an_applied_skill_with_a_hook_refuses_on_a_route_without_handlers_and_launches
     );
     let program = owner(&sandbox, "mine/logged/bin/log", "#!/bin/sh\nexit 0\n");
     fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
-    for route in [prompt_route(), GEMINI.to_owned()] {
-        sandbox.personal_lua(&routing(&route, "  applied = { \"mine:logged\" },\n"));
-        let error = refused(&launch(&sandbox, "impl", "t"), "skill_hook_unsupported");
-        let message = error["message"].as_str().unwrap();
-        assert!(
-            message.contains("mine:logged") && message.contains("delegate-reply"),
-            "{error}"
-        );
-        assert!(message.contains("run bin/log"), "{error}");
-        let remedy = error["remedy"].as_str().unwrap();
-        assert!(!remedy.contains("available"), "{error}");
-        assert!(remedy.contains("harness route"), "{error}");
-    }
-    assert!(!agent.started() && gemini.argv().is_none());
+    sandbox.personal_lua(&routing(
+        &prompt_route(),
+        "  applied = { \"mine:logged\" },\n",
+    ));
+    let error = refused(&launch(&sandbox, "impl", "t"), "skill_hook_unsupported");
+    let message = error["message"].as_str().unwrap();
+    assert!(
+        message.contains("mine:logged") && message.contains("delegate-reply"),
+        "{error}"
+    );
+    assert!(message.contains("run bin/log"), "{error}");
+    let remedy = error["remedy"].as_str().unwrap();
+    assert!(!remedy.contains("available"), "{error}");
+    assert!(remedy.contains("harness route"), "{error}");
+    assert!(!agent.started());
     // The control: the adapters claude-code and codex carry the handler, so
     // the same selection launches there.
     sandbox.personal_lua(&routing("claude", "  applied = { \"mine:logged\" },\n"));

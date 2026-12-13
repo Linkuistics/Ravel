@@ -2,7 +2,7 @@
 //! seam (`docs/specs/skill-discovery.md`, *Blocks*, *The question event*,
 //! *The texts of a turn* and *Hooks on each harness*).
 //!
-//! Each route is a harness entry of the three supported adapters, with a fake
+//! Each route is a harness entry of the supported adapters, with a fake
 //! harness program on the private `PATH`, or a command route. The cases run
 //! `ravel skills hook` with recorded native payloads and transcript fixtures
 //! of each harness. Each handler of the fixture skills records the hook object
@@ -20,20 +20,15 @@ use support::{FRONT, Run, Sandbox, run, write};
 
 const CLAUDE: &str = "harness = \"claude\", provider = \"anthropic\", model = \"m\"";
 const CODEX: &str = "harness = \"codex\", provider = \"openai\", model = \"m\"";
-const GEMINI: &str = "harness = \"gemini\", provider = \"google\", model = \"m\"";
 
 /// Ravel's line before the messages of a blocked question.
 const QUESTION_LINE: &str = "Ravel: an applied skill blocked this question.";
 /// Ravel's line before the messages of a blocked reply.
 const REPLY_LINE: &str = "Ravel: an applied skill held the end of this turn.";
 
-/// The adapters of the three supported harnesses, with the kind that routes
+/// The adapters of the supported harnesses, with the kind that routes
 /// to each.
-const ADAPTERS: [(&str, &str); 3] = [
-    ("claude-code", "claude"),
-    ("codex", "codex"),
-    ("gemini-cli", "gemini"),
-];
+const ADAPTERS: [(&str, &str); 2] = [("claude-code", "claude"), ("codex", "codex")];
 
 fn read(path: &Path) -> String {
     fs::read_to_string(path).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
@@ -84,33 +79,12 @@ fn preview(sandbox: &Sandbox, kind: &str) -> Value {
     serde_json::from_str(&run.stdout).unwrap()
 }
 
-/// A fake `gemini`. It copies the `hooks.json` of the extension in its
-/// session home, which Ravel removes after the reap, and reports `done`.
-fn gemini(sandbox: &Sandbox) -> PathBuf {
-    let dir = sandbox.root.join("gemini.record");
-    executable(
-        &sandbox.bin.join("gemini"),
-        &format!(
-            "#!/bin/sh\nd={dir:?}\nrm -rf \"$d\"\nmkdir -p \"$d\"\ncp \
-             \"$GEMINI_CLI_HOME/.gemini/extensions/ravel-skills/hooks/hooks.json\" \"$d/hooks\"\n\
-             exec {FRONT:?} end-session done\n"
-        ),
-    );
-    dir
-}
-
-/// The routes of the three adapters and a command route, each with the
+/// The routes of the supported adapters and a command route, each with the
 /// skills in `applied`, a Lua array expression.
 fn routes(sandbox: &Sandbox, applied: &str) {
-    routes_with(sandbox, applied, applied);
-}
-
-/// The same routes, with the skills in `gemini` on the route to Gemini CLI.
-fn routes_with(sandbox: &Sandbox, applied: &str, gemini: &str) {
     sandbox.personal_lua(&config(
         &format!(
-            "    claude = {{ {CLAUDE} }},\n    codex = {{ {CODEX} }},\n    gemini = {{ {GEMINI}, \
-             applied = {gemini} }},\n    plain = {},",
+            "    claude = {{ {CLAUDE} }},\n    codex = {{ {CODEX} }},\n    plain = {},",
             command("plain-agent", "{ ravel.prompt }")
         ),
         &format!("  applied = {applied},\n"),
@@ -191,7 +165,6 @@ fn a_question_handler_declares_the_question_tool_alone_and_refuses_a_command_rou
     routes(&sandbox, "{ \"antony:ask\" }");
     let claude = sandbox.recording("claude");
     let codex = sandbox.recording("codex");
-    let gemini = gemini(&sandbox);
     let ravel = fs::canonicalize(FRONT).unwrap();
 
     // Claude Code: PreToolUse with the matcher of AskUserQuestion, and
@@ -245,17 +218,6 @@ fn a_question_handler_declares_the_question_tool_alone_and_refuses_a_command_rou
         "{hooks:?}"
     );
 
-    // Gemini CLI: BeforeTool with an anchored matcher of ask_user, alone.
-    record_of(&sandbox, "gemini");
-    let declared: Value = serde_json::from_str(&read(&gemini.join("hooks"))).unwrap();
-    let natives: Vec<&String> = declared["hooks"].as_object().unwrap().keys().collect();
-    assert_eq!(natives, ["BeforeTool"]);
-    assert_eq!(declared["hooks"]["BeforeTool"][0]["matcher"], "^ask_user$");
-    assert_eq!(
-        declared["hooks"]["BeforeTool"][0]["hooks"][0]["name"],
-        "ravel-skills:question"
-    );
-
     // The preview marks the hook that can block, with its matcher.
     let shown = preview(&sandbox, "claude");
     assert_eq!(
@@ -288,34 +250,25 @@ fn record_of(sandbox: &Sandbox, kind: &str) {
 
 /// A recorded payload of the question tool of `adapter`, with two questions.
 fn question_payload(adapter: &str) -> Value {
-    let (tool, extra) = match adapter {
-        "claude-code" => ("AskUserQuestion", json!({"preview": "A view"})),
-        "codex" => ("request_user_input", json!({})),
-        _ => ("ask_user", json!({})),
-    };
-    let mut first = json!({"label": "Yes", "description": "Go ahead"});
-    for (key, value) in extra.as_object().unwrap() {
-        first[key] = value.clone();
-    }
+    let first = json!({"label": "Yes", "description": "Go ahead"});
     let mut input = json!({"questions": [
         {"header": "Scope", "question": "Which scope?", "options": [first, {"label": "No"}]},
         {"question": "Why?", "header": "Reason"}
     ]});
-    match adapter {
-        "claude-code" => input["questions"][0]["multiSelect"] = json!(false),
-        "codex" => input["questions"][0]["id"] = json!("q1"),
-        _ => {
-            input["questions"][0]["type"] = json!("choice");
-            input["questions"][1]["type"] = json!("text");
+    let tool = match adapter {
+        "claude-code" => {
+            input["questions"][0]["multiSelect"] = json!(false);
+            input["questions"][0]["options"][0]["preview"] = json!("A view");
+            "AskUserQuestion"
         }
-    }
-    let mut payload = json!({"session_id": "s1", "tool_name": tool,
-                             "tool_input": input});
-    match adapter {
-        "gemini-cli" => payload["hook_event_name"] = json!("BeforeTool"),
-        _ => payload["hook_event_name"] = json!("PreToolUse"),
-    }
-    payload
+        "codex" => {
+            input["questions"][0]["id"] = json!("q1");
+            "request_user_input"
+        }
+        _ => panic!("unknown adapter {adapter}"),
+    };
+    json!({"session_id": "s1", "tool_name": tool, "tool_input": input,
+           "hook_event_name": "PreToolUse"})
 }
 
 #[test]
@@ -367,7 +320,7 @@ fn a_block_of_each_harness_joins_the_messages_after_ravels_line() {
         &both(""),
         "printf '{\"block\":\"x\",\"more\":1}'",
     );
-    // `g-delegate` blocks at delegate-reply, which Gemini CLI cannot carry.
+    // A block from a delegate-reply handler must have no effect.
     skill(
         &sandbox,
         &log,
@@ -377,14 +330,9 @@ fn a_block_of_each_harness_joins_the_messages_after_ravels_line() {
     );
     let six = "\"antony:a-pass\", \"antony:b-deny\", \"antony:c-fail\", \"antony:d-deny\", \
                \"antony:e-slow\", \"antony:f-noisy\"";
-    routes_with(
-        &sandbox,
-        &format!("{{ {six}, \"antony:g-delegate\" }}"),
-        &format!("{{ {six} }}"),
-    );
+    routes(&sandbox, &format!("{{ {six}, \"antony:g-delegate\" }}"));
     sandbox.recording("claude");
     sandbox.recording("codex");
-    gemini(&sandbox);
     let names = ["a-pass", "b-deny", "c-fail", "d-deny", "e-slow", "f-noisy"];
 
     for (adapter, kind) in ADAPTERS {
@@ -409,12 +357,8 @@ fn a_block_of_each_harness_joins_the_messages_after_ravels_line() {
         let message =
             format!("{QUESTION_LINE}\n\nantony:b-deny\nFirst question.\n\nantony:d-deny\nSecond.");
         let denial: Value = serde_json::from_str(&out).unwrap();
-        let expected = if adapter == "gemini-cli" {
-            json!({"decision": "deny", "reason": message})
-        } else {
-            json!({"hookSpecificOutput": {"hookEventName": "PreToolUse",
-                   "permissionDecision": "deny", "permissionDecisionReason": message}})
-        };
+        let expected = json!({"hookSpecificOutput": {"hookEventName": "PreToolUse",
+                   "permissionDecision": "deny", "permissionDecisionReason": message}});
         assert_eq!(denial, expected, "{adapter}");
         for name in names {
             let seen = object(&log, name, "question");
@@ -447,34 +391,22 @@ fn a_block_of_each_harness_joins_the_messages_after_ravels_line() {
         assert_eq!(fs::read_dir(&log).unwrap().count(), 0, "{adapter}");
 
         // The reply: the native block of the adapter. Each handler receives
-        // afterBlock false and the texts of the turn. A Gemini CLI payload
-        // holds the human's prompt.
+        // afterBlock false and the texts of the turn.
         let path = transcript(&sandbox, adapter, &turn(adapter, &[]));
         let reply = reply_payload(&path, false);
         let out = hook(&sandbox, &record, adapter, "reply", &reply);
         let message =
             format!("{REPLY_LINE}\n\nantony:b-deny\nFirst reply.\n\nantony:d-deny\nSecond.");
         let block: Value = serde_json::from_str(&out).unwrap();
-        let decision = if adapter == "gemini-cli" {
-            "deny"
-        } else {
-            "block"
-        };
         assert_eq!(
             block,
-            json!({"decision": decision, "reason": message}),
+            json!({"decision": "block", "reason": message}),
             "{adapter}"
         );
         for name in names {
             let seen = object(&log, name, "reply");
             assert_eq!(seen["afterBlock"], false, "{adapter} {name}");
-            // The reply of Gemini CLI joins every text of the turn.
-            let reply = if adapter == "gemini-cli" {
-                "First, a look.Done."
-            } else {
-                "Done."
-            };
-            assert_eq!(seen["reply"], reply, "{adapter} {name}");
+            assert_eq!(seen["reply"], "Done.", "{adapter} {name}");
             assert_eq!(
                 seen["texts"],
                 json!(["First, a look.", "Done."]),
@@ -497,17 +429,15 @@ fn a_block_of_each_harness_joins_the_messages_after_ravels_line() {
         }
 
         // delegate-reply writes nothing, although its handlers write a block.
-        if adapter != "gemini-cli" {
-            let out = hook(
-                &sandbox,
-                &record,
-                adapter,
-                "delegate-reply",
-                &json!({"agent_id": "d1", "last_assistant_message": "ok"}),
-            );
-            assert_eq!(out, "", "{adapter}");
-            assert!(log.join("g-delegate-delegate-reply.json").exists());
-        }
+        let out = hook(
+            &sandbox,
+            &record,
+            adapter,
+            "delegate-reply",
+            &json!({"agent_id": "d1", "last_assistant_message": "ok"}),
+        );
+        assert_eq!(out, "", "{adapter}");
+        assert!(log.join("g-delegate-delegate-reply.json").exists());
     }
 }
 
@@ -573,38 +503,7 @@ fn turn(adapter: &str, after: &[&str]) -> Vec<Value> {
                 &format!("<hook_prompt hook_run_id=\"h\">{REPLY_LINE}</hook_prompt>"),
             )],
             ("codex", text) => vec![codex(TURN, "assistant", "output_text", &text[5..])],
-            (_, "earlier") => vec![
-                json!({"sessionId": "s", "projectHash": "p", "kind": "main"}),
-                gemini_record(
-                    "e0",
-                    "user",
-                    json!([{"text": format!("{REPLY_LINE}\n\nold")}]),
-                ),
-                gemini_record("e1", "gemini", json!("Earlier.")),
-            ],
-            (_, "prompt") => vec![gemini_record(
-                &id,
-                "user",
-                json!([{"text": PROMPT}, {"text": "<hook_context>c</hook_context>"}]),
-            )],
-            (_, "thinking") => vec![],
-            (_, "tool") => vec![
-                gemini_record(&id, "gemini", json!("")),
-                gemini_record(
-                    &format!("{id}-r"),
-                    "user",
-                    json!([{"functionResponse": {"name": "ls", "response": {}}}]),
-                ),
-            ],
-            (_, "block") => vec![gemini_record(
-                &id,
-                "user",
-                json!([{"text": format!("{REPLY_LINE}\n\nx\nFix.")}]),
-            )],
-            (_, text) => vec![
-                gemini_record(&id, "gemini", json!("")),
-                gemini_record(&id, "gemini", json!(&text[5..])),
-            ],
+            _ => panic!("unknown adapter {adapter}"),
         };
         lines.extend(entry);
     }
@@ -615,10 +514,6 @@ fn codex(turn: &str, role: &str, kind: &str, text: &str) -> Value {
     json!({"timestamp": "t", "type": "response_item", "payload": {"type": "message",
            "role": role, "content": [{"type": kind, "text": text}], "phase": "commentary",
            "internal_chat_message_metadata_passthrough": {"turn_id": turn}}})
-}
-
-fn gemini_record(id: &str, kind: &str, content: Value) -> Value {
-    json!({"id": id, "timestamp": "t", "type": kind, "content": content})
 }
 
 /// Write `lines` as a JSON Lines transcript of `adapter`.
@@ -633,8 +528,7 @@ fn transcript(sandbox: &Sandbox, adapter: &str, lines: &[Value]) -> PathBuf {
 /// fields of every adapter, and each adapter reads its own.
 fn reply_payload(path: &Path, active: bool) -> Value {
     json!({"session_id": "s1", "transcript_path": path, "turn_id": TURN,
-           "stop_hook_active": active, "last_assistant_message": "Done.",
-           "prompt": PROMPT, "prompt_response": "First, a look.Done."})
+           "stop_hook_active": active, "last_assistant_message": "Done."})
 }
 
 #[test]
@@ -651,7 +545,6 @@ fn the_texts_of_a_turn_and_a_block_come_from_the_transcript_of_each_harness() {
     routes(&sandbox, "{ \"antony:deny\" }");
     sandbox.recording("claude");
     sandbox.recording("codex");
-    gemini(&sandbox);
     let seen = || object(&log, "deny", "reply");
 
     for (adapter, kind) in ADAPTERS {
@@ -690,16 +583,14 @@ fn the_texts_of_a_turn_and_a_block_come_from_the_transcript_of_each_harness() {
         );
         assert_eq!(seen()["afterBlock"], true, "{adapter}");
 
-        // A missing transcript gives no texts. On Gemini CLI, Ravel then
-        // cannot rule out a block, so no block acts.
+        // A missing transcript gives no texts. The payload still allows a block.
         reset(&log);
         let mut missing = reply_payload(Path::new("/absent/t.jsonl"), false);
         missing["last_assistant_message"] = json!("Done.");
         let out = hook(&sandbox, &record, adapter, "reply", &missing);
         assert_eq!(seen()["texts"], Value::Null, "{adapter}");
-        let gemini = adapter == "gemini-cli";
-        assert_eq!(seen()["afterBlock"], gemini, "{adapter}");
-        assert_eq!(out.is_empty(), gemini, "{adapter}");
+        assert_eq!(seen()["afterBlock"], false, "{adapter}");
+        assert!(out.contains("Fix."), "{adapter}");
     }
 
     // Claude Code: a transcript without the last text gains
@@ -717,38 +608,4 @@ fn the_texts_of_a_turn_and_a_block_come_from_the_transcript_of_each_harness() {
         &reply_payload(&path, false),
     );
     assert_eq!(seen()["texts"], json!(["First, a look.", "Done."]));
-
-    // Gemini CLI keeps the human's prompt in each payload of the turn, and
-    // its stop_hook_active reads false after a correction that calls a tool.
-    // The block record in the transcript shows the earlier block.
-    let gemini = record(&sandbox, "gemini");
-    for after in [
-        vec!["block", "text:Fixed."],
-        vec!["block", "text:Looking again.", "tool", "text:Fixed."],
-    ] {
-        reset(&log);
-        let path = transcript(&sandbox, "gemini-cli", &turn("gemini-cli", &after));
-        let out = hook(
-            &sandbox,
-            &gemini,
-            "gemini-cli",
-            "reply",
-            &reply_payload(&path, false),
-        );
-        assert_eq!(out, "", "{after:?}");
-        assert_eq!(seen()["afterBlock"], true, "{after:?}");
-        assert_eq!(
-            seen()["texts"].as_array().unwrap().last().unwrap(),
-            "Fixed."
-        );
-    }
-    // The record with Ravel's line in the earlier turn gives false, and a
-    // window without the prompt record gives true and no texts.
-    reset(&log);
-    let path = transcript(&sandbox, "gemini-cli", &turn("gemini-cli", &[]));
-    let mut other = reply_payload(&path, false);
-    other["prompt"] = json!("A prompt that no record holds.");
-    assert_eq!(hook(&sandbox, &gemini, "gemini-cli", "reply", &other), "");
-    assert_eq!(seen()["afterBlock"], true);
-    assert_eq!(seen()["texts"], Value::Null);
 }

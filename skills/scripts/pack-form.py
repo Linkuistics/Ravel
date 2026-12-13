@@ -14,8 +14,8 @@ The check fails in each of these cases:
 - The writing rules lack a `run` handler on one of the seven events.
 - Static inspection refuses the Claude Code or the Codex route, or a bare
   name of a pack skill does not name that skill.
-- The Gemini CLI route or the command route does not refuse the writing
-  rules as `skill_hook_unsupported`, or the remedy names no capable route.
+- The command route does not refuse the writing rules as
+  `skill_hook_unsupported`, or the remedy names no capable route.
 - A handler writes inside its skill directory, gives other output from a
   read-only copy, or acts while the off file exists.
 - A handler does not block a question or a turn with coded references, or
@@ -95,7 +95,6 @@ CONFIG = """return {
   kinds = {
     claude = { harness = "claude", provider = "anthropic", model = "%s" },
     codex = { harness = "codex", provider = "openai", model = "%s" },
-    gemini = { harness = "gemini", provider = "google", model = "auto" },
     command = { program = "true", args = { ravel.prompt },
                 provider = "none", model = "none", effort = "none" },
   },
@@ -201,14 +200,14 @@ class Sandbox:
             roots = [name for name in ("skills", "craft") if (path / name).is_dir()]
             sources.append({"id": pack, "type": "local", "path": str(path), "roots": roots})
         harnesses = {name: {"program": name, "adapter": adapter} for name, adapter in
-                     (("claude", "claude-code"), ("codex", "codex"), ("gemini", "gemini-cli"))}
+                     (("claude", "claude-code"), ("codex", "codex"))}
         settings = {"harnesses": harnesses,
                     "skills": {"schemaVersion": 2, "defaults": False, "sources": sources}}
         (config / "settings.json").write_text(json.dumps(settings), encoding="utf-8")
         (config / "config.lua").write_text(CONFIG, encoding="utf-8")
         fake = FAKE_CLAUDE.replace("__PYTHON__", sys.executable).replace(
             "__RAVEL__", json.dumps(str(ravel)))
-        for name in ("claude", "codex", "gemini"):
+        for name in harnesses:
             program = self.bin / name
             program.write_text(fake, encoding="utf-8")
             program.chmod(0o755)
@@ -266,23 +265,22 @@ def inspect(sandbox: Sandbox) -> dict:
             if names.get(skill["bareName"]) != identifier:
                 raise CheckError(f"the {kind} route: the bare name {skill['bareName']} does "
                                  f"not name {identifier}")
-    for kind in ("gemini", "command"):
-        refusal = kinds[kind]["refusal"] or {}
-        if refusal.get("code") != "skill_hook_unsupported":
-            raise CheckError(f"the {kind} route does not refuse {RULES}: {refusal}")
+    refusal = kinds["command"]["refusal"] or {}
+    if refusal.get("code") != "skill_hook_unsupported":
+        raise CheckError(f"the command route does not refuse {RULES}: {refusal}")
     return skills[RULES]
 
 
 def refusal(sandbox: Sandbox) -> None:
-    """The evaluated preview of the Gemini CLI route refuses with a remedy."""
-    result = sandbox.ravel_run("preview-session", "--kind", "gemini", "--json",
+    """The evaluated preview of the command route refuses with a remedy."""
+    result = sandbox.ravel_run("preview-session", "--kind", "command", "--json",
                                "--prompt", "Load the grove-impl skill.")
     try:
         error = json.loads(result.stderr).get("error") or {}
     except ValueError:
         error = {}
     if result.returncode != 3 or error.get("code") != "skill_hook_unsupported":
-        raise CheckError(f"preview-session on gemini: exit {result.returncode}, "
+        raise CheckError(f"preview-session on command: exit {result.returncode}, "
                          f"{result.stderr[:300]}")
     remedy = error.get("remedy", "")
     if "claude-code" not in remedy or "codex" not in remedy:
@@ -533,7 +531,7 @@ def check(packs: Path, scratch: Path, ravel: Path) -> list[str]:
     return [f"pass   {len(report['skills'])} skills of {len(PACKS)} packs are valid, with no "
             "manifest",
             f"pass   {RULES} has a run handler on each of the {len(rules['hooks'])} events",
-            "pass   Gemini CLI and a command route refuse the writing rules with a remedy",
+            "pass   a command route refuses the writing rules with a remedy",
             "pass   no handler writes inside its skill, and the off file stops each one",
             "pass   the handlers block a coded question and a coded turn, and pass plain text",
             "pass   a launch on a fake Claude Code runs the hooks, denies a coded question, "

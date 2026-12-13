@@ -162,6 +162,17 @@ expect_failure() {
 
 expect_match "$(variant config.lua '')"
 
+# An old command route must resolve inside the sandbox in both languages.
+legacy="$(variant config.lua 's/program = "codex"/program = "gemini"/')"
+sed 's/program: "codex"/program: "gemini"/' "$work/pair/config.rhai" >"$legacy/config.rhai"
+expect_match "$legacy"
+for language in rhai lua; do
+  jq -es '[.[] | select(.kind == "beta" and .shape != "empty-store") | .record]
+    | length == 3 and all(.exit == 0 and (.program | split(" ")[0] == "<sandbox>/bin/gemini"))' \
+    "$legacy/out/$language.jsonl" >/dev/null ||
+    fail "$language did not use the private recorder for the old command"
+done
+
 # Each compared field, changed in the Lua half.
 expect_failure "$(variant config.lua 's/effort = "low"/effort = "medium"/')" '(plain|primary|secondary) beta'
 expect_failure "$(variant config.lua 's/provider = "anthropic"/provider = "elsewhere"/')" '(plain|primary|secondary) alpha'
@@ -195,6 +206,4 @@ output="$(bash "$parity" "$work/pair/config.rhai" "$work/pair/config.lua" "$root
 [[ "$output" == *"lies inside the repository"* && ! -e "$root/target/rhai-parity-out" ]] ||
   fail "an OUT inside the repository failed with: $output"
 
-# Every variant but the first fails, and so does the OUT inside the repository.
-cases=("$work"/case.*)
-printf 'rhai-parity.test: the matching pair passed, and %s failing cases failed as named\n' "${#cases[@]}"
+printf 'rhai-parity.test: both matching pairs passed, and each negative control failed as expected\n'

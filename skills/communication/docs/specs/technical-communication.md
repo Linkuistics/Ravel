@@ -582,10 +582,9 @@ names the native events on the two routes that carry every handler.
 | Question check | `question` | `PreToolUse` on `AskUserQuestion` | `PreToolUse` on `request_user_input` |
 | Reply log and blocked stop | `reply`, `delegate-reply` | `Stop`, `SubagentStop` | `Stop`, `SubagentStop` |
 
-- **A session that applies the skill runs on Claude Code or Codex.** Gemini
-  CLI carries no `run` handler on `session-start` or `delegate-start`, and no
-  `delegate-reply` handler. A command route carries no handler. Ravel
-  therefore refuses such a session as `skill_hook_unsupported`, and the remedy
+- **A session that applies the skill runs on Claude Code or Codex.** A
+  command route carries no handler. Ravel refuses a session that applies
+  the skill there as `skill_hook_unsupported`, and the remedy
   names a route to Claude Code or Codex. The owner narrowed full skill support
   to this boundary on 2026-11-28. Ravel's specification states it in the
   section "Full skill support".
@@ -716,7 +715,7 @@ not how well the skill works.
 - **A second block in one turn.** Ravel lets one block of the stop act in each
   turn. See [Documents and questions are gated, and replies are measured and
   sent back](../adr/documents-and-questions-are-gated-replies-are-measured-and-sent-back.md).
-- **The layers on Gemini CLI, Pi and other harnesses.** Ravel refuses a
+- **The layers on a command route.** Ravel refuses a
   session there that applies the skill, as *Harness mapping* states. A kind on
   such a route can still offer the skill as available, without any layer.
 - **Checking code comments and commit messages automatically.** No hook sees a
