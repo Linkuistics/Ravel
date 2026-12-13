@@ -201,6 +201,8 @@ pub struct SkillContext {
     pub agent: String,
     roots: Vec<String>,
     digest: String,
+    executable: String,
+    timeouts: std::collections::BTreeMap<&'static str, i64>,
 }
 
 impl SkillContext {
@@ -208,6 +210,8 @@ impl SkillContext {
         roots: Vec<String>,
         nonce: String,
         record: &[u8],
+        executable: String,
+        timeouts: std::collections::BTreeMap<&'static str, i64>,
     ) -> Result<Self, crate::refusal::Refusal> {
         use sha2::{Digest as _, Sha256};
         if let Some(root) = roots.iter().find(|root| root.contains(['*', '?', '\\'])) {
@@ -221,6 +225,8 @@ impl SkillContext {
             agent: format!("ravel-plugin-required-{nonce}"),
             roots,
             digest: format!("{:x}", Sha256::digest(record)),
+            executable,
+            timeouts,
         })
     }
 }
@@ -249,8 +255,10 @@ impl Directories {
             .collect();
         let mut options = json!({"permissions": permissions});
         if let Some(skills) = skills {
-            options["skills"] =
-                json!({"agent":skills.agent,"roots":skills.roots,"digest":skills.digest});
+            options["skills"] = json!({
+                "agent": skills.agent, "roots": skills.roots, "digest": skills.digest,
+                "executable": skills.executable, "timeouts": skills.timeouts,
+            });
         }
         let content = json!({"plugins":[{"package":path,"options":options}]});
         // Substitution precedes JSON parsing. Keep {env:...} and {file:...} in paths literal.
@@ -302,6 +310,7 @@ impl Directories {
             r#"{"name":"ravel-directories","type":"module","exports":"./server.mjs"}"#,
         )?;
         std::fs::write(path.join("server.mjs"), include_str!("directories.mjs"))?;
+        std::fs::write(path.join("events.mjs"), include_str!("events.mjs"))?;
         env.extend(self.describe(name, skills));
         Ok(Some(dir))
     }

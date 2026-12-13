@@ -92,7 +92,15 @@ impl Channel {
     /// The native event of a form event, and its matcher.
     pub fn native_event(self, event: &str) -> Option<(&'static str, Option<&'static str>)> {
         match self {
-            Channel::Prompt | Channel::OpenCode => None,
+            Channel::Prompt => None,
+            Channel::OpenCode => Some(match event {
+                "session-start" => ("context", None),
+                "delegate-start" | "prompt" => ("prompt + context", None),
+                "after-write" => ("execute.before + execute.after", Some("write|edit|patch")),
+                "question" => ("execute.before", Some("question")),
+                "reply" | "delegate-reply" => ("experimental.idle", None),
+                _ => return None,
+            }),
             Channel::ClaudeCode => Some(match event {
                 "session-start" => ("SessionStart", None),
                 "delegate-start" => ("SubagentStart", None),
@@ -148,8 +156,8 @@ pub struct NativeHook {
 const HOOK_SLACK_MS: i64 = 5_000;
 
 /// The native hooks that `channel` declares for the applied skills, in the
-/// order of the events of the form. Claude Code and Codex also declare
-/// Ravel's own `SubagentStart` hook, which gives each delegate the delegate
+/// order of the events of the form. Each adapter also declares
+/// Ravel's own start hook, which gives each delegate the delegate
 /// preamble, even when no applied skill declares `delegate-start`.
 pub fn hooks(channel: Channel, applied: &[(&str, &Facts)]) -> Vec<NativeHook> {
     if channel == Channel::Prompt {
@@ -266,6 +274,7 @@ pub struct Shape {
     pub question: bool,
     /// Whether an applied skill declares a handler of `reply`.
     pub reply: bool,
+    pub delegate_reply: bool,
 }
 
 impl Shape {
@@ -285,6 +294,7 @@ impl Shape {
             after_write: declares(applied, &["after-write"]),
             question: declares(applied, &["question"]),
             reply: declares(applied, &["reply"]),
+            delegate_reply: declares(applied, &["delegate-reply"]),
         }
     }
 }
@@ -384,18 +394,36 @@ pub fn gaps(channel: Channel, shape: Shape) -> Vec<Gap> {
             gaps
         }
         Channel::Codex => codex_gaps(shape),
-        Channel::OpenCode => vec![
-            Gap::new(
+        Channel::OpenCode => {
+            let mut gaps = vec![Gap::new(
                 "server_plugin_required",
                 "the standalone server must load the plugin and supply context to every agent",
                 "check plugin policy and the selected connection, or use a tested direct route",
-            ),
-            Gap::new(
+            )];
+            if shape.after_write {
+                gaps.push(after_write_shell());
+            }
+            if shape.question {
+                gaps.push(question_tool_offered(
+                    "OpenCode",
+                    "question",
+                    "in interactive Mini",
+                ));
+            }
+            if shape.reply || shape.delegate_reply {
+                gaps.push(Gap::new(
+                    "idle_callback_required",
+                    "OpenCode must run experimental.idle before completion and accept corrections",
+                    "check the callback on the selected version or use a tested direct route",
+                ));
+            }
+            gaps.push(Gap::new(
                 "resume_outside_ravel",
                 "a separate OpenCode launch lacks the session plugin",
                 "start a new Ravel session with the same selection",
-            ),
-        ],
+            ));
+            gaps
+        }
     }
 }
 
@@ -493,7 +521,12 @@ pub fn full_support(channel: Channel, handlers: bool) -> Option<Value> {
                           and the Codex release computes the trust hash as this Ravel release \
                           does",
         }),
-        Channel::Prompt | Channel::OpenCode => json!({
+        Channel::OpenCode => json!({
+            "given": true,
+            "message": "the adapter opencode carries every handler of the applied skills",
+            "condition": "OpenCode loads the session plugin and runs its required callbacks before dependent work",
+        }),
+        Channel::Prompt => json!({
             "given": false,
             "message": "the route carries no handler",
             "condition": Value::Null,
@@ -812,7 +845,7 @@ pub fn short_preamble(channel: Channel, record: &str) -> String {
     )
 }
 
-/// The delegate preamble: the text that Ravel's own `SubagentStart` hook gives
+/// The delegate preamble: the text that Ravel's own start hook gives
 /// each delegate (docs/specs/skill-discovery.md#the-preamble-under-lua).
 /// Claude Code gives a delegate no appended system prompt, and a role of
 /// Codex can replace the developer message of a delegate, so the text never
@@ -981,6 +1014,7 @@ mod tests {
             after_write: true,
             question: true,
             reply: true,
+            delegate_reply: true,
         });
         assert_eq!(full.len(), 10, "{full:?}");
         assert_eq!(full[8..], ["question_tool_offered", "transcript_lag"]);
@@ -1137,6 +1171,7 @@ mod tests {
             after_write: true,
             question: true,
             reply: true,
+            delegate_reply: true,
         });
         assert_eq!(full[1], "after_write_shell");
         assert_eq!(

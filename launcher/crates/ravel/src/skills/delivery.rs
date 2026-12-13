@@ -520,6 +520,11 @@ fn watched(
                 roots.into_iter().collect(),
                 random_nonce()?,
                 &files[0].1,
+                native::ravel_executable()?,
+                hooks
+                    .iter()
+                    .map(|hook| (hook.event, hook.timeout_ms))
+                    .collect(),
             )?;
             let options = vec!["--agent".to_owned(), context.agent.clone()];
             opencode = Some(context);
@@ -784,11 +789,11 @@ fn select<'c>(catalog: &'c Catalog, requested: &Requested) -> Result<Selection<'
 }
 
 /// Refuse an applied skill whose hooks the route cannot carry. A command
-/// route carries no handler. Claude Code and Codex carry every handler. Static
+/// route carries no handler. The three adapters carry every handler. Static
 /// inspection cannot know a route that a function computes, so it refuses
 /// nothing there (docs/specs/skill-discovery.md#hooks-on-each-harness).
 fn check_hooks(identifier: &str, facts: &Facts, route: Route<'_>) -> Result<(), Refusal> {
-    let Some(Channel::Prompt | Channel::OpenCode) = Channel::of(route) else {
+    let Some(Channel::Prompt) = Channel::of(route) else {
         return Ok(());
     };
     let Some(hook) = facts.hooks.first() else {

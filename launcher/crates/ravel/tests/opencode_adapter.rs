@@ -290,8 +290,10 @@ fn settings_and_routes_refuse_unrepresentable_values_before_start() {
 }
 
 #[test]
-fn a_selection_is_never_silently_downgraded_to_prompt_delivery() {
-    let s = sandbox(r#"triage={harness="oc",provider="p",model="p/m",applied={"team:guide"}},"#);
+fn a_command_named_oc_cannot_silently_drop_hooks() {
+    let s = sandbox(
+        r#"triage={program="oc",args={ravel.prompt},provider="p",model="p/m",effort="high",applied={"team:guide"}},"#,
+    );
     write(
         &s.home.join(".config/ravel/skills/team/guide/SKILL.md"),
         "---\nhooks:\n  prompt:\n    inject: note.md\n---\nA guide.\n",
@@ -381,8 +383,8 @@ fn an_owner_layer_survives_unchanged_or_prevents_a_conflicting_job() {
 fn nested_commands_granted_reads_and_decisions_never_inherit_the_parent_layer() {
     let s = sandbox(&format!(
         r#"
-    parent={{harness="oc",provider="p",model="p/m",directories={{"/parent"}},available={{"one:guide"}}}},
-    adapted={{harness="oc",provider="p",model="p/child",available={{"two:guide"}}}},
+    parent={{harness="oc",provider="p",model="p/m",directories={{"/parent"}},applied={{"one:guide"}}}},
+    adapted={{harness="oc",provider="p",model="p/child",applied={{"two:guide"}}}},
     child=function()
         assert(ravel.env("OPENCODE_CONFIG_CONTENT")==nil)
         local raw=ravel.run_harness{{harness="judge",args={{"raw"}}}}
@@ -684,6 +686,7 @@ fn mini_script(s: &Sandbox) -> std::path::PathBuf {
         .find(|path| path.is_file())
         .unwrap();
     s.file("mini.mjs", include_str!("support/mini.mjs"));
+    s.file("callbacks.mjs", include_str!("support/callbacks.mjs"));
     node
 }
 
@@ -716,7 +719,7 @@ fn mini_supplies_the_selection_on_each_request_and_only_grants_reads_of_its_root
         );
         let preview = report(&s, "preview-session");
         assert_eq!(preview["delivery"]["mode"], "opencode");
-        assert_eq!(preview["delivery"]["hooks"], json!([]));
+        assert_eq!(preview["delivery"]["hooks"][0]["event"], "delegate-start");
         assert_eq!(
             preview["evaluation"]["route"]["directories"],
             json!(["/extra"])
@@ -749,19 +752,114 @@ fn mini_supplies_the_selection_on_each_request_and_only_grants_reads_of_its_root
     }
 }
 
+fn active_hooks(s: &Sandbox) {
+    use std::os::unix::fs::PermissionsExt as _;
+    skills(s);
+    let rules = s.home.join(".config/ravel/skills/one/check");
+    let events = [
+        "session-start",
+        "delegate-start",
+        "prompt",
+        "after-write",
+        "question",
+        "reply",
+        "delegate-reply",
+    ];
+    let hooks: String = events
+        .iter()
+        .map(|event| format!("  {event}:\n    run: [check, {event}]\n"))
+        .collect();
+    write(
+        &rules.join("SKILL.md"),
+        &format!("---\nhooks:\n{hooks}---\nUse the purple ledger."),
+    );
+    let handler = rules.join("check");
+    write(
+        &handler,
+        r#"#!/bin/sh
+cat >> received
+case "$1" in
+  question) test -f allow || echo '{"block":"revise question"}' ;;
+  reply)
+    if test -f wait; then
+      touch checking
+      while test -f wait; do sleep 0.01; done
+    fi
+    echo '{"block":"revise reply"}' ;;
+  delegate-reply) ;;
+  *) printf '{"context":"extra-%s"}\n' "$1" ;;
+esac
+"#,
+    );
+    fs::set_permissions(handler, fs::Permissions::from_mode(0o755)).unwrap();
+    mini(s);
+}
+
+#[test]
+fn mini_runs_the_seven_events_and_blocks_before_dispatch_or_completion() {
+    for model in ["openrouter/qwen/qwen3", "openrouter/deepseek/deepseek-v3"] {
+        let s = sandbox(&format!(
+            r#"triage={{harness="oc",provider="label",model="{model}",directories={{"/extra"}},applied={{"one:check"}},available={{"one:guide","two:guide"}},bare_names={{"one"}}}},"#
+        ));
+        active_hooks(&s);
+        s.file("opencode.json",r#"{"permissions":[{"action":"external_directory","resource":"/extra/no/*","effect":"deny"}]}"#);
+        let kind = &report(&s, "inspect-config")["kinds"][0];
+        assert_eq!(kind["fullSkillSupport"]["given"], true, "{kind}");
+        let preview = report(&s, "preview-session");
+        let delivery = &preview["delivery"];
+        assert_eq!(delivery["fullSkillSupport"]["given"], true);
+        assert_eq!(
+            delivery["hooks"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|h| (h["event"].as_str().unwrap(), h["blocks"].as_bool().unwrap()))
+                .collect::<Vec<_>>(),
+            [
+                ("session-start", false),
+                ("delegate-start", false),
+                ("prompt", false),
+                ("after-write", false),
+                ("question", true),
+                ("reply", true),
+                ("delegate-reply", false)
+            ]
+        );
+        assert!(!s.cwd.join("received").exists());
+        let notice = report(&s, "start-session");
+        assert_eq!(notice["skills"]["deliveryPath"], delivery["recordPath"]);
+        assert_eq!(
+            notice["skills"]["limitations"],
+            json!([
+                "server_plugin_required",
+                "after_write_shell",
+                "question_tool_offered",
+                "idle_callback_required",
+                "resume_outside_ravel"
+            ])
+        );
+        let evidence: Value =
+            serde_json::from_slice(&fs::read(s.cwd.join("loaded")).unwrap()).unwrap();
+        assert_eq!(evidence["model"], model);
+        assert!(!std::path::Path::new(evidence["package"].as_str().unwrap()).exists());
+    }
+}
+
 #[test]
 fn a_missing_plugin_or_denied_read_cannot_admit_the_task() {
     for fault in [
         "disabled",
         "duplicate",
         "registration",
+        "idle",
+        "tool",
+        "history",
         "denied",
         "replacement",
         "tampered",
     ] {
-        let s = sandbox("triage={harness='oc',provider='p',model='p/m',available={'one:guide'}},");
-        skills(&s);
-        mini(&s);
+        let s = sandbox("triage={harness='oc',provider='p',model='p/m',applied={'one:check'}},");
+        active_hooks(&s);
         let result = run(invoke(&s, "start-session").env("FAULT", fault));
         assert!(
             result.stderr.contains("session_result_missing"),
@@ -800,7 +898,7 @@ fn skill_jobs_keep_the_package_outside_the_cache() {
 fn skill_jobs_refuse_an_agent_override_or_untrusted_project_plugin() {
     for args in ["{'--agent','reader'}", "{'--agent=reader'}", "{}"] {
         let s = sandbox(&format!(
-            "triage={{harness='oc',provider='p',model='p/m',available={{'one:guide'}},args={args}}},"
+            "triage={{harness='oc',provider='p',model='p/m',applied={{'one:guide'}},args={args}}},"
         ));
         skills(&s);
         let oc = s.recording("oc");

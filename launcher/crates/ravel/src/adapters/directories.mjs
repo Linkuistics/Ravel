@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto"
 import { readFileSync, realpathSync, statSync } from "node:fs"
 import { dirname } from "node:path"
+import { registerEvents } from "./events.mjs"
 
 // OpenCode 2.5.1 resolves the last matching rule. Add defaults before
 // existing permissions and narrow edits even under a blanket allow.
@@ -42,13 +43,16 @@ async function register(ctx, { roots, agent: pending, digest }) {
         throw Error("OpenCode skill directory changed: " + root)
     }
   }
-  checkRoots()
-  if (!roots.includes(dirname(file)) || realpathSync.native(file) !== file)
-    throw Error("OpenCode cannot identify the Ravel delivery record")
-  const bytes = readFileSync(file)
-  if (createHash("sha256").update(bytes).digest("hex") !== digest)
-    throw Error("OpenCode skill delivery record changed")
-  const record = JSON.parse(bytes)
+  function checkRecord() {
+    checkRoots()
+    if (!roots.includes(dirname(file)) || realpathSync.native(file) !== file)
+      throw Error("OpenCode cannot identify the Ravel delivery record")
+    const bytes = readFileSync(file)
+    if (createHash("sha256").update(bytes).digest("hex") !== digest)
+      throw Error("OpenCode skill delivery record changed")
+    return bytes
+  }
+  const record = JSON.parse(checkRecord())
   const files = [file, ...record.applied.map(s => s.file), ...record.available.map(s => s.file)]
   const directories = [...new Set(files.map(name => dirname(name) + "/*"))]
 
@@ -88,10 +92,13 @@ async function register(ctx, { roots, agent: pending, digest }) {
   // Each request, including a child or the first after compaction, builds
   // new system text. Do not put the caller's task into that shared text.
   // https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/plugin/src/promise/session.ts
-  await ctx.session.hook("context", async ({ sessionID, agent, system }) => {
+  const events = await registerEvents(ctx, file, checkRecord)
+  await ctx.session.hook("context", async event => {
+    const { sessionID, agent, system } = event
     await checkReads(sessionID, agent)
     system.push({ type: "text", text: record.instructions },
                 { type: "text", text: "Ravel delivery record: " + JSON.stringify(file) })
+    await events.deliver(event)
   })
 
   // Mini sets the requested agent before each prompt. An unknown ID
@@ -99,8 +106,9 @@ async function register(ctx, { roots, agent: pending, digest }) {
   // first) only from the final registration, before prompt admission.
   // https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/session/context.ts#L173-L175
   // https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/agent.ts#L53-L70
-  await ctx.session.hook("prompt", async ({ sessionID }) => {
+  await ctx.session.hook("prompt", async ({ sessionID, messageID }) => {
     const session = await ctx.session.get({ sessionID })
+    events.prompt(sessionID, messageID)
     if (session.agent !== pending) return
     const { data } = await ctx.agent.list()
     const primary = data.find(agent => !agent.hidden && agent.mode !== "subagent")
