@@ -7,9 +7,19 @@ release describe it.
 
 ## Context
 
-Use the trial from `opencode-trial-driver-k235`, the acceptance cases of
+Use the trial from `opencode-trial-driver-k235` and
+`opencode-trial-events-k239`, the acceptance cases of
 `harness-contract-k221` and the root's test seams. Keep the real report
 apart from the tests with stand-ins.
+
+From `launcher/` run `mise exec -- task harness:trial:opencode:test`.
+After usage approval, follow `scripts/opencode-trial.md` for
+`mise exec -- task harness:trial:opencode`. The account checks require
+private sender traces and service records. They flag an auxiliary
+model change separately from a charge. Check actual provider IDs and
+login methods, especially Kimi membership and Claude Code on macOS.
+No real login, billing, tool effect or prompt receipt was established
+by the trial driver tests.
 
 ## Done when
 

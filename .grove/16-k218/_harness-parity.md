@@ -40,6 +40,11 @@ must then demonstrate the seven events and both blocks. Check the shared
 delivery cases below on all three adapters in shared-hook-delivery-k238
 before the trial driver can rely on them.
 
+The trial driver needs both isolated launch and account controls
+(opencode-trial-driver-k235) and the multi-turn delivery cases and
+both blocks (opencode-trial-events-k239). Each check must catch its
+own fault offline. Both steps precede opencode-trial-k229.
+
 Gemini CLI removal, OpenCode and the pack checks share the same
 contract and tests. Place the OpenCode trial after the offline checks
 and before either deferred adapter. The owner's decision depends on

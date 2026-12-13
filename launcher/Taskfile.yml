@@ -365,6 +365,19 @@ tasks:
     cmds:
       - bash scripts/harness-smoke.test.sh
 
+  harness:trial:opencode:
+    desc: "Opt-in interactive OpenCode trial with a fresh sign-in and usage approval (see scripts/opencode-trial.md)"
+    interactive: true
+    cmds:
+      - task: build
+      - python3 -IB scripts/opencode_trial.py
+
+  harness:trial:opencode:test:
+    desc: Exercise the OpenCode trial with substitutes and no account
+    cmds:
+      - task: build
+      - python3 -IB scripts/opencode_trial_test.py
+
   harness:trial:claude:
     desc: "Opt-in, spends subscription usage: run the trial set of the Claude Code adapter on the real Claude Code with the owner's sign-in, and write its report outside the repository (CLAUDE_TRIAL_MODEL, CLAUDE_TRIAL_REPORT)"
     cmds:
