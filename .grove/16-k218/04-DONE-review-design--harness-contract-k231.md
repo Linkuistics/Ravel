@@ -42,3 +42,29 @@ hook evidence in `launcher/docs/skill-discovery-design-evidence.md`.
 
 Inspect the committed evidence without using an account or a paid
 service. Leave repairs to integration.
+
+## Decisions (running log)
+
+**The review has actionable findings.** Nine findings meet the threshold of
+the integration procedure, and a tenth records low-cost inconsistencies. The
+findings are in `launcher/docs/design/harness-contract-review.md`, anchored
+to commit `c5e5911e`. This session changes no specification, decision record,
+view, production code or test.
+
+**The findings have a file of their own.** The design evidence document has
+14,401 words. Its new section from the producer holds five hard findings of
+the prose checker. An added section would need a conversion of that document
+first. A separate file follows the precedent of `configuration-contract-k36`
+and keeps this commit to the review.
+
+**The evidence gaps stay with their owners.** Eight gaps belong to
+`opencode-adapter-k225` or `opencode-trial-k229`. The findings file lists
+them apart from the defects of the contract.
+
+**The graph was not used.** Direct reads of the specifications, the research
+and the Ravel 2.0.0 source supplied the evidence. The review makes no claim
+of graph coverage.
+
+**Integration precedes the Gemini CLI removal.** The flat sibling
+`harness-contract-k232` follows this review, before `gemini-cli-removal-k222`.
+Its body names this review by handle and does not copy the findings.
