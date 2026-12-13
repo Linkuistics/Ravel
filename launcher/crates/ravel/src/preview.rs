@@ -234,7 +234,10 @@ impl<'a> Preview<'a> {
         let record = delivery.map(|delivered| OsString::from(&delivered.record_path));
         let mut granted = run::skill_environment(None, record.as_ref());
         if let Some(version) = &choice.notice {
-            granted.extend(version.directories.describe("<private OpenCode package>"));
+            granted.extend(version.directories.describe(
+                "<private OpenCode package>",
+                delivery.and_then(|d| d.opencode.as_ref()),
+            ));
         }
         let mut set = vec![(ravel_exit_file().to_owned(), RESULT_CHANNEL.to_owned())];
         set.extend(granted.iter().map(|(name, value)| {
@@ -572,6 +575,9 @@ impl<'a> Preview<'a> {
                         "native, through the channels of Claude Code".to_owned()
                     }
                     native::Channel::Codex => "native, through the channels of Codex".to_owned(),
+                    native::Channel::OpenCode => {
+                        "native, through the server context of OpenCode".to_owned()
+                    }
                 };
                 let _ = writeln!(text, "  mode: {mode}");
                 let _ = writeln!(

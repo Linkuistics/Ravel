@@ -273,7 +273,7 @@ fn question_tool(channel: Channel) -> Option<&'static str> {
     match channel {
         Channel::ClaudeCode => Some("AskUserQuestion"),
         Channel::Codex => Some("request_user_input"),
-        Channel::Prompt => None,
+        Channel::Prompt | Channel::OpenCode => None,
     }
 }
 

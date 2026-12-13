@@ -269,7 +269,7 @@ pub fn execute(plan: Plan, stop: &StopRequest, timed_out: &StopRequest) -> Execu
     };
 
     let mut granted = vec![(OsString::from(CONFIG_RUN), OsString::from("1"))];
-    let package = match directories.install(&mut granted) {
+    let package = match directories.install(&mut granted, None) {
         Ok(package) => package,
         Err(e) => return unlaunched(format!("cannot prepare OpenCode permissions: {e}")),
     };

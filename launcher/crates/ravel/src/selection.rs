@@ -185,6 +185,10 @@ pub fn judge(
                 )
             })?;
             let job = if adapter == Adapter::OpenCode {
+                if !skills.names_no_skill() {
+                    adapters::opencode::check_skill_options(&args)
+                        .map_err(|why| unsupported(why, adapters::opencode::REMEDY.to_owned()))?;
+                }
                 adapters::opencode::preflight(result)
                     .map_err(|why| unsupported(why, adapters::opencode::REMEDY.to_owned()))?
             } else {

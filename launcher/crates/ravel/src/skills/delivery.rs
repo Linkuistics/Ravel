@@ -10,7 +10,7 @@
 //! never captured, so a broken source refuses only a session that names it.
 //!
 //! A command route receives the whole preamble, then the caller block. The
-//! adapters `claude-code` and `codex` send the parts of the
+//! harness adapters send the parts of the
 //! record through their native channels, and the prompt holds the short
 //! preamble and the caller block (`native.rs`).
 
@@ -187,6 +187,8 @@ pub struct Source {
 /// The delivery of one Lua launch.
 #[derive(Debug)]
 pub struct SkillDelivery {
+    /// Read requests and startup agent for the standalone server only.
+    pub opencode: Option<crate::adapters::opencode::SkillContext>,
     /// The absolute path of the published delivery record.
     pub record_path: String,
     /// The whole preamble, without a final newline.
@@ -358,18 +360,6 @@ pub fn check<'c>(
     if selection.applied.is_empty() && selection.available.is_empty() {
         return Ok(None);
     }
-    if let Route::Harness {
-        entry,
-        adapter: "opencode",
-    } = route
-    {
-        return Err(refuse(
-            "skill_delivery_unavailable",
-            format!("the OpenCode entry {entry:?} cannot deliver the selected skills"),
-            "use a Claude Code or Codex route, or request an empty skill selection",
-        )
-        .into());
-    }
     for skill in &selection.applied {
         check_hooks(&skill.identifier, &skill.facts, route)?;
     }
@@ -520,7 +510,25 @@ fn watched(
     let shape = native::Shape::of(&applied_facts, &available_facts);
     let directory = record_directory(&cache, &files)?;
     let record_path = format!("{directory}/{RECORD_FILE}");
+    let mut opencode = None;
     let (short, options, generated) = match channel {
+        Channel::OpenCode => {
+            let roots = std::iter::once(directory.clone())
+                .chain(captured.values().map(|source| source.tree.clone()))
+                .collect::<BTreeSet<_>>();
+            let context = crate::adapters::opencode::SkillContext::new(
+                roots.into_iter().collect(),
+                random_nonce()?,
+                &files[0].1,
+            )?;
+            let options = vec!["--agent".to_owned(), context.agent.clone()];
+            opencode = Some(context);
+            (
+                Some(native::short_preamble(channel, &record_path)),
+                options,
+                Vec::new(),
+            )
+        }
         Channel::Prompt => (None, Vec::new(), Vec::new()),
         Channel::ClaudeCode => {
             let ravel = native::ravel_executable()?;
@@ -576,6 +584,7 @@ fn watched(
     let published = publish_record(&cache, &files, watch)?;
     debug_assert_eq!(published, directory);
     Ok(Some(SkillDelivery {
+        opencode,
         record_path,
         preamble,
         prompt,
@@ -779,7 +788,7 @@ fn select<'c>(catalog: &'c Catalog, requested: &Requested) -> Result<Selection<'
 /// inspection cannot know a route that a function computes, so it refuses
 /// nothing there (docs/specs/skill-discovery.md#hooks-on-each-harness).
 fn check_hooks(identifier: &str, facts: &Facts, route: Route<'_>) -> Result<(), Refusal> {
-    let Some(Channel::Prompt) = Channel::of(route) else {
+    let Some(Channel::Prompt | Channel::OpenCode) = Channel::of(route) else {
         return Ok(());
     };
     let Some(hook) = facts.hooks.first() else {

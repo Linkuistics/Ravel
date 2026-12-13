@@ -214,10 +214,11 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
             .as_ref()
             .map(|delivered| OsString::from(&delivered.record_path));
         let mut environment = skill_environment(directories, delivery.as_ref());
+        let opencode = choice.delivery.as_ref().and_then(|d| d.opencode.as_ref());
         if let Some(version) = &choice.notice {
             package = version
                 .directories
-                .install(&mut environment)
+                .install(&mut environment, opencode)
                 .map_err(|e| failed("session_setup_failed", e))?;
         }
         let grant: Vec<_> = environment
@@ -301,7 +302,11 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
                     "the managed process ended without a result ({})",
                     ending.status
                 ),
-                "have the managed process call ravel end-session RESULT before it exits",
+                if opencode.is_some() {
+                    "if the startup agent was unavailable, check OpenCode plugin registration and skill read permissions. Have the managed process call ravel end-session RESULT before it exits"
+                } else {
+                    "have the managed process call ravel end-session RESULT before it exits"
+                },
             )
             .into()
         })

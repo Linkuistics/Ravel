@@ -291,19 +291,23 @@ fn settings_and_routes_refuse_unrepresentable_values_before_start() {
 
 #[test]
 fn a_selection_is_never_silently_downgraded_to_prompt_delivery() {
-    let s = sandbox(r#"triage={harness="oc",provider="p",model="p/m",available={"team:guide"}},"#);
+    let s = sandbox(r#"triage={harness="oc",provider="p",model="p/m",applied={"team:guide"}},"#);
     write(
-        &s.home.join(".config/ravel/skills/team/guide.md"),
-        "An available guide.\n",
+        &s.home.join(".config/ravel/skills/team/guide/SKILL.md"),
+        "---\nhooks:\n  prompt:\n    inject: note.md\n---\nA guide.\n",
+    );
+    write(
+        &s.home.join(".config/ravel/skills/team/guide/note.md"),
+        "hello",
     );
     let oc = s.recording("oc");
     assert_eq!(
         report(&s, "inspect-config")["kinds"][0]["refusal"]["code"],
-        "skill_delivery_unavailable"
+        "skill_hook_unsupported"
     );
     refused(
         &run(&mut invoke(&s, "start-session")),
-        "skill_delivery_unavailable",
+        "skill_hook_unsupported",
     );
     assert!(oc.argv().is_none());
 }
@@ -377,7 +381,8 @@ fn an_owner_layer_survives_unchanged_or_prevents_a_conflicting_job() {
 fn nested_commands_granted_reads_and_decisions_never_inherit_the_parent_layer() {
     let s = sandbox(&format!(
         r#"
-    parent={{harness="oc",provider="p",model="p/m",directories={{"/parent"}}}},
+    parent={{harness="oc",provider="p",model="p/m",directories={{"/parent"}},available={{"one:guide"}}}},
+    adapted={{harness="oc",provider="p",model="p/child",available={{"two:guide"}}}},
     child=function()
         assert(ravel.env("OPENCODE_CONFIG_CONTENT")==nil)
         local raw=ravel.run_harness{{harness="judge",args={{"raw"}}}}
@@ -390,12 +395,15 @@ fn nested_commands_granted_reads_and_decisions_never_inherit_the_parent_layer() 
             r#"{harness="judge",provider="p",model="p/m",directories={"/child, [x]","/other"}}"#
         )
     ));
+    skills(&s);
+    let node = mini_script(&s);
     s.file("events", &answer("m"));
     s.deciding(
         "judge",
         &format!(
             r#"
         set -eu
+        test -z "${{RAVEL_SKILL_DELIVERY+x}}"
         case "$1" in
           raw|command)
             test -z "${{RAVEL_OPENCODE_JOB+x}}${{OPENCODE_CONFIG_CONTENT+x}}"
@@ -414,11 +422,20 @@ fn nested_commands_granted_reads_and_decisions_never_inherit_the_parent_layer() 
         set -eu
         if test "$4" = p/m; then
             test "$RAVEL_OPENCODE_JOB" = 1
+            {node:?} mini.mjs "$@"
+            printf %s "$RAVEL_SKILL_DELIVERY" > parent-record
             printf %s "$OPENCODE_CONFIG_CONTENT" > parent-layer
             {FRONT:?} start-session --kind child --config-env OPENCODE_CONFIG_CONTENT --prompt p > child
             {FRONT:?} start-session --kind triage --prompt p > decision
+            {FRONT:?} start-session --kind adapted --prompt p > adapted
             test "$RAVEL_OPENCODE_JOB" = 1
+            {node:?} mini.mjs "$@"
+        elif test "$4" = p/child; then
+            {node:?} mini.mjs "$@"
+            printf %s "$RAVEL_SKILL_DELIVERY" > adapted-record
+            printf %s "$OPENCODE_CONFIG_CONTENT" > adapted-layer
         else
+            test -z "${{RAVEL_SKILL_DELIVERY+x}}"
             test -z "${{RAVEL_OPENCODE_JOB+x}}${{OPENCODE_CONFIG_CONTENT+x}}"
         fi
         exec {FRONT:?} end-session done"#
@@ -426,12 +443,34 @@ fn nested_commands_granted_reads_and_decisions_never_inherit_the_parent_layer() 
     );
     let result = s.run(&["--kind", "parent", "--prompt", "p"]);
     assert_eq!(result.code, Some(0), "{}", result.stderr);
+    let read = |name: &str| fs::read_to_string(s.cwd.join(name)).unwrap();
+    let parent = read("parent-record");
+    let child = read("adapted-record");
+    assert_ne!(parent, child);
+    assert!(fs::read_to_string(&parent).unwrap().contains("one:guide"));
+    assert!(fs::read_to_string(&child).unwrap().contains("two:guide"));
+    let mut packages = std::collections::HashSet::new();
     for (file, roots) in [
+        ("adapted-layer", vec![]),
         ("parent-layer", vec!["/parent/*"]),
         ("child-layer", vec!["/child, [x]/*", "/other/*"]),
     ] {
         let layer: Value = serde_json::from_slice(&fs::read(s.cwd.join(file)).unwrap()).unwrap();
         let plugin = &layer["plugins"][0];
+        assert!(packages.insert(plugin["package"].as_str().unwrap().to_owned()));
+        let grants = &plugin["options"]["skills"]["roots"];
+        for (name, record) in [("parent-layer", &parent), ("adapted-layer", &child)] {
+            let dir = std::path::Path::new(record).parent().unwrap();
+            assert_eq!(
+                grants
+                    .as_array()
+                    .is_some_and(|roots| roots.contains(&json!(dir))),
+                name == file
+            );
+        }
+        if file == "child-layer" {
+            assert!(plugin["options"].get("skills").is_none());
+        }
         assert_eq!(
             plugin["options"]["permissions"]
                 .as_array()
@@ -443,7 +482,7 @@ fn nested_commands_granted_reads_and_decisions_never_inherit_the_parent_layer() 
         );
         assert!(!std::path::Path::new(plugin["package"].as_str().unwrap()).exists());
     }
-    for file in ["child", "decision"] {
+    for file in ["child", "decision", "adapted"] {
         assert_eq!(fs::read_to_string(s.cwd.join(file)).unwrap(), "done");
     }
 }
@@ -619,4 +658,190 @@ fn preview_describes_the_private_layer_without_creating_a_package() {
             .to_string_lossy()
             .starts_with("ravel-opencode-")
     }));
+}
+
+fn skills(s: &Sandbox) {
+    let root = s.home.join(".config/ravel/skills");
+    write(&root.join("one/rules.md"), "Always use the purple ledger.");
+    for name in ["one", "two"] {
+        let guide = root.join(name).join("guide");
+        write(
+            &guide.join("SKILL.md"),
+            &format!(
+                "---\ndescription: Guide from {name}\nhooks:\n  prompt:\n    inject: resource.txt\n---\nPrivate body of {name}"
+            ),
+        );
+        write(
+            &guide.join("resource.txt"),
+            &format!("resource from {name}"),
+        );
+    }
+}
+
+fn mini_script(s: &Sandbox) -> std::path::PathBuf {
+    let node = std::env::split_paths(&std::env::var_os("PATH").unwrap())
+        .map(|dir| dir.join("node"))
+        .find(|path| path.is_file())
+        .unwrap();
+    s.file("mini.mjs", include_str!("support/mini.mjs"));
+    node
+}
+
+fn mini(s: &Sandbox) {
+    let node = mini_script(s);
+    s.deciding(
+        "oc",
+        &format!(r#"{node:?} mini.mjs "$@" && exec {FRONT:?} end-session done"#),
+    );
+}
+
+#[test]
+fn mini_supplies_the_selection_on_each_request_and_only_grants_reads_of_its_roots() {
+    for model in ["openrouter/qwen/qwen3", "openrouter/deepseek/deepseek-v3"] {
+        let s = sandbox(&format!(
+            r#"triage={{harness="oc",provider="label",model="{model}",directories={{"/extra"}},applied={{"one:rules"}},available={{"one:guide","two:guide"}},bare_names={{"one"}}}},"#
+        ));
+        skills(&s);
+        mini(&s);
+        let owner = s.home.join(".config/opencode/opencode.json");
+        let settings = r#"{"plugins":["owner"],"permissions":[{"action":"edit","resource":"*","effect":"allow"}]}"#;
+        write(&owner, settings);
+        s.file("opencode.json",r#"{"permissions":[{"action":"external_directory","resource":"/extra/no/*","effect":"deny"}]}"#);
+        let inspected = report(&s, "inspect-config");
+        let kind = &inspected["kinds"][0];
+        assert_eq!(kind["refusal"], Value::Null, "{kind}");
+        assert_eq!(
+            kind["skills"]["channels"],
+            json!({"applied":"server context","available":"server context","bareNames":"server context"})
+        );
+        let preview = report(&s, "preview-session");
+        assert_eq!(preview["delivery"]["mode"], "opencode");
+        assert_eq!(preview["delivery"]["hooks"], json!([]));
+        assert_eq!(
+            preview["evaluation"]["route"]["directories"],
+            json!(["/extra"])
+        );
+        assert!(
+            preview["prompt"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains(TASK)
+        );
+        assert!(!preview.to_string().contains("purple ledger"));
+        assert!(!s.cwd.join("loaded").exists());
+        let notice = report(&s, "start-session");
+        assert_eq!(
+            notice["skills"]["limitations"],
+            json!(["server_plugin_required", "resume_outside_ravel"])
+        );
+        assert_eq!(
+            notice["skills"]["deliveryPath"],
+            preview["delivery"]["recordPath"]
+        );
+        assert_eq!(notice["skills"]["channel"], "opencode");
+        assert!(!notice.to_string().contains("purple ledger"));
+        let evidence: Value =
+            serde_json::from_slice(&fs::read(s.cwd.join("loaded")).unwrap()).unwrap();
+        assert_eq!(evidence["model"], model);
+        assert_eq!(evidence["requests"], 4);
+        assert_eq!(fs::read_to_string(owner).unwrap(), settings);
+        assert!(!std::path::Path::new(evidence["package"].as_str().unwrap()).exists());
+    }
+}
+
+#[test]
+fn a_missing_plugin_or_denied_read_cannot_admit_the_task() {
+    for fault in [
+        "disabled",
+        "duplicate",
+        "registration",
+        "denied",
+        "replacement",
+        "tampered",
+    ] {
+        let s = sandbox("triage={harness='oc',provider='p',model='p/m',available={'one:guide'}},");
+        skills(&s);
+        mini(&s);
+        let result = run(invoke(&s, "start-session").env("FAULT", fault));
+        assert!(
+            result.stderr.contains("session_result_missing"),
+            "{fault}: {}",
+            result.stderr
+        );
+        assert!(
+            result.stderr.contains("OpenCode plugin"),
+            "{}",
+            result.stderr
+        );
+        assert_eq!(fs::read_to_string(s.cwd.join("blocked")).unwrap(), fault);
+        assert!(!s.cwd.join("loaded").exists());
+        assert!(fs::read_dir(&s.tmp).unwrap().all(|d| {
+            !d.unwrap()
+                .file_name()
+                .to_string_lossy()
+                .starts_with("ravel-opencode-")
+        }));
+    }
+}
+
+#[test]
+fn skill_jobs_keep_the_package_outside_the_cache() {
+    let s = sandbox("triage={harness='oc',provider='p',model='p/m',available={'one:guide'}},");
+    skills(&s);
+    let oc = s.recording("oc");
+    report(&s, "preview-session");
+    let cache = s.home.join(".cache/ravel/skills/v1");
+    let result = run(invoke(&s, "start-session").env("TMPDIR", cache));
+    assert!(result.stderr.contains("skill cache"), "{}", result.stderr);
+    assert!(oc.argv().is_none());
+}
+
+#[test]
+fn skill_jobs_refuse_an_agent_override_or_untrusted_project_plugin() {
+    for args in ["{'--agent','reader'}", "{'--agent=reader'}", "{}"] {
+        let s = sandbox(&format!(
+            "triage={{harness='oc',provider='p',model='p/m',available={{'one:guide'}},args={args}}},"
+        ));
+        skills(&s);
+        let oc = s.recording("oc");
+        let reason = if args == "{}" {
+            s.file("opencode.json", r#"{"plugins":["./unknown"]}"#);
+            "trust"
+        } else {
+            "--agent"
+        };
+        for verb in ["preview-session", "start-session"] {
+            let e = refused(&run(&mut invoke(&s, verb)), "route_unsupported");
+            assert!(e.to_string().contains(reason));
+        }
+        assert!(oc.argv().is_none());
+    }
+}
+
+#[test]
+fn skill_only_jobs_refuse_conflicting_settings_and_unrepresentable_reads() {
+    let s = sandbox("triage={harness='oc',provider='p',model='p/m',available={'one:guide'}},");
+    skills(&s);
+    let oc = s.recording("oc");
+    for verb in ["inspect-config", "preview-session", "start-session"] {
+        let result = run(invoke(&s, verb).env(OWNER, "private-setting"));
+        assert!(!result.stderr.contains("private-setting"));
+        if verb == "inspect-config" {
+            let inspected: Value = serde_json::from_str(&result.stdout).unwrap();
+            assert_eq!(
+                inspected["kinds"][0]["refusal"]["code"],
+                "route_unsupported"
+            );
+        } else {
+            refused(&result, "route_unsupported");
+        }
+    }
+    let odd = s.root.join("home?x");
+    fs::rename(&s.home, &odd).unwrap();
+    let error = refused(
+        &run(invoke(&s, "start-session").env("HOME", odd)),
+        "skill_delivery_unavailable",
+    );
+    assert!(error.to_string().contains("home?x"));
+    assert!(oc.argv().is_none());
 }

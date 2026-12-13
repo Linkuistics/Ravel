@@ -47,7 +47,7 @@ pub fn read(channel: Channel, payload: &Map<String, Value>) -> Turn {
     let texts = lines.and_then(|lines| match channel {
         Channel::ClaudeCode => claude_texts(&lines, payload),
         Channel::Codex => codex_texts(&lines, payload.get("turn_id")?.as_str()?),
-        Channel::Prompt => None,
+        Channel::Prompt | Channel::OpenCode => None,
     });
     Turn { texts, after_block }
 }

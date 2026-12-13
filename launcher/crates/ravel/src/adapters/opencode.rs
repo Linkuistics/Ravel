@@ -25,6 +25,7 @@ pub fn arguments(route: &Route<'_>, mode: &[&str]) -> Vec<String> {
         None => route.model.to_owned(),
     };
     args.extend(["--model".to_owned(), model]);
+    args.extend_from_slice(route.delivery);
     args.extend_from_slice(route.args);
     args
 }
@@ -98,6 +99,26 @@ pub fn validate(fields: &Value) -> Result<(), String> {
     Ok(())
 }
 
+fn check_slot() -> Result<(), String> {
+    if !inherited() && std::env::var_os(CONTENT).is_some() {
+        return Err(format!(
+            "OpenCode needs {CONTENT}. Move the owner's settings to the OpenCode configuration file"
+        ));
+    }
+    Ok(())
+}
+
+pub fn check_skill_options(args: &[String]) -> Result<(), String> {
+    check_slot()?;
+    if args
+        .iter()
+        .any(|arg| arg == "--agent" || arg.starts_with("--agent="))
+    {
+        return Err("OpenCode skill delivery reserves --agent until the plugin is ready. Set the default agent in the OpenCode configuration instead".into());
+    }
+    Ok(())
+}
+
 /// Check the caller's environment in the host only. Workers have a private environment.
 pub fn preflight(fields: &Value) -> Result<Directories, String> {
     validate(fields)?;
@@ -108,10 +129,8 @@ pub fn preflight(fields: &Value) -> Result<Directories, String> {
         .filter_map(Value::as_str)
         .map(str::to_owned)
         .collect();
-    if !roots.is_empty() && !inherited() && std::env::var_os(CONTENT).is_some() {
-        return Err(format!(
-            "OpenCode directories need {CONTENT}. Move the owner's settings to the OpenCode configuration file"
-        ));
+    if !roots.is_empty() {
+        check_slot()?;
     }
     check_project()?;
     Ok(Directories(roots))
@@ -177,6 +196,35 @@ fn plugin_free(path: &Path) -> io::Result<bool> {
     )
 }
 
+#[derive(Debug)]
+pub struct SkillContext {
+    pub agent: String,
+    roots: Vec<String>,
+    digest: String,
+}
+
+impl SkillContext {
+    pub fn new(
+        roots: Vec<String>,
+        nonce: String,
+        record: &[u8],
+    ) -> Result<Self, crate::refusal::Refusal> {
+        use sha2::{Digest as _, Sha256};
+        if let Some(root) = roots.iter().find(|root| root.contains(['*', '?', '\\'])) {
+            return Err(crate::skills::refuse(
+                "skill_delivery_unavailable",
+                format!("OpenCode cannot request a literal read of {root:?}"),
+                "use a skill cache path without wildcards or backslashes, or choose another harness",
+            ));
+        }
+        Ok(Self {
+            agent: format!("ravel-plugin-required-{nonce}"),
+            roots,
+            digest: format!("{:x}", Sha256::digest(record)),
+        })
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct Directories(Vec<String>);
 
@@ -185,8 +233,8 @@ impl Directories {
         &self.0
     }
 
-    pub fn describe(&self, path: &str) -> Vec<(OsString, OsString)> {
-        if self.0.is_empty() {
+    pub fn describe(&self, path: &str, skills: Option<&SkillContext>) -> Vec<(OsString, OsString)> {
+        if self.0.is_empty() && skills.is_none() {
             return vec![];
         }
         let permissions: Vec<_> = self
@@ -199,7 +247,12 @@ impl Directories {
                 })
             })
             .collect();
-        let content = json!({"plugins":[{"package":path,"options":{"permissions":permissions}}]});
+        let mut options = json!({"permissions": permissions});
+        if let Some(skills) = skills {
+            options["skills"] =
+                json!({"agent":skills.agent,"roots":skills.roots,"digest":skills.digest});
+        }
+        let content = json!({"plugins":[{"package":path,"options":options}]});
         // Substitution precedes JSON parsing. Keep {env:...} and {file:...} in paths literal.
         // https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/config/variable.ts
         let value = content
@@ -212,17 +265,26 @@ impl Directories {
     pub fn install(
         &self,
         env: &mut Vec<(OsString, OsString)>,
+        skills: Option<&SkillContext>,
     ) -> io::Result<Option<PrivateDirectory>> {
-        if self.0.is_empty() {
+        if self.0.is_empty() && skills.is_none() {
             return Ok(None);
         }
         let parent = std::env::temp_dir().canonicalize()?;
-        if parent.starts_with(std::env::current_dir()?)
-            || std::env::var_os("HOME")
-                .is_some_and(|home| parent.starts_with(Path::new(&home).join(".config/ravel")))
-        {
+        let protected = std::env::var_os("HOME").is_some_and(|home| {
+            [".config/ravel", crate::skills::CACHE_ROOT]
+                .iter()
+                .any(|relative| {
+                    let path = Path::new(&home).join(relative);
+                    parent.starts_with(&path)
+                        || path
+                            .canonicalize()
+                            .is_ok_and(|real| parent.starts_with(real))
+                })
+        });
+        if protected || parent.starts_with(std::env::current_dir()?) {
             return Err(io::Error::other(
-                "choose a temporary directory outside the project and Ravel configuration",
+                "choose a temporary directory outside the project, Ravel configuration and skill cache",
             ));
         }
         let dir = tempfile::Builder::new()
@@ -240,7 +302,7 @@ impl Directories {
             r#"{"name":"ravel-directories","type":"module","exports":"./server.mjs"}"#,
         )?;
         std::fs::write(path.join("server.mjs"), include_str!("directories.mjs"))?;
-        env.extend(self.describe(name));
+        env.extend(self.describe(name, skills));
         Ok(Some(dir))
     }
 }

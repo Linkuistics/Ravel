@@ -27,6 +27,8 @@ pub enum Channel {
     ClaudeCode,
     /// The native channels of Codex.
     Codex,
+    /// The standalone server's context callback.
+    OpenCode,
 }
 
 impl Channel {
@@ -41,6 +43,10 @@ impl Channel {
             Route::Harness {
                 adapter: "codex", ..
             } => Some(Channel::Codex),
+            Route::Harness {
+                adapter: "opencode",
+                ..
+            } => Some(Channel::OpenCode),
             Route::Harness { .. } | Route::Command => Some(Channel::Prompt),
             Route::Computed => None,
         }
@@ -52,6 +58,7 @@ impl Channel {
             Channel::Prompt => "prompt",
             Channel::ClaudeCode => "claude-code",
             Channel::Codex => "codex",
+            Channel::OpenCode => "opencode",
         }
     }
 
@@ -69,6 +76,11 @@ impl Channel {
                 ("available", PLUGINS_CHANNEL),
                 ("bareNames", SYSTEM_FILE_CHANNEL),
             ],
+            Channel::OpenCode => [
+                ("applied", "server context"),
+                ("available", "server context"),
+                ("bareNames", "server context"),
+            ],
             Channel::Codex => [
                 ("applied", DEVELOPER_MESSAGE_CHANNEL),
                 ("available", DEVELOPER_MESSAGE_CHANNEL),
@@ -80,7 +92,7 @@ impl Channel {
     /// The native event of a form event, and its matcher.
     pub fn native_event(self, event: &str) -> Option<(&'static str, Option<&'static str>)> {
         match self {
-            Channel::Prompt => None,
+            Channel::Prompt | Channel::OpenCode => None,
             Channel::ClaudeCode => Some(match event {
                 "session-start" => ("SessionStart", None),
                 "delegate-start" => ("SubagentStart", None),
@@ -372,6 +384,18 @@ pub fn gaps(channel: Channel, shape: Shape) -> Vec<Gap> {
             gaps
         }
         Channel::Codex => codex_gaps(shape),
+        Channel::OpenCode => vec![
+            Gap::new(
+                "server_plugin_required",
+                "the standalone server must load the plugin and supply context to every agent",
+                "check plugin policy and the selected connection, or use a tested direct route",
+            ),
+            Gap::new(
+                "resume_outside_ravel",
+                "a separate OpenCode launch lacks the session plugin",
+                "start a new Ravel session with the same selection",
+            ),
+        ],
     }
 }
 
@@ -469,7 +493,7 @@ pub fn full_support(channel: Channel, handlers: bool) -> Option<Value> {
                           and the Codex release computes the trust hash as this Ravel release \
                           does",
         }),
-        Channel::Prompt => json!({
+        Channel::Prompt | Channel::OpenCode => json!({
             "given": false,
             "message": "the route carries no handler",
             "condition": Value::Null,
@@ -768,6 +792,9 @@ pub fn argument_limit() -> u64 {
 pub fn short_preamble(channel: Channel, record: &str) -> String {
     let quoted = serde_json::to_string(record).expect("a JSON string encodes");
     let channels = match channel {
+        Channel::OpenCode => {
+            "The server context holds the applied skills, the catalogue of the available skills, the bare-name map and the obligations."
+        }
         Channel::Codex => {
             "The developer message holds the applied skills, the catalogue of the available \
              skills, the bare-name map and the obligations."
