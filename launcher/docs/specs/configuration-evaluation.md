@@ -726,6 +726,7 @@ harness entry. For an explicit run the script
 supplies the noninteractive arguments. It can use `ravel.headless_args`
 for argument-only routes. A [Lua decision](#decisions-through-an-adapter)
 selects the adapter's full launch and answer handling instead.
+
 The rules of [harness runs](#harness-runs) apply unchanged. They cover the
 budget, the deadlines, the output bounds, the environment and the stop.
 
@@ -790,7 +791,7 @@ and derives the adapter from settings. A worker cannot supply another
 executable, environment, plugin, client or result path.
 
 The [adapter](lua-configuration.md#harness-adapters) owns the program's
-arguments, session settings and answer format. Start the configured
+arguments, session settings and answer format. Launch the configured
 program as the direct child of the managed job. Only a decision passes
 the captured output to the adapter for decoding. The host returns the
 result to the worker through the existing private exchange. An OpenCode
@@ -798,7 +799,9 @@ decision needs no interactive client or long-lived server.
 
 One run spends one budget unit on launch. Resolve the entry and check
 executability before charging it. The deadline and cancellation cover
-setup, communication and shutdown. Bound each harness output stream
+setup, communication and shutdown.
+
+Bound each harness output stream
 before decoding and each returned stream at the existing limit. Extra
 protocol traffic can exhaust the limit. Return `output_limit` even if
 the captured prefix looks like an answer. Preserve the run's other failure
@@ -903,23 +906,25 @@ this technique. The task reads no sign-in, because the harness opens its own
 store. The task also removes the API keys from the environment, so the call
 proves the sign-in.
 
-For OpenCode, start with **no links** to the real home.
+For OpenCode, use **no links** to the real home.
 Use an isolated workspace, home and configuration, data, state and cache
-directories. Verify effective roots before even a version probe. Reject
+directories. Check effective roots before even a version probe. Reject
 inherited overrides that lead outside them, including aliases. Recheck
-afterwards. Use the harness's own sign-in inside that environment or
+afterwards.
+
+Use the harness's own sign-in inside that environment or
 an owner-authorised credential supplied directly to the harness. Remove
 unrelated credentials. A missing or expired sign-in leaves the trial open.
 
 | Harness | Account and isolation check |
 |---|---|
-| OpenCode | Give the standalone server private home and XDG roots. Use a separate harness login in the sandbox for each approved service. Include Claude Code's own sign-in and settings roots when Claude Agent starts it. Detect inherited key or cloud overrides and check the account used by secondary requests. |
+| OpenCode | Give the standalone server private home and XDG roots. Use a separate harness login in the sandbox for each approved service. Include Claude Code's own sign-in and settings roots when Claude Agent launches it. Detect inherited key or cloud overrides and check the account used by secondary requests. |
 
 The [OpenCode survey](../research/harness-channels-a.md#directories-and-cleanup)
 describes what moves with the home. Repeat with decoy homes, denied trust, a
 conflicting saved preference and an ordinary session alongside the trial.
 No trial may import a real project, hook tree or database to make login
-work. Preserve managed restrictions. Delete only owned temporary state,
+work. Preserve managed restrictions. Remove only owned temporary state,
 after the job has stopped, including on interruption and partial setup.
 
 The credential boundary covers the caller variables that `env` serves. It
@@ -979,21 +984,23 @@ entries. An unknown adapter gives `settings_invalid`, exit 2. For
 `gemini-cli`, the error names `settings.json`, `harnesses.NAME.adapter` and
 the removed value. Its remedy tells the owner to remove the unused entry or
 choose a new program and adapter together. Inspection, preview and launch
-report the same error. No worker, program or result channel starts.
+report the same error. Ravel launches no worker or program and creates no result channel.
 
 For OpenCode, keep the entry name if desired, set `program` to `opencode`
 or the owner's wrapper, and set `adapter` to `opencode`. Review each
 Lua route and decision that names the entry. Select a verified account and
 the full service and model ID. Replace the old prompt and directory
 options with the [route fields](lua-configuration.md#harness-adapters).
-Remove old extension arguments and home overrides. Verify sign-in, workspace
+Remove old extension arguments and home overrides.
+
+Check sign-in, workspace
 trust and the new delivery in isolation. Check the route with `inspect-config`
 before an evaluated preview, which can spend usage. Preserve shared Google
 data. Ravel neither migrates extensions nor rewrites the owner's files.
 
 An entry name, executable, provider or model can still contain `gemini`.
-A Rhai selection, an explicit harness run or a Lua command route that calls
-the old program needs the owner's own change of command and arguments.
+The old program can appear in a Rhai selection, an explicit harness run
+or a Lua command route. The owner changes the command and arguments.
 Ravel assigns those strings no special meaning. A missing executable
 keeps its ordinary failure. The removed adapter was never part of Rhai 2.0.
 

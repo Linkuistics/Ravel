@@ -56,7 +56,7 @@ The running logs of `plan-k1`, `review-method-k29`,
   pending that decision. Retain working Claude Code and Codex support
   regardless of trial outcomes. If OpenCode's experimental callback
   or a subscription connection falls short, compare Pi with a Claude
-  extension against the same requirements before recommending a change.
+  extension against the same requirements. Only then recommend a change.
   Dropping an outstanding requirement needs the owner's agreement.
 - **Remove Gemini CLI.** Remove the adapter,
   dedicated fixtures, trial machinery, project pin and machine installation.
@@ -209,7 +209,7 @@ confirmation.
 
 ## Test seams
 
-The owner agreed these four seams in `plan-k1` and confirmed their use
+The owner agreed these four seams in `plan-k1` and agreed to their use again
 in `antigravity-switch-k165`. Apply them to the routes chosen in
 `harness-contract-k221`.
 
@@ -328,7 +328,7 @@ installation.
   `task rhai:parity` compares it with `config.rhai`. The owner switches to Lua
   by moving it to `~/.config/ravel/config.lua` and removing `config.rhai`.
   While both default entries exist, each launch refuses as `config_conflict`.
-- **Machine setup.** On 2026-12-13 the owner confirmed complete removal of
+- **Machine setup.** On 2026-12-13 the owner approved complete removal of
   Gemini CLI, including its mise bootstrap declaration. Retain the
   Antigravity CLI cask and shared data. The launcher pins the programs
   used in trials separately. The owner cancelled the pending Gemini CLI

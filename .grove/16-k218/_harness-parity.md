@@ -5,7 +5,7 @@
 Give a caller the same skill behaviour on OpenCode across the model
 services in the root brief. Prefer subscriptions to avoid API charges.
 Preserve direct Claude Code and Codex launches independently of the trial
-results. Remove Gemini CLI. Give the owner a way to verify that behaviour on the
+results. Remove Gemini CLI. Give the owner a way to check that behaviour on the
 real programs.
 
 ## Done when
@@ -15,7 +15,7 @@ real programs.
 - The launcher accepts the same skill selection and writing rules on
   all three harnesses. A change of model service keeps the harness and its
   obligations. The configuration script can ask a model a question without
-  starting an interactive session. Inspection agrees with the launch.
+  launching an interactive session. Inspection agrees with the launch.
 - Tests of real Ravel with substitute programs exercise the contract on
   all three. They check both blocks, the seven events and loss of a required
   event. A refusal protects a user from a broken route. That refusal cannot
@@ -36,7 +36,7 @@ and before either deferred adapter. The owner's decision depends on
 the account evidence and the reliability of the experimental reply
 callback. Include Pi with its Claude extension in that comparison
 if OpenCode falls short. Keep the trial and decision here so the next
-native implementation cannot start before that decision. Direct Claude
+native implementation must wait for that decision. Direct Claude
 Code and Codex trials remain at the root.
 
 ## Pointers
@@ -48,10 +48,9 @@ Code and Codex trials remain at the root.
   `a-configuration-script-asks-a-model-through-a-harness-run`,
   `a-skill-has-one-form` and
   `a-supported-harness-receives-skills-through-its-own-channels`.
-- Start from the Lua contract in the root specs. The earlier harness
-  research and the launcher's skill discovery evidence show what failed
-  when the first adapters relied on a prompt, a declaration or a model's
-  quotation alone.
+- Read the Lua contract in the root specs. The first adapters relied
+  on a prompt, a declaration or a model's quotation alone. The earlier
+  research and the launcher's skill discovery evidence show what failed.
 
 ## Notes
 
@@ -63,13 +62,15 @@ check may call a paid service or need the owner's sign-in.
 Exercise the same applied and available skills, including resources and
 two namespaces with the same bare name. Follow the selected versions
 through compaction and into a fresh delegate. Only applied skills run
-handlers. Check `session-start`, `delegate-start`, `prompt`, `after-write`,
+handlers.
+
+Check `session-start`, `delegate-start`, `prompt`, `after-write`,
 `question`, `reply` and `delegate-reply`. Check the reason the model
-receives, the order of the turn's texts and the limit of one reply block
-even if a correction uses a tool. A new turn can block again.
+receives and the order of the turn's texts. Check the limit of one
+reply block even if a correction uses a tool. A new turn can block again.
 
 Preserve ordinary user sessions, trust decisions, credentials and shared
 data. Keep the session's temporary files private and check cleanup on
 failure. If a vendor cannot deliver a requirement, show the owner a
-reproducible case and its consequence before accepting any change of
-scope. Do not substitute a prompt, a weaker skill or an unproved claim.
+reproducible case. Explain the consequence before accepting any
+change of scope. Do not substitute a prompt, a weaker skill or an unproved claim.

@@ -12,7 +12,7 @@ These views show the contract. The account trials remain open.
 
 - [Delivery diagram for OpenCode](index.html#diagram-harness-channels) — Added the job’s server plugin as the channel for skill instructions and events.
 - [Sequence for one blocked OpenCode reply](index.html#diagram-blocked-stop) — Showed where the plugin spends the turn’s correction before it sends the reason.
-- [Sequence for checking a question](index.html#diagram-question-check) — Showed OpenCode withholding a rejected question and checking the revision before displaying it.
+- [Sequence for checking a question](index.html#diagram-question-check) — Showed OpenCode withholding a rejected question and checking the revision before showing it.
 
 The [skill discovery specification](../../specs/skill-discovery.md) is the
 authority for these views. The topics "The skill form", "Identifiers and

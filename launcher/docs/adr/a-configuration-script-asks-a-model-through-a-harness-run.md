@@ -11,7 +11,7 @@ states the rules.
 An explicit `run_harness` sends the requested arguments and returns raw
 streams. A [Lua decision](../specs/lua-configuration.md#opencode-decisions)
 uses the same runner and budget. Only the adapter knows how to encode
-the route and extract the answer. Only the decision helper validates
+the route and extract the answer. Only the decision helper checks
 the choice. A command argument cannot turn a raw run into a decision.
 
 This distinction matters for [OpenCode run](https://opencode.ai/docs/cli/).

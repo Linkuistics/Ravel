@@ -293,10 +293,11 @@ directory access, and any private files or environment changes.
 Only execution creates temporary state. A harness route keeps the same
 Lua fields whichever transport the adapter needs.
 
-For a direct launch, put mode options first, then model and effort,
-directories in order, [delivery options](skill-discovery.md#native-delivery-on-a-supported-harness),
+For a direct launch, put mode options first, then model and effort.
+Append directories in order, [delivery options](skill-discovery.md#native-delivery-on-a-supported-harness),
 the owner's `args` in order and the interactive prompt last. Omit absent
 fields. Where settings or protocol messages carry a field, omit its flag.
+
 Preserve each owner argument verbatim, including empty strings. The
 owner must avoid conflicting options. Ravel does no general parsing of
 `args`. A detected conflict with the requested behaviour fails explicitly.
@@ -318,7 +319,9 @@ The prompt in the second column is the prepared prompt. Carry it once
 as data, including leading dashes or slashes, quotes, Unicode, spaces
 and trailing line breaks. Disable command interpretation for that input
 where necessary. Do not prepend terminal input, translate a slash command
-or append a fixed instruction. Empty skill selection adds no delivery.
+or append a fixed instruction.
+
+Empty skill selection adds no delivery.
 A decision never receives a skill selection. Reject a known unrepresentable
 input before sending it. An unexpected loss in transit fails the trial.
 
@@ -334,8 +337,10 @@ Omitted effort leaves the harness default. The `provider` field remains
 an owner label. The harness resolves the model and authenticates. For OpenCode the
 `model` field names both the connection and the model. Use a configured
 ID, for example `claude-agent/opus` or `openrouter/PROVIDER/MODEL`.
-Supply the variant through `effort` alone. An embedded `#`, missing
-connection or empty model component refuses as `route_unsupported`.
+Supply the variant through `effort` alone.
+
+An embedded `#`, missing connection or empty model component refuses
+as `route_unsupported`.
 A service change leaves the adapter and skill selection intact. Use the
 actual model provider in any owner policy that compares providers across
 Grove sessions. The adapter name alone cannot distinguish them.
@@ -343,22 +348,27 @@ Grove sessions. The adapter name alone cannot distinguish them.
 OpenCode signs in through its own connections. Claude Agent needs a
 local Claude Code binary signed in to the owner's Claude plan. That
 binary makes the model call. OpenCode still controls the session.
+
 Prefer a subscription wherever available to avoid API charges. Select
 the ChatGPT login, Claude Agent, the Kimi Code membership or an eligible
 Google plan explicitly. Keep direct Claude Code and Codex routes available
 even when OpenCode passes its trials. A model on
-OpenRouter uses that service's billing. Check [account conditions](../skill-discovery-design-evidence.md#which-account-pays)
+OpenRouter uses that service's billing.
+
+Check [account conditions](../skill-discovery-design-evidence.md#which-account-pays)
 before use. Never infer a plan from the model name, the provider label or
-a displayed cost of zero. Ravel reads no login store, estimates no charge
+a cost of zero shown by the harness. Ravel reads no login store, estimates no charge
 and chooses no substitute account. An owner who needs a spending limit
 must set it with the service and check auxiliary calls too.
 
 Each directory is one absolute path. Keep commas and spaces literal.
 Escape permission patterns and preserve owner and managed restrictions.
-Never turn a requested directory into access to a sibling, change the
-working directory or silently ignore a path on resume. Verify effective
-access with relative reads and a denied sibling. A route that cannot
-represent a requested value gives `route_unsupported` with the field,
+Never grant access to a sibling or change the working directory.
+Do not silently ignore a path on resume. Check effective access with
+relative reads and a denied sibling.
+
+A route that cannot represent a requested value gives
+`route_unsupported` with the field,
 value and a supported alternative. A denial or mismatch discovered only
 by the running harness fails that run. Never retry under a different
 model, weaker trust setting or broader permission.
@@ -368,7 +378,9 @@ model, weaker trust setting or broader permission.
 Use the [same job boundary](configuration-evaluation.md#decisions-through-an-adapter)
 as for the other harnesses. For OpenCode keep a standalone server for this job alone. Apply the
 session configuration with `OPENCODE_CONFIG_CONTENT`. Keep the owner's
-other settings and managed policy. A decision decodes the event stream
+other settings and managed policy.
+
+A decision decodes the event stream
 inside the adapter. Discard metadata, reasoning, tool events and title
 requests. Preserve text boundaries within the answer without trimming
 fragments or adding line breaks.
@@ -379,7 +391,9 @@ answers, extra prose or malformed answer text cannot select a route.
 that call `ravel.run_harness` directly. It returns an array without the
 question. On OpenCode the script sees the raw event stream. If the route needs
 additional OpenCode directories, arguments alone cannot express the
-permission request. The helper gives `host_request_invalid` and points
+permission request.
+
+The helper gives `host_request_invalid` and points
 to `ravel.decide`. An explicit run never interprets an argument as a
 request to decode an answer. All three adapters support `ravel.decide`.
 
@@ -1268,9 +1282,11 @@ their order. The prompt SHALL never be read as an option.
 
 Run the public CLI with three substitute programs and a prompt-only command
 on a private `PATH`. Record arguments, streams, environment, protocol
-messages and readable files. Compare with inspection and preview. Include
-two directories with a comma and spaces, a dash or slash at the start of
-a prompt, an unavailable sign-in, failed setup, timeout and interruption.
+messages and readable files. Compare with inspection and preview.
+
+Include two directories with a comma and spaces. Test a prompt that opens
+with a dash or slash. Test an unavailable sign-in, failed setup,
+timeout and interruption.
 Check the program identity, charges, process group and cleanup in each
 mode. Exercise direct runs separately to detect accidental adaptation.
 

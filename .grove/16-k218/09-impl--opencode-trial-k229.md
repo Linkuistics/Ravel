@@ -20,13 +20,13 @@ apart from the tests with stand-ins.
   Check Gemini eligibility and data terms at the time of the trial.
   Check for secondary calls, provider changes and extra charges. Obtain
   separate approval for OpenRouter charges before testing two other model
-  families there. Verify the actual service and model on both runs.
-  Keep the harness and skill selection fixed. A change of
+  families there. Check the actual service and model on both runs.
+  Keep the same harness and skill selection. A change of
   model must leave the behaviour below intact.
 - Observe the applied rules and an available skill with its resource
-  after compaction and in a real delegate. Trace all seven events,
-  the withheld question and successful retry, and the reply held for
-  one correction, including a tool call and reset on the next turn.
+  after compaction and in a real delegate. Trace all seven events. Check the
+  withheld question and successful retry. Check one correction with
+  a tool call and the reset on the next turn.
   Tell delivery apart from the model's response to it.
 - If the experimental callback or a subscription route falls short,
   compare Pi with a Claude extension on the same tests. Check the Claude
@@ -41,7 +41,7 @@ apart from the tests with stand-ins.
   Prune only the tasks the owner explicitly rejects.
 - Record the version, model, service, conditions, outcomes and any
   repair in the launcher's design evidence. Keep private traces out
-  of the repository. Reproduce and fix failures, then rerun the affected
+  of the repository. Reproduce and repair failures, then rerun the affected
   checks. A missing capability needs the owner's decision.
 
 ## Notes

@@ -12,6 +12,7 @@ states the forms.
 OpenCode is the first choice for serving multiple model families with one
 adapter. Keep working Claude Code and Codex routes independently of how
 OpenCode performs. Prefer the owner's subscription where available.
+
 Each adapter owes interactive sessions, headless decisions,
 inspection and [full skill support](a-supported-harness-receives-skills-through-its-own-channels.md#full-skill-support-needs-a-capable-harness-route).
 A [service change](../research/harness-channels-a.md#changing-the-model-family)
@@ -46,7 +47,7 @@ The trade-off is abstraction over harnesses against a release of Ravel for each
 renamed option. The owner can use a subscription through its own harness.
 A harness entry whose program is a wrapper can also reach
 an API-billed model service, with the same adapter. A route that names a model
-and an effort reads the same on each harness. The notice reports the requested values. Only a trial can confirm the
+and an effort reads the same on each harness. The notice reports the requested values. Only a trial can establish the
 actual model, effort and service.
 
 The skill adapters of issue 6 add their own options, such as `--plugin-dir`

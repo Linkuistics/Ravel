@@ -36,7 +36,7 @@ that compaction keeps.
 
 An available skill must stay discoverable with its namespace and resources.
 Its hooks stay inactive. A delegate needs the same selection before it
-starts work. A trial must observe the delegate itself. A request to create
+does any work. A trial must observe the delegate itself. A request to create
 one cannot show what it received.
 
 ## The trade-off
@@ -69,7 +69,9 @@ Two choices keep the selection faithful to the owner's configuration.
 A route gives **full skill support** when its adapter carries every hook of
 every applied skill, and the harness runs hooks. Every supported harness
 must carry the owner's writing rules whole. They use all seven events of
-the form and the blocks of `question` and `reply`. A command route carries
+the form and the blocks of `question` and `reply`.
+
+A command route carries
 no hook. A route that cannot carry a handler refuses the session and
 names a capable route. A refusal prevents a silent loss of behaviour.
 The harness must still demonstrate the missing behaviour to qualify.

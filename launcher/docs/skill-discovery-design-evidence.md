@@ -1542,18 +1542,20 @@ missing instruction.
 
 The [OpenCode experiment](research/harness-channels-a.md#opencode) used
 a real terminal and a local substitute for the service. A rejected
-question never appeared. The control displayed it. Before the turn
+question never appeared. The control showed it. Before the turn
 ended, the [runner waited for the plugin](https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/session/runner/llm.ts#L199-L214).
 The plugin requested a correction that read a file, then declined to
-request another. That limit belongs to the plugin. A parent also became
-idle before its child finished. One title request used a different model
-from the main request. Neither observation identifies a charge on any
+request another. That limit belongs to the plugin.
+
+A parent also became idle before its child finished. One title request
+used a different model from the main request. Neither observation
+identifies a charge on any
 real account.
 
 | Candidate | Where a check runs | Cost or remaining question |
 | --- | --- | --- |
 | OpenCode | One server plugin can check tools across model families. | The callback before the turn finishes is experimental. Exercise queued input, compaction and late child replies before relying on it. |
-| Pi | [Extensions](https://docs.pi.dev/latest/extensions) can intercept tools and request a continuation before a turn settles. | The [built-in subscription list](https://docs.pi.dev/latest/subscriptions) includes Codex, Kimi and Google's pilot. Claude would need another component. One [community bridge](https://pi.dev/packages/claude-code-pi) starts Claude Code for each model call and translates text markers to tool requests. |
+| Pi | [Extensions](https://docs.pi.dev/latest/extensions) can intercept tools and request a continuation before a turn settles. | The [built-in subscription list](https://docs.pi.dev/latest/subscriptions) includes Codex, Kimi and Google's pilot. Claude would need another component. One [community bridge](https://pi.dev/packages/claude-code-pi) launches Claude Code for each model call and translates text markers to tool requests. |
 | T3 Code | [T3 Code](https://t3.codes/docs) drives separate installed harnesses, including [Antigravity](https://aistudio.google.com/docs/google-ai-plan-in-other-apps). | A shared interface preserves access to the native programs. Each program still needs evidence that the checks act in time. |
 | Native programs | The [Claude Code](#block-trial-record) and [Codex](#codex-block-trial-record) trials exercised both blocks. | The [Antigravity](research/harness-channels-a.md#antigravity-cli) experiment lost context immediately after compaction. In the [Kimi](research/harness-channels-a.md#kimi-code-cli) experiment the first completion preceded the correction. Each program needs a separate remedy and tests. |
 
@@ -1565,8 +1567,10 @@ limited to the subscription, test an expired login and exhausted quota
 with substitutes. A switch to paid inference would defeat the purpose.
 
 On each route exercise [all seven events](research/harness-channels-a.md#where-a-plugin-runs).
-Include an allowed question after the denial, a correction that uses
-a tool and a second human turn with its own chance to correct. Check the
+After the denial, include an allowed question. Have the correction use
+a tool. Give the next human turn its own chance for a correction.
+
+Check the
 first request after compaction and the first request in a new delegate.
 Require evidence of the actual context and of what the model did with it.
 Keep signed-in trials separate and subject to the owner's approval.
