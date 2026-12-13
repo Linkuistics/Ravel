@@ -304,6 +304,38 @@ tasks:
       - bash scripts/rhai-parity.test.sh
   # rhai-module: end
 
+  harness:tools:
+    desc: Show the launcher paths and versions for Node, Antigravity CLI, Kimi Code CLI and OpenCode and check help without signing in
+    silent: true
+    cmds:
+      - |
+        scratch=$(mktemp -d)
+        trap 'rm -rf "$scratch"' EXIT
+        for tool in node agy kimi opencode; do
+          executable=$(mise which "$tool")
+          if [ "$(command -v "$tool")" != "$executable" ]; then
+            echo "Run mise exec -- task harness:tools in launcher to select $executable" >&2
+            exit 1
+          fi
+          expected=$(mise which --version "$tool")
+          (
+            cd "$scratch"
+            probe() {
+              env -i HOME="$scratch" PATH="$PATH" AGY_CLI_DISABLE_AUTO_UPDATE=true \
+                OPENCODE_DISABLE_AUTOUPDATE=1 "$executable" "$1" </dev/null
+            }
+            version=$(probe --version)
+            echo "$executable $version"
+            case "$version" in
+              "$expected"|"v$expected"|"$tool v$expected") ;;
+              *) echo "Expected $tool $expected from mise" >&2; exit 1 ;;
+            esac
+            # agy writes its usage to stderr.
+            probe --help >help.txt 2>&1
+            grep -qi usage help.txt
+          )
+        done
+
   harness:smoke:claude:
     desc: "Opt-in, spends subscription usage: make one real LLM call through Claude Code with the owner's sign-in and check the route"
     cmds:
