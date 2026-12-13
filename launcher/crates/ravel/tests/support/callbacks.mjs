@@ -6,14 +6,14 @@ import { setTimeout as delay } from "node:timers/promises"
 
 // Supply OpenCode's active messages, including failed and successful
 // summaries. Observe the actual handler input and the model-facing outputs.
-export async function exercise({ hooks, history, histories, corrections, model, reload, directory }) {
+export async function exercise({ writing, hooks, history, histories, corrections, model, reload, directory }) {
   const events = () => fs.readFileSync("received", "utf8").trim().split("\n").map(line => JSON.parse(line))
   const calls = name => events().filter(e => e.event === name)
   const idle = (sessionID = "root", background = []) => hooks["experimental.idle"]({ sessionID, background })
   const request = async (sessionID = "root") => {
     const event = { sessionID, agent: sessionID === "root" ? "chosen" : "general", model, messages: [], system: [] }
     await hooks.context(event)
-    return event.system.map(p => p.text).filter(t => t.includes("extra-"))
+    return event.system.map(p => p.text).flatMap(t => t.match(/extra-[a-z-]+/g) ?? [])
   }
   const prompt = (messageID, delivery = "steer") => hooks.prompt({ sessionID: "root", messageID, delivery })
   const admit = id => history("root").push({ type: "user", id, text: "task" })
@@ -45,6 +45,14 @@ export async function exercise({ hooks, history, histories, corrections, model, 
   fs.writeFileSync("allow", "")
   await hooks["execute.before"]({ ...question, id: "retry" })
   assert.equal(calls("question").length, 2)
+  if (writing) {
+    const off = path.join(process.env.HOME, ".local/state/technical-communication/off")
+    const coded = { ...question, id: "coded", input: { questions: [{ question: "Take B1 or B2?" }] } }
+    await assert.rejects(hooks["execute.before"](coded), /writing-in-controlled-english stopped this question/)
+    fs.writeFileSync(off, "")
+    await hooks["execute.before"]({ ...coded, id: "off" })
+    fs.unlinkSync(off)
+  }
   assert.deepEqual(calls("question")[0].questions, [
     { header: "Colour", question: "Which?", options: [{ label: "Blue", description: null, preview: null }] }
   ])
@@ -74,7 +82,8 @@ export async function exercise({ hooks, history, histories, corrections, model, 
     [path.resolve("old")], [path.resolve("moved"), path.resolve("added")]
   ])
 
-  answer("A")
+  const first = "We keep plan-k1 open. Then plan-k2 and plan-k3 follow."
+  answer(first)
   const waiting = [{ kind: "subagent", sessionID: "root", childSessionID: "first" }]
   await idle("root", waiting)
   assert.equal(calls("reply").length, 0)
@@ -83,8 +92,9 @@ export async function exercise({ hooks, history, histories, corrections, model, 
   assert.deepEqual(calls("delegate-reply").map(e => [e.delegateId,e.reply]), [["first","child"]])
   answer("late")
   await idle()
-  expectReply(["start","A","late"], false)
+  expectReply(["start",first,"late"], false)
   assert.equal(corrections.length, 1)
+  if (writing) assert.match(corrections[0], /writing-in-controlled-english held the end of this turn/)
   assert.match(corrections[0], /one:check[\s\S]*revise reply/)
   await idle()
   await request()

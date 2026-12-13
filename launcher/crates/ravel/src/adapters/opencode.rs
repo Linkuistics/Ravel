@@ -278,29 +278,7 @@ impl Directories {
         if self.0.is_empty() && skills.is_none() {
             return Ok(None);
         }
-        let parent = std::env::temp_dir().canonicalize()?;
-        let protected = std::env::var_os("HOME").is_some_and(|home| {
-            [".config/ravel", crate::skills::CACHE_ROOT]
-                .iter()
-                .any(|relative| {
-                    let path = Path::new(&home).join(relative);
-                    parent.starts_with(&path)
-                        || path
-                            .canonicalize()
-                            .is_ok_and(|real| parent.starts_with(real))
-                })
-        });
-        if protected || parent.starts_with(std::env::current_dir()?) {
-            return Err(io::Error::other(
-                "choose a temporary directory outside the project, Ravel configuration and skill cache",
-            ));
-        }
-        let dir = tempfile::Builder::new()
-            .prefix("ravel-opencode-")
-            .permissions(std::os::unix::fs::PermissionsExt::from_mode(0o700))
-            .tempdir_in(parent)?;
-        let mut dir = PrivateDirectory::new(dir, "opencode");
-        dir.record_identity()?;
+        let dir = PrivateDirectory::for_job("ravel-opencode-", "opencode")?;
         let path = dir.path();
         let name = path
             .to_str()
@@ -314,20 +292,6 @@ impl Directories {
         env.extend(self.describe(name, skills));
         Ok(Some(dir))
     }
-}
-
-pub fn cleanup(package: Option<PrivateDirectory>, settled: bool) -> io::Result<()> {
-    let Some(mut dir) = package else {
-        return Ok(());
-    };
-    if !settled {
-        dir.preserve();
-        return Err(io::Error::other(format!(
-            "OpenCode group may still use {}. Check surviving processes before removing it",
-            dir.path().display()
-        )));
-    }
-    dir.cleanup()
 }
 
 /// Only the primary session is rendered. Each step belongs to one assistant

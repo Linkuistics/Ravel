@@ -169,14 +169,14 @@ for (const [i, sessionID] of sessions.entries()) {
     assert.equal(await access(agent, "external_directory", "/extra/no/*"), "deny")
   }
   if (!nested && record.hooks.length) {
-    const extra = event.system.filter(s => s.text.includes("extra-")).map(s => s.text.split("\n").at(-1))
+    const extra = event.system.filter(s => s.text.includes("extra-")).map(s => s.text.match(/extra-[a-z-]+/)[0])
     assert.deepEqual(extra, [["extra-session-start","extra-prompt"],["extra-session-start"],["extra-delegate-start"],["extra-delegate-start"]][i])
     assert(!event.system.some(s => s.text.startsWith("resource from ")))
   }
 }
 if (!nested && record.hooks.length) {
   const { exercise } = await import("./callbacks.mjs")
-  await exercise({ hooks, history, histories, corrections, model, reload: () => plugin.setup(ctx), directory: entry.package })
+  await exercise({ writing: record.applied.length > 1, hooks, history, histories, corrections, model, reload: () => plugin.setup(ctx), directory: entry.package })
   // An altered record cannot select a new handler between tool calls.
   fs.chmodSync(file, 0o600)
   fs.appendFileSync(file, " ")

@@ -320,7 +320,7 @@ pub fn execute(plan: Plan, stop: &StopRequest, timed_out: &StopRequest) -> Execu
         || ran
             .as_ref()
             .is_ok_and(|c| matches!(c.ended.group, Group::Gone));
-    if let Err(e) = adapters::opencode::cleanup(package, settled) {
+    if let Err(e) = crate::private_directory::PrivateDirectory::finish_job(package, settled) {
         reports.push(format!("cannot remove OpenCode permissions: {e}"));
     }
     let package_failed = !reports.is_empty();

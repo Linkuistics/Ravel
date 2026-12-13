@@ -20,6 +20,7 @@ use crate::refusal::{EXIT_MALFORMED, EXIT_REFUSED, EXIT_WORKER, Failure, Refusal
 use crate::signal_state;
 use crate::skills::delivery::SKILL_DELIVERY;
 use crate::skills::launch::SKILL_DIRECTORIES;
+use crate::skills::turn_state;
 
 /// The waits of the managed process and of each harness run.
 pub(crate) const ESCALATION: Escalation = Escalation {
@@ -221,6 +222,12 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
                 .install(&mut environment, opencode)
                 .map_err(|e| failed("session_setup_failed", e))?;
         }
+        if choice.delivery.as_ref().is_some_and(turn_state::needed) {
+            package = Some(
+                turn_state::install(&mut environment)
+                    .map_err(|e| failed("session_setup_failed", e))?,
+            );
+        }
         let grant: Vec<_> = environment
             .iter()
             .map(|(name, value)| (name.as_os_str(), value.as_os_str()))
@@ -351,7 +358,7 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
             .as_ref()
             .is_some_and(|e| matches!(e.group, Group::Gone));
     cleanups.push(
-        crate::adapters::opencode::cleanup(package, settled)
+        crate::private_directory::PrivateDirectory::finish_job(package, settled)
             .map_err(|e| failed("session_cleanup_failed", e)),
     );
     cleanups.extend(
@@ -420,6 +427,9 @@ pub(crate) fn scrubbed(
 ) -> Vec<&'static OsStr> {
     let mut scrub: Vec<&OsStr> = LAUNCH_CONTROLS.map(OsStr::new).into();
     use crate::adapters::opencode;
+    if std::env::var_os(turn_state::VARIABLE).is_some() {
+        scrub.push(OsStr::new(turn_state::VARIABLE));
+    }
     if opencode::inherited() {
         scrub.extend([OsStr::new(opencode::CONTENT), OsStr::new(opencode::MARKER)]);
     }

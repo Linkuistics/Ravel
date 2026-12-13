@@ -239,6 +239,12 @@ impl<'a> Preview<'a> {
                 delivery.and_then(|d| d.opencode.as_ref()),
             ));
         }
+        if delivery.is_some_and(crate::skills::turn_state::needed) {
+            granted.push((
+                crate::skills::turn_state::VARIABLE.into(),
+                "<private turn state>".into(),
+            ));
+        }
         let mut set = vec![(ravel_exit_file().to_owned(), RESULT_CHANNEL.to_owned())];
         set.extend(granted.iter().map(|(name, value)| {
             (

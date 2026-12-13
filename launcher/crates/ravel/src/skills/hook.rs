@@ -21,7 +21,7 @@ use serde_json::{Value, json};
 
 use super::form::{EVENTS, INJECT_CHARS};
 use super::native::{self, Channel};
-use super::turn;
+use super::{turn, turn_state};
 use crate::adapters::Adapter;
 
 /// The bound of the native payload on standard input.
@@ -81,7 +81,23 @@ fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option
         Adapter::ClaudeCode => Channel::ClaudeCode,
         Adapter::Codex => Channel::Codex,
     };
-    let added = dispatch(direct_object(channel, event, payload.as_object()?)?)?;
+    let fields = payload.as_object()?;
+    let run = |boundary| dispatch(direct_object(channel, event, fields, boundary)?);
+    let added = if matches!(
+        event,
+        "prompt" | "reply" | "delegate-start" | "delegate-reply" | "after-write"
+    ) && let Some(path) = std::env::var_os(turn_state::VARIABLE)
+    {
+        turn_state::dispatch(Path::new(&path), event, &payload, |boundary| {
+            run(Some(boundary))
+        })
+        .unwrap_or_else(|error| {
+            eprintln!("ravel: cannot maintain private turn state: {error}");
+            None
+        })?
+    } else {
+        run(None)?
+    };
     if blocks {
         return Some(native_block(channel, event, &added));
     }
@@ -101,6 +117,7 @@ fn direct_object(
     channel: Channel,
     event: &str,
     payload: &serde_json::Map<String, Value>,
+    boundary: Option<turn_state::Boundary>,
 ) -> Option<Value> {
     // The matcher selects the question tool. A payload of another tool never
     // reaches a handler of `question`.
@@ -111,10 +128,13 @@ fn direct_object(
         return None;
     }
     let mut base = hook_object(channel, event, payload);
+    if event == "after-write" && base["paths"].as_array()?.is_empty() {
+        return None;
+    }
     // Each handler of `reply` receives the same `texts` and `afterBlock`,
     // so the command reads the transcript once, before the handlers run.
     if event == "reply" {
-        let turn = turn::read(channel, payload);
+        let turn = turn::read(channel, payload, boundary);
         base["texts"] = json!(turn.texts);
         base["afterBlock"] = json!(turn.after_block);
     }
@@ -527,7 +547,8 @@ fn patch_paths(patch: &str) -> Vec<String> {
             }
         }
     }
-    paths.dedup();
+    let mut seen = std::collections::HashSet::new();
+    paths.retain(|path| !path.is_empty() && seen.insert(path.clone()));
     paths
 }
 

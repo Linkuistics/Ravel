@@ -1,0 +1,265 @@
+//! Direct adapters invoke a new command for each native event. Serialize
+//! admission and settlement, but release the lock while skill programs run.
+//! Keep counts and digests here. Visible text stays in the native transcript.
+use std::collections::{HashMap, VecDeque};
+use std::ffi::OsString;
+use std::fs::File;
+use std::io::{self, Read as _, Seek as _, Write as _};
+use std::os::unix::fs::{MetadataExt as _, OpenOptionsExt as _};
+use std::path::Path;
+
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use sha2::{Digest as _, Sha256};
+
+use super::delivery::SkillDelivery;
+use super::native::Channel;
+use super::snapshot::hex;
+use crate::private_directory::PrivateDirectory;
+
+pub const VARIABLE: &str = "RAVEL_TURN_STATE";
+
+pub fn needed(delivery: &SkillDelivery) -> bool {
+    matches!(delivery.channel, Channel::ClaudeCode | Channel::Codex)
+        && delivery
+            .hooks
+            .iter()
+            .any(|h| matches!(h.event, "reply" | "after-write"))
+}
+
+pub fn install(env: &mut Vec<(OsString, OsString)>) -> io::Result<PrivateDirectory> {
+    let dir = PrivateDirectory::for_job("ravel-turn-", "turn")?;
+    let initial = dir.path().join("new");
+    let file = File::options()
+        .create_new(true)
+        .write(true)
+        .mode(0o600)
+        .open(&initial)?;
+    serde_json::to_writer(&file, &State::default())?;
+    let path = dir.path().join(identity(&file)?);
+    std::fs::rename(initial, &path)?;
+    env.push((VARIABLE.into(), path.into_os_string()));
+    Ok(dir)
+}
+
+fn identity(file: &File) -> io::Result<String> {
+    let meta = file.metadata()?;
+    if !meta.is_file() || meta.nlink() != 1 || meta.mode() & 0o077 != 0 {
+        return Err(io::Error::other("invalid private turn file"));
+    }
+    Ok(format!("{}-{}", meta.dev(), meta.ino()))
+}
+
+// A corrupt or incomplete record cannot establish a new allowance.
+const MAX_STATE_BYTES: u64 = 1024 * 1024;
+
+struct Locked {
+    file: File,
+    state: State,
+}
+
+impl Locked {
+    fn open(path: &Path) -> io::Result<Self> {
+        let parent = path
+            .parent()
+            .ok_or_else(|| io::Error::other("missing turn directory"))?;
+        if !parent.symlink_metadata()?.is_dir() {
+            return Err(io::Error::other("turn directory replaced"));
+        }
+        let mut file = File::options()
+            .read(true)
+            .write(true)
+            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+            .open(path)?;
+        if path.file_name() != Some(identity(&file)?.as_ref()) {
+            return Err(io::Error::other("turn file replaced"));
+        }
+        // https://doc.rust-lang.org/std/fs/struct.File.html#method.lock
+        file.lock()?;
+        if file.metadata()?.len() > MAX_STATE_BYTES {
+            return Err(io::Error::other("private turn state exceeds its limit"));
+        }
+        let state = serde_json::from_reader((&mut file).take(MAX_STATE_BYTES))?;
+        Ok(Self { file, state })
+    }
+
+    fn save(mut self) -> io::Result<()> {
+        let data = serde_json::to_vec(&self.state)?;
+        if data.len() as u64 > MAX_STATE_BYTES {
+            return Err(io::Error::other("private turn state exceeds its limit"));
+        }
+        self.file.rewind()?;
+        self.file.set_len(0)?;
+        self.file.write_all(&data)?;
+        Ok(())
+    }
+}
+
+#[derive(Clone, Copy)]
+pub enum Boundary {
+    Lost,
+    Known { prompts: usize, blocked: bool },
+}
+
+// Require the complete record, including the allowance, on recovery.
+// https://serde.rs/derive.html
+#[derive(Default, Serialize, Deserialize)]
+struct State {
+    generation: u64,
+    turn: MainTurn,
+    writes: VecDeque<String>,
+}
+
+#[derive(Default, Serialize, Deserialize)]
+struct MainTurn {
+    session: String,
+    open: bool,
+    prompts: usize,
+    blocked: bool,
+    children: HashMap<String, bool>,
+    checking: String,
+}
+
+impl State {
+    fn admit(&mut self, session: String) {
+        if !self.turn.open || self.turn.session != session {
+            self.turn = MainTurn {
+                session,
+                open: true,
+                ..MainTurn::default()
+            };
+        }
+        self.turn.prompts = self.turn.prompts.saturating_add(1);
+        self.generation = self.generation.saturating_add(1);
+    }
+
+    fn first_write(&mut self, payload: &Value, call: &str) -> bool {
+        let key = hex(&Sha256::digest(
+            json!([payload["session_id"], payload["agent_id"], call]).to_string(),
+        ));
+        if self.writes.contains(&key) {
+            return false;
+        }
+        if self.writes.len() >= 1024 {
+            self.writes.pop_front();
+        }
+        self.writes.push_back(key);
+        true
+    }
+
+    // The native child ID, not the role name, pairs the two callbacks.
+    // https://code.claude.com/docs/en/hooks#subagentstop
+    // https://developers.openai.com/codex/hooks/#subagentstop
+    fn child(&mut self, child: &str, starting: bool) -> bool {
+        let key = hex(&Sha256::digest(child));
+        match self.turn.children.get(&key) {
+            Some(false) => return false,
+            Some(true) if starting => return false,
+            _ => {}
+        }
+        self.turn.children.insert(key, starting);
+        self.generation = self.generation.saturating_add(1);
+        true
+    }
+}
+
+pub fn dispatch(
+    path: &Path,
+    event: &str,
+    payload: &Value,
+    run: impl FnOnce(Boundary) -> Option<String>,
+) -> io::Result<Option<String>> {
+    let Some(session) = payload["session_id"].as_str().filter(|id| !id.is_empty()) else {
+        return Ok(run(Boundary::Lost));
+    };
+    let id = hex(&Sha256::digest(session));
+    let mut record = match Locked::open(path) {
+        Ok(record) => record,
+        Err(error) => {
+            eprintln!("ravel: cannot recover private turn state: {error}");
+            return Ok(run(Boundary::Lost));
+        }
+    };
+    let state = &mut record.state;
+    match event {
+        "prompt" => state.admit(id),
+        "after-write" => {
+            if let Some(call) = payload["tool_use_id"].as_str().filter(|id| !id.is_empty())
+                && !state.first_write(payload, call)
+            {
+                return Ok(None);
+            }
+        }
+        "delegate-start" | "delegate-reply" => {
+            let starting = event == "delegate-start";
+            if state.turn.session == id
+                && state.turn.open
+                && let Some(child) = payload["agent_id"].as_str().filter(|id| !id.is_empty())
+                && !state.child(child, starting)
+            {
+                return Ok(None);
+            }
+            // A child interrupted without an answer releases the parent.
+            // The harness must still call Stop on the parent.
+            if !starting
+                && payload["last_assistant_message"]
+                    .as_str()
+                    .is_none_or(str::is_empty)
+            {
+                record.save()?;
+                return Ok(None);
+            }
+        }
+        "reply" if state.turn.session == id => return check(path, record, payload, run),
+        _ => {
+            drop(record);
+            return Ok(run(Boundary::Lost));
+        }
+    }
+    record.save()?;
+    Ok(run(Boundary::Lost))
+}
+
+/// Compare the same generation after dispatch. A prompt that arrived first
+/// invalidates a pending verdict without consuming the allowance.
+fn check(
+    path: &Path,
+    mut record: Locked,
+    payload: &Value,
+    run: impl FnOnce(Boundary) -> Option<String>,
+) -> io::Result<Option<String>> {
+    let generation = record.state.generation;
+    let turn = &mut record.state.turn;
+    if !turn.open || turn.children.values().any(|pending| *pending) {
+        return Ok(None);
+    }
+    // The correction can repeat the original text verbatim. Its position
+    // in the transcript distinguishes it from a duplicate stop callback.
+    let position = payload["transcript_path"]
+        .as_str()
+        .and_then(|path| std::fs::metadata(path).ok())
+        .map(|meta| (meta.dev(), meta.ino(), meta.len()));
+    let fingerprint = hex(&Sha256::digest(
+        json!([generation, position, payload]).to_string(),
+    ));
+    if turn.checking == fingerprint {
+        return Ok(None);
+    }
+    let boundary = Boundary::Known {
+        prompts: turn.prompts,
+        blocked: turn.blocked,
+    };
+    turn.checking.clone_from(&fingerprint);
+    record.save()?;
+    let outcome = run(boundary);
+    let mut record = Locked::open(path)?;
+    let turn = &mut record.state.turn;
+    if record.state.generation != generation || turn.checking != fingerprint {
+        return Ok(None);
+    }
+    turn.open = outcome.is_some();
+    turn.blocked = outcome.is_some();
+    turn.prompts = 0;
+    record.save()?;
+    Ok(outcome)
+}

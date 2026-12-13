@@ -13,6 +13,7 @@ use std::io::{Read as _, Seek as _, SeekFrom};
 use serde_json::{Map, Value};
 
 use super::native::Channel;
+use super::turn_state::Boundary;
 
 /// The bytes at the end of a transcript that a reader reads.
 pub const TRANSCRIPT_BYTES: u64 = 8 * 1024 * 1024;
@@ -38,15 +39,34 @@ pub struct Turn {
 }
 
 /// The turn of a native payload of `reply` on `channel`.
-pub fn read(channel: Channel, payload: &Map<String, Value>) -> Turn {
-    let after_block = payload.get("stop_hook_active") == Some(&Value::Bool(true));
+pub fn read(channel: Channel, payload: &Map<String, Value>, boundary: Option<Boundary>) -> Turn {
+    let (prompts, blocked) = match boundary {
+        Some(Boundary::Lost) => {
+            return Turn {
+                texts: None,
+                after_block: true,
+            };
+        }
+        Some(Boundary::Known { prompts, blocked }) => (Some(prompts), blocked),
+        None => (None, false),
+    };
+    let after_block = blocked || payload.get("stop_hook_active") == Some(&Value::Bool(true));
     let lines = payload
         .get("transcript_path")
         .and_then(Value::as_str)
         .and_then(tail);
     let texts = lines.and_then(|lines| match channel {
-        Channel::ClaudeCode => claude_texts(&lines, payload),
-        Channel::Codex => codex_texts(&lines, payload.get("turn_id")?.as_str()?),
+        Channel::ClaudeCode => {
+            // A recorded block reset the count. With only a native block
+            // flag the count still includes the opening prompt.
+            let prompts = if after_block && !blocked {
+                prompts.map(|n| n.saturating_sub(1))
+            } else {
+                prompts
+            };
+            claude_texts(&lines, payload, prompts, after_block)
+        }
+        Channel::Codex => codex_texts(&lines, payload.get("turn_id")?.as_str()?, after_block),
         Channel::Prompt | Channel::OpenCode => None,
     });
     Turn { texts, after_block }
@@ -76,7 +96,7 @@ fn tail(path: &str) -> Option<Vec<Value>> {
 }
 
 /// The texts of a turn of Claude Code: the text blocks of the assistant
-/// entries after the newest prompt of the human or the newest feedback of a
+/// entries after the opening prompt of the turn or the newest feedback of a
 /// stop hook. A human prompt is a user entry with text and no `isMeta`. A
 /// tool result is a user entry with `tool_result` blocks, and another
 /// `isMeta` entry, such as the body of a skill, is no boundary either. An
@@ -84,7 +104,13 @@ fn tail(path: &str) -> Option<Vec<Value>> {
 /// Claude Code writes its transcript asynchronously, so
 /// `last_assistant_message` ends the list when the transcript lacks it
 /// (https://code.claude.com/docs/en/hooks, "Stop input").
-fn claude_texts(lines: &[Value], payload: &Map<String, Value>) -> Option<Vec<String>> {
+fn claude_texts(
+    lines: &[Value],
+    payload: &Map<String, Value>,
+    prompts: Option<usize>,
+    blocked: bool,
+) -> Option<Vec<String>> {
+    let mut remaining = prompts.unwrap_or(1);
     let boundary = lines.iter().rposition(|entry| {
         if entry["type"] != "user" {
             return false;
@@ -92,8 +118,20 @@ fn claude_texts(lines: &[Value], payload: &Map<String, Value>) -> Option<Vec<Str
         let Some(text) = user_text(&entry["message"]["content"]) else {
             return false;
         };
-        entry["isMeta"] != true || text.starts_with(CLAUDE_STOP_FEEDBACK)
+        if entry["isMeta"] == true {
+            return text.starts_with(CLAUDE_STOP_FEEDBACK);
+        }
+        if remaining == 0 {
+            return true;
+        }
+        remaining -= 1;
+        !blocked && remaining == 0
     })?;
+    // Never borrow feedback from a previous turn if the current one
+    // has not reached the transcript yet.
+    if blocked && lines[boundary]["isMeta"] != true {
+        return None;
+    }
     let mut texts: Vec<(Option<&str>, String)> = Vec::new();
     for entry in &lines[boundary + 1..] {
         if entry["type"] != "assistant" {
@@ -164,7 +202,8 @@ fn user_text(content: &Value) -> Option<String> {
 /// codex-rs/core/src/hook_runtime.rs at rust-v0.172.0). A reasoning item is
 /// no message. The rollout also keeps an `agent_message` event of each text,
 /// which holds no turn, so the reader takes only the `response_item` lines.
-fn codex_texts(lines: &[Value], turn: &str) -> Option<Vec<String>> {
+fn codex_texts(lines: &[Value], turn: &str, blocked: bool) -> Option<Vec<String>> {
+    let mut feedback = false;
     let mut found = false;
     let mut texts = Vec::new();
     for line in lines {
@@ -187,6 +226,7 @@ fn codex_texts(lines: &[Value], turn: &str) -> Option<Vec<String>> {
                                 .is_some_and(|text| text.starts_with(CODEX_HOOK_PROMPT))
                     }) =>
             {
+                feedback = true;
                 texts.clear();
             }
             Some("assistant") => {
@@ -202,7 +242,7 @@ fn codex_texts(lines: &[Value], turn: &str) -> Option<Vec<String>> {
             _ => {}
         }
     }
-    found.then_some(texts)
+    (found && (!blocked || feedback)).then_some(texts)
 }
 
 #[cfg(test)]
@@ -251,6 +291,8 @@ mod tests {
         let texts = claude_texts(
             &entries,
             &payload(json!({"last_assistant_message": "Done."})),
+            None,
+            false,
         );
         assert_eq!(texts.unwrap(), ["First, a look.", "Done."]);
 
@@ -258,6 +300,8 @@ mod tests {
         let lagging = claude_texts(
             &entries[..8],
             &payload(json!({"last_assistant_message": "Done."})),
+            None,
+            false,
         );
         assert_eq!(lagging.unwrap(), ["First, a look.", "Done."]);
 
@@ -271,6 +315,8 @@ mod tests {
         let texts = claude_texts(
             &blocked,
             &payload(json!({"last_assistant_message": "Corrected."})),
+            None,
+            false,
         );
         assert_eq!(texts.unwrap(), ["Corrected."]);
 
@@ -284,11 +330,16 @@ mod tests {
         let texts = claude_texts(
             &joined,
             &payload(json!({"last_assistant_message": "One.\n\nTwo."})),
+            None,
+            false,
         );
         assert_eq!(texts.unwrap(), ["One.", "Two."]);
 
         // A window without a prompt gives no texts.
-        assert_eq!(claude_texts(&entries[3..6], &payload(json!({}))), None);
+        assert_eq!(
+            claude_texts(&entries[3..6], &payload(json!({})), None, false),
+            None
+        );
     }
 
     fn codex_message(turn: &str, role: &str, kind: &str, text: &str) -> Value {
@@ -314,7 +365,7 @@ mod tests {
             codex_message("t1", "assistant", "output_text", "Done."),
         ]);
         assert_eq!(
-            codex_texts(&entries, "t1").unwrap(),
+            codex_texts(&entries, "t1", false).unwrap(),
             ["First, a look.", "Done."]
         );
         let mut blocked = entries.clone();
@@ -330,8 +381,8 @@ mod tests {
             "output_text",
             "Corrected.",
         ));
-        assert_eq!(codex_texts(&blocked, "t1").unwrap(), ["Corrected."]);
-        assert_eq!(codex_texts(&entries, "t9"), None);
+        assert_eq!(codex_texts(&blocked, "t1", true).unwrap(), ["Corrected."]);
+        assert_eq!(codex_texts(&entries, "t9", false), None);
     }
 
     #[test]
@@ -340,7 +391,7 @@ mod tests {
                                      "turn_id": "t1", "stop_hook_active": false}));
         for channel in [Channel::ClaudeCode, Channel::Codex] {
             assert_eq!(
-                read(channel, &missing),
+                read(channel, &missing, None),
                 Turn {
                     texts: None,
                     after_block: false

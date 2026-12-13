@@ -182,7 +182,11 @@ pub fn hooks(channel: Channel, applied: &[(&str, &Facts)]) -> Vec<NativeHook> {
                 }
             }
         }
-        if skills.is_empty() && event != "delegate-start" {
+        // Track admission and pending children even for a reply-only skill.
+        let tracks_turn = matches!(event, "prompt" | "delegate-reply")
+            && matches!(channel, Channel::ClaudeCode | Channel::Codex)
+            && declares(applied, &["reply"]);
+        if skills.is_empty() && event != "delegate-start" && !tracks_turn {
             continue;
         }
         let Some((native, matcher)) = channel.native_event(event) else {
@@ -877,7 +881,7 @@ mod tests {
     }
 
     #[test]
-    fn claude_code_declares_each_event_with_a_handler_and_always_subagent_start() {
+    fn claude_code_tracks_prompts_and_children_for_a_reply_handler() {
         let one = facts(vec![
             Hook {
                 event: "after-write",
@@ -903,6 +907,7 @@ mod tests {
             shown,
             [
                 ("delegate-start", "SubagentStart", None, 5_000),
+                ("prompt", "UserPromptSubmit", None, 5_000),
                 (
                     "after-write",
                     "PostToolUse",
@@ -910,13 +915,16 @@ mod tests {
                     7_500
                 ),
                 ("reply", "Stop", None, 6_000),
+                ("delegate-reply", "SubagentStop", None, 5_000),
             ]
         );
         assert!(hooks[0].skills.is_empty());
-        assert_eq!(hooks[1].skills, ["a:one"]);
+        assert!(hooks[1].skills.is_empty());
+        assert_eq!(hooks[2].skills, ["a:one"]);
+        assert!(hooks[4].skills.is_empty());
         assert_eq!(
             hooks.iter().map(|hook| hook.blocks).collect::<Vec<_>>(),
-            [false, false, true]
+            [false, false, false, true, false]
         );
         assert!(super::hooks(Channel::Prompt, &[("a:one", &one)]).is_empty());
     }

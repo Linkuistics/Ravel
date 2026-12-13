@@ -1,5 +1,8 @@
 //! OpenCode 2.5.1 at the public command boundary, with no model connection.
+#[path = "support/delivery.rs"]
+mod delivery;
 mod support;
+use delivery::{active_hooks, mini, mini_script, skills};
 
 use serde_json::{Value, json};
 use std::fs;
@@ -662,42 +665,6 @@ fn preview_describes_the_private_layer_without_creating_a_package() {
     }));
 }
 
-fn skills(s: &Sandbox) {
-    let root = s.home.join(".config/ravel/skills");
-    write(&root.join("one/rules.md"), "Always use the purple ledger.");
-    for name in ["one", "two"] {
-        let guide = root.join(name).join("guide");
-        write(
-            &guide.join("SKILL.md"),
-            &format!(
-                "---\ndescription: Guide from {name}\nhooks:\n  prompt:\n    inject: resource.txt\n---\nPrivate body of {name}"
-            ),
-        );
-        write(
-            &guide.join("resource.txt"),
-            &format!("resource from {name}"),
-        );
-    }
-}
-
-fn mini_script(s: &Sandbox) -> std::path::PathBuf {
-    let node = std::env::split_paths(&std::env::var_os("PATH").unwrap())
-        .map(|dir| dir.join("node"))
-        .find(|path| path.is_file())
-        .unwrap();
-    s.file("mini.mjs", include_str!("support/mini.mjs"));
-    s.file("callbacks.mjs", include_str!("support/callbacks.mjs"));
-    node
-}
-
-fn mini(s: &Sandbox) {
-    let node = mini_script(s);
-    s.deciding(
-        "oc",
-        &format!(r#"{node:?} mini.mjs "$@" && exec {FRONT:?} end-session done"#),
-    );
-}
-
 #[test]
 fn mini_supplies_the_selection_on_each_request_and_only_grants_reads_of_its_roots() {
     for model in ["openrouter/qwen/qwen3", "openrouter/deepseek/deepseek-v3"] {
@@ -752,49 +719,6 @@ fn mini_supplies_the_selection_on_each_request_and_only_grants_reads_of_its_root
     }
 }
 
-fn active_hooks(s: &Sandbox) {
-    use std::os::unix::fs::PermissionsExt as _;
-    skills(s);
-    let rules = s.home.join(".config/ravel/skills/one/check");
-    let events = [
-        "session-start",
-        "delegate-start",
-        "prompt",
-        "after-write",
-        "question",
-        "reply",
-        "delegate-reply",
-    ];
-    let hooks: String = events
-        .iter()
-        .map(|event| format!("  {event}:\n    run: [check, {event}]\n"))
-        .collect();
-    write(
-        &rules.join("SKILL.md"),
-        &format!("---\nhooks:\n{hooks}---\nUse the purple ledger."),
-    );
-    let handler = rules.join("check");
-    write(
-        &handler,
-        r#"#!/bin/sh
-cat >> received
-case "$1" in
-  question) test -f allow || echo '{"block":"revise question"}' ;;
-  reply)
-    if test -f wait; then
-      touch checking
-      while test -f wait; do sleep 0.01; done
-    fi
-    echo '{"block":"revise reply"}' ;;
-  delegate-reply) ;;
-  *) printf '{"context":"extra-%s"}\n' "$1" ;;
-esac
-"#,
-    );
-    fs::set_permissions(handler, fs::Permissions::from_mode(0o755)).unwrap();
-    mini(s);
-}
-
 #[test]
 fn mini_runs_the_seven_events_and_blocks_before_dispatch_or_completion() {
     for model in ["openrouter/qwen/qwen3", "openrouter/deepseek/deepseek-v3"] {
@@ -802,6 +726,7 @@ fn mini_runs_the_seven_events_and_blocks_before_dispatch_or_completion() {
             r#"triage={{harness="oc",provider="label",model="{model}",directories={{"/extra"}},applied={{"one:check"}},available={{"one:guide","two:guide"}},bare_names={{"one"}}}},"#
         ));
         active_hooks(&s);
+        mini(&s);
         s.file("opencode.json",r#"{"permissions":[{"action":"external_directory","resource":"/extra/no/*","effect":"deny"}]}"#);
         let kind = &report(&s, "inspect-config")["kinds"][0];
         assert_eq!(kind["fullSkillSupport"]["given"], true, "{kind}");
@@ -860,6 +785,7 @@ fn a_missing_plugin_or_denied_read_cannot_admit_the_task() {
     ] {
         let s = sandbox("triage={harness='oc',provider='p',model='p/m',applied={'one:check'}},");
         active_hooks(&s);
+        mini(&s);
         let result = run(invoke(&s, "start-session").env("FAULT", fault));
         assert!(
             result.stderr.contains("session_result_missing"),

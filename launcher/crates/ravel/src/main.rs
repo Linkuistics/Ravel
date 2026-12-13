@@ -282,6 +282,7 @@ mod completion;
 #[cfg(test)]
 mod directory_control;
 
+mod job_directory;
 mod private_directory;
 
 #[cfg(test)]
