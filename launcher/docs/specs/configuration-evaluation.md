@@ -838,7 +838,11 @@ isolate arbitrary programs outside Ravel.
 ### Credentials
 
 Ravel opens no login store and reads no key value for authentication.
-Each harness finds its own sign-in or key.
+Each harness finds its own sign-in or key. Reuse the user's existing
+login on both interactive and decision routes. Ravel never creates
+a login store, asks for passwords or logs the user out. Only a missing
+or expired login calls for sign-in through the harness. An inaccessible
+store or an unverified connection does not establish expiry.
 
 Ravel trusts the configuration script, because the owner writes it. The credential rules
 therefore do not defend against the configuration script. They keep Ravel itself from holding

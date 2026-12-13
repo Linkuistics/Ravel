@@ -721,7 +721,11 @@ fn mini_supplies_the_selection_on_each_request_and_only_grants_reads_of_its_root
 
 #[test]
 fn mini_runs_the_seven_events_and_blocks_before_dispatch_or_completion() {
-    for model in ["openrouter/qwen/qwen3", "openrouter/deepseek/deepseek-v3"] {
+    for model in [
+        "openrouter/qwen/qwen3",
+        "openrouter/deepseek/deepseek-v3",
+        "claude-agent/opus",
+    ] {
         let s = sandbox(&format!(
             r#"triage={{harness="oc",provider="label",model="{model}",directories={{"/extra"}},applied={{"one:check"}},available={{"one:guide","two:guide"}},bare_names={{"one"}}}},"#
         ));

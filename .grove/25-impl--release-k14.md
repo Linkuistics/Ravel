@@ -99,6 +99,8 @@ Cover the verified subscription routes, Kimi K3 or newer and changes
 of service in OpenCode. Include direct Claude Code and Codex launches.
 Name OpenRouter as a separate service. Explain who provides the
 credentials and pays for use. Cite the tested versions and results.
+Keep Gemini and the two paid OpenRouter families outside the verified
+routes. The owner deferred those trials to Linkuistics/Ravel#36 and #37.
 
 ## Skill names for the migration notes
 

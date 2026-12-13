@@ -24,9 +24,8 @@ real programs.
   `check` passes. OpenCode has a repeatable, opt-in trial whose
   checks can fail when its stand-in misbehaves. With the owner's approval,
   exercise the OpenCode connections and record what remains unproved.
-  Obtain the owner's decision on the deferred native adapters before
-  implementing or pruning them. Any retained adapter owes the same
-  contract, design, shared checks and its own real trial.
+  Keep the owner's choice of OpenCode, direct Claude Code and Codex
+  consistent across the trials, pack checks and documentation.
 - OpenCode launches Mini and makes headless decisions through the same
   public commands as the direct routes. The command, plugin and trial
   driver together meet the launcher specifications and offline checks.
@@ -46,16 +45,12 @@ both blocks (opencode-trial-events-k239). Each check must catch its
 own fault offline. Both steps precede opencode-trial-k229.
 
 Gemini CLI removal, OpenCode and the pack checks share the same
-contract and tests. Place the OpenCode trial after the offline checks
-and before either deferred adapter. The owner's decision depends on
-the account evidence and the reliability of the experimental reply
-callback. Include Pi with its Claude extension in that comparison
-if OpenCode falls short. Even after a pass, ask whether relying on the
-experimental callback warrants the comparison.
-
-Keep the trial and decision here so the next native implementation
-must wait for that decision. Direct Claude Code and Codex trials
-remain at the root.
+contract and tests. The owner reviewed the OpenCode subscription
+results and the cost of repeating the experimental callback checks
+on upgrades in `opencode-trial-k229`. Keep OpenCode and skip the Pi
+comparison. The owner dropped the Antigravity CLI and Kimi Code CLI
+adapters and their trials. Direct Claude Code and Codex trials remain
+at the root.
 
 ## Pointers
 

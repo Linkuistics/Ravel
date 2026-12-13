@@ -3112,6 +3112,16 @@ offline test. Report unobservable effects as unproved. Where a version
 lacks a required effect, capture the failing case and its consequence
 before proposing any change to the requirement.
 
+For OpenCode Mini 2.5.1, end the live trial after the queued turn.
+Report [same-job resume and in-place clear](../skill-discovery-design-evidence.md#resume-and-clear-in-mini-251)
+as limitations. Exercise the corresponding handler, identity and
+context checks offline. A new launch or a screen redraw cannot
+establish either effect. Check the pending write and automatic
+continuation across compaction in the pinned Mini with a local usage
+signal. Keep a real summary, fresh context, resource reads, steering
+and queued input in the subscription trial. Recheck these limits
+on each upgrade.
+
 ##### Evidence by program
 
 The [Claude Code trial](../skill-discovery-design-evidence.md#block-trial-record)
@@ -3185,11 +3195,15 @@ profile writes nothing. The task writes its report outside the repository
 and exits 1 when a check fails. `task harness:trial:codex:test` tests the
 task against a fake Codex in `task check`.
 
-The OpenCode trial uses `task harness:trial:opencode`. Launch interactive
+The OpenCode trial uses `task harness:trial:opencode`. Keep the
+trial workspace and settings separate. Use the harness's existing
+login without creating a Keychain or copying credentials. Check
+the account again after each run. Launch interactive
 Mini and a separate headless decision. Compare the same skills on the
 ChatGPT connection, Claude Agent and a Kimi Code connection with K3 or
-later. Test two other model families through OpenRouter with separate
-approval for its charges.
+later. Keep [two paid model families on OpenRouter](https://github.com/Linkuistics/Ravel/issues/37)
+outside the verified set until separate approval and live trials
+establish the service, model and charges on each route.
 
 Check the connection, model and account of
 secondary requests too. On a subscription trial, exercise missing login,
@@ -3199,12 +3213,16 @@ paid fallback fails the trial. Ravel never retries through another service.
 The direct Claude Code and Codex routes stay supported even if all
 OpenCode checks pass. If subscription access or the experimental reply
 callback fails, [compare Pi and its Claude extension](../skill-discovery-design-evidence.md#which-program-controls-the-skills)
-under the same conditions. Only then propose an alternative. Even after a
-pass, tell the owner which checks depend on the experimental callback.
-Ask whether that risk warrants the comparison.
+under the same conditions before proposing an alternative. On each
+OpenCode upgrade, verify that corrections still precede completion
+through a tool call, a late or cancelled delegate, compaction and
+steering. Queued input must retain its own correction. The
+[subscription results](../skill-discovery-design-evidence.md#subscription-results-through-17-december-2026)
+distinguish the trial settings from ordinary launches.
 
-Use Gemini only when an approved account, suitable data terms and a
-working connection exist. Record any gap. An expired pilot cannot
+Run the [Gemini subscription trial](https://github.com/Linkuistics/Ravel/issues/36)
+only when an approved account, suitable data terms and a working
+connection exist. Record any gap. An expired pilot cannot
 establish continuing availability. The [account evidence](../skill-discovery-design-evidence.md#subscription-access-through-one-harness)
 describes the connections and what needs checking again. Test the trial
 driver with `task harness:trial:opencode:test` in ordinary checks without

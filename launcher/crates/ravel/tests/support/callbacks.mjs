@@ -10,10 +10,11 @@ export async function exercise({ writing, hooks, history, histories, corrections
   const events = () => fs.readFileSync("received", "utf8").trim().split("\n").map(line => JSON.parse(line))
   const calls = name => events().filter(e => e.event === name)
   const idle = (sessionID = "root", background = []) => hooks["experimental.idle"]({ sessionID, background })
-  const request = async (sessionID = "root") => {
-    const event = { sessionID, agent: sessionID === "root" ? "chosen" : "general", model, messages: [], system: [] }
+  const request = async (sessionID = "root", messages = []) => {
+    const event = { sessionID, agent: sessionID === "root" ? "chosen" : "general", model, messages, system: [] }
     await hooks.context(event)
-    return event.system.map(p => p.text).flatMap(t => t.match(/extra-[a-z-]+/g) ?? [])
+    const parts = [...event.system, ...messages.flatMap(m => m.content)]
+    return parts.flatMap(p => p.text?.match(/extra-[a-z-]+/g) ?? [])
   }
   const prompt = (messageID, delivery = "steer") => hooks.prompt({ sessionID: "root", messageID, delivery })
   const admit = id => history("root").push({ type: "user", id, text: "task" })
@@ -68,11 +69,31 @@ export async function exercise({ writing, hooks, history, histories, corrections
   await run(tool("shell", "shell", {}), "completed", { output: "Wrote file" })
   await run(tool("edit", "edit", { path: "old" }), "completed", { output: "edited" })
   const before = ["extra-session-start", "extra-after-write"]
-  assert.deepEqual(await request(), before)
-  assert.deepEqual(await request(), before)
+  const edited = { role: "tool", content: [
+    { type: "tool-result", id: "edit", name: "edit", result: { type: "text", value: "edited" } }
+  ] }
+  async function afterEdit(later) {
+    const messages = [structuredClone(edited), ...later]
+    const event = { sessionID: "root", agent: "chosen", model, messages, system: [] }
+    await hooks.context(event)
+    assert.deepEqual(messages[0], edited)
+    if (model.providerID === "claude-agent") {
+      assert(!event.options.claudeCodeInstructions.includes("extra-after-write"))
+      assert.equal(messages[1].role, "user")
+      assert.match(messages[1].content[0].text, /extra-after-write/)
+      assert.deepEqual(messages.slice(2), later)
+    } else {
+      assert.deepEqual(messages, [edited, ...later])
+    }
+    const text = [...event.system, ...messages.flatMap(m => m.content)].map(p => p.text).join(" ")
+    assert.deepEqual(text.match(/extra-[a-z-]+/g), before)
+  }
+  await afterEdit([])
+  const next = [{ role: "assistant", content: [{ type: "text", text: "finished" }] }]
+  await afterEdit(next)
   await hooks.compaction({ sessionID: "root" })
   history("root").push({ type: "compaction", id: "bad", status: "failed" })
-  assert.deepEqual(await request(), before)
+  await afterEdit(next)
   await run(tool("patch", "patch", { patchText: "*** Update File: old\n*** Move to: moved" }), "completed",
     { output: {}, metadata: { files: ["moved","added","added"].map(file => ({ file, status: "modified" })) } })
   await hooks.compaction({ sessionID: "root" })
@@ -103,7 +124,13 @@ export async function exercise({ writing, hooks, history, histories, corrections
   await prompt("steer")
   await prompt("steer")
   admit("steer")
-  assert.deepEqual(await request(), ["extra-after-write","extra-session-start","extra-after-write","extra-prompt"])
+  const written = { role: "tool", content: [
+    { type: "tool-result", id: "write", name: "write", result: { type: "text", value: "written" } }
+  ] }
+  const steer = { role: "user", content: [{ type: "text", text: "steer" }] }
+  const expected = ["extra-after-write","extra-session-start","extra-after-write","extra-prompt"]
+  assert.deepEqual(await request("root", [written, steer]), expected)
+  assert.deepEqual(await request("root", [written, steer, ...next]), expected)
   await hooks.compaction({ sessionID: "root" })
   histories.set("root", [{ type: "compaction", id: "correction", status: "completed" }])
   await reload()

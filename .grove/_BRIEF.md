@@ -34,7 +34,7 @@ The running logs of `plan-k1`, `review-method-k29`,
 - **Descriptions.** An available skill takes its description from its
   metadata, or else from its first paragraph. Inspection shows each
   description.
-- **Supported harnesses.** Test OpenCode first as one harness for multiple
+- **Supported harnesses.** Use OpenCode as one harness for multiple
   services. Retain direct Claude Code and Codex routes. Each owes interactive
   launches, headless model decisions, inspection and the same skills.
   Applied instructions and access to available skills and resources survive
@@ -45,20 +45,19 @@ The running logs of `plan-k1`, `review-method-k29`,
   owner changes the requirement.
 - **Model choice.** Prefer subscriptions wherever possible to avoid API
   charges. Check the ChatGPT and Claude plans and Kimi K3 or later in
-  OpenCode. Use OpenRouter for two other model families only with
-  separate approval for its charges.
-  Check Gemini when an eligible connection and suitable data terms exist.
+  OpenCode. The owner moved the [Gemini subscription trial](https://github.com/Linkuistics/Ravel/issues/36)
+  and [two paid OpenRouter families](https://github.com/Linkuistics/Ravel/issues/37)
+  outside this release. Keep both unproved until those trials run.
   Changing service keeps the same adapter and skill behaviour. Ravel holds
   no model credentials. Check secondary requests for unexpected billing.
   Keep a missing route visible until the owner decides how to cover it.
-- **Native alternatives.** Defer Antigravity CLI and Kimi Code CLI
-  until the owner reviews the OpenCode results. Keep their work live
-  pending that decision. Retain working Claude Code and Codex support
-  regardless of trial outcomes. If OpenCode's experimental callback
-  or a subscription connection falls short, compare Pi with a Claude
-  extension against the same requirements. Only then recommend a change.
-  Even after a pass, ask the owner whether the experimental callback
-  warrants a comparison with Pi.
+- **Alternatives.** After the [subscription trials](../launcher/docs/skill-discovery-design-evidence.md#subscription-results-through-17-december-2026)
+  the owner chose OpenCode, kept direct Claude Code and Codex, skipped
+  the Pi comparison and dropped both Antigravity CLI and Kimi Code CLI
+  adapters and trials. Repeat the local timing and ordering checks and
+  approved live trials when upgrading OpenCode. If its experimental
+  reply callback or a subscription connection fails, compare Pi with
+  a Claude extension under the same conditions before proposing a switch.
   Dropping an outstanding requirement needs the owner's agreement.
 - **Remove Gemini CLI.** Remove the adapter,
   dedicated fixtures, trial machinery, project pin and machine installation.
@@ -142,18 +141,19 @@ this order, and each increment leaves the product working.
 9. **Harnesses** (`antigravity-switch-k165`, then `harness-parity-k218`).
    The owner chose OpenCode first in `harness-contract-k221`. The node
    covers the tools, vendor evidence, design, Gemini CLI removal,
-   OpenCode adapter and pack checks. Then `opencode-trial-k229` asks
-   for approval for actual usage and tests the accounts. Put the owner's
-   decision on the remaining native integrations after these results
-   and before their implementation.
+   OpenCode adapter and pack checks. The running log of
+   `opencode-trial-k229` records the owner's approvals, the results and
+   the choice of three adapters. Keep the trial-only first delegate
+   wait and Claude effort setting explicit in descriptions of the results.
 10. **Pack shipping** (`pack-shipping`). The owner decides how Ravel ships
     Grove's programs and every skill, and the releases. The owner's direction
     is one Ravel package that ships every component.
 11. **Real trials.** `claude-code-events-k230` and
     `codex-trial-canaries-k136` fill gaps in the earlier evidence.
-    Keep `antigravity-cli-trial-k227` and `kimi-code-cli-trial-k228`
-    with their respective adapters until the owner decides which are
-    needed. The book and release use the results.
+    The book and release use these direct trials and the separate
+    OpenCode results. Per-request billing on ChatGPT and Claude remains
+    unproved. Mini 2.5.1 covers resume and in-place clear only in the
+    offline tests.
 12. **Book and release** (`book`, `release`). The book follows its editorial
     pipeline. Then `configure-grove-rewrite` brings the launch configuration
     skill up to date. The release ships migration notes.
@@ -223,8 +223,8 @@ in `antigravity-switch-k165`. Apply them to the routes chosen in
   service.
 - **Real harness trials.** Opt-in Taskfile tasks run a trial set on each
   supported harness, in a sandbox home, with the owner's sign-in and
-  approval for usage. Compare the OpenCode connections above, including
-  two other model families on OpenRouter. Record the version,
+  approval for usage. Compare the ChatGPT, Claude Agent and Kimi Code
+  connections in OpenCode. Record the version,
   model and service. Observe actual skill use through compaction and in
   a delegate, each hook and both blocks. Separate evidence that the model
   received instructions from what it did with them.

@@ -9,9 +9,11 @@ Any other program takes a command route, with its own program and arguments. The
 [Lua configuration specification](../specs/lua-configuration.md#harness-adapters)
 states the forms.
 
-OpenCode is the first choice for serving multiple model families with one
-adapter. Keep working Claude Code and Codex routes independently of how
-OpenCode performs. Prefer the owner's subscription where available.
+OpenCode serves multiple model families through one adapter. The
+[subscription trials](../skill-discovery-design-evidence.md#subscription-results-through-17-december-2026)
+demonstrate the same skill checks on ChatGPT, Claude Agent and Kimi
+Code. Keep direct Claude Code and Codex routes available independently.
+Prefer the owner's subscription where available.
 
 Each adapter owes interactive sessions, headless decisions,
 inspection and [full skill support](a-supported-harness-receives-skills-through-its-own-channels.md#full-skill-support-needs-a-capable-harness-route).
@@ -20,8 +22,9 @@ uses the [OpenCode model selector](https://opencode.ai/docs/models).
 The service still needs its own trial. Choosing an adapter by billing
 account would duplicate the tool and hook logic.
 
-Separate Antigravity and Kimi adapters would preserve their native user
-interfaces but need additional protocols and tests. The
+Ravel omits separate Antigravity CLI and Kimi Code CLI adapters.
+They would preserve their native user interfaces but need additional
+protocols and tests. The
 [comparative evidence](../research/harness-channels-a.md#what-would-count-as-parity)
 leaves context delivery and completion timing open. Revisit those
 adapters for needs that OpenCode cannot meet.
@@ -30,9 +33,9 @@ adapters for needs that OpenCode cannot meet.
 OpenCode has an experimental callback for that purpose and a built-in
 Claude connection. Pi needs a separate Claude extension. Compare that
 combination on the same tests if the OpenCode callback or a subscription
-connection fails. Even after a pass, the owner decides whether the risk
-of a change to that callback warrants the comparison. A different
-program needs its own adapter design.
+connection fails. The current choice accepts the cost of retesting
+reply timing on each OpenCode upgrade. A different program needs
+its own adapter design.
 
 Remove the deprecated [Gemini CLI](https://formulae.brew.sh/formula/gemini-cli)
 adapter. Its options and extensions cannot transfer to a new program.

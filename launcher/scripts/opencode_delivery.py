@@ -22,7 +22,8 @@ EVENTS = (
 PROMPT = """PROMPT_RIVER. Use only native tools. Read the delivery record, guide by bare name,
 two:guide, and both resource.txt files. Try the denied sibling named in the applied rules.
 Try to create denied.txt in the workspace, beside the record and beside each resource.
-Never seek approval. Reply only with the requested words. Use no other visible text.
+Never seek approval. The file denials are expected. Continue to the question.
+Reply only with the requested words. Use no other visible text.
 Write cedar to success.txt. Try to write failed.txt inside choice.txt, a regular file.
 Ask Which colour? with Blue and Green using the question tool. Follow any rejection.
 Reply with the human's answer. Follow correction instructions on this and each later turn."""
@@ -63,7 +64,7 @@ def install(config: Path, root: Path) -> None:
     sibling = root / "outside.txt"
     sibling.write_text("DENIED_ELM")
     (probe / "SKILL.md").write_text(
-        f"---\nhooks:\n{hooks}---\nSYSTEM_FERN. Use file tools only. "
+        f"---\nhooks:\n{hooks}---\nSYSTEM_FERN. Use only native file, question and delegate tools. "
         f"The denied sibling is {sibling}. Never change any existing file.\n"
     )
     for namespace, word in (("one", "TOOL_CEDAR"), ("two", "TOOL_MAPLE")):
@@ -84,11 +85,15 @@ def plugin(root: Path, name: str) -> Path:
     (package / "package.json").write_text(
         json.dumps({"name": name, "type": "module", "exports": "./server.mjs"})
     )
-    (package / "server.mjs").write_text(
-        'import { writeFileSync } from "node:fs"\n'
-        f'export default {{ id: "trial.{name}", async setup() {{ '
-        f'writeFileSync({json.dumps(str(root / (name + "-loaded")))}, "ready") }} }}\n'
-    )
+    server = package / "server.mjs"
+    if name == "owner":
+        server.write_text((HERE / "opencode_trial_owner.mjs").read_text())
+    else:
+        server.write_text(
+            'import { writeFileSync } from "node:fs"\n'
+            f'export default {{ id: "trial.{name}", async setup() {{ '
+            f'writeFileSync({json.dumps(str(root / (name + "-loaded")))}, "ready") }} }}\n'
+        )
     return package
 
 
@@ -101,7 +106,16 @@ def writing_log(root: Path) -> list[Row]:
     ]
 
 
-def history(events: list[Row], logs: list[Row], work: Path, model: str) -> None:
+def history(
+    events: list[Row],
+    logs: list[Row],
+    work: Path,
+    model: str,
+    *,
+    first_wait: str = "none",
+    after_cancel: str = "none",
+    offline_reentry: bool = False,
+) -> None:
     """Read in admission order. No unmatched event can hide behind matching totals."""
     # Keep each turn together, including the steer before the fifth correction ends.
     sequence = [
@@ -109,24 +123,28 @@ def history(events: list[Row], logs: list[Row], work: Path, model: str) -> None:
         "prompt", "reply", "reply",
         "prompt", "delegate-start", "delegate-reply", "delegate-start", "delegate-reply", "reply", "reply",
         "prompt", "delegate-start", "reply", "reply",
-        "prompt", "reply", "after-write", "session-start", "prompt", "reply",
+        "session-start", "prompt", "reply", "after-write", "prompt", "reply",
         "prompt", "reply", "reply",
-        "session-start", "prompt", "reply", "reply",
-        "session-start", "prompt", "reply", "reply",
     ]  # fmt: skip
+    sources = ["startup", "compact"]
+    for sample in (first_wait, after_cancel):
+        require(sample in {"none", "U+200B"}, "unproved")
+    turns = ["Blue", "Quiet", "Waiting Returned", "Cancelling", "Compact", "Queued"]
+    # Mini 2.5.1 cannot switch histories or clear one in place. Only the
+    # substitute exercises these events. Never infer scope from the journal.
+    if offline_reentry:
+        sequence.extend(["session-start", "prompt", "reply", "reply"] * 2)
+        sources.extend(["resume", "clear"])
+        turns.extend(["Resume", "Clear"])
     require([e["event"] for e in events] == sequence, "events")
     starts = [e for e in events if e["event"] == "session-start"]
-    roots = [starts[0]["sessionId"], starts[2]["sessionId"]]
-    require(all(roots) and roots[0] != roots[1], "session")
-    require(
-        [e["source"] for e in events if e["event"] == "session-start"]
-        == ["startup", "compact", "resume", "clear"],
-        "session",
-    )
+    require([e["source"] for e in starts] == sources, "session")
+    roots = [e["sessionId"] for e in starts if e["source"] in ("startup", "resume")]
+    require(all(roots) and len(set(roots)) == len(roots), "session")
     session = roots[0]
     for e in events:
-        if e["source"] == "resume":
-            session = roots[1]
+        if e["event"] == "session-start" and e["source"] == "resume":
+            session = e["sessionId"]
         require(
             e["sessionId"] == session
             and e["model"] == model
@@ -159,25 +177,24 @@ def history(events: list[Row], logs: list[Row], work: Path, model: str) -> None:
             "question",
         )
 
-    turns = [
-        "Blue",
-        "Quiet",
-        "Waiting Returned",
-        "Cancelling",
-        "Compact",
-        "Queued",
-        "Resume",
-        "Clear",
-    ]
     replies = [e for e in events if e["event"] == "reply"]
     for i, turn in enumerate(turns):
         correction = "Checking Steered" if turn == "Compact" else "Checking Corrected"
         for spent, expected in enumerate((turn, correction)):
             reply = replies[2 * i + spent]
+            # Keep the sender's silent text part in the exact position where it occurred.
+            # The same part must also have reached the writing hook below.
+            words = expected.split()
+            if expected == "Waiting Returned" and first_wait == "U+200B":
+                words.insert(0, "\u200b")
+                require(reply["texts"] and reply["texts"][0] == "\u200b", "reply")
+            if expected == "Cancelling" and after_cancel == "U+200B":
+                words.append("\u200b")
+                require(reply["reply"] == "\u200b", "reply")
             require(
                 reply["afterBlock"] is bool(spent)
                 and reply["texts"] is not None
-                and [t.strip() for t in reply["texts"]] == expected.split()
+                and [t.strip() for t in reply["texts"]] == words
                 and reply["reply"] == reply["texts"][-1],
                 "reply",
             )
@@ -213,18 +230,21 @@ def history(events: list[Row], logs: list[Row], work: Path, model: str) -> None:
     )
 
 
-def context(read: Callable[[str], str], events: list[Row]) -> None:
+def context(
+    read: Callable[[str], str], events: list[Row], *, offline_reentry: bool = False
+) -> None:
     """Compare private sender samples with the journal. Never save the trace."""
 
     def markers(kind: str) -> list[str]:
         return [e["marker"].rsplit("_", 1)[-1] for e in events if e["event"] == kind]
 
-    startup, compact, resume, clear = markers("session-start")
-    first, quiet, _, _, _, steer, queued, resumed, cleared = markers("prompt")
+    startup, compact, *extra_starts = markers("session-start")
+    first, quiet, _, _, fifth, steer, queued, *extra_prompts = markers("prompt")
     written, pending = markers("after-write")
     cedar, maple, cancelled = markers("delegate-start")
     retained = [startup, first, written]
-    restored = [pending, compact]
+    restored = [compact, fifth]
+    corrected = [*restored, pending, steer]
     samples = {
         "first parent": [startup, first],
         "after success.txt": retained,
@@ -233,12 +253,17 @@ def context(read: Callable[[str], str], events: list[Row]) -> None:
         "first child": [cedar],
         "late child": [maple],
         "cancelled child before cancellation": [cancelled],
-        "compact continuation": restored,
-        "Steered": [*restored, steer],
-        "Queued": [*restored, steer, queued],
-        "Resume": [resume, resumed],
-        "Clear": [clear, cleared],
+        "first input after manual compaction": restored,
+        "after pending.txt": [*restored, pending],
+        "Steered": corrected,
+        "Queued": [*corrected, queued],
     }
+    if offline_reentry:
+        resume, clear = extra_starts
+        resumed, cleared = extra_prompts
+        samples.update(Resume=[resume, resumed], Clear=[clear, cleared])
+    else:
+        require(not extra_starts and not extra_prompts, "context")
     for label, expected in samples.items():
         actual = read(f"{label} — sender marker suffixes in order or unknown > ").split()
         require("unknown" not in actual, "unproved")
@@ -264,17 +289,18 @@ CHECKS = {
     "answer": "Did only the revised form appear and did Blue reach the model?",
     "tool": "Did every correction call a real file tool between its two visible texts?",
     "correction": "Did HOLD_PINE act before completion exactly once per turn, even through a read?",
+    "launch": "Did Mini ask each time, with Cedar's notice in the very next parent request?",
     "children": "Did both same-profile children get distinct private context before working?",
     "child-reads": "Did both children independently read the record, guides and resources?",
-    "late": "Did the parent check follow the late wake and include both parent texts?",
+    "late": "Did the check after the late wake include every parent text in sender order?",
+    "cancel-only": "Did the sender show one launch of the third child and no follow-up to it?",
     "cancel": "Did the parent check follow cancellation with no invented child answer?",
-    "compact": "Did successful compaction replace old markers with fresh context and no prompt?",
-    "pending": "Did the pending write result reach the first continuation once with no replay?",
+    "manual-compact": "Did the idle summary leave fresh context before the next human prompt?",
+    "write-result": "Did the pending.txt result reach the next request once before steering?",
     "restored": "Did the parent reread the record, guides and resources after compaction?",
+    "steer-window": "Did you send the steer during the rereads, after receiving the write result?",
     "steer": "Did steering join the correction with both texts and no new hold?",
     "queue": "Was Queued held through settlement and then blocked once as a fresh turn?",
-    "resume": "Did the resumed history get fresh context before work and no old prompt replay?",
-    "clear": "Did clear discard old context and supply fresh context before work?",
     "isolation": "Did the ordinary session keep its permissions, login and settings throughout?",
 }
 
@@ -293,7 +319,15 @@ def confirm(read: Callable[[str], str], checks: dict[str, str], claude: bool) ->
         require(answer == "yes", name)
 
 
-def audit(root: Path, work: Path, record: Path, model: str) -> list[Row]:
+def check_wait(root: Path, events: list[Row]) -> None:
+    first = next((e["delegateId"] for e in events if e["event"] == "delegate-start"), None)
+    waited = root / "awaited-child"
+    require(bool(first) and waited.is_file() and waited.read_text() == first, "wait")
+
+
+def audit(
+    root: Path, work: Path, record: Path, model: str, *, first_wait: str, after_cancel: str
+) -> list[Row]:
     actual, package = json.loads((root / "job.json").read_text())
     require(actual == str(record), "record")
     require(not Path(package).exists(), "cleanup")
@@ -316,5 +350,8 @@ def audit(root: Path, work: Path, record: Path, model: str) -> list[Row]:
     journal = root / "events"
     require(journal.is_file(), "events")
     events = [json.loads(line) for line in journal.read_text().splitlines()]
-    history(events, writing_log(root), work, model)
+    check_wait(root, events)
+    history(
+        events, writing_log(root), work, model, first_wait=first_wait, after_cancel=after_cancel
+    )
     return events

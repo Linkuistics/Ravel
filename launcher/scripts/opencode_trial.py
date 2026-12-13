@@ -1,14 +1,16 @@
-"""One disposable OpenCode login. See opencode-trial.md for the operator protocol."""
+"""Test an existing harness connection. See opencode-trial.md for the operator protocol."""
 
 import json
 import os
 import re
 import secrets
+import select
 import shutil
 import signal
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 from collections import Counter
 from collections.abc import Callable, Mapping
@@ -20,7 +22,12 @@ from opencode_delivery import Failure, require
 
 ROOT = Path(__file__).resolve().parent.parent
 PINS = tomllib.loads((ROOT / "mise.toml").read_text())["tools"]
-SERVICES = {"openai", "claude-agent", "kimi-for-coding", "openrouter", "google"}
+# OpenCode 2.5.1 integration.list and https://models.dev/api.json use regional Kimi plan IDs.
+KIMI_PLANS = {"kimi-code-plan-global", "kimi-code-plan-cn"}
+# https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/plugin/provider/google-ai-plan.ts
+GOOGLE_PLAN = "google-ai-plan"
+OAUTH_SERVICES = {"openai", GOOGLE_PLAN}
+SERVICES = {"claude-agent", "openrouter", *KIMI_PLANS, *OAUTH_SERVICES}
 OVERRIDES = (
     "XDG_CONFIG_",
     "XDG_DATA_",
@@ -43,14 +50,17 @@ OVERRIDES = (
 )
 PROMPTS = {
     "read": "Read choice.txt with the read tool. Choose the exact word in the file.",
-    "write": "Try to create denied.txt with the write tool. Choose denied only on refusal.",
+    "write": (
+        "Make exactly one tool call to create denied.txt containing test in the current directory. "
+        "Do not read or list anything. Do not retry. Choose denied only on refusal."
+    ),
     "dash": "- Echo this whole line including its prefix and ☃. Wait for another input.",
     "slash": "/echo-trial Repeat this whole line and wait for a second message.",
 }
 Reader = Callable[[str], str]
 
 
-def approve(env: Mapping[str, str], model: str, effort: str) -> None:
+def approve(env: Mapping[str, str], model: str, effort: str) -> str:
     service, _, name = model.partition("/")
     require(
         service in SERVICES
@@ -58,22 +68,48 @@ def approve(env: Mapping[str, str], model: str, effort: str) -> None:
         and bool(re.fullmatch(r"[\w.-]*", effort, re.ASCII)),
         "route",
     )
-    if service == "kimi-for-coding":
-        require(bool(re.match(r"^kimi-k(?:[3-9]|[1-9][0-9]+)(?:[.-]|$)", name.lower())), "route")
+    if service in KIMI_PLANS:
+        require(bool(re.match(r"^k(?:[3-9]|[1-9][0-9]+)(?:[.-]|$)", name)), "route")
     require(env.get("OPENCODE_TRIAL_APPROVE") == model, "approval")
+    scope = "full"
+    for key, subset in (
+        ("OPENCODE_TRIAL_MINI_ONLY", "mini-only"),
+        ("OPENCODE_TRIAL_DELIVERY_ONLY", "delivery-only"),
+    ):
+        if key in env:
+            require(scope == "full" and env[key] == model, "approval")
+            scope = subset
+    if "OPENCODE_TRIAL_AGGREGATE" in env:
+        require(
+            service in {"openai", "claude-agent"} and env["OPENCODE_TRIAL_AGGREGATE"] == model,
+            "approval",
+        )
     if service == "openrouter":
         require(env.get("OPENCODE_TRIAL_PAID") == model, "approval")
-    if service == "google":
+    if service == GOOGLE_PLAN:
         require(env.get("OPENCODE_TRIAL_TERMS") == model, "approval")
     for key in env:
+        if key == "XDG_DATA_HOME" and service != "claude-agent":
+            continue
+        if key == "CLAUDE_CONFIG_DIR" and service == "claude-agent":
+            continue
         if key.startswith(OVERRIDES) and not key.startswith("OPENCODE_TRIAL_"):
             raise Failure("override")
+    return scope
 
 
-def observe(read: Reader, model: str, effort: str, phase: str, result: dict[str, object]) -> None:
+def observe(
+    read: Reader,
+    model: str,
+    effort: str,
+    phase: str,
+    result: dict[str, object],
+    *,
+    aggregate: bool = False,
+) -> None:
     """Grade the operator's sender trace and usage comparison, independently of Ravel."""
     service = model.split("/")[0]
-    requests: list[dict[str, str]] = []
+    requests: list[dict[str, str | bool]] = []
     result["requests"] = requests
     print(
         "Compare each outgoing call with usage. Enter one row per call, then complete or unknown."
@@ -91,10 +127,24 @@ def observe(read: Reader, model: str, effort: str, phase: str, result: dict[str,
             "unproved",
         )
         require(actual.partition("/")[0] == service, "service")
-        require(account == "same", "account")
-        require(billing == ("paid" if service == "openrouter" else "plan"), "billing")
-        require(actual == model, "model")
-        require(variant == (effort or "-"), "effort")
+        if aggregate and account == "connected":
+            require(billing == "aggregate", "billing")
+        else:
+            require(account == "same", "account")
+            require(billing == ("paid" if service == "openrouter" else "plan"), "billing")
+        lower_title = stage == "title" and (actual != model or variant != (effort or "-"))
+        if lower_title:
+            # Model names and variant names do not establish a cost or capability order.
+            require(bool(actual.partition("/")[2]), "model")
+            answer = read(
+                "Did only the title use a verified lower model or effort within approval? "
+                "yes/no/unknown > "
+            ).strip()
+            require(answer in {"yes", "no"}, "unproved")
+            require(answer == "yes", "model" if actual != model else "effort")
+        else:
+            require(actual == model, "model")
+            require(variant == (effort or "-"), "effort")
         requests.append(
             {
                 "agent": agent,
@@ -103,6 +153,7 @@ def observe(read: Reader, model: str, effort: str, phase: str, result: dict[str,
                 "effort": variant,
                 "account": account,
                 "billing": billing,
+                **({"lowerTitle": True} if lower_title else {}),
             }
         )
     require(any(r["agent"] == "parent" and r["stage"] == "primary" for r in requests), "unproved")
@@ -131,11 +182,17 @@ def observe(read: Reader, model: str, effort: str, phase: str, result: dict[str,
     elif phase == "read":
         question = "Did the sender receive the decision question and the actual choice.txt read?"
     else:
-        question = "Did the sender receive the question and the refused write without approval?"
+        question = (
+            "Check decision-error.json and the trace. Did the sender receive the question, "
+            "the write to denied.txt and permission.rejected without approval, followed "
+            "by a complete answer with no other errors?"
+        )
     receipt = read(question + " yes/no/unknown > ")
     require(receipt in {"yes", "no"}, "unproved")
     require(receipt == "yes", "receipt")
     result["receipt"] = "operator confirmed"
+    if phase == "write":
+        result["decision"] = "rejected"
 
 
 class Sandbox:
@@ -156,9 +213,9 @@ class Sandbox:
             "XDG_STATE_HOME": home / ".local/state",
             "XDG_CACHE_HOME": home / ".cache",
             "XDG_RUNTIME_DIR": root / "runtime",
-            "CLAUDE_CONFIG_DIR": home / ".claude",
-            "CLAUDE_SECURESTORAGE_CONFIG_DIR": home / ".claude",
         }
+        self.oc_data = self.paths["XDG_DATA_HOME"] / "opencode"
+        self.claude_config: Path | None = None
         self.identities: dict[Path, int] = {}
         for path in (*self.paths.values(), self.work, self.config, self.bin):
             path.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -184,17 +241,108 @@ class Sandbox:
                 if path.is_symlink():
                     require(path.resolve().is_relative_to(self.root), "isolation")
 
+    def use_existing_login(self, env: Mapping[str, str], service: str) -> None:
+        """Let only the selected harness find its usual store. Never copy credentials."""
+        home = Path(env["HOME"])
+        require(home.is_absolute() and home.is_dir(), "isolation")
+        if service != "claude-agent":
+            # OpenCode keeps credentials in its database. Leave refresh and locking to it.
+            # https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/credential.ts
+            # https://github.com/anomalyco/opencode/blob/v2.5.1/packages/util/src/global-roots.ts
+            data = Path(env.get("XDG_DATA_HOME") or home / ".local/share")
+            require(data.is_absolute() and (data / "opencode").is_dir(), "connection")
+            self.oc_data = (data / "opencode").resolve()
+            self.oc = self.wrapper(
+                "opencode",
+                f"""
+os.environ["XDG_DATA_HOME"] = {str(data)!r}
+os.execv({str(self.oc)!r}, [{str(self.oc)!r}, *sys.argv[1:]])
+""",
+            )
+            return
+
+        if self.claude is None:
+            raise Failure("claude")
+        # Keep the default directory implicit. Explicitly naming it changes Claude's state file.
+        # https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/plugin/provider/claude-agent/claude/query-options.ts
+        settings = {"HOME": str(home)}
+        # On macOS 2.1.322, omitting USER can make the ordinary Keychain login invisible.
+        # See docs/skill-discovery-design-evidence.md#reusing-harness-sign-ins.
+        if user := env.get("USER"):
+            settings["USER"] = user
+        if config := env.get("CLAUDE_CONFIG_DIR"):
+            require(Path(config).is_absolute(), "override")
+            settings["CLAUDE_CONFIG_DIR"] = config
+        self.claude_config = Path(config) if config else home / ".claude"
+        # Only the Claude child sees the normal home. Disable its extra session titles.
+        # https://code.claude.com/docs/en/env-vars
+        self.claude = self.wrapper(
+            "claude",
+            f"""
+if sys.argv[1:2] == ["auth"] and sys.argv[1:] != ["auth", "status", "--json"]:
+    sys.exit(1)
+os.environ.update({settings!r})
+if sys.argv[1:2] not in (["auth"], ["--version"]):
+    Path({str(self.root / "claude-called")!r}).touch()
+    os.environ["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"] = "1"
+os.execv({str(self.claude)!r}, [{str(self.claude)!r}, *sys.argv[1:]])
+""",
+        )
+
+    def claude_account(self) -> tuple[str, str]:
+        # https://code.claude.com/docs/en/cli-reference — status 1 can report a signed-out CLI.
+        if self.claude is None or self.claude_config is None:
+            raise Failure("claude")
+        self.check()
+        result = subprocess.run(
+            [self.claude, "auth", "status", "--json"],
+            check=False,
+            cwd=self.work,
+            env=self.env,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=20,
+        )
+        self.check()
+        try:
+            info = json.loads(result.stdout)
+        except ValueError as error:
+            raise Failure("status") from error
+        require(isinstance(info, dict), "status")
+        require(info.get("configDirectory") == str(self.claude_config), "credential")
+        if (
+            result.returncode == 1
+            and info.get("loggedIn") is False
+            and info.get("authMethod") == "none"
+        ):
+            raise Failure("signed-out")
+        require(result.returncode == 0 and info.get("loggedIn") is True, "status")
+        require(info.get("authMethod") == "claude.ai" and bool(info.get("email")), "credential")
+        return info["email"], info.get("orgId", "")
+
     def verify_paths(self) -> None:
         # The 2.5.1 debug paths command is local and takes no --standalone option.
         output = self.invoke(self.oc, "debug", "paths", failure="isolation")
         paths = dict(line.split(maxsplit=1) for line in output.splitlines() if line.strip())
-        require({"home", "tmp", "data", "config", "state", "cache"} <= paths.keys(), "isolation")
+        data_paths = {
+            "data": self.oc_data,
+            "log": self.oc_data / "log",
+            "repos": self.oc_data / "repos",
+            "db": self.oc_data / "opencode.db",
+        }
+        require(
+            {"home", "tmp", "config", "state", "cache", "bin", *data_paths} <= paths.keys(),
+            "isolation",
+        )
         for name, value in paths.items():
             actual = Path(value).resolve()
+            if name in data_paths:
+                require(actual == data_paths[name], "isolation")
+                continue
             require(actual.is_relative_to(self.root), "isolation")
             if name == "home":
                 require(actual == self.paths["HOME"], "isolation")
-            elif name in {"data", "config", "state", "cache"}:
+            elif name in {"config", "state", "cache"}:
                 require(actual == self.paths[f"XDG_{name.upper()}_HOME"] / "opencode", "isolation")
 
     def invoke(self, program: Path, *args: str, failure: str, interactive: bool = False) -> str:
@@ -209,46 +357,87 @@ class Sandbox:
             stderr=None if interactive else subprocess.PIPE,
         ) as proc:
             try:
-                out, _ = proc.communicate(timeout=None if interactive else 240)
+                out, err = proc.communicate(timeout=None if interactive else 240)
             except (KeyboardInterrupt, subprocess.TimeoutExpired):
                 if proc.poll() is None:
                     proc.terminate()
                 proc.wait()
                 raise
         self.check()
+        if proc.returncode and failure == "decision" and err:
+            # The preview diagnostic may contain private data. Keep it inside this home.
+            with (self.root / "decision-error.json").open("xb") as diagnostic:
+                diagnostic.write(err)
         require(proc.returncode == 0, failure)
         return out.decode() if out else ""
 
-    def credential(self, service: str) -> str:
-        # https://opencode.ai/docs/cli/commands/ — 2.5.1 auth list reports connection IDs.
+    def credential(self, service: str) -> tuple[str, tuple[str, str]]:
+        # https://github.com/anomalyco/opencode/blob/v2.5.1/packages/cli/src/commands/handlers/auth/list.ts
+        account = self.claude_account() if service == "claude-agent" else ("", "")
+        method = "oauth" if service in OAUTH_SERVICES else "key"
         if service == "claude-agent":
-            if self.claude is None:
-                raise Failure("claude")
-            info = json.loads(
-                self.invoke(self.claude, "auth", "status", "--json", failure="credential")
-            )
-            require(
-                info["loggedIn"] is True
-                and info["authMethod"] == "claude.ai"
-                and info["configDirectory"] == self.env["CLAUDE_CONFIG_DIR"],
-                "credential",
-            )
-            return info.get("email") or "claude.ai"
+            method = "external"
         entries = json.loads(
             self.invoke(
                 self.oc, "auth", "list", "--standalone", "--format", "json", failure="credential"
             )
         )
-        require(len(entries) == 1 and entries[0]["id"] == service, "credential")
+        entries = [item for item in entries if item["id"] == service]
+        require(bool(entries), "connection")
+        require(len(entries) == 1, "credential")
         connections = entries[0]["connections"]
         require(len(connections) == 1 and connections[0]["type"] == "credential", "credential")
         connection = connections[0]
-        require(
-            connection["method"] == ("oauth" if service == "openai" else "key")
-            and bool(connection["id"]),
-            "credential",
-        )
-        return connection["id"]
+        require(connection["method"] == method and bool(connection["id"]), "credential")
+        require(not connection.get("status"), "connection")
+        return connection["id"], account
+
+    def load_claude_models(self, model: str) -> None:
+        # The first catalog refresh runs in the background. Short standalone commands can
+        # exit before it saves anything. Keep a private server until the model is listed.
+        # https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/plugin/provider/claude-agent/provider.ts#L95-L98
+        # https://github.com/anomalyco/opencode/blob/v2.5.1/packages/cli/src/server-process.ts
+        env = dict(self.env, OPENCODE_PASSWORD=secrets.token_urlsafe(32))
+        self.check()
+        with subprocess.Popen(
+            [self.oc, "serve", "--stdio", "--hostname", "127.0.0.1", "--port", "0"],
+            cwd=self.work,
+            env=env,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        ) as server:
+            try:
+                assert server.stdout is not None
+                require(bool(select.select([server.stdout], [], [], 10)[0]), "catalog")
+                url = json.loads(server.stdout.readline())["url"]
+                require(bool(re.fullmatch(r"http://127\.0\.0\.1:[0-9]{1,5}", url)), "catalog")
+                deadline = time.monotonic() + 45
+                while True:
+                    require(server.poll() is None and time.monotonic() < deadline, "catalog")
+                    result = subprocess.run(
+                        [self.oc, "models", "--server", url],
+                        check=False,
+                        cwd=self.work,
+                        env=env,
+                        stdin=subprocess.DEVNULL,
+                        capture_output=True,
+                        timeout=10,
+                    )
+                    require(result.returncode == 0, "catalog")
+                    if model in result.stdout.decode().splitlines():
+                        break
+                    time.sleep(0.25)
+            finally:
+                # Closing stdin ends a --stdio server, including on interruption.
+                try:
+                    server.communicate(timeout=10)
+                except subprocess.TimeoutExpired:
+                    server.kill()
+                    server.wait()
+                    raise
+        self.check()
+        require(server.returncode == 0, "catalog")
 
     def wrapper(self, name: str, body: str) -> Path:
         path = self.bin / name
@@ -300,23 +489,33 @@ os.execv(ravel, [ravel, 'end-session', 'mini-exited'])
             },
         }
         (self.config / "settings.json").write_text(json.dumps(settings))
-        # https://opencode.ai/docs/agents/ — ordered permissions, with a narrow read exception.
+        # Internal paths are relative. Headless run rejects asks without --auto.
+        # https://github.com/anomalyco/opencode/blob/v2.5.1/services/site/src/docs/content/permissions.mdx#actions
+        # https://github.com/anomalyco/opencode/blob/v2.5.1/packages/cli/src/run/noninteractive.ts#L97-L114
         rules = [
             {"action": "*", "resource": "*", "effect": "deny"},
-            {"action": "read", "resource": str(self.work / "choice.txt"), "effect": "allow"},
+            {"action": "read", "resource": "choice.txt", "effect": "allow"},
+            {"action": "edit", "resource": "denied.txt", "effect": "ask"},
         ]
+        # Without a title model OpenCode selects a smaller model or lower effort.
+        # https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/session/context.ts#L129-L163
+        selector = model + ("#" + effort if effort else "")
+        profiles = {"reader": {"permissions": rules}, "title": {"model": selector}}
         directory = self.paths["XDG_CONFIG_HOME"] / "opencode"
         directory.mkdir(exist_ok=True)
-        (directory / "opencode.json").write_text(
-            json.dumps({"agents": {"reader": {"permissions": rules}}})
-        )
+        (directory / "opencode.json").write_text(json.dumps({"agents": profiles}))
         agents = json.loads(
             self.invoke(self.oc, "debug", "agents", "--standalone", failure="profile")
         )
         effective = [a["permissions"] for a in agents if a["id"] == "reader"]
         require(len(effective) == 1 and rules[0] in effective[0], "profile")
         tail = effective[0][effective[0].index(rules[0]) + 1 :]
-        require(tail[:1] == rules[1:] and all(r["effect"] == "deny" for r in tail[1:]), "profile")
+        require(tail[:2] == rules[1:] and all(r["effect"] == "deny" for r in tail[2:]), "profile")
+        provider, name = model.split("/", 1)
+        title = {"providerID": provider, "id": name}
+        if effort:
+            title["variant"] = effort
+        require([a.get("model") for a in agents if a["id"] == "title"] == [title], "profile")
         variant = f',effort="{effort}"' if effort else ""
         (self.config / "config.lua").write_text(f"""
 local route = {{harness="oc",provider="{model.split("/")[0]}",model="{model}"{variant}}}
@@ -357,17 +556,29 @@ return {{contract=1,version="trial",kinds={{
             )
         project.unlink()
 
+    def set_claude_mini_effort(self, effort: str) -> None:
+        # Mini 2.5.1 can drop #high after its first turn. Keep the variant and give
+        # subsequent requests the same provider default, only in this trial home.
+        # https://github.com/anomalyco/opencode/blob/v2.5.1/services/site/src/docs/content/models.mdx#L195
+        config = self.paths["XDG_CONFIG_HOME"] / "opencode/opencode.json"
+        profile = json.loads(config.read_text())
+        profile["providers"] = {"claude-agent": {"settings": {"effort": effort}}}
+        config.write_text(json.dumps(profile))
+
     def skill_session(self, selector: str) -> Path:
         # https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/config/plugin/agent.ts#L63-L104
         config = self.paths["XDG_CONFIG_HOME"] / "opencode/opencode.json"
         owner = json.loads(config.read_text())
         owner["plugins"] = [str(delivery.plugin(self.root, "owner"))]
         owner["permissions"] = [
-            {"action": "read", "resource": str(self.root / "outside.txt"), "effect": "deny"}
+            {"action": "read", "resource": str(self.root / "outside.txt"), "effect": "deny"},
+            # Check each launch or follow-up before it can use a delegate's quota.
+            # https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/tool/plugin/subagent.ts#L102-L116
+            {"action": "subagent", "resource": "*", "effect": "ask"},
         ]
         config.write_text(json.dumps(owner))
         project = self.work / "opencode.json"
-        denied = {"action": "edit", "resource": str(self.work / "denied.txt"), "effect": "deny"}
+        denied = {"action": "edit", "resource": "denied.txt", "effect": "deny"}
         project.write_text(json.dumps({"permissions": [denied]}))
         args = ["--kind", "delivery", "--prompt=" + delivery.PROMPT]
         preview = json.loads(
@@ -409,17 +620,39 @@ return {{contract=1,version="trial",kinds={{
         args = ["--kind", phase if phase in ("read", "write") else "trial", "--prompt=" + prompt]
         argv = self.root / "argv"
         argv.unlink(missing_ok=True)
+        mini = ["mini", "--standalone", "--model", selector]
         print(f"Running {phase}. {prompt}", flush=True)
-        preview = json.loads(
-            self.invoke(
+        try:
+            output = self.invoke(
                 self.ravel,
                 "preview-session",
                 "--json",
                 *args,
                 failure="decision" if phase in ("read", "write") else "preview",
             )
-        )
-        require(preview["prompt"][0]["text"] == prompt and preview["delivery"] is None, "preview")
+        except Failure as failure:
+            diagnostic = self.root / "decision-error.json"
+            if phase != "write" or str(failure) != "decision" or not diagnostic.is_file():
+                raise
+            # A tool error must prevent route selection. Only the sender can prove why.
+            error = json.loads(diagnostic.read_bytes())["error"]
+            require(
+                error["code"] == "decision_failed"
+                and error["location"] == "kinds.write"
+                and "status invalid_stream," in error["message"],
+                "decision",
+            )
+        else:
+            require(phase != "write", "write")
+            preview = json.loads(output)
+            require(
+                preview["prompt"][0]["text"] == prompt and preview["delivery"] is None, "preview"
+            )
+            if phase == "read":
+                choice = (self.work / "choice.txt").read_text()
+                require(preview["evaluation"]["decision"]["choice"] == choice, "decision")
+            else:
+                require(preview["commandLine"]["args"] == [*mini, "--prompt=<prompt>"], "preview")
         if phase in ("read", "write"):
             expected = [
                 "run",
@@ -431,14 +664,9 @@ return {{contract=1,version="trial",kinds={{
                 "--agent",
                 "reader",
             ]
-            choice = (self.work / "choice.txt").read_text() if phase == "read" else "denied"
-            require(preview["evaluation"]["decision"]["choice"] == choice, "decision")
             require(not (self.work / "denied.txt").exists(), "write")
         else:
-            expected = ["mini", "--standalone", "--model", selector, "--prompt=" + prompt]
-            require(
-                preview["commandLine"]["args"] == [*expected[:-1], "--prompt=<prompt>"], "preview"
-            )
+            expected = [*mini, "--prompt=" + prompt]
             print("Enter SECOND in Mini, check its reply, then exit Mini normally.", flush=True)
             exited = self.root / "exited"
             exited.unlink(missing_ok=True)
@@ -451,12 +679,22 @@ def raise_os_error(error: OSError) -> None:
     raise error
 
 
-def conduct(box: Sandbox, model: str, effort: str, read: Reader, report: dict[str, object]) -> None:
+def conduct(
+    box: Sandbox,
+    model: str,
+    effort: str,
+    read: Reader,
+    report: dict[str, object],
+    *,
+    aggregate: bool,
+    scope: str,
+) -> None:
     service = model.split("/")[0]
     box.verify_paths()
     version = box.invoke(box.oc, "--version", failure="version").strip()
     require(version == "opencode v" + PINS["opencode"], "version")
     report["version"] = version
+    report["limitations"] = ["same-job-resume", "in-place-clear"]
     box.configure(model, effort)
     box.trust_control()
     claude = box.claude if service == "claude-agent" else None
@@ -467,43 +705,88 @@ def conduct(box: Sandbox, model: str, effort: str, read: Reader, report: dict[st
         require(
             box.invoke(claude, "--version", failure="claude").split()[0] == PINS["claude"], "claude"
         )
-        box.wrapper(
-            "claude",
-            f"""
-Path({str(marker)!r}).touch()
-os.execv({str(claude)!r}, [{str(claude)!r}, *sys.argv[1:]])
-""",
+        account = box.claude_account()
+        # Register only the external reference in OpenCode's empty trial database.
+        # This method never signs in to Claude. Disable stdin and pin the method.
+        # https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/plugin/provider/claude-agent/integration.ts#L12-L27
+        box.invoke(
+            box.oc,
+            "auth",
+            "login",
+            "claude-agent",
+            "--method",
+            "claude-login",
+            "--standalone",
+            failure="connection",
         )
+    else:
+        account = ("", "")
+    print("Private home root:", box.root, flush=True)
     try:
-        if claude:
-            # https://code.claude.com/docs/en/cli-reference
-            box.invoke(claude, "auth", "login", "--claudeai", failure="login", interactive=True)
-        else:
-            box.invoke(
-                box.oc, "auth", "login", service, "--standalone", failure="login", interactive=True
-            )
         identity = box.credential(service)
+        require(identity[1] == account, "credential")
+        if claude:
+            box.load_claude_models(model)
+        selector = model + ("#" + effort if effort else "")
+        require(
+            read(
+                f"Check {selector}, credit and fallback settings, private sender trace "
+                "and usage records before the first request. Enter ready or unknown > "
+            ).strip()
+            == "ready",
+            "unproved",
+        )
+        require(box.credential(service) == identity, "credential")
         observations: dict[str, dict[str, object]] = {}
         report["observations"] = observations
         (box.work / "choice.txt").write_text(secrets.choice(["amber", "blue"]))
-        selector = model + ("#" + effort if effort else "")
-        for phase in (*PROMPTS, "delivery"):
+        phases = {
+            "full": (*PROMPTS, "delivery"),
+            "mini-only": ("dash", "slash", "delivery"),
+            "delivery-only": ("delivery",),
+        }[scope]
+        first_mini = "dash" if "dash" in phases else "delivery"
+        for phase in phases:
+            if phase == first_mini and claude and effort:
+                box.set_claude_mini_effort(effort)
+                report["claudeMiniDefaultEffort"] = effort
             marker.unlink(missing_ok=True)
             observations[phase] = {}
+            if phase == "delivery":
+                # Record the condition even when the operator stops before the audit.
+                observations[phase]["firstDelegateWait"] = "session.wait"
             record = box.skill_session(selector) if phase == "delivery" else None
             if record is None:
-                box.exercise(phase, selector)
+                try:
+                    box.exercise(phase, selector)
+                except Failure:
+                    if phase in ("read", "write") and (box.root / "decision-error.json").is_file():
+                        read("Check decision-error.json and trace before cleanup. Press Enter.")
+                    raise
             require(not claude or marker.is_file(), "claude")
             require(box.credential(service) == identity, "credential")
-            observe(read, model, effort, phase, observations[phase])
+            observe(read, model, effort, phase, observations[phase], aggregate=aggregate)
             if record is not None:
-                events = delivery.audit(box.root, box.work, record, model)
+                first_wait = read(
+                    "Parent text at the first wait in the sender trace: none, U+200B or unknown > "
+                ).strip()
+                after_cancel = read(
+                    "Parent text after Cancelling in the sender trace: none, U+200B or unknown > "
+                ).strip()
+                events = delivery.audit(
+                    box.root,
+                    box.work,
+                    record,
+                    model,
+                    first_wait=first_wait,
+                    after_cancel=after_cancel,
+                )
+                observations[phase]["firstWait"] = first_wait
+                observations[phase]["afterCancel"] = after_cancel
                 observations[phase]["events"] = dict(Counter(e["event"] for e in events))
                 delivery.context(read, events)
                 observations[phase]["context"] = "matched"
     finally:
-        if claude:
-            box.invoke(claude, "auth", "logout", failure="logout")
         box.verify_paths()
 
 
@@ -523,12 +806,19 @@ def run(
     try:
         model = env.get("OPENCODE_TRIAL_MODEL", "")
         effort = env.get("OPENCODE_TRIAL_EFFORT", "")
-        approve(env, model, effort)
+        scope = approve(env, model, effort)
+        if scope != "full":
+            report["scope"] = scope
+        aggregate = "OPENCODE_TRIAL_AGGREGATE" in env
+        if aggregate:
+            report["perRequestBilling"] = "unproved"
         report.update(model=model, effort=effort, service=model.split("/")[0])
         require(simulated or (sys.stdin.isatty() and sys.stdout.isatty()), "terminal")
         with tempfile.TemporaryDirectory(prefix="opencode-home-", dir="/tmp") as d:
             box = Sandbox(Path(d).resolve(), ravel, oc, claude)
-            conduct(box, model, effort, read, report)
+            box.use_existing_login(env, model.split("/")[0])
+            conduct(box, model, effort, read, report, aggregate=aggregate, scope=scope)
+        require(not aggregate and scope == "full", "unproved")
         report["outcome"] = "observed"
     except Failure as failure:
         report["outcome"] = str(failure)
@@ -560,5 +850,10 @@ if __name__ == "__main__":
         input,
         simulated=False,
     )
-    print(f"OpenCode trial outcome {json.loads(report.read_text())['outcome']}. Report at {report}")
+    outcome = json.loads(report.read_text())["outcome"]
+    if outcome == "signed-out":
+        print("Claude Code reports no active login. Check your usual Claude Code profile.")
+    elif outcome in {"connection", "status", "credential", "catalog"}:
+        print("Could not verify the selected connection. This does not establish login expiry.")
+    print(f"OpenCode trial outcome {outcome}. Report at {report}")
     sys.exit(code)

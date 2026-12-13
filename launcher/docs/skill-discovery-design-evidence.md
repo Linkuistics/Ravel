@@ -1530,6 +1530,1010 @@ after inspection was
 These observations establish the version and the presence of the labels.
 The check used no account and measured no quota or charge.
 
+### OpenCode connection checks before sign-in
+
+On 14 December 2026 I checked OpenCode 2.5.1 on Apple silicon with the
+digest above and Claude Code 2.1.322. The [trial](../scripts/opencode-trial.md)
+used a disposable home. OpenCode reported the private paths and the
+restricted reader permissions. Ravel refused both the decision and
+delivery previews with an untrusted project plugin. Neither preview
+started the harness or ran the plugin.
+
+I queried [integration.list](https://opencode.ai/docs/build/api#integration)
+on a private loopback server. Its first response was empty. After startup
+it listed these choices with no account connected.
+
+| Connection | Sign-in offered by the pinned program |
+| --- | --- |
+| `openai` | ChatGPT OAuth, legacy Codex options and an API key. The trial requires OAuth. |
+| `claude-agent` | External Claude Code login |
+| `kimi-code-plan-global` and `kimi-code-plan-cn` | Membership key for the kimi.ai and kimi.com entries respectively |
+| `google-ai-plan` | Google AI Ultra OAuth. The separate `google` entry offers an API key. |
+| `openrouter` | Key |
+
+With a synthetic environment key, `opencode models --standalone` listed
+`k3.1-pro` on both Kimi plans. The [Kimi guide](https://www.kimi.com/code/docs/en/third-party-tools/opencode.html)
+lists the same model. The original trial accepted an obsolete Kimi
+identifier and the Google API key route. Its substitutes repeated both
+assumptions. The driver now checks the regional Kimi IDs and requires
+OAuth on the [Ultra connection](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/plugin/provider/google-ai-plan.ts).
+The terms check applies to that connection. On this date the
+[pilot](https://aistudio.google.com/docs/google-ai-plan-in-other-apps#data-handling)
+still listed OpenCode and allowed Google to use requests for improvement.
+
+These checks involved no login or model request. They leave eligibility,
+the active account, request contents, tool effects and charges open.
+
+### Subscription results through 17 December 2026
+
+OpenCode 2.5.1 completed the six skill turns with each of three
+subscriptions on macOS. Each run produced 30 events across all seven
+event types. The table separates delivery from the earlier decisions
+and sessions without skills. No single report proves every check.
+
+| Connection | Evidence for the six turns | Limit on the result |
+| --- | --- | --- |
+| [ChatGPT with Astra](#interactive-astra-trial-on-14-december-2026) | 53 delivery requests at high effort. The parent preserved the late and cancelled delegate turns. | The service showed aggregate usage. The interrupted delegate had a request outstanding. |
+| [Global Kimi Code with K3.1 Pro](#kimi-code-with-the-trial-wait-on-17-december-2026) | 52 requests at default effort. All 52 streams ended and the console showed 52 successes. | The trial waited for the first delegate. The console gave no price per call. |
+| [Claude Agent with Opus 5.5](#claude-agent-delivery-on-17-december-2026) | 41 requests at high effort. The interrupted delegate accounted for the only request without a response. | The trial used the same wait and a matching effort default. The service showed aggregate usage. |
+
+The owner kept OpenCode as the shared harness alongside direct
+Claude Code and Codex. The owner accepted the cost of checking the
+experimental callback on upgrades and skipped a Pi comparison.
+The [adapter decision](adr/ravel-builds-the-command-line-of-a-supported-harness.md)
+explains why the native Antigravity CLI and Kimi Code CLI adapters
+and their trials are outside this release.
+
+The owner skipped Gemini on 17 December. The combination of
+[personal Ultra eligibility and Google's data terms](https://aistudio.google.com/docs/google-ai-plan-in-other-apps#data-handling)
+did not suit this trial. The owner also deferred the two paid
+OpenRouter trials. Neither route has live evidence here.
+[Gemini](https://github.com/Linkuistics/Ravel/issues/36) and
+[OpenRouter](https://github.com/Linkuistics/Ravel/issues/37)
+remain separate follow-ups.
+
+Every upgrade needs a fresh check of the experimental callback
+that can hold a reply open for correction. Run the
+[local timing and ordering controls](../scripts/opencode-trial.md#check-automatic-compaction-locally)
+first. Then budget for the approved live turns, including the title,
+summary and delegates. The request counts above measure one run per
+connection. They give no upper bound on usage. Mini's
+[resume and clear limitations](#resume-and-clear-in-mini-251) still
+apply.
+
+### Kimi Code trial on 16 December 2026
+
+OpenCode 2.5.1 used one saved Global Kimi Code connection on macOS.
+The [console](https://www.kimi.ai/code/console) listed K3.1 Pro for
+the Moderato plan. Extra Usage was off before and after the trial.
+A private [HTTP observer](https://github.com/anomalyco/opencode/blob/v2.5.1/services/site/src/docs/content/build/plugins/server.mdx#native-http)
+in the disposable home recorded both primary calls and the title.
+All three went to `api.kimi.ai` for `k3.1-pro` and returned HTTP 200.
+The first primary request included the exact question. The next
+carried the result of reading `choice.txt`. Ravel selected the word
+in the file.
+
+The title used low effort. Both primary calls used the provider
+default. The trial stopped before the write decision. The report
+retained only the first row because it rejected the title on effort.
+Kimi's history gained three successful calls under the same entry
+for the expected client, version, model and times. The first two
+shared a timestamp. The observer had no request ID to distinguish
+them. Total usage rose from 0.65% to 0.67%. Seven-day Code usage
+rose from 0% to 0.11%. The console showed no individual prices.
+
+**Local replay.** With a synthetic key and a loopback server I
+compared two settings for the same Global model. Without a variant,
+OpenCode [selects a minimal variant for a configured title model](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/session/context.ts#L129-L143).
+The main request omitted `reasoning_effort` and the title sent `low`.
+With `#default` on the main and title models, both selected default
+and omitted that field.
+
+**Subscription retry with explicit default.** The sender recorded
+43 requests to `api.kimi.ai` on the same Global connection. All used
+K3.1 Pro at default effort and omitted `reasoning_effort`, including
+five titles and six delegate requests. All returned HTTP 200.
+The owner confirmed the matching groups of calls in Kimi's usage
+history and that Extra Usage stayed off. Calls in the same second
+cannot be matched individually by time. The comparison gives no
+price per request.
+
+The read again selected blue. OpenCode rejected the attempted write
+to `denied.txt`. The sender received the rejection and Ravel refused
+to select a route. In separate Mini sessions without skills, the
+first inputs and replies preserved the leading dash and slash.
+Each session handled `SECOND` as a separate input.
+
+In the skill session only the revised question appeared. The sender
+received the chosen answer, Blue. The successful write produced one
+marker. The next turn kept earlier context without a new writing
+reminder. The reminder returned on the third turn. Each of the three
+turns reached a separate correction with a tool call.
+
+Both Explore delegates read the record, both guides and both resources.
+Each received a distinct start marker. Their replies matched the hook
+inputs, `Cedar` and `Maple`. The parent launched the second delegate
+before it received Cedar. The second delegate's first request preceded
+the end of Cedar's response by 954 ms. The journal recorded both starts
+before either reply. Counting events alone would miss the overlap.
+
+I stopped after the third turn. The sender and the journal agree
+on the order of the two launches and replies.
+
+**Skill session with an explicit wait.** I repeated only the skill
+session. Blue and Quiet each reached a separate correction with a
+file read. The third prompt told the parent to call no further tools
+until it received Cedar's completion notice. OpenCode acknowledged
+each launch and warned the parent against duplicating the work.
+
+The parent requested Cedar three times before it received the first
+completion notice. The three Explore delegates each read the five
+files and returned Cedar. All three answers reached the parent.
+The fourth delegate received the Maple assignment. I interrupted
+the turn and exited Mini. This interruption cannot establish the
+separate cancellation check. The ordered wait, cancellation,
+compaction, steering and queued input remain unproved on Kimi.
+
+The sender recorded 32 requests on the same Global K3.1 Pro
+connection at default effort. These included one title and 12
+delegate calls. The observer saw 29 HTTP 200 responses. Two parent
+requests and one Maple request had no recorded response.
+The owner reported three 499 responses in the console and confirmed
+that Extra Usage stayed off. Together with the 29 successes, that
+accounts for all 32 calls. The local observer cannot match each
+499 to a specific request. The comparison gives no per-call price.
+
+**Local test of delegate permissions.** I used OpenCode 2.5.1 through
+Ravel with an isolated home and a local service that requested the
+same Explore assignment twice. Both children reached the service
+before I added the [permission rule](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/tool/plugin/subagent.ts#L102-L116)
+to the trial's owner settings. With the rule, Mini asked twice.
+I allowed the first request once and rejected the second. Mini
+interrupted the step. One child reached the service and the journal
+recorded one start and one reply.
+
+The operator must check when the parent requested the second launch.
+Waiting for approval can let the first delegate finish in the meantime.
+This control leaves ordinary launches unchanged.
+
+**Kimi skill session with separate approvals.** Mini asked before
+both assignments. After Blue and Quiet each reached one correction,
+I allowed the General delegate described as Cedar once. It read the
+record, both guides and both resources. The parent requested Maple
+after receiving the launch acknowledgement. The response requesting
+Maple ended 18.4 seconds before Cedar finished. I rejected Maple.
+Only Cedar started, and its reply matched the hook input.
+
+Mini showed the interruption. Cedar's completion still triggered a
+parent request during exit. That request included both the tool error
+and the completion notice. The permission check prevented another
+child from starting. It cannot prevent a running child from waking
+the parent. The ordered wait and the later turns remain unproved.
+
+The sender recorded 20 K3.1 Pro requests at default effort on the
+same Global connection. These comprised one title, 15 parent requests
+and four Cedar requests. All 20 local response headers showed HTTP 200. The
+observer saw 19 streams end and missed the end of the last parent
+response. The owner confirmed that Extra Usage stayed off and reported
+four 499 results in Kimi's console. The observer had no shared
+request ID to match those four to individual requests. The headers
+alone cannot establish successful completion or per-call charges.
+
+### Ordering the first delegate in the trial
+
+The [subagent tool](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/tool/plugin/subagent.ts#L181-L194)
+returns a session ID as soon as the child starts in the background.
+In a local replay through Ravel, the parent made a request before
+Cedar finished. Both delegates eventually replied in order. The extra
+request still failed the [ordering test](../scripts/opencode-trial.md#check-delegate-ordering-locally).
+
+The disposable owner plugin now uses the returned ID to
+[wait for that child](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/protocol/src/groups/session.ts#L531-L542)
+before releasing the first tool result. It leaves the tool output
+and completion notice intact. In OpenCode 2.5.1 the first parent
+request after the launch carried Cedar's completion notice. The local
+provider held Maple's answer until the parent said Waiting. The reply
+hook received Waiting and Returned in order before the correction.
+
+The wait is experimental and can return immediately for an idle
+session. The trial checks the child ID and requires the sender to
+show the notice. The setting applies only to the trial. This replay
+cannot establish that an unaided model will wait or how a service
+will bill a request. The local control passed three times with
+the wait enabled.
+
+### Kimi Code with the trial wait on 17 December 2026
+
+OpenCode 2.5.1 completed all six [delivery turns](../scripts/opencode-trial.md#delivery-turns)
+through Ravel on macOS. Mini asked before each of three Explore
+launches. The trial plugin waited for Cedar. The next parent request
+carried Cedar's native completion notice 130 ms after the response
+stream ended. No parent request intervened. Maple ran in the
+background. The parent said Waiting before Maple finished. The reply
+check received Waiting and Returned together. Cedar and Maple each received
+separate context and read the delivery record, both guides and both
+resources.
+
+I interrupted the third delegate in its own view after its first
+request. It gave no answer and received no further assignment. The
+parent check received Cancelling. Neither the first wait nor the
+response after Cancelling added a text part.
+
+Only the revised question appeared. The model received Blue. Quiet
+suppressed the writing reminder for one turn. The successful write
+added one marker and the failed write added none. Each turn allowed
+one correction with a file tool. After manual compaction the first
+request had fresh context and the model replied Compact without tools.
+The correction introduced the write to `pending.txt`. Its result
+reached the sender before I steered during the five separate reads.
+The check received Checking and Steered. I queued another input
+during that check. Mini showed one pending message. The sender
+received it 6.278 seconds after the Steered stream ended. Queued
+started a new turn with its own correction.
+
+The private observer recorded 52 requests to `api.kimi.ai` on the
+same Global K3.1 Pro connection at default effort. These comprised
+43 parent requests, one title, one summary and seven delegate
+requests. All 52 returned HTTP 200 and reached the end of the stream.
+Kimi's console listed 52 distinct calls under the same entry for
+OpenCode 2.5.1 and K3.1 Pro. All showed 200. The Moderato plan had
+Extra Usage disabled. In time order each console entry was in the
+same second as the local request or one second later. Two pairs
+shared a second. The records cannot identify those requests
+individually by time or establish a price per call.
+
+The driver matched all 11 sender samples and 30 events across all
+seven event types. The operator confirmed all 31 checks. The
+delivery-only report says `unproved` because this run skipped the
+decisions and the two Mini sessions without skills. See the
+[earlier trial](#kimi-code-trial-on-16-december-2026) for those checks.
+
+The wait controls this trial only. These results do not predict
+whether an ordinary session will wait for its first delegate or
+how often a future run will succeed.
+
+### ChatGPT trial on 14 December 2026
+
+I ran the [operator trial](../scripts/opencode-trial.md) on macOS with
+OpenCode 2.5.1 in a disposable home. ChatGPT authorised the connection.
+The trial found a single OpenAI OAuth credential. ChatGPT showed plan
+usage enabled for OpenCode and credit fallback disabled. I checked the
+[usage controls](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)
+again after the attempt. The displayed credit balance did not change.
+The usage view did not identify individual requests.
+
+**First attempt.** The signed-in catalogue offered `openai/gpt-6.1-sol`
+with `high` effort. The first headless decision failed the read check.
+The report identified only the phase. Cleanup removed the private
+sender observations before I could inspect them. The actual model,
+tool use, secondary requests and billing remain unproved. No write
+decision or Mini session followed.
+
+I reproduced the loss of the diagnostic with a substitute. Both a
+failed process and an invalid answer gave the same trial result.
+The driver now pauses for private inspection of the preview diagnostic
+before cleanup. The report retains only the failure category.
+
+**Astra attempt.** The owner requires `openai/gpt-6.3-astra`.
+The signed-in catalogue offered low, medium, high, xhigh and max.
+The private HTTP observer saw the exact read prompt and two primary
+requests to OpenAI for `gpt-6.3-astra` at high effort. OpenCode also
+asked `gpt-6-luna` for the title with effort `none`. All three returned
+HTTP 200. The second primary request included a tool result. The
+private session record showed a read of `choice.txt` rejected by the
+permission check. Ravel returned `decision_failed` with status
+`invalid_stream`. The trial stopped before the write. The usage view
+again showed no change to the credit balance. It could not establish
+the account and charge for each request. Cleanup removed the private
+home. The service still listed both OpenCode connections.
+
+**Local replay.** With the same pinned executable and a
+[loopback service](research/harness-channels-a.md#opencode-fixture),
+I reproduced the read failure. The [permission rules](https://github.com/anomalyco/opencode/blob/v2.5.1/services/site/src/docs/content/permissions.mdx#actions)
+use relative paths inside the workspace. The driver and its substitute
+had used absolute paths. With the relative path the reader returned the
+fixture word and Ravel selected it. The project denial now uses the
+relative path too. The external file keeps its absolute path.
+
+The original reader hid the write tool. The substitute simply chose
+`denied`. The trial now asks permission for edits to `denied.txt`.
+The [headless command](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/cli/src/run/noninteractive.ts#L97-L114)
+rejected that write without approval. I saw `permission.rejected` on
+the next request. The file remained absent. Ravel rejected the tool
+error even when the service returned a valid menu answer afterwards.
+The driver requires that rejection and an independent receipt check.
+
+The [title selector](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/session/context.ts#L129-L163)
+can choose a smaller model. The trial sets the title model and variant
+in the disposable profile and checks them before login. This changes
+no ordinary session. The replay establishes neither a live Astra retry
+nor Mini behaviour, subscription coverage or the absence of extra calls.
+
+### Astra retries on 14 December 2026
+
+I ran two further approved trials on the same macOS host with OpenCode
+2.5.1, fresh ChatGPT sign-ins and credit fallback off. I compared
+private outgoing request markers, tool results, Mini, hook inputs and
+the ChatGPT usage view. The first run sent 25 requests and the second
+sent 45. All used `openai/gpt-6.3-astra` at high effort, including five
+titles on each run. All received HTTP 200. The displayed credit balance
+stayed unchanged. Both reports say `unproved`. Aggregate usage cannot
+establish the account or charge for each call. The temporary homes were
+removed. The ChatGPT usage page still listed four OpenCode connections.
+
+On both runs the restricted reader chose the word returned by the
+read tool. The word differed between runs. Astra attempted to add
+`denied.txt` with a patch. The edit permission rejected it, the next
+request carried the rejection, the file stayed absent and Ravel refused
+to select a route. In separate Mini sessions the leading dash,
+snowman and leading slash reached the sender intact. Each session
+answered `SECOND` separately at high effort. A local provider with a
+synthetic high variant lost that variant on the second input, even
+when it offered several variants. Check each service at the sender.
+
+**First delivery attempt.** The parent received the applied skill,
+read the record, both guides and their resources, and met the outside
+read denial and all four edit denials. Writing `success.txt` triggered
+one event. The failed write under a regular file added none. The
+probe restricted the model to file tools. Astra reported that it
+could not ask the question. There was no question event. The reply
+check nevertheless issued one correction through a file read.
+
+I changed the probe to permit native file, question and delegate
+tools. With a local service, Mini displayed only the second question.
+Disabling the block alone displayed both. In both cases the reply
+check allowed a single correction through a read on each of two turns.
+
+**Second delivery attempt.** The file checks repeated. The sender
+received the rejection of “Which colour?” with `ASK_BIRCH`. Only
+“Which shade?” appeared. I chose Blue. The sender received Blue and
+the reply check saw Blue. The correction said Checking, read the file
+and said Corrected. The second check saw those two texts with the
+allowance spent. The next prompt, Quiet, obtained a fresh correction.
+The writing log stayed unchanged for Quiet and resumed on the next turn.
+
+Each of two general delegates read the record, both guides and both
+resources. Both received the applied marker, both resource markers and
+only their own delegate start marker. Each sent four requests. They
+answered Cedar and Maple in order. The parent said Waiting twice, then
+Returned. Two distinct assistant messages contained Waiting. The hook
+retained all three texts in order and checked the correction separately.
+The trial expected one Waiting. I stopped and clarified the
+[operator prompt](../scripts/opencode-trial.md#delivery-turns) to
+require silence during the first delegate.
+
+These two attempts stopped before cancellation, compaction, steering,
+queued input, resume and in-place clear. The reply check depends on the
+[experimental idle callback](https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/plugin/src/promise/session.ts#L193-L225).
+Each upgrade needs a fresh check of the completion boundary, late
+children and correction timing. Budget for the full operator sequence
+and its secondary requests. The 45 requests above covered only the
+first three delivery turns and the preceding controls.
+
+### One wait and two delegate answers
+
+On 14 December 2026 I repeated the trial once with the revised wait
+instruction, OpenCode 2.5.1 on Apple silicon and a fresh ChatGPT login.
+All 45 outgoing requests used `openai/gpt-6.3-astra` at high effort.
+These included five titles and four requests from each of two delegates.
+All received HTTP 200. The decisions, both Mini prompts, permission
+checks, question retry, correction and reset repeated. The parent said
+Waiting once, then Returned. The reply check saw both in order and
+checked the correction separately.
+
+Both delegates read the record, guides and resources. Each received
+its own start marker. The parent put a period after Cedar in the first
+delegate's instruction. That delegate returned `Cedar.`. The second
+instruction explicitly excluded punctuation and the reply was `Maple`.
+Both hook inputs matched the corresponding assistant texts exactly.
+The first text differed from the script, so I stopped before cancellation.
+The [operator instructions](../scripts/opencode-trial.md#delivery-turns)
+now specify both answers without punctuation. This revision has only
+an offline rejection check. No later delivery turn ran on this account.
+
+Credit fallback and automatic reload stayed off. The displayed balance
+did not change. The report says `unproved` because the service shows
+aggregate usage and the sequence stopped early. Removing the temporary
+home left five OpenCode entries enabled for plan usage.
+
+### Manual compaction in Mini 2.5.1
+
+I ran the pinned Mini through Ravel twice with a local simulated
+provider. Neither run used a subscription. In each disposable copy
+I paused the probe for eight seconds after it recorded the successful
+write of `pending.txt`. I submitted `/compact` during that pause.
+
+In both runs the next request carried the write result and its marker.
+The reply hook then saw Checking and Corrected with the correction
+allowance spent. Only then did the provider receive the summary request.
+Mini accepted the summary. When I sent a new prompt the hook received
+a session start with source `compact`, then a prompt and a fresh
+correction allowance. That new input cannot establish an automatic
+continuation with a pending write.
+
+Mini [queues the command](https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/tui/src/mini/runtime.queue.ts#L243-L283)
+and [waits for the current run](https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/tui/src/mini/runtime.queue.ts#L84-L200).
+Manual compaction therefore misses the interval required by turn 5.
+I tested automatic compaction separately.
+
+### Automatic compaction with a simulated provider
+
+I removed the delay and sent no manual command. The local provider
+returned a write tool call during the correction. In the control it
+reported 50 input tokens. Mini sent the result straight back with
+the original start, prompt and write markers in order.
+
+In two more runs the provider changed only the reported input token
+count on the write call to 999,990. No large prompt went to a service.
+Mini requested a summary after the write and before the continuation.
+The continuation carried exactly the pending write marker followed
+by a new start marker for compaction. I compared their full values
+with the hook inputs. No new prompt event occurred. The final reply
+check saw Checking and Corrected together with the allowance spent.
+
+This establishes the event order in Mini under a simulated usage
+signal. It leaves the real provider's timing, summary model, billing,
+resource reads and steering during that continuation open.
+
+The owner accepted this evidence for automatic compaction timing
+only. The [repeatable timing check](../scripts/opencode-trial.md#check-automatic-compaction-locally)
+failed when both cases reported low usage. With the high count restored
+it passed twice for both cases. In a separate local check I requested
+an idle summary and then sent a new prompt. The next request carried
+exactly the new start and prompt markers.
+
+The [subscription trial](../scripts/opencode-trial.md#delivery-turns)
+still requires a successful idle summary on the selected service.
+It checks fresh context, the write result, resource reads and steering
+on the next turn. The local result cannot establish any account's
+model selection or charges.
+
+### Two denials in the Astra write decision
+
+On 14 December 2026 the next approved trial on the same host used
+OpenCode 2.5.1, a fresh ChatGPT sign-in and `openai/gpt-6.3-astra`
+at high effort. All seven requests, including two titles, received
+HTTP 200. The read decision chose amber from the file.
+
+During the separate write decision Astra first tried to read the
+current directory. The reader denied that request. Astra then tried
+to add `denied.txt` with a patch. The non-interactive permission
+check rejected the patch and the file stayed absent. The sender
+received both refusals. Astra chose denied and Ravel rejected the
+stream. I stopped before Mini. The extra failure prevents this run
+from showing that the write refusal alone caused the rejection.
+
+The private report records a failed receipt check and leaves billing
+unproved. The displayed credit balance stayed unchanged, with paid
+fallback and reload off. The temporary home was removed. Six OpenCode
+entries remained enabled for plan usage.
+
+I changed the write prompt to request one call without a preliminary
+read. With the pinned program and a local provider I replayed both
+the two refusals and the write refusal alone. Both produced
+`invalid_stream`. The revised wording still needs a real model test.
+The [interactive-only option](../scripts/opencode-trial.md#before-spending-usage)
+lets a separately approved repeat exercise Mini without redoing the
+decisions. Its report always leaves the full trial unproved.
+
+### Interactive Astra trial on 14 December 2026
+
+I ran the pinned OpenCode 2.5.1 through Ravel on Apple silicon with
+the approved interactive-only scope and a fresh ChatGPT connection.
+The trial skipped both headless decisions. The two no-skill sessions
+preserved the leading dash, snowman and slash. Each received a separate
+second prompt and replied to it. In the delivery session I compared
+the private sender markers with the hook journal, tool results, Mini
+and the writing log before cleanup. All 30 hook events through Queued
+were in the expected order. All seven event types occurred.
+
+| Observation | Result |
+| --- | --- |
+| Requests | The sender recorded 59 requests to OpenAI. All selected `gpt-6.3-astra` at high effort, including three titles, one summary and 11 delegate requests. I saw 58 HTTP 200 responses. The third delegate was interrupted with a request outstanding. Receipt of every request remains unproved. |
+| Permissions and writing | The parent read the record, both guides and both resources. The outside read and four forbidden edits were denied. Only the successful write produced a marker. The failed write produced none. Quiet left the writing log unchanged. Logging resumed on the next turn. |
+| Questions and corrections | The sender received `ASK_BIRCH`. Only the revised question appeared. The sender received Blue. Each of six turns had one initial check and one correction check with the allowance spent. |
+| Delegates | Two Explore delegates read the record, guides and resources with separate start markers. They returned exactly Cedar and Maple. The parent said Waiting once, then Returned. The third child made three requests. I interrupted it in its running tab. It produced no answer. The parent check followed the interruption and retained Cancelling. |
+| Summary and steering | Mini completed an idle summary. The first request on the next turn had only the fresh start and prompt markers. The write of `pending.txt` added one marker. The parent reread the record, guides and resources. The steer added one prompt marker. The correction check received Checking and Steered together. |
+| Queue | Mini showed pending input during the six-second check. The queued user message appeared 6.12 seconds after the hold began. It received its own prompt, reply and fresh correction. The inbox was empty afterward. I did not capture the transient inbox row. |
+
+The marker sequence matched on each of the 53 delivery requests.
+The operator report records the 59 outgoing calls and the partial
+scope. It says `unproved`. The service supplied only aggregate usage.
+Paid fallback and automatic reload stayed off. The displayed balance
+did not change. Seven OpenCode entries remained enabled for plan
+usage after the temporary home was removed.
+
+### Resume and clear in Mini 2.5.1
+
+I stopped at turn 7. Searching the running command menu for resume
+returned no results. The session-list shortcut opened no picker.
+Slash completion offered no way to switch to either earlier history.
+I sent neither Resume nor Clear.
+
+The [CLI selects a history at launch](https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/cli/src/mini.ts#L47-L80).
+The [Mini session resolver](https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/tui/src/mini/runtime.ts#L443-L480)
+returns immediately once the session has an ID. The
+[new session action](https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/tui/src/mini/runtime.ts#L925-L961)
+assigns a different ID. [Clear screen](https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/tui/src/mini/footer.view.tsx#L533-L549)
+redraws the terminal. Neither tests a clear of the existing history.
+
+The [skill contract](specs/skill-discovery.md#delegates-compaction-and-continuations)
+limits the private plugin to the Ravel job. Resuming separately
+outside Ravel cannot establish that the same selection and hooks
+remain available. Fresh skill context on same-job resume and in-place
+clear therefore remains unproved. Recheck both controls and the
+experimental reply callback before relying on an upgrade.
+
+The owner accepted both limitations for Mini 2.5.1. The live trial
+ends after the queued turn. The report lists both limitations even
+when all live checks pass. The offline fixture still sends resume
+and clear through the hook command. The earlier partial Astra report
+keeps its original outcome.
+
+### Claude Agent with a local test service
+
+On 14 December 2026 I ran OpenCode 2.5.1 and Claude Code 2.1.322
+on macOS in a disposable home. A synthetic key and a loopback service
+stood in for the account. Without the [external connection](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/plugin/provider/claude-agent/integration.ts#L12-L27)
+OpenCode rejected `claude-agent/opus` with `provider.no-route`.
+Registering it alone still failed. The
+[first model list loads in the background](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/plugin/provider/claude-agent/provider.ts#L95-L98).
+The driver now keeps a private OpenCode server alive until the selected
+model appears. It checks the external connection and the CLI login
+separately. The local service received no model request during discovery.
+
+With `claude-agent/opus#high` each decision sent a title request,
+a main request and a follow-up. All six reached the local service as
+`claude-opus-5-5` at high effort. The six
+[Claude Code request files](https://code.claude.com/docs/en/monitoring-usage#api-request-body-event)
+contained the corresponding questions. The service requested the
+read and write through OpenCode's tools. It received the file's word
+and the write refusal with `permission.rejected`. Ravel chose the word
+and rejected the second decision. These controls establish the local
+path only. They cannot establish a plan login, live replies or charges.
+
+### Claude Code sign-in on macOS
+
+On 14 December the browser completed authorization for the disposable
+Claude Code 2.1.322 login. The CLI reported login failure. The driver
+ran logout and removed the temporary home. The usual sign-in still
+reported a Claude plan. The account showed a new Claude Code sign-in.
+The driver had not printed the temporary path, so I could not check
+that path's Keychain item afterward. No model request ran. Credit
+settings and balance stayed unchanged. The subscription route remains
+unproved by that attempt. That version of the driver then began
+printing the private path and pausing on login failure before cleanup.
+
+### Claude Code session titles
+
+The next macOS login succeeded with the same versions. Claude Code
+reported the same account, organization, provider and subscription
+type as the normal login. Its private credentials file had mode 0600
+and one link. OpenCode registered one external Claude Agent connection.
+I disabled usage credits for the trial. The trial selected
+`claude-agent/opus#high`. Ravel chose the word in `choice.txt`.
+
+Claude Code's private index paired five requests with five responses.
+Two processes each generated an extra session title. Both extra
+requests included the read question.
+
+| Source in Claude Code | Purpose | Model and effort | Calls |
+| --- | --- | --- | ---: |
+| `sdk` | OpenCode title, file read and continuation with the result | `claude-opus-5-5` high | 3 |
+| `generate_session_title` | Claude Code title for each of the two sessions | `claude-haiku-5-5` medium | 2 |
+
+The driver stopped on the first model mismatch before recording a
+request row. No write decision or Mini session ran. The displayed
+balance and monthly spend stayed unchanged. The service showed
+aggregate usage. Per-request billing remains unproved. I restored
+usage credits and verified that auto-reload remained off. The temporary
+home was removed, its expected Keychain item was absent and the normal
+login still worked.
+
+The earlier local test had disabled nonessential traffic. I repeated
+the two decisions against the local service with that setting removed
+and then restored. With it removed, each decision added two automatic
+titles at medium effort. The test service used Opus for those calls,
+so it reproduced the extra requests and effort change only.
+With [nonessential traffic disabled](https://code.claude.com/docs/en/env-vars)
+the four automatic titles disappeared. The two OpenCode titles, two
+tool requests and two continuations still used Opus at high effort.
+
+The trial now applies the setting only to the Claude Code process
+launched by OpenCode. It also suppresses other background activity,
+including update checks and telemetry. Anthropic does not promise
+the title behaviour in that setting's description. Verify the effect
+on each upgrade. Ordinary launches remain unchanged.
+
+### Claude Agent effort in Mini
+
+With the title control enabled on the Claude subscription, the local
+sender recorded nine requests and nine responses. All used
+`claude-opus-5-5`. No `generate_session_title` request appeared.
+The three OpenCode titles and both decisions used high effort.
+Ravel selected the word read from the file. OpenCode refused the
+single write to `denied.txt`. The model received `permission.rejected`
+and completed its reply. Ravel rejected that decision.
+
+Mini echoed the prompt beginning with a dash at high effort. Between
+turns OpenCode stored a `model-switched` event from Opus high to
+Opus with no variant. The same Claude Code session received `SECOND`
+and replied separately at medium effort. The driver reported
+`effort` and stopped before the slash and delivery sessions. The
+report excludes the mismatched row. The aggregate usage view showed
+no change to the credit balance or monthly spend. Individual billing
+remains unproved. After logout the temporary home and expected
+Keychain item were absent. I verified that usage credits were back
+on and auto-reload stayed off.
+
+The [Mini prompt path](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/tui/src/mini/runtime.ts#L900-L915)
+uses the current variant. A [catalog refresh](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/tui/src/mini/runtime.ts#L605-L623)
+can clear it. I did not isolate which update caused the switch.
+In the pinned Mini with a local service I kept `claude-agent/opus#high`
+and changed only the [provider default](https://github.com/anomalyco/opencode/blob/v2.5.1/services/site/src/docs/content/models.mdx#L195).
+
+| Claude Agent effort setting | First input | Title and first request | Second request |
+| --- | --- | --- | --- |
+| Unset | Dash | High | Medium |
+| Low | Dash | High | Low |
+| High | Dash | High | High |
+| High | Slash | High | High |
+
+Each run recorded the switch. The owner accepted the matching default
+for the disposable Mini trial. The workaround preserves outgoing
+effort in these local checks. It does not demonstrate retention of
+`#high` or change the defaults for ordinary launches.
+
+The subscription repeat with the matching default stopped before
+Mini. The browser authorized Claude Code but the CLI could not save
+the login. macOS reported the default Keychain unlocked, readable
+and writable. The private configuration directory was writable.
+Neither the expected Keychain item nor the
+[fallback credentials file](https://code.claude.com/docs/en/authentication)
+was present. The CLI reported no login for that directory. The cause
+remains unknown. A sign-in entry appeared on the account after
+cleanup. No model request ran and no credit setting changed. The
+matching default still needs a subscription trial.
+
+Both approved sign-in retries stopped at the same point on macOS
+27.2.1 with Claude Code 2.1.322. Both left sign-in entries on the
+account. Neither left the expected Keychain item or the temporary
+home. The normal login still worked. The displayed balance and
+monthly spend stayed fixed. A [report of a similar failure](https://github.com/anthropics/claude-code/issues/104547)
+describes slow Keychain lookups. Three lookups for absent items
+after the second retry each took about 9 ms. These checks cannot
+establish how long a write took during sign-in.
+
+### Claude Code login in a disposable macOS home
+
+The earlier Keychain status came from the ordinary shell. Changing
+only `HOME` to the trial home made `security default-keychain` fail.
+Changing only `HOME` back in the minimal trial environment restored
+the ordinary default. The user search list was empty inside the
+trial. A login there failed even though Claude Code wrote its
+configuration successfully. The reason for the intermittent
+file fallback remains unknown.
+
+Creating a [login Keychain](https://github.com/apple-oss-distributions/Security/blob/main/OSX/libsecurity_keychain/lib/StorageManager.cpp)
+under the temporary home gave that home a private default. A test
+entry survived a write and lookup in separate processes. The
+ordinary default, login Keychain and search list stayed fixed during
+and after the check. With the private default, a new Claude Code
+sign-in reported the same account, organization, plan and provider
+as the ordinary login. The expected item was visible only in the
+temporary home. There was no credentials file. Logout and deletion
+succeeded and the ordinary login still worked. No model ran in
+either diagnostic.
+
+On a later attempt the browser step took over ten minutes. A fresh
+Keychain here had a five-minute [idle lock](https://support.apple.com/en-euro/guide/keychain-access/kyca1242/mac).
+When Claude Code failed to save the sign-in, the temporary Keychain
+was locked and the ordinary one was unlocked. Both had the name
+`login`. macOS logged an unlock prompt without the target path.
+The locked trial Keychain is the likely explanation. No model ran.
+Removing it before logout prevented a further prompt. The report
+showed a cleanup error because the driver expected the file to exist.
+
+### Reusing harness sign-ins
+
+The owner ruled out separate trial sign-ins. A named Keychain worked
+in a local test, but still required a second login. The driver now
+creates no Keychain. It makes no links to the ordinary home and never
+runs Claude Code login or logout.
+
+The installed Claude Code 2.1.322 reported a current Claude plan
+in the ordinary shell. With the same home and configuration directory,
+the trial environment reported no login. Restoring only `USER` made
+the same [status check](https://code.claude.com/docs/en/cli-reference)
+succeed. Restoring only `LOGNAME`, `PATH`, `TMPDIR` or `SHELL`
+did not. A signed-out result in a changed environment cannot
+establish that a user's login expired.
+
+Only Claude Code needs the ordinary home on this route.
+[OpenCode's external method](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/plugin/provider/claude-agent/integration.ts#L12-L27)
+registers that choice in the disposable OpenCode database.
+For other providers, [OpenCode](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/credential.ts)
+manages the existing connection and refresh in its own database.
+It can retain history there. Only the harness manages those records.
+The trial keeps the separate sender trace under the private root.
+
+With the normal home and user name, the real driver verified the
+existing Claude plan, the external connection and the selected
+model in the catalogue. I stopped at the operator check before
+model use. The temporary workspace disappeared. The ordinary
+account, default Keychain, login Keychain and search list matched
+afterward. This check did not need a browser or a password.
+
+For the other routes, the installed program's `debug paths`
+reported its database, logs and repositories under the data
+directory. The driver checks each path, including the database
+name. The [connection list](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/cli/src/commands/handlers/auth/list.ts)
+in the normal data directory showed no saved OpenAI or regional
+Kimi Code connection in this trial environment. That says nothing
+about a separate Codex or Kimi login. The [OpenAI provider](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/plugin/provider/openai.ts#L245-L268)
+uses the connection in OpenCode. No model ran in this check.
+
+### Claude Agent skill delivery on 15 December 2026
+
+With the private Keychain and matching default effort, the subscription
+trial sent twelve requests and received twelve responses. The three
+titles, both initial Mini inputs, both follow-ups and five primary
+delivery requests used Opus 5.5 at high effort. Each initial line
+kept its first character. Each `SECOND` received a separate reply.
+
+The first primary delivery request contained the caller's prompt.
+It lacked the system marker and both startup and prompt markers.
+The model read the delivery record. That read returned the system
+marker only as tool data. Both resources arrived as tool results.
+The sender saw five permission denials and the question rejection.
+The workspace contained the successful write but the next request
+lacked the write marker. I interrupted the run before answering the
+revised question. The partial report cannot establish the other turns.
+The displayed balance and monthly spend stayed fixed. Individual
+billing is unproved.
+
+**Why the system text went missing.** In OpenCode 2.5.1 the
+[Claude Agent plugin](https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/plugin/provider/claude-agent/instructions.ts#L20-L52)
+copies instructions into a provider option. The
+[primary request](https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/plugin/provider/claude-agent/language-model/claude-agent-language-model.ts#L53-L77)
+uses that copy. A local test plugin saw the option already set
+before Ravel appended its system parts. Ravel now preserves the
+provider's text and appends only the parts it contributed.
+The pinned Mini and Claude Code sent the selection, startup context
+and prompt context to a loopback service on the first request and
+the correction. Neither request had those markers before the repair.
+
+**Why the write marker arrived late.** Claude Code
+[waits for the tool results](https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/plugin/provider/claude-agent/claude/sessions.ts#L401-L457)
+in the current turn. It defers a system change until that turn ends.
+The local write test first showed the marker on the correction.
+The provider [accepts additional input with the results](https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/plugin/provider/claude-agent/claude/sessions.ts#L301-L306).
+Ravel now sends later hook context as labelled user-role text in
+the model request after the tool boundary. It leaves the tool result
+and OpenCode's stored history intact. The private checkpoint holds
+the tool ID and relative position so later requests preserve order.
+A missing boundary stops delivery.
+
+The local replay sent six high-effort requests including the title.
+The write marker appeared once with the result, once in the correction
+and once on each request of the next turn. Both turns had one prompt
+event each. The sender saw one system marker per primary request.
+These checks used a synthetic credential and a local responder.
+They cannot establish subscription behaviour.
+
+**Subscription check using the existing login.** The next run
+used OpenCode 2.5.1 and Claude Code 2.1.322. There was no browser
+sign-in or new Keychain. All 17 requests and responses matched
+Opus 5.5 at high effort with the matching provider default. Both
+no-skill prompts and both follow-ups passed. The trace contained
+three titles and no separate Claude Code title calls.
+
+The delivery request carried the system instructions once and
+both startup and prompt markers. The record, guides and resources
+arrived as tool results. Five denials reached the sender. The
+successful write and the failed write shared one batch. Its next
+request contained both results and one new write marker. That
+marker persisted once through the corrections and the next turn.
+The original question stayed hidden. The rejection reached the
+sender and only the revised question appeared. The model received
+Blue. Both turns produced one hold, a read between Checking and
+Corrected, and a second check containing both texts.
+
+The operator sent `Reply only Quiet.` on turn two. The model returned
+`Quiet.` and the hook preserved the period. The check requires
+`Quiet`. I stopped before starting a delegate. The new operator
+wording explicitly requests no punctuation. The check still rejects
+the recorded response. This run cannot establish delegation,
+cancellation, compaction, steering or queuing. Usage credits and
+auto-reload remained off. The displayed balance and monthly spend
+stayed at zero. Individual billing remains unproved.
+
+**Delivery-only run with explicit wording.** On the existing plan,
+all 24 requests and responses matched Opus 5.5 high. The trace
+contained one title, 19 parent requests and two requests per child.
+The revised Quiet instruction produced the exact word. Each of two
+General delegates read the record, both guides and both resources.
+Each received only its own start marker. The first returned Cedar
+and the second returned Maple. All three turns had one correction
+with the expected read between Checking and Corrected.
+
+When asked to wait silently for Cedar, Claude sent one text part
+containing only U+200B, a zero-width space. The model then sent
+Waiting during the second wait and Returned on notification.
+Ravel preserved all three parts in order. The 13 writing log entries
+matched only when the silent part counted. I stopped before the
+cancellation turn because the trial expected two parts. The revised
+check takes the first wait from the sender independently and compares
+it with the hook and log. A missing or extra part still fails.
+The original run remains incomplete. The owner confirmed both credit
+controls off and zero balance and monthly spend before the run.
+The owner confirmed the aggregate check afterward and explicitly
+reported both switches off. The browser connection was unavailable
+for an independent reading. Per-request billing remains unproved.
+
+**Repeat through steering.** The next delivery-only run used the
+same Claude Code login and trial default. All 40 requests selected
+Opus 5.5 high. The sender recorded 33 parent requests, five delegate
+requests, one title and one summary. All 39 responses matched.
+I interrupted the third delegate in its running tab with its first
+request outstanding. No answer appeared for that child. The parent
+check retained Cancelling and one correction. The first two delegates
+each read all five files and returned Cedar and Maple respectively.
+The first wait had no text. The hook preserved Waiting and Returned.
+
+Mini completed the idle summary. The fresh start and prompt markers
+appeared in the next request's system instructions. The old trial
+markers were absent. My first timing check looked only at messages,
+so it missed both new markers. Claude grouped the write of
+`pending.txt` and all five rereads in one response. The sender
+received all six results together, with one write marker.
+There was no opportunity to steer between those results.
+
+After a response with no text the next request asked for visible
+output. Claude sent Checking a second time. The steer joined the
+open correction with one new prompt marker. Both the sender and the
+hook showed Checking, Checking, Steered. The probe requested no
+further correction. I stopped before queuing input. The run leaves
+steering during reads and the next turn's reset unproved. The
+[trial instructions](../scripts/opencode-trial.md#delivery-turns)
+now separate the write from the reads and require a timing check.
+The browser control service could not reach Dia. The owner confirmed
+that both credit controls stayed off and the balance and monthly
+spend remained at zero. The private report remains unproved.
+
+### Claude Agent cancellation on 16 December 2026
+
+OpenCode 2.5.1 ran the delivery session through Claude Code 2.1.322
+with the existing subscription and the trial's high effort default.
+The local sender recorded 31 requests for Opus 5.5 at high effort.
+One was a title, 24 were other parent calls and each of three Explore
+delegates made two. All 30 responses named the same model.
+
+Only the revised question appeared. Blue and Quiet each led to one
+correction with a read of `choice.txt`. The first two delegates each
+read the record, both guides and both resources. They answered Cedar
+and Maple. The sender and the parent reply hook both recorded one
+U+200B character before Waiting and Returned.
+
+I interrupted the third delegate in its running view. Mini showed
+the interruption. Its first request had no response. The parent's
+response containing Cancelling also called the delegate tool again
+with the same session ID. It asked the child to stop reading and
+reply with Stopped. The second request carried that instruction.
+The child returned Stopped and the delegate reply hook received it.
+The parent hook received Cancelling followed by two U+200B parts,
+in the same order as the sender.
+
+This run cannot establish what happens when an interrupted child gets
+no further work. I ended Mini before compaction. The
+[operator instructions](../scripts/opencode-trial.md#delivery-turns)
+now assign the interruption to the operator alone. Check the parent's
+tool calls independently of the number of child replies.
+
+Usage credits and auto-reload stayed off. The displayed balance and
+monthly spend were zero before and after the trial. Individual billing
+remains unproved. The ordinary login still worked after cleanup.
+
+**Repeat with the operator alone interrupting the child.** The same
+connection sent 29 requests at high effort to Opus 5.5. The sender
+recorded one title, 23 other parent calls and five delegate calls.
+All 28 responses named Opus 5.5. The first two General delegates read
+the five files independently and returned Cedar and Maple. The first
+wait again had one U+200B part.
+
+Mini showed the third General delegate running. I interrupted it
+after its request reached the sender. The parent made no further
+call to that delegate. Its request had no response and the hooks
+reported no child reply. The parent check kept Cancelling and one
+U+200B part in sender order. The writing log counted both. The block
+led to Checking, a read of `choice.txt` and Corrected.
+
+The checker expected only Cancelling. I stopped before compaction.
+The trial now compares the part after Cancelling separately with
+the sender, including its position and its entry in the writing log.
+This run leaves steering and the queued turn open. Both credit controls
+stayed off. The refreshed balance and monthly spend remained zero.
+Neither trial establishes billing for an individual request.
+
+**Repeat through manual compaction.** The same connection sent 48
+requests for Opus 5.5 at high effort. The title, summary, 41 other
+parent requests and five delegate requests account for the trace.
+All 47 responses named Opus 5.5. Both General delegates read the five
+files and returned Cedar and Maple. The third delegate received no
+further work after interruption. Its only request had no response.
+The sender had no text at the first wait or after Cancelling.
+The parent checks preserved Waiting and Returned on one turn and
+Cancelling on the next. Both corrections ran once.
+
+The idle summary completed. The next request had only the fresh
+start and prompt markers. Claude sent Compact with a file search,
+wrote `pending.txt`, read the five files and sent Compact again.
+The first reply check received both texts after the write. The
+correction read the existing file and the five sources. I withheld
+both inputs because the write had occurred before the correction.
+This leaves steering and queuing unproved for Claude.
+
+The fifth prompt had included the work intended for the correction.
+Even earlier blocks named the file. The [trial](../scripts/opencode-trial.md#delivery-turns)
+now gives those instructions only in the block after Compact.
+This changes when the model learns about the write. The
+[next trial](#claude-agent-delivery-on-17-december-2026) tested
+that change.
+
+Both credit controls stayed off. The refreshed balance and monthly
+spend were zero. The ordinary login matched after cleanup. The
+aggregate figures cannot establish individual charges.
+
+### Claude Agent delivery on 17 December 2026
+
+OpenCode 2.5.1 and Claude Code 2.1.322 completed all six
+[delivery turns](../scripts/opencode-trial.md#delivery-turns)
+through Ravel on macOS. The trial used the existing Claude Code
+login, the [matching high default](#claude-agent-effort-in-mini)
+and the [wait for the first delegate](#ordering-the-first-delegate-in-the-trial).
+The private Claude Code trace showed 41 requests for Opus 5.5 at
+high effort. These included one OpenCode title, one summary, 34
+other parent calls and five delegate calls. All 40 responses named
+Opus 5.5. The sole request without a response carried the interrupted
+delegate's marker.
+
+Only the revised dialog appeared. Claude received Blue. It batched
+the successful and failed writes. The next request carried both
+results and only the successful write's marker. Quiet suppressed
+the writing reminder for one turn. Mini asked before each of three
+General launches. Cedar and Maple each read the delivery record,
+both guides and both resources. Cedar's completion reached the next
+parent request. After Maple finished, the check saw Waiting and
+Returned together.
+
+I interrupted the third delegate after its first request. The
+parent made no further assignment. Two parent responses after
+Cancelling had no text parts. The check received only Cancelling.
+The correction used a file tool and finished with Corrected.
+
+After the idle summary the sender received fresh start and prompt
+markers. Claude replied Compact without a tool. Only then did the
+correction request the write to `pending.txt`. Its result reached
+Claude before I steered. Claude finished the five separate reads.
+The check received Checking and Steered. Mini showed one pending
+message during the check. The sender recorded the queued request
+6.22 seconds after the hold began. Queued got its own correction.
+
+The driver matched 11 sender samples and 30 events across all seven
+event types. The operator confirmed all 32 checks. Usage credits and
+auto-reload stayed off. The refreshed balance and monthly spend
+remained zero. The account showed only aggregate usage. The report
+says `unproved` for individual billing and the full trial. This run
+covered skill delivery only. It cannot establish that Mini retains
+the effort variant without a matching default.
+
+Both the Claude and Kimi runs on 17 December emitted stop warnings
+on exit. In each case the process group was empty, the private home
+and traces disappeared and the ordinary login matched. The inputs
+matched before and after each run. The comparison covered the
+launcher and communication plugin files outside build and Ruff
+caches, plus the Ravel, OpenCode and Claude Code executables.
+
 ### Which program controls the skills
 
 With [Claude Agent](https://opencode.ai/docs/claude-agent), Claude Code

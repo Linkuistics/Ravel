@@ -221,6 +221,37 @@ async function registerTools(ctx, withAgent, enabled) {
   })
 }
 
+// Claude Code keeps its running turn while OpenCode returns tool results. It
+// defers system changes, but accepts new text alongside the results. Replay
+// that text at the same boundary in the request, never in session history.
+// https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/plugin/provider/claude-agent/claude/sessions.ts#L401-L408
+function deliverContexts(event, contexts) {
+  const { messages, system } = event
+  const claude = event.model.providerID === "claude-agent"
+  const insertions = []
+  const lastTool = claude ? messages.findLastIndex(m => m.role === "tool") : -1
+  for (const context of contexts) {
+    if (context.due && lastTool >= 0 && (context.name === "after-write" || context.name === "prompt")) {
+      const result = messages[lastTool].content.find(p => p.type === "tool-result")
+      if (!result?.id) throw Error("OpenCode cannot identify the Claude Agent tool result")
+      context.anchor = { id: result.id, offset: messages.length - lastTool }
+    }
+    if (claude && context.anchor) {
+      const { id, offset } = context.anchor
+      const index = messages.findLastIndex(m => m.role === "tool" && m.content.some(p => p.id === id))
+      if (index < 0 || index + offset > messages.length)
+        throw Error("OpenCode lost the Claude Agent context boundary")
+      insertions.push({ at: index + offset, text: context.text })
+    } else {
+      system.push({ type: "text", text: context.text })
+    }
+    context.due = false
+  }
+  for (const { at, text } of insertions.reverse()) {
+    messages.splice(at, 0, { role: "user", content: [{ type: "text", text: "Ravel hook context:\n" + text }] })
+  }
+}
+
 export async function registerEvents(ctx, file, checkRecord) {
   const { session, options: { skills } } = ctx
   if (typeof session.context !== "function") throw Error("OpenCode cannot read Ravel event history")
@@ -242,7 +273,7 @@ export async function registerEvents(ctx, file, checkRecord) {
         checkRecord()
         const text = await dispatch(skills, file, { ...base, model: state.model }, name, fields)
         if (name === "reply" || name === "question") return text
-        if (text) state.contexts.push({ text, due: true })
+        if (text) state.contexts.push({ name, text, due: true })
       }
       try {
         return await action({ state, save, run, child: !!base.delegateId, cwd: base.cwd })
@@ -276,10 +307,7 @@ export async function registerEvents(ctx, file, checkRecord) {
   const deliver = event => withAgent(event, async agent => {
     await observe(event, agent)
     const { contexts, turn } = agent.state
-    for (const context of contexts) {
-      event.system.push({ type: "text", text: context.text })
-      context.due = false
-    }
+    deliverContexts(event, contexts)
     if (turn?.reason && !event.messages.some(m => m.content?.some?.(part => part.text === turn.reason)))
       event.system.push({ type: "text", text: turn.reason })
   })

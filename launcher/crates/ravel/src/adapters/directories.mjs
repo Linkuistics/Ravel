@@ -96,9 +96,18 @@ async function register(ctx, { roots, agent: pending, digest }) {
   await ctx.session.hook("context", async event => {
     const { sessionID, agent, system } = event
     await checkReads(sessionID, agent)
+    const start = system.length
     system.push({ type: "text", text: record.instructions },
                 { type: "text", text: "Ravel delivery record: " + JSON.stringify(file) })
     await events.deliver(event)
+    // Claude Agent has already copied the system parts. Append only Ravel's additions.
+    // https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/plugin/provider/claude-agent/instructions.ts#L20-L35
+    if (event.model.providerID === "claude-agent") {
+      const prior = event.options.claudeCodeInstructions
+      if (typeof prior !== "string") throw Error("OpenCode cannot supply Claude Agent instructions")
+      const added = system.slice(start).map(part => part.text)
+      event.options.claudeCodeInstructions = prior ? [prior, ...added].join("\n\n") : added.join("\n\n")
+    }
   })
 
   // Mini sets the requested agent before each prompt. An unknown ID

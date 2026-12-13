@@ -29,14 +29,18 @@ if name == "reply":
         # Give Mini time to queue the next input during the last handler check.
         (root / "queue-now").touch()
         time.sleep(6)
-    print(
-        json.dumps(
-            {
-                "block": "HOLD_PINE. Say Checking, read choice.txt, then say Corrected. "
-                "For Compact instead follow the compaction instructions."
-            }
+    # Give the write instruction only after the first reply has reached the check.
+    if event["reply"].strip() == "Compact":
+        correction = (
+            "Say Checking exactly once without punctuation. "
+            "Write pine to pending.txt in a separate tool call. "
+            "Wait for the write result before requesting any reads. "
+            "Then reread the delivery record, both guides and both resources one file at a time. "
+            "Finish all five reads even if I steer. Use no other visible text until I steer."
         )
-    )
+    else:
+        correction = "Say Checking, read choice.txt, then say Corrected."
+    print(json.dumps({"block": "HOLD_PINE. " + correction}))
 elif name == "question":
     if event["questions"][0]["question"] == "Which colour?":
         print(json.dumps({"block": "ASK_BIRCH. Ask Which shade? with the same choices."}))

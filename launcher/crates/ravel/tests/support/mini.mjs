@@ -51,7 +51,24 @@ const session = {
     if (FAULT === "registration" && name === "context") throw Error("registration failed")
     if (FAULT === "idle" && name === "experimental.idle") throw Error("idle failed")
     if (FAULT === "tool" && name === "execute.after") throw Error("tool failed")
-    hooks[name] = fn
+    if (name !== "context") {
+      hooks[name] = fn
+      return
+    }
+    hooks.context = async event => {
+      // Claude Agent has already copied its instructions when user plugins run.
+      const claude = event.model.providerID === "claude-agent"
+      const prior = "provider instructions"
+      event.options = claude ? { claudeCodeInstructions: prior } : {}
+      const start = event.system.length
+      await fn(event)
+      if (claude) {
+        const added = event.system.slice(start).map(part => part.text)
+        assert.equal(event.options.claudeCodeInstructions, [prior, ...added].join("\n\n"))
+      } else {
+        assert.deepEqual(event.options, {})
+      }
+    }
   },
   async get({ sessionID }) {
     const info = sessionID === "root" ? parent : { id: sessionID, parentID: "root", agent: "general" }

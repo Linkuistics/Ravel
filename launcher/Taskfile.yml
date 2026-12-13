@@ -366,7 +366,7 @@ tasks:
       - bash scripts/harness-smoke.test.sh
 
   harness:trial:opencode:
-    desc: "Opt-in interactive OpenCode trial with a fresh sign-in and usage approval (see scripts/opencode-trial.md)"
+    desc: "Opt-in interactive OpenCode trial with an existing connection and usage approval (see scripts/opencode-trial.md)"
     interactive: true
     cmds:
       - task: build
@@ -377,6 +377,20 @@ tasks:
     cmds:
       - task: build
       - python3 -IB scripts/opencode_trial_test.py
+
+  harness:trial:opencode:timing:
+    desc: Check automatic compaction in the pinned Mini with a local provider and no account
+    interactive: true
+    cmds:
+      - task: build
+      - python3 -IB scripts/opencode_timing.py
+
+  harness:trial:opencode:ordering:
+    desc: Check the first delegate wait and the second background reply in Mini with a local provider
+    interactive: true
+    cmds:
+      - task: build
+      - python3 -IB scripts/opencode_timing.py --delegates
 
   harness:trial:claude:
     desc: "Opt-in, spends subscription usage: run the trial set of the Claude Code adapter on the real Claude Code with the owner's sign-in, and write its report outside the repository (CLAUDE_TRIAL_MODEL, CLAUDE_TRIAL_REPORT)"
