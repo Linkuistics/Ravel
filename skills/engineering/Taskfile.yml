@@ -34,8 +34,14 @@ tasks:
       - bash '{{.ROOT_DIR}}/scripts/doubt-composition.sh' '{{.ROOT_DIR}}/{{.PACK}}/craft/challenging-decisions-during-development/SKILL.md' '{{.CORE_SKILLS}}'
       - bash '{{.ROOT_DIR}}/scripts/doubt-composition.test.sh' '{{.ROOT_DIR}}/{{.PACK}}/craft/challenging-decisions-during-development/SKILL.md' '{{.CORE_SKILLS}}'
 
+  check:socket:
+    desc: Exercise stale socket recovery against private fixtures
+    cmds:
+      - python3 -IB scripts/test_socket_recovery.py
+
   check:
     desc: Run every check of the pack
     cmds:
       - task: check:doubt
+      - task: check:socket
       - task: check:conformance

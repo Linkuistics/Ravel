@@ -461,8 +461,22 @@ two callers that the default dropped were false links. These points stay.
   96,703 and 96,721 edges. The node counts were the same. The skill quotes no
   edge count.
 
+## Socket recovery on macOS
+
+On 13 December 2026 the owner requested a remedy for repeated startup
+failures. The description and the section on an active generation direct
+the agent to `references/socket-recovery.md`. The agent treats the
+message as a failure to verify the endpoint. It cannot infer that another
+agent is running. It checks the build, environment, processes and files.
+
+The tool `scripts/recover_socket.py` covers one macOS layout of release
+0.10.6. It inspects by default. Removal needs the owner's authority and
+the token of the same socket. The tool repeats the checks with exclusive
+locks and removes only the two names of the refused socket. It preserves
+the database, records and locks. A different state stops recovery.
+The agent verifies the original connection and query afterwards.
+
 ## Pinned wording and other documents
 
-The folder's conformance manifest pins no phrase of this skill, and no check
-of the folder reads it. No document of this repository links an anchor of
-either file.
+The folder's conformance manifest pins no phrase of this skill. The
+pack's socket check runs the recovery tool against private fixtures.

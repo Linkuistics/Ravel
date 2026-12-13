@@ -1,6 +1,6 @@
 ---
 name: using-codebase-memory
-description: Query a knowledge graph of a codebase from any shell, through the command line of codebase-memory-mcp. Search for symbols, run Cypher queries, trace callers and callees, and read the source of a symbol. The tools are search_graph, query_graph, trace_path and get_code_snippet. The skill also covers the silent failures that make a well-formed answer wrong. Use it to find symbols by pattern, or to trace callers or callees. Use it to assess the direct and indirect effects of a change, or to find dead code or symbols with many callers. Use it to compose several graph queries into one answer, or in a harness that has no MCP.
+description: Query a knowledge graph of a codebase from any shell, through the command line of codebase-memory-mcp. Search for symbols, run Cypher queries, trace callers and callees, and read the source of a symbol. The tools are search_graph, query_graph, trace_path and get_code_snippet. The skill also covers the silent failures that make a well-formed answer wrong. Use it to find symbols by pattern, or to trace callers or callees. Use it to assess the direct and indirect effects of a change, or to find dead code or symbols with many callers. Use it to compose several graph queries into one answer, or in a harness that has no MCP. Use it also to diagnose the CBM startup error about a pre-coordination or unverified generation and recover an abandoned socket on macOS.
 harnesses: [any]
 ---
 
@@ -143,6 +143,20 @@ After a failure, read that stderr, and do not discard it. For an unknown
 project, it carries `hint` and the full `available_projects` list. Use a
 blanket `2>/dev/null` only after you know that a call works, and never inside
 a loop. In a loop, call every tool through `cm`.
+
+## When CBM reports an active generation
+
+If the CLI says `pre-coordination or unverified CBM generation is active`,
+read [Recover an abandoned socket](references/socket-recovery.md).
+A live process, a different build or an abandoned connection can cause
+a startup failure. The message alone cannot tell you which. The number
+of agents running tells you nothing about the socket.
+
+On macOS with release 0.10.6, the [recovery tool](scripts/recover_socket.py)
+checks one specific failure. It leaves the socket in place by default.
+Follow the checks in the reference before removal. Keep the locks and
+the graph database intact. After recovery, retry the original query
+through the normal connection.
 
 ## When the graph has no answer
 

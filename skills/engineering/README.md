@@ -166,12 +166,16 @@ check needs no checkout and no network.
   `scripts/doubt-composition.test.sh` runs the controls. For each assertion,
   a mutated copy of the skill and a mutated copy of Grove's file must each
   fail that assertion alone.
+- `task check:socket` tests the recovery tool of `using-codebase-memory`
+  with temporary Unix sockets. It checks the removal of a confirmed
+  pair and the preservation of a live, changed or uncertain endpoint.
+  It needs no installed graph server.
 - `task check:conformance` checks the folder alone, then the run of Grove's
   core. This folder is a general folder, so conformance reads the kind skills
   in `skills/` and the general skills in `craft/`. The run of core supplies
   the communication, process and engineering folders.
 
-`check:doubt` is the check of the craft skills. The root task
+`check:doubt` and `check:socket` check craft skills. The root task
 `check:pack-form` of the Ravel repository checks that every skill of the pack
 uses Ravel's one skill form, through a development build of Ravel.
 
@@ -194,7 +198,7 @@ it uses.
 | `applying-rust-coding-conventions` | Rust and Cargo, with rustfmt and Clippy |
 | `applying-swift-coding-conventions` | Swift and SwiftPM, with swift-format and SwiftLint |
 | `applying-typescript-coding-conventions` | TypeScript, Biome and vitest. Node.js, pnpm or Bun as the project configures |
-| `using-codebase-memory` | `codebase-memory-mcp`. The skill names the version that its behaviour notes describe |
+| `using-codebase-memory` | `codebase-memory-mcp`. The skill names the version that its behaviour notes describe. The optional macOS recovery tool uses Python 3.10 or later |
 | `maintaining-a-taskfile` | Task |
 | `checking-a-repository-wide-claim` | ripgrep, in its examples. Any search tool can do the checks |
 
