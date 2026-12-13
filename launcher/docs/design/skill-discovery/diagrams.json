@@ -59,41 +59,27 @@
     }
   ],
   "discussion": {
-    "title": "Let a skill hook check a question and keep a turn open",
-    "status": "Agreed on 2026-12-05. The owner settled questions 1 and 2, and then agreed the whole design: questions get checked before the owner sees them, and replies are corrected once",
-    "summary": "The writing rules need two checks that act before the human reads a text, or at once after it. A new form event, question, runs before the harness shows a question dialog, and its handler can block that question with a message. A run handler of reply can block the end of the turn with a message, so the model sends a correction, and Ravel lets one such block act in each turn. The reply hook also receives every text of the turn. Claude Code, Codex and Gemini CLI can each carry both blocks.",
+    "title": "Can one OpenCode plugin keep the same checks across accounts?",
+    "status": "Design agreed · account trials pending",
+    "summary": "The OpenCode server plugin delivers skills and checks questions and replies. Test the same behaviour on each subscription. Keep direct Claude Code and Codex support. Compare Pi with a Claude extension if the experimental callback or subscription access falls short.",
     "diagramIds": [
-      "tool-event-shapes",
-      "blocking-events",
-      "question-check",
+      "harness-channels",
       "blocked-stop",
-      "hooks",
-      "hook-run"
+      "question-check",
+      "delivery-parts"
     ],
     "updatedDiagrams": [
       {
-        "id": "tool-event-shapes",
-        "summary": "Settled by question 1: the owner chose the question event."
-      },
-      {
-        "id": "blocking-events",
-        "summary": "Agreed: which events can block, what a block does on each, and that a failure blocks nothing."
-      },
-      {
-        "id": "question-check",
-        "summary": "Agreed: a question checked before any dialog, and the rewrite after a block."
+        "id": "harness-channels",
+        "summary": "Added the job’s server plugin as the channel for skill instructions and events."
       },
       {
         "id": "blocked-stop",
-        "summary": "Agreed: the end of a turn blocked once, the correction, and the stop that ends the turn."
+        "summary": "Showed where the plugin spends the turn’s correction before it sends the reason."
       },
       {
-        "id": "hooks",
-        "summary": "Changed: seven events, and an object with block on question or reply."
-      },
-      {
-        "id": "hook-run",
-        "summary": "Changed: the reply hook reads the texts of the turn, a handler can block, and a second block of a turn writes nothing."
+        "id": "question-check",
+        "summary": "Showed OpenCode withholding a rejected question and checking the revision before displaying it."
       }
     ]
   },
@@ -150,9 +136,9 @@
     {
       "id": "harness-channels",
       "group": "delivery",
-      "title": "Place each part on each harness",
+      "title": "Delivery diagram for OpenCode",
       "source": "harness-channels.mmd",
-      "caption": "Agreed, then repaired after the design review. Each channel outlasts compaction on its harness, and each harness reaches its delegates in its own way. Claude Code keeps namespaces natively, so its available skills become session plugins named by their namespace. Codex and Gemini CLI receive a catalogue of descriptions and absolute paths, and no harness receives the body of an available skill. Gemini CLI reads the .gemini directory of its session home, which links each entry of ~/.gemini and adds Ravel's extension. A handler that the harness of the route cannot carry refuses the session, and the remedy is a route whose harness carries it."
+      "caption": "Agreed on 13 December 2026. The plugin supplies applied instructions and a catalogue of available skills to each agent, including after compaction. Only applied skills run handlers. This view omits the direct routes. Claude Code uses an appended prompt, plugins and settings hooks. Codex uses a developer message and trusted hooks. A command route carries only the prompt."
     },
     {
       "id": "hook-run",
@@ -178,16 +164,16 @@
     {
       "id": "question-check",
       "group": "blocking",
-      "title": "Check a question before the human sees it",
+      "title": "Sequence for checking a question",
       "source": "question-check.mmd",
-      "caption": "Agreed on 2026-12-05. Claude Code runs PreToolUse on AskUserQuestion, Codex runs PreToolUse on request_user_input, and Gemini CLI runs BeforeTool on ask_user. Each denies the call with the message, and no dialog appears. Ravel sets no limit on rewrites, because each rewrite is a new call that the model makes."
+      "caption": "Agreed on 13 December 2026. OpenCode checks the question before it opens a form. Ravel runs the handlers of the applied skills. A valid block stops the form and gives the model the reasons. In this example the next question passes and the human answers it. A failed or late handler cannot block. Claude Code and Codex use their own checks before the tool runs. The sequence omits questions in ordinary text."
     },
     {
       "id": "blocked-stop",
       "group": "blocking",
-      "title": "Keep a turn open once",
+      "title": "Sequence for one blocked OpenCode reply",
       "source": "blocked-stop.mmd",
-      "caption": "Agreed on 2026-12-05. The owner chose that Ravel, not each skill, lets one block act in each turn. Claude Code and Codex block Stop, and Gemini CLI rejects the response of AfterAgent. In each case the reason reaches the model as a new message, and the text that the human saw stays on screen. Ravel reads the texts of the turn from the transcript of each harness. The view omits the native caps: eight blocks in a row on Claude Code, none on Codex, and the turn bound of Gemini CLI."
+      "caption": "Agreed on 13 December 2026. When all children finish, the plugin checks the visible reply before OpenCode ends the turn. A blocked reply gets one correction, even if that correction uses tools. Handlers still check the correction. A new human turn restores the allowance. The view omits queued input, cancellation and recovery."
     },
     {
       "id": "inspection",

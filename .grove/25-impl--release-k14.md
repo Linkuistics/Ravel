@@ -87,7 +87,7 @@ notes for installed users. Record how the outcome relates to issues 4, 5 and
 
 ## Harnesses for the migration notes
 
-Explain that Antigravity CLI replaces Gemini CLI. Cover an installed
+Explain Gemini CLI removal and the tested OpenCode migration. Cover an installed
 user's direct command or wrapper in a Rhai script and an earlier Lua
 configuration with a `gemini-cli` adapter. Distinguish what actually
 shipped. Show how to find an obsolete entry even if no active route
@@ -95,8 +95,9 @@ selects it. Show the new program, adapter, arguments, model, sign-in and
 checks with inspection and preview. Preserve shared Google data. Avoid
 any suggestion that a program rename converts flags or extensions.
 
-Show how to select Kimi K3 or newer with Kimi Code CLI and other models
-with OpenCode. Name OpenRouter as a service. Explain who provides the
+Cover the verified subscription routes, Kimi K3 or newer and changes
+of service in OpenCode. Include direct Claude Code and Codex launches.
+Name OpenRouter as a separate service. Explain who provides the
 credentials and pays for use. Cite the tested versions and results.
 
 ## Skill names for the migration notes
@@ -120,10 +121,11 @@ In Pi, remove the old `technical-communication.ts` extension link. The new
 pack has no replacement target.
 
 For the always-on hooks, apply `communication:writing-in-controlled-english`
-in the Lua configuration on any of the five supported harnesses. Rhai directory
+in the Lua configuration on a supported harness. Rhai directory
 delivery alone does not activate these hooks. On a Pi route under Lua,
 offer the skill as available for its text. Applying it there refuses the
-launch because Pi cannot run the hooks.
+launch because a command route carries no hooks. Check the trial decision
+before describing Pi. A dedicated adapter would change these instructions.
 
 At release, check an upgrade from Grove v22.15.0 with the old registrations
 in place. Verify the removal steps, including their order relative to the

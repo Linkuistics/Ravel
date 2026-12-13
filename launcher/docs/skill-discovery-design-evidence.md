@@ -1503,3 +1503,70 @@ run cannot show why it declined. The two checks measure the delivery through
 a quotation by the model, and this run shows that the model can withhold it.
 The leaf `codex-trial-canaries-k136` owns the repair of the two checks. No
 observation of this run contradicts the specification.
+
+## Subscription access through one harness
+
+Checked on 13 December 2026. A [harness](../CONTEXT.md) runs the session,
+offers tools and decides when a skill can intervene. The model service
+answers a request. A subscription can pay for that request while a
+different program controls the session. The same model name can also
+appear on a separately billed service.
+
+### Which account pays
+
+| Model | Connection in OpenCode | Limit that matters for a launch |
+| --- | --- | --- |
+| OpenAI | [Sign in with ChatGPT](https://opencode.ai/docs/providers/#chatgpt) with Plus or Pro, or use the listed Codex login. | Requests share the plan allowance. [OpenAI](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites) also lets personal accounts opt into using credits after that allowance runs out. |
+| Claude | [Claude Agent](https://opencode.ai/docs/claude-agent) calls a local Claude Code installation, version 2.1.248 or later. The owner signs in to Claude Code with the plan. | [Anthropic distinguishes subscription usage from API billing](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan). A key or a cloud account can change who pays. Keep the [published binary and its login](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use) under the owner's control. |
+| Gemini | [Google's pilot](https://aistudio.google.com/docs/google-ai-plan-in-other-apps) lists OpenCode for personal Google AI Ultra subscribers through 9 January 2027. Only the subscriber or paying family manager qualifies. | A separate monthly allowance leaves Antigravity limits intact. Pro, Plus, shared members and Workspace are excluded. Google requires reconnection every seven days and may use prompts, code and tool calls for improvement. Exclude confidential code. |
+| Kimi | [Kimi For Coding](https://www.kimi.com/code/docs/en/third-party-tools/opencode.html) accepts a key from the [Kimi Code membership](https://www.kimi.com/en/help/kimi-code/membership-guide). | Select a plan with coding quota. Kimi lists K3.1 Pro and announces withdrawal of the original K3 models on 18 December 2026. |
+| Other services | [OpenRouter](https://openrouter.ai/docs/faq) has its own account and model prices. | A paid request there can consume OpenRouter credits even when the owner has a subscription with the model vendor. |
+
+The [launcher pins](../mise.toml) select OpenCode 2.5.1 and Claude Code
+2.1.322. The OpenCode executable contained the ChatGPT, Claude Agent,
+Google AI Ultra and Kimi provider labels. Its SHA-256 digest before and
+after inspection was
+`4f257ba99f62159f66a449b3142b094789a65b24cdfc6954aecb4d707dd3bd05`.
+These observations establish the version and the presence of the labels.
+The check used no account and measured no quota or charge.
+
+### Which program controls the skills
+
+With [Claude Agent](https://opencode.ai/docs/claude-agent), Claude Code
+supplies its system prompt and calls Anthropic. OpenCode owns tool use,
+permissions, skills, delegates and compaction. The user's Claude Code
+hooks, memory and local instructions do not automatically follow them.
+OpenCode's HTTP hooks miss the model request on this route. A check of
+the OpenCode request log alone could therefore miss a charge or a
+missing instruction.
+
+The [OpenCode experiment](research/harness-channels-a.md#opencode) used
+a real terminal and a local substitute for the service. A rejected
+question never appeared. The control displayed it. Before the turn
+ended, the [runner waited for the plugin](https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/session/runner/llm.ts#L199-L214).
+The plugin requested a correction that read a file, then declined to
+request another. That limit belongs to the plugin. A parent also became
+idle before its child finished. One title request used a different model
+from the main request. Neither observation identifies a charge on any
+real account.
+
+| Candidate | Where a check runs | Cost or remaining question |
+| --- | --- | --- |
+| OpenCode | One server plugin can check tools across model families. | The callback before the turn finishes is experimental. Exercise queued input, compaction and late child replies before relying on it. |
+| Pi | [Extensions](https://docs.pi.dev/latest/extensions) can intercept tools and request a continuation before a turn settles. | The [built-in subscription list](https://docs.pi.dev/latest/subscriptions) includes Codex, Kimi and Google's pilot. Claude would need another component. One [community bridge](https://pi.dev/packages/claude-code-pi) starts Claude Code for each model call and translates text markers to tool requests. |
+| T3 Code | [T3 Code](https://t3.codes/docs) drives separate installed harnesses, including [Antigravity](https://aistudio.google.com/docs/google-ai-plan-in-other-apps). | A shared interface preserves access to the native programs. Each program still needs evidence that the checks act in time. |
+| Native programs | The [Claude Code](#block-trial-record) and [Codex](#codex-block-trial-record) trials exercised both blocks. | The [Antigravity](research/harness-channels-a.md#antigravity-cli) experiment lost context immediately after compaction. In the [Kimi](research/harness-channels-a.md#kimi-code-cli) experiment the first completion preceded the correction. Each program needs a separate remedy and tests. |
+
+A useful comparison holds the selected skills and the owner's rules
+constant, then varies the account. Check both interactive launches and
+decisions on standard input. Observe the provider and allowance for
+titles, summaries and delegates as well as the main request. For a run
+limited to the subscription, test an expired login and exhausted quota
+with substitutes. A switch to paid inference would defeat the purpose.
+
+On each route exercise [all seven events](research/harness-channels-a.md#where-a-plugin-runs).
+Include an allowed question after the denial, a correction that uses
+a tool and a second human turn with its own chance to correct. Check the
+first request after compaction and the first request in a new delegate.
+Require evidence of the actual context and of what the model did with it.
+Keep signed-in trials separate and subject to the owner's approval.

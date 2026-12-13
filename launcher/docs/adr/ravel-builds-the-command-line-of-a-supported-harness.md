@@ -1,7 +1,7 @@
 # Ravel builds the command line of a supported harness
 
 A Lua route to a supported harness names a harness entry, a provider, a model
-and an effort. Ravel's adapter for that harness builds the command line.
+and optional effort. Ravel's adapter for that harness builds the command line.
 It writes the model, the effort, the directories and the prompt in the
 harness's own form. Other options pass unchanged in the route's `args`.
 
@@ -9,22 +9,33 @@ Any other program takes a command route, with its own program and arguments. The
 [Lua configuration specification](../specs/lua-configuration.md#harness-adapters)
 states the forms.
 
-The owner requires the same support for five programs. Claude Code and
-Codex set the baseline. Antigravity CLI replaces the deprecated
-[Gemini CLI](https://formulae.brew.sh/formula/gemini-cli). Kimi Code CLI
-serves Kimi K3 or later. OpenCode serves other models, starting with
-OpenRouter. Changing model services in OpenCode needs no new adapter.
-Each program must support interactive sessions, headless decisions,
+OpenCode is the first choice for serving multiple model families with one
+adapter. Keep working Claude Code and Codex routes independently of how
+OpenCode performs. Prefer the owner's subscription where available.
+Each adapter owes interactive sessions, headless decisions,
 inspection and [full skill support](a-supported-harness-receives-skills-through-its-own-channels.md#full-skill-support-needs-a-capable-harness-route).
-The required set describes the release target. Real trials establish
-support for a particular version.
+A [service change](../research/harness-channels-a.md#changing-the-model-family)
+uses the [OpenCode model selector](https://opencode.ai/docs/models).
+The service still needs its own trial. Choosing an adapter by billing
+account would duplicate the tool and hook logic.
 
-Keeping the former adapter would preserve an old configuration at the
-cost of maintaining and testing a sixth program that cannot carry the
-writing rules. Silently redirecting its name would leave incompatible
-arguments and [extensions](https://antigravity.google/docs/cli/gcli-migration/)
-in place. A user of that adapter needs a diagnostic and a migration to
-the new program. A user of a direct command must update the command itself.
+Separate Antigravity and Kimi adapters would preserve their native user
+interfaces but need additional protocols and tests. The
+[comparative evidence](../research/harness-channels-a.md#what-would-count-as-parity)
+leaves context delivery and completion timing open. Revisit those
+adapters for needs that OpenCode cannot meet.
+
+[Pi can request a correction just before a turn ends](../skill-discovery-design-evidence.md#which-program-controls-the-skills).
+OpenCode has an experimental callback for that purpose and a built-in
+Claude connection. Pi needs a separate Claude extension. Compare that
+combination on the same tests if the OpenCode callback or a subscription
+connection fails. A different program needs its own adapter design.
+
+Remove the deprecated [Gemini CLI](https://formulae.brew.sh/formula/gemini-cli)
+adapter. Its options and extensions cannot transfer to a new program.
+An [explicit migration](../specs/configuration-evaluation.md#replace-a-gemini-cli-entry)
+preserves the owner's choice of service and avoids silently changing
+billing. A direct command remains the owner's responsibility.
 
 The owner chose the adapters on 2026-11-27, with options as verbatim
 arguments. Ravel 2.0.0 built no argument that is specific to a harness: a Rhai
@@ -35,8 +46,8 @@ The trade-off is abstraction over harnesses against a release of Ravel for each
 renamed option. The owner can use a subscription through its own harness.
 A harness entry whose program is a wrapper can also reach
 an API-billed model service, with the same adapter. A route that names a model
-and an effort reads the same on each harness. Its labels in the notice are the
-values that the harness receives, so the two cannot drift apart.
+and an effort reads the same on each harness. The notice reports the requested values. Only a trial can confirm the
+actual model, effort and service.
 
 The skill adapters of issue 6 add their own options, such as `--plugin-dir`
 and `-c developer_instructions`. With one adapter per harness, one
@@ -47,8 +58,8 @@ states those options.
 The price is that Ravel must track the options of each supported harness. A
 harness release that renames the model, effort, directory or prompt option
 needs a Ravel release. The opt-in smoke tasks find such a change. A new harness
-option needs no release, because a route passes it in `args`, and the adapter
-checks nothing in it.
+option needs no release, because a route passes it in `args`, and the owner
+avoids conflicting options.
 
 The design rejected three alternatives:
 

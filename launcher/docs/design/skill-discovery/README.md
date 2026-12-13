@@ -6,6 +6,14 @@ If that port is in use, run `task docs:skills PORT=8884` and open
 labelled `Start here`. Read each sequence from its first message. The sources
 remain editable beside the viewer.
 
+The owner agreed the design on 13 December 2026. Prefer subscription
+access. Test OpenCode first and keep direct Claude Code and Codex support.
+These views show the contract. The account trials remain open.
+
+- [Delivery diagram for OpenCode](index.html#diagram-harness-channels) — Added the job’s server plugin as the channel for skill instructions and events.
+- [Sequence for one blocked OpenCode reply](index.html#diagram-blocked-stop) — Showed where the plugin spends the turn’s correction before it sends the reason.
+- [Sequence for checking a question](index.html#diagram-question-check) — Showed OpenCode withholding a rejected question and checking the revision before displaying it.
+
 The [skill discovery specification](../../specs/skill-discovery.md) is the
 authority for these views. The topics "The skill form", "Identifiers and
 sources" and "Selection under Lua" show the contract of a Lua configuration
@@ -29,19 +37,17 @@ The views of the hook discussion, and the two hook views that it changed:
 The views of the agreed delivery design:
 
 - [Delivery under Lua → Build the delivery of a skill selection](index.html#diagram-delivery-parts) — Added the delivery record. Each route form places its parts differently. Only an applied skill reaches the agent whole.
-- [Delivery under Lua → Place each part on each harness](index.html#diagram-harness-channels) — Added the native channel of each part on each supported harness. Other harnesses use the prompt. Changed after the design review: the `.gemini` directory of the session home is the overlay. Codex delegates receive Ravel's own hook. A refused hook names a supported harness route as its remedy.
 - [Delivery under Lua → Run a skill hook through Ravel](index.html#diagram-hook-run) — Added how a native event reaches the handlers of the applied skills.
 - [Inspection → Inspect a configuration before a launch](index.html#diagram-inspection) — Added what `inspect-config` and `preview-session` read, cost and show.
 
 The six views below came with the agreed first slice:
 
 - [The skill form → Read one root entry as a skill](index.html#diagram-skill-form) — Added how Ravel tells a file skill, a directory skill and no skill apart. It also shows where the description comes from.
-- [The skill form → Declare a hook in the metadata](index.html#diagram-hooks) — Added the six portable events and the handlers `inject` and `run`.
+- [The skill form → Declare a hook in the metadata](index.html#diagram-hooks) — Added the portable events and the handlers `inject` and `run`.
 - [Identifiers and sources → Give every skill a namespace](index.html#diagram-namespaces) — Added the three places that give a namespace, and the conflict that no place wins.
 - [Identifiers and sources → Protect the configuration directory](index.html#diagram-protection) — Added what Ravel captures from `~/.config/ravel`, and the links that it never follows.
 - [Selection under Lua → Resolve the selection of a kind](index.html#diagram-selection) — Added how a route's fields replace the defaults, and the checks before a launch.
 - [Selection under Lua → Launch a Lua session with skills](index.html#diagram-lua-launch) — Added the order of a Lua launch, with capture after the evaluation.
 
-The viewer loads Mermaid 12.0.0, so these views need network access. No
-generated SVG files are part of these views. A rendered view proves diagram
+The viewer loads Mermaid 12.0.0, so these views need network access. See [the export recipe](../harness-exports.md) for the checked SVG copies. A rendered view proves diagram
 delivery. It does not prove executable behaviour.

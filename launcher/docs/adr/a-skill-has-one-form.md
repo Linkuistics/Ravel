@@ -77,6 +77,13 @@ and [Codex](../skill-discovery-design-evidence.md#codex-block-trial-record)
 show how to check both effects. A notification after the dialog opens
 or the turn ends comes too late.
 
+The [OpenCode probe](../research/harness-channels-a.md#where-a-plugin-runs)
+used the [callback before the runner finishes](https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/session/runner/llm.ts#L199-L214).
+One human prompt can cause several such callbacks, even before a child
+replies. The adapter associates the block with the original input.
+Counting callbacks would sometimes block a second time or consume a
+correction while work remained.
+
 The block has costs. Each later tool situation needs an event of its own. A
 blocked reply is already on screen, so the correction is a second text. No
 skill can ask for a second correction in one turn.

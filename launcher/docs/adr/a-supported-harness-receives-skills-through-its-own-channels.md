@@ -4,14 +4,17 @@ Under a Lua configuration, Ravel builds one delivery record from the skill
 selection of a session. Each adapter must send the selection through
 channels that outlast compaction and reach delegates. The
 [command-line decision](ravel-builds-the-command-line-of-a-supported-harness.md)
-names the required harnesses. Two implementations illustrate how the
-channels differ.
+names the required harnesses. The channels differ by program.
 
 - **Claude Code** receives an appended system-prompt file, one session plugin
   for each namespace and hooks through `--settings`.
 - **Codex** receives a developer message and hooks with a trust record that
   Ravel computes. Its delegates also receive the delegate preamble through
   a hook of Ravel's own.
+- **OpenCode** uses a job-local [server plugin](https://opencode.ai/docs/build/plugins/server)
+  for instructions and events. Its [context callback](../research/harness-channels-a.md#where-a-plugin-runs)
+  can reach a child and restore the selection after compaction. A shared
+  server would outlive the launch and risk mixing different selections.
 
 The prompt keeps the caller's task and a short text that names the record.
 A command route receives the whole delivery in the prompt, and the owner's
@@ -76,12 +79,11 @@ skill support through a supported harness that can use that service. A
 harness entry can name a wrapper program that sets the credential of the
 service.
 
-The owner requires parity across the supported set. This makes the
-choice of model independent of whether a writing check will run.
-
-<!-- tc: off because the owner's words are quoted verbatim -->
-> Yes, all harnesses should provide parity - which will mean five harnesses in total, one of which will be used for all of the 'other' models.
-<!-- tc: on -->
+Keep the checks in the program that owns the tools. For instance,
+[Claude Agent](https://opencode.ai/docs/claude-agent) lets OpenCode
+control permissions, compaction and delegates while Claude Code calls
+the model. Native Claude Code hooks cannot establish delivery there.
+Retest each connection, including the first call after a summary.
 
 This choice increases the cost of adding a harness. A real session must
 demonstrate the same effects, including the correction after a block.

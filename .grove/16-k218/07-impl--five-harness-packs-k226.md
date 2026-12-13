@@ -2,8 +2,8 @@
 
 ## Goal
 
-Demonstrate the same selection of real pack skills through all five
-adapters and reconcile the tools and guidance that depend on that set.
+Demonstrate the same selection of real pack skills through OpenCode,
+Claude Code and Codex and reconcile the tools and guidance that depend on that set.
 
 ## Context
 
@@ -14,7 +14,7 @@ launcher's comparison of the owner's configurations.
 ## Done when
 
 - With the same writing rules applied, show that inspection, preview and
-  launch agree on all five. Exercise the handlers and their off switch.
+  launch agree on these three. Exercise the handlers and their off switch.
   Keep a command route that refuses the applied hooks with a remedy.
   Check that making the skill available alone runs no hook. Include
   controls that fail if an event or a required block goes missing.

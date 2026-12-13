@@ -8,31 +8,26 @@ calls a model service itself. The
 [configuration evaluation specification](../specs/configuration-evaluation.md#llm-calls-through-a-harness)
 states the rules.
 
-The host capability stays generic. It runs the program of a harness entry with
-the arguments and the standard input that the script gives. It parses no output
-of a harness.
+An explicit `run_harness` sends the requested arguments and returns raw
+streams. A [Lua decision](../specs/lua-configuration.md#opencode-decisions)
+uses the same runner and budget. Only the adapter knows how to encode
+the route and extract the answer. Only the decision helper validates
+the choice. A command argument cannot turn a raw run into a decision.
 
-The Lua helper `ravel.decide` runs on top of it, as the
-[Lua configuration specification](../specs/lua-configuration.md#a-kind-that-a-model-routes)
-states. The helper takes the arguments of a headless run from the harness
-adapter, as
-[Ravel builds the command line of a supported harness](ravel-builds-the-command-line-of-a-supported-harness.md)
-records. It reads the answer from standard output only. It adds no host
-capability.
+This distinction matters for [OpenCode run](https://opencode.ai/docs/cli/).
+The [headless probe](../research/harness-channels-a.md#launch-and-model-selection)
+found that text rendering changed line endings and trimmed fragments.
+Decoding structured events in the adapter costs a dependence on the
+event format. It keeps every configuration script from having to
+understand fragments, tool output and the end of an answer.
 
-The trade-off is the sign-ins that the owner already uses against the weight of
-a harness process. A subscription sign-in works only in its own harness.
-Anthropic permits the sign-in of a Claude subscription only in the unmodified
-Claude Code program. Its terms forbid software that collects, stores or passes
-on a sign-in or a session token
-([legal and compliance](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)).
-The Codex documentation tells a general API caller to use a Platform API key
-([Codex authentication](https://learn.chatgpt.com/docs/auth)).
-
-A subscription route uses the existing sign-in. An API route leaves the
-key with the harness or the owner's wrapper. For example, OpenCode can
-reach [OpenRouter](https://opencode.ai/docs/providers/) this way without
-a new host capability.
+Reuse the owner's logins at the cost of a process per question.
+[ChatGPT sign-in](https://opencode.ai/docs/providers/#chatgpt) can
+draw on the owner's plan. [Claude Agent](https://opencode.ai/docs/claude-agent)
+runs the [unmodified Claude Code program](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)
+with its own login. A key or an API service can change the bill. The
+[account comparison](../skill-discovery-design-evidence.md#which-account-pays)
+describes why the name of a model cannot identify the account.
 
 This choice removes Rig, its HTTP client and its TLS stack. Rig released
 seven minor versions from June to October 2026. Each one needed a real
@@ -51,9 +46,9 @@ The design rejected four other shapes:
   endpoints in settings. GitHub issue 2 asked for it, and Ravel built it. The
   owner then removed it and amended the issue, because the owner's sign-ins
   cannot fill its credential slot.
-- A fourth endpoint type whose transport is a harness. Ravel would then parse
-  the output of each harness in its host, and a change of output format in a
-  harness release would change Ravel.
+- A fourth endpoint type whose transport is a harness. Every call would
+  depend on Ravel understanding the output format of that harness. Keeping
+  explicit runs raw limits this dependence to adapted decisions.
 - A nested `start-session` inside a harness run, with a depth bound in place of
   the re-entry refusal. Each level would have budgets of its own. The outer stop
   cannot reach the process group of the nested managed process, and both levels

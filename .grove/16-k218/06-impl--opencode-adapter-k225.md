@@ -16,6 +16,10 @@ existing adapter and trial boundaries in the launcher.
 - Add the adapter, launch and inspection paths and test them through the
   public commands. Show that the model selection, arguments, prompt and
   answer survive intact. Test bad settings and an unavailable sign-in.
+- Exercise the subscription connections in the brief with stand-ins.
+  Include the local Claude Code dependency, an expired login, conflicting
+  API settings and an auxiliary request to a different service. Check
+  that the trial detects a change of account.
 - Meet the shared delivery cases in the brief. Switch between two
   non-Kimi model families through OpenRouter by changing the configured
   model. The adapter stays the same. Exercise denial before a dialog and
@@ -28,6 +32,5 @@ existing adapter and trial boundaries in the launcher.
 
 ## Notes
 
-Hand the command and remaining live observations to the real trial at
-the root. Simulated results establish only what Ravel sent and how it
+Hand the command and remaining live observations to the real trial in this node. Simulated results establish only what Ravel sent and how it
 handled the responses.

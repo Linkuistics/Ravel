@@ -1,26 +1,11 @@
+%%{init: {"deterministicIds":true,"deterministicIDSeed":"decide-sequence","flowchart":{"padding":6,"nodeSpacing":20,"rankSpacing":32,"curve":"linear","htmlLabels":false},"sequence":{"width":79,"actorMargin":18,"messageMargin":26,"mirrorActors":false}}}%%
 sequenceDiagram
-  autonumber
-  participant W as Lua worker (ravel.decide)
-  participant C as Ravel CLI
-  participant R as Runner
-  participant H as Deciding harness, such as claude -p
-  W->>C: host call remaining()
-  C-->>W: harnessRuns and ms left
-  Note over W: deadline of the run = min(timeoutMs, ms left − reserve)<br/>reserve = kill-grace of the runner + 1 s
-  alt no run left, or a deadline under 1,000 ms
-    W->>W: use the fallback, or refuse decision_failed
-  else a run fits
-    W->>C: host call run_harness: headless command from the adapter, question on stdin
-    C->>R: launch as a job with its own deadline
-    R->>H: question, menu and the caller's task on stdin
-    H-->>R: answer text on stdout
-    R-->>C: exited, timed_out, output_limit or signalled
-    C-->>W: the run's result map
-    W->>W: json_parse, then json_check against the menu names
-    alt one menu name
-      W->>W: that menu route is the route
-    else timeout, failed run or invalid answer
-      W->>W: use the fallback, or refuse decision_failed
-    end
-  end
-  Note over W,C: The notice names the run, its status and the chosen menu name. No prompt body or answer text reaches the log.
+    participant L as Lua
+    participant R as Ravel
+    participant H as OpenCode
+    L->>R: Ask to decide
+    R->>H: Pipe question
+    H-->>R: Emit events
+    R->>R: Join text
+    R-->>L: Return result
+    L->>L: Check choice

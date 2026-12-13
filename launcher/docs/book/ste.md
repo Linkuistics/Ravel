@@ -204,6 +204,7 @@ running program”.
 | working directory | technical name |
 | operating system, operating-system | technical name |
 | controlling terminal | technical name |
+| deciding model | technical name of the model that chooses a route from a menu |
 | enclosing session | technical name |
 | routing notice, routing diagnostics, routing diagnostic | technical names of Ravel's output |
 | path mapping, module mapping, module mappings | technical names |

@@ -281,72 +281,107 @@ bases is an explicit replacement, because the author writes both in one table.
 
 ### Harness adapters
 
-> The options and examples below describe the initial Lua adapters.
-> The [release requirement](../adr/ravel-builds-the-command-line-of-a-supported-harness.md)
-> changes that set. The new adapters still need verified command lines.
+The [harness entry](configuration-evaluation.md#harness-entries) fixes
+the program and adapter. A missing entry or adapter gives
+`route_unsupported`, exit 3. A command route keeps its own program and
+arguments, even if that program happens to be a supported harness.
 
-A harness adapter is Ravel's code for one supported harness. It builds the
-command line of a harness route. Each adapter is a pure function in Ravel's
-binary. The Ravel CLI calls it for the launch, and `ravel.headless_args` calls
-it in the worker. The [skill discovery specification](skill-discovery.md)
-extends the adapters with skill delivery.
+The adapter turns a checked route into a description of one launch.
+Inspection, preview and execution use the same calculation. It identifies
+the program, mode, arguments, prompt channel, requested model and effort,
+directory access, and any private files or environment changes.
+Only execution creates temporary state. A harness route keeps the same
+Lua fields whichever transport the adapter needs.
 
-A harness entry in settings names its adapter in the field `adapter`. The values
-are `claude-code`, `codex` and `gemini-cli`. A harness route that names no entry
-of the settings, or an entry without an adapter, refuses as
-`route_unsupported`. A program without an adapter
-takes a command route.
+For a direct launch, put mode options first, then model and effort,
+directories in order, [delivery options](skill-discovery.md#native-delivery-on-a-supported-harness),
+the owner's `args` in order and the interactive prompt last. Omit absent
+fields. Where settings or protocol messages carry a field, omit its flag.
+Preserve each owner argument verbatim, including empty strings. The
+owner must avoid conflicting options. Ravel does no general parsing of
+`args`. A detected conflict with the requested behaviour fails explicitly.
+A raw command remains available for other combinations.
 
-The program of a harness route is the program of its entry. Ravel resolves it
-as it resolves a selected program. The adapter writes the parts of the command
-line in this order:
+#### Launch forms
 
-1. The options of the mode, such as `exec` or `-p` for a headless run.
-2. The model option.
-3. The effort option, when the route has an effort.
-4. One directory option for each directory, in the order of `directories`.
-5. The options of skill delivery, as the
-   [skill discovery specification](skill-discovery.md#native-delivery-on-a-supported-harness)
-   states. A session without skills adds none.
-6. The route's `args`, unchanged.
-7. The prompt, where the prompt can never be read as an option.
+The table gives the required forms. Program names are examples.
+The [OpenCode survey](../research/harness-channels-a.md#opencode)
+records which parts the experiments reached and what needs a trial.
 
-A managed process runs in the interactive mode. A decision runs the deciding
-model in the headless mode, with the prompt on standard input. The table holds
-the forms of the three adapters. Ravel checked them against the `--help` output
-of Claude Code 2.1.322, Codex 0.172.0 and Gemini CLI 0.71.1 on 2026-11-27.
+| Adapter and program | Interactive session | Decision with the question on standard input |
+|---|---|---|
+| `claude-code` · `claude` | End options with `--`, then one prompt argument | `-p`. Read the answer text on standard output |
+| `codex` · `codex` | End options with `--`, then one prompt argument | `exec` with no prompt argument. Read the final message on standard output |
+| `opencode` · `opencode` | `mini --standalone` with `--prompt TEXT`, stdin attached to the terminal | `run --standalone --format json` with only the pipe. The adapter joins text fragments of the single completed primary answer in order |
 
-| Part | `claude-code` | `codex` | `gemini-cli` |
-|---|---|---|---|
-| Program | The entry's program, such as `claude` | The entry's program, such as `codex` | The entry's program, such as `gemini` |
-| Model | `--model MODEL` | `--model MODEL` | `--model MODEL` |
-| Effort | `--effort EFFORT` | `-c model_reasoning_effort=EFFORT`, the value as a TOML string | No option. A route with an effort refuses as `route_unsupported` |
-| Directory | `--add-dir DIR` | `--add-dir DIR` | `--include-directories=DIR` |
-| Interactive prompt | `--` and then the prompt | `--` and then the prompt | `--prompt-interactive=PROMPT` |
-| Headless mode | `-p`, with the prompt on standard input | `exec` first, with no prompt argument, so Codex reads standard input | `--prompt=` with a fixed request to answer, which Gemini CLI appends to standard input |
-| Headless answer | The text on standard output | The final message on standard output | The text on standard output |
+The prompt in the second column is the prepared prompt. Carry it once
+as data, including leading dashes or slashes, quotes, Unicode, spaces
+and trailing line breaks. Disable command interpretation for that input
+where necessary. Do not prepend terminal input, translate a slash command
+or append a fixed instruction. Empty skill selection adds no delivery.
+A decision never receives a skill selection. Reject a known unrepresentable
+input before sending it. An unexpected loss in transit fails the trial.
 
-The `--` before a prompt ends the options. The first character of a prompt can
-be a dash. A prompt can also follow an option that takes many values, such as
-`--add-dir` of Claude Code. Such a prompt still stays the prompt. The `=` form does the same for Gemini CLI.
+#### Model, effort and directories
 
-Gemini CLI splits the value of `--include-directories` at each comma, and it
-removes the white space at both ends of each part. It has no escape for a
-comma. The `gemini-cli` adapter therefore refuses a directory that holds a
-comma, or that has white space at either end, as `route_unsupported`. The
-remedy names the directory. Such a directory works on Claude Code and Codex,
-which take each directory as one argument.
+| Adapter | Model and optional effort | Extra directories |
+|---|---|---|
+| `claude-code` | `--model MODEL` and `--effort EFFORT` | Repeat `--add-dir DIR` |
+| `codex` | `--model MODEL` and `-c model_reasoning_effort=VALUE` with a quoted TOML string | Repeat `--add-dir DIR` |
+| `opencode` | `--model provider/model` with `#variant` appended only for an explicit effort. Use the full service-qualified ID, including any further slash in the model | Add literal roots to the session's external-directory permission request. Preserve denials. Attaching a file gives no directory access |
 
-An adapter checks nothing in `args`. The owner chose verbatim options on
-2026-11-27. A new harness option therefore needs no Ravel release. A renamed
-model, effort, directory or prompt option of a supported harness does need
-one. The opt-in smoke tasks prove each adapter against a real harness after an
-upgrade.
+Omitted effort leaves the harness default. The `provider` field remains
+an owner label. The harness resolves the model and authenticates. For OpenCode the
+`model` field names both the connection and the model. Use a configured
+ID, for example `claude-agent/opus` or `openrouter/PROVIDER/MODEL`.
+Supply the variant through `effort` alone. An embedded `#`, missing
+connection or empty model component refuses as `route_unsupported`.
+A service change leaves the adapter and skill selection intact. Use the
+actual model provider in any owner policy that compares providers across
+Grove sessions. The adapter name alone cannot distinguish them.
 
-`ravel.headless_args(route)` returns the arguments of the headless mode for a
-harness route, as an array of strings. The prompt is not among them, because it
-goes on standard input. A script passes them to `ravel.run_harness` with the
-harness entry of the route. `ravel.decide` uses the same helper.
+OpenCode signs in through its own connections. Claude Agent needs a
+local Claude Code binary signed in to the owner's Claude plan. That
+binary makes the model call. OpenCode still controls the session.
+Prefer a subscription wherever available to avoid API charges. Select
+the ChatGPT login, Claude Agent, the Kimi Code membership or an eligible
+Google plan explicitly. Keep direct Claude Code and Codex routes available
+even when OpenCode passes its trials. A model on
+OpenRouter uses that service's billing. Check [account conditions](../skill-discovery-design-evidence.md#which-account-pays)
+before use. Never infer a plan from the model name, the provider label or
+a displayed cost of zero. Ravel reads no login store, estimates no charge
+and chooses no substitute account. An owner who needs a spending limit
+must set it with the service and check auxiliary calls too.
+
+Each directory is one absolute path. Keep commas and spaces literal.
+Escape permission patterns and preserve owner and managed restrictions.
+Never turn a requested directory into access to a sibling, change the
+working directory or silently ignore a path on resume. Verify effective
+access with relative reads and a denied sibling. A route that cannot
+represent a requested value gives `route_unsupported` with the field,
+value and a supported alternative. A denial or mismatch discovered only
+by the running harness fails that run. Never retry under a different
+model, weaker trust setting or broader permission.
+
+#### OpenCode decisions
+
+Use the [same job boundary](configuration-evaluation.md#decisions-through-an-adapter)
+as for the other harnesses. For OpenCode keep a standalone server for this job alone. Apply the
+session configuration with `OPENCODE_CONFIG_CONTENT`. Keep the owner's
+other settings and managed policy. A decision decodes the event stream
+inside the adapter. Discard metadata, reasoning, tool events and title
+requests. Preserve text boundaries within the answer without trimming
+fragments or adding line breaks.
+An error, incomplete stream or missing completion fails the run. Multiple
+answers, extra prose or malformed answer text cannot select a route.
+
+`ravel.headless_args(route)` remains the argument-only helper for scripts
+that call `ravel.run_harness` directly. It returns an array without the
+question. On OpenCode the script sees the raw event stream. If the route needs
+additional OpenCode directories, arguments alone cannot express the
+permission request. The helper gives `host_request_invalid` and points
+to `ravel.decide`. An explicit run never interprets an argument as a
+request to decode an answer. All three adapters support `ravel.decide`.
 
 ### The request and the context
 
@@ -689,10 +724,11 @@ A decision runs in these steps:
    runner and one second. Without `timeoutMs`, the deadline is `ms − reserve`.
    When the deadline is under 1,000 ms, the outcome is `no_time`, and Ravel
    runs no harness.
-3. It runs the harness entry of `ask` with `ravel.run_harness`. The arguments
-   come from `ravel.headless_args(ask)`, and the text goes on standard input.
-4. It reads the answer from standard output. It removes the whitespace at both
-   ends, and one Markdown code fence around the whole answer.
+3. It requests one [adapted harness run](configuration-evaluation.md#decisions-through-an-adapter)
+   for `ask`. The question goes on standard input. No terminal or
+   selected skills reach the job.
+4. The adapter extracts the answer from standard output. The helper removes
+   whitespace at both ends and one Markdown code fence around the whole answer.
 5. It parses the answer with `ravel.json_parse` and checks it with
    `ravel.json_check`. The schema allows exactly `choice`, one of the menu
    names, and `reason`, a string.
@@ -708,7 +744,8 @@ The table gives the outcome of each other case:
 | The run returns `unavailable`. It uses no budget | `unavailable` |
 | The run returns `timed_out` | `timed_out` |
 | The run returns `signalled` or `output_limit`, or exits with a status other than 0 | `failed` |
-| The answer is not one JSON object that passes the check | `invalid_answer` |
+| The OpenCode event stream contains an error or ends without a completed answer | `failed` |
+| The adapter reports multiple answers, or the answer is not one JSON object that passes the check | `invalid_answer` |
 
 With a fallback, every such outcome gives the route of the fallback entry. The
 reason of the route names the outcome. Without a fallback, the kind refuses as
@@ -748,7 +785,7 @@ decision needs the owner to raise that budget.
 
 A configuration script can still write its own decision with
 `ravel.run_harness`, as the decision record on LLM calls states. `ravel.decide`
-adds no host capability.
+shares the harness-run budget but requests adapter handling explicitly.
 
 ### Inspection of a Lua configuration
 
@@ -793,12 +830,14 @@ status, because a selection is `selected` or `refused`.
 
 **The evaluated preview**, `ravel preview-session`, evaluates one request and
 launches nothing. It runs every phase with real host calls, harness runs
-included. Each harness run spends the owner's subscription usage.
+included. A harness run can use the owner's plan allowance or incur a
+charge on the selected service.
 
 The preview reports the reads, the runs
 and the route. For a decision, it adds the outcome, the chosen name and the
-model's reason. It shows the command line that the adapter builds, with the
-place of the prompt marked. The skill discovery specification states how the
+model's reason. It shows the entry program, the arguments and the prompt channel, with the prompt position marked.
+It distinguishes requested model, effort and directories from observations
+that require a launch. The skill discovery specification states how the
 preview shows the exact prompt.
 
 ### Skill selection fields
@@ -970,10 +1009,9 @@ the hostile classes. Each hostile class keeps its firing control. An upgrade to
 a new Lua minor line is a change of language for owners, and it needs a
 decision of the owner.
 
-A release of a supported harness can rename an option that an adapter writes.
-The opt-in smoke tasks find such a change. The fix is a Ravel release that
-changes the adapter. A new harness option needs no change, because a route
-passes it in `args`.
+Repeat the [upgrade checks](configuration-evaluation.md#upgrades) when
+the harness or its output protocol changes. Verbatim `args` let the owner
+pass a new independent option without a Ravel release.
 
 ## Requirements
 
@@ -1202,26 +1240,39 @@ their order. The prompt SHALL never be read as an option.
 - **THEN** the fake Claude Code receives two `--add-dir` options, then `--`, then
   the prompt as one argument
 
-#### Scenario: An effort on Gemini CLI
+#### Scenario: One decision on each adapter
 
-- **WHEN** a harness route on an entry with the adapter `gemini-cli` has an
-  effort
-- **THEN** Ravel exits 3 with `route_unsupported`, and the remedy names the
-  effort
+- **WHEN** the same decision runs on each of the three entries
+- **THEN** one noninteractive job receives the exact question, with no
+  skill delivery or terminal. A single valid answer selects the same
+  menu entry on every route, including when a protocol splits its text.
+  A second answer or stray prose gives `invalid_answer`. A failed job
+  gives no choice from its output
 
-#### Scenario: A comma in a directory on Gemini CLI
+#### Scenario: A route cannot preserve the request
 
-- **WHEN** a harness route on an entry with the adapter `gemini-cli` has the
-  directory `/work/team,private`
-- **THEN** Ravel exits 3 with `route_unsupported`, the remedy names the
-  directory, and the fake Gemini CLI does not run
+- **WHEN** an adapter cannot encode a literal directory or a requested
+  effort, even with a fallback in the decision
+- **THEN** `route_unsupported` names the field and remedy before the
+  program runs. An unsupported helper call follows
+  [the argument-only rule](#opencode-decisions)
+
+#### Scenario: The program changes a requested value
+
+- **WHEN** the selected account cannot use the model, a saved preference
+  changes the effort or a fork drops a directory
+- **THEN** a detected mismatch fails that job. A trial that observes the
+  mismatch fails even if the program exited successfully
 
 ## Test seams
 
-The command-line seam of the shared specification carries every requirement
-above. Fake programs for Claude Code, Codex and Gemini CLI stand on a private
-`PATH`, and each records its arguments, its standard input and its environment.
-A fake deciding harness prints a scripted answer.
+Run the public CLI with three substitute programs and a prompt-only command
+on a private `PATH`. Record arguments, streams, environment, protocol
+messages and readable files. Compare with inspection and preview. Include
+two directories with a comma and spaces, a dash or slash at the start of
+a prompt, an unavailable sign-in, failed setup, timeout and interruption.
+Check the program identity, charges, process group and cleanup in each
+mode. Exercise direct runs separately to detect accidental adaptation.
 
 The Lua engine tests supplement this seam. They cover the converter, the
 merge of base routes and the field checks. The hostile classes run the
@@ -1238,8 +1289,8 @@ source change removes it. Its test proves instead that the collector freed the
 table, so the finaliser had its chance and did not run.
 
 The comparison of the owner's configuration and the build without Rhai are
-the seams of the shared specification. The opt-in smoke tasks prove each
-adapter against the real harness.
+the seams of the shared specification. The [real trials](skill-discovery.md#lua-harness-trials)
+check the vendor behaviour separately.
 
 ## Out of scope
 
@@ -1249,7 +1300,7 @@ adapter against the real harness.
 - Named option tables for a harness. A route passes options in `args`.
 - An adapter for a harness outside the supported harnesses. Such a program
   takes a command route.
-- Output parsing specific to a harness. A decision reads standard output only.
+- Vendor output parsing in Lua. A decision reads the adapter's answer only.
 - `os.time`, `os.date` and `os.clock`. No requirement asks for the time.
 - LuaJIT, Luau and Lua 5.4.
 - A precedence between `config.lua` and `config.rhai`. Ravel refuses while both

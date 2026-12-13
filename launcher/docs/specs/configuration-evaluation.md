@@ -687,9 +687,9 @@ A harness run has these properties:
   environment with the same scrub.
 - It receives `RAVEL_EXIT_FILE` for a fresh result channel of its own, and the
   marker `RAVEL_CONFIG_RUN`.
-- It receives `RAVEL_SKILL_DIRECTORIES`, as the
-  [skill discovery specification](skill-discovery.md#ravel_skill_directories)
-  states.
+- Under Rhai it receives `RAVEL_SKILL_DIRECTORIES` under the
+  [directory contract](skill-discovery.md#ravel_skill_directories).
+  Under Lua it receives neither skill variable. No selection exists yet.
 - Ravel does not confine it, as
   [Ravel does not confine a session](../adr/ravel-does-not-confine-a-session.md)
   records. The script selects the sandbox of the harness through `args`. An
@@ -714,28 +714,28 @@ has a bound of 1 MiB, and Ravel stops the run at the first byte beyond it.
 `unavailable` has the codes `unknown_harness`, `harness_not_found`,
 `harness_not_executable` and `harness_launch_failed`. Those runs use no budget.
 A run whose process group survives cleanup, or whose reap fails, ends the
-evaluation as `harness_cleanup_failed`, exit 5. The script interprets the
-output, the exit status and `result`, and Ravel judges none of them. A session
+evaluation as `harness_cleanup_failed`, exit 5. For an explicit run only the script
+interprets output, exit status and `result`. A session
 identifier that a harness prints reaches the script only in that output.
+
 #### LLM calls through a harness
 
 An LLM call is a harness run whose program asks a model one question and prints
 the answer. The owner names a harness, such as Claude Code or Codex, in a
-harness entry. The configuration script supplies the noninteractive arguments
-of that harness, or a Lua script takes them from the adapter of the entry. The
-host parses no output of a harness.
+harness entry. For an explicit run the script
+supplies the noninteractive arguments. It can use `ravel.headless_args`
+for argument-only routes. A [Lua decision](#decisions-through-an-adapter)
+selects the adapter's full launch and answer handling instead.
 The rules of [harness runs](#harness-runs) apply unchanged. They cover the
 budget, the deadlines, the output bounds, the environment and the stop.
 
-The harness signs in with the owner's own sign-in, from its own store. Ravel
-reads no sign-in and passes none on. Anthropic permits the sign-in of a Claude
-subscription only in the unmodified Claude Code program. Its terms forbid
-software that collects, stores or passes on a sign-in or a session token
-([legal and compliance](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)).
-A harness run keeps that rule, because the program of the run is the harness
-itself.
+The harness owns authentication. Ravel neither reads nor forwards a
+model credential. For [Claude Agent](https://opencode.ai/docs/claude-agent)
+the local [Claude Code binary](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)
+handles its own login and makes the request. See the
+[account comparison](../skill-discovery-design-evidence.md#which-account-pays).
 
-The script owns the question and the answer:
+For an explicit run the script owns the exchange.
 
 - It builds the prompt, and it puts the prompt into an argument or into `stdin`.
 - It chooses the model, the effort and the tools with the flags of the harness.
@@ -779,9 +779,31 @@ status and its elapsed time. A script that copies an answer into the context
 that `load_context` returns, or into its own output, publishes the answer
 there. The notice reports the delivered context.
 
-The Lua helper `ravel.decide` makes one such call to let a model choose the
-route of a kind. It reads the answer from standard output only. The
-[Lua specification](lua-configuration.md#a-kind-that-a-model-routes) states it.
+#### Decisions through an adapter
+
+For [`ravel.decide`](lua-configuration.md#a-kind-that-a-model-routes) the
+worker requests one headless run by entry and checked route values. The
+request distinguishes an adapted decision from a script's explicit
+`run_harness`. The latter always runs the given arguments unchanged.
+No argument spelling requests adaptation. The host verifies the entry
+and derives the adapter from settings. A worker cannot supply another
+executable, environment, plugin, client or result path.
+
+The [adapter](lua-configuration.md#harness-adapters) owns the program's
+arguments, session settings and answer format. Start the configured
+program as the direct child of the managed job. Only a decision passes
+the captured output to the adapter for decoding. The host returns the
+result to the worker through the existing private exchange. An OpenCode
+decision needs no interactive client or long-lived server.
+
+One run spends one budget unit on launch. Resolve the entry and check
+executability before charging it. The deadline and cancellation cover
+setup, communication and shutdown. Bound each harness output stream
+before decoding and each returned stream at the existing limit. Extra
+protocol traffic can exhaust the limit. Return `output_limit` even if
+the captured prefix looks like an answer. Preserve the run's other failure
+outcomes, including cleanup precedence. Only the adapter decodes vendor
+messages. Only the Lua decision checks the answer against the menu.
 
 ### Credentials
 
@@ -809,9 +831,8 @@ therefore cannot run in the owner's `HOME` without writing the owner's
 settings.
 
 Each such run uses a sandbox home with its own settings and configuration
-script. The sandbox home reuses only the sign-in store of each harness from the
-real home. Sign-in and harness configuration have different owners, so no link
-joins them.
+script. For Claude Code and Codex the sandbox reuses only the
+sign-in store listed below. Keep harness configuration separate.
 
 | Harness | The one linked path in the sandbox home | State that the sandbox home owns |
 |---|---|---|
@@ -882,6 +903,25 @@ this technique. The task reads no sign-in, because the harness opens its own
 store. The task also removes the API keys from the environment, so the call
 proves the sign-in.
 
+For OpenCode, start with **no links** to the real home.
+Use an isolated workspace, home and configuration, data, state and cache
+directories. Verify effective roots before even a version probe. Reject
+inherited overrides that lead outside them, including aliases. Recheck
+afterwards. Use the harness's own sign-in inside that environment or
+an owner-authorised credential supplied directly to the harness. Remove
+unrelated credentials. A missing or expired sign-in leaves the trial open.
+
+| Harness | Account and isolation check |
+|---|---|
+| OpenCode | Give the standalone server private home and XDG roots. Use a separate harness login in the sandbox for each approved service. Include Claude Code's own sign-in and settings roots when Claude Agent starts it. Detect inherited key or cloud overrides and check the account used by secondary requests. |
+
+The [OpenCode survey](../research/harness-channels-a.md#directories-and-cleanup)
+describes what moves with the home. Repeat with decoy homes, denied trust, a
+conflicting saved preference and an ordinary session alongside the trial.
+No trial may import a real project, hook tree or database to make login
+work. Preserve managed restrictions. Delete only owned temporary state,
+after the job has stopped, including on interruption and partial setup.
+
 The credential boundary covers the caller variables that `env` serves. It
 is not a filesystem sandbox. A measured read is not limited by path, so a
 configuration script that reads a file that holds a credential receives the credential.
@@ -918,10 +958,6 @@ They do not populate the configuration worker's empty environment. Diagnostics r
 
 ### Harness entries
 
-> The adapter names in this table describe the initial Lua implementation.
-> The [release requirement](../adr/ravel-builds-the-command-line-of-a-supported-harness.md)
-> changes the set of adapters. The new entries still need verification.
-
 The `settings.json` key `harnesses` is a map from a name to an entry. A name has
 1 to 64 lowercase letters, digits and dashes. Its first character is a letter or
 a digit. An unknown field refuses as `settings_invalid`.
@@ -930,11 +966,36 @@ a digit. An unknown field refuses as `settings_invalid`.
 |---|---|---|
 | `program` | String | Required and nonempty. An absolute path, a `PATH` name or a relative path with a separator. Ravel resolves it as it resolves a selected program |
 | `capabilities` | Array of nonempty strings | Optional labels that discovery repeats |
-| `adapter` | String | Optional. `claude-code`, `codex` or `gemini-cli`. A Lua harness route needs it. A Rhai script never reads it |
+| `adapter` | String | Optional. A Lua harness route requires one of `claude-code`, `codex`, or `opencode`. Rhai sees only the 2.0 fields |
 
 A settings problem names its place in the file, such as
 `harnesses.claude.program` or `budgets.harnessRuns`, as the `location` of the
 refusal.
+
+#### Replace a Gemini CLI entry
+
+Settings validation checks every entry before evaluation, including unused
+entries. An unknown adapter gives `settings_invalid`, exit 2. For
+`gemini-cli`, the error names `settings.json`, `harnesses.NAME.adapter` and
+the removed value. Its remedy tells the owner to remove the unused entry or
+choose a new program and adapter together. Inspection, preview and launch
+report the same error. No worker, program or result channel starts.
+
+For OpenCode, keep the entry name if desired, set `program` to `opencode`
+or the owner's wrapper, and set `adapter` to `opencode`. Review each
+Lua route and decision that names the entry. Select a verified account and
+the full service and model ID. Replace the old prompt and directory
+options with the [route fields](lua-configuration.md#harness-adapters).
+Remove old extension arguments and home overrides. Verify sign-in, workspace
+trust and the new delivery in isolation. Check the route with `inspect-config`
+before an evaluated preview, which can spend usage. Preserve shared Google
+data. Ravel neither migrates extensions nor rewrites the owner's files.
+
+An entry name, executable, provider or model can still contain `gemini`.
+A Rhai selection, an explicit harness run or a Lua command route that calls
+the old program needs the owner's own change of command and arguments.
+Ravel assigns those strings no special meaning. A missing executable
+keeps its ordinary failure. The removed adapter was never part of Rhai 2.0.
 
 ### Evaluation budgets and their composition
 
@@ -1244,15 +1305,13 @@ The smoke runs each such file through the executable and through its link, and t
 
 The Lua and Rhai specifications state how an upgrade of each runtime is proved.
 
-A new release of Claude Code, Codex or Gemini CLI changes no code of Ravel,
-unless it renames an option that a harness adapter writes. A Rhai script and a
-Lua command route hold the recipe of each call themselves. The opt-in smoke
-tasks make one real LLM call through each harness, with the owner's sign-in.
-They are `task harness:smoke:claude` and `task harness:smoke:codex`.
-
-An owner runs them after a harness upgrade to check the recipes that the book
-gives and the forms that the adapters write. Each call spends subscription
-usage.
+A harness upgrade can change arguments, client messages, hook timing or
+trust. Repeat the [adapter cases](lua-configuration.md#harness-adapters)
+and [real trials](skill-discovery.md#lua-harness-trials) for the affected
+program. The two existing smoke tasks check individual calls through
+Claude Code and Codex. Record the program version, model, effort and
+service. Real calls require the owner's approval for usage. Command routes
+and Rhai keep the recipes that the owner wrote.
 
 ## Requirements
 
@@ -1526,15 +1585,14 @@ on the unit tests of the supervision.
 - The inspection commands. The skill discovery specification proposes them,
   and the Lua specification states what they show of a route.
 - A call from Ravel itself to a model service, through Rig or another HTTP
-  client. The owner removed it, because a subscription sign-in works only in
-  its own harness.
+  client. Model authentication and billing stay with the selected harness
+  and its service.
 - A nested `start-session` inside a harness run. A configuration script calls its own route
   function instead.
-- Output parsing in the host that is specific to a harness. A harness adapter
-  builds the arguments of a supported harness. `ravel.decide` reads standard
-  output only.
-- Usage accounting and a token budget for an LLM call. Ravel does not read the
-  output of a harness.
+- Vendor protocols in the generic host or in a configuration script's
+  decision helper. The adapter extracts answer text from standard output.
+- Usage accounting and a token budget for an LLM call. The adapter
+  reads answer events and ignores usage metadata.
 - Streaming answers to a script.
 - More than one host call at a time.
 - Live model lists.

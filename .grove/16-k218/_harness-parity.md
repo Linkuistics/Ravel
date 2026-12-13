@@ -2,41 +2,46 @@
 
 ## Goal
 
-Give a caller the same skill behaviour across the five harnesses in the
-root brief. Remove Gemini CLI. Give the owner a way to verify that
-behaviour on the real programs.
+Give a caller the same skill behaviour on OpenCode across the model
+services in the root brief. Prefer subscriptions to avoid API charges.
+Preserve direct Claude Code and Codex launches independently of the trial
+results. Remove Gemini CLI. Give the owner a way to verify that behaviour on the
+real programs.
 
 ## Done when
 
 - The machine and project have the tools they need. Neither installs
   Gemini CLI. A user can find and replace an obsolete configuration.
 - The launcher accepts the same skill selection and writing rules on
-  all five harnesses. A change of model service keeps the harness and its
+  all three harnesses. A change of model service keeps the harness and its
   obligations. The configuration script can ask a model a question without
   starting an interactive session. Inspection agrees with the launch.
 - Tests of real Ravel with substitute programs exercise the contract on
-  all five. They check both blocks, the seven events and loss of a required
+  all three. They check both blocks, the seven events and loss of a required
   event. A refusal protects a user from a broken route. That refusal cannot
   count as support.
 - The skill packs and their checks agree with the adapters. The root
-  `check` passes. Each new harness has a repeatable, opt-in trial whose
-  checks can fail when its stand-in misbehaves. The root owns real trials
-  and acceptance of the results. State what still needs a real run.
+  `check` passes. OpenCode has a repeatable, opt-in trial whose
+  checks can fail when its stand-in misbehaves. With the owner's approval,
+  exercise the OpenCode connections and record what remains unproved.
+  Obtain the owner's decision on the deferred native adapters before
+  implementing or pruning them. Any retained adapter owes the same
+  contract, design, shared checks and its own real trial.
 
 ## Decomposition
 
-The adapters, their migration and the pack checks share a new contract,
-evidence about the vendors' event sources and a joint test of the same
-skills on each route. This scope ends at a working offline test and trial
-command for each harness. The later trials depend on the owner's accounts.
-
-Set up the tools, check the available channels and agree the design before
-changing delivery. Remove the old adapter and its assumptions together.
-Each new adapter then adds a usable route with its tests. Check the full
-set with the packs before handing it to the trials.
+Gemini CLI removal, OpenCode and the pack checks share the same
+contract and tests. Place the OpenCode trial after the offline checks
+and before either deferred adapter. The owner's decision depends on
+the account evidence and the reliability of the experimental reply
+callback. Include Pi with its Claude extension in that comparison
+if OpenCode falls short. Keep the trial and decision here so the next
+native implementation cannot start before that decision. Direct Claude
+Code and Codex trials remain at the root.
 
 ## Pointers
 
+- Read `harness-contract-k221` for the owner's change of direction.
 - Read the running log of `antigravity-switch-k165` for the owner's words,
   the differences between the programs and what remains unproved.
 - The launcher decisions are `ravel-builds-the-command-line-of-a-supported-harness`,

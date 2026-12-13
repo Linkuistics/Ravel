@@ -79,8 +79,8 @@ names a program and its arguments, as a Rhai selection does.
 _Avoid_: selection, for the Lua value
 
 **Harness adapter**: Ravel's code for one **Supported harness**. It builds the
-command line of a harness route. With skill delivery, it also builds the native
-delivery of skills. A harness entry in the **Settings** names its adapter.
+launch of a harness route, delivers its skills and extracts the answer
+of a **Deciding model**. A harness entry in the **Settings** names its adapter.
 
 **Deciding model**: The model that `ravel.decide` asks to choose the **Route**
 of a **Kind** from a menu that the **Owner** writes. It runs in a **Harness
@@ -103,7 +103,8 @@ _Avoid_: vendor
 **Model service**: The service that runs the model of a **Session** and bills
 its use, through a subscription sign-in or an API account. The **Harness**
 connects to it with its own sign-in or key, and the **Provider** labels it.
-The service decides nothing about **Skill hooks**.
+A harness can use several services. It runs the **Skill hooks** even when
+another program makes the model request.
 
 **Evaluation budget**: A limit that the **Owner** sets for one **Session** on
 **Host capabilities**, such as the number of **Harness runs**. The
@@ -132,7 +133,7 @@ undelivered **Persistent runner**.
 **Managed process**: The direct child that the configuration script selects and that the
 Ravel CLI supervises as a job. Its process group is the scope of job cleanup.
 
-**Harness**: The agent program, such as Claude Code or Codex, in which an LLM
+**Harness**: The agent program, such as OpenCode, in which an LLM
 session works on the **Session**'s prompt. The **Configuration script** selects it. An
 interactive harness does not end itself. Thus, the LLM sends the **Opaque
 result** with `end-session`. Ravel treats the harness as any other **Managed
@@ -296,10 +297,6 @@ route puts a short preamble in the prompt,
 which names the **Delivery record**, because its adapter sends the whole
 preamble natively.
 _Avoid_: skill prompt
-
-**Session home**: A private directory that a **Harness adapter** gives a
-**Harness** for the state of one **Session**. It is separate from the
-**Owner**'s usual harness home.
 
 **Delegate**: An agent that a **Harness** creates for delegated work. Under
 Rhai, it reuses the **Skill directories** and the **Directory descriptor** of

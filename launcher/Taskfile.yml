@@ -33,6 +33,20 @@ tasks:
     cmds:
       - python3 -m http.server {{.PORT}} --bind 127.0.0.1 --directory docs/design/lua-configuration
 
+  docs:harness-views:
+    desc: Compare the five harness diagrams with their SVG exports (see docs/design/harness-exports.md)
+    preconditions:
+      - sh: test "$(mmdc --version)" = 11.4.2
+        msg: Put Mermaid CLI 11.4.2 on PATH as described in docs/design/harness-exports.md
+    cmds:
+      - |
+        scratch="$(mktemp -d)"
+        trap 'rm -f "$scratch/view.svg" && rmdir "$scratch"' EXIT
+        for view in skill-discovery/harness-channels skill-discovery/question-check skill-discovery/blocked-stop lua-configuration/overview lua-configuration/decide-sequence; do
+          mmdc -i "docs/design/$view.mmd" -o "$scratch/view.svg" -w 1280 -t neutral -b white
+          cmp "docs/design/$view.svg" "$scratch/view.svg"
+        done
+
   docs:book:
     desc: Build the book, then serve it on localhost and rebuild on change (needs task setup)
     vars:

@@ -1,19 +1,14 @@
+%%{init: {"deterministicIds":true,"deterministicIDSeed":"question-check","flowchart":{"padding":6,"nodeSpacing":20,"rankSpacing":32,"curve":"linear","htmlLabels":false},"sequence":{"width":79,"actorMargin":18,"messageMargin":26,"mirrorActors":false}}}%%
 sequenceDiagram
-  participant M as Model
-  participant H as Harness
-  participant S as ravel skills hook
-  participant P as Handler of an applied skill
-  participant U as Human
-  M->>H: Call the question tool with a question and its options
-  H->>S: Run the pre-tool hook before any dialog, with the native payload
-  S->>P: Send the hook object, with the questions in one shape
-  alt the handler finds a fault
-    P-->>S: A block, with a message that says what to write instead
-    S-->>H: The native denial, with the joined messages
-    H-->>M: The tool call fails with the messages, and no dialog appears
-    M->>H: Call the question tool again with a rewritten question, which the hook checks again
-  else the handler finds no fault, fails or times out
-    P-->>S: Nothing
-    S-->>H: No output
-    H->>U: Show the question dialog
-  end
+    participant M as Model
+    participant H as OpenCode
+    participant R as Ravel
+    M->>H: Ask question
+    H->>R: Check first
+    R-->>H: Block, explain
+    H-->>M: Return reason
+    M->>H: Revise, ask
+    H->>R: Check again
+    R-->>H: No block
+    H->>H: Show form
+    H-->>M: Send answer

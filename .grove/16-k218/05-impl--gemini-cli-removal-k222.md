@@ -35,4 +35,4 @@ a program and a service.
 Preserve the user's data. Removing the CLI does not prohibit a Gemini
 model through another harness. Preserve protection against leaked API
 keys. Keep the changes to the packs here to those needed for a working
-removal. The pack checks across all five follow the three new adapters.
+removal. The shared pack checks follow the OpenCode adapter.

@@ -7,6 +7,11 @@ same Ravel contract as Claude Code and Codex.
 
 ## Context
 
+First check the owner's decision after `opencode-trial-k229`. This work
+remains live while the owner considers the results. If retained, obtain
+the separate adapter design before implementation and include its pack
+checks. The OpenCode design alone does not specify this program.
+
 Use `harness-contract-k221` and the Kimi Code CLI evidence from
 `harness-channels-k220`. Test the pinned `kimi` program. Use the
 existing adapter and trial boundaries in the launcher.

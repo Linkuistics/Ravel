@@ -400,6 +400,17 @@ stream remain readable. The test home also contained
 `~/.local/share/opencode/opencode.db`. Reading that history requires the
 SQLite schema. Export redacted evidence before deleting private state.
 
+## Where the findings apply
+
+- [Command construction](../adr/ravel-builds-the-command-line-of-a-supported-harness.md) uses the standalone launch and separates model choice from program choice.
+- [Model decisions](../adr/a-configuration-script-asks-a-model-through-a-harness-run.md) uses the observed difference between text and structured output.
+- [The skill form](../adr/a-skill-has-one-form.md) keeps the correction allowance with the originating human input.
+- [Delivery channels](../adr/a-supported-harness-receives-skills-through-its-own-channels.md) assigns context and events to the server that controls the tools.
+
+The [account comparison](../skill-discovery-design-evidence.md#subscription-access-through-one-harness)
+covers later checks of provider documentation. This survey used stand-ins
+for the model services.
+
 ## Reproducing the observations
 
 ### Scope and controls
