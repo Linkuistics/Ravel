@@ -22,6 +22,7 @@ use keyed_launch::{
 };
 use serde_json::{Value, json};
 
+use crate::adapters::{self, Adapter};
 #[cfg(test)]
 use crate::completion::{EXIT_FILE_VARIABLE, SessionChannel};
 use crate::environment::CONFIG_RUN;
@@ -100,6 +101,8 @@ impl Request {
 /// One run, as the notice lists it. An LLM call is one of these.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RunRecord {
+    /// Only an adapted decision has one, even if explicit arguments match.
+    pub adapter: Option<Adapter>,
     pub harness: String,
     pub status: &'static str,
     pub exit_code: Option<i32>,
@@ -110,14 +113,18 @@ pub struct RunRecord {
 
 impl RunRecord {
     pub fn to_json(&self) -> Value {
-        json!({
+        let mut record = json!({
             "harness": self.harness,
             "status": self.status,
             "exitCode": self.exit_code,
             "signal": self.signal,
             "elapsedMs": self.elapsed_ms,
             "sentResult": self.sent_result,
-        })
+        });
+        if let Some(adapter) = self.adapter {
+            record["accountWarnings"] = adapters::account_warnings(adapter);
+        }
+        record
     }
 }
 
@@ -139,6 +146,7 @@ impl Unavailable {
     /// The entry of the notice for a run that never started.
     pub fn record(&self, harness: &str) -> RunRecord {
         RunRecord {
+            adapter: None,
             harness: harness.to_owned(),
             status: "unavailable",
             exit_code: None,
@@ -373,6 +381,7 @@ fn finish(name: &str, captured: &Captured, result: Option<String>, timed_out: bo
     Finished {
         value,
         record: RunRecord {
+            adapter: None,
             harness: name.to_owned(),
             status: label,
             exit_code,

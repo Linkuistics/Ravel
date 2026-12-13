@@ -233,7 +233,7 @@ fn each_route_value_shows_the_facts_of_its_form() {
         json!({
             "harness": "claude", "adapter": "claude-code", "provider": "anthropic",
             "model": "m", "effort": "high", "directories": ["/srv"], "args": ["--x"],
-            "reason": "kinds.impl",
+            "reason": "kinds.impl", "accountWarnings": [],
         })
     );
     assert_eq!(
@@ -312,7 +312,7 @@ fn each_route_value_shows_the_facts_of_its_form() {
     assert_eq!(deep["fallback"], "fast");
     assert_eq!(deep["timeoutMs"], 2000);
     assert_eq!(deep["cost"], json!({"harnessRuns": 1, "budget": 1}));
-    assert_eq!(deep["warnings"], json!([]));
+    assert_eq!(deep["warnings"][0]["code"], "decision_tools");
     assert_eq!(deep["refusal"], Value::Null);
     let menu: Vec<(&str, &str, &str)> = deep["menu"]
         .as_array()
@@ -496,7 +496,7 @@ fn a_decision_warns_about_its_budget_and_its_deadline() {
     sandbox.settings(&settings.to_string());
     sandbox.personal_lua(&decision(", fallback = \"fast\", timeoutMs = 600000"));
     let deep = kind(&report(&sandbox, &[], &[]), Some("deep")).clone();
-    assert_eq!(deep["warnings"].as_array().unwrap().len(), 1, "{deep:#}");
+    assert_eq!(deep["warnings"].as_array().unwrap().len(), 2, "{deep:#}");
     assert_eq!(deep["warnings"][0]["code"], "decision_short_deadline");
     let text = inspect(&sandbox, &[]).stdout;
     assert!(

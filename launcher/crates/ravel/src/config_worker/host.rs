@@ -30,6 +30,7 @@ use super::harness::{
 };
 use super::reader::{FileFailure, Reader, canonical, read_file};
 use super::{Bounds, MAX_MODULES, Module, Phase, Read, ScriptFailure};
+use crate::adapters::{self, Adapter};
 use crate::authority::ENTRY_BYTES;
 use crate::context::{Measured, hex};
 use crate::environment::{Grants, Lookup};
@@ -257,7 +258,18 @@ impl Host {
             Some("remaining") => Ok(self.remaining()),
             Some("run_harness") => {
                 let request = Request::from_frame(frame)?;
-                Ok(self.run_harness(request, phase, &site).await)
+                Ok(self.run_harness(request, None, phase, &site).await)
+            }
+            Some("decide") if self.adapters && phase == Phase::Selection => {
+                let mut request = Request::from_frame(frame)?;
+                let adapter = self
+                    .directory
+                    .harnesses
+                    .get(&request.harness)
+                    .and_then(|entry| entry.adapter)
+                    .ok_or("a decision frame names no configured adapter")?;
+                request.args = adapters::decision_args(adapter, frame, &request.args)?;
+                Ok(self.run_harness(request, Some(adapter), phase, &site).await)
             }
             Some(call @ ("read_text" | "read_json")) => {
                 let max_bytes = match frame.get("maxBytes") {
@@ -367,7 +379,13 @@ impl Host {
     /// runner. A run that cannot start is data, and so are the deadline and the
     /// output bound of one run. The budget and a cleanup failure end the
     /// evaluation.
-    async fn run_harness(&mut self, request: Request, phase: Phase, site: &Site) -> Answer {
+    async fn run_harness(
+        &mut self,
+        request: Request,
+        adapter: Option<Adapter>,
+        phase: Phase,
+        site: &Site,
+    ) -> Answer {
         let reader_gone = || {
             Answer::End(Box::new(site.failure(
                 "worker_failed",
@@ -389,6 +407,7 @@ impl Host {
             };
             return self.unavailable(
                 &request.harness,
+                adapter,
                 Unavailable::new(
                     "unknown_harness",
                     format!("there is no harness entry {:?}: {known}", request.harness),
@@ -408,7 +427,9 @@ impl Host {
             .await;
         let resolved = match found {
             Ok(Ok(resolved)) => resolved,
-            Ok(Err(unavailable)) => return self.unavailable(&request.harness, unavailable),
+            Ok(Err(unavailable)) => {
+                return self.unavailable(&request.harness, adapter, unavailable);
+            }
             Err(_) => return reader_gone(),
         };
 
@@ -464,7 +485,8 @@ impl Host {
         self.flight = None;
         match executed {
             Err(_) => reader_gone(),
-            Ok(Executed::Finished(done)) => {
+            Ok(Executed::Finished(mut done)) => {
+                done.record.adapter = adapter;
                 self.launched += u64::from(done.launched);
                 self.runs.push(done.record);
                 Answer::Reply(encode(
@@ -483,8 +505,11 @@ impl Host {
     }
 
     /// The answer for a run that did not start, and its entry in the notice.
-    fn unavailable(&mut self, harness: &str, why: Unavailable) -> Answer {
-        self.runs.push(why.record(harness));
+    fn unavailable(&mut self, harness: &str, adapter: Option<Adapter>, why: Unavailable) -> Answer {
+        self.runs.push(RunRecord {
+            adapter,
+            ..why.record(harness)
+        });
         Answer::Reply(encode(
             &json!({ "type": "reply", "status": "ok", "value": why.value() }),
         ))

@@ -213,6 +213,10 @@ pub fn judge(
                     ("form".to_owned(), Value::from("harness")),
                     ("harness".to_owned(), Value::from(name)),
                     ("adapter".to_owned(), Value::from(adapter.name())),
+                    (
+                        "accountWarnings".to_owned(),
+                        adapters::account_warnings(adapter),
+                    ),
                 ]),
                 skills,
             })
@@ -322,7 +326,9 @@ fn decision(
                 .to_owned(),
         ));
     }
-    Ok(given.clone())
+    let mut decision = given.clone();
+    decision["warnings"] = Value::Array(vec![adapters::tool_warning()]);
+    Ok(decision)
 }
 
 enum Part<'a> {

@@ -27,6 +27,9 @@ real programs.
   Obtain the owner's decision on the deferred native adapters before
   implementing or pruning them. Any retained adapter owes the same
   contract, design, shared checks and its own real trial.
+- OpenCode launches Mini and makes headless decisions through the same
+  public commands as the direct routes. The command, plugin and trial
+  driver together meet the launcher specifications and offline checks.
 
 ## Decomposition
 

@@ -19,7 +19,7 @@ use serde_json::{Map, Value, json};
 use super::catalog::{Catalog, Skill};
 use super::delivery::{self, Blocked, Requested, Route};
 use super::native::{self, Channel};
-use crate::adapters::Adapter;
+use crate::adapters::{self, Adapter};
 use crate::limits::Limits;
 use crate::lua_worker::{DEFAULT_QUESTION, SHORTEST_MS, reserve_ms};
 use crate::refusal::Refusal;
@@ -154,10 +154,15 @@ fn route(context: &Context<'_>, kind: &str, document: &Value) -> Map<String, Val
             .directory
             .harnesses
             .get(harness)
-            .and_then(|entry| entry.adapter)
-            .map(Adapter::name);
+            .and_then(|entry| entry.adapter);
         shown.insert("harness".into(), json!(harness));
-        shown.insert("adapter".into(), json!(adapter));
+        shown.insert("adapter".into(), json!(adapter.map(Adapter::name)));
+        if let Some(adapter) = adapter {
+            shown.insert(
+                "accountWarnings".into(),
+                adapters::account_warnings(adapter),
+            );
+        }
         for field in ["provider", "model", "effort", "directories", "args"] {
             shown.insert(field.into(), document[field].clone());
         }
@@ -335,6 +340,12 @@ fn decision(context: &Context<'_>, kind: &str, from: &str, decision: &Value) -> 
     let mut shown = Map::new();
     shown.insert("harness".into(), json!(harness));
     shown.insert("adapter".into(), json!(adapter.map(Adapter::name)));
+    if let Some(adapter) = adapter {
+        shown.insert(
+            "accountWarnings".into(),
+            adapters::account_warnings(adapter),
+        );
+    }
     for field in ["provider", "model", "effort", "directories", "args"] {
         shown.insert(field.into(), ask[field].clone());
     }
@@ -389,6 +400,7 @@ fn decision(context: &Context<'_>, kind: &str, from: &str, decision: &Value) -> 
             ),
         }));
     }
+    warnings.push(adapters::tool_warning());
     facts.insert("warnings".into(), json!(warnings));
 
     let never_runs = budget == 0 || left < SHORTEST_MS;
@@ -543,6 +555,7 @@ fn route_text(text: &mut String, facts: &Value, indent: &str, refuses: &str) {
         let _ = writeln!(text, "{indent}args: {}", joined(args));
     }
     let _ = writeln!(text, "{indent}reason: {}", plain(&route["reason"]));
+    text.push_str(&adapters::account_text(&route["accountWarnings"], indent));
     skills_text(text, &facts["skills"], &facts["limitations"], indent, "");
     support_text(text, &facts["fullSkillSupport"], indent);
     if let Some(code) = facts["refusal"]["code"].as_str() {
@@ -648,6 +661,12 @@ fn decision_text(text: &mut String, facts: &Value, indent: &str) {
         plain(&ask["harness"]),
         plain(&ask["provider"])
     );
+    text.push_str(&adapters::account_text(&ask["accountWarnings"], indent));
+    if let Some(args) = ask["args"].as_array()
+        && !args.is_empty()
+    {
+        let _ = writeln!(text, "{indent}ask.args: {}", joined(args));
+    }
     let _ = writeln!(text, "{indent}question: {}", plain(&facts["question"]));
     let sees = facts["sees"].as_array().cloned().unwrap_or_default();
     let _ = writeln!(

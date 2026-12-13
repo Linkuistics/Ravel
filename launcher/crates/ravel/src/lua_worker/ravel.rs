@@ -622,51 +622,43 @@ fn run_harness(lua: &Lua, state: &State, args: MultiValue) -> mlua::Result<Multi
             ));
         }
     };
-    let value = send_run(lua, state, harness, words, stdin, timeout_ms)?;
-    ok(
-        lua,
-        record(lua, &state.kit, "harness run", RUN_FIELDS, &value)?,
-    )
-}
-
-/// Send one harness run of checked arguments to the front, and return the
-/// result map. A frame over the message bound ends the evaluation. `ravel.decide`
-/// runs its deciding model through this too.
-pub(super) fn send_run(
-    lua: &Lua,
-    state: &State,
-    harness: &str,
-    args: &[Value],
-    stdin: Option<&str>,
-    timeout_ms: Option<u64>,
-) -> mlua::Result<Value> {
-    const FUNCTION: &str = "run_harness";
     let mut frame = host_frame(lua, state, FUNCTION);
     frame["harness"] = json!(harness);
-    frame["args"] = json!(args);
+    frame["args"] = json!(words);
     if let Some(stdin) = stdin {
         frame["stdin"] = json!(stdin);
     }
     if let Some(ms) = timeout_ms {
         frame["timeoutMs"] = json!(ms);
     }
-    let size = serde_json::to_vec(&frame).map_or(u64::MAX, |bytes| bytes.len() as u64);
+    let value = send_run(state, &frame)?;
+    ok(
+        lua,
+        record(lua, &state.kit, "harness run", RUN_FIELDS, &value)?,
+    )
+}
+
+/// Both explicit runs and decisions cross the same bounded exchange.
+pub(super) fn send_run(state: &State, frame: &Value) -> mlua::Result<Value> {
+    let function = frame["call"].as_str().unwrap_or_default();
+    let harness = frame["harness"].as_str().unwrap_or_default();
+    let size = serde_json::to_vec(frame).map_or(u64::MAX, |bytes| bytes.len() as u64);
     if size > state.bounds.message_bytes {
         let mut failure = ScriptFailure::new(
             "message_too_large",
             state.phase.get().name(),
             format!(
-                "ravel.run_harness of {harness} encodes to {size} bytes, over the message bound of {}",
+                "ravel.{function} of {harness} encodes to {size} bytes, over the message bound of {}",
                 state.bounds.message_bytes
             ),
         );
         failure.actual = Some(size);
         link::end(failure);
     }
-    let answer = ask(state, FUNCTION, &frame)?;
+    let answer = ask(state, function, frame)?;
     match (status(&answer), answer.get("value")) {
         (Some("ok"), Some(value)) => Ok(value.clone()),
-        _ => protocol(state, FUNCTION, "a run reply has no value"),
+        _ => protocol(state, function, "a run reply has no value"),
     }
 }
 
@@ -705,7 +697,17 @@ fn headless_args(lua: &Lua, state: &State, args: MultiValue) -> mlua::Result<Mul
             ),
         ));
     };
-    let built = headless_of(adapter, &selection);
+    let args = selection["args"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect::<Vec<_>>();
+    let built = match adapters::decision_args(adapter, &selection, &args) {
+        Ok(built) => built,
+        Err(why) => return protocol(state, FUNCTION, &why),
+    };
     let list = lua.create_table()?;
     for (index, word) in built.iter().enumerate() {
         list.raw_set(index + 1, word.as_str())?;
@@ -728,34 +730,6 @@ pub(super) fn adapter_of(lua: &Lua, state: &State, harness: &str) -> mlua::Resul
         })
         .and_then(|entry| entry.get("adapter").and_then(Value::as_str))
         .and_then(Adapter::from_name))
-}
-
-/// The headless arguments that `adapter` writes for a checked harness route.
-pub(super) fn headless_of(adapter: Adapter, selection: &Value) -> Vec<String> {
-    let strings = |field: &str| -> Vec<String> {
-        selection
-            .get(field)
-            .and_then(Value::as_array)
-            .map(|items| {
-                items
-                    .iter()
-                    .filter_map(Value::as_str)
-                    .map(str::to_owned)
-                    .collect()
-            })
-            .unwrap_or_default()
-    };
-    let (directories, route_args) = (strings("directories"), strings("args"));
-    adapters::headless(
-        adapter,
-        &adapters::Route {
-            model: selection["model"].as_str().unwrap_or_default(),
-            effort: selection["effort"].as_str(),
-            directories: &directories,
-            delivery: &[],
-            args: &route_args,
-        },
-    )
 }
 
 /// `ravel.refuse { code, message, remedy }`: a refusal, which is a route value.

@@ -147,6 +147,32 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
             selection_notice = Some(notice);
         } else {
             eprint!("{}", choice.diagnostics.to_text());
+            if let Some(notice) = &choice.notice {
+                for run in &choice.runs {
+                    if let Some(adapter) = run.adapter {
+                        let warnings = crate::adapters::account_warnings(adapter);
+                        eprint!(
+                            "{}",
+                            crate::adapters::account_text(
+                                &warnings,
+                                &format!("ravel: decision on {}: ", run.harness)
+                            )
+                        );
+                    }
+                }
+                if let Some(warnings) = notice.form.get("accountWarnings") {
+                    eprint!(
+                        "{}",
+                        crate::adapters::account_text(warnings, "ravel: selection: ")
+                    );
+                }
+                if !notice.decision.is_null() {
+                    eprintln!(
+                        "ravel: warning decision_tools. {}",
+                        crate::adapters::DECISION_TOOLS
+                    );
+                }
+            }
             let effort = if choice.command.effort.is_empty() {
                 "none"
             } else {

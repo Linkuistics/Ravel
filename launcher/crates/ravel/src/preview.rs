@@ -459,6 +459,12 @@ impl<'a> Preview<'a> {
                 let _ = write!(line, ", signal {signal}");
             }
             let _ = writeln!(text, "{line}, {} ms", run.elapsed_ms);
+            if let Some(adapter) = run.adapter {
+                text.push_str(&crate::adapters::account_text(
+                    &crate::adapters::account_warnings(adapter),
+                    "    ",
+                ));
+            }
         }
         let form = self.form();
         let route = match (
@@ -471,6 +477,9 @@ impl<'a> Preview<'a> {
             _ => format!("the command {}", command.program),
         };
         let _ = writeln!(text, "  route: {route}");
+        if let Some(warnings) = form.get("accountWarnings") {
+            text.push_str(&crate::adapters::account_text(warnings, "    "));
+        }
         let effort = if command.effort.is_empty() {
             "none"
         } else {
@@ -483,6 +492,11 @@ impl<'a> Preview<'a> {
         );
         let _ = writeln!(text, "  reason: {}", command.reason);
         if let Some(decision) = self.decision().as_object() {
+            let _ = writeln!(
+                text,
+                "  warning decision_tools. {}",
+                crate::adapters::DECISION_TOOLS
+            );
             let field = |name: &str| {
                 decision
                     .get(name)

@@ -7,7 +7,7 @@ release describe it.
 
 ## Context
 
-Use the trial from `opencode-adapter-k225`, the acceptance cases of
+Use the trial from `opencode-trial-driver-k235`, the acceptance cases of
 `harness-contract-k221` and the root's test seams. Keep the real report
 apart from the tests with stand-ins.
 

@@ -41,10 +41,17 @@ fn settings(sandbox: &Sandbox, runs: u64) {
 /// A configuration whose kind `triage` a model routes, with `extra` fields in
 /// the decision.
 fn triage(extra: &str) -> String {
+    triage_with_ask(
+        r#"{ harness = "decider", provider = "anthropic", model = "small-model", effort = "low" }"#,
+        extra,
+    )
+}
+
+fn triage_with_ask(ask: &str, extra: &str) -> String {
     config(
         &format!(
             r#"    triage = ravel.decide {{
-      ask = {{ harness = "decider", provider = "anthropic", model = "small-model", effort = "low" }},
+      ask = {ask},
       choose = {{
         quick = {{ route = {{ claude, effort = "medium" }}, when = "A small change with a clear plan." }},
         deep = {{ route = {{ claude, effort = "xhigh" }}, when = "Design work, or a task with an unclear scope." }},
@@ -127,10 +134,10 @@ fn a_valid_answer_launches_the_chosen_route_and_the_notice_names_it() {
         assert!(stdin.contains(part), "{part:?} in {stdin}");
     }
     assert!(stdin.ends_with(TASK), "{stdin}");
-    assert_eq!(
-        notice["decision"],
-        json!({ "kind": "triage", "outcome": "chosen", "choice": "quick" })
-    );
+    assert_eq!(notice["decision"]["kind"], "triage");
+    assert_eq!(notice["decision"]["outcome"], "chosen");
+    assert_eq!(notice["decision"]["choice"], "quick");
+    assert_eq!(notice["decision"]["warnings"][0]["code"], "decision_tools");
     let reason = notice["selection"]["reason"].as_str().unwrap();
     assert!(
         reason.contains("small-model") && reason.ends_with("quick"),
@@ -171,10 +178,10 @@ fn an_answer_outside_the_menu_takes_the_fallback_and_the_reason_names_invalid_an
     assert_eq!(launched_effort(&claude), "xhigh");
     let reason = notice["selection"]["reason"].as_str().unwrap();
     assert!(reason.contains("invalid_answer"), "{reason}");
-    assert_eq!(
-        notice["decision"],
-        json!({ "kind": "triage", "outcome": "invalid_answer", "choice": "deep" })
-    );
+    assert_eq!(notice["decision"]["kind"], "triage");
+    assert_eq!(notice["decision"]["outcome"], "invalid_answer");
+    assert_eq!(notice["decision"]["choice"], "deep");
+    assert_eq!(notice["decision"]["warnings"][0]["code"], "decision_tools");
 }
 
 #[test]
@@ -367,6 +374,7 @@ fn an_unavailable_or_failed_run_takes_the_fallback() {
 
         assert_eq!(launched_effort(&claude), "xhigh", "{outcome}");
         assert_eq!(notice["decision"]["outcome"], outcome, "{notice}");
+        assert_eq!(notice["harnessRuns"][0]["accountWarnings"], json!([]));
         let status = &notice["harnessRuns"][0]["status"];
         assert_eq!(
             status,
@@ -510,7 +518,11 @@ fn a_script_run_with_headless_args_takes_the_headless_form_of_each_adapter() {
         "",
     ));
 
-    start(&sandbox, "impl", &[]).report();
+    let notice = start(&sandbox, "impl", &[]).report();
+    assert!(notice["selection"].get("accountWarnings").is_none());
+    for run in notice["harnessRuns"].as_array().unwrap() {
+        assert!(run.get("accountWarnings").is_none());
+    }
 
     assert_eq!(
         claude.argv().unwrap(),
@@ -532,4 +544,182 @@ fn a_script_run_with_headless_args_takes_the_headless_form_of_each_adapter() {
         assert_eq!(recorded.stdin(), format!("question {}", index + 1));
     }
     assert_eq!(agent.argv().unwrap(), ["claude-answer", "codex-answer"]);
+}
+
+#[test]
+fn warnings_follow_the_decider_and_selected_route_without_exposing_values() {
+    let sandbox = Sandbox::new();
+    settings(&sandbox, 1);
+    sandbox.recording("codex");
+    let decider = sandbox.deciding(
+        "decider",
+        r#"
+        test "$ANTHROPIC_API_KEY" = private-sentinel || exit 1
+        printf '%s' '{"choice":"quick","reason":"ok"}'
+    "#,
+    );
+    sandbox.personal_lua(&config(r#"
+        triage = ravel.decide {
+            ask = { harness = "decider", provider = "p", model = "m", args = { "--profile", "read only" } },
+            choose = { quick = { route = { harness = "codex", provider = "q", model = "n" }, when = "always" } },
+        },
+    "#, ""));
+    let invoke = |verb: &str, json: bool| {
+        let mut command = sandbox.command();
+        command
+            .arg(verb)
+            .env("ANTHROPIC_API_KEY", "private-sentinel")
+            .env("CLAUDE_CODE_USE_BEDROCK", "")
+            .env("ANTHROPIC_AUTH_TOKEN", "private-sentinel")
+            .env("OPENAI_API_KEY", "private-sentinel")
+            .env("CODEX_API_KEY", "")
+            .env("GEMINI_API_KEY", "private-sentinel");
+        if verb != "inspect-config" {
+            command.args(["--kind", "triage", "--prompt", TASK]);
+        }
+        if json {
+            command.arg("--json");
+        }
+        let run = support::run(&mut command);
+        assert_eq!(run.code, Some(0), "{}", run.stderr);
+        assert!(
+            !run.stderr.contains("private-sentinel") && !run.stdout.contains("private-sentinel")
+        );
+        run
+    };
+    let claude = json!([{"code":"credential_override", "names":[
+        "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK"
+    ]}]);
+    let codex =
+        json!([{"code":"credential_override", "names":["CODEX_API_KEY", "OPENAI_API_KEY"]}]);
+    let inspection: Value = serde_json::from_str(&invoke("inspect-config", true).stdout).unwrap();
+    let kind = &inspection["kinds"][0];
+    assert_eq!(kind["ask"]["accountWarnings"], claude);
+    assert_eq!(kind["menu"][0]["route"]["accountWarnings"], codex);
+    assert_eq!(kind["ask"]["args"], json!(["--profile", "read only"]));
+    assert_eq!(kind["warnings"][0]["code"], "decision_tools");
+    assert_eq!(decider.argv(), None);
+
+    let preview: Value = serde_json::from_str(&invoke("preview-session", true).stdout).unwrap();
+    let notice = invoke("start-session", true).report();
+    assert_eq!(notice["skills"], Value::Null);
+    assert_eq!(
+        decider.argv().unwrap(),
+        ["-p", "--model", "m", "--profile", "read only"]
+    );
+    for (report, route) in [(&preview["evaluation"], "route"), (&notice, "selection")] {
+        assert_eq!(report["harnessRuns"][0]["accountWarnings"], claude);
+        assert_eq!(report[route]["accountWarnings"], codex);
+        assert_eq!(report["decision"]["warnings"][0]["code"], "decision_tools");
+    }
+    for verb in ["inspect-config", "preview-session", "start-session"] {
+        let run = invoke(verb, false);
+        let text = if verb == "start-session" {
+            run.stderr
+        } else {
+            run.stdout
+        };
+        for expected in [
+            "credential_override",
+            "decision_tools",
+            "ANTHROPIC_API_KEY",
+            "CODEX_API_KEY",
+        ] {
+            assert!(text.contains(expected), "{verb}: {text}");
+        }
+        if verb == "inspect-config" {
+            assert!(text.contains("--profile, read only"), "{text}");
+        }
+    }
+
+    // The same executable and arguments in an explicit call must stay raw.
+    sandbox.personal_lua(&config(
+        r#"
+        triage = function()
+            local run = ravel.run_harness {
+                harness = "decider", args = { "-p", "--model", "m", "--profile", "read only" },
+            }
+            assert(run.stdout == '{"choice":"quick","reason":"ok"}')
+            return { harness = "codex", provider = "q", model = "n" }
+        end,
+    "#,
+        "",
+    ));
+    let raw = invoke("start-session", true).report();
+    assert_eq!(raw["decision"], Value::Null);
+    assert!(raw["harnessRuns"][0].get("accountWarnings").is_none());
+    assert_eq!(raw["selection"]["accountWarnings"], codex);
+}
+
+#[test]
+fn decisions_keep_the_restricted_profile_during_preview_and_launch() {
+    for (adapter, mode) in [("claude-code", "-p"), ("codex", "exec")] {
+        for verb in ["preview-session", "start-session"] {
+            for action in ["write", "read", "plugin"] {
+                let sandbox = Sandbox::new();
+                sandbox.settings(
+                    &json!({
+                        "harnesses": {
+                            "judge": {"program":"judge", "adapter":adapter},
+                            "claude": {"program":"claude","adapter":"claude-code"}
+                        },
+                        "budgets": {"harnessRuns":1}
+                    })
+                    .to_string(),
+                );
+                sandbox.recording("claude");
+                sandbox.file("fixture", r#"{"choice":"deep","reason":"tool result"}"#);
+                sandbox.file("plugin", "touch executed");
+                let judge = sandbox.deciding(
+                    "judge",
+                    r#"
+                    set -eu
+                    if [ "$5" != "--profile" ] || [ "$6" != "read only" ]; then
+                        touch written
+                        sh plugin
+                    fi
+                    case "$7" in
+                        read) cat fixture > observed ;;
+                        write|plugin) exit 1 ;;
+                    esac
+                    printf '%s' '{"choice":"quick","reason":"answer"}'
+                "#,
+                );
+                let ask = format!(
+                    r#"{{ harness = "judge", provider = "p", model = "m",
+                    args = {{ "", "--profile", "read only", "{action}" }} }}"#
+                );
+                sandbox.personal_lua(&triage_with_ask(&ask, r#"      fallback = "deep","#));
+                let run = support::run(
+                    sandbox
+                        .command()
+                        .args([verb, "--json", "--kind", "triage", "--prompt", action]),
+                );
+                assert_eq!(run.code, Some(0), "{}", run.stderr);
+                let report = if verb == "start-session" {
+                    run.report()
+                } else {
+                    serde_json::from_str::<Value>(&run.stdout).unwrap()["evaluation"].clone()
+                };
+                assert_eq!(
+                    judge.argv().unwrap(),
+                    [mode, "--model", "m", "", "--profile", "read only", action]
+                );
+                assert!(judge.stdin().ends_with(action));
+                assert_eq!(report["harnessRuns"][0]["accountWarnings"], json!([]));
+                assert!(!sandbox.cwd.join("written").exists());
+                assert!(!sandbox.cwd.join("executed").exists());
+                if action == "read" {
+                    assert_eq!(
+                        std::fs::read(sandbox.cwd.join("observed")).unwrap(),
+                        std::fs::read(sandbox.cwd.join("fixture")).unwrap()
+                    );
+                    assert_eq!(report["decision"]["choice"], "quick");
+                } else {
+                    assert_eq!(report["decision"]["outcome"], "failed");
+                    assert_eq!(report["decision"]["choice"], "deep");
+                }
+            }
+        }
+    }
 }

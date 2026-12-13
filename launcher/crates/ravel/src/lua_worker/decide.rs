@@ -613,7 +613,7 @@ pub fn run(
                 failure.remedy = Some(remedy);
                 Box::new(failure)
             };
-            let Some(adapter) = adapter else {
+            if adapter.is_none() {
                 return Err(unsupported(
                     format!(
                         "{origin}.ask: the deciding model names the harness entry {harness:?}, which \
@@ -624,12 +624,14 @@ pub fn run(
                          ask to an entry that has one"
                     ),
                 ));
-            };
-            let args = host::headless_of(adapter, &decision.ask);
-            let args: Vec<Value> = args.into_iter().map(Value::from).collect();
-            let stdin = text(decision, request);
-            let result = host::send_run(lua, state, &harness, &args, Some(&stdin), Some(deadline))
-                .map_err(internal)?;
+            }
+            let mut frame = host::host_frame(lua, state, "decide");
+            for key in ["harness", "model", "effort", "directories", "args"] {
+                frame[key] = decision.ask[key].clone();
+            }
+            frame["stdin"] = Value::from(text(decision, request));
+            frame["timeoutMs"] = Value::from(deadline);
+            let result = host::send_run(state, &frame).map_err(internal)?;
             // Steps 4 to 6: the answer, checked against the menu.
             settled(decision, &result)
         }

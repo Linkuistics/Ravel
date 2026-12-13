@@ -154,10 +154,10 @@ fn llm_lets_the_model_route_an_unlisted_kind() {
     let stdin = claude.stdin();
     assert!(stdin.contains(r#"{"kind":"triage"}"#), "{stdin}");
     assert!(stdin.ends_with("the task"), "{stdin}");
-    assert_eq!(
-        notice["decision"],
-        json!({ "kind": "triage", "outcome": "chosen", "choice": "bugfix" })
-    );
+    assert_eq!(notice["decision"]["kind"], "triage");
+    assert_eq!(notice["decision"]["outcome"], "chosen");
+    assert_eq!(notice["decision"]["choice"], "bugfix");
+    assert_eq!(notice["decision"]["warnings"][0]["code"], "decision_tools");
 }
 
 #[test]

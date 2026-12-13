@@ -11,6 +11,8 @@
 //! The forms were checked against the `--help` output of Claude Code 2.1.322
 //! and Codex 0.172.0 on 2026-11-27, the versions that `mise.toml` pins.
 
+use serde_json::{Value, json};
+
 /// A supported harness, as the field `adapter` of a harness entry names it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Adapter {
@@ -36,6 +38,55 @@ impl Adapter {
     }
 }
 
+/// Report presence only, including empty variables. This is independent of
+/// the script's environment grants and of the skill selection.
+pub fn account_warnings(adapter: Adapter) -> Value {
+    let candidates: &[&str] = match adapter {
+        Adapter::ClaudeCode => &[
+            "ANTHROPIC_API_KEY",
+            "ANTHROPIC_AUTH_TOKEN",
+            "CLAUDE_CODE_OAUTH_TOKEN",
+            "CLAUDE_CODE_USE_BEDROCK",
+            "CLAUDE_CODE_USE_FOUNDRY",
+            "CLAUDE_CODE_USE_VERTEX",
+        ],
+        Adapter::Codex => &["CODEX_API_KEY", "OPENAI_API_KEY"],
+    };
+    let names: Vec<_> = candidates
+        .iter()
+        .copied()
+        .filter(|name| std::env::var_os(name).is_some())
+        .collect();
+    if names.is_empty() {
+        json!([])
+    } else {
+        json!([{"code":"credential_override", "names":names}])
+    }
+}
+
+pub fn account_text(warnings: &Value, indent: &str) -> String {
+    let mut text = String::new();
+    for warning in warnings.as_array().into_iter().flatten() {
+        let names = warning["names"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .collect::<Vec<_>>()
+            .join(", ");
+        text.push_str(&format!(
+            "{indent}warning credential_override ({names}). Check the intended login and remove unintended overrides from the calling environment.\n"
+        ));
+    }
+    text
+}
+
+pub const DECISION_TOOLS: &str = "Untrusted input can direct tools with the harness's permissions, even during preview. Restrict the deciding harness before use.";
+
+pub fn tool_warning() -> Value {
+    json!({"code":"decision_tools", "message":DECISION_TOOLS})
+}
+
 /// The parts of a harness route that an adapter writes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Route<'a> {
@@ -57,6 +108,38 @@ pub fn interactive(adapter: Adapter, route: &Route<'_>, prompt: &str) -> Vec<Str
     args.push("--".to_owned());
     args.push(prompt.to_owned());
     args
+}
+
+/// Only these checked route fields can influence a decision. The host
+/// supplies the adapter and the program from settings.
+pub fn decision_args(
+    adapter: Adapter,
+    fields: &Value,
+    args: &[String],
+) -> Result<Vec<String>, String> {
+    let model = fields["model"].as_str().ok_or("a decision has no model")?;
+    let effort = match &fields["effort"] {
+        Value::Null => None,
+        Value::String(value) => Some(value.as_str()),
+        _ => return Err("a decision has invalid effort".into()),
+    };
+    let directories = fields["directories"]
+        .as_array()
+        .ok_or("a decision has no directories array")?
+        .iter()
+        .map(|v| v.as_str().map(str::to_owned))
+        .collect::<Option<Vec<_>>>()
+        .ok_or("a decision directory is not a string")?;
+    Ok(headless(
+        adapter,
+        &Route {
+            model,
+            effort,
+            directories: &directories,
+            delivery: &[],
+            args,
+        },
+    ))
 }
 
 /// The arguments of the headless mode, for a harness run whose prompt goes on
