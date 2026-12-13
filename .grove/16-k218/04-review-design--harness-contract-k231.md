@@ -12,9 +12,10 @@ requirements or leave implementers with incompatible choices.
 
 Read the decision log of `harness-contract-k221`, its acceptance
 criteria and the test seams in the root brief. Review the changes
-in that commit to the launcher glossary, four decision records,
-configuration evaluation, Lua configuration and skill discovery specs,
-their design views and the affected work briefs. Compare the contract
+that commit made to the launcher glossary and four decision records.
+Review its changes to the configuration evaluation, Lua configuration
+and skill discovery specs. Review its changes to their design views
+and the affected work briefs. Compare the contract
 with `launcher/docs/research/harness-channels-a.md` and the account and
 hook evidence in `launcher/docs/skill-discovery-design-evidence.md`.
 
@@ -26,13 +27,13 @@ hook evidence in `launcher/docs/skill-discovery-design-evidence.md`.
   a stream interrupted after a plausible answer. Check what the launcher
   can detect and what only a trial can establish.
 - Challenge the timing of each hook. Try a queued input, a correction
-  that uses a tool, compaction and a delegate that finishes after the
-  parent becomes idle. Check for missing context, a visible rejected
+  that uses a tool and compaction. Try also a delegate that finishes
+  after the parent becomes idle. Check for missing context, a visible rejected
   question, an early finish or a second correction in the same turn.
 - Check trust, directory bounds, inspection and cleanup. Compare the
   migration with the current Rhai and command routes. Check that
-  the trial decision preserves direct Claude Code and Codex support
-  and accounts for the owner's willingness to compare Pi.
+  the trial decision preserves direct Claude Code and Codex support.
+  Check that it accounts for the owner's willingness to compare Pi.
 - Report each material finding with a location, a concrete example
   and the acceptance condition it affects. Separate evidence gaps that
   the trials already own from defects in the contract.
