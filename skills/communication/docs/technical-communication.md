@@ -5,8 +5,8 @@ in controlled English. The skill is modelled on ASD-STE100. It covers the replie
 you read, the documents the model writes for people, and the text the model
 writes for other models.
 
-The skill is an experiment. It is on from installation, and one file turns it
-off. A log of scores shows how well the model follows it. You judge the result
+The skill is an experiment. Your Lua configuration applies it by kind.
+One file turns its hooks off. A log of scores shows how well the model follows it. You judge the result
 by using it.
 
 The decisions behind the skill are in
@@ -16,7 +16,7 @@ The decisions behind the skill are in
 ## What it does
 
 The skill has two parts. The first part is the rules. The second part is the
-always-on layers, which put the rules in front of the model in every session.
+always-on layers, which put the rules in front of the model when a session applies the skill.
 
 The rules cover sentence length, plain words, short noun groups, active verbs,
 procedures, warnings, punctuation and writing habits. They also set British
@@ -43,25 +43,29 @@ holds a turn at most once.
 
 ## Where each harness stands
 
-| Harness | What you get |
+When you apply the skill, Ravel sets up all six layers through seven
+events. The harness must run the hooks. The table shows the delivery
+that each adapter requests.
+
+| Route | How the session receives the rules |
 |---|---|
-| Claude Code | The skill and all four layers, in a session that Ravel starts |
-| Codex | The skill and all four layers, in a session that Ravel starts |
-| A command route | No layer. Ravel refuses a session there that applies the skill |
-| A session that you start without Ravel | No layer |
+| OpenCode | A private server plugin supplies context and handles events in the parent and its delegates |
+| Claude Code | Ravel appends instructions to the system prompt and supplies hooks in session settings |
+| Codex | Ravel supplies developer instructions and trust records for the session hooks |
+| Command | The prompt can carry the skill text. Ravel refuses to apply this skill because the command cannot carry its hooks |
 
-Where no layer runs, the model checks a document itself. The skill tells it to
-run the checker before it sends a document.
+Offering the skill as available lets the model read it and run the
+checker itself. That choice runs no writing hooks. A program you start
+without Ravel gets no layers from Ravel either.
 
-The skill declares its layers as hooks in its own front matter. Ravel runs
-those hooks on Claude Code and Codex. A command route runs no hooks, so
-Ravel refuses a session that applies the skill there. A kind on that route
-can still offer the skill as available, without a layer.
+The [offline checks](../README.md#checks) use stand-ins. A real trial
+must show that the selected program runs each hook in time. In particular,
+OpenCode uses an experimental callback to hold the end of a turn.
 
 ## Install
 
 **The skill.** Install Grove with Homebrew. Grove's formula carries this
-pack, and Ravel delivers the skill to each session that it starts.
+pack. The Lua examples below require a build of Ravel with Lua support.
 
 ```sh
 brew tap linkuistics/taps
@@ -78,11 +82,19 @@ none.
 this repository states the details.
 
 **The layers.** Apply the skill in your Lua configuration, and route each kind
-that applies it to Claude Code or Codex. You register nothing in a harness.
+that applies it to OpenCode, Claude Code or Codex. You register nothing in a harness.
 
 ```lua
-applied = { "communication:writing-in-controlled-english" },
+-- A kind in the kinds table. The settings entry "oc" uses the opencode adapter.
+review = {
+  harness = "oc", provider = "openai", model = "openai/example",
+  applied = { "communication:writing-in-controlled-english" },
+},
 ```
+
+Replace the example model with one on your connection. Changing the
+model service leaves the hooks with OpenCode. Its server must load
+the plugin for that session.
 
 Claude Code runs the hooks of an interactive session only after you accept
 the workspace trust dialog. Codex needs no trust step, because Ravel declares
@@ -124,8 +136,8 @@ nothing. A running session keeps the instruction it already holds until the
 session ends. The skill tells the model to stop applying the rules in that
 session when you turn the switch off.
 
-The skill stays installed while the switch is off. It loads only when the
-instruction is in context, or when you ask for controlled English.
+The switch does not change the selection. Ravel still delivers the
+applied skill text. The switch stops the hooks, including both blocks.
 
 ## An optional line for `AGENTS.md`
 

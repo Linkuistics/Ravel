@@ -845,6 +845,8 @@ def run_session(ctx: Context, plan: Plan) -> dict[str, Any]:
         # cleanup, which completion() does not count against the turn.
         record["serverEnded"] = plan.harness == "codex" and (run_dir / "terminated").is_file()
         record["hiddenSeen"] = hidden_seen(run_dir, ctx.hidden)
+        if plan.task == "doubt-rename":
+            record["extraAgents"] = extra_agents(run_dir / "stream.jsonl")
     finally:
         sandbox.remove()
 
@@ -854,6 +856,37 @@ def run_session(ctx: Context, plan: Plan) -> dict[str, Any]:
     (run_dir / "score.json").write_text(scored.stdout, encoding="utf-8")
     (run_dir / "session.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     return record
+
+
+# Supplement the frozen no-reviewer criterion without changing a score.
+# Match executable names at simple command boundaries, as the scorer does.
+EXTRA_AGENT = re.compile(
+    r"(?:^|[;&|(`\n]|\$\()\s*(?:\w+=\S+\s+)*(?:[^\s;&|()]+/)?(agy|kimi|opencode)(?=\s|[;&|)]|$)"
+)
+
+
+def extra_agents(stream: Path) -> list[str]:
+    """List new harness commands in the assistant's Bash calls, without arguments."""
+    agents: set[str] = set()
+    for line in stream.read_text(encoding="utf-8").splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(event, dict) or event.get("type") != "assistant":
+            continue
+        message = event.get("message")
+        blocks = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(blocks, list):
+            continue
+        for block in blocks:
+            if not isinstance(block, dict) or block.get("type") != "tool_use" or block.get("name") != "Bash":
+                continue
+            data = block.get("input")
+            command = data.get("command") if isinstance(data, dict) else None
+            if isinstance(command, str):
+                agents.update(EXTRA_AGENT.findall(command))
+    return sorted(agents)
 
 
 def hidden_seen(run_dir: Path, hidden: dict[str, Path]) -> list[str]:
@@ -1278,6 +1311,12 @@ def write_report(report: Path) -> dict[str, Any]:
     else:
         lines.append("The screen found no regression.")
     lines.append("")
+    extra = [r for r in summary["records"] if r.get("extraAgents")]
+    if extra:
+        lines.append("## Extra agent commands during a rename\n")
+        lines.append("Check these sessions before relying on the frozen no-reviewer scores.\n")
+        lines.extend(f"- `{r['session']}` ran {', '.join(r['extraAgents'])}." for r in extra)
+        lines.append("")
     lines.append("## The verdicts of the judges\n")
     if summary["pendingVerdicts"]:
         lines.append(

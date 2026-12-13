@@ -11,35 +11,35 @@ classes: {
 h0: "Start here:\nlayer" {class: head}
 h1: "Claude Code" {class: head}
 h2: "Codex" {class: head}
-h3: "Gemini CLI" {class: head}
-h4: "Pi, a command route\nand other harnesses" {class: head}
+h3: "OpenCode" {class: head}
+h4: "Command route" {class: head}
 i0: "instruction" {class: head}
 i1: "SessionStart +\nSubagentStart" {class: yes}
 i2: "SessionStart +\nSubagentStart" {class: yes}
-i3: "refused: no run handler\non session-start" {class: no}
+i3: "First context or\nchild prompt and context" {class: yes}
 i4: "refused: no hook" {class: no}
 r0: "reminder" {class: head}
 r1: "UserPromptSubmit" {class: yes}
 r2: "UserPromptSubmit" {class: yes}
-r3: "refused with\nthe session" {class: no}
+r3: "Human input by\nmessage ID" {class: yes}
 r4: "refused with\nthe session" {class: no}
 g0: "document gate" {class: head}
 g1: "PostToolUse\nWrite|Edit|NotebookEdit" {class: yes}
 g2: "PostToolUse\napply_patch" {class: yes}
-g3: "refused with\nthe session" {class: no}
+g3: "Pair write input and\nsuccess by call ID" {class: yes}
 g4: "refused with\nthe session" {class: no}
 q0: "question check" {class: head}
 q1: "PreToolUse\nAskUserQuestion" {class: yes}
 q2: "PreToolUse\nrequest_user_input" {class: yes}
-q3: "refused with\nthe session" {class: no}
+q3: "execute.before\nquestion" {class: yes}
 q4: "refused with\nthe session" {class: no}
 l0: "reply log and\nblocked stop" {class: head}
 l1: "Stop + SubagentStop" {class: yes}
 l2: "Stop + SubagentStop" {class: yes}
-l3: "refused: no\nSubagentStop" {class: no}
+l3: "Final child idle and parent\nexperimental.idle" {class: yes}
 l4: "refused with\nthe session" {class: no}
 d0: "delivered by" {class: head}
-d1: "Ravel, in each\nsession that it starts" {class: yes}
-d2: "Ravel, in each\nsession that it starts" {class: yes}
-d3: "nothing: Ravel refuses\na session that applies it" {class: no}
+d1: "Session settings" {class: yes}
+d2: "Session hooks and\ntrust records" {class: yes}
+d3: "Private server plugin\nfor this launch" {class: yes}
 d4: "nothing: Ravel refuses\na session that applies it" {class: no}

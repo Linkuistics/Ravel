@@ -4,25 +4,24 @@
 
 The human wants every piece of natural language that a model writes to be in
 controlled English modelled on ASD-STE100. That covers replies to the human,
-documents for people, and text for other models, on Claude Code, Codex and Pi.
-A skill alone loads only when a task matches its description, so it cannot
-cover every reply. The rules must therefore reach each session from outside the
-skill. The result must also be measurable, because the human runs it as an
+documents for people, and text for other models, on OpenCode, Claude Code and Codex.
+A skill that the model reads on demand cannot cover every reply.
+The configuration must apply it to each kind that needs its hooks. The result must also be measurable, because the human runs it as an
 experiment, and one switch must turn all of it off.
 
 ## Solution
 
-The skill has five layers. Two are text and three are code.
+Five parts provide the six layers that the reader sees.
 
-| Layer | What it is | When it acts |
+| Part | What it is | When it acts |
 |---|---|---|
-| Skill | `SKILL.md` and its references: every rule, the procedures, the switch | When the model loads it |
+| Skill | `SKILL.md` and its references: every rule, the procedures, the switch | At session start when applied, or on demand when available |
 | Always-on text | A short instruction and a shorter reminder, independent of any harness | Session start, and each prompt |
 | Checker | The vendored `ste-lint.py`, extended: lint, markers, scoring, log, the reader checks of the hooks | Each write of a prose document or a diagram, each question, each turn, and on request |
 | Hook core | One script that reads the off file, then serves the harness's events | On every hook event |
-| Harness entries | One thin, stable file for each harness that maps its events to the core | Loaded by the harness |
+| Ravel adapter | Maps the events of one harness to the hook core | At session start and on each event |
 
-The always-on layer makes six things happen. The instruction reaches each new
+The hooks provide these layers. The instruction reaches each new
 session and subagent. The reminder qualifies each prompt. The document gate
 checks each prose file and diagram that the model writes.
 
@@ -51,7 +50,7 @@ converts the whole document first, as its own change.
 
 ### Layers and layout
 
-Everything lives in one skill directory, in the `craft/` root of the writing
+Everything lives in one skill directory, in the `craft/` root of the communication
 pack. The skill declares its hooks in its own front matter, in Ravel's one
 skill form. The pack holds no manifest and no hook file for any harness.
 
@@ -168,14 +167,14 @@ not an absolute path counts as unset.
 
 The log lives in the state directory as one JSON Lines file for each session:
 `sessions/<harness>--<session>.jsonl`. Characters outside `[A-Za-z0-9._-]` in
-the session identifier become `_`, and a missing identifier is `unknown`. A
-subagent writes into its parent's file, because the harness gives it the
-parent's session identifier, and its records carry its own `agent`. To read the
+the session identifier become `_`, and a missing identifier is `unknown`. Ravel
+uses the root session identifier for the file and the delegate identifier
+for `agent`. On OpenCode the delegate identifier is the child session ID. To read the
 whole log: `cat sessions/*.jsonl | jq …`.
 
 Each record is one line. Every record has `v` (2), `kind`, `ts` (UTC, ISO 8601,
 to the second), `harness`, `session` and `agent` (null for the main thread).
-`harness` is `claude-code` or `codex`, and records from before the skill form
+`harness` is `opencode`, `claude-code` or `codex`, and records from before the skill form
 can also hold `pi`. The record keeps the session identifier as the harness
 gave it. Only the file name is cleaned. A missing `harness` or
 `session` is `unknown`, in the record and in the file name.
@@ -226,7 +225,10 @@ not in `per_100`, because they match word shapes and patterns, not grammar. A fa
 in a reply is a hard `marker` finding, like any other hard finding.
 
 **Where `model` comes from.** The core takes the `model` field of the hook
-object, and Codex's hook payloads carry the model. Claude Code's reply payloads
+object. OpenCode supplies the provider and model ID when known.
+Codex's hook payloads carry the model.
+
+Claude Code's reply payloads
 do not, so Ravel reads the model of the latest assistant entry at the end of the
 transcript. A subagent has its own transcript. When the read fails, the record
 holds null. The transcript can lag the reply, so the first reply after a model
@@ -560,7 +562,8 @@ each correction, with `after_block`. Ravel sets no limit on the rewrites of a
 question, because the model makes each call. `delegate-reply` never blocks.
 
 **The question tool exists only in some modes.** Claude Code offers it in the
-interactive mode, and Codex in Plan mode. Elsewhere the model asks in a text,
+interactive mode, and Codex in Plan mode. OpenCode checks the
+`question` tool before execution. Elsewhere the model asks in a text,
 and the blocked stop sees that text. Ravel's specification names the
 conditions in the section "Hooks on each harness".
 
@@ -570,24 +573,28 @@ question costs one more call, and the owner accepted that cost.
 
 ### Harness mapping
 
-Ravel maps each form event to a native event of each harness. Each native
-hook runs `ravel skills hook`, which runs the handler of the skill. The table
-names the native events on the two routes that carry every handler.
+Each adapter calls `ravel skills hook` for events with handlers.
+The [launcher contract](../../../../launcher/docs/specs/skill-discovery.md#hooks-on-each-harness)
+defines the order and payloads. The table lists what each harness must
+deliver. A trial must demonstrate these effects on each connection.
 
-| Layer | Form event | Claude Code | Codex |
+| Form event | Claude Code | Codex | OpenCode server plugin |
 |---|---|---|---|
-| Instruction | `session-start`, `delegate-start` | `SessionStart`, `SubagentStart` | `SessionStart`, `SubagentStart` |
-| Reminder | `prompt` | `UserPromptSubmit` | `UserPromptSubmit` |
-| Document gate | `after-write` | `PostToolUse` on `Write`, `Edit` and `NotebookEdit` | `PostToolUse` on `apply_patch` |
-| Question check | `question` | `PreToolUse` on `AskUserQuestion` | `PreToolUse` on `request_user_input` |
-| Reply log and blocked stop | `reply`, `delegate-reply` | `Stop`, `SubagentStop` | `Stop`, `SubagentStop` |
+| `session-start` | `SessionStart` | `SessionStart` | First context at start, resume, clear or successful compaction |
+| `delegate-start` | `SubagentStart` | `SubagentStart` | Child prompt and first context |
+| `prompt` | `UserPromptSubmit` | `UserPromptSubmit` | Each human input the model takes, by message ID |
+| `after-write` | `PostToolUse` on `Write`, `Edit` or `NotebookEdit` | `PostToolUse` on `apply_patch` | Input and successful result of a write, by call ID |
+| `question` | `PreToolUse` on `AskUserQuestion` | `PreToolUse` on `request_user_input` | `execute.before` on `question` |
+| `reply` | `Stop` | `Stop` | Parent `experimental.idle` after child work settles |
+| `delegate-reply` | `SubagentStop` | `SubagentStop` | Final child idle with an answer |
 
-- **A session that applies the skill runs on Claude Code or Codex.** A
-  command route carries no handler. Ravel refuses a session that applies
-  the skill there as `skill_hook_unsupported`, and the remedy
-  names a route to Claude Code or Codex. The owner narrowed full skill support
-  to this boundary on 2026-11-28. Ravel's specification states it in the
-  section "Full skill support".
+- **A command route carries no handler.** Ravel refuses a session that
+  applies the skill there with `skill_hook_unsupported`. Route that kind
+  to OpenCode, Claude Code or Codex. Offering the skill as available
+  runs no writing hooks.
+- **One correction per turn.** A tool call, compaction, child completion
+  or steering input leaves the same turn open. Input held for the next
+  turn gets a fresh allowance. The reply log includes the correction.
 - **The core reads one object on every harness.** Ravel gives each handler
   the hook object of the form on standard input. The core serves the event
   that the object names. It answers with `{"context": TEXT}`, with
@@ -595,9 +602,9 @@ names the native events on the two routes that carry every handler.
   places the text in the native output of the harness. The core reads
   no native payload.
 - **Ravel fills the fields of the object.** On Codex, Ravel reads the paths of
-  the gate from the headers of the patch. On each harness, Ravel reads the texts
-  of a turn from the transcript, and it gives the questions of a dialog in one
-  shape. On Claude Code, a reply event takes
+  the gate from the headers of the patch. OpenCode delivers the findings
+  on the next request of the agent that wrote the file. Ravel supplies
+  the texts in order and gives the questions of a dialog in one shape. On Claude Code, a reply event takes
   the model from the transcript. A forked session reaches the core with the
   source `resume`.
 - **Every handler fails open and quietly.** The core prints at most one
@@ -699,16 +706,20 @@ of each text. It replays the evidence of Linkuistics/Ravel#8 as a
 reconstruction. The question check refuses a dialog with 16 option codes, and
 its plain rewrite passes.
 
-The root task `check:pack-form` checks the skill form through Ravel, with no
-model quota. It reads each skill of the four packs through `ravel
-inspect-config`, and it requires the seven `run` handlers. It runs each handler
-against a read-only and a writable copy, also with the off file present. A
-session on a fake Claude Code runs the hooks that Ravel declares, and Ravel's
-hook command runs with Codex payloads too. The session denies a coded question,
-holds a coded turn, passes the plain ones and logs each text with its marks.
+The root task `check:pack-form` checks all packs through Ravel. It compares
+inspection, preview and session start on all three adapters. It checks every bare
+name, the seven handlers and the two blocking events. It checks the command
+refusal and its remedy. It also checks that an available skill stays silent.
 
-Seven mutation controls must each fail the check. It checks that the hooks run,
-not how well the skill works.
+Each handler runs against a read-only and a writable copy. The switch must
+stop output and logging. Separate mutations remove an event, the question
+block and the reply block. Each must fail its check.
+
+The root task `check:shared-hooks` exercises the generated declarations
+and plugin with the writing rules. It checks both blocks and the switch
+on each adapter. Both tasks use stand-ins. The
+[real trials](../../../../launcher/docs/specs/skill-discovery.md#lua-harness-trials)
+must show what the programs deliver and when they act.
 
 ## Out of scope
 

@@ -6,7 +6,7 @@ k: Checker
 l: "Reply log"
 
 start: "Session or subagent start" {
-  h -> c: "session-start / subagent-start"
+  h -> c: "session-start / delegate-start"
   c -> k: "log a start record"
   k -> l: "append {kind: start, source}"
   c -> h: "instruction.md as added context"
@@ -18,10 +18,10 @@ prompt: "Each prompt" {
 }
 
 write: "Each prose-file write" {
-  h -> c: "write (path or patch)"
+  h -> c: "after-write (paths)"
   c -> k: "lint the whole file"
   k -> c: "unaccepted hard findings"
-  c -> h: "findings beside the tool result\n(nothing when clean)"
+  c -> h: "findings for the next request\n(nothing when clean)"
 }
 
 question: "Each question dialog" {
@@ -35,4 +35,10 @@ reply: "Each end of a turn" {
   c -> k: "score each text, and count the codes"
   k -> l: "append one {kind: reply} for each text"
   c -> h: "a block with the findings at 3 codes or more,\nor nothing; Ravel lets one block act in a turn"
+}
+
+child: "Final answer of a delegate" {
+  h -> c: "delegate-reply"
+  c -> k: "score the answer"
+  k -> l: "append one reply record"
 }

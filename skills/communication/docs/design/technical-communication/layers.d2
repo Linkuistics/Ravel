@@ -6,9 +6,9 @@ classes: {
   text: {shape: page}
 }
 
-harness: "Start here:\na session that Ravel starts\non Claude Code or Codex" {class: start}
+harness: "Start here:\na session that Ravel starts\non OpenCode, Claude Code or Codex" {class: start}
 
-ravel: "Ravel:\nravel skills hook\n(one native hook for each event)"
+ravel: "Ravel:\nravel skills hook\n(seven portable events)"
 
 skill: "writing-in-controlled-english/ skill directory" {
   skillmd: "SKILL.md\nscope, precedence, core rules,\nconversion, checker, switch;\nhooks in the front matter" {class: text}
@@ -29,6 +29,6 @@ skill.skillmd -> ravel: "declares: run scripts/tc-hook" {style.stroke-dash: 3}
 ravel -> skill.core: "2. tc-hook, with the hook object"
 skill.core -> state.off: "3. present? stop quietly"
 skill.core -> skill.always: "4a. start, prompt: inject text"
-skill.core -> skill.checker: "4b. write, reply: check or score"
+skill.core -> skill.checker: "4b. write, question, reply: check or score"
 skill.checker -> state.log: "5. append one record"
-harness -> skill.skillmd: "description match or instruction" {style.stroke-dash: 3}
+harness -> skill.skillmd: "applied text or catalogue entry" {style.stroke-dash: 3}

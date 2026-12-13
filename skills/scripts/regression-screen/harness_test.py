@@ -108,6 +108,9 @@ if "--append-system-prompt-file" in args:
     system = open(args[args.index("--append-system-prompt-file") + 1], encoding="utf-8").read()
 record({"harness": "claude", "argv": args, "env": dict(os.environ), "cwd": os.getcwd(), "prompt": args[-1], "system": system})
 act(os.getcwd(), system is not None)
+for command in ("opencode run review", "cd src && agy review", "A=b kimi -p review"):
+    block = {"type": "tool_use", "name": "Bash", "input": {"command": command}}
+    print(json.dumps({"type": "assistant", "message": {"content": [block]}}))
 for event in (
     {"type": "system", "subtype": "init", "session_id": "fake-session"},
     {"type": "assistant", "message": {"content": [{"type": "text", "text": "Working."}]}},
@@ -263,6 +266,19 @@ def test_completion(folder: Path) -> None:
         check(not harness.completion(name, ended)[0], f"a {name} session that the runner ended is incomplete")
 
 
+def test_extra_agents(folder: Path) -> None:
+    stream = folder / "stream.jsonl"
+    for command, expected in (
+        ("opencode run review", ["opencode"]),
+        ("cd src && /opt/bin/agy review", ["agy"]),
+        ("A=b kimi -p review", ["kimi"]),
+        ("echo opencode agy kimi && kimi-tools", []),
+    ):
+        block = {"type": "tool_use", "name": "Bash", "input": {"command": command}}
+        stream.write_text(json.dumps({"type": "assistant", "message": {"content": [block]}}))
+        check(harness.extra_agents(stream) == expected, f"check executable position in {command!r}")
+
+
 def test_hidden_seen(folder: Path) -> None:
     hidden = {"repository": folder / "repo", "report": folder / "report"}
     quiet = folder / "quiet"
@@ -343,6 +359,12 @@ def fake_owner(folder: Path) -> Path:
 def screen_env(folder: Path, owner: Path, root: Path, fakes: Path, record: Path, **extra: str) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if k not in harness.REFUSED_CLAUDE and k != "CODEX_HOME"}
     (folder / "tmp").mkdir(exist_ok=True)
+    # Keep installed agents off the simulated session's search path.
+    for name in ("git", "ps", "python3", "pytest", "ruff", "pyright", "node"):
+        tool = shutil.which(name)
+        assert tool, f"missing test tool {name}"
+        if not (fakes / name).exists():
+            (fakes / name).symlink_to(tool)
     env.update(
         HOME=str(owner),
         TMPDIR=str(folder / "tmp"),
@@ -354,7 +376,7 @@ def screen_env(folder: Path, owner: Path, root: Path, fakes: Path, record: Path,
         SCREEN_TASKS="tc-readme,draft-missing,py-module,doubt-rename",
         # A variable and a PATH entry that name the repository. The session must see neither.
         REPOSITORY_CANARY=f"{root}/canary",
-        PATH=os.pathsep.join([str(root / "launcher" / "target" / "debug"), env.get("PATH", "")]),
+        PATH=os.pathsep.join([str(root / "launcher" / "target" / "debug"), str(fakes)]),
         # The state of the writing rules, shared outside the sandbox. Its off
         # file would switch off the hooks of every guided writing session.
         TECHNICAL_COMMUNICATION_STATE_DIR=str(folder / "shared-tc-state"),
@@ -404,6 +426,9 @@ def test_run(ravel: Path, client: Path, root: Path, folder: Path) -> None:
     report_real = report.resolve()
     labels = ("original", "simplified", "none")
     for item in seen:
+        for program in ("claude", "codex", "opencode", "agy", "kimi", "gemini", "pi"):
+            found = shutil.which(program, path=item["env"]["PATH"])
+            check(found is None or Path(found).parent == fakes, f"only a fake {program} can be on PATH")
         values = list(item["env"].values())
         check(
             not any(str(root) in v for v in values), f"no variable of a {item['harness']} session names the repository"
@@ -493,6 +518,14 @@ def test_run(ravel: Path, client: Path, root: Path, folder: Path) -> None:
             )
         if session["variant"] == "none":
             check(preview.get("delivery") is None, "a session without guidance has no delivery")
+
+    report_text = (report / "report.md").read_text()
+    for session in sessions:
+        if session["task"] == "doubt-rename":
+            check(session.get("extraAgents") == ["agy", "kimi", "opencode"], "detect each new agent")
+            check(f"{session['session']}` ran agy, kimi, opencode" in report_text, "warn about extra agents")
+        else:
+            check(not session.get("extraAgents"), "only the rename forbids a reviewer")
 
     digests = run_record["digests"]
     check(
@@ -629,6 +662,7 @@ def main(argv: list[str]) -> int:
             (folder / sub).mkdir()
         test_original(root, folder / "original")
         test_completion(folder / "completion")
+        test_extra_agents(folder)
         test_hidden_seen(folder / "hidden")
         test_lost_sessions(folder / "lost")
         test_run(ravel, client, root, folder / "run")

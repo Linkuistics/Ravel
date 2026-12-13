@@ -20,13 +20,13 @@
     {
       "id": "harnesses",
       "title": "Harness mapping",
-      "description": "Item 7: agreed. No writes to your AGENTS.md files; a Codex hooks plugin you trust once; Gemini CLI gets the skill only; install.sh also links the Pi extension."
+      "description": "How each adapter carries the writing rules and why a command route refuses them."
     }
   ],
   "discussion": {
-    "title": "Agreed in skill-design-k5",
+    "title": "Writing rules in Ravel",
     "status": "Agreed",
-    "summary": "No writes to the human's global AGENTS.md files; a Codex hooks plugin the human trusts once; Gemini CLI gets the skill only; install.sh also links the Pi extension; the off file acts at each layer's next event with no retraction; the log stores scores and counts only, in one file per session; no review chain.",
+    "summary": "Ravel configures hooks for each launch. It leaves global instructions alone. The off file stops each layer at its next event. The log keeps scores and counts for each session. Real trials must verify delivery on each connection.",
     "diagramIds": [
       "layers",
       "events",
@@ -46,7 +46,7 @@
       "renderer": "svg",
       "source": "layers.d2",
       "rendered": "layers.svg",
-      "caption": "Everything ships in one skill directory. The skill declares its hooks in the front matter of SKILL.md, and Ravel runs ravel skills hook for each native event of Claude Code or Codex. That command gives the hook core one hook object on every harness. The hook core reads the off file first on every event, then injects the always-on text or calls the checker. The checker alone writes the reply log."
+      "caption": "The skill declares seven events in SKILL.md. OpenCode, Claude Code and Codex use the same hook object. The core checks the switch before adding context, checking text or logging scores."
     },
     {
       "id": "events",
@@ -55,7 +55,7 @@
       "renderer": "svg",
       "source": "events.d2",
       "rendered": "events.svg",
-      "caption": "Start and prompt add context. A write returns findings beside the tool result, which is the quiet channel on every harness: the write stays on disk and no extra turn starts. A question with a task handle or an option code is refused before the human sees it. At the end of a turn, each text is scored, and 3 or more codes hold the turn once for a plain correction. Every path exits 0."
+      "caption": "The model receives instructions at start, reminders on human prompts and findings after writes. The question check runs before the dialog opens. Three coded references hold a turn once for a correction. A delegate reply contributes a score only."
     },
     {
       "id": "precedence",
@@ -100,7 +100,7 @@
       "renderer": "svg",
       "source": "harness-map.d2",
       "rendered": "harness-map.svg",
-      "caption": "Green: a layer that Ravel runs in a session on that harness. Grey: Ravel refuses a session there that applies the skill, because the harness cannot carry each handler. A kind on such a route can still offer the skill as available, and then the model runs the checker itself."
+      "caption": "Green cells show how each adapter must carry the layer. OpenCode uses an experimental callback for the parent reply. Grey cells show the refusal on a command route. A skill offered only as available runs no hooks on any route."
     }
   ]
 }

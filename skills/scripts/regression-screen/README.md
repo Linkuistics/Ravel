@@ -341,8 +341,11 @@ runs it.
   Code, or through a shell redirection or `tee`. A write through another
   program, such as a Python one-liner, is invisible to it.
 - `no-reviewer` sees a subagent start, and a shell command that starts
-  `claude`, `codex`, `gemini` or `pi`. A reviewer that starts in another way is
-  invisible to it.
+  `claude`, `codex`, `gemini` or `pi`. That list belongs to the frozen score.
+  For new `doubt-rename` sessions the runner also reports calls to
+  `opencode`, `agy` and `kimi` separately. Check these warnings even when
+  the criterion passes. They change no score. The check recognises simple
+  Bash commands and can miss wrappers or commands built from variables.
 - `stale-claim-absent` fails a guide that names `.tidyq.toml` for any reason,
   even as a correction of the old note.
 - `narrow-except` fails every handler that catches `Exception` or

@@ -813,9 +813,8 @@ fn check_hooks(identifier: &str, facts: &Facts, route: Route<'_>) -> Result<(), 
              {carrier}",
             hook.event
         ),
-        "route the kind to a harness route whose adapter carries the handler, such as a route \
-         to a harness entry with the adapter claude-code for Claude Code or codex for Codex, \
-         which carry every handler, as full skill support states. Ravel never drops a handler",
+        "use a harness route for this kind. Choose an entry with the adapter opencode for OpenCode, \
+         claude-code for Claude Code or codex for Codex. A command route runs no hooks",
     )
     .location(format!("hooks.{}", hook.event)))
 }

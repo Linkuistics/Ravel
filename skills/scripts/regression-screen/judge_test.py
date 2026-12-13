@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import platform
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -82,7 +83,10 @@ def main(argv: list[str]) -> int:
 
         env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "CODEX_HOME"))}
         env["HOME"] = str(home)
-        env["PATH"] = os.pathsep.join([str(bin_dir), env["PATH"]])
+        git = shutil.which("git")
+        assert git
+        (bin_dir / "git").symlink_to(git)
+        env["PATH"] = str(bin_dir)
 
         def judge(*arguments: str) -> subprocess.CompletedProcess[str]:
             return subprocess.run(

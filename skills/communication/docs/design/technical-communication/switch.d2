@@ -14,12 +14,14 @@ hooks: "Next event: stops" {
   instruction: "instruction at start" {class: stops}
   reminder: "reminder per prompt" {class: stops}
   gate: "document gate" {class: stops}
+  question: "question check" {class: stops}
   log: "reply log" {class: stops}
+  block: "blocked stop" {class: stops}
 }
 
 beyond: "Outside a hook's reach" {
   injected: "text already in a running\nsession's context:\nstays until that session ends" {class: stays}
-  skill: "SKILL.md stays installed;\nits description fires only\nwith the instruction present\nor when the human asks" {class: stays}
+  skill: "Ravel still delivers the\nselected skills" {class: stays}
   primed: "a line you paste into a\nglobal AGENTS.md yourself:\nobeys the switch only if it\nnames the flag file" {class: stays}
 }
 

@@ -12,10 +12,11 @@ The check fails in each of these cases:
 - Ravel finds an invalid skill, or a namespace without a skill.
 - A skill other than the writing rules declares a hook.
 - The writing rules lack a `run` handler on one of the seven events.
-- Static inspection refuses the Claude Code or the Codex route, or a bare
-  name of a pack skill does not name that skill.
+- Inspection, preview and launch disagree on a pack skill, a bare name or
+  a hook on OpenCode, Claude Code or Codex.
+- A writing hook runs when the skill is only available.
 - The command route does not refuse the writing rules as
-  `skill_hook_unsupported`, or the remedy names no capable route.
+  `skill_hook_unsupported`, or the remedy omits a supported adapter.
 - A handler writes inside its skill directory, gives other output from a
   read-only copy, or acts while the off file exists.
 - A handler does not block a question or a turn with coded references, or
@@ -32,7 +33,7 @@ Usage:
   pack-form.py RAVEL --controls
 
 RAVEL is the `ravel` executable. With --controls, the check also runs against
-seven mutated copies of the packs and requires each copy to fail.
+mutated copies of the packs and requires each copy to fail.
 """
 
 from __future__ import annotations
@@ -41,6 +42,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -82,25 +84,52 @@ REPLY = "The worker restarts after each failure. The log names the cause."
 SESSION_MODEL = "claude-opus-5-5"
 DELEGATE_MODEL = "claude-haiku-5-5"
 CODEX_MODEL = "gpt-5.5"
+ADAPTERS = {"claude": "claude-code", "codex": "codex", "opencode": "opencode"}
+NONCE = re.compile(r"\b[0-9a-f]{32}\b")
+PROMPT = "Load the grove-impl skill."
 COMMAND_TIMEOUT = 120  # seconds
+
 
 # Each pack of PACKS makes its skills available and gives them bare names, so
 # a pack joins the check through PACKS alone.
-CONFIG = """return {
+def configuration(*, applied: bool) -> str:
+    return """return {
   contract = 1,
   version = "pack-form",
-  applied = { "%s" },
+  applied = { %s },
   available = { %s },
   bare_names = { %s },
   kinds = {
     claude = { harness = "claude", provider = "anthropic", model = "%s" },
     codex = { harness = "codex", provider = "openai", model = "%s" },
+    opencode = { harness = "opencode", provider = "openai", model = "openai/test" },
     command = { program = "true", args = { ravel.prompt },
                 provider = "none", model = "none", effort = "none" },
   },
 }
-""" % (RULES, ", ".join(f'"{pack}:*"' for pack in PACKS),
+""" % (json.dumps(RULES) if applied else "", ", ".join(f'"{pack}:*"' for pack in PACKS),
        ", ".join(f'"{pack}"' for pack in PACKS), SESSION_MODEL, CODEX_MODEL)
+
+# Probe session start through the public hook command on the delivery that
+# each program received. The shared-hooks tests exercise native dispatch.
+PROBE = r'''#!__PYTHON__ -I
+import json, os, subprocess, sys
+ravel = __RAVEL__
+adapter = __ADAPTER__
+delivery = os.environ["RAVEL_SKILL_DELIVERY"]
+payload = {"source": "startup", "cwd": os.getcwd()}
+payload["sessionId" if adapter == "opencode" else "session_id"] = "probe"
+output = subprocess.run(
+    [ravel, "skills", "hook", "--delivery", delivery, "--adapter", adapter,
+     "--event", "session-start"],
+    input=json.dumps(payload), text=True, capture_output=True, check=True,
+)
+prompt = sys.argv[-1].removeprefix("--prompt=")
+with open("received.json", "w") as record:
+    json.dump([delivery, prompt, output.stdout], record)
+os.execv(ravel, [ravel, "end-session", "done"])
+'''
+
 
 # The fake Claude Code. It records its arguments and the system file. For
 # each native event of `--settings`, it runs each declared command with the
@@ -199,24 +228,27 @@ class Sandbox:
             path = packs / pack / "plugins" / pack
             roots = [name for name in ("skills", "craft") if (path / name).is_dir()]
             sources.append({"id": pack, "type": "local", "path": str(path), "roots": roots})
-        harnesses = {name: {"program": name, "adapter": adapter} for name, adapter in
-                     (("claude", "claude-code"), ("codex", "codex"))}
+        harnesses = {name: {"program": name, "adapter": adapter}
+                     for name, adapter in ADAPTERS.items()}
         settings = {"harnesses": harnesses,
                     "skills": {"schemaVersion": 2, "defaults": False, "sources": sources}}
         (config / "settings.json").write_text(json.dumps(settings), encoding="utf-8")
-        (config / "config.lua").write_text(CONFIG, encoding="utf-8")
-        fake = FAKE_CLAUDE.replace("__PYTHON__", sys.executable).replace(
-            "__RAVEL__", json.dumps(str(ravel)))
-        for name in harnesses:
-            program = self.bin / name
-            program.write_text(fake, encoding="utf-8")
-            program.chmod(0o755)
+        (self.bin / "python3").symlink_to(sys.executable)
+        self.config = config / "config.lua"
+        self.config.write_text(configuration(applied=True), encoding="utf-8")
+        for name, adapter in ADAPTERS.items():
+            self.install(name, PROBE.replace("__ADAPTER__", json.dumps(adapter)))
         (self.work / DOCUMENT).write_text(DOCUMENT_TEXT, encoding="utf-8")
 
+    def install(self, name: str, source: str) -> None:
+        program = self.bin / name
+        fake = source.replace("__PYTHON__", sys.executable).replace(
+            "__RAVEL__", json.dumps(str(self.ravel)))
+        program.write_text(fake, encoding="utf-8")
+        program.chmod(0o755)
+
     def environment(self) -> dict[str, str]:
-        python = str(Path(sys.executable).parent)
-        return {"HOME": str(self.home), "TMPDIR": str(self.tmp),
-                "PATH": f"{self.bin}:{python}:/usr/bin:/bin"}
+        return {"HOME": str(self.home), "TMPDIR": str(self.tmp), "PATH": str(self.bin)}
 
     def ravel_run(self, *args: str) -> subprocess.CompletedProcess:
         try:
@@ -233,7 +265,7 @@ class Sandbox:
         shutil.rmtree(self.tmp, ignore_errors=True)
 
 
-def inspect(sandbox: Sandbox) -> dict:
+def inspect(sandbox: Sandbox, *, applied: bool) -> tuple[dict, dict]:
     """Check the skills and the routes that static inspection reports."""
     result = sandbox.ravel_run("inspect-config", "--json")
     if result.returncode != 0:
@@ -255,9 +287,11 @@ def inspect(sandbox: Sandbox) -> dict:
         if hook.get("run") != HANDLER:
             raise CheckError(f"{RULES}: the handler of {event} is not run: {HANDLER}")
     kinds = {kind["kind"]: kind for kind in report["kinds"]}
-    for kind in ("claude", "codex"):
+    for kind in ADAPTERS:
         route = kinds[kind]
-        if route["refusal"] is not None or not route["fullSkillSupport"]["given"]:
+        support = route["fullSkillSupport"]
+        supported = (support or {}).get("given") if applied else support is None
+        if route["refusal"] is not None or not supported:
             raise CheckError(f"the {kind} route refuses or lacks full skill support: "
                              + json.dumps(route["refusal"] or route["fullSkillSupport"]))
         names = {entry["name"]: entry["id"] for entry in route["skills"]["delivers"]["bareNames"]}
@@ -266,15 +300,16 @@ def inspect(sandbox: Sandbox) -> dict:
                 raise CheckError(f"the {kind} route: the bare name {skill['bareName']} does "
                                  f"not name {identifier}")
     refusal = kinds["command"]["refusal"] or {}
-    if refusal.get("code") != "skill_hook_unsupported":
+    if not applied and refusal:
+        raise CheckError(f"the command route refuses an available skill: {refusal}")
+    if applied and refusal.get("code") != "skill_hook_unsupported":
         raise CheckError(f"the command route does not refuse {RULES}: {refusal}")
-    return skills[RULES]
+    return skills, kinds
 
 
 def refusal(sandbox: Sandbox) -> None:
     """The evaluated preview of the command route refuses with a remedy."""
-    result = sandbox.ravel_run("preview-session", "--kind", "command", "--json",
-                               "--prompt", "Load the grove-impl skill.")
+    result = sandbox.ravel_run("preview-session", "--kind", "command", "--json", "--prompt", PROMPT)
     try:
         error = json.loads(result.stderr).get("error") or {}
     except ValueError:
@@ -283,8 +318,66 @@ def refusal(sandbox: Sandbox) -> None:
         raise CheckError(f"preview-session on command: exit {result.returncode}, "
                          f"{result.stderr[:300]}")
     remedy = error.get("remedy", "")
-    if "claude-code" not in remedy or "codex" not in remedy:
-        raise CheckError(f"the remedy names no capable route: {remedy}")
+    if not all(adapter in remedy for adapter in ADAPTERS.values()):
+        raise CheckError(f"the remedy omits a supported adapter: {remedy}")
+
+
+def deliveries(sandbox: Sandbox, skills: dict, kinds: dict, applied: bool) -> None:
+    """Compare the selected packs at each public boundary, including the child process."""
+    selected = [RULES] if applied else []
+    available = sorted(set(skills) - set(selected))
+    events = sorted(EVENTS) if applied else []
+    received = sandbox.work / "received.json"
+    for kind, adapter in ADAPTERS.items():
+        args = ("--kind", kind, "--json", "--prompt", PROMPT)
+        route = kinds[kind]
+        expected = route["skills"]["delivers"]
+        if (route["route"]["adapter"] != adapter or expected["applied"] != selected
+                or sorted(expected["available"]) != available):
+            raise CheckError(f"{kind}: inspection selected the wrong adapter or skills")
+        received.unlink(missing_ok=True)
+        preview = sandbox.ravel_run("preview-session", *args)
+        if preview.returncode or received.exists():
+            raise CheckError(f"{kind}: preview failed or launched a session: {preview.stderr[:300]}")
+        shown = json.loads(preview.stdout)
+        delivery = shown["delivery"]
+        parts = {p["part"]: p.get("skills", p.get("names")) for p in delivery["parts"]}
+        if (delivery["mode"] != adapter or parts != expected
+                or delivery["fullSkillSupport"] != route["fullSkillSupport"]):
+            raise CheckError(f"{kind}: preview disagrees with inspection")
+        blocks = sorted(h["event"] for h in delivery["hooks"] if h["blocks"])
+        if blocks != (["question", "reply"] if applied else []):
+            raise CheckError(f"{kind}: wrong blocking events {blocks}")
+
+        before = log_text(sandbox)
+        result = sandbox.ravel_run("start-session", *args)
+        if result.returncode or not received.exists():
+            raise CheckError(f"{kind}: launch failed: {result.stderr[:400]}")
+        notice = json.loads(result.stderr.splitlines()[0])["skills"]
+        path, prompt, output = json.loads(received.read_text())
+        record = json.loads(Path(path).read_text())
+        if (notice["channel"] != adapter or path != notice["deliveryPath"]
+                or path != delivery["recordPath"] or prompt.count(PROMPT) != 1
+                or NONCE.sub("", prompt) != NONCE.sub("", shown["prompt"][0]["text"])
+                or any(notice[key] != value for key, value in expected.items())
+                or record["bareNames"] != expected["bareNames"]
+                or any([item["id"] for item in record[key]] != expected[key]
+                       for key in ("applied", "available"))):
+            raise CheckError(f"{kind}: launch disagrees with the selected packs")
+        # The adapter can still supply its own preamble at delegate-start.
+        for stage in (delivery, notice):
+            actual = sorted(h["event"] for h in stage["hooks"] for skill in h["skills"]
+                            if skill == RULES)
+            if actual != events:
+                raise CheckError(f"{kind}: wrong writing events {actual}")
+        if sorted(h["event"] for h in record["hooks"]) != events:
+            raise CheckError(f"{kind}: wrong handlers in the delivery record")
+        if applied:
+            records = log_records(sandbox, adapter, "probe")
+            if INSTRUCTION_MARK not in output or [r["kind"] for r in records] != ["start"]:
+                raise CheckError(f"{kind}: no writing instruction or start record")
+        elif output or before != log_text(sandbox):
+            raise CheckError(f"{kind}: an available skill ran its handler")
 
 
 def hook_object(event: str, work: Path, **fields: object) -> dict:
@@ -390,6 +483,7 @@ def log_records(sandbox: Sandbox, harness: str, session: str) -> list[dict]:
 
 def launch(sandbox: Sandbox, skills: list[str]) -> None:
     """Launch on a fake Claude Code that runs the hooks that Ravel declares."""
+    sandbox.install("claude", FAKE_CLAUDE)
     record = sandbox.bin / "claude.record"
     payloads = record / "payloads"
     payloads.mkdir(parents=True)
@@ -521,16 +615,22 @@ def check(packs: Path, scratch: Path, ravel: Path) -> list[str]:
     manifests(packs)
     sandbox = Sandbox(scratch, packs, ravel)
     try:
-        rules = inspect(sandbox)
+        skills, kinds = inspect(sandbox, applied=True)
         refusal(sandbox)
         writes(packs, sandbox)
-        report = json.loads(sandbox.ravel_run("inspect-config", "--json").stdout)
-        launch(sandbox, sorted(skill["identifier"] for skill in report["skills"]))
+        deliveries(sandbox, skills, kinds, applied=True)
+        sandbox.config.write_text(configuration(applied=False))
+        _, offered = inspect(sandbox, applied=False)
+        deliveries(sandbox, skills, offered, applied=False)
+        sandbox.config.write_text(configuration(applied=True))
+        launch(sandbox, sorted(skills))
     finally:
         sandbox.close()
-    return [f"pass   {len(report['skills'])} skills of {len(PACKS)} packs are valid, with no "
+    return [f"pass   {len(skills)} skills of {len(PACKS)} packs are valid, with no "
             "manifest",
-            f"pass   {RULES} has a run handler on each of the {len(rules['hooks'])} events",
+            f"pass   {RULES} has a run handler on each of the {len(skills[RULES]['hooks'])} events",
+            "pass   inspection, preview and launch agree on OpenCode, Claude Code and Codex",
+            "pass   only applied writing rules run hooks on each adapter",
             "pass   a command route refuses the writing rules with a remedy",
             "pass   no handler writes inside its skill, and the off file stops each one",
             "pass   the handlers block a coded question and a coded turn, and pass plain text",
@@ -580,22 +680,23 @@ def mutate(packs: Path, target: Path, name: str) -> str:
         guard.write_text(guard_text.replace('"$python" -I -B ', '"$python" -I '))
         core.write_text(core_text.replace(setting, ""))
         return "wrote inside the writable copy"
-    if name == "no-block":
+    if name in ("no-question-block", "no-reply-block"):
         core = rules / "scripts/tc_hook.py"
         core_text = core.read_text()
-        output = "    if output and output[1]:\n"
+        event = name.split("-")[1]
+        output = ('return "block", checker.turn_block(texts)' if event == "reply"
+                  else 'return "block", checker.question_block(hook.questions)')
         if output not in core_text:
-            raise CheckError("the control is stale: the output of the core is not where it expects")
-        core.write_text(core_text.replace(
-            output, '    if output and output[0] == "context" and output[1]:\n'))
-        return "does not block coded text"
+            raise CheckError(f"the control is stale: no {event} block")
+        core.write_text(core_text.replace(output, "return None"))
+        return f"{event}: the handler does not block coded text"
     raise CheckError(f"no mutation {name}")
 
 
 def controls(packs: Path, scratch: Path, ravel: Path) -> list[str]:
     notes = []
     for name in ("manifest", "no-execute-bit", "lost-event", "inject", "bare-name-clash",
-                 "bytecode", "no-block"):
+                 "bytecode", "no-question-block", "no-reply-block"):
         target = scratch / f"mutant-{name}"
         expected = mutate(packs, target / "skills", name)
         try:
@@ -613,7 +714,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
     parser.add_argument("ravel", type=Path)
     parser.add_argument("--controls", action="store_true",
-                        help="also require seven mutated copies to fail")
+                        help="also require mutated copies to fail")
     args = parser.parse_args()
     ravel = args.ravel.resolve()
     packs = Path(__file__).resolve().parent.parent

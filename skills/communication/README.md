@@ -68,9 +68,9 @@ command that runs at an event of the session, such as its start. The skill
 declares one handler for each of the seven events of Ravel's skill form, in the
 front matter of its `SKILL.md`. Each handler is `run: [scripts/tc-hook]`.
 
-Ravel runs those hooks in each session that applies the skill, on Claude Code
-or Codex. Ravel refuses such a session on a command route because it cannot
-run the handlers there. The pack holds no manifest and
+The OpenCode, Claude Code and Codex adapters carry all seven handlers.
+The harness must run them. Ravel refuses a command route that applies
+this skill because that route carries no hooks. The pack holds no manifest and
 no hook file for any harness. The
 [user guide](docs/technical-communication.md) states the layers on each harness.
 
@@ -177,7 +177,7 @@ The subagent of the kind runs on the harness and model of its session.
 
 Ravel runs the hooks, and you register nothing in a harness. Apply
 `communication:writing-in-controlled-english` in the Lua configuration, and route each
-kind that applies it to Claude Code or Codex. An earlier Grove asked you to
+kind that applies it to OpenCode, Claude Code or Codex. An earlier Grove asked you to
 register a hooks plugin in each harness. The
 [user guide](docs/technical-communication.md#install) gives the commands that
 uninstall it, because a session would otherwise run each hook twice.
@@ -212,12 +212,17 @@ Both are in this repository, so a check needs no checkout and no network.
 The two `check:tc-*` tasks are the checks of `writing-in-controlled-english`. They
 came from Grove's `scripts/check.sh` and need no Grove checkout.
 
-The root task `check:pack-form` of the Ravel repository checks the hooks. It
-reads the four packs through a development build of Ravel. It requires the six
-`run` handlers, and it runs each handler against a read-only and a writable
-copy of the skill. A session on a fake Claude Code then runs the hooks that
-Ravel declares. Its controls mutate copies of the packs, and each control must
-fail.
+Run these tasks at the product root. Both use a local build of Ravel and
+stand-ins for the three programs. Neither uses a model service.
+
+- `task check:pack-form` compares inspection, preview and delivery across
+  all packs. It exercises the seven handlers on writable and read-only
+  copies and checks that a skill offered only as available runs no hook.
+  The controls remove an event and each block separately.
+- `task check:shared-hooks` exercises the generated hooks and OpenCode
+  plugin. It checks the switch, question denial and one correction per
+  turn. [Real trials](../../launcher/docs/specs/skill-discovery.md#lua-harness-trials)
+  must show that the harness delivers those effects on each connection.
 
 The general skills `writing-documents` and `drawing-figures` hold the
 document contract, the teaching rules, the house style and the figure

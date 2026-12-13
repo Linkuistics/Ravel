@@ -162,15 +162,18 @@ expect_failure() {
 
 expect_match "$(variant config.lua '')"
 
-# An old command route must resolve inside the sandbox in both languages.
-legacy="$(variant config.lua 's/program = "codex"/program = "gemini"/')"
-sed 's/program: "codex"/program: "gemini"/' "$work/pair/config.rhai" >"$legacy/config.rhai"
-expect_match "$legacy"
-for language in rhai lua; do
-  jq -es '[.[] | select(.kind == "beta" and .shape != "empty-store") | .record]
-    | length == 3 and all(.exit == 0 and (.program | split(" ")[0] == "<sandbox>/bin/gemini"))' \
-    "$legacy/out/$language.jsonl" >/dev/null ||
-    fail "$language did not use the private recorder for the old command"
+# Even a command without an adapter must reach a private recorder.
+for program in opencode agy kimi pi gemini; do
+  pair="$(variant config.lua "s/program = \"codex\"/program = \"$program\"/")"
+  sed "s/program: \"codex\"/program: \"$program\"/" "$work/pair/config.rhai" >"$pair/config.rhai"
+  expect_match "$pair"
+  for language in rhai lua; do
+    jq -es --arg recorder "<sandbox>/bin/$program" '
+      [.[] | select(.kind == "beta" and .shape != "empty-store") | .record]
+      | length == 3 and all(.exit == 0 and (.program | split(" ")[0] == $recorder))' \
+      "$pair/out/$language.jsonl" >/dev/null ||
+      fail "$language did not use the private recorder for $program"
+  done
 done
 
 # Each compared field, changed in the Lua half.
@@ -206,4 +209,4 @@ output="$(bash "$parity" "$work/pair/config.rhai" "$work/pair/config.lua" "$root
 [[ "$output" == *"lies inside the repository"* && ! -e "$root/target/rhai-parity-out" ]] ||
   fail "an OUT inside the repository failed with: $output"
 
-printf 'rhai-parity.test: both matching pairs passed, and each negative control failed as expected\n'
+printf 'rhai-parity.test: all matching pairs passed, and each negative control failed as expected\n'

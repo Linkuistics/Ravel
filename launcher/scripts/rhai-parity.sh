@@ -21,13 +21,12 @@
 # workspace grants: no `.jj`, a primary workspace whose `.jj/repo` is a
 # directory, a secondary workspace whose `.jj/repo` names the store of a main
 # repository, and a `.jj/repo` that is empty. Each run has a sandbox home with
-# no settings, and a private PATH whose `claude`, `codex` and `gemini` are
-# fakes. A fake records each argument and then ends the session with `done`.
+# no settings and a private PATH containing only the harness recorders.
+# A fake records each argument and then ends the session with `done`.
 #
-# A ROUTE TO ANOTHER PROGRAM RUNS THAT PROGRAM. A route that names an absolute
-# path, or a program outside the fakes, starts it under the sandbox home with
-# the comparison's prompt. The comparison then fails, because the notice
-# resolves the program outside the private PATH.
+# An explicit path can bypass PATH. Check the entries before the comparison.
+# A route that names an executable by path can start it with the comparison's
+# prompt before the comparison detects that it ran outside the private PATH.
 #
 # THE RECORD. Each run gives one record. A launch records the exit status, the
 # result, the program, the arguments that the fake saw, the provider, the
@@ -91,7 +90,7 @@ mkdir -p "$work/home" "$work/tmp" "$work/bin" "$work/record"
 # The fakes record each argument in a numbered file, so that empty and
 # multiline arguments survive. Keep the old executable name here so a
 # configuration that still calls it reaches only the private recorder.
-for program in claude codex gemini; do
+for program in claude codex opencode agy kimi pi gemini; do
   cat >"$work/bin/$program" <<FAKE
 #!/bin/sh
 : > '$work/record/started'
@@ -115,7 +114,7 @@ printf '../../main/.jj/repo' >"$work/secondary/.jj/repo"
 start() {
   local cwd="$1"
   shift
-  (cd "$cwd" && env -i HOME="$work/home" TMPDIR="$work/tmp" PATH="$work/bin:/usr/bin:/bin" \
+  (cd "$cwd" && env -i HOME="$work/home" TMPDIR="$work/tmp" PATH="$work/bin" \
     "$ravel" start-session --json "$@")
 }
 
