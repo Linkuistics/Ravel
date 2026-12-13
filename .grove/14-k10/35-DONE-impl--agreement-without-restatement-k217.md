@@ -39,3 +39,32 @@ person's words from the summary that they accepted.
 
 The decision covers only what the session records when the person agrees
 without a restatement. It adds no request for another reply.
+
+## Decisions (running log)
+
+**Keep the two replies distinct.** In a rehearsal before the edit, a
+fresh agent wrote "Owner’s restatement pending." It flagged the missing
+sentence for follow-up. For a reply that included a sentence,
+it kept the sentence beside the choice. The approved addition covers
+only the first case. Keep the rule for the second and cite the owner's
+approval in the sources of the record.
+
+## Verification
+
+Five fresh agents used each version for a release handoff. For the
+reply from L109, all five with the earlier text marked the sentence
+as pending. All five with the new text quoted the reply, noted the
+missing restatement and kept the accepted summary beside the reply.
+All ten kept the supplied sentence beside the choice in the other case.
+
+Only the approved paragraph changed the skill. The manifest and the
+screened reference match the parent byte for byte. The communication
+and root checks passed with `SCREEN_SIMPLIFIED_COMMIT` at `ce51e7de`.
+SHA-256 digests of all 9,747 tracked files matched across the checks.
+
+## Close of the corpus review
+
+The 54 skills in scope have records and all 17 cleanups have reviews.
+The six sittings, snapshots, screen reports and external findings remain
+available. The rule move, blocking checks, clarity kind and names are
+in place. The root brief carries the notes for later questions and edits.

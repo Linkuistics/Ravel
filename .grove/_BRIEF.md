@@ -141,7 +141,8 @@ confirmation.
   of `plan-k1` holds each decision beside the owner's words.
 - Corpus review method: the running log of `review-method-k29`. Its clarity
   reviewer draws on `launcher/docs/documentation-lessons.md` and
-  Linkuistics/Ravel#8.
+  Linkuistics/Ravel#8. The reader's instructions are in
+  `skills/communication/plugins/communication/skills/grove-clarity-review/reader.md`.
 - This work reworks four decision records:
   - `the-configuration-script-uses-lua`, which was
     `configuration-script-uses-rhai`
@@ -225,6 +226,18 @@ installation.
 
 ## Notes
 
+- **Asking the owner.** For a spec or a decision record, ask for the
+  choice and the owner's own sentence together. Send one plain message
+  outside any dialog with options. Record the sentence beside the answer.
+  If the owner agrees without restating the decision, quote the reply
+  exactly. Say that no restatement came. Keep the accepted summary beside
+  the reply. See `asking-a-person-to-decide`.
+- **Later edits to skills.** The owner calls `grove` the common skill.
+  If a leaf changes a screened skill's instructions, cut a task to rerun
+  that part of the screen. Amend the summary in
+  `skills/scripts/regression-screen/reports/2026-12-06.md`. Keep the
+  frozen identifiers. The exception in `skill-renames-k178` covered only
+  the names approved there.
 - **Open workstreams.** No merge goes into or from a repository with an open
   workstream until that workstream finishes. Today that covers
   Ravel-Strategies. The Grove workstream closed on 2026-11-29, and

@@ -38,6 +38,9 @@ wrote four texts that the owner approved in that sitting.
 - **The plain message.** The owner chose this change in the second side
   question of `design-decisions-k106`. Lessons L144 and L150 in
   `launcher/docs/documentation-lessons.md` describe what the dialogs returned.
+- **Agreement without a restatement.** The owner approved the addition in
+  `agreement-without-restatement-k216`. Lesson L109 in
+  `launcher/docs/documentation-lessons.md` gives an example.
 
 ## Purpose and when the skill applies
 
@@ -79,7 +82,11 @@ writes a leaf that holds questions for a person.
   In a dialog the person can choose an option and skip the note.
   A plain message lets the person give both in one reply,
   but they may still give only the choice.
-  The session records the restatement beside the person's answer.
+  When the person restates the decision, the session records the
+  restatement beside their answer.
+  When the person agrees without restating the decision, the session
+  quotes their reply exactly. It says that the person gave no restatement.
+  It keeps the summary that the person accepted beside their reply.
 
   The rule holds for a choice between options and for the approval of a
   spec. Before it asks, the session loads `recording-decisions` to tell

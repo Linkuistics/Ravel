@@ -91,6 +91,10 @@ The person can select an option and skip the note.
 For example, when you offer options, end the message with "Choose an
 option and say in one sentence what you expect it to change."
 
+If the person agrees without restating the decision, quote their reply
+exactly. Say that they gave no restatement. Keep the summary they
+accepted beside their reply.
+
 To tell whether a decision meets the bar of a decision record, load the
 `recording-decisions` skill. To tell whether a design reaches an agreement
 point that a spec records, load the `writing-specs` skill. Load each one
