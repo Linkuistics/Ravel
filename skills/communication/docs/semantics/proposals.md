@@ -12,8 +12,8 @@ sitting `writing-decisions-k78`. Its running log holds each decision in the
 owner's words, and some decisions changed the proposed text. The application
 `writing-changes-k79` applied the approved changes to the skills. The node
 `hook-checks` builds the approved hook changes. This file keeps the proposals
-as the cleanups wrote them. The final section holds a later proposal
-for `asking-a-person-to-decide` that still needs the owner's decision.
+as the cleanups wrote them. The final section records a later proposal
+for `asking-a-person-to-decide` and the owner's approval.
 
 Each proposal gives four things:
 
@@ -1092,7 +1092,8 @@ drops no check that such a claim needs.
 ## Recording an agreement when the person gives only a choice
 
 This proposal came from the review `sentence-in-plain-message-k214`,
-after the writing sitting. It awaits the owner's decision.
+after the writing sitting. The owner approved the addition as written
+in `agreement-without-restatement-k216`.
 
 **Original text** in
 `plugins/communication/craft/asking-a-person-to-decide/SKILL.md`

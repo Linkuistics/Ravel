@@ -32,3 +32,25 @@ Only the final proposal in the communication folder is open.
 
 Keep the question about the record. The owner already decided how and
 when to ask for the sentence.
+
+## Decisions (running log)
+
+**Record an agreement when the person gives only a choice.** The owner
+approved the final proposal in `skills/communication/docs/semantics/proposals.md`
+as written. The session proposed this addition after the example in
+`asking-a-person-to-decide`.
+
+> If the person agrees without restating the decision, quote their reply
+> exactly. Say that they gave no restatement. Keep the summary they
+> accepted beside their reply.
+
+The owner gave no restatement in their reply.
+
+> I approve that addition
+
+The approval covers the wording above.
+It leaves unchanged how and when the session asks for the person's sentence.
+
+The application `agreement-without-restatement-k217` sits beside this
+decision because both use the corpus review's procedure for the same
+proposal. The owner kept the proposed text, so it needs no second review.
