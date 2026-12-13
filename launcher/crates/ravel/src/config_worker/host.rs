@@ -258,7 +258,9 @@ impl Host {
             Some("remaining") => Ok(self.remaining()),
             Some("run_harness") => {
                 let request = Request::from_frame(frame)?;
-                Ok(self.run_harness(request, None, phase, &site).await)
+                Ok(self
+                    .run_harness(request, None, Default::default(), phase, &site)
+                    .await)
             }
             Some("decide") if self.adapters && phase == Phase::Selection => {
                 let mut request = Request::from_frame(frame)?;
@@ -268,8 +270,30 @@ impl Host {
                     .get(&request.harness)
                     .and_then(|entry| entry.adapter)
                     .ok_or("a decision frame names no configured adapter")?;
+                let directories = if adapter == Adapter::OpenCode {
+                    let fields = frame.clone();
+                    let checked = self
+                        .reader
+                        .run(move || adapters::opencode::preflight(&fields))
+                        .await
+                        .map_err(
+                            |_| "the reader thread ended before checking OpenCode project trust",
+                        )?;
+                    match checked {
+                        Ok(dirs) => dirs,
+                        Err(message) => {
+                            let mut failure = site.failure("route_unsupported", phase, message);
+                            failure.remedy = Some(adapters::opencode::REMEDY.to_owned());
+                            return Ok(Answer::End(Box::new(failure)));
+                        }
+                    }
+                } else {
+                    Default::default()
+                };
                 request.args = adapters::decision_args(adapter, frame, &request.args)?;
-                Ok(self.run_harness(request, Some(adapter), phase, &site).await)
+                Ok(self
+                    .run_harness(request, Some(adapter), directories, phase, &site)
+                    .await)
             }
             Some(call @ ("read_text" | "read_json")) => {
                 let max_bytes = match frame.get("maxBytes") {
@@ -383,6 +407,7 @@ impl Host {
         &mut self,
         request: Request,
         adapter: Option<Adapter>,
+        directories: adapters::opencode::Directories,
         phase: Phase,
         site: &Site,
     ) -> Answer {
@@ -457,6 +482,8 @@ impl Host {
         let stop = StopRequest::new();
         let timed_out = StopRequest::new();
         let plan = Plan {
+            adapter,
+            directories,
             name: request.harness.clone(),
             resolved,
             args: request.args,

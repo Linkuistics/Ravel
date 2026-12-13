@@ -232,7 +232,10 @@ impl<'a> Preview<'a> {
         // itself calls. The result channel sets `RAVEL_EXIT_FILE` after the
         // scrub.
         let record = delivery.map(|delivered| OsString::from(&delivered.record_path));
-        let granted = run::skill_environment(None, record.as_ref());
+        let mut granted = run::skill_environment(None, record.as_ref());
+        if let Some(version) = &choice.notice {
+            granted.extend(version.directories.describe("<private OpenCode package>"));
+        }
         let mut set = vec![(ravel_exit_file().to_owned(), RESULT_CHANNEL.to_owned())];
         set.extend(granted.iter().map(|(name, value)| {
             (
@@ -347,6 +350,11 @@ impl<'a> Preview<'a> {
             "effort": effort,
             "reason": command.reason,
         });
+        if let Some(version) = &choice.notice
+            && !version.directories.roots().is_empty()
+        {
+            route["directories"] = json!(version.directories.roots());
+        }
         for (name, value) in self.form() {
             route[name] = value;
         }
@@ -490,6 +498,11 @@ impl<'a> Preview<'a> {
             "  provider {}, model {}, effort {effort}",
             command.provider, command.model
         );
+        if let Some(version) = &choice.notice {
+            for root in version.directories.roots() {
+                let _ = writeln!(text, "  requested directory: {root:?}");
+            }
+        }
         let _ = writeln!(text, "  reason: {}", command.reason);
         if let Some(decision) = self.decision().as_object() {
             let _ = writeln!(

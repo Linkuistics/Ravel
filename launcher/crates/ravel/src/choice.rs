@@ -60,6 +60,7 @@ pub struct Choice {
 /// (`docs/specs/configuration-evaluation.md`, *Diagnostics, notices and results*).
 #[derive(Debug)]
 pub struct Version3 {
+    pub directories: crate::adapters::opencode::Directories,
     /// `config.language`.
     pub language: &'static str,
     /// The members added to `selection`: the form of the route, and for a
@@ -309,6 +310,7 @@ pub(crate) fn evaluate_and_resolve_lua(
         entry,
         command,
         notice: Some(Version3 {
+            directories: judged.directories,
             language: "lua",
             form,
             decision,

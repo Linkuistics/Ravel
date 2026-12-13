@@ -17,6 +17,15 @@ struct Grant {
     set: bool,
 }
 
+fn caller_value(name: &str) -> Option<OsString> {
+    use crate::adapters::opencode;
+    if name == opencode::CONTENT && opencode::inherited() {
+        None
+    } else {
+        std::env::var_os(name)
+    }
+}
+
 impl Grants {
     /// The owner settings' names, already checked, then each `--config-env`
     /// name, refusing an excluded or malformed one.
@@ -27,7 +36,7 @@ impl Grants {
             let name = name?;
             if grants.iter().all(|grant| grant.name != name) {
                 grants.push(Grant {
-                    set: std::env::var_os(&name).is_some(),
+                    set: caller_value(&name).is_some(),
                     name,
                 });
             }
@@ -40,7 +49,7 @@ impl Grants {
         if !self.readable(name) {
             return Lookup::NotReadable;
         }
-        match std::env::var_os(name) {
+        match caller_value(name) {
             Some(value) => Lookup::Set(value),
             None => Lookup::Unset,
         }

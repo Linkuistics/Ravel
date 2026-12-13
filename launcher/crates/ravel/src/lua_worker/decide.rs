@@ -498,7 +498,8 @@ pub fn unfenced(stdout: &str) -> &str {
 /// The menu name that the answer chooses, or `None` when the answer is not one
 /// JSON object with exactly `choice`, a menu name, and `reason`, a string.
 pub fn chosen(decision: &Decision, stdout: &str) -> Option<String> {
-    let answer: Value = serde_json::from_str(unfenced(stdout)).ok()?;
+    // A repeated choice is ambiguous even if the last value is in the menu.
+    let answer = crate::strict_json::parse(unfenced(stdout).as_bytes()).ok()?;
     let names: Vec<Value> = decision.menu.keys().map(|name| json!(name)).collect();
     let schema = Schema::parse(
         &json!({

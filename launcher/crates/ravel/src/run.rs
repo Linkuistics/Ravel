@@ -46,6 +46,8 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
     let mut source = "selection".to_owned();
     let mut channel = None;
     let mut output = None;
+    let mut package = None;
+    let mut started = false;
     let mut ended = None;
     let mut runner_signal = None;
     let mut selection_notice = None;
@@ -211,7 +213,13 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
             .delivery
             .as_ref()
             .map(|delivered| OsString::from(&delivered.record_path));
-        let environment = skill_environment(directories, delivery.as_ref());
+        let mut environment = skill_environment(directories, delivery.as_ref());
+        if let Some(version) = &choice.notice {
+            package = version
+                .directories
+                .install(&mut environment)
+                .map_err(|e| failed("session_setup_failed", e))?;
+        }
         let grant: Vec<_> = environment
             .iter()
             .map(|(name, value)| (name.as_os_str(), value.as_os_str()))
@@ -244,7 +252,6 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
             cwd: None,
             escalation: ESCALATION,
         };
-        let mut started = false;
         let mut observe = |event| {
             #[cfg(test)]
             crate::native_entry_tests::managed_event(event);
@@ -334,6 +341,14 @@ pub fn run(args: &RunArgs) -> Result<(), Failure> {
     }
     let (signal, signal_reports) = handlers.finalise(runner_signal);
     let mut cleanups = vec![mask, channel_cleanup, restore];
+    let settled = !started
+        || ended
+            .as_ref()
+            .is_some_and(|e| matches!(e.group, Group::Gone));
+    cleanups.push(
+        crate::adapters::opencode::cleanup(package, settled)
+            .map_err(|e| failed("session_cleanup_failed", e)),
+    );
     cleanups.extend(
         signal_reports
             .into_iter()
@@ -399,6 +414,10 @@ pub(crate) fn scrubbed(
     delivery: Option<&OsString>,
 ) -> Vec<&'static OsStr> {
     let mut scrub: Vec<&OsStr> = LAUNCH_CONTROLS.map(OsStr::new).into();
+    use crate::adapters::opencode;
+    if opencode::inherited() {
+        scrub.extend([OsStr::new(opencode::CONTENT), OsStr::new(opencode::MARKER)]);
+    }
     if directories.is_none() {
         scrub.push(OsStr::new(SKILL_DIRECTORIES));
     }

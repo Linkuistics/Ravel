@@ -56,12 +56,17 @@ impl PrivateDirectory {
         Ok(())
     }
 
+    /// A surviving process may still be using the directory.
+    pub(crate) fn preserve(&mut self) {
+        self.armed = false;
+    }
+
     pub(crate) fn cleanup(&mut self) -> io::Result<()> {
         if !self.armed {
             return Ok(());
         }
         // An explicit failed attempt must not be retried by best-effort Drop.
-        self.armed = false;
+        self.preserve();
         let result = (|| {
             #[cfg(test)]
             let controlled = crate::directory_control::cleanup(self.role, &self.path);

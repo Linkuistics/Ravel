@@ -1,15 +1,15 @@
 //! The harness adapters: Ravel's code for each supported harness
 //! (`docs/specs/lua-configuration.md`, *Harness adapters*).
 //!
-//! An adapter is a pure function. It writes the command line of a harness route
-//! in a fixed order: the options of the mode, the model, the effort, one option
-//! per directory, the delivery options of the skills, the route's own `args`
-//! unchanged, and the prompt where the prompt can never be read as an option. The Ravel CLI calls it for the launch,
-//! and the worker calls it for `ravel.headless_args`. An adapter knows no
-//! configuration language.
+//! The CLI builds a command line from the checked route. The worker uses
+//! the same argument builder for `ravel.headless_args`. The host also checks
+//! project trust, prepares job-specific settings and decodes decisions for
+//! OpenCode 2.5.1. The adapters know no configuration language.
 //!
 //! The forms were checked against the `--help` output of Claude Code 2.1.322
 //! and Codex 0.172.0 on 2026-11-27, the versions that `mise.toml` pins.
+
+pub(crate) mod opencode;
 
 use serde_json::{Value, json};
 
@@ -18,16 +18,18 @@ use serde_json::{Value, json};
 pub enum Adapter {
     ClaudeCode,
     Codex,
+    OpenCode,
 }
 
 impl Adapter {
-    pub const ALL: [Adapter; 2] = [Adapter::ClaudeCode, Adapter::Codex];
+    pub const ALL: [Adapter; 3] = [Adapter::ClaudeCode, Adapter::Codex, Adapter::OpenCode];
 
     /// The value of the field `adapter`.
     pub fn name(self) -> &'static str {
         match self {
             Adapter::ClaudeCode => "claude-code",
             Adapter::Codex => "codex",
+            Adapter::OpenCode => "opencode",
         }
     }
 
@@ -41,32 +43,47 @@ impl Adapter {
 /// Report presence only, including empty variables. This is independent of
 /// the script's environment grants and of the skill selection.
 pub fn account_warnings(adapter: Adapter) -> Value {
-    let candidates: &[&str] = match adapter {
-        Adapter::ClaudeCode => &[
+    let mut names = Vec::new();
+    if matches!(adapter, Adapter::ClaudeCode | Adapter::OpenCode) {
+        names.extend([
             "ANTHROPIC_API_KEY",
             "ANTHROPIC_AUTH_TOKEN",
             "CLAUDE_CODE_OAUTH_TOKEN",
             "CLAUDE_CODE_USE_BEDROCK",
             "CLAUDE_CODE_USE_FOUNDRY",
             "CLAUDE_CODE_USE_VERTEX",
-        ],
-        Adapter::Codex => &["CODEX_API_KEY", "OPENAI_API_KEY"],
-    };
-    let names: Vec<_> = candidates
-        .iter()
-        .copied()
-        .filter(|name| std::env::var_os(name).is_some())
-        .collect();
-    if names.is_empty() {
-        json!([])
-    } else {
-        json!([{"code":"credential_override", "names":names}])
+        ]);
     }
+    if matches!(adapter, Adapter::Codex | Adapter::OpenCode) {
+        names.extend(["CODEX_API_KEY", "OPENAI_API_KEY"]);
+    }
+    if adapter == Adapter::OpenCode {
+        names.extend([
+            "GEMINI_API_KEY",
+            "GOOGLE_API_KEY",
+            "KIMI_API_KEY",
+            "OPENROUTER_API_KEY",
+        ]);
+    }
+    names.retain(|name| std::env::var_os(name).is_some());
+    names.sort_unstable();
+    let mut warnings = Vec::new();
+    if !names.is_empty() {
+        warnings.push(json!({"code":"credential_override", "names":names}));
+    }
+    if adapter == Adapter::OpenCode {
+        warnings.push(json!({"code":"service_selection","names":[]}));
+    }
+    Value::Array(warnings)
 }
 
 pub fn account_text(warnings: &Value, indent: &str) -> String {
     let mut text = String::new();
     for warning in warnings.as_array().into_iter().flatten() {
+        if warning["code"] == "service_selection" {
+            text.push_str(&format!("{indent}warning service_selection. OpenCode title, summary and child requests can send task data to another service and incur charges. Check allowed services and spending limits before use.\n"));
+            continue;
+        }
         let names = warning["names"]
             .as_array()
             .into_iter()
@@ -102,6 +119,13 @@ pub struct Route<'a> {
 /// The arguments of the interactive mode, for a managed process. The prompt is
 /// the last argument.
 pub fn interactive(adapter: Adapter, route: &Route<'_>, prompt: &str) -> Vec<String> {
+    if adapter == Adapter::OpenCode {
+        let mut args = opencode::arguments(route, &["mini", "--standalone"]);
+        // Mini 2.5.1 parses a separate "--help" as an option even after --prompt.
+        // https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/cli/src/mini.ts#L190-L193
+        args.push(format!("--prompt={prompt}"));
+        return args;
+    }
     let mut args = common(adapter, route);
     // End the options even when the prompt begins with a dash or follows
     // an option that takes multiple values.
@@ -149,6 +173,9 @@ pub fn headless(adapter: Adapter, route: &Route<'_>) -> Vec<String> {
         Adapter::ClaudeCode => vec!["-p".to_owned()],
         // `exec` with no prompt argument reads standard input.
         Adapter::Codex => vec!["exec".to_owned()],
+        Adapter::OpenCode => {
+            return opencode::arguments(route, &["run", "--standalone", "--format", "json"]);
+        }
     };
     args.extend(common(adapter, route));
     args
@@ -159,6 +186,7 @@ fn common(adapter: Adapter, route: &Route<'_>) -> Vec<String> {
     let mut args = vec!["--model".to_owned(), route.model.to_owned()];
     if let Some(effort) = route.effort {
         match adapter {
+            Adapter::OpenCode => unreachable!("OpenCode combines model and effort"),
             Adapter::ClaudeCode => args.extend(["--effort".to_owned(), effort.to_owned()]),
             Adapter::Codex => args.extend([
                 "-c".to_owned(),
@@ -262,7 +290,7 @@ mod tests {
     #[test]
     fn each_directory_is_one_argument() {
         let directories = ["/work/team,private".to_owned(), " /lead ".to_owned()];
-        for adapter in Adapter::ALL {
+        for adapter in [Adapter::ClaudeCode, Adapter::Codex] {
             let args = interactive(adapter, &route(None, &directories, &[]), "p");
             assert_eq!(
                 &args[2..6],

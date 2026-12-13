@@ -358,6 +358,18 @@ pub fn check<'c>(
     if selection.applied.is_empty() && selection.available.is_empty() {
         return Ok(None);
     }
+    if let Route::Harness {
+        entry,
+        adapter: "opencode",
+    } = route
+    {
+        return Err(refuse(
+            "skill_delivery_unavailable",
+            format!("the OpenCode entry {entry:?} cannot deliver the selected skills"),
+            "use a Claude Code or Codex route, or request an empty skill selection",
+        )
+        .into());
+    }
     for skill in &selection.applied {
         check_hooks(&skill.identifier, &skill.facts, route)?;
     }

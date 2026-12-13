@@ -413,6 +413,11 @@ fn decision(context: &Context<'_>, kind: &str, from: &str, decision: &Value) -> 
                  no fallback"
             ),
         })
+    } else if !never_runs
+        && adapter == Some(Adapter::OpenCode)
+        && let Err(message) = adapters::opencode::preflight(ask)
+    {
+        json!({"code":"route_unsupported","message":message,"remedy":adapters::opencode::REMEDY})
     } else if never_runs || adapter.is_some() {
         Value::Null
     } else {

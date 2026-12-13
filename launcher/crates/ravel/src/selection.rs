@@ -64,6 +64,7 @@ impl<'a> Texts<'a> {
 #[derive(Debug)]
 pub struct Judged {
     pub command: Command,
+    pub directories: adapters::opencode::Directories,
     /// What the notice reports about a model-chosen route: the kind, the
     /// outcome and the chosen name, or `null` for any other route
     /// (`docs/specs/lua-configuration.md`, *A kind that a model routes*).
@@ -179,10 +180,16 @@ pub fn judge(
                 unsupported(
                     format!("the harness entry {name:?} names no adapter, so Ravel cannot build its command line"),
                     format!(
-                        "set adapter in harnesses.{name} of settings.json to claude-code or codex, or route the kind to a command route"
+                        "set adapter in harnesses.{name} of settings.json to claude-code, codex or opencode, or route the kind to a command route"
                     ),
                 )
             })?;
+            let job = if adapter == Adapter::OpenCode {
+                adapters::opencode::preflight(result)
+                    .map_err(|why| unsupported(why, adapters::opencode::REMEDY.to_owned()))?
+            } else {
+                Default::default()
+            };
             let model = text("model")?;
             let route = adapters::Route {
                 model: &model,
@@ -198,6 +205,7 @@ pub fn judge(
             };
             let shown = adapters::interactive(adapter, &shown_route, PROMPT_PLACE);
             Ok(Judged {
+                directories: job,
                 command: Command {
                     program: entry.program.clone(),
                     args: built,
@@ -277,6 +285,7 @@ pub fn judge(
                 shown.push(write(&Texts::SHOWN));
             }
             Ok(Judged {
+                directories: Default::default(),
                 command: Command {
                     program: text("program")?,
                     args,

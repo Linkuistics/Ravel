@@ -227,6 +227,8 @@ pub fn resolve(
 
 /// Everything one launch needs, owned so that the reader thread can run it.
 pub struct Plan {
+    pub adapter: Option<Adapter>,
+    pub directories: adapters::opencode::Directories,
     pub name: String,
     pub resolved: Resolved,
     pub args: Vec<String>,
@@ -243,6 +245,8 @@ pub struct Plan {
 /// `RAVEL_EXIT_FILE`.
 pub fn execute(plan: Plan, stop: &StopRequest, timed_out: &StopRequest) -> Executed {
     let Plan {
+        adapter,
+        directories,
         name,
         resolved,
         args,
@@ -264,6 +268,11 @@ pub fn execute(plan: Plan, stop: &StopRequest, timed_out: &StopRequest) -> Execu
         ))
     };
 
+    let mut granted = vec![(OsString::from(CONFIG_RUN), OsString::from("1"))];
+    let package = match directories.install(&mut granted) {
+        Ok(package) => package,
+        Err(e) => return unlaunched(format!("cannot prepare OpenCode permissions: {e}")),
+    };
     let temporary = std::env::temp_dir();
     let parent = setup.exit_dir.as_deref().unwrap_or(&temporary);
     let channel = match SessionChannel::allocate(parent) {
@@ -277,8 +286,6 @@ pub fn execute(plan: Plan, stop: &StopRequest, timed_out: &StopRequest) -> Execu
     )
     .with_arg0(OsString::from(&resolved.program));
     let scrub = crate::run::scrubbed(setup.skill_directories.as_ref(), None);
-    let mut granted: Vec<(OsString, OsString)> =
-        vec![(OsString::from(CONFIG_RUN), OsString::from("1"))];
     granted.extend(crate::run::skill_environment(
         setup.skill_directories.as_ref(),
         None,
@@ -309,6 +316,14 @@ pub fn execute(plan: Plan, stop: &StopRequest, timed_out: &StopRequest) -> Execu
     );
 
     let mut reports = Vec::new();
+    let settled = !launched
+        || ran
+            .as_ref()
+            .is_ok_and(|c| matches!(c.ended.group, Group::Gone));
+    if let Err(e) = adapters::opencode::cleanup(package, settled) {
+        reports.push(format!("cannot remove OpenCode permissions: {e}"));
+    }
+    let package_failed = !reports.is_empty();
     let captured = match ran {
         Ok(captured) => captured,
         Err(error) => {
@@ -345,11 +360,24 @@ pub fn execute(plan: Plan, stop: &StopRequest, timed_out: &StopRequest) -> Execu
     if let Err(error) = channel.close() {
         cleanup.push(format!("cannot remove the result channel: {error}"));
     }
-    if group_survived || !cleanup.is_empty() {
+    if package_failed || group_survived || !cleanup.is_empty() {
         reports.extend(cleanup);
         return Executed::Cleanup { launched, reports };
     }
-    Executed::Finished(finish(&name, &captured, result, timed_out.requested()))
+    let mut done = finish(&name, &captured, result, timed_out.requested());
+    if adapter == Some(Adapter::OpenCode)
+        && done.record.status == "exited"
+        && done.record.exit_code == Some(0)
+    {
+        match adapters::opencode::answer(&captured.stdout) {
+            Some(answer) => done.value["stdout"] = Value::String(answer),
+            None => {
+                done.value["stdout"] = Value::Null;
+                done.value["status"] = json!("invalid_stream");
+            }
+        }
+    }
+    Executed::Finished(done)
 }
 
 /// The map and the notice entry of a run that the runner settled.

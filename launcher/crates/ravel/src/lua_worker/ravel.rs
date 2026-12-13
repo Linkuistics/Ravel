@@ -704,6 +704,23 @@ fn headless_args(lua: &Lua, state: &State, args: MultiValue) -> mlua::Result<Mul
         .filter_map(Value::as_str)
         .map(str::to_owned)
         .collect::<Vec<_>>();
+    if adapter == Adapter::OpenCode {
+        if selection["directories"]
+            .as_array()
+            .is_some_and(|dirs| !dirs.is_empty())
+        {
+            return Err(invalid(
+                lua,
+                state,
+                FUNCTION,
+                "route.directories",
+                "OpenCode needs a private permission layer for directories. Use ravel.decide",
+            ));
+        }
+        if let Err(why) = adapters::opencode::validate(&selection) {
+            return Err(invalid(lua, state, FUNCTION, "route", &why));
+        }
+    }
     let built = match adapters::decision_args(adapter, &selection, &args) {
         Ok(built) => built,
         Err(why) => return protocol(state, FUNCTION, &why),

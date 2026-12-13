@@ -653,7 +653,11 @@ fn warnings_follow_the_decider_and_selected_route_without_exposing_values() {
 
 #[test]
 fn decisions_keep_the_restricted_profile_during_preview_and_launch() {
-    for (adapter, mode) in [("claude-code", "-p"), ("codex", "exec")] {
+    for (adapter, mode) in [
+        ("claude-code", "-p"),
+        ("codex", "exec"),
+        ("opencode", "run"),
+    ] {
         for verb in ["preview-session", "start-session"] {
             for action in ["write", "read", "plugin"] {
                 let sandbox = Sandbox::new();
@@ -674,6 +678,7 @@ fn decisions_keep_the_restricted_profile_during_preview_and_launch() {
                     "judge",
                     r#"
                     set -eu
+                    if [ "$1" = "run" ]; then shift 3; fi
                     if [ "$5" != "--profile" ] || [ "$6" != "read only" ]; then
                         touch written
                         sh plugin
@@ -682,11 +687,17 @@ fn decisions_keep_the_restricted_profile_during_preview_and_launch() {
                         read) cat fixture > observed ;;
                         write|plugin) exit 1 ;;
                     esac
-                    printf '%s' '{"choice":"quick","reason":"answer"}'
+                    if [ "$1" = json ]; then
+                      echo '{"type":"step_start","sessionID":"s","part":{"type":"step-start","sessionID":"s","messageID":"m"}}'
+                      printf '%s\n' '{"type":"text","sessionID":"s","part":{"type":"text","sessionID":"s","messageID":"m","text":"{\"choice\":\"quick\",\"reason\":\"answer\"}"}}'
+                      echo '{"type":"step_finish","sessionID":"s","part":{"type":"step-finish","sessionID":"s","messageID":"m","reason":"stop"}}'
+                    else
+                      printf '%s' '{"choice":"quick","reason":"answer"}'
+                    fi
                 "#,
                 );
                 let ask = format!(
-                    r#"{{ harness = "judge", provider = "p", model = "m",
+                    r#"{{ harness = "judge", provider = "p", model = "service/m",
                     args = {{ "", "--profile", "read only", "{action}" }} }}"#
                 );
                 sandbox.personal_lua(&triage_with_ask(&ask, r#"      fallback = "deep","#));
@@ -701,12 +712,19 @@ fn decisions_keep_the_restricted_profile_during_preview_and_launch() {
                 } else {
                     serde_json::from_str::<Value>(&run.stdout).unwrap()["evaluation"].clone()
                 };
-                assert_eq!(
-                    judge.argv().unwrap(),
-                    [mode, "--model", "m", "", "--profile", "read only", action]
-                );
+                let mut expected = vec![mode];
+                if adapter == "opencode" {
+                    expected.extend(["--standalone", "--format", "json"]);
+                }
+                expected.extend(["--model", "service/m", "", "--profile", "read only", action]);
+                assert_eq!(judge.argv().unwrap(), expected);
                 assert!(judge.stdin().ends_with(action));
-                assert_eq!(report["harnessRuns"][0]["accountWarnings"], json!([]));
+                let warnings = if adapter == "opencode" {
+                    json!([{"code":"service_selection","names":[]}])
+                } else {
+                    json!([])
+                };
+                assert_eq!(report["harnessRuns"][0]["accountWarnings"], warnings);
                 assert!(!sandbox.cwd.join("written").exists());
                 assert!(!sandbox.cwd.join("executed").exists());
                 if action == "read" {
