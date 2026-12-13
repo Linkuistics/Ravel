@@ -35,13 +35,17 @@ contract and tests. Place the OpenCode trial after the offline checks
 and before either deferred adapter. The owner's decision depends on
 the account evidence and the reliability of the experimental reply
 callback. Include Pi with its Claude extension in that comparison
-if OpenCode falls short. Keep the trial and decision here so the next
-native implementation must wait for that decision. Direct Claude
-Code and Codex trials remain at the root.
+if OpenCode falls short. Even after a pass, ask whether relying on the
+experimental callback warrants the comparison.
+
+Keep the trial and decision here so the next native implementation
+must wait for that decision. Direct Claude Code and Codex trials
+remain at the root.
 
 ## Pointers
 
 - Read `harness-contract-k221` for the owner's change of direction.
+  Apply the clarifications of `harness-contract-k232` to all three routes.
 - Read the running log of `antigravity-switch-k165` for the owner's words,
   the differences between the programs and what remains unproved.
 - The launcher decisions are `ravel-builds-the-command-line-of-a-supported-harness`,
@@ -68,6 +72,17 @@ Check `session-start`, `delegate-start`, `prompt`, `after-write`,
 `question`, `reply` and `delegate-reply`. Check the reason the model
 receives and the order of the turn's texts. Check the limit of one
 reply block even if a correction uses a tool. A new turn can block again.
+
+Test steering during a correction and input held for the next turn.
+Check earlier parent text after a late or cancelled child. Follow
+each event's context through tools and turns until compaction.
+Check the record and snapshot reads outside the project.
+
+Check the deciding harness with restricted tools, also in preview.
+Keep each job's settings separate through a nested launch. Check
+account warnings without exposing values. Check the service, effort
+and account of each request independently of the route and notice.
+Leave missing evidence explicit.
 
 Preserve ordinary user sessions, trust decisions, credentials and shared
 data. Keep the session's temporary files private and check cleanup on

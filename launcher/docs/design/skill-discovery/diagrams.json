@@ -61,7 +61,7 @@
   "discussion": {
     "title": "Can one OpenCode plugin keep the same checks across accounts?",
     "status": "Design agreed · account trials pending",
-    "summary": "The OpenCode server plugin delivers skills and checks questions and replies. Test the same behaviour on each subscription. Keep direct Claude Code and Codex support. Compare Pi with a Claude extension if the experimental callback or subscription access falls short.",
+    "summary": "The OpenCode server plugin delivers skills and checks questions and replies. Test the same behaviour on each subscription. Keep direct Claude Code and Codex support. Compare Pi with a Claude extension if the experimental callback or subscription access falls short. After a pass, ask the owner whether the experimental callback warrants that comparison.",
     "diagramIds": [
       "harness-channels",
       "blocked-stop",
@@ -71,11 +71,11 @@
     "updatedDiagrams": [
       {
         "id": "harness-channels",
-        "summary": "Added the job’s server plugin as the channel for skill instructions and events."
+        "summary": "Check the record and resources in each agent, even after compaction."
       },
       {
         "id": "blocked-stop",
-        "summary": "Showed where the plugin spends the turn’s correction before it sends the reason."
+        "summary": "Wait for child work and keep one correction through steering and tools."
       },
       {
         "id": "question-check",
@@ -138,7 +138,7 @@
       "group": "delivery",
       "title": "Delivery diagram for OpenCode",
       "source": "harness-channels.mmd",
-      "caption": "Agreed on 13 December 2026. The plugin supplies applied instructions and a catalogue of available skills to each agent, including after compaction. Only applied skills run handlers. This view omits the direct routes. Claude Code uses an appended prompt, plugins and settings hooks. Codex uses a developer message and trusted hooks. A command route carries only the prompt."
+      "caption": "Each agent needs read access to the delivery record and selected snapshots, even after compaction. The plugin supplies applied instructions and the catalogue. Only applied skills run handlers. Keep each event’s context once in the receiving agent’s history until that history changes. A trial must check receipt at the model connection. The view omits command routes and the two direct adapters."
     },
     {
       "id": "hook-run",
@@ -173,14 +173,14 @@
       "group": "blocking",
       "title": "Sequence for one blocked OpenCode reply",
       "source": "blocked-stop.mmd",
-      "caption": "Agreed on 13 December 2026. When all children finish, the plugin checks the visible reply before OpenCode ends the turn. A blocked reply gets one correction, even if that correction uses tools. Handlers still check the correction. A new human turn restores the allowance. The view omits queued input, cancellation and recovery."
+      "caption": "Wait for the last child and its notification before checking the parent’s visible texts. If the child stops without an answer, check the earlier parent text anyway. Record the block before asking for a correction. Check only the correction after that block, even through tools and steering. Only input held until the turn ends gets a new allowance."
     },
     {
       "id": "inspection",
       "group": "inspection",
       "title": "Inspect a configuration before a launch",
       "source": "inspection.mmd",
-      "caption": "Agreed. ravel inspect-config costs nothing and shows every kind. ravel preview-session takes the options of start-session, spends harness runs where the configuration asks a model, and writes the same cache objects as a launch. Only the preview shows a prompt body, because the owner asked for it."
+      "caption": "Static inspection runs no harness. Preview can spend usage, run tools and write cache objects. Only preview shows the prompt body. Account warnings name possible overrides without exposing their values. A trial checks which account paid for each request."
     },
     {
       "id": "preparation",

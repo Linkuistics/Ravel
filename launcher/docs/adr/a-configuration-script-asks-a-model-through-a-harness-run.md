@@ -14,6 +14,13 @@ uses the same runner and budget. Only the adapter knows how to encode
 the route and extract the answer. Only the decision helper checks
 the choice. A command argument cannot turn a raw run into a decision.
 
+A [decision can use tools](../specs/lua-configuration.md#tools-in-a-decision)
+under the same [harness sandbox](ravel-does-not-confine-a-session.md)
+as an explicit run. The owner can restrict access through `ask.args`.
+The [headless probe](../research/harness-channels-a.md#launch-and-model-selection)
+read a file. Filtering the question or ignoring tool output cannot
+prevent side effects. This also matters during preview.
+
 This distinction matters for [OpenCode run](https://opencode.ai/docs/cli/).
 The [headless probe](../research/harness-channels-a.md#launch-and-model-selection)
 found that text rendering changed line endings and trimmed fragments.

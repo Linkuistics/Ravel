@@ -23,17 +23,30 @@ apart from the tests with stand-ins.
   families there. Check the actual service and model on both runs.
   Keep the same harness and skill selection. A change of
   model must leave the behaviour below intact.
+- Check `#variant` in `--model`. With no skills, send Mini prompts
+  that begin with a dash and a slash. Check project trust before code
+  loads, the effective permission and plugin merge, and decision tools.
+  Check the macOS Claude login without links to the owner's home.
+  Seek permission to trace receipt at the local Claude Code process.
+  Check the account of each title, summary and child request separately.
 - Observe the applied rules and an available skill with its resource
   after compaction and in a real delegate. Trace all seven events. Check the
   withheld question and successful retry. Check one correction with
   a tool call and the reset on the next turn.
+  Test a late and a cancelled child, steering and queued input.
+  Check context across turns. A continuation after compaction must
+  not run `prompt`, even with a new message ID.
   Tell delivery apart from the model's response to it.
 - If the experimental callback or a subscription route falls short,
   compare Pi with a Claude extension on the same tests. Check the Claude
   login, tool translation, cost of each request and timing of each
   correction. Record unproved claims and require approval for real usage.
 - Before the deferred adapters run, present the evidence and any gaps
-  to the owner. Ask which of the Antigravity CLI and Kimi Code CLI
+  to the owner. Explain the cost of testing the experimental callback
+  again at each upgrade. If OpenCode passed, ask whether to compare
+  Pi with the Claude extension before settling on OpenCode. If the
+  owner wants that comparison, apply the same checks and usage approvals.
+  Ask which of the Antigravity CLI and Kimi Code CLI
   adapters and trials to retain. Keep the decision and the owner's
   sentence together. Keep direct Claude Code and Codex in every case.
   A retained alternative needs its own design before implementation.

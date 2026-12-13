@@ -5,9 +5,9 @@ flowchart TD
   snot["Calls no function, runs no harness,<br/>writes no cache object"]
   sout["Shows each route, skill selection,<br/>delivery mode and limitation, and<br/>each invalid skill with its reason"]
   preview["ravel preview-session: the options<br/>of start-session, then every step<br/>before the result channel"]
-  pcost["Runs real harness runs and<br/>writes cache objects"]
+  pcost["Can use tools, spend usage<br/>and write cache objects"]
   pout["Shows the route, the command line,<br/>the generated files, the limitations<br/>and the exact prompt"]
-  logs["start-session notice: identifiers,<br/>sizes and digests only,<br/>never a prompt body"]
+  logs["start-session notice: identifiers,<br/>sizes, digests and warnings,<br/>no prompt or credential value"]
   start -->|1| which
   which -->|"2. no"| static
   static --- snot

@@ -361,6 +361,16 @@ a cost of zero shown by the harness. Ravel reads no login store, estimates no ch
 and chooses no substitute account. An owner who needs a spending limit
 must set it with the service and check auxiliary calls too.
 
+The [account warnings](configuration-evaluation.md#account-warnings-on-lua-harness-routes)
+report possible overrides. OpenCode retains the owner's auxiliary
+model choices. Forcing the main model on other requests could change
+which service receives data or bills the owner.
+
+For an interactive route with skills, include the
+[delivery reads](skill-discovery.md#read-access-and-delegation)
+separately. Use the [job's own settings](configuration-evaluation.md#opencode-configuration-of-one-job)
+for OpenCode sessions and decisions.
+
 Each directory is one absolute path. Keep commas and spaces literal.
 Escape permission patterns and preserve owner and managed restrictions.
 Never grant access to a sibling or change the working directory.
@@ -368,33 +378,53 @@ Do not silently ignore a path on resume. Check effective access with
 relative reads and a denied sibling.
 
 A route that cannot represent a requested value gives
-`route_unsupported` with the field,
-value and a supported alternative. A denial or mismatch discovered only
-by the running harness fails that run. Never retry under a different
-model, weaker trust setting or broader permission.
+`route_unsupported` with the field, value and a supported alternative.
+A harness error or a reported mismatch of an explicit request fails
+the run. Never retry under a different model, weaker trust setting or
+broader permission. A silent substitution requires a
+[real trial](skill-discovery.md#lua-harness-trials) to detect it.
+
+#### Tools in a decision
+
+On Claude Code, Codex and OpenCode, append `ask.args` verbatim after
+the mode, model, effort and directory options. Omit delivery options.
+Keep the owner's sandbox, managed restrictions and project trust
+checks. Ravel neither grants project trust nor approves tool requests.
+Deny an action that needs a human answer. The `decision_tools`
+warning describes this reliance on the harness sandbox.
+
+Set the harness permissions before using a decision with untrusted
+input. The harness can run tools in `request.cwd`, even during a preview.
+A task or context document can direct a tool to read, write or run
+a command within those permissions. Use a restricted harness profile
+or wrapper if the default grants too much access.
+
+If the route cannot preserve a restriction, refuse as `route_unsupported`
+before launch. This includes a project plugin that would load before
+the required trust check. A run that reports a trust or permission
+failure gives `failed`. Tool output cannot select a route. A permitted
+tool call leaves the normal answer check in force.
 
 #### OpenCode decisions
 
 Use the [same job boundary](configuration-evaluation.md#decisions-through-an-adapter)
-as for the other harnesses. For OpenCode keep a standalone server for this job alone. Apply the
-session configuration with `OPENCODE_CONFIG_CONTENT`. Keep the owner's
-other settings and managed policy.
+as for the other harnesses. Use a standalone server for this job alone.
 
-A decision decodes the event stream
-inside the adapter. Discard metadata, reasoning, tool events and title
-requests. Preserve text boundaries within the answer without trimming
+The adapter decodes the event stream for a decision. Exclude metadata,
+reasoning, tool events and title requests from the answer.
+Preserve text boundaries within the answer without trimming
 fragments or adding line breaks.
 An error, incomplete stream or missing completion fails the run. Multiple
 answers, extra prose or malformed answer text cannot select a route.
 
 `ravel.headless_args(route)` remains the argument-only helper for scripts
 that call `ravel.run_harness` directly. It returns an array without the
-question. On OpenCode the script sees the raw event stream. If the route needs
-additional OpenCode directories, arguments alone cannot express the
-permission request.
+question. On OpenCode the script sees the raw event stream.
 
-The helper gives `host_request_invalid` and points
-to `ravel.decide`. An explicit run never interprets an argument as a
+If the route needs additional OpenCode directories, arguments alone
+cannot express the permission request. In that case the helper gives
+`host_request_invalid` and points to `ravel.decide`.
+An explicit run never interprets an argument as a
 request to decode an answer. All three adapters support `ravel.decide`.
 
 ### The request and the context
@@ -696,7 +726,7 @@ from a menu that the owner writes. A decision is a route value.
 | `ask` | Route table | Yes | The deciding model. It is a harness route |
 | `choose` | Table | Yes | The menu: 1 to 16 entries, each from a name to `{ route = …, when = … }` |
 | `question` | String | No | The question before the menu |
-| `sees` | Array of strings | No | The request fields that the model also reads. Without it, the model reads none |
+| `sees` | Array of strings | No | The request fields to include in the question. The default adds none |
 | `fallback` | String | No | The name of the menu entry that a failure uses. Without it, a failure refuses |
 | `timeoutMs` | Integer | No | The longest deadline of the run, at least 1,000. Without it, the deadline is the time that remains, less the reserve |
 
@@ -727,7 +757,9 @@ The deciding model reads one text on standard input, in this order:
    `reason`, one sentence.
 5. The caller's task, the original prompt, last.
 
-The model never reads a route of the menu. It chooses by name and description.
+The question omits the routes of the menu. The model chooses by name
+and description. `sees` limits only the fields in the question. The
+[harness permissions](#tools-in-a-decision) govern access through tools.
 
 A decision runs in these steps:
 
@@ -758,6 +790,7 @@ The table gives the outcome of each other case:
 | The run returns `unavailable`. It uses no budget | `unavailable` |
 | The run returns `timed_out` | `timed_out` |
 | The run returns `signalled` or `output_limit`, or exits with a status other than 0 | `failed` |
+| The run reports a trust or permission failure | `failed` |
 | The OpenCode event stream contains an error or ends without a completed answer | `failed` |
 | The adapter reports multiple answers, or the answer is not one JSON object that passes the check | `invalid_answer` |
 
@@ -827,6 +860,12 @@ The table gives what static inspection shows for each route value:
 | Decision | The deciding model, the menu with names, descriptions and routes, `sees`, the fallback or "none: refuses", and the cost of one harness run |
 | Refusal | The code and the message |
 
+For each decision, show `ask.args` in static inspection. Use
+`decision_tools` to warn that the harness can use tools with the
+owner's permissions. Include the same warning on the decision in
+preview and in the notice. Static inspection cannot establish
+effective access.
+
 For a decision, static inspection warns when `budgets.harnessRuns` is 0,
 with the code `decision_no_budget`. It also warns when the deadline that
 remains after the reserve is under `timeoutMs`, with the code
@@ -843,7 +882,7 @@ inspection document, whose `status` is `inspected`. A launch refuses that
 status, because a selection is `selected` or `refused`.
 
 **The evaluated preview**, `ravel preview-session`, evaluates one request and
-launches nothing. It runs every phase with real host calls, harness runs
+launches no selected session. It runs every phase with real host calls, harness runs
 included. A harness run can use the owner's plan allowance or incur a
 charge on the selected service.
 
@@ -1218,6 +1257,16 @@ or refuse as `decision_failed`, for every outcome other than `chosen`.
 - **WHEN** `budgets.harnessRuns` is 0, and the decision has the fallback `deep`
 - **THEN** Ravel runs no harness, and it launches the route of `deep`
 
+#### Scenario: A tool call during a decision
+
+- **WHEN** the context asks a fake deciding harness to write a test file
+- **AND** `ask.args` selects a profile that denies writes and permits one fixture read
+- **THEN** each adapter passes the arguments intact during preview and launch
+- **AND** the write leaves no file and receives no approval
+- **AND** a reported permission failure gives `failed` and follows the fallback rule
+- **AND** in a separate run, the permitted read succeeds. A choice in its output cannot replace the final answer
+- **AND** with project trust denied, a project plugin leaves no execution marker
+
 #### Scenario: Omitted optional fields
 
 - **WHEN** a decision sets neither `sees` nor `timeoutMs`, the whole deadline is
@@ -1275,8 +1324,9 @@ their order. The prompt SHALL never be read as an option.
 
 - **WHEN** the selected account cannot use the model, a saved preference
   changes the effort or a fork drops a directory
-- **THEN** a detected mismatch fails that job. A trial that observes the
-  mismatch fails even if the program exited successfully
+- **THEN** if the harness reports the error or the adapter observes
+  the mismatch, the job fails. A silent change fails the trial even
+  on exit 0. Missing evidence leaves the claim open
 
 ## Test seams
 

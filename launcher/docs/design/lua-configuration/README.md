@@ -9,8 +9,8 @@ The owner agreed the design on 13 December 2026. Prefer subscription
 access. Test OpenCode first and keep direct Claude Code and Codex support.
 These views show the contract. The account trials remain open.
 
-- [Launch flow for a configuration worker](index.html#diagram-overview) — Added OpenCode alongside the direct Claude Code and Codex routes.
-- [Sequence for a decision through OpenCode](index.html#diagram-decide-sequence) — Separated extracting one answer from validating the menu choice.
+- [Launch flow for a configuration worker](index.html#diagram-overview) — Check [account warnings](../../specs/configuration-evaluation.md#account-warnings-on-lua-harness-routes) and [settings for nested jobs](../../specs/configuration-evaluation.md#opencode-configuration-of-one-job).
+- [Sequence for a decision through OpenCode](index.html#diagram-decide-sequence) — Check [tool permissions](../../specs/lua-configuration.md#tools-in-a-decision) before a decision, even in preview.
 
 The [Lua configuration specification](../../specs/lua-configuration.md) and the
 [configuration evaluation specification](../../specs/configuration-evaluation.md)

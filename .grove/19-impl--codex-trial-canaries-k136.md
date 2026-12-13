@@ -3,7 +3,7 @@
 ## Goal
 
 Make the two canary checks of the Codex trial measure the delivery again.
-Cover the writing rules on the same terms as the other four harnesses.
+Cover the writing rules under the shared harness contract.
 Then run the Codex trial with the owner's sign-in.
 
 ## Context
@@ -39,6 +39,11 @@ Then run the Codex trial with the owner's sign-in.
   result. Check the other events, both blocks, compaction, delegation and
   available resources against `harness-contract-k221`. Reuse valid evidence
   and cover any missing cases.
+- Apply the trial cases of `harness-contract-k232`. Check decision
+  permissions, context across turns, steering during correction and
+  queued input. Check the parent after a late or cancelled child.
+  Check reads outside the project. Separate evidence of receipt,
+  model, effort and account. Report missing observations as unproved.
 - A real Codex run passes every check, or each remaining failure has a
   recorded cause that is not Ravel's. The evidence document summarises it.
   An external cause cannot close a gap in the agreed behaviour. Bring

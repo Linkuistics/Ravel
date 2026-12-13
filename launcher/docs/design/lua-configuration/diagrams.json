@@ -36,7 +36,7 @@
   "discussion": {
     "title": "How does OpenCode run a session or answer one question?",
     "status": "Design agreed · account trials pending",
-    "summary": "Ravel launches one standalone OpenCode job. For a model decision the adapter extracts one answer and the helper checks the choice. Prefer subscription access. Keep the direct Claude Code and Codex routes. Command routes keep their own arguments.",
+    "summary": "Ravel launches one standalone OpenCode job. Prefer subscription access and keep both direct routes. Check which account pays for each request, including a title or summary. A preview can spend usage and run tools.",
     "diagramIds": [
       "overview",
       "decide-sequence",
@@ -45,11 +45,11 @@
     "updatedDiagrams": [
       {
         "id": "overview",
-        "summary": "Added OpenCode alongside the direct Claude Code and Codex routes."
+        "summary": "Check the account warnings and give each OpenCode job its own settings."
       },
       {
         "id": "decide-sequence",
-        "summary": "Separated extracting one answer from validating the menu choice."
+        "summary": "Apply the owner’s permissions before extracting and checking the answer."
       }
     ]
   },
@@ -59,7 +59,7 @@
       "group": "shape",
       "title": "Launch flow for a configuration worker",
       "source": "overview.mmd",
-      "caption": "Agreed on 13 December 2026. Either worker can request budgeted operations. The Lua harness route uses the selected adapter. A command or Rhai selection supplies its own arguments. The view omits language discovery, calls to the host during evaluation, failure and cleanup."
+      "caption": "Either worker can request budgeted operations. A Lua harness route uses the selected adapter. A command or Rhai selection supplies its own arguments. A nested Ravel invocation removes the parent’s marked OpenCode settings before evaluation. An inherited key can change the account on any harness route."
     },
     {
       "id": "config-table",
@@ -87,7 +87,7 @@
       "group": "model",
       "title": "Sequence for a decision through OpenCode",
       "source": "decide-sequence.mmd",
-      "caption": "Agreed on 13 December 2026. The selected adapter sends the question on standard input, then extracts one completed answer from the event stream. The Lua helper checks it against the menu. This view omits budget checks, failure recovery and the fallback. An explicit harness run returns raw output."
+      "caption": "Ravel passes ask.args unchanged. The deciding model can use tools within the harness permissions, even in preview. The adapter sends the question on standard input and extracts one completed answer. Tool output cannot select a route. Lua checks the answer against the menu. An explicit harness run returns raw output."
     },
     {
       "id": "bounds",

@@ -15,6 +15,9 @@ names the required harnesses. The channels differ by program.
   for instructions and events. Its [context callback](../research/harness-channels-a.md#where-a-plugin-runs)
   can reach a child and restore the selection after compaction. A shared
   server would outlive the launch and risk mixing different selections.
+  A [nested launch](../specs/configuration-evaluation.md#opencode-configuration-of-one-job)
+  must also shed the parent's plugin. Its configuration alone can
+  activate the parent's hooks.
 
 The prompt keeps the caller's task and a short text that names the record.
 A command route receives the whole delivery in the prompt, and the owner's
@@ -38,6 +41,11 @@ An available skill must stay discoverable with its namespace and resources.
 Its hooks stay inactive. A delegate needs the same selection before it
 does any work. A trial must observe the delegate itself. A request to create
 one cannot show what it received.
+
+A single request can hide the loss of context on the next tool call.
+Keep [event results](../specs/skill-discovery.md#hooks-on-each-harness)
+with the history of their receiving agent. Adding a fresh copy on
+every call could duplicate instructions that a native hook already kept.
 
 ## The trade-off
 
@@ -86,6 +94,11 @@ Keep the checks in the program that owns the tools. For instance,
 control permissions, compaction and delegates while Claude Code calls
 the model. Native Claude Code hooks cannot establish delivery there.
 Retest each connection, including the first call after a summary.
+
+A [trial](../specs/skill-discovery.md#lua-harness-trials) needs evidence
+where the request leaves Claude Code. The OpenCode plugin can show
+what it supplied. Only a read by the agent demonstrates access to a
+resource outside the workspace.
 
 This choice increases the cost of adding a harness. A real session must
 demonstrate the same effects, including the correction after a block.

@@ -3,7 +3,7 @@
 ## Goal
 
 Prove that Claude Code carries the full writing rules, including
-`after-write`, on the same terms as the other four harnesses.
+`after-write`, under the shared harness contract.
 
 ## Context
 
@@ -21,6 +21,11 @@ input. A constructed input cannot establish that a real write runs it.
 - Compare the existing evidence against `harness-contract-k221`. Cover
   any remaining gaps in compaction, delegation, available resources,
   all seven events and both blocks. Reuse evidence that still applies.
+- Apply the trial cases of `harness-contract-k232`. Check decision
+  permissions, context across turns, steering during correction and
+  queued input. Check the parent after a late or cancelled child.
+  Check reads outside the project. Separate evidence of receipt,
+  model, effort and account. Report missing observations as unproved.
 - With the owner's approval for usage, run the real checks in an
   isolated home. Record the program version, model and outcomes beside
   the earlier evidence. Repair failures and repeat the affected checks.

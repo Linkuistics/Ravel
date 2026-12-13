@@ -30,7 +30,9 @@ adapters for needs that OpenCode cannot meet.
 OpenCode has an experimental callback for that purpose and a built-in
 Claude connection. Pi needs a separate Claude extension. Compare that
 combination on the same tests if the OpenCode callback or a subscription
-connection fails. A different program needs its own adapter design.
+connection fails. Even after a pass, the owner decides whether the risk
+of a change to that callback warrants the comparison. A different
+program needs its own adapter design.
 
 Remove the deprecated [Gemini CLI](https://formulae.brew.sh/formula/gemini-cli)
 adapter. Its options and extensions cannot transfer to a new program.
@@ -46,9 +48,16 @@ harness route. It still holds for a Rhai selection and for a command route.
 The trade-off is abstraction over harnesses against a release of Ravel for each
 renamed option. The owner can use a subscription through its own harness.
 A harness entry whose program is a wrapper can also reach
-an API-billed model service, with the same adapter. A route that names a model
-and an effort reads the same on each harness. The notice reports the requested values. Only a trial can establish the
-actual model, effort and service.
+an API-billed model service, with the same adapter.
+
+Keep the owner's auxiliary model choices. Replacing them can send
+data to a different service. [Warn about possible account overrides](../specs/configuration-evaluation.md#account-warnings-on-lua-harness-routes)
+because an inherited key can change the bill. A wrapper can require
+that key, so Ravel preserves it.
+
+The fields for model and effort stay the same. OpenCode needs the connection in the
+model ID, for example `claude-agent/opus`. The notice reports requested
+values. Only a trial can establish the actual model, effort and service.
 
 The skill adapters of issue 6 add their own options, such as `--plugin-dir`
 and `-c developer_instructions`. With one adapter per harness, one

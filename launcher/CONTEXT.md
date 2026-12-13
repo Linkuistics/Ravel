@@ -215,10 +215,11 @@ seven portable events of a **Session**. It adds context or observes. On a
 question to the human and at the end of a **Turn**, it can also **Block**. Only
 the hooks of an **Applied skill** run.
 
-**Turn**: The work of the model after a prompt of the human, until an end
-that no **Block** holds. A turn can hold several texts, because the model can
-write a text before each tool call. After a block, the correction belongs to
-the same turn.
+**Turn**: The work that follows a human prompt which the model takes
+while no turn is open. The turn includes tools, work that wakes the
+model when a **Delegate** finishes, further input that steers that work
+and any correction after a **Block**. It ends when the work finishes
+and no block holds the reply, or when the human cancels the turn.
 
 **Block**: The outcome of a **Skill hook** that stops a question dialog or the
 end of a **Turn**, and gives the model a message. Ravel lets one block of the

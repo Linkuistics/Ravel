@@ -10,8 +10,8 @@ The owner agreed the design on 13 December 2026. Prefer subscription
 access. Test OpenCode first and keep direct Claude Code and Codex support.
 These views show the contract. The account trials remain open.
 
-- [Delivery diagram for OpenCode](index.html#diagram-harness-channels) — Added the job’s server plugin as the channel for skill instructions and events.
-- [Sequence for one blocked OpenCode reply](index.html#diagram-blocked-stop) — Showed where the plugin spends the turn’s correction before it sends the reason.
+- [Delivery diagram for OpenCode](index.html#diagram-harness-channels) — Check [read access](../../specs/skill-discovery.md#read-access-and-delegation) and context in each agent after compaction.
+- [Sequence for one blocked OpenCode reply](index.html#diagram-blocked-stop) — Keep [one correction](../../specs/skill-discovery.md#one-correction-per-turn) through child work and steering.
 - [Sequence for checking a question](index.html#diagram-question-check) — Showed OpenCode withholding a rejected question and checking the revision before showing it.
 
 The [skill discovery specification](../../specs/skill-discovery.md) is the
@@ -38,7 +38,7 @@ The views of the agreed delivery design:
 
 - [Delivery under Lua → Build the delivery of a skill selection](index.html#diagram-delivery-parts) — Added the delivery record. Each route form places its parts differently. Only an applied skill reaches the agent whole.
 - [Delivery under Lua → Run a skill hook through Ravel](index.html#diagram-hook-run) — Added how a native event reaches the handlers of the applied skills.
-- [Inspection → Inspect a configuration before a launch](index.html#diagram-inspection) — Added what `inspect-config` and `preview-session` read, cost and show.
+- [Inspection → Inspect a configuration before a launch](index.html#diagram-inspection) — Check [account warnings](../../specs/configuration-evaluation.md#account-warnings-on-lua-harness-routes) before a preview that can run tools.
 
 The six views below came with the agreed first slice:
 

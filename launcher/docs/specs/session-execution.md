@@ -4,7 +4,8 @@ Ravel routes a caller's request through the owner's configuration script and sup
 Its public boundary is [start-session and end-session](../book/src/06-reference.md#command-line).
 The source resolution command `skills resolve` of [skill discovery](skill-discovery.md#ravel-skills-resolve) is also public.
 Caller prompts, result meanings, task conventions and durable provenance belong to callers.
-This specification describes the active executable. The [glossary](../../CONTEXT.md) defines its terms.
+This specification describes the active executable and identifies the
+changes for Lua. The [glossary](../../CONTEXT.md) defines its terms.
 
 The [configuration evaluation specification](configuration-evaluation.md) owns discovery, requests, selection context, selections, settings, evaluation and delivery.
 The [completion specification](result-job-completion.md) owns detailed settlement and native-entry requirements.
@@ -35,10 +36,11 @@ The [settings and environment rules](configuration-evaluation.md#settings-and-en
 
 The [request, context and selection contract](configuration-evaluation.md#request-context-and-selection) owns caller input checks and script results.
 A successful selection identifies a command. The worker and every host call must finish before that command launches.
-A refusal launches nothing. Ravel substitutes no route after a failure.
+A refusal prevents the managed launch. Ravel substitutes no route after a failure.
 
-With skill delivery enabled, the Ravel CLI resolves the skill sources and prepares the prompt before the worker launches.
-A skill refusal launches neither the worker nor the managed process.
+With skills enabled, Rhai prepares the prompt before the worker runs.
+[Lua delivery](skill-discovery.md#the-order-of-a-lua-launch) follows
+evaluation. A skill refusal prevents the managed launch in both cases.
 
 ## Managed process and result
 
@@ -57,8 +59,13 @@ Ravel scrubs these six exact launch controls before supplying the fresh result p
 - `RAVEL_RUN_ID`
 - `RAVEL_STATE_DIR`
 
-Other names in these classes remain ordinary caller variables.
-Ravel also sets or removes `RAVEL_SKILL_DIRECTORIES`, as the [skill discovery specification](skill-discovery.md#ravel_skill_directories) states.
+Ravel also sets or removes the skill variables for
+[Rhai](skill-discovery.md#ravel_skill_directories) and
+[Lua](skill-discovery.md#ravel_skill_delivery).
+The [OpenCode job rule](configuration-evaluation.md#opencode-configuration-of-one-job)
+removes a parent's marked settings before any Ravel job receives its own.
+All other names in the launch control classes remain ordinary caller
+variables.
 The separate [re-entry rule](configuration-evaluation.md#re-entry-and-completion-authority) prevents an inherited `RAVEL_CONFIG_RUN` from reaching a managed launch.
 Configuration environment grants have wider reserved classes, as the configuration spec states.
 
@@ -115,8 +122,8 @@ It also states that Ravel 1.1 keeps `--confine`.
 `--exit-dir` keeps its meaning. It names an existing writable directory, and Ravel allocates the private session channel beneath it.
 
 The managed process and each harness run can read and write what the account of the owner and the harness sandbox permit.
-The skill resources stay readable outside the working directory, as
-[read access and delegation](skill-discovery.md#read-access-and-delegation) states.
+[Read access and delegation](skill-discovery.md#read-access-and-delegation)
+states how each language handles skill resources outside the working directory.
 
 ## Verification and scope
 

@@ -57,6 +57,8 @@ The running logs of `plan-k1`, `review-method-k29`,
   regardless of trial outcomes. If OpenCode's experimental callback
   or a subscription connection falls short, compare Pi with a Claude
   extension against the same requirements. Only then recommend a change.
+  Even after a pass, ask the owner whether the experimental callback
+  warrants a comparison with Pi.
   Dropping an outstanding requirement needs the owner's agreement.
 - **Remove Gemini CLI.** Remove the adapter,
   dedicated fixtures, trial machinery, project pin and machine installation.

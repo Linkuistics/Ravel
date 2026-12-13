@@ -245,10 +245,12 @@ skill never run, because the agent may never read that skill.
 | `reply` | The model ends its turn | A block |
 | `delegate-reply` | A delegate ends its reply | None |
 
-A **turn** is the work of the model after a prompt of the human, until an end
-that `reply` reports and no block holds. A turn can hold several texts,
-because the model can write a text before each tool call. After a block of
-`reply`, the correction belongs to the same turn.
+A [turn](../../CONTEXT.md) opens when the model takes a human prompt
+with no turn open. A turn can hold several texts, because the model can
+write a text before each tool call. The correction after a block of
+`reply` belongs to the same turn. A normal end requires all work of
+that turn to finish and the final reply check to allow completion.
+See [one correction per turn](#one-correction-per-turn).
 
 A handler is a mapping with exactly one of `inject` and `run`:
 
@@ -1072,7 +1074,9 @@ or re-established by the owner, do not use that home.
 
 Check representability and known gaps before launch. A missing handler
 channel gives `skill_hook_unsupported`. Missing instruction delivery or
-a setup conflict gives `skill_delivery_unavailable`. Name the affected
+a setup conflict gives `skill_delivery_unavailable`. A conflict over
+the [OpenCode configuration variable](configuration-evaluation.md#opencode-configuration-of-one-job)
+gives `route_unsupported`, even without skills. Name the affected
 route and remedy.
 
 An execution-time failure to register or retain a
@@ -1125,10 +1129,10 @@ what its plugin must establish, including the cases still awaiting trials.
 |---|---|
 | `session-start` | First `context` of the new session, on resume or clear, and after each successful compaction |
 | `delegate-start` | Child `prompt` and first `context` on a session with `parentID` |
-| `prompt` | Root `prompt` with a new human `messageID`, supply text at `context` |
+| `prompt` | Identify each human input by root `messageID`. Supply its context when the model takes that input |
 | `after-write` | Pair `execute.before` input and `execute.after` success by call ID. Add context on the next request of that agent |
 | `question` | `execute.before` on `question` |
-| `reply` | Await `experimental.idle` on the parent with no pending work |
+| `reply` | Await the final parent check inside `experimental.idle` after child work and notifications settle |
 | `delegate-reply` | Final child idle and that session's context |
 
 **Context and identity.** Associate each event with the launch, native
@@ -1144,15 +1148,14 @@ compaction, manual or automatic. Rebuild the selection and supply fresh
 context before the next primary model request. A failed summary produces
 no new `session-start`. Keep child context separate.
 
-Dispatch `prompt` once per
-admitted human input, including identical consecutive texts. Exclude
-cancelled inputs, child assignments, tool results, summaries and correction
-messages. Neither an invocation count of zero nor repeated text identifies
+Dispatch `prompt` once per admitted human input, including identical
+consecutive texts. Exclude inputs cancelled before admission,
+child assignments, tool results, summaries and correction messages.
+Neither an invocation count of zero nor repeated text identifies
 a new human prompt.
 
 Dispatch `after-write` only for changes with evidence of a write.
-Resolve relative
-paths against the actual working directory of the tool. Report each
+Resolve relative paths against the working directory of the tool. Report each
 written destination, including moves and multiple files, once in tool
 order. Preserve the complete current result, including changes by earlier
 hooks.
@@ -1160,6 +1163,24 @@ hooks.
 For a failed, denied or partial operation, include only writes that
 actually occurred. Without evidence of a write, send no event. A shell
 command lies outside the file tools.
+
+**How long added context lasts.** On all three harnesses, put the
+joined result once in the history of the agent that receives it.
+A `prompt` result accompanies its human input. A `delegate-start`
+result reaches the child before its first request. An `after-write`
+result accompanies the tool result on the next request by that agent.
+
+Keep each result in later requests while the corresponding history
+remains, including across tools, corrections and later turns. Claude
+Code and Codex use native hook context. On OpenCode, supply each result
+once per request at `context` if its history does not already supply it.
+Keep event order. Never copy a child's result to another agent.
+
+When a summary replaces history, retire the results in the replaced
+part. Do not inject them again. Preserve a result still due on the
+first request after compaction. Clear discards the old history. The
+selection, fresh `session-start` context and outstanding correction
+follow their own rules.
 
 **The question tool of each harness.** Each harness offers its question tool
 only in some conditions. Outside them, the model asks in a text, which `reply`
@@ -1228,36 +1249,55 @@ of the identified agent for `reply`.
 
 #### One correction per turn
 
-The adapter owns the boundary of a turn. Key the allowance by session,
-main agent and admitted human input. Serialise the decision to finish
-against further input and duplicate stop callbacks. Exclude control-only
-stops, summary work, cancellation and intermediate idle callbacks with
-outstanding work. An actual delegate end runs `delegate-reply` once,
-never `reply`. It cannot spend the main agent's allowance.
+Each adapter tracks the session, main agent and human input that
+opened the turn. Order the admission of input and the decision to
+finish so only one takes effect first. Ignore duplicate callbacks.
+Admission occurs when the harness assigns input to model work. Typing
+or queuing it alone has no effect.
+
+- Input that joins an open turn steers that turn. Run `prompt` once for
+  each such input. Keep the original allowance and text boundary, even
+  if the input joins a correction. If work joins during a check, keep
+  the turn open and check its new end. Discard a pending verdict.
+  Honour a block already issued before admission.
+- Input held until the turn ends opens a new turn with an unused
+  allowance and empty text history. Cancelling the whole turn ends it
+  without a reply. Discard later notifications for that cancelled work.
+- A delegate still at work keeps its parent's turn open. Ignore an early
+  stop and retain the visible texts. Include the parent's response to
+  the notification in that same turn. A child answer gives one
+  `delegate-reply` and spends no parent allowance. A cancelled child
+  gives none. After the last child and its notifications settle, check
+  the parent before completion, even if only its earlier text remains.
+  If the harness can finish without that check, the adapter fails the
+  [delivery requirement](#private-state-and-failure).
+
+Control messages and summaries alone cause no reply. The human can
+already see the parent's earlier text while the child works. A block
+at the final check requests a correction of that text too.
 
 At a genuine end collect [visible texts](#the-texts-of-a-turn) in order.
 Exclude reasoning, tool data and child messages. Run all reply handlers
 on the same evidence. Before sending a first block, record its boundary
-and the consumed allowance together. A native stop flag that preserves
-both effects can serve as that record.
+and the consumed allowance together. Preserve both through tool calls,
+steering, child notifications, compaction and recovery. Keep the reason
+available to the model.
 
-Keep the reason available through tool calls,
-compaction and recovery. Only the correction's visible texts enter the
-next list. A later stop still runs every handler with `afterBlock=true`
-and ignores every block. Admit a new human turn with a fresh allowance
-only after the previous turn settles.
+Only the correction's visible texts enter the next list. The next
+check runs every handler with `afterBlock=true` and ignores every block. A true native stop flag counts an owner's block too.
+A false flag cannot clear a recorded block.
 
 | Program | Evidence of the boundary and visible texts |
 |---|---|
-| Claude Code | `stop_hook_active` includes owner blocks. Use assistant text blocks after the last human prompt or stop feedback in `transcript_path`. Add `last_assistant_message` if the asynchronous transcript lacks that final entry |
-| Codex | `stop_hook_active` includes owner blocks. Use all assistant phases in the flushed rollout for `turn_id` after the latest hook prompt |
+| Claude Code | Combine `stop_hook_active` with the turn record. Use assistant text blocks in `transcript_path` since the block feedback or, before a block, since the opening input. Add `last_assistant_message` if the asynchronous transcript lacks that final entry |
+| Codex | Combine `stop_hook_active` with the turn record. Use all visible assistant phases of the turn in the flushed rollout, resetting the list only at block feedback. Correlate `turn_id` across continuations |
 | OpenCode | Save ordered visible message parts and the consumed allowance by originating human message before the summary can replace history. Reconcile the synthetic message on recovery. A child waking the parent cannot reset the allowance |
 
 Keep only the bounded evidence needed for this job. If a prior block
 cannot be ruled out after a lost record or restart, set `afterBlock=true`.
-If the text boundary is missing, send `texts=null`. A new human input
-with its own identity still resets the allowance. A missing history
-cannot establish parity in a trial that requires those texts.
+If the text boundary is missing, send `texts=null`. Only a known new
+turn resets the allowance. A missing history cannot establish parity
+in a trial that requires those texts.
 
 #### `ravel skills hook`
 
@@ -1362,6 +1402,10 @@ substitute for the server plugin.
 
 ### Gaps of each harness
 
+The [account warnings](configuration-evaluation.md#account-warnings-on-lua-harness-routes)
+belong to the harness route or decision run. Show them also without
+skills. Keep `service_selection` in `accountWarnings` alone.
+
 Each gap below has an explicit alternative or an actionable refusal. Static
 inspection and `preview-session` show each gap that applies to a kind.
 
@@ -1385,7 +1429,8 @@ inspection and `preview-session` show each gap that applies to a kind.
 | Codex | The developer message is one argument, which the platform bounds | `skill_limit_exceeded` before the launch, with fewer applied skills as the remedy |
 | Codex | Codex lists its own native skills only | The catalogue in the developer message names each delivered skill |
 | Codex | Codex puts a block message of `reply` over about 2,500 tokens in a file, and the model receives the path | The skill keeps each block message short. Inspection shows the limit |
-| OpenCode | The standalone server does not load the local package or the service drops required context | Stop dependent work. Check plugin policy and the chosen connection, or use a verified native route |
+| OpenCode | The server reports a plugin failure or the plugin cannot supply required context | Stop dependent work. Check plugin policy and the chosen connection, or use a tested native route |
+| OpenCode | The service can omit context after the plugin supplies it | Check receipt in the trial. A loss fails the trial. Without evidence, the route remains unproved |
 | OpenCode | A change to the idle callback can let the first answer finish the turn | Test the pinned version before use. Report a lost block as a failure and use a verified route |
 | OpenCode | Model requests may include title, summary and child calls on other accounts | Check the connection of each call and restrict billing at the service |
 | OpenCode | A model sees no structured question tool, or uses a shell command to write | Check questions in interactive Mini. Use file tools for writes. An ordinary text question reaches only the reply check. Shell writes can bypass the file tools. |
@@ -1443,12 +1488,11 @@ codes:
 Ravel's own `SubagentStart` hook exists on every route to Codex, so each code
 of a hook applies also without a hook of a skill.
 
-OpenCode uses the server context. Its notice lists these conditions.
+OpenCode uses the server context. Its notice lists these skill gaps.
 
 | Code | Gap | When it applies |
 |---|---|---|
 | `server_plugin_required` | The session server must admit the plugin and deliver its context to each agent | Any selection |
-| `service_selection` | Saved preferences and additional model calls can use another model or account | Always |
 | `after_write_shell` | Shell writes escape the file tools | An applied `after-write` handler |
 | `question_tool_offered` | Only a structured question reaches the check | An applied `question` handler |
 | `idle_callback_required` | The experimental callback must precede completion and allow the correction | An applied `reply` or `delegate-reply` handler |
@@ -1482,7 +1526,11 @@ process. It removes the name otherwise. Under Lua, Ravel also removes
 the environment of each harness run, because a harness run during the
 evaluation receives no skills.
 
-The name is absent from the Lua worker. It is in the reserved `RAVEL_*` class,
+The [OpenCode configuration of a job](configuration-evaluation.md#opencode-configuration-of-one-job)
+has a separate lifetime. Removing the record variable alone cannot
+disable a plugin that already knows the path.
+
+`RAVEL_SKILL_DELIVERY` is absent from the Lua worker. It is in the reserved `RAVEL_*` class,
 so no `configEnv` grant can name it. Ordinary children inherit it. A nested
 `start-session` changes it only for its own managed process. The name grants
 no read permission and no ending authority.
@@ -1529,6 +1577,7 @@ The text output has these sections, in this order:
    facts of each route value are those of
    [inspection of a Lua configuration](lua-configuration.md#inspection-of-a-lua-configuration).
    A route table adds its skill selection and the channel of each part.
+   Describe required reads by source until capture supplies exact paths.
    It also adds its limitations and any refusal that a launch would give.
    It shows the harness entry and the provider apart. For an applied skill
    with hooks, it says whether the route gives full skill support. It also
@@ -1564,8 +1613,9 @@ A decision refuses for certain as `decision_failed` when no harness run can
 happen and it has no fallback. No run can happen when `budgets.harnessRuns`
 is 0, or when the whole deadline leaves under 1,000 ms after the reserve.
 When a run can happen, a deciding model whose adapter cannot write its route
-refuses as `route_unsupported`. The two warnings of a decision have the
-codes `decision_no_budget` and `decision_short_deadline`.
+refuses as `route_unsupported`. Each decision carries the warning
+`decision_tools`. The two budget warnings have the codes
+`decision_no_budget` and `decision_short_deadline`.
 
 `--kind KIND` shows the route that a launch of that kind takes. That is the
 route of `kinds.KIND`, else the route of `otherwise`, marked "from
@@ -1607,11 +1657,12 @@ the configuration fails to load. A failure writes the failure document of
 `ravel preview-session` is the **evaluated preview**. It accepts exactly the
 options of `start-session`, and `--json`. It runs every step of
 [the order of a Lua launch](#the-order-of-a-lua-launch) up to the result
-channel. It allocates no result channel, creates no private plugin directory and launches
-nothing.
+channel. It allocates no session result channel, creates no delivery
+plugin directory and launches no selected session.
 
 The preview has real effects. A harness run during evaluation can use
-the owner's plan allowance or incur a charge on the selected service.
+tools, spend the owner's plan allowance or incur a charge on the
+selected service.
 The capture publishes snapshots and the
 delivery record in the cache, as a launch does. Inside a harness run, the
 preview refuses as `config_reentry_refused`, as `start-session` does.
@@ -1627,7 +1678,8 @@ The text output has these sections, in this order:
    Hide login data and generated configuration content. The
    result channel shows as `<result channel>`.
 3. **Delivery.** The path of the delivery record and the channel of each
-   part. Each generated file with its path, and each hook with its native
+   part. List the required [read paths](#read-access-and-delegation)
+   apart from the route directories. Each generated file with its path, and each hook with its native
    event and its matcher. A hook with a handler that can block is marked as
    such.
 4. **Limitations.** Each gap that applies to this route, with its code and
@@ -1651,7 +1703,8 @@ therefore draws its own nonce, and its other bytes equal the preview.
 `--json` writes one object with `schemaVersion` 1, the members `evaluation`,
 `commandLine`, `environment`, `delivery`, `limitations` and `prompt`, and the
 prompt texts as strings. The member `delivery` holds the `mode`, which is the
-channel of the route, the `parts`, the `generatedFiles` and the `hooks`. Each
+channel of the route, the `parts`, the required `readRoots`, the
+`generatedFiles` and the `hooks`. Each
 hook holds `event`, `native`, `matcher`, `skills` and `blocks`. `matcher` is
 `null` for a native event without a matcher. `blocks` is `true` when a handler
 of the hook can block. The member also holds `fullSkillSupport`, with the same
@@ -1680,6 +1733,9 @@ shows a text that Ravel places as a placeholder in `selection.args`:
 A joined argument shows its placeholder in each place, such as
 `--query=<original-prompt>`. Each other argument appears as the route or the
 adapter wrote it.
+
+A harness selection and each adapted run report `accountWarnings`
+outside `skills`. The decision reports `decision_tools` in `warnings`.
 
 The member `skills` is `null` with an empty skill selection. Otherwise it holds
 these members:
@@ -2637,8 +2693,8 @@ both languages. Under Lua, the owner skill directory also follows
 [Delegates, compaction and continuations](#delegates-compaction-and-continuations)
 states delegation for Lua.
 
-The managed process and each harness run can read the descriptor and every
-captured resource, also outside the working directory. Ravel publishes them at
+Under Rhai the managed process and each harness run receive paths to
+the descriptor and the captured resources. Ravel publishes them at
 stable absolute paths that the account of the owner can read. Each snapshot is
 read-only by its file modes. Ravel applies no operating-system confinement, as
 [Ravel does not confine a session](../adr/ravel-does-not-confine-a-session.md)
@@ -2653,14 +2709,30 @@ it cannot detect a sandbox that denies the reads. The agent then reports an
 unreadable resource, as the [preamble under Rhai](#the-preamble-under-rhai)
 requires.
 
-Under Lua, the request holds no `skills`, because capture follows the
-evaluation. The configuration script therefore cannot name the record
-directory or the snapshot roots. This contract does not yet state how a
-harness that limits reads admits them. The trial of each adapter reads an
-available skill file and a supporting resource outside the working directory.
-A failure there becomes a repair of the adapter or a named gap. Until then,
-the agent reports an unreadable resource, as the
-[preamble under Lua](#the-preamble-under-lua) requires.
+Under Lua, capture follows evaluation. For a nonempty selection on a
+harness route the adapter must provide reads of the delivery record
+directory and each captured snapshot root. Include supporting files.
+Cover the parent, each delegate and the first request after compaction.
+Keep these paths separate from the owner's route directories. No such
+grant belongs to an empty selection, command route or decision.
+
+Use existing read access where sufficient. Otherwise request only the
+missing reads. On OpenCode, include the literal roots in the job's
+external directory permissions and restrict file access to reads.
+Escape pattern characters in each read request.
+
+Do not grant write access or access through a replacement link.
+Do not grant access to a common ancestor or sibling. Preserve owner,
+project and managed restrictions. Never bypass trust or an explicit
+denial. In the trial each read must succeed without human approval.
+
+If the adapter knows it cannot supply these reads, refuse before
+launch as `skill_delivery_unavailable`. Name the affected root and ask
+the owner to permit those reads or choose another capable route.
+A denial discovered during the job follows the
+[delivery failure rule](#private-state-and-failure). The agent reports
+an unreadable resource as the [preamble](#the-preamble-under-lua)
+requires. A missing read leaves support unproved.
 
 Ravel refuses a source boundary that overlaps the configuration directory, the
 settings file or a known session-result channel. That includes an overlap
@@ -2679,8 +2751,8 @@ that held the cache would capture its own staging.
 These checks keep the configuration of the owner and the result channels out of
 published skill content. Agents read that content, and it outlives the session.
 The checks cover the explicit overlap of a source with a protected path. They
-do not cover secret text that an owner puts inside a source. Each refusal in
-this section is `skill_access_unavailable`.
+do not cover secret text that an owner puts inside a source. A protected path overlap
+refuses as `skill_access_unavailable`.
 
 Ravel does not check the working directory or the harness sandbox against the
 cache. A process that can write inside the cache can change a snapshot after it
@@ -2944,15 +3016,20 @@ cases of a real model and a real harness belong to the
 | OpenCode | Run Mini with a private local plugin package. A stand-in loads the package, exercises its callbacks and reads system text on the first parent request, after compaction and in two same-profile children. Exercise failed registration, disabled plugins and denied trust. No dependent work runs after a detected failure |
 | Applied and available | Use the same real writing rules on all adapters. Change the off switch between events. Only applied skills run handlers. Include a resource and duplicate bare names across namespaces. A command route refuses an applied handler before execution with a supported alternative |
 | Events | Match each native input to the portable payload and its agent. Exercise repeated inputs, successful and failed edits, moves, multiple files, a lost event, interrupted children, late answers and duplicate reports. Missing or duplicate effects fail the check |
-| Blocks | All handlers run in order. A valid block returns each reason with its skill name. An invalid, noisy or late answer cannot block. Contrast a denied question with a visible allowed one. A reply can block once even when the correction calls a tool or crosses compaction. A queued human input has its own allowance. A child never consumes it |
+| Blocks | All handlers run in order. A valid block returns each reason with its skill name. An invalid, noisy or late answer cannot block. Contrast a denied question with a visible allowed one. A reply can block once even when the correction calls a tool or crosses compaction |
+| Input during correction | Show text A, block it, show B, admit steering input and show C. Check only B and C with `afterBlock=true`. Repeat with the input held until settlement. Its first reply contains C alone with `afterBlock=false`. Run `prompt` once for the input in either case |
+| Input during a check | Admit new work before the first verdict. Discard that verdict and check both texts with the allowance intact. Reverse the order. A block that already took effect still counts |
+| Pending child | Hold the first parent stop. Complete the child and check earlier and later parent texts together. Cancel the child in a second run. Check the earlier text even without a wake. Repeat during correction with a false native flag. No second block acts |
 | Texts of a turn | Include text before tools, omit reasoning and reset the list at a block. Supply the missing final Claude Code message from its native field. A missing boundary gives `texts=null` and uncertainty about a prior block gives `afterBlock=true` |
 | Cleanup | Compare private and ordinary homes before and after a concurrent launch, cancellation, setup failure, timeout and reap. Ignore unrelated files. Never follow a replacement link or remove shared state |
 | Full skill support | `inspect-config` and `preview-session` show the harness entry and the provider apart. A route that carries every handler shows full skill support, with the condition that the harness runs hooks. A route that lacks a handler shows the refusal and its remedy |
 | Argument bound | A developer message over the argument limit of the platform refuses as `skill_limit_exceeded` before the launch, and names the subject |
 | Environment | The managed process sees `RAVEL_SKILL_DELIVERY` and no `RAVEL_SKILL_DIRECTORIES`. A harness run of the evaluation sees neither |
+| Delivery reads | Test two snapshot roots outside the workspace and their record, beside a denied sibling. Check literal pattern characters or refusal. Neither an owner denial nor a conflicting plugin can disappear when settings merge. No write access is added |
+| Nested launch | From OpenCode, run a nested evaluation with an explicit run and an adapted decision. Launch a command naming OpenCode, then a separate adapted session. No child sees the parent's generated settings, permissions, plugin or hooks. The new adapter uses its own settings. Preserve an unmarked owner value or refuse a conflict |
 | Static inspection | `inspect-config` shows each section with no function call, no harness run and no cache object. A spy harness sees no call. A kind that would refuse shows the code |
-| Evaluated preview | `preview-session` gives the command line, the delivery and the exact prompt, with the refusal code and status of `start-session` where that refuses. It creates no result channel and no private plugin directory |
-| Notice | The routing notice shows each placeholder, and no prompt body, skill body or hook context. A route that copies `request.originalPrompt` gives a warning in the preview |
+| Evaluated preview | `preview-session` gives the command line, delivery and exact prompt. Match the refusal code and status of `start-session`. No selected session receives a channel or plugin directory. A decision still runs with its own channel |
+| Notice | The routing notice shows each placeholder, and no prompt body, skill body or hook context. Check account warnings on the selection and decision run with `skills=null`. A route that copies `request.originalPrompt` gives a warning in the preview |
 | Language of a command | `inspect-config` and `preview-session` beside `config.rhai`, and `skills resolve` beside `config.lua`, refuse as `command_language_unsupported`, exit 2 |
 
 ### Actual harness trials
@@ -3004,15 +3081,30 @@ credentials, raw transcripts or the owner's configuration. Compare the
 actual model request with the preview. Observe delivery separately from
 what the model chooses to quote or do. No stand-in certifies a service.
 
+Match each request to the agent, connection and stage. Use a trace at
+the program that sends the model request. Check the effective model and
+effort there. Check the account against service usage records. Test
+directory access by reading a permitted file and a denied control.
+
+For Claude Agent, seek a private trace of the actual input sent by
+local Claude Code, with the owner's permission. Compare distinct
+test markers in the prompt, tool result and system context, including
+after compaction and in a child. The [OpenCode log](../skill-discovery-design-evidence.md#which-program-controls-the-skills)
+can show injection but cannot establish receipt on this connection.
+If a trace or service record cannot establish a fact, report that fact
+as unproved. A successful reply cannot fill that gap.
+
 | Case | Required observation on each supported harness |
 |---|---|
 | Launch and decision | The interactive prompt survives intact, then a second input works. A separate noninteractive decision receives only the question and yields one valid answer. The service, model, effort and permitted directories match the route |
-| Session and prompt | The first request on startup, resume, clear and successful compaction receives the applicable fresh context. Each admitted human prompt runs its handlers once. A correction does not create a human input |
+| Decision tools | Apply a restrictive profile through `ask.args`. Observe a permitted fixture read and a denied write without approval in separate runs. Check project trust before plugin execution |
+| Session and prompt | The first request on startup, resume, clear and successful compaction receives fresh context. Each admitted human prompt runs its handlers once. Neither a correction nor a continuation after compaction triggers `prompt` |
+| Context history | Mark each input, child creation and write separately. Check one copy on the first eligible request and after another tool and a new turn in that history. Check isolation between children. Compact through the old events. Check no replay, one pending write result and fresh session context |
 | Delegation | Two real delegates receive the selected instructions before work, read a requested resource and issue distinct `delegate-start` and `delegate-reply` events. Cancelling another delegate produces no invented answer |
-| Skill selection | The same applied rules survive compaction and delegation. The model can locate an available skill and its resource by identifier. Its handlers never run. Toggle the writing rules between events |
+| Skill selection | Toggle the writing rules between events. Read the record, an available skill and its resource outside the workspace without help. Repeat after compaction and inside a child. Check the denied sibling and denied writes. Only applied hooks run |
 | File change | A real successful file tool writes the destination and supplies context to the next request. A failed write creates no false event |
 | Question | In an interactive mode with a visible control, deny the original question before the form appears. Check receipt of the reason, an allowed revision and the human's answer |
-| Reply | Request a block on every reply. A correction calls a tool and finishes without another block. Compare visible texts before and after the boundary. A new turn can block again. Repeat with compaction, cancellation, a late delegate and queued input |
+| Reply | Request a block on every reply. A correction calls a tool and finishes without another block. Repeat across compaction and the input and child cases of the command-line seam. After a late or cancelled child, check the parent before completion. Steering keeps the correction texts and spent allowance. Only the next turn can block again |
 | Isolation | Check the normal session and its permissions alongside the trial. No trial state, credentials or running process escape on success, failure or interruption |
 
 Pair each check with a fault that makes it fail in the trial driver's
@@ -3107,7 +3199,9 @@ paid fallback fails the trial. Ravel never retries through another service.
 The direct Claude Code and Codex routes stay supported even if all
 OpenCode checks pass. If subscription access or the experimental reply
 callback fails, [compare Pi and its Claude extension](../skill-discovery-design-evidence.md#which-program-controls-the-skills)
-under the same conditions. Only then propose an alternative.
+under the same conditions. Only then propose an alternative. Even after a
+pass, tell the owner which checks depend on the experimental callback.
+Ask whether that risk warrants the comparison.
 
 Use Gemini only when an approved account, suitable data terms and a
 working connection exist. Record any gap. An expired pilot cannot

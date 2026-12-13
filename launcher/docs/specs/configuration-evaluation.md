@@ -64,14 +64,12 @@ discovery and harness runs. The Ravel CLI performs each one and returns data.
 It runs a harness that the owner names in settings through the runner, as a job
 with a result channel of its own. The data helpers run in the worker.
 
-An LLM call is a harness run. The configuration script runs a harness, such as
-Claude Code or Codex, noninteractively. The harness uses the owner's own
-sign-in. The configuration script reads the answer from the output of the run
-or from its result. Ravel holds no model credential and opens no network
-connection.
-
-The host builds no argument for a harness run. A Lua script can take the
-arguments of a supported harness from its harness adapter.
+An LLM call uses a noninteractive harness run and the harness's own
+sign-in. Ravel holds no model credential and opens no network connection.
+In an explicit run, the script supplies the arguments and reads the
+output or result. In a [Lua decision](#decisions-through-an-adapter),
+the host adapter builds the arguments and extracts the answer.
+The decision helper checks the choice.
 
 The outcome of a host call is data that the script interprets. A harness run
 that Ravel stops at its own deadline or at its output bound is such an outcome.
@@ -672,11 +670,9 @@ runner, and returns what happened. It never evaluates a configuration script.
 | `stdin` | String | No | Text for standard input. Without it, standard input is at end of file |
 | `timeoutMs` | Integer | No | The deadline of this run. Ravel lowers it to the time that remains |
 
-The program of the run is the program of the entry, and the script supplies the
-arguments. The owner fixes the program, and the script supplies its argument vector. The script decides where a prompt goes: into an argument or into
-`stdin`. The host builds no argument for a harness run. A Lua script can take
-the arguments of a supported harness from its adapter with
-`ravel.headless_args`.
+The entry names the program. For an explicit run the script supplies
+the entire argument vector and places the prompt in an argument or
+in `stdin`. Lua can use `ravel.headless_args` to build that vector.
 
 A harness run has these properties:
 
@@ -730,8 +726,8 @@ selects the adapter's full launch and answer handling instead.
 The rules of [harness runs](#harness-runs) apply unchanged. They cover the
 budget, the deadlines, the output bounds, the environment and the stop.
 
-The harness owns authentication. Ravel neither reads nor forwards a
-model credential. For [Claude Agent](https://opencode.ai/docs/claude-agent)
+The harness owns authentication. Ravel leaves credentials in the
+[caller's environment](#credentials). For [Claude Agent](https://opencode.ai/docs/claude-agent)
 the local [Claude Code binary](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)
 handles its own login and makes the request. See the
 [account comparison](../skill-discovery-design-evidence.md#which-account-pays).
@@ -797,21 +793,52 @@ the captured output to the adapter for decoding. The host returns the
 result to the worker through the existing private exchange. An OpenCode
 decision needs no interactive client or long-lived server.
 
+Apply the [decision tool policy](lua-configuration.md#tools-in-a-decision)
+in `request.cwd`, also during an evaluated preview. Pass the arguments
+of `ask`. A permission that needs an answer gets no approval from Ravel.
+Check project trust before loading project code. A later layer of
+OpenCode settings cannot undo an earlier plugin load.
+
 One run spends one budget unit on launch. Resolve the entry and check
 executability before charging it. The deadline and cancellation cover
 setup, communication and shutdown.
 
-Bound each harness output stream
-before decoding and each returned stream at the existing limit. Extra
-protocol traffic can exhaust the limit. Return `output_limit` even if
+Bound each harness output stream before decoding and each returned
+stream at the existing limit. Extra protocol traffic can exhaust the
+limit. Return `output_limit` even if
 the captured prefix looks like an answer. Preserve the run's other failure
 outcomes, including cleanup precedence. Only the adapter decodes vendor
 messages. Only the Lua decision checks the answer against the menu.
 
+#### OpenCode configuration of one job
+
+For an adapted OpenCode job that needs generated settings, set
+`OPENCODE_CONFIG_CONTENT` and the reserved marker
+`RAVEL_OPENCODE_JOB=1` together. Only that job receives the pair.
+Put the job's plugin and permission requests in this layer alone.
+Preserve other plugins, trust checks and restrictions across the merge.
+A decision receives no delivery plugin or grant to read skills.
+
+Ordinary descendants can inherit both names. On entry to Ravel, remove
+the marked pair from the environment used for evaluation, including
+granted reads. Remove it before building the environment of **every**
+managed process and harness run. This includes nested command routes,
+Rhai jobs and explicit runs. An adapted child builds its own layer
+after removal. Leave the parent unchanged.
+
+Preserve an unmarked `OPENCODE_CONFIG_CONTENT` from the caller. If a
+job needs that slot, refuse as `route_unsupported` before launch.
+Name the variable and suggest moving the owner's settings to the
+harness configuration. Never print its contents.
+
+A job without a generated layer adds neither name.
+The marker distinguishes inherited settings within Ravel. It cannot
+isolate arbitrary programs outside Ravel.
+
 ### Credentials
 
-Ravel holds no model credential. It reads no API key and no sign-in, and it
-stores and sends none. Each harness finds its own sign-in or key.
+Ravel opens no login store and reads no key value for authentication.
+Each harness finds its own sign-in or key.
 
 Ravel trusts the configuration script, because the owner writes it. The credential rules
 therefore do not defend against the configuration script. They keep Ravel itself from holding
@@ -825,6 +852,38 @@ caller's environment with the same scrub. A run therefore has the owner's
 API key that is in the caller's environment, such as `ANTHROPIC_API_KEY`, as any
 other caller variable. Ravel does not scrub it, because a harness may
 authenticate with it.
+
+#### Account warnings on Lua harness routes
+
+Preserve the inherited environment for authentication. Report possible
+overrides without reading values or granting the script access.
+The same rule covers a decision and an interactive harness route,
+including a route without skills.
+
+| Adapter | Names to check for presence, even when empty |
+|---|---|
+| Claude Code | `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX`, `CLAUDE_CODE_USE_FOUNDRY` |
+| Codex | `OPENAI_API_KEY`, `CODEX_API_KEY` |
+| OpenCode | Both rows above, plus `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_API_KEY` and `KIMI_API_KEY` |
+
+Show `accountWarnings` for each known harness route in static inspection.
+In preview and the Lua notice include them for each adapted run and
+the selected harness route.
+In JSON this is an array of objects with `code` and `names`. List only
+present names in byte order, once each. Use the same codes in text.
+
+- If any listed name is present, include `credential_override` with
+  those names. Advise the owner to check the intended login and remove
+  unintended overrides from the calling environment.
+- For OpenCode always include `service_selection` with an empty list.
+  The adapter leaves auxiliary model settings unchanged. A title,
+  summary or child request can send task data to another service and
+  incur a charge. Check the allowed services and spending limits before use.
+
+An empty list proves nothing about a login, wrapper, saved setting or
+charge. These warnings describe the environment of this invocation.
+Static inspection can warn before any use. A preview that calls a
+model can already spend usage before the report appears.
 
 #### Sandbox home for real harness runs
 
@@ -1148,8 +1207,11 @@ members of version 2, with these changes:
   lists the placeholders.
 - `skills` reports the skill delivery of a Lua launch, or `null` with an empty
   skill selection. The skill discovery specification defines its members.
+- `selection` on a harness route and each adapted entry of `harnessRuns`
+  include [account warnings](#account-warnings-on-lua-harness-routes).
 - `decision` reports the kind, the outcome and the chosen name of a
-  model-chosen route, or `null`.
+  model-chosen route, or `null`. A decision includes `decision_tools`
+  in `warnings`, as the [Lua specification](lua-configuration.md#tools-in-a-decision) states.
 
 Neither notice holds a prompt body, a skill body, the answer of a model or the
 reason of a model.
@@ -1339,8 +1401,9 @@ network access and no harness run.
 ### Requirement: Generic LLM interaction
 
 Ravel SHALL let a configuration script build a question, ask a model through
-a harness run and interpret the answer. The host SHALL build no argument for a
-harness run.
+a harness run and interpret the answer. The host SHALL pass the exact
+arguments of an explicit `run_harness` call. For `ravel.decide` the
+adapter SHALL build the arguments and extract the answer.
 
 #### Scenario: LLM-assisted selection
 
@@ -1475,6 +1538,14 @@ read or from the output of a harness run, because it trusts the configuration sc
   `env` with that name and prints every other value that it can reach
 - **THEN** `env` throws `env_not_granted`, and the sentinel appears in no
   diagnostic or notice
+
+#### Scenario: Possible change to API billing
+
+- **WHEN** the caller sets a sentinel `ANTHROPIC_API_KEY` for a Claude
+  Agent decision and launch without skills
+- **THEN** the fake receives the unchanged value. Inspection, preview
+  and the notice name the variable without its value. With the name
+  absent, `accountWarnings` holds only `service_selection` in a clean environment
 
 #### Scenario: A harness finds its own sign-in
 
