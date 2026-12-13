@@ -9,6 +9,8 @@ notes for installed users. Record how the outcome relates to issues 4, 5 and
 ## Context
 
 - The running log of `pack-shipping-k12`.
+- The switch in `antigravity-switch-k165`, the contract in
+  `harness-contract-k221` and the launcher's separate real trial evidence.
 - The decision record `a-caller-transition-publishes-a-versioned-formula-first`.
 - The existing Taskfile tasks under `release:`.
 - The hooks of the skill form, with the event `question` and the blocks. No
@@ -20,6 +22,9 @@ notes for installed users. Record how the outcome relates to issues 4, 5 and
 - Each release that this work causes is published, and each ships migration
   notes for installed users.
 - The packaging and the third-party notices match the delivered contract.
+- Check each harness against the root acceptance conditions using the
+  real trial evidence. Keep an unproved obligation open. Test the
+  migration below with disposable settings and scripts.
 - The specs, the decision records and the examples match the delivered
   contract.
 - A record states how the outcome relates to Linkuistics/Ravel#4, #5 and #7.
@@ -80,6 +85,20 @@ notes for installed users. Record how the outcome relates to issues 4, 5 and
   to a subagent must give `reader.md` instead. The old file is now the
   maintainers' document, with the sources and the evidence.
 
+## Harnesses for the migration notes
+
+Explain that Antigravity CLI replaces Gemini CLI. Cover an installed
+user's direct command or wrapper in a Rhai script and an earlier Lua
+configuration with a `gemini-cli` adapter. Distinguish what actually
+shipped. Show how to find an obsolete entry even if no active route
+selects it. Show the new program, adapter, arguments, model, sign-in and
+checks with inspection and preview. Preserve shared Google data. Avoid
+any suggestion that a program rename converts flags or extensions.
+
+Show how to select Kimi K3 or newer with Kimi Code CLI and other models
+with OpenCode. Name OpenRouter as a service. Explain who provides the
+credentials and pays for use. Cite the tested versions and results.
+
 ## Skill names for the migration notes
 
 Update each explicit selection, mandatory file path and instruction to load
@@ -101,7 +120,7 @@ In Pi, remove the old `technical-communication.ts` extension link. The new
 pack has no replacement target.
 
 For the always-on hooks, apply `communication:writing-in-controlled-english`
-in the Lua configuration on a Claude Code or Codex route. Rhai directory
+in the Lua configuration on any of the five supported harnesses. Rhai directory
 delivery alone does not activate these hooks. On a Pi route under Lua,
 offer the skill as available for its text. Applying it there refuses the
 launch because Pi cannot run the hooks.

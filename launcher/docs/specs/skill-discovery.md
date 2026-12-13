@@ -18,6 +18,11 @@ exact ending instructions.
 
 ## Status and ownership
 
+> The harness sections below describe the initial Lua implementation.
+> The [required harnesses](../adr/ravel-builds-the-command-line-of-a-supported-harness.md)
+> must each provide [full skill support](../adr/a-supported-harness-receives-skills-through-its-own-channels.md#full-skill-support-needs-a-capable-harness-route).
+> The earlier trials alone do not establish that result.
+
 This specification states two contracts.
 
 - **The Lua contract** is a design that no release implements yet. The owner

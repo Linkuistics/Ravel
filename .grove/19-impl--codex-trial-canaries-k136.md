@@ -3,8 +3,8 @@
 ## Goal
 
 Make the two canary checks of the Codex trial measure the delivery again.
-Then run the Codex trial with the owner's sign-in, so that every check
-passes.
+Cover the writing rules on the same terms as the other four harnesses.
+Then run the Codex trial with the owner's sign-in.
 
 ## Context
 
@@ -23,6 +23,9 @@ passes.
   state what its evidence isolates.
 - The Claude Code trial uses the same canaries in
   `launcher/scripts/claude-code-trial.sh`. Its real run on 2026-12-05 passed.
+- The fixtures in `launcher/scripts/codex-trial.sh` declare six of the
+  seven events. The pack check constructs an `after-write` payload. It
+  cannot establish what a real Codex write sends.
 
 ## Done when
 
@@ -31,8 +34,15 @@ passes.
   fact its status needs.
 - The test of the Codex trial against its fake Codex passes in the launcher's
   `check`. A fault fails each changed check.
+- A controlled write in a temporary project proves that `after-write`
+  receives the right paths and that the model gets the context and tool
+  result. Check the other events, both blocks, compaction, delegation and
+  available resources against `harness-contract-k221`. Reuse valid evidence
+  and cover any missing cases.
 - A real Codex run passes every check, or each remaining failure has a
   recorded cause that is not Ravel's. The evidence document summarises it.
+  An external cause cannot close a gap in the agreed behaviour. Bring
+  that gap to the owner before changing the standard.
 
 ## Notes
 

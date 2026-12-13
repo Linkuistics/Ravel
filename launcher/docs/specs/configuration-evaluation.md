@@ -918,6 +918,10 @@ They do not populate the configuration worker's empty environment. Diagnostics r
 
 ### Harness entries
 
+> The adapter names in this table describe the initial Lua implementation.
+> The [release requirement](../adr/ravel-builds-the-command-line-of-a-supported-harness.md)
+> changes the set of adapters. The new entries still need verification.
+
 The `settings.json` key `harnesses` is a map from a name to an entry. A name has
 1 to 64 lowercase letters, digits and dashes. Its first character is a letter or
 a digit. An unknown field refuses as `settings_invalid`.

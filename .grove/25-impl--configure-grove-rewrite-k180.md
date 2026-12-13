@@ -22,6 +22,10 @@ as the owner decided in `looper-decisions-k100`, questions 15 and 16.
   the paths that `pack-shipping-k12` settled.
 - The sentence on harness runs takes the owner's approved text, from the
   running log of `looper-decisions-k100`, question 15.
+- The routes and remedies agree with the five adapters and model services
+  in `harness-contract-k221`. An example of a supported route must run the
+  selected skills. A reference to a former Gemini CLI route explains how
+  its owner migrates it.
 - The record of intended semantics of `configuring-grove-session-launches` matches the skill.
 - The folder's checks and the root `check` pass.
 - As its last act, the task cuts a `review-impl` of its changes.

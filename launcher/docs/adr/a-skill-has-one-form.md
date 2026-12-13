@@ -49,9 +49,8 @@ harness, where the writing rules carried a code path for each harness.
 
 A handler that a harness cannot carry refuses each session that applies its
 skill there. The owner chose that on 2026-11-28, so no hook goes missing in
-silence. A skill with a `delegate-reply` handler therefore cannot be applied on
-Gemini CLI, which has no delegate event. Nor can any skill with hooks be
-applied on a harness without an adapter. The remedy is a route whose harness
+silence. A skill with hooks therefore cannot be applied on a command route.
+The remedy is a route whose harness
 carries the handler, as
 [a supported harness receives skills through its own channels](a-supported-harness-receives-skills-through-its-own-channels.md#full-skill-support-needs-a-capable-harness-route)
 records. An offer of the skill as available is no remedy, because it changes
@@ -70,21 +69,22 @@ The owner chose on 2026-12-05 between two shapes of the tool event. The event
 receives the questions in one shape on every harness. The owner also chose
 that Ravel, not each skill, lets one block of `reply` act in each turn.
 
-Claude Code, Codex and Gemini CLI each run a hook before their question tool,
-and each can deny that tool with a reason. Each can also block the end of a
-turn with a reason. The three supported harnesses therefore carry both blocks,
-and only a command route refuses them. The
-[design evidence](../skill-discovery-design-evidence.md#hook-form-record)
-names the source of each fact.
+Every supported harness must let the handler deny a question before
+the dialog appears and hold the end of a turn for a correction. The
+model must receive the reason in both cases. The trials of
+[Claude Code](../skill-discovery-design-evidence.md#block-trial-record)
+and [Codex](../skill-discovery-design-evidence.md#codex-block-trial-record)
+show how to check both effects. A notification after the dialog opens
+or the turn ends comes too late.
 
 The block has costs. Each later tool situation needs an event of its own. A
 blocked reply is already on screen, so the correction is a second text. No
 skill can ask for a second correction in one turn.
 
-Ravel reads the transcript of each harness to give a handler every text of a
-turn. On Gemini CLI, only the transcript shows an earlier block, so no block
-of a reply acts there when Ravel cannot read it. A harness release that
-changes its transcript therefore needs a Ravel release.
+The adapter must supply the texts of the turn in order and recognise an
+earlier block even when a correction calls a tool. If the adapter reads
+a transcript for this information, a change to its format can require
+a Ravel release.
 
 ## Considered options
 
@@ -113,13 +113,12 @@ changes its transcript therefore needs a Ravel release.
   would hold every question or every turn. Codex also lets a call through when
   its hook fails.
 - **A metadata key that marks a handler that can block.** The design rejected
-  it. Every supported harness carries both blocks, so the key would refuse
-  nothing, and inspection marks such handlers anyway. Reopen it when a harness
-  carries an event but not its block.
+  it. Support requires both blocks, and inspection marks such handlers
+  anyway. Reopen it if the support requirement changes.
 - **A `name` key as the identifier.** The configuration mock-ups rejected it,
   and the owner accepted that on 2026-11-26. The path gives the identifier, so
   a file cannot claim a name that collides with another skill.
 
 Reopen the hook contract when a skill needs a behaviour that no portable event
-can carry. Add the event to the form, and give each harness that lacks it a
-documented gap. The event `question` followed this path.
+can carry. Adding an event to the form commits every supported harness to
+that event. The event `question` followed this path.

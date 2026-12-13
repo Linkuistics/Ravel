@@ -145,17 +145,16 @@ job with its own **Result channel**. It is not a **Session** and selects
 nothing.
 _Avoid_: nested session, sub-session
 
-**Supported harness**: A **Harness** on which Ravel makes skills behave as
-identically as possible. Ravel adapts skill delivery to it, tries it in real
-trials and documents each gap that remains. Any other harness receives skills
-through the prompt only, with no **Skill hook**.
+**Supported harness**: A **Harness** for which Ravel owns the **Harness
+adapter** and requires the same skill behaviour as on every other supported
+harness. A command route receives skills through the prompt only, with no
+**Skill hook**.
 _Avoid_: first-class harness
 
 **Full skill support**: What a **Route** gives a **Skill selection** in two
 conditions. Its **Harness adapter** carries every hook of every **Applied
-skill**, and the harness runs hooks. Only a route to a **Supported harness** can give it, with
-any **Model service** that the harness can use. Claude Code and Codex carry
-the **Owner**'s writing rules whole, and Gemini CLI does not.
+skill**, and the harness runs hooks. Only a route to a **Supported harness**
+can give it, with any **Model service** that the harness can use.
 
 **Session-result context**: The inherited `RAVEL_EXIT_FILE` path that
 identifies the ephemeral completion channel of the enclosing session. A nested
@@ -298,11 +297,9 @@ which names the **Delivery record**, because its adapter sends the whole
 preamble natively.
 _Avoid_: skill prompt
 
-**Session home**: The private directory that Ravel names in
-`GEMINI_CLI_HOME` for one Gemini CLI **Session** with skills. Gemini CLI reads
-its state from the directory `.gemini` inside it. That `.gemini` links each
-entry of the **Owner**'s `~/.gemini` and adds Ravel's extension, which carries
-the hooks. Ravel removes the session home after the reap.
+**Session home**: A private directory that a **Harness adapter** gives a
+**Harness** for the state of one **Session**. It is separate from the
+**Owner**'s usual harness home.
 
 **Delegate**: An agent that a **Harness** creates for delegated work. Under
 Rhai, it reuses the **Skill directories** and the **Directory descriptor** of

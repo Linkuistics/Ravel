@@ -1,10 +1,10 @@
 # A configuration script asks a model through a harness run
 
 A configuration script asks a model a question with a harness run:
-`ravel.run_harness` in Lua, or `ravel::run_harness` in Rhai. The harness is one
-that the owner names in settings, such as Claude Code, Codex or Gemini CLI. The
-harness signs in with the owner's own subscription. Ravel holds no model
-credential, and it never calls a model service itself. The
+`ravel.run_harness` in Lua, or `ravel::run_harness` in Rhai. The owner names
+the harness in settings. The harness authenticates with the owner's
+subscription or API account. Ravel holds no model credential and never
+calls a model service itself. The
 [configuration evaluation specification](../specs/configuration-evaluation.md#llm-calls-through-a-harness)
 states the rules.
 
@@ -29,16 +29,20 @@ on a sign-in or a session token
 The Codex documentation tells a general API caller to use a Platform API key
 ([Codex authentication](https://learn.chatgpt.com/docs/auth)).
 
-A harness run uses those sign-ins as they are, and it needs no API key. The
-release also loses Rig, its HTTP client and its TLS stack. Rig released seven
-minor versions from June to October 2026. Each one needed a proof against a real
-exchange, and a real exchange needed an API key that the owner does not use.
+A subscription route uses the existing sign-in. An API route leaves the
+key with the harness or the owner's wrapper. For example, OpenCode can
+reach [OpenRouter](https://opencode.ai/docs/providers/) this way without
+a new host capability.
+
+This choice removes Rig, its HTTP client and its TLS stack. Rig released
+seven minor versions from June to October 2026. Each one needed a real
+exchange with an API key the owner did not use.
 
 The price is a harness process for every LLM call. It costs seconds of start-up
 and the context of the harness, where an HTTP request costs one round trip.
 Ravel cannot count the tokens of a call, and it cannot check an answer in the
 transport. The script reads the usage from the output, and `json_check` checks
-the shape of a structured answer. Each subscription has rate limits of its own,
+the shape of a structured answer. Each account has its own usage limits,
 which Ravel cannot see.
 
 The design rejected four other shapes:

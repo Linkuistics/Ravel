@@ -281,6 +281,10 @@ bases is an explicit replacement, because the author writes both in one table.
 
 ### Harness adapters
 
+> The options and examples below describe the initial Lua adapters.
+> The [release requirement](../adr/ravel-builds-the-command-line-of-a-supported-harness.md)
+> changes that set. The new adapters still need verified command lines.
+
 A harness adapter is Ravel's code for one supported harness. It builds the
 command line of a harness route. Each adapter is a pure function in Ravel's
 binary. The Ravel CLI calls it for the launch, and `ravel.headless_args` calls

@@ -2,12 +2,11 @@
 
 ## Goal
 
-Make Ravel a universal entry point for sessions on subscription-billed
-harnesses. A caller asks for a session kind, and the owner's Lua configuration
-selects the harness, the model, the effort and the skills. A skill has one
-form, and Ravel makes it work as identically as possible on every supported
-harness. The owner's statement is Linkuistics/Ravel#6, which coordinates #4 and
-#5.
+Make Ravel a universal entry point for sessions on five supported harnesses.
+A caller asks for a session kind, and the owner's Lua configuration selects
+the harness, the model, the effort and the skills. The harness uses the
+owner's subscription or chosen model service. A skill has one form and the
+same behaviour on all five. Linkuistics/Ravel#6 coordinates #4 and #5.
 
 This grove also runs the first two stages of one Ravel product. The first
 merged four skill packs, UniversalGrammar and UniversalGrammar-Visualiser into
@@ -17,8 +16,8 @@ the Ravel repository, beside the launcher. The second brings Grove into
 
 ## Done when
 
-Each condition traces to a decision in the running log of `plan-k1` or
-`review-method-k29`.
+The running logs of `plan-k1`, `review-method-k29` and
+`antigravity-switch-k165` record the owner's decisions.
 
 - **Lua configuration.** Ravel embeds a pinned standard Lua as its primary
   configuration language, and it needs no separate Lua installation.
@@ -35,12 +34,24 @@ Each condition traces to a decision in the running log of `plan-k1` or
 - **Descriptions.** An available skill takes its description from its
   metadata, or else from its first paragraph. Inspection shows each
   description.
-- **Supported harnesses.** Adapters that Ravel owns make skills behave as
-  identically as possible on Claude Code, Codex and Gemini CLI. That includes
-  each launch-time hook that the harness carries. Full skill support needs a
-  harness route that carries every hook of the applied skills. Claude Code
-  and Codex carry the writing rules whole. The owner narrowed this promise
-  during `skill-delivery-contract-k47`.
+- **Supported harnesses.** Ravel owns adapters for Claude Code, Codex,
+  Antigravity CLI, Kimi Code CLI and OpenCode. Each supports interactive
+  launches, headless model decisions, inspection and the same skills.
+  Applied instructions and access to available skills and resources survive
+  compaction and delegation. Each harness runs the writing rules whole,
+  with handlers on all seven events. A block stops a rejected question
+  before the dialog opens. A reply block keeps the turn open for one
+  correction. A missing capability remains open until it works or the
+  owner changes the requirement.
+- **Model choice.** Kimi Code CLI serves Kimi K3 or later. OpenCode serves
+  the other models, starting with OpenRouter. Changing the model or model
+  service there keeps the same adapter and skill behaviour. Ravel holds no
+  model credentials.
+- **Remove Gemini CLI.** Antigravity CLI replaces it. Remove the adapter,
+  dedicated fixtures, trial machinery, project pin and machine installation.
+  Explain how to migrate existing settings and scripts. Preserve shared
+  Google data. This change concerns the program, so a harness can still
+  use a Gemini model.
 - **Other harnesses.** Every other harness receives skills through the prompt.
   Each gap has a documented explicit alternative or an actionable refusal. An
   applied skill with hooks refuses there, and the remedy is a supported
@@ -75,8 +86,9 @@ Each condition traces to a decision in the running log of `plan-k1` or
   the blocking that its two hook checks need.
 - **Clarity reviewer.** After the review, a purpose-built kind carries the
   reviewer that judges clarity for a person.
-- **Tests.** The acceptance tests run at the four agreed seams below. Reports
-  of real harness trials stay separate from simulated tests.
+- **Tests.** The acceptance tests run at the four agreed seams below. The
+  real trials show the required behaviour on all five harnesses. Reports
+  of those trials stay separate from simulated tests.
 - **Releases.** Each Ravel release that this work causes ships with migration
   notes for installed users. Grove v22.15.0 is the last Grove release.
 - **Documentation.** The book, specs, decision records, examples, packaging and
@@ -114,16 +126,22 @@ this order, and each increment leaves the product working.
    corpus.
 8. **Corpus review** (node `corpus-review`). The owner settled the method, and
    a planning leaf then cuts the review leaves.
-9. **Pack shipping** (`pack-shipping`). The owner decides how Ravel ships
-   Grove's programs and every skill, and the releases. The owner's direction
-   is one Ravel package that ships every component.
-10. **Gemini CLI trial** (`gemini-cli-trial`). The real trial waits for the
-    owner to sign in to Gemini CLI. It sits after the work that does
-    not use its result, and before the book and the release, which do.
-11. **Book and release** (`book`, `release`). The book follows its editorial
-    pipeline, and the release ships migration notes. Before them,
-    `configure-grove-rewrite` brings `configuring-grove-session-launches` up to date with the
-    release.
+9. **Five harnesses** (`antigravity-switch-k165`, then `harness-parity-k218`).
+   The owner confirmed the replacement, the other two harnesses and the
+   acceptance standard. The node covers the tools, vendor evidence,
+   design, removal, adapters and tests that can run without a sign-in.
+10. **Pack shipping** (`pack-shipping`). The owner decides how Ravel ships
+    Grove's programs and every skill, and the releases. The owner's direction
+    is one Ravel package that ships every component.
+11. **Real trials.** `claude-code-events-k230` and
+    `codex-trial-canaries-k136` fill gaps in the earlier evidence.
+    `antigravity-cli-trial-k227`, `kimi-code-cli-trial-k228` and
+    `opencode-trial-k229` test the new routes. They follow the work that
+    can run without the owner's accounts. The book and release use the
+    results.
+12. **Book and release** (`book`, `release`). The book follows its editorial
+    pipeline. Then `configure-grove-rewrite` brings the launch configuration
+    skill up to date. The release ships migration notes.
 
 A node holds an increment whose leaves share a subgoal, a joint completion
 condition and context that the other leaves do not need. The research pair,
@@ -139,6 +157,9 @@ confirmation.
 
 - Requirements statement: Linkuistics/Ravel#6, with #4 and #5. The running log
   of `plan-k1` holds each decision beside the owner's words.
+- The running log of `antigravity-switch-k165` records the owner's change
+  to the supported set, the model choices and the tests. The earlier
+  `skill-delivery` work records the first implementation.
 - Corpus review method: the running log of `review-method-k29`. Its clarity
   reviewer draws on `launcher/docs/documentation-lessons.md` and
   Linkuistics/Ravel#8. The reader's instructions are in
@@ -175,15 +196,22 @@ confirmation.
 
 ## Test seams
 
-The owner agreed these four seams in `plan-k1`.
+The owner agreed these four seams in `plan-k1` and confirmed their use
+for the five harnesses in `antigravity-switch-k165`.
 
 - **The command-line seam, as today.** Tests run the real `ravel` commands
   against a sandbox home, with fake harness programs on a private `PATH`. Fakes
-  stand in for Claude Code, Codex and Gemini CLI, and one fake accepts only a
-  prompt. Each fake records its arguments, environment, input and the files
-  that it can read. Almost all acceptance tests run here.
+  stand in for Claude Code, Codex, Antigravity CLI, Kimi Code CLI and
+  OpenCode. Another accepts only a prompt. Each fake records its arguments,
+  environment, input and the files that it can read. Ordinary checks use
+  no real account or model service.
 - **Real harness trials.** Opt-in Taskfile tasks run a trial set on each
-  supported harness, in a sandbox home, with the owner's sign-in.
+  supported harness, in a sandbox home, with the owner's sign-in and
+  approval for usage. Include Kimi K3 or later in Kimi Code CLI and two
+  other model families through OpenCode on OpenRouter. Record the version,
+  model and service. Observe actual skill use through compaction and in
+  a delegate, each hook and both blocks. Separate evidence that the model
+  received instructions from what it did with them.
 - **The comparison of the owner's configuration.** A Taskfile task on the
   owner's machine runs the real `config.rhai` and its Lua translation through
   the command-line seam. It covers every configured kind and an unknown kind,
@@ -210,8 +238,8 @@ installation.
   `looper-decisions-k100` records the remark.
 - The merge of Ravel-Strategies, after its workstream finishes.
 - Hooks on generic harnesses such as Pi, beyond what prompt delivery gives.
-  A generic hook bridge is out of scope too, because the owner narrowed full
-  skill support instead.
+  A generic hook bridge is out of scope too. OpenCode has its own adapter
+  even when it calls an API service.
   Also the executable plugins for interface features that #4 names. Issue 4
   stays open for those.
 - An override of an installed skill. No requirement for one exists. If one
@@ -285,10 +313,11 @@ installation.
   `task rhai:parity` compares it with `config.rhai`. The owner switches to Lua
   by moving it to `~/.config/ravel/config.lua` and removing `config.rhai`.
   While both default entries exist, each launch refuses as `config_conflict`.
-- **Gemini CLI.** On 2026-11-26, the owner asked for Gemini CLI through mise.
-  The machine bootstrap installs the Homebrew formula `gemini-cli`, and
-  `launcher/mise.toml` pins a copy for the launcher's tasks. Its trials need
-  the owner's sign-in first.
+- **Machine setup.** On 2026-12-13 the owner confirmed complete removal of
+  Gemini CLI, including its mise bootstrap declaration. Retain the
+  Antigravity CLI cask and shared data. The launcher pins the programs
+  used in trials separately. The owner cancelled the pending Gemini CLI
+  trial. No real result exists for it.
 - **Research to commission.** Two questions need answers before the design.
   First, how far can one generic prompt delivery reach across harnesses, and
   what can one launch configure on each supported harness? Second, which Lua

@@ -13,6 +13,9 @@ which releases this work causes. Grove v22.15.0 is the last Grove release.
 - The running log of `skill-contract-k22`, on whether Grove needs a change.
 - The running log of `grove-move-k54`, question 6, with five items for this
   leaf.
+- The migration in `antigravity-switch-k165` applies to the release of
+  the new adapters. The launcher pins tools for tests. A user supplies
+  the programs and accounts for the routes they choose.
 
 ## Done when
 
@@ -40,6 +43,8 @@ The running log records the owner's answer to each question below.
   packs, at frozen pack commits.
 - The source ID `grove-core` becomes `looper`. The migration notes cover a
   configuration that names `grove-core`.
+- Include replacement of Gemini CLI in the migration scope. Keep evidence
+  of real harness behaviour with the trials that follow this decision.
 - Only one installed source may hold the core skills at a time. Otherwise a
   bare name such as `grove` matches two skills.
 - Grove's release tasks assume that Grove owns the root of its workspace. That
