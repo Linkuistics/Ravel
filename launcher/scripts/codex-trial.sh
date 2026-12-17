@@ -299,7 +299,7 @@ exit 0
 EOF
 chmod +x "$bin/probe"
 probe_events=(SessionStart UserPromptSubmit SubagentStart SubagentStop Stop)
-if [[ "$only" == write ]]; then probe_events=(PostToolUse); fi
+if [[ "$only" == write ]]; then probe_events=(SessionStart UserPromptSubmit PostToolUse); fi
 mkdir -p "$config_dir/agents"
 {
   for event in "${probe_events[@]}"; do
@@ -455,8 +455,12 @@ if [[ "$only" == write ]]; then
   mkdir -p "$skills/trial/write" "$dir"
   cat >"$skills/trial/write/SKILL.md" <<'EOF'
 ---
-description: Observe patch destinations.
+description: Observe startup, human inputs and patch destinations.
 hooks:
+  session-start:
+    run: [observe]
+  prompt:
+    run: [observe]
   after-write:
     run: [observe]
 ---
@@ -466,7 +470,7 @@ EOF
 #!/bin/sh
 set -eu
 dir=\$(cat '$current')
-marker="Write marker \$('$python_bin' -I -c 'import secrets; print(secrets.token_hex(12))')."
+marker="Trial marker \$('$python_bin' -I -c 'import secrets; print(secrets.token_hex(12))')."
 '$jq_bin' -c --arg marker "\$marker" '{marker:\$marker, object:.}' >>"\$dir/hooks.jsonl"
 '$jq_bin' -nc --arg marker "\$marker" '{context:\$marker}'
 EOF

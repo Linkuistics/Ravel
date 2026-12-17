@@ -255,3 +255,113 @@ def test_tool_result() -> None:
 
 
 test_tool_result()
+
+
+def test_input_history() -> None:
+    from codex_write import check_input_history
+
+    prompts = ["first", "next", "third", "last"]
+    added = ["startup\n\nrules", "p0\n\nreminder", "p1", "p2", "p3"]
+    sample = []
+    items: list[Item] = [("developer", None, [added[0]])]
+    for turn, prompt in enumerate(prompts):
+        items.extend([("user", None, [prompt]), ("developer", None, [added[turn + 1]])])
+        sample.append((turn, items.copy()))
+        items.append(("tool", str(turn), ["output"]))
+        sample.append((turn, items.copy()))
+    assert check_input_history(sample, prompts, added)
+    for stage, (_, entries) in enumerate(sample):
+        for index, (role, _, parts) in enumerate(entries):
+            if role == "tool":
+                continue
+            for replacement in (
+                [],
+                [entries[index], entries[index]],
+                [("assistant", None, parts)],
+                [(role, None, [parts[0] + " changed"])],
+            ):
+                broken = copy.deepcopy(sample)
+                broken[stage][1][index : index + 1] = replacement
+                assert not check_input_history(broken, prompts, added), (stage, index)
+    for extra in [("developer", None, ["p3"]), ("user", None, ["invented"])]:
+        assert not check_input_history([(0, sample[0][1] + [extra]), *sample[1:]], prompts, added)
+    assert not check_input_history(sample[:-2], prompts, added)
+    assert not check_input_history(sample, prompts, added[:-1])
+    assert not check_input_history(sample, prompts, [*added[:-1], ""])
+    for replay in ("rules", "reminder", "p0"):
+        last_turn, last = sample[-1]
+        duplicate = (last_turn, [*last, ("developer", None, [replay])])
+        assert not check_input_history([*sample[:-1], duplicate], prompts, added)
+
+
+test_input_history()
+
+
+def test_inputs() -> None:
+    from codex_write import check_inputs
+
+    prompts = ["first", "next", "third", "last"]
+    turns = ["a", "b", "c", "d"]
+    common = {"session_id": "root", "cwd": "/w"}
+    native = [
+        dict(common, hook_event_name="SessionStart", source="startup"),
+        *(
+            dict(common, hook_event_name="UserPromptSubmit", prompt=p, turn_id=t)
+            for p, t in zip(prompts, turns)
+        ),
+    ]
+    base = {
+        "sessionId": "root",
+        "cwd": "/w",
+        "delegateId": None,
+        "skill": "trial:write",
+        "harness": "codex",
+    }
+    hooks = [
+        dict(base, event="session-start", source="startup"),
+        *[dict(base, event="prompt", source=None) for _ in prompts],
+    ]
+
+    def valid(payloads: list[dict], objects: list[dict]) -> bool:
+        return check_inputs(payloads, objects, prompts, turns, "root", "/w")
+
+    assert valid(native, hooks)
+    assert not check_inputs(native[:1], hooks[:1], [], [], "root", "/w")
+    for i in range(len(native)):
+        for evidence in (native, hooks):
+            for change in ([], [evidence[i]] * 2):
+                broken = evidence[:i] + change + evidence[i + 1 :]
+                assert not (valid(broken, hooks) if evidence is native else valid(native, broken))
+    for key, value in (("prompt", "wrong"), ("turn_id", "b"), ("session_id", "child")):
+        assert not valid([native[0], dict(native[1], **{key: value}), *native[2:]], hooks)
+    assert not valid([dict(native[0], source="resume"), *native[1:]], hooks)
+    for key, value in (("delegateId", "child"), ("skill", "available"), ("source", "resume")):
+        assert not valid(native, [dict(hooks[0], **{key: value}), *hooks[1:]])
+
+
+test_inputs()
+
+
+def test_wire_history() -> None:
+    from codex_write import check_wire_history
+
+    def message(role: str, text: str) -> dict:
+        return {"role": role, "content": [{"type": "input_text", "text": text}]}
+
+    first = {"input": [message("user", "input"), message("developer", "context")]}
+    delta = {"input": [message("developer", "write")], "previous_response_id": "answer"}
+    full = {"input": first["input"] + delta["input"]}
+    start: list[Item] = [("user", None, ["input"]), ("developer", None, ["context"])]
+    sample = [(0, start), (0, [*start, ("developer", None, ["write"])])]
+    for second in (full, delta):
+        assert check_wire_history([first, second], ["answer", "end"], sample)
+    for broken in (
+        dict(delta, previous_response_id="other"),
+        dict(delta, input=[]),
+        dict(full, previous_response_id="answer"),
+        {"input": first["input"][1:]},
+    ):
+        assert not check_wire_history([first, broken], ["answer", "end"], sample)
+
+
+test_wire_history()

@@ -157,6 +157,21 @@ exec codex "$@" -c 'model_provider="local-test"' \\
         return
     assert not Path(json.loads((run / "plan.json").read_bytes())["cwd"]).exists()
     assert not Path((run / "delivery-path").read_text()).exists()
+    events = [json.loads(line) for line in (run / "hooks.jsonl").read_bytes().splitlines()]
+    assert [event["object"]["event"] for event in events] == [
+        "session-start",
+        "prompt",
+        "after-write",
+        "prompt",
+        "after-write",
+        "prompt",
+        "prompt",
+    ]
+    # Count the actual HTTP input independently of Codex's conversation reducer.
+    for request, count_due in zip(received, (2, 3, 3, 4, 5, 5, 6, 6, 7, 7), strict=True):
+        developer = json.dumps([row for row in request["input"] if row.get("role") == "developer"])
+        for position, event in enumerate(events):
+            assert developer.count(event["marker"]) == int(position < count_due)
     print("The ten loopback requests match the trace. The temporary project and delivery are gone.")
 
 

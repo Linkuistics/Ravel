@@ -3364,6 +3364,18 @@ The trial compares the preview with the launch, the native events with
 the portable events and the tool results with the outgoing history. It uses the recording
 binary to reconstruct requests that continue a previous response.
 
+The same launch checks [parent history](../skill-discovery-design-evidence.md#direct-codex-parent-history).
+The probe marks startup, each prompt and each successful patch
+separately. Match each planned input to the client, the native
+submission and its turn. Check the complete writing instruction at
+startup and the reminder on the first input. The switch stops new
+reminders. It must leave earlier results in history.
+
+Compare the user and developer text of each outgoing request with the
+reconstructed history. For an incremental request, verify the link to
+the preceding response before adding the new text. Check a first
+request that references a warmup against its recorded warmup input.
+
 `task harness:trial:codex:write:local` rehearses these steps with a
 loopback responder and no account. It compares the recorded requests
 with the bodies that the responder receives. This check needs the

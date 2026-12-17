@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from codex_write import payloads, rows, tool_result
+from codex_write import initial_request, payloads, rows, tool_result
 
 # https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/exec/src/lib.rs
 # Keep the Git check, project trust and hook trust intact. Limit writes to the two roots.
@@ -171,24 +171,6 @@ def wrap(run: Path, program: str, args: list[str]) -> int:
         return 77
     sys.stdout.buffer.write(proc.stdout)
     return 0
-
-
-def initial_request(bundle: Path, key: str, first: dict) -> bool:
-    # https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/client.rs#L2609-L2615
-    # A non-generating WebSocket warmup has no inference row. Require the full
-    # context recorded for this exact request and compare it with the wire input.
-    if not first.get("previous_response_id"):
-        return True
-    warmups = [
-        event["warmup_context_payload"]["raw_payload_id"]
-        for row in rows(bundle / "trace.jsonl")
-        if (event := row["payload"])["type"] == "inference_started"
-        and event["request_payload"]["raw_payload_id"] == key
-        and event.get("warmup_context_payload")
-    ]
-    return (
-        len(warmups) == 1 and payloads(bundle, set(warmups))[warmups[0]]["input"] == first["input"]
-    )
 
 
 def sender(bundle: Path, expected: dict, root: str, turn: str, provider: str, phase: str) -> dict:

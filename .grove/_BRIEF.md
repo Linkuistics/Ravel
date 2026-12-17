@@ -338,6 +338,17 @@ checks with approval. Every remaining failure needs an established
 external cause. Keep gaps live even then and bring them to the owner
 before changing any standard.
 
+Together the history trials must show one copy of each event result
+in the right agent's outgoing history, from the first eligible
+request through tools and later turns. Check startup, prompts and
+writes in `codex-context-history-k256`. Check compaction, clear,
+resume, fork mapping and parent access in `codex-continuations-k259`.
+Check two isolated delegates, including a role, their events and
+access in `codex-delegate-history-k260`. Require unaided reads after
+compaction, denied neighbours and writes, and only applied hooks.
+Check a summary with a write result still due in
+`codex-pending-write-k261`. Require no replay or invented prompt.
+
 The file, decision, history and turn trials precede the child trial.
 The child trial records the combined verdict before packaging.
 

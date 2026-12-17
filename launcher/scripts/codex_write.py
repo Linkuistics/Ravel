@@ -16,6 +16,100 @@ SENTENCE = "The server is ready; the client can start."
 FILES = (("enabled.md", "moved.md"), ("disabled.md",))
 
 
+def check_input_history(requests: list[Request], prompts: list[str], contexts: list[str]) -> bool:
+    """Check the ordered input and its joined hook result on every request."""
+    if len(contexts) != len(prompts) + 1 or not prompts:
+        return False
+    markers = {text.partition("\n")[0] for text in contexts}
+    if "" in markers or len(markers) != len(contexts):
+        return False
+    # Catch a replay of just the writing instruction or reminder as well.
+    fragments = markers | {text.split("\n\n", 1)[1] for text in contexts if "\n\n" in text}
+    expected = [("developer", contexts[0])]
+    for prompt, context in zip(prompts, contexts[1:], strict=True):
+        expected.extend([("user", prompt), ("developer", context)])
+    if {turn for turn, _ in requests} != set(range(len(prompts))):
+        return False
+    for turn, items in requests:
+        actual = [
+            (role, part)
+            for role, _, parts in items
+            for part in parts
+            if (role == "user" and not part.startswith("<environment_context>"))
+            or (role == "developer" and any(fragment in part for fragment in fragments))
+        ]
+        if actual != expected[: 3 + 2 * turn]:
+            return False
+    return True
+
+
+def check_inputs(
+    native: list[dict],
+    events: list[dict],
+    prompts: list[str],
+    turns: list[str],
+    root: str,
+    cwd: str,
+) -> bool:
+    if (
+        not prompts
+        or len(prompts) != len(turns)
+        or len(native) != len(events)
+        or len(native) != len(prompts) + 1
+    ):
+        return False
+    return (
+        len(set(turns)) == len(turns)
+        and all(row["session_id"] == root and row["cwd"] == cwd for row in native)
+        and native[0]["hook_event_name"] == "SessionStart"
+        and native[0]["source"] == "startup"
+        and all(
+            row["hook_event_name"] == "UserPromptSubmit"
+            and row["turn_id"] == turn
+            and row["prompt"] == text
+            for row, turn, text in zip(native[1:], turns, prompts, strict=True)
+        )
+        and all(
+            event["sessionId"] == root
+            and event["delegateId"] is None
+            and event["cwd"] == cwd
+            and event["skill"] == "trial:write"
+            and event["harness"] == "codex"
+            and event["event"] == ("prompt" if i else "session-start")
+            and event["source"] == (None if i else "startup")
+            for i, event in enumerate(events)
+        )
+    )
+
+
+def check_wire_history(requests: list[dict], responses: list[str], history: list[Request]) -> bool:
+    """Compare user and developer text with the reducer, including WebSocket deltas."""
+    if not len(requests) == len(responses) == len(history):
+        return False
+    visible = []
+    for i, (request, (_, items)) in enumerate(zip(requests, history, strict=True)):
+        previous = request.get("previous_response_id")
+        if not previous:
+            visible = []
+        elif i and previous != responses[i - 1]:
+            return False
+        visible.extend(
+            (row["role"], part["text"])
+            for row in request["input"]
+            if row.get("role") in ("user", "developer")
+            for part in row.get("content", [])
+            if part.get("type") == "input_text"
+        )
+        if visible != [
+            (role, text)
+            for role, _, parts in items
+            if role in ("user", "developer")
+            for text in parts
+        ]:
+            return False
+    return True
+
+
 def check_contexts(contexts: list[str], markers: list[str]) -> bool:
     if (
         len(contexts) != 2
@@ -181,6 +275,24 @@ def payloads(bundle: Path, wanted: set[str]) -> dict[str, dict]:
     return result
 
 
+def initial_request(bundle: Path, key: str, first: dict) -> bool:
+    # https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/client.rs#L2609-L2615
+    # A non-generating WebSocket warmup has no inference row. Require the full
+    # context recorded for this exact request and compare it with the wire input.
+    if not first.get("previous_response_id"):
+        return True
+    warmups = [
+        event["warmup_context_payload"]["raw_payload_id"]
+        for row in rows(bundle / "trace.jsonl")
+        if (event := row["payload"])["type"] == "inference_started"
+        and event["request_payload"]["raw_payload_id"] == key
+        and event.get("warmup_context_payload")
+    ]
+    return (
+        len(warmups) == 1 and payloads(bundle, set(warmups))[warmups[0]]["input"] == first["input"]
+    )
+
+
 def item(row: dict) -> Item:
     return (
         row["role"],
@@ -282,6 +394,72 @@ def tool_result(call_id: str, record: dict) -> tuple[str, list[str]]:
     )
 
 
+def grade_inputs(
+    run: Path,
+    project: Path,
+    root: str,
+    turns: list[str],
+    native: list[dict],
+    events: list[dict],
+    stream: list[dict],
+    history: list[Request],
+) -> dict[str, bool]:
+    prompts = [(run / "prompt").read_text()] + [
+        step["text"] for step in json.loads((run / "steps").read_bytes())[2:]
+    ]
+    sent = [r["params"] for r in rows(run / "sent.jsonl") if r.get("method") == "turn/start"]
+    inputs = [r for r in events if r["object"]["event"] != "after-write"]
+    admitted = (
+        len(sent) == len(prompts)
+        and all(
+            row["threadId"] == root
+            and row["input"] == [{"type": "text", "text": prompt, "text_elements": []}]
+            for row, prompt in zip(sent, prompts, strict=True)
+        )
+        and check_inputs(
+            [r for r in native if r["hook_event_name"] != "PostToolUse"],
+            [r["object"] for r in inputs],
+            prompts,
+            turns,
+            root,
+            str(project),
+        )
+    )
+    rules = (
+        Path(__file__).resolve().parents[2]
+        / "skills/communication/plugins/communication/craft/writing-in-controlled-english/always-on"
+    )
+    added = [r["marker"] for r in inputs]
+    if len(added) >= 2:
+        added[0] += "\n\n" + (rules / "instruction.md").read_text().strip()
+        added[1] += "\n\n" + (rules / "reminder.md").read_text().strip()
+    observed = [
+        (params["threadId"], params["turnId"], hook["eventName"], entry["text"])
+        for msg in stream
+        if msg.get("method") == "hook/completed"
+        for params in [msg["params"]]
+        for hook in [params["run"]]
+        if hook["source"] == "sessionFlags"
+        and hook["eventName"] in ("sessionStart", "userPromptSubmit")
+        for entry in hook["entries"]
+        if entry["kind"] == "context"
+    ]
+    retained = (
+        len({r["marker"] for r in events}) == len(events)
+        and len(added) == len(turns) + 1
+        and observed
+        == [
+            (root, turns[0], "sessionStart", added[0]),
+            *(
+                (root, turn, "userPromptSubmit", value)
+                for turn, value in zip(turns, added[1:], strict=True)
+            ),
+        ]
+        and check_input_history(history, prompts, added)
+    )
+    return {"inputs": admitted, "inputHistory": retained}
+
+
 def grade(run: Path, project: Path, version: str, model: str, effort: str) -> dict:
     stream = rows(run / "stream.jsonl")
     steps = rows(run / "steps.jsonl")
@@ -325,12 +503,10 @@ def grade(run: Path, project: Path, version: str, model: str, effort: str) -> di
             (turn, [item(state["conversation_items"][key]) for key in call["request_item_ids"]])
         )
 
-    posts = [
-        r["payload"]
-        for r in rows(run / "native.jsonl")
-        if r["payload"]["tool_name"] == "apply_patch"
-    ]
-    hooks = rows(run / "hooks.jsonl")
+    native = [r["payload"] for r in rows(run / "native.jsonl")]
+    posts = [r for r in native if r.get("tool_name") == "apply_patch"]
+    events = rows(run / "hooks.jsonl")
+    hooks = [r for r in events if r["object"]["event"] == "after-write"]
     contexts = [
         entry["text"]
         for msg in stream
@@ -365,6 +541,11 @@ def grade(run: Path, project: Path, version: str, model: str, effort: str) -> di
             )
     checks = check_outcomes(files, ["".join(parts) for _, parts in results[2:]])
     checks["preview"] = check_preview(run, history[0][1])
+    checks.update(grade_inputs(run, project, root, turns, native, events, stream, history))
+    keys = [call["raw_request_payload_id"] for call in inferences]
+    checks["wireHistory"] = initial_request(bundle, keys[0], raw[keys[0]]) and check_wire_history(
+        [raw[key] for key in keys], [call["response_id"] for call in inferences], history
+    )
     local = bool(os.environ.get("CODEX_TRIAL_PROGRAM"))
     checks["sender"] = (
         state["root_thread_id"] == root == start["thread"]["id"]

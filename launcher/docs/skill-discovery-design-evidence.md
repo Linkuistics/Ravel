@@ -2188,6 +2188,77 @@ The app-server exited without intervention. The temporary home,
 project and delivery record were gone after cleanup. The private
 trace and report stay outside the repository.
 
+## Direct Codex parent history
+
+### Parent history with the local responder
+
+On 17 December 2026 the extended [file trial](specs/skill-discovery.md#evidence-by-program)
+ran on macOS with Codex 0.172.0 and a loopback responder. The responder
+supplied fixed actions. The requests named `gpt-6.2-sol` at medium effort.
+The disposable home held an empty sign-in file. No model ran.
+
+The launch matched the preview. Codex submitted the prepared prompt
+intact and then took three more inputs. Each native submission had
+the client's text and turn ID. The portable hook ran once per input.
+The probe produced seven distinct markers across the four turns.
+
+| Turn | New context | Markers present on successive requests |
+| --- | --- | --- |
+| First patch and read | Startup with the writing instruction, first prompt with its reminder, then the patch findings | 2, 3, 3 |
+| Second patch and read | Prompt and patch markers with the checker off | 4, 5, 5 |
+| Missing file | Prompt marker only | 6, 6 |
+| Denied write | Prompt marker only | 7, 7 |
+
+The responder checked each marker separately. Every request held
+one copy of each marker due by then. All ten bodies matched the
+sender trace. The recorded histories kept the complete earlier
+results after the switch. Tool calls added no prompt events.
+The temporary project and delivery record were gone after the run.
+
+Offline controls removed, duplicated, reordered or changed events
+and input. Other controls moved context to an answer, replayed a
+reminder or broke a continuation link. The grader rejected each fault.
+The loopback requests carried full histories. They cannot establish
+ChatGPT behaviour, service settings, secondary traffic or billing.
+The earlier subscription file trial marked only the writes.
+
+### Parent history on ChatGPT
+
+On 18 December 2026 the owner approved a four-turn trial with
+private tracing. One launch passed all fifteen checks. Codex 0.172.0
+on macOS reported ChatGPT Pro. The isolated home linked only the
+sign-in store. The trial supplied no API key.
+
+The preview matched the launch. The first request carried the
+prepared prompt intact and the developer instructions from the
+delivery record. Each of the four inputs matched its native
+submission and turn. Each caused one portable prompt event.
+The two successful patches each produced a write event. Neither
+the missing file nor the denied write produced one.
+
+The app-server and all ten recorded model requests named
+`gpt-6.3-astra` at medium effort. The first request referenced a
+WebSocket warmup. Its input matched the recorded warmup context.
+Each of the next nine requests continued the preceding response.
+The new text carried each marker once, on the first request that
+needed it. Later requests used the response link without sending
+the marker again.
+
+The reconstructed histories matched the table above, marker by
+marker. The writing instruction, reminder and first patch findings
+remained after the separate read and after the checker switched off.
+The second patch added only its marker. Both tool results survived
+the reads and later turns. This measures what Codex sent, independent
+of what the model quoted.
+
+The trace recorded one thread and no additional model call. All ten
+calls returned usage data. Each account report showed 13 percent
+of the primary allowance used. The trace supplied no upstream request
+IDs. It cannot establish per-request billing, service-side settings
+or traffic outside this recording. The app-server exited on its own.
+The temporary home, project and delivery record were gone after
+cleanup. The private report and trace stay outside the repository.
+
 ## Direct Codex decision trial
 
 On 17 December 2026 two [evaluated previews](specs/skill-discovery.md#lua-harness-trials)
