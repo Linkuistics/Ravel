@@ -295,10 +295,10 @@ direct Claude Code trial on the existing Claude subscription with
 Sonnet, including two decisions, compaction, delegates and private
 request tracing. Use isolated homes and no API keys. Keep reports and
 raw traces private outside the repository. The file trial used one of
-ten launches and the only additional targeted retry. Nine initial
-launches remain across the three siblings. Count each launch against
-that shared limit and update the remainder here. Obtain fresh approval
-before exceeding it.
+ten launches and the only additional targeted retry. The decision
+trial used two launches. Seven launches remain for the context and
+turn trials. Count each launch against that shared limit and update
+the remainder here. Obtain fresh approval before exceeding it.
 
 ## Out of scope
 

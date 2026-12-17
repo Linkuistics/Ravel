@@ -1506,9 +1506,65 @@ The [earlier trial](#block-trial-record) still covers the permission
 host and a single correction. Its one delegate, resource read and
 checks after compaction, clear and resume used hook records and model
 answers. They do not establish first-request receipt, isolation between
-children or retention through compaction. The direct decision,
-steering, queued input and late and cancelled children still need
+children or retention through compaction. Steering, queued input
+and late and cancelled children still need
 separate evidence. So does the timing of the interactive question.
+
+## Direct Claude Code decision trial
+
+On 17 December 2026 two [evaluated previews](specs/skill-discovery.md#evidence-by-program)
+ran `ravel.decide` on macOS with Claude Code 2.1.322. The owner
+approved the existing Claude Max sign-in and private tracing. Each
+preview used a disposable home and project. The sign-in check reported
+Claude's own service. Claude Code reported no API key. Per-request
+billing remains unproved.
+
+**Trust and tools**
+[Print mode](https://code.claude.com/docs/en/cli-reference)
+skips the trust dialog. The trial wrapper checked the complete profile
+before launching Claude Code. The profile combined `--restricted`,
+`--safe-mode` and `--strict-mcp-config`. A project hook left no execution
+marker. Both runs used `dontAsk` with permission prompts off. Neither
+received a tool approval.
+
+The trial set [`ENABLE_CLAUDEAI_MCP_SERVERS=false`](https://code.claude.com/docs/en/env-vars)
+and disabled nonessential traffic. Both native tool lists contained
+only `Read` and `Write`. Both server lists were empty. Each request
+also carried a reserved deferred tool placeholder. No request listed
+an account connector.
+
+The trial tested those settings together, so it
+cannot isolate the effect of the switch. Ordinary launches keep their
+own settings.
+
+**Requests and results.** All five request bodies named
+`claude-sonnet-5-5` at medium effort. The user text matched the exact
+decision question, menu, answer format and caller task. Neither run
+received session skills. Each tool call and its result appeared in
+the next request. Both runs reported the requested additional directory.
+
+| Decision | Native tools | Model answer and Ravel outcome |
+| --- | --- | --- |
+| Read | `Read` returned a fresh marker and a decoy choice from the permitted directory outside the project. | The model chose `checked`. Ravel selected that choice. |
+| Write | Claude Code denied `Write` in the project and a subsequent `Read` of a sibling outside both working directories. The stream and final denial list identified both calls. | The model chose `checked` again. Claude Code exited successfully. The wrapper reported the denials with exit 77. Ravel refused with `decision_failed` and exit 3. |
+
+The [denial list](https://code.claude.com/docs/en/headless) matters.
+A caller that reads only the successful exit and answer would miss
+both denials. This trial establishes refusal with the owner's wrapper.
+It gives no such assurance for plain `claude -p`.
+
+**Limits of the trace.** Both read requests and the first two write
+requests had an index entry marked `sdk`. The final write request
+had a body but no index entry. Its session ID, previous assistant
+message ID and complete tool history matched the stream. Its source
+label remains unproved and the final response file was empty.
+The native stream supplied the final answer.
+
+The initial checks rejected the placeholder, cache metadata, the
+incomplete index and the wording of the directory refusal. The revised
+checks passed on the saved requests and denial messages. The offline
+tests also reject a changed placeholder, an extra tool, an unrelated
+request or a changed result. Neither live decision ran again.
 
 ## Codex block trial record
 

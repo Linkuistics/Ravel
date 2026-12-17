@@ -24,7 +24,9 @@
 #
 # Environment:
 #   CLAUDE_TRIAL_MODEL    the model of each session (default: sonnet)
-#   CLAUDE_TRIAL_ONLY     write runs just the file checks (default: all)
+#   CLAUDE_TRIAL_ONLY     all (default) runs the six sessions, write just the
+#                         file checks, decision two separate traced previews
+#                         (decision-read or decision-write for one)
 #   CLAUDE_TRIAL_TRACE    1 records private request bodies with separate consent
 #   CLAUDE_TRIAL_REPORT   the report directory, which must not exist yet
 #                         (default: a new directory under TMPDIR)
@@ -74,9 +76,14 @@ sandbox_refuse_inherited claude
 program="$(sandbox_program claude "${CLAUDE_TRIAL_PROGRAM:-}")"
 model="${CLAUDE_TRIAL_MODEL:-sonnet}"
 only="${CLAUDE_TRIAL_ONLY:-all}"
-[[ "$only" == all || "$only" == write ]] || fail "CLAUDE_TRIAL_ONLY must be all or write"
+[[ "$only" == all || "$only" == write || "$only" == decision ||
+  "$only" == decision-read || "$only" == decision-write ]] ||
+  fail "CLAUDE_TRIAL_ONLY must be all, write, decision, decision-read or decision-write"
 trace="${CLAUDE_TRIAL_TRACE:-0}"
 [[ "$trace" == 0 || "$trace" == 1 ]] || fail "CLAUDE_TRIAL_TRACE must be 0 or 1"
+if [[ "$only" == decision* && "$trace" != 1 ]]; then
+  fail "decision needs separate consent for private tracing and CLAUDE_TRIAL_TRACE=1"
+fi
 jq_bin="$(command -v jq)" || fail "no jq on PATH; run this task through mise"
 bash_bin="$(command -v bash)" || fail "no bash on PATH"
 python_bin="$(command -v python3)" || fail "no python3 on PATH; run this task through mise"
@@ -97,6 +104,10 @@ repo="$(cd "$root/.." && pwd -P)"
 sandbox_create claude claude-code-trial
 writing_state="$home/.local/state/technical-communication"
 sandbox_env+=("TECHNICAL_COMMUNICATION_STATE_DIR=$writing_state" OTEL_LOG_RAW_API_BODIES=0)
+if [[ "$only" == decision* ]]; then
+  # https://code.claude.com/docs/en/env-vars#enable_claudeai_mcp_servers
+  sandbox_env+=(ENABLE_CLAUDEAI_MCP_SERVERS=false CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1)
+fi
 write_project=""
 # Keep the transcripts and debug logs of the sandbox before its removal. The
 # copy dereferences no link, so the sign-in store never reaches the report.
@@ -122,6 +133,29 @@ else
   ravel="$root/target/debug/ravel"
 fi
 [[ -x "$ravel" ]] || fail "no ravel binary at $ravel"
+if [[ "$only" == decision* ]]; then
+  # The macOS keychain lookup needs USER even with the sign-in link in HOME.
+  decision_env=(env -i HOME="$home" TMPDIR="$sandbox/tmp" PATH="$PATH" USER="${USER:-$(id -un)}"
+    ENABLE_CLAUDEAI_MCP_SERVERS=false CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1)
+  if [[ -z "${CLAUDE_TRIAL_PROGRAM:-}" ]]; then
+    (cd "$work" && "${decision_env[@]}" "$program" auth status) |
+      jq -e '.loggedIn and .authMethod == "claude.ai" and .apiProvider == "firstParty"
+        and .subscriptionType != null and .apiKeySource == null' >/dev/null ||
+      fail "the isolated decision environment needs the owner's Claude subscription"
+    check_links
+  fi
+  for phase in read write; do
+    [[ "$only" == decision || "$only" == "decision-$phase" ]] || continue
+    note "decision $phase"
+    "${decision_env[@]}" "$python_bin" -IB "$root/scripts/claude_decision.py" \
+      "$phase" "$report" "$ravel" "$program" "$version"
+    check_links
+    jq -e '.failed == []' "$report/report.json" >/dev/null || break
+  done
+  note "Claude Code $version; report $report/report.json"
+  jq -e '.failed == []' "$report/report.json" >/dev/null || fail "decision checks failed"
+  exit 0
+fi
 grace="${CLAUDE_TRIAL_EXIT_GRACE:-60}"
 [[ "$grace" =~ ^[0-9]+$ ]] || fail "CLAUDE_TRIAL_EXIT_GRACE='$grace' is not a whole number of seconds"
 

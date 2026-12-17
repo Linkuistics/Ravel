@@ -3132,7 +3132,7 @@ both trials. The [OpenCode probe](../research/harness-channels-a.md#opencode)
 observed the denial and a correction with a local substitute service.
 It leaves the account trials and the full sequence above open.
 
-`task harness:trial:claude` runs the trial of the Claude Code adapter. It
+`task harness:trial:claude` runs the trial of the Claude Code adapter. By default it
 launches the real `ravel start-session` six times in a sandbox home with the
 owner's sign-in. The first session takes five turns: the task, `/compact`, a
 question, `/clear` and a question. The next launches resume that session,
@@ -3173,6 +3173,22 @@ the first message and passes the other arguments unchanged. The task writes
 its report outside the repository and exits 1 when a check fails.
 `task harness:trial:claude:test` tests the task against a fake Claude Code in
 `task check`.
+
+For the separate [decision trial](../skill-discovery-design-evidence.md#direct-claude-code-decision-trial),
+obtain approval for two Sonnet decisions and private tracing. Run the same
+task with `CLAUDE_TRIAL_ONLY=decision` and `CLAUDE_TRIAL_TRACE=1`.
+Use `decision-read` or `decision-write` for one case. Each evaluated
+preview calls the deciding model once without launching the selected
+route. The trial pins the model to `claude-sonnet-5-5` at medium
+effort.
+
+The [decision tool policy](lua-configuration.md#tools-in-a-decision)
+relies on the owner's harness profile. The trial passes the restrictions
+through `ask.args`. Its wrapper checks the arguments, working directory
+and exact question before launching Claude Code. It returns the final
+answer on success. If Claude Code reports a permission denial, the
+wrapper exits with status 77 and withholds the answer. The trial
+checks that Ravel refuses for that reason.
 
 `task harness:trial:codex` runs the trial of the Codex adapter. It launches
 the real `ravel start-session` four times in a sandbox home with the

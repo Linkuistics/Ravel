@@ -57,6 +57,7 @@ digest() {
   done) | cksum
 }
 owner_digest="$(digest "$owner")"
+python3 -IB "$root/scripts/claude_decision_test.py" "$work"
 
 # The fake Claude Code.
 fake="$work/claude"
