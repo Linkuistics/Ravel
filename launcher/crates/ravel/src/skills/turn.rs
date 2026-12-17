@@ -112,7 +112,9 @@ fn claude_texts(
 ) -> Option<Vec<String>> {
     let mut remaining = prompts.unwrap_or(1);
     let boundary = lines.iter().rposition(|entry| {
-        if entry["type"] != "user" {
+        // Claude Code 2.1.322 records its summary as a user message.
+        // See docs/skill-discovery-design-evidence.md#direct-claude-code-pending-write-trial.
+        if entry["type"] != "user" || entry["isCompactSummary"] == true {
             return false;
         }
         let Some(text) = user_text(&entry["message"]["content"]) else {
@@ -339,6 +341,41 @@ mod tests {
         assert_eq!(
             claude_texts(&entries[3..6], &payload(json!({})), None, false),
             None
+        );
+    }
+
+    #[test]
+    fn claude_summary_preserves_the_open_turn_and_its_correction() {
+        let mut summary = user(json!("This session is being continued"));
+        summary["isCompactSummary"] = json!(true);
+        let mut feedback = user(json!("Stop hook feedback: please write"));
+        feedback["isMeta"] = json!(true);
+        let mut entries = [
+            user(json!("Go")),
+            assistant("one", text("Ready")),
+            feedback,
+            assistant("two", text("Writing")),
+            summary,
+            assistant("three", text("Finished")),
+        ];
+        let stop = payload(json!({"last_assistant_message": "Finished"}));
+        assert_eq!(
+            claude_texts(&entries, &stop, Some(0), true).unwrap(),
+            ["Writing", "Finished"]
+        );
+        entries[2] = user(json!("Continue"));
+        assert_eq!(
+            claude_texts(&entries, &stop, Some(2), false).unwrap(),
+            ["Ready", "Writing", "Finished"]
+        );
+        entries[4]
+            .as_object_mut()
+            .unwrap()
+            .remove("isCompactSummary");
+        assert_eq!(claude_texts(&entries, &stop, Some(0), true), None);
+        assert_eq!(
+            claude_texts(&entries, &stop, Some(1), false).unwrap(),
+            ["Finished"]
         );
     }
 

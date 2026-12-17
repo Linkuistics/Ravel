@@ -109,7 +109,7 @@ def requests(run: Path, stream: list[dict]) -> dict[str, list[dict]]:
     stages = (
         ["startup", "team", "compact", "summary", "clear-command", "clear"]
         if run.name == "history"
-        else ["resume"]
+        else [run.name]
     )
     if len(starts) != len(stages):
         raise ValueError("Missing stream turn")
@@ -147,6 +147,7 @@ def requests(run: Path, stream: list[dict]) -> dict[str, list[dict]]:
         if response["id"] != entry["message_id"] or response["model"] != data["model"]:
             raise ValueError("Mismatched response")
         data["answer"] = "\n".join(texts(response))
+        data["response"] = response
         previous[entry["message_id"]] = stage
         groups.setdefault(stage, []).append(data)
     if unmatched:

@@ -3196,6 +3196,32 @@ The trial denies a neighbouring read and a write. Only applied hooks
 may run. The report separates those checks from the answers.
 Missing sender evidence fails the trial.
 
+For the [pending write trial](../skill-discovery-design-evidence.md#direct-claude-code-pending-write-trial),
+obtain approval for two Sonnet launches, automatic compaction and
+private tracing. Use the same task with `CLAUDE_TRIAL_TRACE=1`.
+Give each launch its own private report directory.
+
+1. Run `CLAUDE_TRIAL_ONLY=pending-control`. The probe blocks the
+   first reply. It asks the model to say Writing, create a file and
+   say Finished. A random tag in the feedback separates the usage
+   levels of the first reply and the write.
+2. Check the first two responses in the sender trace. For each one,
+   add the input, cache reads, cache creation and output in tokens.
+   Choose a threshold between the totals. Allow room above the first
+   total for the feedback. On Claude Code 2.1.322 the trial sets a
+   200,000 token window. The effective window is 180,000 tokens.
+   Divide the threshold by 1,800 to calculate the percentage.
+3. Run `CLAUDE_TRIAL_ONLY=pending` with `CLAUDE_TRIAL_PERCENT` set to
+   that percentage. For example, `8` gives 14,400 tokens. Recheck
+   the timing on each upgrade.
+
+The two launches each take one prompt. Only the second must compact
+after the write and before the next primary request. Check each
+summary attempt and match the accepted summary to the continuation.
+Compare the full result and its context with the control. The correction
+must include the texts on both sides of the write. Check that the
+second block has no effect.
+
 For the separate [decision trial](../skill-discovery-design-evidence.md#direct-claude-code-decision-trial),
 obtain approval for two Sonnet decisions and private tracing. Run the same
 task with `CLAUDE_TRIAL_ONLY=decision` and `CLAUDE_TRIAL_TRACE=1`.

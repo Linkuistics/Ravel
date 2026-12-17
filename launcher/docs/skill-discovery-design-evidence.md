@@ -1647,6 +1647,81 @@ unproved. The write result reached the model before the manual
 summary. That order cannot test a result still due on an automatic
 continuation or a correction that crosses compaction.
 
+## Direct Claude Code pending write trial
+
+On 17 December 2026 Claude Code 2.1.322 on macOS delivered one
+complete write result across automatic compaction. The reply handler
+saw both parts of the correction. A second block had no effect. The
+[trial](specs/skill-discovery.md#evidence-by-program) used two
+approved launches through Ravel with private tracing.
+
+**What changed in Ravel**
+
+A local service supplied simulated usage to the pinned program.
+It exposed a failure when the summary reached the transcript
+before the final reply check. Claude Code records the summary
+as a user message with `isCompactSummary` set to true. Ravel
+counted that message as human input. It lost the boundary of
+the correction and gave the handler no list of texts.
+
+Ravel now skips that entry when it counts prompts. Identical prose
+from a human still counts. The regression test failed before the
+change and passed afterward. The local test established the fault.
+The following observations come from separate subscription launches.
+
+**Timing at the sender**
+
+Both launches used one human prompt and one correction. The first
+two responses in the control reported 11,440 and 15,159 tokens
+respectively. These totals include cached input and output.
+For the second launch the trial set the
+[automatic threshold](https://code.claude.com/docs/en/env-vars#claude_autocompact_pct_override)
+to eight percent of the effective window. Claude Code recorded
+15,038 tokens before compaction and 1,920 afterward.
+
+| Stage | Control | Automatic compaction |
+| --- | --- | --- |
+| First two primary requests | The model replied Ready. The next request carried the block reason. The model said Writing and called Write. | The same sequence ran. |
+| After the file appeared | The next request went to the primary model. | Two summary requests preceded the next primary request. Both held the old contexts. Neither held the pending result. |
+| Next primary request | The startup and prompt contexts remained. The write context followed them. | The accepted summary replaced the old history. The write context came first, then the fresh session context. Neither old marker returned as hook context. |
+
+The first summary response asked to write the same file. Claude
+Code repeated the summary request with further instructions.
+The second response supplied the summary. Only one write ran.
+The compaction record included the identifier of its result among
+the messages that Claude Code kept.
+
+In both runs the third primary request held one copy of the
+complete tool result and its hook context. The comparison used
+the original call identifier, name and input. Only the response
+annotated the caller. The probe checked the full joined contexts in system
+messages separately from quotations in the summary.
+
+**Selection and settlement**
+
+The launch arguments and prompt matched the preview apart from
+the random delimiter. Each primary request held the selected
+instructions. The trial applied the probe and the shipped writing
+rules and offered the vault skill. The fresh session context
+contained the writing instruction. Each launch admitted one prompt.
+
+The first check saw Ready and the closing line. The correction
+check saw Writing followed by Finished and the closing line.
+It excluded the first reply. Both the native stop flag and
+`afterBlock` were true on the correction. The probe asked to
+block again. Each turn ended successfully without another request.
+
+**Account and isolation**
+
+All eight indexed requests used `claude-sonnet-5-5` at medium
+effort. Each launch used the owner's first-party Claude subscription
+in a separate disposable home. Claude Code reported only Write,
+no API key and no MCP servers. Per-request billing remains unproved.
+
+The wrapper ended each process four seconds after closing input.
+The project and delivery paths were gone after cleanup. The private
+reports held no links.
+
 ## Codex block trial record
 
 Grove's `codex-block-trial-k134` added the probe of the

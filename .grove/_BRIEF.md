@@ -298,7 +298,8 @@ request tracing. Use isolated homes and no API keys. Keep reports and
 raw traces private outside the repository. The file trial used one of
 ten launches and the only additional targeted retry. The decision
 trial used two launches. The history and resume trials used two more.
-Five launches remain for the pending write and turn trials.
+The pending write control and automatic summary used two launches.
+Three launches remain for the turn trial.
 Count each launch against that shared limit and update
 the remainder here. Obtain fresh approval before exceeding it.
 

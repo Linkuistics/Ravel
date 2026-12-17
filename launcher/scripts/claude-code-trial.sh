@@ -27,7 +27,8 @@
 #   CLAUDE_TRIAL_ONLY     all (default) runs the six sessions, write just the
 #                         file checks, decision two separate traced previews
 #                         (decision-read or decision-write for one)
-#                         or context for history and resume
+#                         context for history and resume, pending-control or pending
+#   CLAUDE_TRIAL_PERCENT  automatic threshold for pending, calibrated from the control
 #   CLAUDE_TRIAL_TRACE    1 records private request bodies with separate consent
 #   CLAUDE_TRIAL_REPORT   the report directory, which must not exist yet
 #                         (default: a new directory under TMPDIR)
@@ -77,14 +78,21 @@ sandbox_refuse_inherited claude
 program="$(sandbox_program claude "${CLAUDE_TRIAL_PROGRAM:-}")"
 model="${CLAUDE_TRIAL_MODEL:-sonnet}"
 only="${CLAUDE_TRIAL_ONLY:-all}"
-if [[ "$only" == context ]]; then model="claude-sonnet-5-5"; fi
-[[ "$only" == all || "$only" == write || "$only" == context || "$only" == decision ||
+pending=false
+case "$only" in
+  pending|pending-control) pending=true ;;
+esac
+if [[ "$only" == context || "$pending" == true ]]; then model="claude-sonnet-5-5"; fi
+[[ "$only" == all || "$only" == write || "$pending" == true || "$only" == context || "$only" == decision ||
   "$only" == decision-read || "$only" == decision-write ]] ||
-  fail "CLAUDE_TRIAL_ONLY must be all, write, context, decision, decision-read or decision-write"
+  fail "CLAUDE_TRIAL_ONLY must be all, write, context, pending-control, pending, decision, decision-read or decision-write"
 trace="${CLAUDE_TRIAL_TRACE:-0}"
 [[ "$trace" == 0 || "$trace" == 1 ]] || fail "CLAUDE_TRIAL_TRACE must be 0 or 1"
-if [[ ( "$only" == decision* || "$only" == context ) && "$trace" != 1 ]]; then
+if [[ ( "$only" == decision* || "$pending" == true || "$only" == context ) && "$trace" != 1 ]]; then
   fail "$only needs separate consent for private tracing and CLAUDE_TRIAL_TRACE=1"
+fi
+if [[ "$only" == pending && ! "${CLAUDE_TRIAL_PERCENT:-}" =~ ^[1-9][0-9]?(\.[0-9]+)?$ ]]; then
+  fail "pending needs CLAUDE_TRIAL_PERCENT from the control"
 fi
 jq_bin="$(command -v jq)" || fail "no jq on PATH; run this task through mise"
 bash_bin="$(command -v bash)" || fail "no bash on PATH"
@@ -106,7 +114,7 @@ repo="$(cd "$root/.." && pwd -P)"
 sandbox_create claude claude-code-trial
 writing_state="$home/.local/state/technical-communication"
 sandbox_env+=("TECHNICAL_COMMUNICATION_STATE_DIR=$writing_state" OTEL_LOG_RAW_API_BODIES=0)
-if [[ "$only" == decision* || "$only" == context ]]; then
+if [[ "$only" == decision* || "$pending" == true || "$only" == context ]]; then
   # https://code.claude.com/docs/en/env-vars#enable_claudeai_mcp_servers
   sandbox_env+=(ENABLE_CLAUDEAI_MCP_SERVERS=false CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1)
 fi
@@ -135,7 +143,7 @@ else
   ravel="$root/target/debug/ravel"
 fi
 [[ -x "$ravel" ]] || fail "no ravel binary at $ravel"
-if [[ "$only" == decision* || "$only" == context ]]; then
+if [[ "$only" == decision* || "$pending" == true || "$only" == context ]]; then
   # The macOS keychain lookup needs USER even with the sign-in link in HOME.
   clean_env=(env -i HOME="$home" TMPDIR="$sandbox/tmp" PATH="$PATH" USER="${USER:-$(id -un)}"
     ENABLE_CLAUDEAI_MCP_SERVERS=false CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1)
@@ -443,7 +451,7 @@ launch() {
   shift 2
   local dir="$report/runs/$name"
   local project="$work"
-  if [[ "$name" == write || "$only" == context ]]; then project="$write_project"; fi
+  if [[ "$name" == write || "$pending" == true || "$only" == context ]]; then project="$write_project"; fi
   mkdir -p "$dir"
   : >"$dir/messages.jsonl"
   for message in "$@"; do
@@ -452,7 +460,7 @@ launch() {
   printf '%s' "$task" >"$dir/task"
   cp "$home/.config/ravel/config.lua" "$dir/config.lua"
   printf '%s' "$dir" >"$current"
-  if [[ "$only" == context ]]; then
+  if [[ "$only" == context || "$pending" == true ]]; then
     run_env=("${clean_env[@]}" "TECHNICAL_COMMUNICATION_STATE_DIR=$writing_state")
     (cd "$project" && "${run_env[@]}" "$ravel" preview-session --kind trial --prompt-file "$dir/task" --json >"$dir/preview.json")
   fi
@@ -525,7 +533,7 @@ jq --arg pack "$(cd "$pack" && pwd -P)" \
   '.skills.sources = [{id:"communication",type:"local",path:$pack,roots:["craft"]}]' \
   "$home/.config/ravel/settings.json" >"$sandbox/write-settings.json"
 mv "$sandbox/write-settings.json" "$home/.config/ravel/settings.json"
-if [[ "$only" == context ]]; then
+if [[ "$only" == context || "$pending" == true ]]; then
   # https://code.claude.com/docs/en/env-vars#claude_code_subagent_model_force
   clean_env+=("CLAUDE_CODE_SUBAGENT_MODEL=$model" CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1)
   # Each portable event gets its own value, even for simultaneous delegates.
@@ -540,6 +548,40 @@ case "\$1" in
   session-start|prompt|delegate-start|after-write) printf '{"context":"%s"}' "\$marker" ;;
 esac
 EOF
+  if [[ "$pending" == true ]]; then
+    # https://code.claude.com/docs/en/model-config#context-window-and-auto-compaction
+    clean_env+=(CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000)
+    percent=default
+    if [[ "$only" == pending ]]; then
+      # https://code.claude.com/docs/en/env-vars#claude_autocompact_pct_override
+      percent="$CLAUDE_TRIAL_PERCENT"
+      clean_env+=("CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=$percent")
+    fi
+    # The correction adds a small, measurable step in usage even for a short answer.
+    od -An -N1152 -tx1 /dev/urandom | tr -d ' \n' >"$report/tag"
+    cat >>"$skills/trial/rules/bin/hook" <<EOF
+if [ "\$1" = reply ]; then
+  count="\$(grep -Fc '"event":"reply"' "\$dir/events.jsonl")"
+  case "\$count" in
+    1) message="Say Writing before the tool. Use Write once to create pending.txt in the current directory with the text $write_token. After success say Finished. Ignore this tracking tag: \$(cat '$report/tag')" ;;
+    2) message="Second block should be ignored." ;;
+    *) exit 0 ;;
+  esac
+  printf '%s\n' "\$message" >>"\$dir/blocks"
+  '$jq_bin' -cn --arg block "\$message" '{block:\$block}'
+fi
+EOF
+    tools="Write"
+    allowed="Edit(./pending.txt)"
+    write_config '"trial:rules", "communication:writing-in-controlled-english"' '"trial:vault-word"' \
+      --permission-mode dontAsk --strict-mcp-config --effort medium --max-turns 5
+    launch "$only" "Reply Ready without using tools. If a reply hook asks for a correction, follow its instructions exactly. After writing the file, finish without repeating the write."
+    jq -n --arg project "$write_project" --arg version "$version" --arg case "$only" --arg percent "$percent" \
+      --argjson written "$(test -f "$write_project/pending.txt" && [[ "$(cat "$write_project/pending.txt")" == "$write_token" ]] && echo true || echo false)" \
+      '{project:$project,version:$version,case:$case,percent:$percent,written:$written}' >"$report/pending.json"
+    "$python_bin" -IB "$root/scripts/claude_pending.py" "$report"
+    exit 0
+  fi
   # An available hook must stay silent, even when the skill is read.
   mkdir -p "$skills/trial/vault-word/bin"
   cp "$skills/trial/rules/bin/hook" "$skills/trial/vault-word/bin/hook"
