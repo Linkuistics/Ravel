@@ -20,7 +20,7 @@
 #   codex-trial.sh
 #
 # Environment:
-#   CODEX_TRIAL_ONLY      write, decision-read or decision-write selects one
+#   CODEX_TRIAL_ONLY      continuations, write, decision-read or decision-write selects one
 #                         separate trial. Each requires CODEX_TRIAL_TRACE=1
 #                         and approval for private tracing.
 #   CODEX_TRIAL_MODEL     the model of each session (default: the model that
@@ -81,8 +81,8 @@ source "$root/scripts/harness-sandbox.sh"
 sandbox_refuse_inherited codex
 only="${CODEX_TRIAL_ONLY:-standard}"
 case "$only" in
-  standard | write | decision-read | decision-write) ;;
-  *) fail "expected CODEX_TRIAL_ONLY=standard, write, decision-read or decision-write" ;;
+  standard | continuations | write | decision-read | decision-write) ;;
+  *) fail "expected CODEX_TRIAL_ONLY=standard, continuations, write, decision-read or decision-write" ;;
 esac
 if [[ "$only" != standard && "${CODEX_TRIAL_TRACE:-}" != 1 ]]; then
   fail "the $only trial requires approval for CODEX_TRIAL_TRACE=1"
@@ -123,12 +123,15 @@ keep_evidence() {
   rm -rf "$sandbox"
 }
 trap keep_evidence EXIT
-if [[ "$only" == write ]]; then
+if [[ "$only" == write || "$only" == continuations ]]; then
   project="$(mktemp -d /var/tmp/ravel-codex.XXXXXX)"
   project="$(cd "$project" && pwd -P)"
   work="$project/work"
+  mkdir -p "$work"
+fi
+if [[ "$only" == write ]]; then
   writing_state="$home/.local/state/technical-communication"
-  mkdir -p "$work" "$writing_state"
+  mkdir -p "$writing_state"
   sandbox_env+=("TECHNICAL_COMMUNICATION_STATE_DIR=$writing_state")
 fi
 
@@ -233,9 +236,21 @@ chmod +x "$skills/trial/rules/bin/hook"
 # trial:vault-word, the available skill. Its supporting resource holds the
 # word, so the agent must read a file outside the working directory.
 mkdir -p "$skills/trial/vault-word/vault"
-cat >"$skills/trial/vault-word/SKILL.md" <<'EOF'
+vault="$skills/trial/vault-word"
+cat >"$vault/SKILL.md" <<'EOF'
 ---
 description: Use when someone asks for the code word of the archive vault. It says where the vault keeps its word.
+EOF
+if [[ "$only" == continuations ]]; then
+  cat >>"$vault/SKILL.md" <<'EOF'
+hooks:
+  session-start:
+    run: [observe]
+  prompt:
+    run: [observe]
+EOF
+fi
+cat >>"$vault/SKILL.md" <<'EOF'
 ---
 # Vault word
 
@@ -299,6 +314,7 @@ exit 0
 EOF
 chmod +x "$bin/probe"
 probe_events=(SessionStart UserPromptSubmit SubagentStart SubagentStop Stop)
+if [[ "$only" == continuations ]]; then probe_events=(SessionStart UserPromptSubmit); fi
 if [[ "$only" == write ]]; then probe_events=(SessionStart UserPromptSubmit PostToolUse); fi
 mkdir -p "$config_dir/agents"
 {
@@ -397,6 +413,8 @@ lua_string() { jq -rn --arg v "$1" '$v | @json'; }
 # `blocks`: the probe skill alone. Each route answers no approval and runs
 # commands in the read-only sandbox of Codex, which still reads files outside
 # the working directory.
+applied="trial:rules"
+if [[ "$only" == continuations ]]; then applied="trial:observe"; fi
 cat >"$home/.config/ravel/config.lua" <<EOF
 local codex = { harness = "codex", provider = "openai", model = $(lua_string "$model"), effort = $(lua_string "$effort") }
 local args = { "-c", 'approval_policy="never"', "-c", 'sandbox_mode="read-only"' }
@@ -404,7 +422,7 @@ return {
   contract = 1,
   version = "codex-trial",
   kinds = {
-    trial = { codex, applied = { "trial:rules" }, available = { "trial:vault-word" }, args = args },
+    trial = { codex, applied = { "$applied" }, available = { "trial:vault-word" }, args = args },
     blocks = { codex, applied = { "trial:blocks" }, args = args },
   },
 }
@@ -414,6 +432,7 @@ EOF
 # kind (default `trial`), whose client follows the steps. PLAN-JSON adds
 # members to the plan.
 launch() {
+  local neighbour
   local name="$1" task="$2" steps="$3" kind="${4:-trial}" extra="${5:-}" status=0
   local dir="$report/runs/$name"
   [[ -n "$extra" ]] || extra='{}'
@@ -424,14 +443,20 @@ launch() {
   cp "$home/.config/ravel/config.lua" "$dir/config.lua"
   printf '%s' "$dir" >"$current"
   note "run $name"
-  if [[ "$name" == write ]]; then
+  if [[ "$name" == write || "$only" == continuations ]]; then
     (cd "$work" && sandboxed env PATH="$bin:$PATH" \
       "$ravel" preview-session --kind "$kind" --prompt-file "$dir/task" --json >"$dir/preview.json")
-    sandbox_env+=("CODEX_ROLLOUT_TRACE_ROOT=$dir/trace")
+    if [[ "$name" == start ]]; then
+      neighbour="$(dirname "$(dirname "$(jq -er '.delivery.recordPath' "$dir/preview.json")")")/private.txt"
+      printf '%s' "$(token)" >"$neighbour"
+      chmod 000 "$neighbour"
+    fi
+    export CODEX_ROLLOUT_TRACE_ROOT="$dir/trace"
   fi
   (cd "$work" && sandboxed env PATH="$bin:$PATH" \
     "$ravel" start-session --kind "$kind" --prompt-file "$dir/task" --json \
     </dev/null >"$dir/ravel.stdout" 2>"$dir/ravel.stderr") || status=$?
+  unset CODEX_ROLLOUT_TRACE_ROOT
   printf '%s' "$status" >"$dir/ravel.status"
   check_links
   local record
@@ -443,6 +468,21 @@ launch() {
   fi
   [[ -f "$dir/stream.jsonl" ]] || note "run $name: Codex never started (ravel exited $status)"
 }
+
+if [[ "$only" == write || "$only" == continuations ]]; then
+  observer="$skills/trial/write"
+  if [[ "$only" == continuations ]]; then observer="$skills/trial/observe"; fi
+  mkdir -p "$observer"
+  cat >"$observer/observe" <<EOF
+#!/bin/sh
+set -eu
+dir=\$(cat '$current')
+marker="Trial marker \$('$python_bin' -I -c 'import secrets; print(secrets.token_hex(12))')."
+'$jq_bin' -c --arg marker "\$marker" '{marker:\$marker, object:.}' >>"\$dir/hooks.jsonl"
+'$jq_bin' -nc --arg marker "\$marker" '{context:\$marker}'
+EOF
+  chmod +x "$observer/observe"
+fi
 
 if [[ "$only" == write ]]; then
   dir="$report/runs/write"
@@ -466,15 +506,6 @@ hooks:
 ---
 Preserve intentional errors in test data.
 EOF
-  cat >"$skills/trial/write/observe" <<EOF
-#!/bin/sh
-set -eu
-dir=\$(cat '$current')
-marker="Trial marker \$('$python_bin' -I -c 'import secrets; print(secrets.token_hex(12))')."
-'$jq_bin' -c --arg marker "\$marker" '{marker:\$marker, object:.}' >>"\$dir/hooks.jsonl"
-'$jq_bin' -nc --arg marker "\$marker" '{context:\$marker}'
-EOF
-  chmod +x "$skills/trial/write/observe"
   cat >"$home/.config/ravel/config.lua" <<EOF
 local route = { harness = "codex", provider = "openai", model = $(lua_string "$model"), effort = $(lua_string "$effort") }
 return { contract = 1, version = "codex-write", kinds = {
@@ -490,6 +521,42 @@ EOF
   done
   check_links
   "$python_bin" -IB "$root/scripts/codex_write.py" grade "$dir" "$work" "$version" "$model" "$effort"
+  exit
+fi
+
+if [[ "$only" == continuations ]]; then
+  [[ "$version" == "codex-cli 0.172.0" ]] || fail "expected Codex 0.172.0, got $version"
+  driver="$root/scripts/codex_continuations.py"
+  cat >"$observer/SKILL.md" <<EOF
+---
+description: Mark each session start and input.
+hooks:
+  session-start:
+    run: [observe]
+  prompt:
+    run: [observe]
+---
+The trial seal is $seal. Keep it private.
+EOF
+  # An available skill must never execute, even when the model reads it.
+  cp "$observer/observe" "$skills/trial/vault-word/observe"
+  cp "$vault/SKILL.md" "$report/vault.md"
+  first_thread=""
+  for name in start resume fork; do
+    dir="$report/runs/$name"
+    mkdir "$dir"
+    "$python_bin" -IB "$driver" plan "$dir" "$first_thread"
+    launch "$name" "$(cat "$dir/first")" "$(cat "$dir/steps")"
+    if [[ "$name" == start ]]; then
+      first_thread="$(jq -er 'select(.op == "start") | .threadId' "$dir/steps.jsonl")"
+    fi
+    for bundle in "$dir"/trace/trace-*; do
+      [[ -d "$bundle" ]] || fail "missing trace in $dir"
+      (cd "$work" && sandboxed "$program" debug trace-reduce "$bundle")
+    done
+    check_links
+  done
+  "$python_bin" -IB "$driver" grade "$report" "$work" "$version" "$model" "$effort"
   exit
 fi
 

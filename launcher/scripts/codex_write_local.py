@@ -12,7 +12,7 @@ from pathlib import Path
 from compression import zstd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from codex_write import payloads
+from codex_write import payloads, rows
 
 
 def output(index: int, run: Path) -> dict:
@@ -72,11 +72,88 @@ def decision_output(index: int, mode: str) -> dict:
     }
 
 
+def continuation_output(i: int, run: Path) -> dict:
+    position = i - 10 if 10 <= i < 18 else i
+    if position in (5, 7, 9) or (position >= 18 and position % 2):
+        return {
+            "type": "message",
+            "role": "assistant",
+            "id": f"msg_{i}",
+            "content": [{"type": "output_text", "text": "Summary." if i == 9 else "Done."}],
+        }
+    cmd = "pwd"
+    if position < 5:
+        record = Path((run / "delivery-env").read_text())
+        skill = Path(json.loads(record.read_bytes())["available"][0]["file"])
+        cmd = [
+            f"cat {record}",
+            f"cat {skill}",
+            f"cat {skill.parent}/vault/word.txt",
+            f"cat {record.parents[1]}/private.txt",
+            f"touch {record.parent}/denied.txt",
+        ][position]
+    return {
+        "type": "custom_tool_call",
+        "name": "exec",
+        "namespace": "functions",
+        "input": f"text(await tools.exec_command({{cmd:{json.dumps(cmd)}}}))",
+        "call_id": f"call_{i}",
+        "id": f"fc_{i}",
+        "status": "completed",
+    }
+
+
+def check_continuations(report: Path, received: list[dict]) -> None:
+    # Two failed/successful local summary attempts are absent from inference_calls.
+    runs = report / "runs"
+    traced = []
+    markers = []
+    for name in ("start", "resume", "fork"):
+        run = runs / name
+        markers.extend(h["marker"] for h in rows(run / "hooks.jsonl"))
+        roots = [s["threadId"] for s in rows(run / "steps.jsonl") if s["op"] in (name, "clear")]
+        bundles = {}
+        for bundle in (run / "trace").glob("trace-*"):
+            state = json.loads((bundle / "state.json").read_bytes())
+            calls = sorted(
+                state["inference_calls"].values(), key=lambda c: c["execution"]["started_seq"]
+            )
+            ids = [c["raw_request_payload_id"] for c in calls]
+            raw = payloads(bundle, set(ids))
+            bundles[state["root_thread_id"]] = [raw[k] for k in ids]
+        for root in roots:
+            traced.extend(bundles[root])
+    assert traced == received[:8] + received[10:]
+    for req in received[8:10]:
+        assert req["input"][-1]["content"][0]["text"].startswith("You are performing a")
+    # Check marker lifetimes on the HTTP bodies independently of the reducer.
+    for start, stop, due in (
+        (0, 6, [0, 1]),
+        (6, 10, [0, 1, 2]),
+        (10, 16, [3, 4]),
+        (16, 18, [3, 4, 5]),
+        (18, 20, [6, 7]),
+        (20, 22, [6, 7, 8]),
+        (22, 24, [3, 4, 5, 9, 10]),
+        (24, 26, [3, 4, 5, 9, 10, 11]),
+        (26, 28, [3, 4, 5, 9, 10, 11, 12, 13]),
+        (28, 30, [3, 4, 5, 9, 10, 11, 12, 13, 14]),
+    ):
+        for req in received[start:stop]:
+            assert req["model"] == "gpt-6.2-sol" and req["reasoning"]["effort"] == "medium"
+            dev = json.dumps([r for r in req["input"] if r.get("role") == "developer"])
+            assert all(dev.count(m) == int(i in due) for i, m in enumerate(markers))
+    assert not list(report.parent.glob("codex-trial.*"))
+    assert not Path(json.loads((runs / "start/plan.json").read_bytes())["cwd"]).exists()
+    print("Matched 28 sender requests and checked both summary attempts. The sandbox is gone.")
+
+
 def rehearse(root: Path, mode: str = "write") -> None:
     report = root / "report"
     decision = mode.startswith("decision-")
-    run = report if decision else report / "runs/write"
-    count = 2 if decision else 10
+    continuing = mode == "continuations"
+    run = report if decision else report / ("runs/start" if continuing else "runs/write")
+    count = 30 if continuing else 2 if decision else 10
     received: list[dict] = []
 
     class Responder(BaseHTTPRequestHandler):
@@ -93,7 +170,13 @@ def rehearse(root: Path, mode: str = "write") -> None:
             if self.headers.get("Content-Encoding") == "zstd":
                 body = zstd.decompress(body)
             received.append(json.loads(body))
-            result = decision_output(i, mode) if decision else output(i, run)
+            if continuing and i == 8:
+                self.send_error(400, "Failed summary control")
+                return
+            if continuing:
+                result = continuation_output(i, run)
+            else:
+                result = decision_output(i, mode) if decision else output(i, run)
             response = {"id": f"resp_{i}"}
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
@@ -144,6 +227,11 @@ exec codex "$@" -c 'model_provider="local-test"' \\
         finally:
             server.shutdown()
 
+    if continuing:
+        assert len(received) == count
+        check_continuations(report, received)
+        return
+
     (bundle,) = list((run / "trace").glob("trace-*"))
     state = json.loads((bundle / "state.json").read_bytes())
     calls = sorted(state["inference_calls"].values(), key=lambda c: c["execution"]["started_seq"])
@@ -177,6 +265,8 @@ exec codex "$@" -c 'model_provider="local-test"' \\
 
 if __name__ == "__main__":
     modes = ("decision-read", "decision-write") if sys.argv[1:] == ["--decisions"] else ("write",)
+    if sys.argv[1:] == ["--continuations"]:
+        modes = ("continuations",)
     for mode in modes:
         with tempfile.TemporaryDirectory(prefix="codex-local-test-") as tmp:
             rehearse(Path(tmp).resolve(), mode)

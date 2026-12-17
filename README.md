@@ -76,6 +76,11 @@ mise exec -C launcher -- task build
 
 [`CONTEXT-MAP.md`](CONTEXT-MAP.md) lists the glossary of each component.
 
+To add a harness or connect a model service, follow the
+[repository skill for harnesses and providers](.agents/skills/adding-ravel-harnesses/SKILL.md).
+It covers adapter changes, offline checks and the evidence to collect
+in an approved live trial.
+
 ## Licence
 
 Licensed under [Apache-2.0](LICENSE).

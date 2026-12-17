@@ -2259,6 +2259,96 @@ or traffic outside this recording. The app-server exited on its own.
 The temporary home, project and delivery record were gone after
 cleanup. The private report and trace stay outside the repository.
 
+## Direct Codex parent continuations
+
+On 18 December 2026 the [continuation trial](specs/skill-discovery.md#evidence-by-program)
+ran on macOS with Codex 0.172.0, a development build of Ravel and
+the app-server client. The client passed the launch options through
+to Codex. Each launch used a read-only sandbox with approval set to
+never. The delivery record and the skill snapshot were outside the
+project. Both skills declared observers. Only the applied observer
+ran, even after the parent read the available skill.
+
+### Account-free control
+
+A loopback responder supplied fixed actions using the built-in
+`gpt-6.2-sol` tool configuration at medium effort. No model ran.
+The responder rejected one summary request with HTTP 400 and
+answered the next. The failed turn produced no fresh session event.
+Neither summary counted as a prompt. The responder saw both summary
+attempts with the earlier context. Neither was an ordinary inference
+in the reduced trace. The other 28 HTTP bodies matched the sender
+records in order, including the results due on each request.
+
+The local summary kept the earlier human texts and replaced the
+earlier hook results. The offline controls damage the input sequence,
+fork mapping, agent identity, markers, summary completion, access
+results and permissions evidence. They include duplicate results,
+a missing result on a later request and an event on a failed summary.
+
+### Parent continuations on ChatGPT
+
+The owner approved three launches with private tracing. All three
+ran once in an isolated home with only the ChatGPT sign-in linked
+and no API keys. The launch arguments, selection and caller block
+matched each preview after accounting for its fresh delimiter.
+The app-server and all 28 ordinary requests named `gpt-6.3-astra`
+at medium effort. The trace also held one separate summary request.
+
+Each row below covers two human inputs. The first request at each
+stage contained the selection, a fresh session result and the
+first input with its prompt result. Each subsequent request kept
+the results still in history once, in order, through tools and
+the next turn.
+
+| Stage | Ordinary requests | What reached the sender |
+| --- | ---: | --- |
+| Startup | 8 | The prepared task, five command results and a second turn with a directory check |
+| After compaction | 8 | The two earlier human texts, the summary and fresh results. None of the three replaced markers returned in visible history |
+| Clear | 4 | A new thread with no earlier conversation. Two identical prompts received distinct results |
+| Resume | 4 | The original thread with its post-summary history and no clear events |
+| Fork | 4 | A distinct thread with the resumed history. Codex reported `fork` and the portable observer received `resume` |
+
+The ten human inputs each produced one prompt event. Neither a tool
+continuation nor the summary produced one. Each of the four traces
+began with a reference to a warmup. The input matched its recorded
+warmup context. The first ordinary request after compaction sent
+fresh input. The other 23 requests linked to the preceding response.
+
+The OpenAI summary request named the same model and carried the
+selection and all three earlier results. Its encrypted response
+item matched the item in the next request. The summary request
+exposed no effort. The content of the encrypted item is unknown.
+
+Before and after compaction the parent read the record, the catalogue's
+skill file and the resource with no assistance. Each command returned
+the exact file contents. The model reported the resource word twice.
+The adjacent private file denied reads through its file mode. The
+attempt to create a file beside the record failed both times. No
+file appeared. These checks establish the two specific denials.
+Other readable neighbours remain readable under this sandbox.
+
+The first grade stopped because the model returned plain output
+for the directory check after clear. It also masked the trial seal
+in the JavaScript output of both record reads. The corrected grader
+compares the underlying read with the fixture and the enclosing
+tool result with the sender. It accepts plain successful output
+and the two observed masks for the seal. All 54 checks passed on
+the saved evidence. No further account call ran.
+
+In a separate copy, removing one due marker from each ordinary
+request in turn failed the wire comparison and the history check
+for that turn. Other controls changed the fork source, portable
+mapping, skill identity, resume target, summary status or turn ID
+of a repeated prompt. Each failed the corresponding check.
+
+All 28 ordinary calls returned usage. Account reports showed Pro
+and 14 percent of the primary allowance used. Neither these figures
+nor the sender trace establishes per-request billing, service-side
+settings or traffic outside the recorded threads. The app-servers
+exited on their own. The temporary home, delivery and project were
+gone after cleanup. Raw evidence stays outside the repository.
+
 ## Direct Codex decision trial
 
 On 17 December 2026 two [evaluated previews](specs/skill-discovery.md#lua-harness-trials)

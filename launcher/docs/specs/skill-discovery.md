@@ -3381,6 +3381,36 @@ loopback responder and no account. It compares the recorded requests
 with the bodies that the responder receives. This check needs the
 pinned Codex. The ordinary `check` runs the fault tests without Codex.
 
+For the [parent continuation trial](../skill-discovery-design-evidence.md#direct-codex-parent-continuations),
+obtain approval for three ChatGPT launches with private tracing.
+Set `CODEX_TRIAL_ONLY=continuations` and `CODEX_TRIAL_TRACE=1`.
+Run `task harness:trial:codex` once. The first launch starts a
+thread, compacts it and opens another through clear. The second
+resumes the original thread. The third forks it after the resume.
+Check the native fork against the portable source `resume`.
+
+Use two turns at each stage. The two inputs after clear are identical.
+Check the preview and prepared prompt on each launch. Compare every
+ordinary outgoing request with its thread, the delivered instructions
+and the results still due in that history. A summary can retain human
+text after replacing the hook results. Clear must discard the old
+history. Use fresh markers and a second observer on the available skill
+to detect a hook that ran without being applied.
+
+At startup and after compaction, the parent uses shell commands
+to read the record, the available skill and its resource. Compare the
+paths and contents with the fixtures. Check a denied read beside the
+record directory and a denied write inside it. The neighbour has no
+file permissions. The Codex sandbox allows general reads and denies
+writes. This trial tests an existing denial. It cannot demonstrate
+that the sandbox restricts all reads to selected files.
+
+`task harness:trial:codex:continuations:local` uses a loopback
+responder and no account. It fails one summary before allowing
+the next. Compare the two requests at the responder and check that
+the failure added no session event. The ordinary `check` exercises
+the grader with damaged histories, events and command results.
+
 For the [decision trial](../skill-discovery-design-evidence.md#direct-codex-decision-trial),
 obtain approval for two ChatGPT decisions and private request tracing.
 Run `task harness:trial:codex` once with `CODEX_TRIAL_ONLY=decision-read`

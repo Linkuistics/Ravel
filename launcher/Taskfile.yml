@@ -418,6 +418,12 @@ tasks:
       - cargo build --locked --quiet -p ravel
       - python3 -IB scripts/codex_write_local.py
 
+  harness:trial:codex:continuations:local:
+    desc: Exercise Codex parent history and access through summary failure, compaction, clear, resume and fork without an account
+    cmds:
+      - cargo build --locked --quiet -p ravel
+      - python3 -IB scripts/codex_write_local.py --continuations
+
   harness:trial:codex:decision:local:
     desc: Rehearse both headless decisions with the pinned Codex and a loopback responder without an account
     cmds:

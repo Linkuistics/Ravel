@@ -306,6 +306,7 @@ def main():
                     and (m.get("params") or {}).get("threadId") == thread_id,
                     turn_timeout,
                 )
+                record["status"] = done["params"]["turn"].get("status")
                 record["turnId"] = ((done.get("params") or {}).get("turn") or {}).get("id")
             else:
                 raise StepFailed(f"unknown step {op}")
