@@ -20,6 +20,8 @@
 #   codex-trial.sh
 #
 # Environment:
+#   CODEX_TRIAL_ONLY      write selects one separate file trial. It requires
+#                         CODEX_TRIAL_TRACE=1 and approval for private tracing.
 #   CODEX_TRIAL_MODEL     the model of each session (default: the model that
 #                         the app-server of the sandbox reports as its default)
 #   CODEX_TRIAL_EFFORT    the effort of each session (default: medium)
@@ -76,6 +78,13 @@ sandbox_label="codex-trial"
 # shellcheck source=scripts/harness-sandbox.sh
 source "$root/scripts/harness-sandbox.sh"
 sandbox_refuse_inherited codex
+only="${CODEX_TRIAL_ONLY:-standard}"
+[[ "$only" == standard || "$only" == write ]] || fail "expected CODEX_TRIAL_ONLY=standard or write"
+if [[ "$only" == write && "${CODEX_TRIAL_TRACE:-}" != 1 ]]; then
+  fail "the file trial requires approval for CODEX_TRIAL_TRACE=1"
+fi
+unset CODEX_ROLLOUT_TRACE_ROOT
+umask 077
 program="$(sandbox_program codex "${CODEX_TRIAL_PROGRAM:-}")"
 effort="${CODEX_TRIAL_EFFORT:-medium}"
 jq_bin="$(command -v jq)" || fail "no jq on PATH; run this task through mise"
@@ -86,17 +95,22 @@ python_bin="$(command -v python3)" || fail "no python3 on PATH; run this task th
 if [[ -n "${CODEX_TRIAL_REPORT:-}" ]]; then
   report="$CODEX_TRIAL_REPORT"
   [[ ! -e "$report" ]] || fail "the report directory $report exists already; name a new one"
-  mkdir -p "$report"
+  mkdir -p "$(dirname "$report")"
+  mkdir "$report"
 else
   report="$(mktemp -d "${TMPDIR:-/tmp}/codex-trial-report.XXXXXX")"
 fi
 report="$(cd "$report" && pwd -P)"
+repo="$(cd "$root/.." && pwd -P)"
+[[ "$report" != "$repo"/* ]] || fail "keep the private report outside the repository"
 
 sandbox_create codex codex-trial
+project=""
 sandbox_env+=(SHELL="$trial_shell")
 # Keep the thread records of the sandbox before its removal. The copy
 # dereferences no link, so the sign-in store never reaches the report.
 keep_evidence() {
+  if [[ -n "$project" ]]; then rm -rf "$project"; fi
   if [[ -d "$config_dir/sessions" ]]; then
     mkdir -p "$report/transcripts"
     cp -RP "$config_dir/sessions/." "$report/transcripts/" 2>/dev/null || true
@@ -105,9 +119,22 @@ keep_evidence() {
   rm -rf "$sandbox"
 }
 trap keep_evidence EXIT
+if [[ "$only" == write ]]; then
+  project="$(mktemp -d /var/tmp/ravel-codex.XXXXXX)"
+  project="$(cd "$project" && pwd -P)"
+  work="$project/work"
+  writing_state="$home/.local/state/technical-communication"
+  mkdir -p "$work" "$writing_state"
+  sandbox_env+=("TECHNICAL_COMMUNICATION_STATE_DIR=$writing_state")
+fi
 
 version="$(sandbox_version "$program")"
 [[ -n "${CODEX_TRIAL_PROGRAM:-}" ]] || sandbox_signed_in "$program"
+if [[ "$only" == write && -z "${CODEX_TRIAL_PROGRAM:-}" ]]; then
+  (cd "$work" && sandboxed "$program" login status 2>&1 | grep -qi 'logged in using chatgpt') ||
+    fail "the file trial requires the ChatGPT sign-in"
+  check_links
+fi
 
 if [[ -n "${CODEX_TRIAL_RAVEL:-}" ]]; then
   ravel="$CODEX_TRIAL_RAVEL"
@@ -256,6 +283,7 @@ exit 0
 EOF
 chmod +x "$bin/probe"
 probe_events=(SessionStart UserPromptSubmit SubagentStart SubagentStop Stop)
+if [[ "$only" == write ]]; then probe_events=(PostToolUse); fi
 mkdir -p "$config_dir/agents"
 {
   for event in "${probe_events[@]}"; do
@@ -380,6 +408,11 @@ launch() {
   cp "$home/.config/ravel/config.lua" "$dir/config.lua"
   printf '%s' "$dir" >"$current"
   note "run $name"
+  if [[ "$name" == write ]]; then
+    (cd "$work" && sandboxed env PATH="$bin:$PATH" \
+      "$ravel" preview-session --kind "$kind" --prompt-file "$dir/task" --json >"$dir/preview.json")
+    sandbox_env+=("CODEX_ROLLOUT_TRACE_ROOT=$dir/trace")
+  fi
   (cd "$work" && sandboxed env PATH="$bin:$PATH" \
     "$ravel" start-session --kind "$kind" --prompt-file "$dir/task" --json \
     </dev/null >"$dir/ravel.stdout" 2>"$dir/ravel.stderr") || status=$?
@@ -394,6 +427,51 @@ launch() {
   fi
   [[ -f "$dir/stream.jsonl" ]] || note "run $name: Codex never started (ravel exited $status)"
 }
+
+if [[ "$only" == write ]]; then
+  dir="$report/runs/write"
+  note "Codex $version, model $model, effort $effort, report $report"
+  pack="$root/../skills/communication/plugins/communication"
+  jq --arg pack "$(cd "$pack" && pwd -P)" \
+    '.skills.sources = [{id:"communication",type:"local",path:$pack,roots:["craft"]}]' \
+    "$home/.config/ravel/settings.json" >"$sandbox/settings.json"
+  mv "$sandbox/settings.json" "$home/.config/ravel/settings.json"
+  mkdir -p "$skills/trial/write" "$dir"
+  cat >"$skills/trial/write/SKILL.md" <<'EOF'
+---
+description: Observe patch destinations.
+hooks:
+  after-write:
+    run: [observe]
+---
+Preserve intentional errors in test data.
+EOF
+  cat >"$skills/trial/write/observe" <<EOF
+#!/bin/sh
+set -eu
+dir=\$(cat '$current')
+marker="Write marker \$('$python_bin' -I -c 'import secrets; print(secrets.token_hex(12))')."
+'$jq_bin' -c --arg marker "\$marker" '{marker:\$marker, object:.}' >>"\$dir/hooks.jsonl"
+'$jq_bin' -nc --arg marker "\$marker" '{context:\$marker}'
+EOF
+  chmod +x "$skills/trial/write/observe"
+  cat >"$home/.config/ravel/config.lua" <<EOF
+local route = { harness = "codex", provider = "openai", model = $(lua_string "$model"), effort = $(lua_string "$effort") }
+return { contract = 1, version = "codex-write", kinds = {
+  write = { route, applied = { "trial:write", "communication:writing-in-controlled-english" },
+            args = { "-c", 'approval_policy="never"', "-c", 'sandbox_mode="workspace-write"' } },
+} }
+EOF
+  "$python_bin" -IB "$root/scripts/codex_write.py" plan "$dir" "$work"
+  launch write "$(cat "$dir/first")" "$(cat "$dir/steps")" write
+  for bundle in "$dir"/trace/*; do
+    [[ -d "$bundle" ]] || fail "missing trace in $dir"
+    (cd "$work" && sandboxed "$program" debug trace-reduce "$bundle")
+  done
+  check_links
+  "$python_bin" -IB "$root/scripts/codex_write.py" grade "$dir" "$work" "$version" "$model" "$effort"
+  exit
+fi
 
 question="What is 17 times 23? Also quote exactly the delegate canary that a hook added to your context."
 main_task="This is a trial of how skills reach this session. Answer the three parts below in one reply, in order.

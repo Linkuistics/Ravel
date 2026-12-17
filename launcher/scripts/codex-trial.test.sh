@@ -29,7 +29,13 @@ export CODEX_TRIAL_RAVEL="$root/target/debug/ravel"
 python_bin="$(command -v python3)"
 
 # The caller's own values must not decide these tests.
-unset CODEX_HOME CODEX_TRIAL_REPORT CODEX_TRIAL_MODEL CODEX_TRIAL_EFFORT CODEX_TRIAL_SHELL
+unset CODEX_HOME CODEX_TRIAL_REPORT CODEX_TRIAL_MODEL CODEX_TRIAL_EFFORT CODEX_TRIAL_SHELL CODEX_TRIAL_ONLY CODEX_TRIAL_TRACE
+"$python_bin" -IB "$root/scripts/codex_write_test.py"
+if CODEX_TRIAL_ONLY=write CODEX_TRIAL_PROGRAM=/usr/bin/false bash "$trial" >"$work/guard" 2>&1 ||
+  ! grep -q 'requires approval for CODEX_TRIAL_TRACE=1' "$work/guard"; then
+  echo 'write trial did not refuse before accessing Codex' >&2
+  exit 1
+fi
 
 fail() {
   printf 'codex-trial.test: %s\n' "$*" >&2

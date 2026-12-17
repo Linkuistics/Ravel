@@ -62,6 +62,7 @@ import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
 
 # The answers to the approval requests of the server: a refusal of each.
 REFUSALS = {
@@ -265,6 +266,8 @@ def main():
                 thread_id = result["thread"]["id"]
                 thread_settings = {"model": result.get("model"), "effort": result.get("reasoningEffort")}
             elif op == "turn":
+                if step.get("disableWriting"):
+                    (Path(os.environ["TECHNICAL_COMMUNICATION_STATE_DIR"]) / "off").touch()
                 text = step.get("text")
                 if text is None:
                     with open(os.path.join(run_dir, "prompt"), encoding="utf-8") as handle:

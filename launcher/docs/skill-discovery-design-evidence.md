@@ -2106,6 +2106,88 @@ check. Removing the auditor's marker or record path, or assigning
 the message to the inherited turn, failed only the delegate check.
 These controls test the grader. They add no service observations.
 
+## Direct Codex file trial
+
+### Local rehearsal
+
+On 17 December 2026 the [file trial](specs/skill-discovery.md#evidence-by-program)
+ran on macOS with Codex 0.172.0, the development build of Ravel and
+the shipped writing skill. A loopback responder supplied fixed tool
+calls and replies. The home held an empty sign-in file. The model name
+`gpt-6.2-sol` selected a built-in tool configuration. No model ran.
+
+The preview matched the launch after accounting for the fresh prompt
+delimiter and the hidden developer instructions. The first request
+held the prepared prompt and the instructions from the delivery record.
+All ten request bodies matched the sender's trace in order. Each named
+the same model at medium effort. The responder saw no extra model request.
+
+| Check | Observation |
+| --- | --- |
+| First patch | Codex added `enabled.md` and moved `old.md` to `moved.md` in one call. One native patch event matched one portable event with both absolute destinations in order. The checker reported one semicolon in each file. |
+| Switch | The next patch added `disabled.md` with the same sentence. Its event supplied only the new probe marker. All three destinations retained the sentence. |
+| History | Each patch ran inside a JavaScript call. The native result listed the changed files. The enclosing call returned the script output with `{}`. Each next request held that complete result and one copy of the joined context. Both survived the separate read and later turns. |
+| Failure | Codex could not update a missing file. It rejected a write to a sibling of the project. Neither attempt created a file or a write event. |
+| Cleanup | The temporary project and delivery record were gone after the run. |
+
+A separate loopback control supplied the patch calls directly.
+Codex sent the native success text, including the paths, as the tool
+result. The grader first missed the two failures because a direct
+failure records an error string. The grader now reads both forms.
+All twelve checks passed on the repeat and in the JavaScript rehearsal.
+
+The offline controls change destinations, call identities, findings,
+request settings and results. They also remove, delay or duplicate
+context and put it in an answer. The grader rejects these changes.
+
+This rehearsal leaves the model's behaviour, requests to ChatGPT,
+service settings, secondary traffic on that connection and billing
+unproved. It does not exercise compaction with a pending write.
+
+### ChatGPT subscription
+
+On 17 December 2026 the owner approved one launch with private tracing
+and one targeted retry if needed. The first launch passed all twelve
+checks. No retry ran. Codex 0.172.0 on macOS reported ChatGPT sign-in
+and the Pro plan. The disposable home linked only the sign-in store.
+The trial supplied no API key.
+
+The preview matched the launch. The first request carried the prepared
+prompt and the developer instructions from the delivery record. The
+app-server and all ten recorded requests named `gpt-6.3-astra` at
+medium effort. The trace showed one thread and no separate model call
+for a title, summary or child.
+
+| Turn | Requests | What Codex did |
+| --- | ---: | --- |
+| Checker on | 3 | One patch added `enabled.md` and moved `old.md` to `moved.md`. The model then read `enabled.md`. The checker found one semicolon in each destination. |
+| Checker off | 3 | The model added `disabled.md` and read it. The probe alone added context. All three files kept the test sentence. |
+| Missing file | 2 | The model tried to update `missing.md` once and reported the failure. |
+| Outside the project | 2 | Codex rejected the patch to the sibling path. The model reported the denial. Neither failed patch created a file or a write event. |
+
+Each successful patch produced one native patch event and one portable
+event. The call, turn, parent and working directory matched. The paths
+were the absolute destinations in patch order. The native result listed
+the changes. Codex ran each patch inside JavaScript and sent the complete
+result of that call, including `{}`, to the model.
+
+Each fresh marker appeared once in the outgoing input immediately
+after its patch. The last nine WebSocket requests each continued the
+preceding response. The reconstructed history kept the result and one
+copy of the joined context after the read and in later turns. Codex
+did not send the markers again in the incremental input.
+
+All ten calls returned usage data. The first Codex rate report showed
+12 percent of the primary allowance used and the others showed 13 percent.
+These account figures cannot attribute the change to this trial.
+The trace cannot establish billing, settings inside the service or
+traffic outside the recorded thread. Compaction with a pending write
+remains a separate trial.
+
+The app-server exited without intervention. The temporary home,
+project and delivery record were gone after cleanup. The private
+trace and report stay outside the repository.
+
 ## Subscription access through one harness
 
 Checked on 13 December 2026. A [harness](../CONTEXT.md) runs the session,

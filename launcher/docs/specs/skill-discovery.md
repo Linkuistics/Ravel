@@ -3293,7 +3293,7 @@ answer on success. If Claude Code reports a permission denial, the
 wrapper exits with status 77 and withholds the answer. The trial
 checks that Ravel refuses for that reason.
 
-`task harness:trial:codex` runs the trial of the Codex adapter. It launches
+`task harness:trial:codex` runs the trial of the Codex adapter. By default it launches
 the real `ravel start-session` four times in a sandbox home with the
 owner's sign-in. The first session takes the task, a compaction, a question,
 a clear and a question. The task asks for a delegate without a role and for
@@ -3347,6 +3347,27 @@ The sandbox sets `SHELL` to `/bin/sh`, and the trial checks that its login
 profile writes nothing. The task writes its report outside the repository
 and exits 1 when a check fails. `task harness:trial:codex:test` tests the
 task against a fake Codex in `task check`.
+
+For the [file trial](../skill-discovery-design-evidence.md#direct-codex-file-trial),
+set `CODEX_TRIAL_ONLY=write` and `CODEX_TRIAL_TRACE=1` together. Obtain the
+owner's approval for subscription use and private tracing first. This
+selects one launch with the ChatGPT sign-in. Keep the report outside
+the repository. The [Codex trace](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/rollout-trace/README.md)
+contains prompts, tool calls, results and model requests.
+
+The disposable project permits writes. One patch adds a file and moves
+another. The driver turns off the writing checker before the next patch.
+Each successful patch precedes a separate read. Later turns try to edit
+a missing file and to write outside the project.
+
+The trial compares the preview with the launch, the native events with
+the portable events and the tool results with the outgoing history. It uses the recording
+binary to reconstruct requests that continue a previous response.
+
+`task harness:trial:codex:write:local` rehearses these steps with a
+loopback responder and no account. It compares the recorded requests
+with the bodies that the responder receives. This check needs the
+pinned Codex. The ordinary `check` runs the fault tests without Codex.
 
 The OpenCode trial uses `task harness:trial:opencode`. Keep the
 trial workspace and settings separate. Use the harness's existing

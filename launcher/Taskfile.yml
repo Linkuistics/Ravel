@@ -412,6 +412,12 @@ tasks:
     cmds:
       - bash scripts/codex-trial.test.sh
 
+  harness:trial:codex:write:local:
+    desc: Rehearse the file trial with the pinned Codex and a loopback responder without an account
+    cmds:
+      - cargo build --locked --quiet -p ravel
+      - python3 -IB scripts/codex_write_local.py
+
   install:
     desc: Install and verify Ravel, the configuration examples and Rust notices under PREFIX (default ~/.local)
     silent: true
