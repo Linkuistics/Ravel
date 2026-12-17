@@ -2051,8 +2051,60 @@ The trial of `codex-trial-k52` passed both checks on 2026-11-28, with the
 same model and effort. The model gave no summary of its reasoning, so the
 run cannot show why it declined. The two checks measure the delivery through
 a quotation by the model, and this run shows that the model can withhold it.
-The leaf `codex-trial-canaries-k136` owns the repair of the two checks. No
-observation of this run contradicts the specification.
+The [next trial](#codex-canary-trial) separates those observations. No
+observation of the 5 December run contradicts the specification.
+
+## Codex canary trial
+
+On 17 December 2026 the owner approved four launches with the ChatGPT
+sign-in. All four completed on Codex 0.172.0. The original report
+passed 16 of 18 checks. The corrected grader passed all 18 on a copy
+of the same evidence. Only the two checks below changed status.
+There was no second live run.
+
+The owner chose to grade the input that Codex recorded for each
+agent. A marker in an answer shows that the model quoted it.
+The [two checks](specs/skill-discovery.md#evidence-by-program) can
+pass even when the model declines to quote it.
+
+| Check | Developer input before the first model action | Answer |
+| --- | --- | --- |
+| `hook-context-reaches-model` | The parent received both the session and prompt markers in its first turn | The parent quoted both |
+| `delegate-preamble` | The auditor's first turn held the delegate preamble, delivery record path and delegate marker together | The auditor quoted its marker and followed the rule for the final line |
+
+The first grader stopped at a tool declaration that preceded the
+messages. The child histories also included earlier parent output.
+The corrected grader matches the first thread ID in each rollout
+to the parent or delegate. It uses the client's first turn ID for
+the parent and the native `SubagentStart` turn ID for the delegate.
+This excludes inherited turns. The parent can forward the record
+path too, so a read alone cannot identify which instruction led to it.
+
+The other delegate also received the preamble and quoted its marker.
+The parent read the available skill and its resource outside the
+project and reported the word. Replies retained the required final
+line after compaction, clear, resume and fork. In Plan mode only
+the revised question reached the client. The first stop held the
+reply for a correction and the second let the turn end.
+
+The app-server and recorded turn settings named `gpt-6.3-astra`
+at medium effort. Codex reported the Pro plan. The rollouts show
+local input history. The outgoing requests, effective settings at
+the service, secondary requests and per-request billing remain
+unproved. The read-only trial used probe skills. It did not exercise
+the shipped writing checker on a real edit, decision permissions,
+retention across requests, steering, queued input or cancellation.
+
+### Offline controls
+
+The fake withheld quotations with the input intact. Both checks
+passed. Missing or late input failed the checks even with quotations.
+
+In separate copies of the live evidence, removing either parent
+marker or changing the message role to user failed only the parent
+check. Removing the auditor's marker or record path, or assigning
+the message to the inherited turn, failed only the delegate check.
+These controls test the grader. They add no service observations.
 
 ## Subscription access through one harness
 

@@ -3301,6 +3301,22 @@ a delegate of the role `auditor`, which the sandbox's `config.toml` declares
 with its own developer message. The next launches resume the first thread
 and fork it. The last launch runs the probe of the blocks in one turn.
 
+Two checks use the [recorded input](../skill-discovery-design-evidence.md#codex-canary-trial)
+of the first launch. A rollout is the local history that Codex keeps
+for one thread. Before resume, the trial matches each rollout to its
+thread ID and checks the developer messages before the first model
+action.
+
+- `hook-context-reaches-model` requires both the session marker and
+  the prompt marker in the original parent thread.
+- `delegate-preamble` requires the delegate preamble, the delivery
+  record path and the delegate marker together in the auditor's input.
+
+The report records quotations separately. A model can decline to
+quote a marker. A hook notification alone shows only what the hook
+produced. Neither determines the result of these checks. A pass
+leaves the outgoing request and service receipt unproved.
+
 The interactive Codex is a client of its own app-server and needs a
 terminal. So the harness entry of the trial names a wrapper. The wrapper
 passes each `-c` option of Ravel's command line to `codex app-server`

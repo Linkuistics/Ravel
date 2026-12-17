@@ -171,7 +171,8 @@ this order, and each increment leaves the product working.
     `claude-input-timing-k251` checks steering and queuing.
     `claude-child-settlement-k252` checks late and cancelled children,
     interruption and the combined result. `codex-trial-canaries-k136`
-    covers the other direct route. Before packaging,
+    checks the direct Codex rollouts. The remaining direct Codex
+    trials below complete the shared contract. Before packaging,
     `claude-settlement-verification-k253` verifies the adapter
     repairs and the remaining input and child cases in the
     [direct verdict](../launcher/docs/skill-discovery-design-evidence.md#direct-claude-code-verdict).
@@ -312,6 +313,33 @@ The repeat used that extra launch. The child settlement trial used the
 last original launch on 17 December. No approved launches remain.
 Count each launch against that shared limit and update
 the remainder here. Obtain fresh approval before exceeding it.
+
+### Direct Codex trial conditions
+
+Together the direct Codex trials must demonstrate the whole writing
+skill, all seven events and both blocks. Apply `harness-contract-k221`,
+the cases in `harness-contract-k232` and the
+[Lua trial table](../launcher/docs/specs/skill-discovery.md#lua-harness-trials).
+
+Reuse applicable observations. Compare launch and preview. Match each
+request to its agent and stage. Separate local input, sender evidence,
+model behaviour, effective model and effort, service and account usage.
+Check secondary requests. Record unobserved facts as unproved.
+
+Use opt-in launcher tasks with isolated homes and no API keys. Ask
+before spending subscription usage or tracing private requests.
+The one four-launch approval in `codex-trial-canaries-k136` covers
+only that trial. Keep raw evidence private outside the repository.
+
+Pair each check with a failing offline control in the launcher's
+`check`. Record versions and redacted outcomes in the launcher's
+skill discovery evidence. Repair Ravel failures and repeat affected
+checks with approval. Every remaining failure needs an established
+external cause. Keep gaps live even then and bring them to the owner
+before changing any standard.
+
+The file, decision, history and turn trials precede the child trial.
+The child trial records the combined verdict before packaging.
 
 ## Out of scope
 

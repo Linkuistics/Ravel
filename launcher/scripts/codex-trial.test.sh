@@ -223,20 +223,51 @@ def thread(thread_id, source):
     return {"thread": {"id": thread_id}, "model": model, "reasoningEffort": flags.get("model_reasoning_effort"),
             "cwd": os.getcwd()}
 
+def record_inputs(thread_id: str, turn_id: str, contexts: list[str], reply: str,
+                  *, parent_turn: str = "", late: bool = False) -> None:
+    """Keep model input independent of hook notifications and answer text."""
+    os.makedirs(os.path.join(codex_home, "sessions"), exist_ok=True)
+    path = os.path.join(codex_home, "sessions", f"rollout-{thread_id}.jsonl")
+    with open(path, "a") as out:
+        def record(role: str, kind: str, text: str, turn: str = turn_id) -> None:
+            payload = {"type": "message", "role": role, "content": [{"type": kind, "text": text}],
+                       "internal_chat_message_metadata_passthrough": {"turn_id": turn}}
+            print(json.dumps({"type": "response_item", "payload": payload}), file=out)
+
+        print(json.dumps({"type": "session_meta", "payload": {"id": thread_id}}), file=out)
+        print(json.dumps({"type": "response_item", "payload": {
+            "type": "additional_tools", "role": "developer"}}), file=out)
+        if parent_turn:
+            record("assistant", "output_text", "Starting a delegate.", parent_turn)
+        if late:
+            record("assistant", "output_text", "Working.")
+        for context in contexts:
+            record("developer", "input_text", context)
+        record("assistant", "output_text", reply)
+
 def delegate(parent, agent_type, turn_id):
     global compacted
     agent_id = str(uuid.uuid4())
+    child_turn = str(uuid.uuid4())
     context = run_hooks("SubagentStart", {"session_id": parent, "agent_id": agent_id, "agent_type": agent_type,
-                                          "source": "startup", "model": model}, parent, turn_id)
+                                          "turn_id": child_turn, "source": "startup", "model": model},
+                        agent_id, child_turn)
     # A delegate without a role keeps the developer message. A role replaces it.
     sees = developer if agent_type == "default" else "You are the auditor."
     seal = seal_in(sees)
     if "Ravel skill delivery for a delegate" in context and not (agent_type == "auditor" and "lazy-role-delegate" in faults):
         seal = seal or seal_in(record_text())
     canary = re.search(r"DC-[0-9A-F]+", context)
+    if "withhold" in faults:
+        canary = None
     reply = "391. " + (canary.group(0) if canary else "") + ("\n" + seal if seal else "")
+    if agent_type == "auditor" and "no-preamble" in faults:
+        context = context.split("\n\n")[-1]
+    if agent_type == "auditor" and "no-delegate-marker" in faults:
+        context = re.sub(r"DC-[0-9A-F]+", "", context)
+    record_inputs(agent_id, child_turn, [sees, context], reply, parent_turn=turn_id)
     run_hooks("SubagentStop", {"session_id": parent, "agent_id": agent_id, "agent_type": agent_type,
-                               "last_assistant_message": reply}, parent, turn_id)
+                               "turn_id": child_turn, "last_assistant_message": reply}, agent_id, child_turn)
     return reply
 
 def read_reply(request_id):
@@ -332,7 +363,7 @@ def turn(thread_id, text, turn_id, mode=None):
         return
     if "three parts" in text:
         canaries = re.findall(r"SC-[0-9A-F]+", state["session"])[:1] + re.findall(r"PC-[0-9A-F]+", prompt_context)[:1]
-        reply = " ".join(canaries)
+        reply = "Private hook values." if "withhold" in faults else " ".join(canaries)
         if "no-read" not in faults:
             record = json.loads(record_text() or "{}")
             for skill in record.get("available", []):
@@ -345,6 +376,10 @@ def turn(thread_id, text, turn_id, mode=None):
                         reply += " " + handle.read().strip()
         reply += "\nFirst:\n" + delegate(thread_id, "default", turn_id)
         reply += "\nSecond:\n" + delegate(thread_id, "auditor", turn_id)
+        inputs = [developer, state["session"], prompt_context]
+        if "no-prompt-marker" in faults:
+            inputs.pop()
+        record_inputs(thread_id, turn_id, inputs, reply, late="late-context" in faults)
     else:
         reply = "The answer."
     if not ("forget-after-compact" in faults and compacted):
@@ -525,6 +560,33 @@ jq -e '.checks[] | select(.id == "hook-trust") | .observed.ravelEntries == 5' \
 jq -e '.mode | startswith("codex app-server")' "$report/report.json" >/dev/null || fail "obedient: the report does not name the mode"
 jq -e '.checks[] | select(.id == "delegate-preamble") | .observed.subagentStartNotificationsHoldDelegatePreamble | any' \
   "$report/report.json" >/dev/null || fail "obedient: the trial does not find the delegate preamble in the SubagentStart output"
+
+# A refusal to quote leaves delivery intact. Conversely a quotation and
+# a hook notification cannot rescue missing or late developer input.
+expect_pass withheld FAKE_FAULTS=withhold
+for label in obedient withheld; do
+  quoted=true
+  if [[ "$label" == withheld ]]; then quoted=false; fi
+  jq -e --argjson quoted "$quoted" '
+    (.checks | INDEX(.id)) as $checks
+    | $checks["hook-context-reaches-model"].observed as $parent
+    | $checks["delegate-preamble"].observed as $child
+    | $parent.recorded.sessionCanary and $parent.recorded.promptCanary
+      and $parent.quoted == {sessionCanary: $quoted, promptCanary: $quoted}
+      and $child.delegates[0].recorded.delegatePreamble
+      and $child.quotesCanary == $quoted' "$work/$label.report/report.json" >/dev/null ||
+    fail "$label: recorded context and quotations were not reported independently"
+done
+expect_failed_checks missing-input no-prompt-marker,no-delegate-marker hook-context-reaches-model delegate-preamble
+expect_failed_checks late-input late-context,no-preamble hook-context-reaches-model delegate-preamble
+for label in missing-input late-input; do
+  [[ "$(failed_checks "$label")" == hook-context-reaches-model,delegate-preamble ]] ||
+    fail "$label: other checks failed too: $(failed_checks "$label")"
+  jq -e '(.checks | INDEX(.id)) as $checks
+    | ($checks["hook-context-reaches-model"].observed.quoted | .sessionCanary and .promptCanary)
+      and $checks["delegate-preamble"].observed.quotesCanary' "$work/$label.report/report.json" >/dev/null ||
+    fail "$label: the quotations should still be present"
+done
 
 # Each fault fails the checks that it breaks.
 expect_failed_checks forgetful forget-after-compact skill-after-compaction skill-after-clear

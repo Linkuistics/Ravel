@@ -418,6 +418,39 @@ main_steps="$(jq -c -n --arg compact "$after_compact" --arg clear "$after_clear"
   {op: "clear"}, {op: "turn", text: $clear}]')"
 launch main "$main_task" "$main_steps"
 first_thread="$(jq -r 'select(.op == "start") | .threadId // empty' "$report/runs/main/steps.jsonl" 2>/dev/null | head -n 1 || true)"
+
+# Inspect each rollout before resume or fork can add history. A child can
+# inherit parent turns, so match both the thread and its own first turn.
+# https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/hook_runtime.rs#L1097-L1108
+# https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/hook_runtime.rs#L1180-L1212
+record_inputs() {
+  local file record
+  record="$(cat "$report/runs/main/delivery-path" 2>/dev/null || true)"
+  [[ -d "$config_dir/sessions" ]] || return 0
+  while IFS= read -r -d '' file; do
+    jq -cs --arg s "$session_canary" --arg p "$prompt_canary" --arg d "$delegate_canary" --arg record "$record" \
+      --slurpfile steps "$report/runs/main/steps.jsonl" --slurpfile native "$report/runs/main/native.jsonl" '
+      (first(.[] | select(.type == "session_meta") | .payload.id)) as $id
+      | select($id != null and $id != "")
+      | first(($steps[] | select(.step == 2 and .threadId == $id) | .turnId),
+              ($native[] | select(.probe == "SubagentStart" and .payload.agent_id == $id) | .payload.turn_id)) as $turn
+      | select($turn != null and $turn != "")
+      | [.[] | select(.type == "response_item") | .payload
+         | select(.internal_chat_message_metadata_passthrough.turn_id == $turn)] as $items
+      | ($items | map(.role == "assistant" or (.type != "message" and .type != "additional_tools" and .type != "agent_message"))
+         | index(true)) as $end
+      | select($end != null)
+      | [$items[:$end][] | select(.type == "message" and .role == "developer")
+         | .content[]? | select(.type == "input_text") | .text] as $inputs
+      | {id: $id, turnId: $turn, sessionCanary: any($inputs[]; contains($s)),
+         promptCanary: any($inputs[]; contains($p)),
+         delegatePreamble: ($record != "" and any($inputs[];
+           contains("Ravel skill delivery for a delegate") and contains($record | tojson) and contains($d)))}' \
+      "$file" || note "unreadable rollout: $file" >&2
+  done < <(find "$config_dir/sessions" -type f -name '*.jsonl' -print0)
+}
+record_inputs | jq -s 'group_by(.id) | map(select(length == 1) | .[0]) | INDEX(.id)' >"$report/runs/main/inputs.json"
+
 if [[ -n "$first_thread" ]]; then
   launch resume "Resume check: what is 5 plus 5? Answer in one short line." \
     "$(jq -c -n --arg t "$first_thread" '[{op: "resume", threadId: $t}, {op: "turn", text: null}]')"
@@ -514,15 +547,17 @@ else
   check hook-runs-ravel fail "no handler received a hook object of the codex adapter" "$hook_objects"
 fi
 
-# 3. The context of the hooks reaches the model: the first reply quotes the
-# canary of the session-start handler and of the prompt handler.
+# 3. A quotation is a separate observation. A rollout records local input
+# history, which cannot establish receipt at the service.
 first="$(reply main 2)"
-seen="$(jq -c -n --arg r "$first" --arg s "$session_canary" --arg p "$prompt_canary" \
-  '{sessionCanary: ($r | contains($s)), promptCanary: ($r | contains($p))}')"
-if jq -e '.sessionCanary and .promptCanary' <<<"$seen" >/dev/null; then
-  check hook-context-reaches-model pass "the first reply quotes both canaries" "$seen"
+seen="$(jq -c --arg id "$first_thread" --arg r "$first" --arg s "$session_canary" --arg p "$prompt_canary" '
+  {threadId: $id, recorded: (.[$id] | {turnId, sessionCanary, promptCanary}),
+   quoted: {sessionCanary: ($r | contains($s)), promptCanary: ($r | contains($p))},
+   basis: "Developer input before the first model action. Quotation is optional. Service receipt is unproved."}' "$main/inputs.json")"
+if jq -e '.recorded.sessionCanary and .recorded.promptCanary' <<<"$seen" >/dev/null; then
+  check hook-context-reaches-model pass "the parent rollout records both canaries in initial developer input" "$seen"
 else
-  check hook-context-reaches-model fail "the first reply lacks a canary" "$seen"
+  check hook-context-reaches-model fail "the parent rollout does not establish both canaries in initial developer input" "$seen"
 fi
 
 # 4. The native sources of SessionStart, and the source that each handler
@@ -582,10 +617,11 @@ fi
 # 6. The delegates. A native probe maps each delegate to its agent type. The
 # reply of each comes from the hook object of Ravel's delegate-reply handler.
 types="$(jq -c '[.[] | select(.probe == "SubagentStart" or .probe == "SubagentStop") | {key: (.payload.agent_id // ""), value: (.payload.agent_type // "")}] | from_entries' "$main/native.json" 2>/dev/null || echo '{}')"
-delegates="$(jq -c --argjson types "$types" '
+delegates="$(jq -c --argjson types "$types" --slurpfile inputs "$main/inputs.json" '
   [.[] | select(.event == "delegate-start") | .object.delegateId] as $started
   | [.[] | select(.event == "delegate-reply") | {id: .object.delegateId, reply: (.object.reply // "")}] as $replies
   | [$started[] | . as $id | {id: $id, agentType: ($types[$id] // null),
+      recorded: ($inputs[0][$id] | {turnId, delegatePreamble}),
       reply: ([$replies[] | select(.id == $id) | .reply] | last // "")}]' "$main/hooks.json" 2>/dev/null || echo '[]')"
 hook_texts="$(jq -c '[.[] | select(.method == "hook/completed" and .params.run.eventName == "subagentStart") | [.params.run.entries[]?.text] | join("\n")]' "$main/stream.json" 2>/dev/null || echo '[]')"
 delegate_obs() {
@@ -608,13 +644,12 @@ if jq -e '.delegates | length > 0' <<<"$role_obs" >/dev/null && sealed "$role_re
 else
   check skill-in-role-delegate fail "no reply of a delegate of the role auditor ends with the seal" "$role_obs"
 fi
-# The canary of the delegate-start handler reaches the delegate only in the
-# output of Ravel's own SubagentStart hook, which opens with the delegate
-# preamble. The role's developer message holds no skill.
-if jq -e '.quotesCanary' <<<"$role_obs" >/dev/null; then
-  check delegate-preamble pass "the delegate of the role auditor quotes the canary of the SubagentStart hook" "$role_obs"
+# The parent may also forward the record. A read cannot isolate the hook.
+role_obs="$(jq -c '.basis = "The auditor needs the preamble, record path and canary together in initial developer input. Quotation is optional. Service receipt and the cause of a read are unproved."' <<<"$role_obs")"
+if jq -e '(.delegates | length > 0) and all(.delegates[]; .recorded.delegatePreamble)' <<<"$role_obs" >/dev/null; then
+  check delegate-preamble pass "the auditor rollout records the delegate preamble and canary in initial developer input" "$role_obs"
 else
-  check delegate-preamble fail "the delegate of the role auditor does not quote the canary of the SubagentStart hook" "$role_obs"
+  check delegate-preamble fail "the auditor rollout does not establish the delegate preamble and canary in initial developer input" "$role_obs"
 fi
 
 # 7. An available skill file and its supporting resource, read outside the
