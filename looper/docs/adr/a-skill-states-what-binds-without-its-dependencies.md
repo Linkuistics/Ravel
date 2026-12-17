@@ -7,10 +7,11 @@ ship other kind skills. The methodology also cites craft skills, which other
 plugins ship. A citation names its skill bare, as the
 [external pack contract](../specs/external-pack-contract.md) requires.
 
-Grove's formula carries core and the five domain packs. Other formulae carry
-the personal pack and the third-party craft skills. The formulae that a user
-installs decide the sources that a session receives, and explicit Ravel
-settings can replace them. Any craft skill can be absent from a session.
+[Ravel's formula](../../../docs/adr/the-programs-and-skills-ship-together.md)
+carries core and the other product packs. Other formulae carry the personal
+pack and third-party craft skills. The installed formulae supply the
+default sources. The owner's settings and selection determine which skills
+reach a session. Any craft skill can be absent from a session.
 Every citation of one must therefore stay meaningful when its target skill is
 absent.
 

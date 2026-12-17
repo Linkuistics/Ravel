@@ -1,7 +1,8 @@
 # Finish promotes after the Grove release
 
-A cutover operation that needs the published compatible Grove runs inside the
-driver-created finish session. Finish runs it after Grove's minor release and
+The transition from Ravel 1.1 to 2.0 requires a separately published
+compatible Grove. Its cutover runs inside the driver-created finish
+session. Finish runs it after Grove's minor release and
 installed verification, and before its final signal. The operation is prepared
 and rehearsed in ordinary leaves before finish. Finish's one confirmation
 covers it as part of the concrete whole sequence. An incomplete operation is an
@@ -49,7 +50,7 @@ incomplete. A switch in an ordinary leaf before finish would deactivate native
 skills too early. Every later session of the old driver still loads them,
 including finish itself.
 
-Reopen this decision if Grove's release leaves finish. Reopen the first case
-if a compatible Grove that accepts both majors is public before the dependency
-cut. Reopen the second case if the driver that runs finish can deliver skill
-directories. Then that case needs no finish extension.
+This ordering applies only to the 2.0 promotion and the associated switch.
+The [combined Ravel package](../../../docs/adr/the-programs-and-skills-ship-together.md)
+has no separate Grove release to promote after. Its publication needs
+no extension to finish.

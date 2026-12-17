@@ -14,10 +14,15 @@ the Ravel repository, beside the launcher. The second brings Grove into
 `looper/` and DesignSkills into `skills/design/`, and `packs/` becomes
 `skills/`.
 
+Ship the three programs and every product skill together in Ravel 2.1.0.
+Then finish the evaluation of the experimental decomposition method here
+so the owner can retire both local Grove directories.
+
 ## Done when
 
 The running logs of `plan-k1`, `review-method-k29`,
-`antigravity-switch-k165` and `harness-contract-k221` record the owner's decisions.
+`antigravity-switch-k165`, `harness-contract-k221` and `pack-shipping-k12`
+record the owner's decisions.
 
 - **Lua configuration.** Ravel embeds a pinned standard Lua as its primary
   configuration language, and it needs no separate Lua installation.
@@ -101,8 +106,19 @@ The running logs of `plan-k1`, `review-method-k29`,
 - **Tests.** The acceptance tests run at the four agreed seams below. The
   real trials show the required behaviour on the supported routes. Reports
   of those trials stay separate from simulated tests.
-- **Releases.** Each Ravel release that this work causes ships with migration
-  notes for installed users. Grove v22.15.0 is the last Grove release.
+- **Release.** Unversioned `ravel` 2.1.0 installs `ravel`, `grove`,
+  `grove-llm`, the policy examples and all seven sources from one release.
+  It keeps Rhai 2.0 behaviour. Leave `ravel@2` at 2.0.0. Grove 22.15.0 is
+  final. Keep its disabled formula with a reason and a route to Ravel.
+  Ship tested migration and recovery instructions. Switch the links once,
+  without duplicate skills. Verify Ravel before uninstalling Grove.
+  Every release this work causes carries migration notes for installed users.
+- **Issue 9.** Ship `design:decomposition-design` as experimental. After
+  2.1.0, complete the paused human review, report under the frozen protocol
+  and revise the guidance using the corpus review rules. Review the report
+  and revision once each. Keep only the evidence and history the work
+  requires. Verify independence from both local Grove directories and
+  settle their retirement with the owner. This grove owns that work.
 - **Documentation.** The book, specs, decision records, examples, packaging and
   third-party notices match the delivered contract. A record states how the
   outcome relates to #4, #5 and #7.
@@ -145,18 +161,27 @@ this order, and each increment leaves the product working.
    `opencode-trial-k229` records the owner's approvals, the results and
    the choice of three adapters. Keep the trial-only first delegate
    wait and Claude effort setting explicit in descriptions of the results.
-10. **Pack shipping** (`pack-shipping`). The owner decides how Ravel ships
-    Grove's programs and every skill, and the releases. The owner's direction
-    is one Ravel package that ships every component.
+10. **Pack shipping** (`pack-shipping-k12`). The owner chose one combined
+    release, a single switch of the installed sources and completion of
+    issue 9 here after release.
 11. **Real trials.** `claude-code-events-k230` and
     `codex-trial-canaries-k136` fill gaps in the earlier evidence.
     The book and release use these direct trials and the separate
     OpenCode results. Per-request billing on ChatGPT and Claude remains
     unproved. Mini 2.5.1 covers resume and in-place clear only in the
     offline tests.
-12. **Book and release** (`book`, `release`). The book follows its editorial
-    pipeline. Then `configure-grove-rewrite` brings the launch configuration
-    skill up to date. The release ships migration notes.
+12. **Package and rehearse.** `combined-package-k240` builds the combined
+    archives and formula. `package-upgrade-k241` exercises the upgrade and
+    recovery in isolation. These siblings supply working paths and tested
+    instructions for the book and release.
+13. **Book and release.** `book-k13` follows its editorial pipeline. Then
+    `configure-grove-rewrite-k180` brings the launch configuration skill
+    up to date. Complete its review before `release-k14` publishes 2.1.0
+    with the migration notes. Recheck the final package.
+14. **Decomposition evaluation** (`decomposition-evaluation-k242`).
+    Continue the review at the saved pause, report, revise and settle
+    retirement. These sessions alone share the private evidence and
+    the rules for the blind review.
 
 A node holds an increment whose leaves share a subgoal, a joint completion
 condition and context that the other leaves do not need. The research pair,
@@ -179,7 +204,9 @@ confirmation.
   reviewer draws on `launcher/docs/documentation-lessons.md` and
   Linkuistics/Ravel#8. The reader's instructions are in
   `skills/communication/plugins/communication/skills/grove-clarity-review/reader.md`.
-- This work reworks four decision records:
+- The [product release decision](../docs/adr/the-programs-and-skills-ship-together.md)
+  states which programs and sources ship together and why.
+- The launcher changes rework these decision records:
   - `the-configuration-script-uses-lua`, which was
     `configuration-script-uses-rhai`
   - `the-configuration-script-selects-skills`, which was
@@ -202,8 +229,9 @@ confirmation.
 - Product terms in play: **Launcher** and **Looper**.
 - Related issues: Linkuistics/Ravel#7 holds the language review of Grove's
   core and DesignSkills, which the corpus review now covers.
-  Linkuistics/Ravel#9 continues the closed Grove workstream, and
-  Linkuistics/Ravel#10 holds the later unification. Linkuistics/Ravel#24 holds
+  This grove finishes [issue 9](https://github.com/Linkuistics/Ravel/issues/9)
+  after release. Linkuistics/Ravel#10 holds the later unification.
+  Linkuistics/Ravel#24 holds
   the whole merge, and Linkuistics/Ravel#21 separated the skill repositories.
   Both came from Grove, as grove#28 and grove#25. Linkuistics/Ravel#34 holds a
   later classification of the skill folders by an ontology of software
@@ -239,14 +267,23 @@ Three existing checks continue. They are the engine unit tests, the checks of
 each merged component, and a release smoke without a separate Lua
 installation.
 
+**Installed package.** The owner agreed in `pack-shipping-k12` to extend
+the release checks through real Homebrew in a private prefix. Exercise
+a fresh install, Ravel alone and Ravel with Grove, including recovery
+from an interrupted switch. A private home by itself still sees the
+shared links. At the command line use the installed programs, disposable
+homes and fake harnesses. Check all seven sources, policy imports, Rhai,
+Lua, single hook delivery and survival of unrelated sources. Keep the
+real harness evidence separate.
+
 ## Out of scope
 
 - The removal of Rhai. A later major removes it, together with the
   unification of Linkuistics/Ravel#10.
 - The unification of the launcher and Grove into one `ravel` program, with
   `.ravel` task trees, in Linkuistics/Ravel#10.
-- The remaining work of the closed Grove workstream, after its first task. Its
-  own grove continues it from Linkuistics/Ravel#9.
+- A second pass of the decomposition trials. Report unmet criteria as
+  unmet. The revision can ship in a later update.
 - Skill coordination through grammars, in the manner of UniversalGrammar. The
   owner named it as a later step on 2026-11-29. On 2026-12-09 the owner noted
   that the order and the content rules of a decision request match the
@@ -286,7 +323,7 @@ installation.
 - **Open workstreams.** No merge goes into or from a repository with an open
   workstream until that workstream finishes. Today that covers
   Ravel-Strategies. The Grove workstream closed on 2026-11-29, and
-  Linkuistics/Ravel#9 continues it in Ravel.
+  this grove now owns its remaining work under Linkuistics/Ravel#9.
 - **Product layout.** Ravel names the product, and no component has privilege
   over the others. The launcher lives in `launcher/`, and Grove's programs in
   `looper/`. `skills/` holds every skill, with one folder for each skill
@@ -312,14 +349,20 @@ installation.
 - **The Grove and DesignSkills archives.** Grove and DesignSkills are
   archived, and each README points to its place in Ravel. Grove's 16 open
   issues moved to Linkuistics/Ravel as #11 to #26, and the old links
-  redirect. The local Grove checkout stays, because it holds the closed
-  workstream's evidence.
+  redirect. Keep the main Grove checkout and its dependent review workspace
+  as private inputs through review and reporting. Removing the Homebrew
+  installation is a separate operation.
 - **The Grove freeze.** Grove's repository takes no commit after the
   snapshot. A Grove fix before Ravel ships Grove needs the owner's approval
   for a brief unarchive, and the fix also goes into `looper/`.
-- **The blind review of issue 9.** Linkuistics/Ravel#9 forbids anyone to show
-  the owner trial results before the blind review ends. No leaf here reads
-  `review/sealed/`, `runs/` or the burden record of the trial evidence.
+- **The blind review of issue 9.** Never reveal trial identities, results,
+  scores or verdicts before the owner has committed every blind judgement.
+  Outside `decomposition-evaluation-k242`, leave the private trial material
+  alone. Inside it, the operator has only the frozen procedure and
+  pass/fail checks. Do not inspect packages, `review/sealed/`, `runs/`
+  or the burden record before the protocol permits access. The map
+  opens only at the walkthrough step after the live ratings are committed.
+  Keep raw evidence out of Ravel, releases and pushes.
 - **Modular configuration.** The later removal of Rhai removes the Rhai module
   and its tests. Apart from that, it changes only the one place that registers
   the language.
@@ -349,6 +392,9 @@ installation.
   session, with prompt size, compaction, delegation and stable content for
   continuations. Its spec proposes the inspection commands, and the owner
   agrees them there.
-- **Owner decisions still open.** The owner decides how Ravel ships Grove's
-  programs and every skill, in `pack-shipping-k12`. Grove v22.15.0 is the last
-  Grove release.
+- **Installed sources.** At 2.1.0 replace `grove-core` with `looper` and
+  `writing` with `communication`. Add `process`. Retain `design`,
+  `engineering`, `requirements` and `research`. Each alias in
+  `share/ravel/skills` points into that release. Keep the policy examples
+  together under `$(brew --prefix ravel)/libexec/ravel-policy`. Preserve
+  active readers and their original ending commands through reap.

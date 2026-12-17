@@ -1,6 +1,6 @@
 # Ravel supervises the harness
 
-Grove launches the independently installed `ravel start-session` as a job.
+Grove launches `ravel start-session` as a job.
 Ravel selects the command through the owner's policy and supervises its process
 group. It restores the terminal and reaps the group. Then it returns the opaque
 argument that `ravel end-session RESULT` published.
@@ -16,8 +16,8 @@ report protocol, a run record or a persistent store.
 
 Supervision puts the end of the harness in one process for every caller. The
 cost is one process for the lifetime of the harness, and nested job control.
-Grove keeps no runner, and no shared Rust dependency crosses the boundary
-between the independently released packages. The
+Grove keeps no runner. The [combined package](../../../docs/adr/the-programs-and-skills-ship-together.md)
+preserves the public command boundary between the two programs. The
 [job decision](the-launched-child-is-a-job.md) records how Grove makes `ravel`
 a job.
 
@@ -45,7 +45,7 @@ and
 
 ## Resolution and costs
 
-Grove resolves an independently installed `ravel` on PATH and probes its
+Grove resolves `ravel` on PATH and probes its
 version. The caller contract states the procedure in
 [Independent packages](../specs/harness-selection-and-execution.md#package-boundary).
 Homebrew presence alone proves no runtime compatibility.
@@ -81,9 +81,11 @@ The owner's policy selects the command
   require all users to migrate. Dual-major admission costs TypeScript and Rhai
   caller assets, a separate HOME for 2.0-only settings and acceptance lanes. Reopen when a required public session-CLI
   change cannot be supported across both majors.
-- **Find Ravel beside Grove, or bind versions or Cellar paths.** Rejected,
-  because independently released packages need not share a prefix or a
-  version. Reopen only if Ravel becomes part of Grove's package.
+- **Find Ravel beside Grove, or bind versions or Cellar paths.** A shared
+  package puts the commands together, but callers can still select a
+  different compatible launcher on PATH. Binding to a sibling would
+  silently change that selection. Revisit resolution when the programs
+  become one.
 - **Search relative PATH entries, or fall through incompatible executables.**
   Rejected, because these add trust in the current directory or silently
   substitute an installation. Reopen when the owner explicitly requires those

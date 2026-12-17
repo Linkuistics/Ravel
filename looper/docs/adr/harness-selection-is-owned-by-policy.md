@@ -27,16 +27,12 @@ grants from `request.cwd` and `.jj/repo`. No jj/task convention belongs to Ravel
 Grove's readable assets route by kind, and they read no task relationship.
 Ravel supplies no run lookup, persistent records or historical API.
 
-The dependency runs one way. Grove requires the public CLI of an independently
-installed Ravel. Grove resolves it once from PATH and checks its version. Ravel
-needs no Grove installation. Its front and compiled worker ship independently,
-without host Bun/Node.
-
-Grove launches `ravel` as an ordinary child process and keeps its caller-owned
-policy assets.
-Grove archives contain its executables, caller assets and skill sources. The Homebrew formula
-depends on separate Ravel. Grove bundles no executable worker and no shared Rust
-dependency ([delivery boundary](../grove-delivery-contraction.md)).
+The dependency runs one way. Grove requires the public CLI of Ravel.
+Grove resolves it once from PATH, checks its version and launches it as an
+ordinary child process. The launcher can serve other callers without Grove.
+The [combined package](../../../docs/adr/the-programs-and-skills-ship-together.md)
+ships Grove's caller examples with the programs. The owner still chooses
+the policy and which examples to import.
 
 ## What each half of the decision costs
 

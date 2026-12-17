@@ -150,9 +150,9 @@ preparation of a measurement are two such moments.
 A Grove kind that a general rule binds directs a load of the general skill.
 The load is a required dependency, as the load of the common skill is. This
 also holds for the common skill and core's kinds. So the communication,
-process and engineering folders form the base of the methodology, and Grove's
-formula carries all three. A conformance run of core supplies those three
-folders.
+process and engineering folders form the base of the methodology.
+[Ravel ships all three with the Looper](the-programs-and-skills-ship-together.md).
+A conformance run of core supplies those three folders.
 
 The common skill loads `communicating-clearly` and `asking-a-person-to-decide`
 in every session, because their rules bind every text for a person and every
@@ -255,7 +255,7 @@ that takes a measurement or delegates work loads one more skill for each.
 
 A split rule has two owners for its two parts, and Grove's owner must keep its
 load. The rename touches about 160 files, the skill names in the records of the regression screen and
-the delivery of Grove's release. The rule check grows to three more folders and
+the installed skill sources. The rule check grows to three more folders and
 a second kind of entry point.
 
 ## Why

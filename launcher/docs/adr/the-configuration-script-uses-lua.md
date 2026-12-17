@@ -1,10 +1,11 @@
 # The configuration script uses Lua
 
-Ravel 2.x reads a configuration script in Lua or in Rhai, and Lua is the
+Ravel 2.1 reads a configuration script in Lua or in Rhai, and Lua is the
 primary language. Ravel embeds PUC Lua 5.5.1 through `mlua`, compiled into
 `bin/ravel`. Rhai keeps its 2.0 behaviour exactly and gets no new feature. A
-later major removes Rhai, together with a Grove release that accepts that
-major. The [Lua configuration specification](../specs/lua-configuration.md)
+later major removes Rhai when it combines the programs, as the
+[product release decision](../../../docs/adr/the-programs-and-skills-ship-together.md)
+records. The [Lua configuration specification](../specs/lua-configuration.md)
 states the contract, and the
 [configuration evaluation specification](../specs/configuration-evaluation.md)
 states the rules that both languages share.
@@ -42,8 +43,8 @@ escapes.
 
 Ravel therefore opens a short list of libraries and loads text only. It
 converts values with a strict converter of its own. It keeps the process
-boundary of the worker. Each 2.x release also carries both languages, their
-tests and their notices.
+boundary of the worker. From 2.1, each 2.x release carries both languages,
+their tests and their notices.
 
 Lua 5.5 costs a `getrandom` shim at the glibc 2.17 floor, and the line is
 young. Two of its listed bugs have no fix yet. Ravel's converter never reads
@@ -59,9 +60,8 @@ The design rejected these alternatives:
 
 - Rhai alone. Issue 5 asks for Lua, and Rhai is a language that few owners
   know.
-- A clean cutover from Rhai to Lua. Grove and the owner's sessions use
-  `config.rhai` today, and a Grove release must accept the major that removes
-  it.
+- A clean cutover from Rhai to Lua. Owners of a `config.rhai` would have
+  to translate their routing before they could use the new package.
 - New features for Rhai, such as skill selection. They would double the work
   that the later major removes.
 - Lua 5.4.9, LuaJIT and Luau. The specification names the reason against each

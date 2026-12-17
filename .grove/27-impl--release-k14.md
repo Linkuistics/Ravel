@@ -2,13 +2,14 @@
 
 ## Goal
 
-Release the work of this grove, as `pack-shipping` settled, with migration
-notes for installed users. Record how the outcome relates to issues 4, 5 and
-7.
+Publish Ravel 2.1.0 with the tested migration for installed users.
+Record how the outcome relates to issues 4, 5 and 7. The rest of issue 9
+follows this release in the same grove.
 
 ## Context
 
-- The running log of `pack-shipping-k12`.
+- The running log of `pack-shipping-k12`, the combined release tasks of
+  `combined-package-k240` and the rehearsal in `package-upgrade-k241`.
 - The switch in `antigravity-switch-k165`, the contract in
   `harness-contract-k221` and the launcher's separate real trial evidence.
 - The decision record `a-caller-transition-publishes-a-versioned-formula-first`.
@@ -19,8 +20,17 @@ notes for installed users. Record how the outcome relates to issues 4, 5 and
 
 ## Done when
 
-- Each release that this work causes is published, and each ships migration
-  notes for installed users.
+- Publish the combined release through unversioned `ravel`. Keep
+  `ravel@2` at 2.0.0. In the same tap change disable the `grove` formula
+  with an explanation, a replacement and a pointer to migration. Publish
+  no further Grove release. Keep the commands and `.grove/` until issue 10.
+- After the book, launch skill and reviews, rerun the package checks and
+  upgrade rehearsal on the final candidate. Verify published artifacts,
+  digests and installed behaviour against that candidate. Include the
+  migration and recovery steps with the release notes.
+- Describe `design:decomposition-design` as experimental. A selection
+  of `design:*` includes it. The trials ran and evaluation is incomplete.
+  No effectiveness claim or trial content belongs in the release.
 - The packaging and the third-party notices match the delivered contract.
 - Check each harness against the root acceptance conditions using the
   real trial evidence. Keep an unproved obligation open. Test the
@@ -31,6 +41,8 @@ notes for installed users. Record how the outcome relates to issues 4, 5 and
   It names what #4 still holds open: hooks on generic harnesses and the
   executable plugins for interface features.
 - Each issue whose acceptance criteria are met is closed, and no other.
+  Leave issue 9 open for `decomposition-evaluation-k242`. The release
+  does not finish this grove.
 
 ## Notes
 
@@ -85,6 +97,44 @@ notes for installed users. Record how the outcome relates to issues 4, 5 and
   to a subagent must give `reader.md` instead. The old file is now the
   maintainers' document, with the sources and the evidence.
 
+## Switch an existing installation
+
+Publish the steps and recovery sequence that `package-upgrade-k241`
+proved. Distinguish a fresh install, Ravel alone and Grove with Ravel.
+
+1. Check installed versions, requested packages and link ownership.
+   Preserve settings, scripts and existing imports. Pause new launches
+   and let dependent sessions and drivers finish. Preserve the original
+   executable, ending command and old kegs through reap. Suppress cleanup
+   during the switch. Plan the running release session's own handoff
+   outside the installation it needs.
+2. Ensure Ravel is explicitly requested if Grove installed it as a
+   dependency. Update managed package lists, including the owner's mise
+   declaration, so they retain Ravel and stop requesting Grove. Remove
+   the old hook registrations below while their files are available.
+3. Unlink Grove to free both commands and its source links. Upgrade
+   unversioned Ravel. Keep unrelated links intact. Never force an
+   overwrite. Explain how to recover an interrupted or out-of-order
+   upgrade without a fresh install of the disabled formula.
+4. Move policy imports to `$(brew --prefix ravel)/libexec/ravel-policy`.
+   Keep relative imports together. Update explicit sources, selections,
+   scripts and mandatory paths. Replace `grove-core` with `looper` and
+   `writing` with `communication`. Include the new `process` dependencies.
+   Retain `design`, `engineering`, `requirements` and `research`. Cover
+   Lua's additive defaults and Rhai's replacement lists, the refusal with
+   both default scripts, and how to choose just one. Explain the hooks,
+   including `question`, `texts`, `afterBlock` and both blocks.
+5. Verify all three commands, imports, routes and unique source links.
+   Check inspection, preview and a disposable Grove launch before
+   uninstalling the separate Grove package. Verify again afterwards.
+   Keep the original settings and rollback route until verification.
+   Never remove either Grove source checkout as part of this upgrade.
+
+The formula edits no user settings. Agree the actual machine switch
+with the owner. If the old driver is still running, coordinate its stop
+and restart from the same tree at a safe session boundary. Preserve every
+active session's original launch instructions and completion channel.
+
 ## Harnesses for the migration notes
 
 Explain Gemini CLI removal and the tested OpenCode migration. Cover an installed
@@ -126,8 +176,8 @@ For the always-on hooks, apply `communication:writing-in-controlled-english`
 in the Lua configuration on a supported harness. Rhai directory
 delivery alone does not activate these hooks. On a Pi route under Lua,
 offer the skill as available for its text. Applying it there refuses the
-launch because a command route carries no hooks. Check the trial decision
-before describing Pi. A dedicated adapter would change these instructions.
+launch because a command route carries no hooks. The owner skipped the
+Pi comparison. No Pi adapter ships here.
 
 At release, check an upgrade from Grove v22.15.0 with the old registrations
 in place. Verify the removal steps, including their order relative to the
@@ -139,8 +189,14 @@ in `looper/` with the packaging decision before publication.
 
 ### Identifier changes
 
+Translate the source name first, then apply the table. The merged
+decision-records skill also changes source. The visual discussion and
+glossary rows cover interim checkouts. Compare the actual previous and
+new installations so the notes distinguish released and interim names.
+
 | Previous identifier | New identifier |
 | --- | --- |
+| `design:decision-records` | `process:recording-decisions` |
 | `communication:technical-communication` | `communication:writing-in-controlled-english` |
 | `communication:editorial-family` | `communication:coordinating-editorial-stages` |
 | `design:cli-tool-design` | `design:designing-command-line-tools-for-ai-agents` |
