@@ -165,9 +165,10 @@ this order, and each increment leaves the product working.
     release, a single switch of the installed sources and completion of
     issue 9 here after release.
 11. **Real trials.** `claude-code-events-k230` checks file events.
-    `claude-decision-permissions-k247`, `claude-context-history-k248`
-    and `claude-turn-settlement-k249` complete the direct Claude Code
-    checks. `codex-trial-canaries-k136` covers the other direct route.
+    `claude-decision-permissions-k247`, `claude-context-history-k248`,
+    `claude-pending-write-k250` and `claude-turn-settlement-k249`
+    complete the direct Claude Code checks. `codex-trial-canaries-k136`
+    covers the other direct route.
     The book and release use these direct trials and the separate
     OpenCode results. Per-request billing on ChatGPT and Claude remains
     unproved. Mini 2.5.1 covers resume and in-place clear only in the
@@ -280,7 +281,7 @@ real harness evidence separate.
 
 ### Direct Claude Code trial conditions
 
-Together the four Claude Code leaves must prove the full writing rules,
+Together the direct Claude Code trials must prove the full writing rules,
 all seven events and both blocks. Compare the earlier evidence with
 `harness-contract-k221`, the cases in `harness-contract-k232` and the
 [Lua trial table](../launcher/docs/specs/skill-discovery.md#lua-harness-trials).
@@ -296,8 +297,9 @@ Sonnet, including two decisions, compaction, delegates and private
 request tracing. Use isolated homes and no API keys. Keep reports and
 raw traces private outside the repository. The file trial used one of
 ten launches and the only additional targeted retry. The decision
-trial used two launches. Seven launches remain for the context and
-turn trials. Count each launch against that shared limit and update
+trial used two launches. The history and resume trials used two more.
+Five launches remain for the pending write and turn trials.
+Count each launch against that shared limit and update
 the remainder here. Obtain fresh approval before exceeding it.
 
 ## Out of scope

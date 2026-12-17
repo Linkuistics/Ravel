@@ -3174,6 +3174,28 @@ its report outside the repository and exits 1 when a check fails.
 `task harness:trial:claude:test` tests the task against a fake Claude Code in
 `task check`.
 
+For the [history trial](../skill-discovery-design-evidence.md#direct-claude-code-history-trial),
+obtain approval for two Sonnet launches, two delegates, compaction
+and private tracing. Run the same task with
+`CLAUDE_TRIAL_ONLY=context` and `CLAUDE_TRIAL_TRACE=1`.
+Keep the private report outside the repository.
+
+The first launch writes a file and takes a second input that requests
+two foreground delegates. It then takes `/compact`, a new input,
+`/clear` and another input. The second launch resumes that last
+session. Both use print mode with stream input and medium effort.
+The trial checks each preview against the launch and matches request
+files to turns and children independently of the hook markers.
+
+The probe gives each event a fresh marker. The trial compares each
+joined context with the system messages in the sender history.
+The parent and both children must read the record, the available
+skill and its resource.
+
+The trial denies a neighbouring read and a write. Only applied hooks
+may run. The report separates those checks from the answers.
+Missing sender evidence fails the trial.
+
 For the separate [decision trial](../skill-discovery-design-evidence.md#direct-claude-code-decision-trial),
 obtain approval for two Sonnet decisions and private tracing. Run the same
 task with `CLAUDE_TRIAL_ONLY=decision` and `CLAUDE_TRIAL_TRACE=1`.

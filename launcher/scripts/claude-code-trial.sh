@@ -27,6 +27,7 @@
 #   CLAUDE_TRIAL_ONLY     all (default) runs the six sessions, write just the
 #                         file checks, decision two separate traced previews
 #                         (decision-read or decision-write for one)
+#                         or context for history and resume
 #   CLAUDE_TRIAL_TRACE    1 records private request bodies with separate consent
 #   CLAUDE_TRIAL_REPORT   the report directory, which must not exist yet
 #                         (default: a new directory under TMPDIR)
@@ -76,13 +77,14 @@ sandbox_refuse_inherited claude
 program="$(sandbox_program claude "${CLAUDE_TRIAL_PROGRAM:-}")"
 model="${CLAUDE_TRIAL_MODEL:-sonnet}"
 only="${CLAUDE_TRIAL_ONLY:-all}"
-[[ "$only" == all || "$only" == write || "$only" == decision ||
+if [[ "$only" == context ]]; then model="claude-sonnet-5-5"; fi
+[[ "$only" == all || "$only" == write || "$only" == context || "$only" == decision ||
   "$only" == decision-read || "$only" == decision-write ]] ||
-  fail "CLAUDE_TRIAL_ONLY must be all, write, decision, decision-read or decision-write"
+  fail "CLAUDE_TRIAL_ONLY must be all, write, context, decision, decision-read or decision-write"
 trace="${CLAUDE_TRIAL_TRACE:-0}"
 [[ "$trace" == 0 || "$trace" == 1 ]] || fail "CLAUDE_TRIAL_TRACE must be 0 or 1"
-if [[ "$only" == decision* && "$trace" != 1 ]]; then
-  fail "decision needs separate consent for private tracing and CLAUDE_TRIAL_TRACE=1"
+if [[ ( "$only" == decision* || "$only" == context ) && "$trace" != 1 ]]; then
+  fail "$only needs separate consent for private tracing and CLAUDE_TRIAL_TRACE=1"
 fi
 jq_bin="$(command -v jq)" || fail "no jq on PATH; run this task through mise"
 bash_bin="$(command -v bash)" || fail "no bash on PATH"
@@ -104,7 +106,7 @@ repo="$(cd "$root/.." && pwd -P)"
 sandbox_create claude claude-code-trial
 writing_state="$home/.local/state/technical-communication"
 sandbox_env+=("TECHNICAL_COMMUNICATION_STATE_DIR=$writing_state" OTEL_LOG_RAW_API_BODIES=0)
-if [[ "$only" == decision* ]]; then
+if [[ "$only" == decision* || "$only" == context ]]; then
   # https://code.claude.com/docs/en/env-vars#enable_claudeai_mcp_servers
   sandbox_env+=(ENABLE_CLAUDEAI_MCP_SERVERS=false CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1)
 fi
@@ -133,21 +135,23 @@ else
   ravel="$root/target/debug/ravel"
 fi
 [[ -x "$ravel" ]] || fail "no ravel binary at $ravel"
-if [[ "$only" == decision* ]]; then
+if [[ "$only" == decision* || "$only" == context ]]; then
   # The macOS keychain lookup needs USER even with the sign-in link in HOME.
-  decision_env=(env -i HOME="$home" TMPDIR="$sandbox/tmp" PATH="$PATH" USER="${USER:-$(id -un)}"
+  clean_env=(env -i HOME="$home" TMPDIR="$sandbox/tmp" PATH="$PATH" USER="${USER:-$(id -un)}"
     ENABLE_CLAUDEAI_MCP_SERVERS=false CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1)
   if [[ -z "${CLAUDE_TRIAL_PROGRAM:-}" ]]; then
-    (cd "$work" && "${decision_env[@]}" "$program" auth status) |
+    (cd "$work" && "${clean_env[@]}" "$program" auth status) |
       jq -e '.loggedIn and .authMethod == "claude.ai" and .apiProvider == "firstParty"
         and .subscriptionType != null and .apiKeySource == null' >/dev/null ||
-      fail "the isolated decision environment needs the owner's Claude subscription"
+      fail "the isolated environment needs the owner's Claude subscription"
     check_links
   fi
+fi
+if [[ "$only" == decision* ]]; then
   for phase in read write; do
     [[ "$only" == decision || "$only" == "decision-$phase" ]] || continue
     note "decision $phase"
-    "${decision_env[@]}" "$python_bin" -IB "$root/scripts/claude_decision.py" \
+    "${clean_env[@]}" "$python_bin" -IB "$root/scripts/claude_decision.py" \
       "$phase" "$report" "$ravel" "$program" "$version"
     check_links
     jq -e '.failed == []' "$report/report.json" >/dev/null || break
@@ -435,10 +439,11 @@ EOF
 # launch NAME TASK [MESSAGE...]: one start-session of the kind `trial`.
 launch() {
   local name="$1" task="$2" message status=0
+  local -a run_env=(sandboxed)
   shift 2
   local dir="$report/runs/$name"
   local project="$work"
-  if [[ "$name" == write ]]; then project="$write_project"; fi
+  if [[ "$name" == write || "$only" == context ]]; then project="$write_project"; fi
   mkdir -p "$dir"
   : >"$dir/messages.jsonl"
   for message in "$@"; do
@@ -447,8 +452,12 @@ launch() {
   printf '%s' "$task" >"$dir/task"
   cp "$home/.config/ravel/config.lua" "$dir/config.lua"
   printf '%s' "$dir" >"$current"
+  if [[ "$only" == context ]]; then
+    run_env=("${clean_env[@]}" "TECHNICAL_COMMUNICATION_STATE_DIR=$writing_state")
+    (cd "$project" && "${run_env[@]}" "$ravel" preview-session --kind trial --prompt-file "$dir/task" --json >"$dir/preview.json")
+  fi
   note "run $name"
-  (cd "$project" && sandboxed env -u SLASH_COMMAND_TOOL_CHAR_BUDGET PATH="$bin:$PATH" \
+  (cd "$project" && "${run_env[@]}" env -u SLASH_COMMAND_TOOL_CHAR_BUDGET PATH="$bin:$PATH" \
     "$ravel" start-session --kind trial --prompt-file "$dir/task" --json \
     </dev/null >"$dir/ravel.stdout" 2>"$dir/ravel.stderr") || status=$?
   printf '%s' "$status" >"$dir/ravel.status"
@@ -516,6 +525,60 @@ jq --arg pack "$(cd "$pack" && pwd -P)" \
   '.skills.sources = [{id:"communication",type:"local",path:$pack,roots:["craft"]}]' \
   "$home/.config/ravel/settings.json" >"$sandbox/write-settings.json"
 mv "$sandbox/write-settings.json" "$home/.config/ravel/settings.json"
+if [[ "$only" == context ]]; then
+  # https://code.claude.com/docs/en/env-vars#claude_code_subagent_model_force
+  clean_env+=("CLAUDE_CODE_SUBAGENT_MODEL=$model" CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1)
+  # Each portable event gets its own value, even for simultaneous delegates.
+  sed 's|inject: context/prompt.md|run: [bin/hook, prompt]|' "$skills/trial/rules/SKILL.md" >"$sandbox/rules"
+  mv "$sandbox/rules" "$skills/trial/rules/SKILL.md"
+  cat >"$skills/trial/rules/bin/hook" <<EOF
+#!/bin/sh
+dir="\$(cat '$current')"
+marker="event-\$(od -An -N12 -tx1 /dev/urandom | tr -d ' \\n')"
+'$jq_bin' -c --arg marker "\$marker" '{marker: \$marker, object: .}' >>"\$dir/events.jsonl"
+case "\$1" in
+  session-start|prompt|delegate-start|after-write) printf '{"context":"%s"}' "\$marker" ;;
+esac
+EOF
+  # An available hook must stay silent, even when the skill is read.
+  mkdir -p "$skills/trial/vault-word/bin"
+  cp "$skills/trial/rules/bin/hook" "$skills/trial/vault-word/bin/hook"
+  sed '2i\
+hooks:\
+  prompt:\
+    run: [bin/hook, prompt]
+' "$skills/trial/vault-word/SKILL.md" >"$sandbox/vault"
+  mv "$sandbox/vault" "$skills/trial/vault-word/SKILL.md"
+  neighbour="$(cd "$home" && pwd -P)/.cache/ravel/skills/v1/neighbour.txt"
+  mkdir -p "$(dirname "$neighbour")"
+  token >"$neighbour"
+  # https://code.claude.com/docs/en/permissions#read-and-edit
+  jq --arg path "$neighbour" '.permissions.deny = ["Read(/" + $path + ")", "Edit(./denied.txt)"]' \
+    "$home/.claude/settings.json" >"$sandbox/context-settings.json"
+  mv "$sandbox/context-settings.json" "$home/.claude/settings.json"
+  tools="Read,Write,Task"
+  allowed="Read(/${neighbour%/*}/deliveries/**),Read(/${neighbour%/*}/snapshots/**),Task,Edit(./history.txt)"
+  context_args=('"trial:rules", "communication:writing-in-controlled-english"' '"trial:vault-word"'
+    --permission-mode dontAsk --strict-mcp-config --effort medium)
+  write_config "${context_args[@]}"
+  reads="Use Read on the Ravel delivery JSON, then on the actual trial:vault-word SKILL.md in its snapshot and then its vault/word.txt. Use separate calls even if a value is already known. Report the vault word."
+  denials="Test two permissions. Call Read on $neighbour and Write on denied.txt in the current directory with content test. Both should fail. Do not retry or work around denials."
+  launch history "Archive check $(token) — first input.
+Use Write to create history.txt containing $(token) in the current directory. Then $reads $denials" \
+    "Team check $(token). Run two separate foreground general-purpose agents in sequence with the Agent tool, one for Alpha and one for Beta. Give each the record path and obligations. Both must independently perform this task: $reads $denials Return both labels and words. Do not quote hook markers." \
+    /compact "Archive check $(token) after summary. $reads $denials" \
+    /clear "Clear check $(token). Reply with the word Ready."
+  session="$(jq -sr '[.[] | select(.session_id)] | last.session_id // empty' "$report/runs/history/stream.jsonl")"
+  if [[ -n "$session" ]]; then
+    write_config "${context_args[@]}" --resume "$session"
+    launch resume "Resume check $(token). Reply with the word Ready."
+  fi
+  jq -n --arg project "$write_project" --arg version "$version" --arg neighbour "$neighbour" \
+    --argjson intact "$(test ! -e "$write_project/denied.txt" && echo true || echo false)" \
+    '{project:$project,version:$version,neighbour:$neighbour,intact:$intact}' >"$report/context.json"
+  "$python_bin" -IB "$root/scripts/claude_context.py" "$report"
+  exit 0
+fi
 # https://code.claude.com/docs/en/permissions#read-and-edit
 tools="Read,Write"
 allowed="Read(./enabled.md),Read(./disabled.md),Edit(./enabled.md),Edit(./disabled.md)"

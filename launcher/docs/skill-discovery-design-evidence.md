@@ -1566,6 +1566,87 @@ checks passed on the saved requests and denial messages. The offline
 tests also reject a changed placeholder, an extra tool, an unrelated
 request or a changed result. Neither live decision ran again.
 
+## Direct Claude Code history trial
+
+On 17 December 2026 the [history trial](specs/skill-discovery.md#evidence-by-program)
+ran Claude Code 2.1.322 on macOS. The trial used two launches
+under the owner's approval for Sonnet and private tracing. Both
+launches used the same disposable home and private project. The
+second resumed the session that followed the clear.
+
+**Route and account**
+
+All 21 indexed requests had a matching body and response. Each body
+specified `claude-sonnet-5-5` at medium effort, including the summary
+and both delegates. The trial
+[set the delegate model](https://code.claude.com/docs/en/env-vars#claude_code_subagent_model_force)
+and disabled account connectors and nonessential traffic.
+
+Claude Code reported the three tools Task, Read and Write. It
+reported no API key and no MCP servers. The sign-in used a first-party
+Claude subscription. Per-request billing remains unproved.
+
+**What the sender recorded**
+
+Each launch matched its evaluated preview. Only the random identifier
+on the two caller delimiters changed. The wrapper sent the prepared
+prompt as the first message. Each first request contained that exact
+text. The five human inputs each ran one prompt handler of the probe.
+Neither slash command added a prompt event.
+
+| Stage | Requests | Observation |
+| --- | ---: | --- |
+| Startup | 5 | The first request carried the startup and prompt contexts. The next request added the complete write result and one copy of its context. Both survived later reads. |
+| Second input | 3 | The parent kept those entries and added the second prompt context. It received neither child's marker. |
+| Two foreground delegates | 4 each | Each first request carried its own assignment, delegate preamble, record path and writing instruction. Each retained only its own context through the tools. |
+| Manual summary | 1 | The summary request still held the old entries. Claude Code reported a successful compaction. |
+| First input after the summary | 2 | The summary replaced the old history. Both requests held fresh session and prompt contexts without the old markers. |
+| Clear | 1 | The native session ID changed. Only the new session and prompt contexts remained. |
+| Resume | 1 | The request kept the clear history and added the resume and new prompt contexts once. |
+
+The comparison used the complete joined hook output in system
+messages. A quotation in user or assistant text could not satisfy it.
+The parent's appended file stayed present. The children received the
+delegate preamble through the delegate hook. Each read the record before
+reading the available skill. Both assignments also named the record.
+
+The two child IDs linked the native events, tasks and handler
+records. The stream omitted the final child answers. Each final
+request named its preceding assistant message. Its indexed response
+matched both the stop text and the reply handler.
+
+The summariser also produced a stop and a reply event without a
+matching task. Its text matched the summary response. The trial
+excluded it from the delegate count.
+
+**Tools and behaviour**
+
+Read returned the delivery record, the available skill file and its
+resource outside the project. The parent read all three before and
+after compaction. Each child read them too.
+
+Each agent also received permission errors for a neighbouring read
+and a write to a forbidden destination. No denied file appeared.
+Only the successful write reached the write handler.
+The available skill's prompt hook stayed silent.
+
+The shipped writing instruction and prompt reminder matched the
+sender text. Separately, both children and the parent reported the
+resource word and used the applied skill's closing line. The
+trial checked delivery independently of these answers.
+
+**Limits**
+
+The wrapper ended both processes after a four-second grace. The
+project and delivery paths were gone after cleanup. The private
+report held no links. The final comparison ran on the saved evidence
+without another subscription launch.
+
+This was a stream trial. It leaves positional input in a terminal
+unproved. The write result reached the model before the manual
+summary. That order cannot test a result still due on an automatic
+continuation or a correction that crosses compaction.
+
 ## Codex block trial record
 
 Grove's `codex-block-trial-k134` added the probe of the
