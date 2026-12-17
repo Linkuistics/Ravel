@@ -167,7 +167,10 @@ this order, and each increment leaves the product working.
 11. **Real trials.** `claude-code-events-k230` checks file events.
     `claude-decision-permissions-k247`, `claude-context-history-k248`,
     `claude-pending-write-k250` and `claude-turn-settlement-k249`
-    complete the direct Claude Code checks. `codex-trial-canaries-k136`
+    cover decisions, history, compaction and the interactive terminal.
+    `claude-input-timing-k251` checks steering and queuing.
+    `claude-child-settlement-k252` checks late and cancelled children,
+    interruption and the combined result. `codex-trial-canaries-k136`
     covers the other direct route.
     The book and release use these direct trials and the separate
     OpenCode results. Per-request billing on ChatGPT and Claude remains
@@ -299,7 +302,8 @@ raw traces private outside the repository. The file trial used one of
 ten launches and the only additional targeted retry. The decision
 trial used two launches. The history and resume trials used two more.
 The pending write control and automatic summary used two launches.
-Three launches remain for the turn trial.
+The interactive question and two settled turns used one launch.
+Two launches remain for input timing and child settlement.
 Count each launch against that shared limit and update
 the remainder here. Obtain fresh approval before exceeding it.
 

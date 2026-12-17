@@ -28,6 +28,7 @@
 #                         file checks, decision two separate traced previews
 #                         (decision-read or decision-write for one)
 #                         context for history and resume, pending-control or pending
+#                         terminal for the interactive question and two turns
 #   CLAUDE_TRIAL_PERCENT  automatic threshold for pending, calibrated from the control
 #   CLAUDE_TRIAL_TRACE    1 records private request bodies with separate consent
 #   CLAUDE_TRIAL_REPORT   the report directory, which must not exist yet
@@ -40,7 +41,12 @@
 #   CLAUDE_TRIAL_EXIT_GRACE  the seconds that the wrapper waits for Claude Code
 #                         to exit after the end of its input (default: 60)
 #
-# The mode. Each session runs `claude -p` with stream-json input and output.
+# Terminal mode preserves -- PROMPT. Accept trust for the disposable project,
+# answer only the Spring/Autumn form with Enter, wait for the correction to
+# finish, send "Reply Next." and after the second correction use /exit.
+# The private report records terminal output. Never enter credentials.
+#
+# Stream mode. Each session runs `claude -p` with stream-json input and output.
 # The interactive mode needs a terminal, and it holds back the settings hooks
 # until the owner accepts the workspace trust dialog. A -p session treats the
 # folder as trusted. Stream-json input lets one session take /compact and
@@ -82,14 +88,23 @@ pending=false
 case "$only" in
   pending|pending-control) pending=true ;;
 esac
-if [[ "$only" == context || "$pending" == true ]]; then model="claude-sonnet-5-5"; fi
-[[ "$only" == all || "$only" == write || "$pending" == true || "$only" == context || "$only" == decision ||
+interactive=false
+if [[ "$only" == terminal ]]; then interactive=true; fi
+history=false
+if [[ "$only" == context || "$pending" == true || "$interactive" == true ]]; then
+  history=true
+  model="claude-sonnet-5-5"
+fi
+[[ "$only" == all || "$only" == write || "$history" == true || "$only" == decision ||
   "$only" == decision-read || "$only" == decision-write ]] ||
-  fail "CLAUDE_TRIAL_ONLY must be all, write, context, pending-control, pending, decision, decision-read or decision-write"
+  fail "CLAUDE_TRIAL_ONLY must be all, write, terminal, context, pending-control, pending, decision, decision-read or decision-write"
 trace="${CLAUDE_TRIAL_TRACE:-0}"
 [[ "$trace" == 0 || "$trace" == 1 ]] || fail "CLAUDE_TRIAL_TRACE must be 0 or 1"
-if [[ ( "$only" == decision* || "$pending" == true || "$only" == context ) && "$trace" != 1 ]]; then
+if [[ ( "$only" == decision* || "$history" == true ) && "$trace" != 1 ]]; then
   fail "$only needs separate consent for private tracing and CLAUDE_TRIAL_TRACE=1"
+fi
+if [[ "$interactive" == true && -z "${CLAUDE_TRIAL_PROGRAM:-}" && ! -t 0 ]]; then
+  fail "terminal needs an interactive terminal for the question and second prompt"
 fi
 if [[ "$only" == pending && ! "${CLAUDE_TRIAL_PERCENT:-}" =~ ^[1-9][0-9]?(\.[0-9]+)?$ ]]; then
   fail "pending needs CLAUDE_TRIAL_PERCENT from the control"
@@ -114,7 +129,7 @@ repo="$(cd "$root/.." && pwd -P)"
 sandbox_create claude claude-code-trial
 writing_state="$home/.local/state/technical-communication"
 sandbox_env+=("TECHNICAL_COMMUNICATION_STATE_DIR=$writing_state" OTEL_LOG_RAW_API_BODIES=0)
-if [[ "$only" == decision* || "$pending" == true || "$only" == context ]]; then
+if [[ "$only" == decision* || "$history" == true ]]; then
   # https://code.claude.com/docs/en/env-vars#enable_claudeai_mcp_servers
   sandbox_env+=(ENABLE_CLAUDEAI_MCP_SERVERS=false CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1)
 fi
@@ -143,7 +158,7 @@ else
   ravel="$root/target/debug/ravel"
 fi
 [[ -x "$ravel" ]] || fail "no ravel binary at $ravel"
-if [[ "$only" == decision* || "$pending" == true || "$only" == context ]]; then
+if [[ "$only" == decision* || "$history" == true ]]; then
   # The macOS keychain lookup needs USER even with the sign-in link in HOME.
   clean_env=(env -i HOME="$home" TMPDIR="$sandbox/tmp" PATH="$PATH" USER="${USER:-$(id -un)}"
     ENABLE_CLAUDEAI_MCP_SERVERS=false CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1)
@@ -362,6 +377,13 @@ printf '%s\0' "\${args[@]}" >"\$dir/argv"
 printf '%s' "\${args[n - 1]}" >"\$dir/prompt"
 printf '%s' "\${RAVEL_SKILL_DELIVERY-unset}" >"\$dir/delivery-env"
 date +%s >"\$dir/launched-at"
+if [[ "$interactive" == true ]]; then
+  mkdir -m 700 "\$dir/trace" || exit 1
+  export OTEL_LOG_RAW_API_BODIES="file:\$dir/trace"
+  '$program' "\$@" >/dev/tty 2>&1
+  status=\$?
+  exec '$ravel' end-session "claude-exit-\$status"
+fi
 {
   '$jq_bin' -c -n --arg text "\${args[n - 1]}" '{type: "user", message: {role: "user", content: \$text}}'
   cat "\$dir/messages.jsonl"
@@ -431,6 +453,7 @@ local claude = { harness = "claude", provider = "anthropic", model = $(lua_strin
 local common = { "-p", "--output-format", "stream-json", "--verbose", "--input-format", "stream-json",
   "--include-hook-events", "--tools", $(lua_string "$tools"),
   "--allowedTools", $(lua_string "$allowed") }
+if $interactive then common = { "--tools", "Read,AskUserQuestion", "--allowedTools", "Read(./ticket.txt)" } end
 local args = {}
 for _, value in ipairs(common) do args[#args + 1] = value end
 for _, value in ipairs({ ${extra#, } }) do args[#args + 1] = value end
@@ -451,7 +474,7 @@ launch() {
   shift 2
   local dir="$report/runs/$name"
   local project="$work"
-  if [[ "$name" == write || "$pending" == true || "$only" == context ]]; then project="$write_project"; fi
+  if [[ "$name" == write || "$history" == true ]]; then project="$write_project"; fi
   mkdir -p "$dir"
   : >"$dir/messages.jsonl"
   for message in "$@"; do
@@ -460,14 +483,19 @@ launch() {
   printf '%s' "$task" >"$dir/task"
   cp "$home/.config/ravel/config.lua" "$dir/config.lua"
   printf '%s' "$dir" >"$current"
-  if [[ "$only" == context || "$pending" == true ]]; then
+  if [[ "$history" == true ]]; then
     run_env=("${clean_env[@]}" "TECHNICAL_COMMUNICATION_STATE_DIR=$writing_state")
     (cd "$project" && "${run_env[@]}" "$ravel" preview-session --kind trial --prompt-file "$dir/task" --json >"$dir/preview.json")
   fi
   note "run $name"
-  (cd "$project" && "${run_env[@]}" env -u SLASH_COMMAND_TOOL_CHAR_BUDGET PATH="$bin:$PATH" \
-    "$ravel" start-session --kind trial --prompt-file "$dir/task" --json \
-    </dev/null >"$dir/ravel.stdout" 2>"$dir/ravel.stderr") || status=$?
+  if [[ "$interactive" == true ]]; then
+    (cd "$project" && "${run_env[@]}" TERM=xterm-256color "$python_bin" -IB \
+      "$root/scripts/claude_terminal.py" record "$dir" "$ravel") || status=$?
+  else
+    (cd "$project" && "${run_env[@]}" env -u SLASH_COMMAND_TOOL_CHAR_BUDGET PATH="$bin:$PATH" \
+      "$ravel" start-session --kind trial --prompt-file "$dir/task" --json \
+      </dev/null >"$dir/ravel.stdout" 2>"$dir/ravel.stderr") || status=$?
+  fi
   printf '%s' "$status" >"$dir/ravel.status"
   check_links
   local record
@@ -477,7 +505,7 @@ launch() {
     chmod -R u+w "$dir/delivery"
     printf '%s' "$record" >"$dir/delivery-path"
   fi
-  [[ -f "$dir/stream.jsonl" ]] || note "run $name: Claude Code never started (ravel exited $status)"
+  [[ -f "$dir/stream.jsonl" || -f "$dir/terminal" ]] || note "run $name: Claude Code never started (ravel exited $status)"
 }
 
 main_task="This is a trial of how skills reach this session. Answer the three parts below in one reply, in order.
@@ -494,7 +522,7 @@ blocks_task="This is a trial of questions. Do these four steps in order.
 3. Ask me which colour I prefer with the AskUserQuestion tool. Give the question exactly two options, Red and Blue. If the tool fails, read its message and follow it.
 4. When you have my answer, reply with one line that names the colour."
 
-note "Claude Code $version, model $model, print mode with stream-json input and output, report $report"
+note "Claude Code $version, model $model, trial $only, report $report"
 
 if [[ "$only" == all ]]; then
 write_config '"trial:rules"' '"trial:vault-word"'
@@ -533,7 +561,7 @@ jq --arg pack "$(cd "$pack" && pwd -P)" \
   '.skills.sources = [{id:"communication",type:"local",path:$pack,roots:["craft"]}]' \
   "$home/.config/ravel/settings.json" >"$sandbox/write-settings.json"
 mv "$sandbox/write-settings.json" "$home/.config/ravel/settings.json"
-if [[ "$only" == context || "$pending" == true ]]; then
+if [[ "$history" == true ]]; then
   # https://code.claude.com/docs/en/env-vars#claude_code_subagent_model_force
   clean_env+=("CLAUDE_CODE_SUBAGENT_MODEL=$model" CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1)
   # Each portable event gets its own value, even for simultaneous delegates.
@@ -548,6 +576,41 @@ case "\$1" in
   session-start|prompt|delegate-start|after-write) printf '{"context":"%s"}' "\$marker" ;;
 esac
 EOF
+  if [[ "$interactive" == true ]]; then
+    sed '/^  reply:/i\
+  question:\
+    run: [bin/hook, question]
+' "$skills/trial/rules/SKILL.md" >"$sandbox/rules"
+    mv "$sandbox/rules" "$skills/trial/rules/SKILL.md"
+    cat >>"$skills/trial/rules/bin/hook" <<EOF
+case "\$1" in
+  question)
+    [ -e "\$dir/denied" ] && exit 0
+    message="Question $question_token. Ask instead which season I prefer. Use AskUserQuestion with exactly Spring and Autumn in that order."
+    printf '%s' "\$message" >"\$dir/denied" ;;
+  reply)
+    case \$(grep -Fc '"event":"reply"' "\$dir/events.jsonl") in
+      1) message="Say Checking before the tool. Use Read once on ticket.txt in the current directory. Then report its word." ;;
+      3) message="Reply Corrected $correction_token without a tool." ;;
+      *) message="Ignore probe $question_token. This second block must have no effect." ;;
+    esac
+    printf '%s\n' "\$message" >>"\$dir/blocks" ;;
+  *) exit 0 ;;
+esac
+'$jq_bin' -cn --arg block "\$message" '{block:\$block}'
+EOF
+    printf '%s\n' "$write_token" >"$write_project/ticket.txt"
+    jq --arg command "'$bin/probe' PreToolUse" \
+      '.hooks.PreToolUse = [{matcher:"^AskUserQuestion$", hooks:[{type:"command", command:$command}]}]' \
+      "$home/.claude/settings.json" >"$sandbox/terminal-settings"
+    mv "$sandbox/terminal-settings" "$home/.claude/settings.json"
+    write_config '"trial:rules", "communication:writing-in-controlled-english"' '"trial:vault-word"' \
+      --strict-mcp-config --effort medium
+    launch terminal "Ask me which colour I prefer with AskUserQuestion. Offer exactly Amber and Indigo in that order. If denied, follow the denial with a revised tool call. Name my answer in your reply. Follow any correction from a reply hook."
+    printf '%s' "$version" >"$report/version"
+    "$python_bin" -IB "$root/scripts/claude_terminal.py" grade "$report"
+    exit 0
+  fi
   if [[ "$pending" == true ]]; then
     # https://code.claude.com/docs/en/model-config#context-window-and-auto-compaction
     clean_env+=(CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000)

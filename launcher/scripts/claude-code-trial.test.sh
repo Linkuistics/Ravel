@@ -60,6 +60,7 @@ owner_digest="$(digest "$owner")"
 python3 -IB "$root/scripts/claude_decision_test.py" "$work"
 python3 -IB "$root/scripts/claude_context_test.py" "$work"
 python3 -IB "$root/scripts/claude_pending_test.py" "$work"
+python3 -IB "$root/scripts/claude_terminal_test.py"
 
 # The fake Claude Code.
 fake="$work/claude"

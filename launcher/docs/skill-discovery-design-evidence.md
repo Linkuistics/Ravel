@@ -1722,6 +1722,91 @@ The wrapper ended each process four seconds after closing input.
 The project and delivery paths were gone after cleanup. The private
 reports held no links.
 
+## Direct Claude Code terminal trial
+
+On 17 December 2026 Claude Code 2.1.322 on macOS opened only
+the revised question form. Both turns allowed one correction.
+The [trial](specs/skill-discovery.md#lua-harness-trials) used
+one approved launch on the existing Claude subscription.
+
+**Launch and receipt**
+
+The trial ran `task harness:trial:claude` with
+`CLAUDE_TRIAL_ONLY=terminal` and `CLAUDE_TRIAL_TRACE=1`.
+Both the home and the project were private.
+The operator accepted trust for that project.
+
+The wrapper passed the arguments unchanged, including the final
+positional prompt. The arguments and delivery path matched the
+evaluated preview. Only the random value on the caller delimiters
+changed. The first request held the exact prepared prompt with
+the intact caller task.
+
+All seven indexed requests came from `repl_main_thread` in one
+session. Each named `claude-sonnet-5-5` at medium effort and
+listed AskUserQuestion, Read and a deferred tool placeholder.
+The trial disabled account connectors and nonessential traffic.
+Claude Code reported a first-party subscription and no API key.
+The trace cannot establish billing per request.
+
+**What appeared in the terminal**
+
+The first call offered Amber and Indigo. The terminal showed
+the hook error and the reason. No numbered colour options appeared.
+The next request carried the failed result with the call ID,
+the name of the skill and its full instruction to ask about seasons.
+
+The second call offered Spring and Autumn. The recording showed
+both numbered options and the selection instruction before Enter.
+The trial operator selected Spring. The next request carried the
+question and that answer under the second call ID. The model
+also named Spring in its reply. Both native calls matched the
+question events, including the option descriptions.
+
+The recording covers the terminal output of this version and
+layout. The offline check looks for the numbered options and
+the selection instruction. A different layout needs a new control.
+
+**What the reply handler saw**
+
+The probe requested a block at all four stops. Both turns gave
+`afterBlock=false` on the first check and `true` on the correction.
+The native stop flags agreed. The sender recorded only the first
+block reason of each turn.
+
+| Turn | First check | Correction check |
+| --- | --- | --- |
+| Question | The answer about Spring and the closing line | Checking, then the word from the file and the closing line. Read returned the fresh word between the two texts. |
+| Second input | Next and the closing line | Corrected with a fresh token and the closing line. No tool ran. |
+
+The second input arrived after the first turn finished. Each
+input ran one prompt handler of the probe. Neither correction
+added a prompt. The startup and first prompt markers remained
+in system context. The second prompt marker joined them only
+on the final two requests. All seven requests retained the
+selected system text.
+
+The first comparison rejected the earlier denial when the cache
+marker moved to the latest tool result. The revised check
+compares the call ID, error flag and complete contents. All
+checks passed on the saved capture. Two offline runs rejected
+the same 61 changed copies. No further subscription launch ran.
+
+**Scope of the direct evidence**
+
+The [file trial](#direct-claude-code-file-trial) covers
+`after-write` and the writing switch. The [history trial](#direct-claude-code-history-trial)
+covers `session-start`, `prompt`, `delegate-start` and
+`delegate-reply` in foreground work. The terminal trial covers
+`question`, `reply` and both blocks. The [automatic summary](#direct-claude-code-pending-write-trial)
+also preserved the correction boundary through a write.
+
+The terminal exited successfully. The disposable project and
+delivery path were gone. The private report held no links.
+The ordinary settings files kept their contents and permissions.
+This run leaves steering, queued input, input during a check,
+late and cancelled children and interruption unproved.
+
 ## Codex block trial record
 
 Grove's `codex-block-trial-k134` added the probe of the

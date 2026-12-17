@@ -27,6 +27,13 @@ def texts(message: dict) -> list[str]:
 
 
 def preview(run: Path) -> bool:
+    return (
+        positional_preview(run)
+        and rows(run / "input.jsonl")[0]["message"]["content"] == (run / "prompt").read_text()
+    )
+
+
+def positional_preview(run: Path) -> bool:
     plan = json.loads((run / "preview.json").read_bytes())
     prompt = (run / "prompt").read_text()
     task = (run / "task").read_text()
@@ -49,7 +56,6 @@ def preview(run: Path) -> bool:
         and plan["delivery"]["recordPath"]
         == (run / "delivery-path").read_text()
         == (run / "delivery-env").read_text()
-        and rows(run / "input.jsonl")[0]["message"]["content"] == prompt
     )
 
 
