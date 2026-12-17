@@ -3133,11 +3133,29 @@ observed the denial and a correction with a local substitute service.
 It leaves the account trials and the full sequence above open.
 
 `task harness:trial:claude` runs the trial of the Claude Code adapter. It
-launches the real `ravel start-session` five times in a sandbox home with the
+launches the real `ravel start-session` six times in a sandbox home with the
 owner's sign-in. The first session takes five turns: the task, `/compact`, a
 question, `/clear` and a question. The next launches resume that session,
-fork it and select the bulk skills over the listing budget. The last launch
-runs the probe of the blocks in one turn.
+fork it and select the bulk skills over the listing budget. The fifth
+launch runs the probe of the blocks in one turn. The sixth checks the
+[file event and its history](../skill-discovery-design-evidence.md#direct-claude-code-file-trial).
+
+Use `CLAUDE_TRIAL_ONLY=write` for the file trial alone. It creates a
+private project under `/var/tmp` because the writing checker skips the
+usual temporary folders. It runs the shipped writing skill and a probe.
+
+The model writes the same test sentence in two files. The driver
+switches the checker off between turns. It checks the finding on
+the first file and both original results. The third write must fail
+without a file or event.
+
+With separate approval, `CLAUDE_TRIAL_TRACE=1` keeps the sender's
+[request and response bodies](https://code.claude.com/docs/en/monitoring-usage#api-request-body-event)
+in the private report. The trial checks each original result and one
+copy of its context on the next request. It checks both again after a
+read and on a later turn. Without tracing, the report leaves receipt
+unproved. This trial disables nonessential traffic in Claude Code.
+An ordinary launch can make additional requests.
 
 A `-p` run offers `AskUserQuestion` only with a permission host. So the probe
 launch names the tool of a small MCP server of the trial in

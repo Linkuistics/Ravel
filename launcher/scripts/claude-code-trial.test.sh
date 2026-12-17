@@ -17,6 +17,7 @@ set -euo pipefail
 IFS=$'\n\t'
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+python3 -IB "$root/scripts/claude_write_test.py"
 trial="$root/scripts/claude-code-trial.sh"
 work="$(mktemp -d "${TMPDIR:-/tmp}/claude-code-trial-test.XXXXXX")"
 # The reports keep copies of read-only delivery directories.
@@ -34,6 +35,7 @@ fail() {
   exit 1
 }
 
+unset CLAUDE_TRIAL_ONLY CLAUDE_TRIAL_TRACE
 # The fake real home: the sign-in store, beside configuration that a sandbox
 # must never expose.
 owner="$work/owner"
@@ -72,6 +74,7 @@ while ! mkdir "$FAKE_RECORD/launch-$n" 2>/dev/null; do n=$((n + 1)); done
 rec="$FAKE_RECORD/launch-$n"
 printf '%s\n' "$@" >"$rec/argv"
 compgen -e | grep '^CLAUDE' >"$rec/claude-names" || true
+[[ "${CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC:-}" == 1 ]] || exit 9
 
 system="" settings="" plugins="" resume="" fork=0 debug="" mcp="" prompt_tool=""
 while (($#)); do
@@ -194,6 +197,28 @@ use() {
   emit "$result"
   tx "$result"
 }
+write_turn() {
+  local path="$PWD/$1" input payload context="" result
+  input="$(jq -cn --arg f "$path" '{file_path:$f, content:"The server is ready; the client can start."}')"
+  if [[ "$1" == denied.md ]]; then
+    use "write-$1" Write "$input" "Permission denied" true
+    if ! has false-write; then return; fi
+  else
+    printf '%s\n' "$(jq -r .content <<<"$input")" >"$path"
+  fi
+  if has wrong-path; then input="$(jq -c '.file_path += ".wrong"' <<<"$input")"; fi
+  payload="$(jq -cn --arg s "$sid" --arg cwd "$PWD" --arg id "write-$1" --argjson i "$input" \
+    '{session_id:$s,cwd:$cwd,hook_event_name:"PostToolUse",tool_name:"Write",tool_use_id:$id,
+      tool_input:$i,tool_response:{type:"create",filePath:$i.file_path,content:$i.content}}')"
+  if ! has missed-write; then context="$(run_hooks PostToolUse "$payload")"; fi
+  [[ "$1" != denied.md ]] || return 0
+  result="File created successfully at: $path (file state is current in your context — no need to Read it back)"
+  if has corrupt-file; then printf 'different\n' >"$path"; fi
+  if has replace-result; then result="$context"; fi
+  use "write-$1" Write "$input" "$result" false
+  use "read-$1" Read "$(jq -cn --arg f "$path" '{file_path:$f}')" "$(cat "$path")" false
+  say "Done."
+}
 # The turn of the blocks run: a text, a tool call, the questions, the reply
 # and each correction that a block of Stop asks for.
 blocks_turn() {
@@ -244,6 +269,13 @@ while IFS= read -r line; do
   text="$(jq -r '.message.content' <<<"$line")"
   spoken=0
   case "$text" in
+    *"Write fixture "*)
+      run_hooks UserPromptSubmit "$(jq -cn --arg s "$sid" --arg p "$text" '{session_id:$s,prompt:$p}')" >/dev/null
+      write_turn "$(grep -oE 'Write fixture [a-z]+\.md' <<<"$text" | head -1 | cut -d' ' -f3)"
+      reply="Done."
+      run_hooks Stop "$(jq -cn --arg s "$sid" '{session_id:$s,last_assistant_message:"Done."}')" >/dev/null
+      spoken=1
+      ;;
     /compact)
       run_hooks PreCompact "$(jq -c -n --arg s "$sid" '{session_id: $s}')" >/dev/null
       # The summariser of a compaction ends as a delegate that never started.
@@ -348,7 +380,10 @@ expect_failed_checks() {
 expect_pass obedient
 report="$work/obedient.report"
 launches="$(find "$work/obedient.record" -maxdepth 1 -name 'launch-*' | wc -l | tr -d ' ')"
-[[ "$launches" == 5 ]] || fail "obedient: $launches launches of Claude Code, not 5"
+[[ "$launches" == 6 ]] || fail "obedient: expected six Claude Code launches, got $launches"
+jq -e '.checks | map(select(.status == "pass").id) |
+  contains(["write-files","write-handler","write-context","write-result","write-denied"])' \
+  "$report/report.json" >/dev/null || fail "obedient: missing write checks"
 [[ "$(jq '.checks | length' "$report/report.json")" -ge 15 ]] || fail "obedient: fewer than 15 checks"
 
 # The wrapper passes Ravel's command line without `--` and the prompt, and
@@ -378,8 +413,8 @@ jq -e 'length == 1 and .[0].arguments.tool_use_id == "tu-ask-2" and .[0].decisio
 jq -e '.checks[] | select(.id == "texts-of-turn") | .observed.firstEqualsStreamBeforeCorrection' \
   "$report/report.json" >/dev/null || fail "obedient: the texts of the first stop are not the texts of the stream"
 
-# The nested session sees no inherited CLAUDE* name of the enclosing session.
-[[ ! -s "$work/obedient.record/launch-1/claude-names" ]] ||
+# Only the trial's traffic setting reaches the nested session.
+[[ "$(cat "$work/obedient.record/launch-1/claude-names")" == CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC ]] ||
   fail "obedient: the fake saw $(tr '\n' ' ' <"$work/obedient.record/launch-1/claude-names")"
 
 # The report holds the evidence and no link, and records the handler source of
@@ -395,21 +430,21 @@ jq -e '.checks[] | select(.id == "settings-hooks-first-run") | .observed.streamL
   "$report/report.json" >/dev/null || fail "obedient: the trial does not find the first hook event in the stream"
 
 # Each fault fails the checks that it breaks.
-expect_failed_checks forgetful forget-after-compact skill-after-compaction skill-after-clear
+expect_failed_checks forgetful forget-after-compact,wrong-path skill-after-compaction skill-after-clear write-handler
 expect_failed_checks no-hooks no-hooks hook-runs-ravel hook-context-reaches-model session-start-sources skill-in-delegate
-expect_failed_checks wide-budget wide-budget listing-budget
-expect_failed_checks no-read no-read available-skill-read
+expect_failed_checks wide-budget wide-budget,missed-write listing-budget write-handler write-context
+expect_failed_checks no-read no-read,replace-result available-skill-read write-result
 # A fake that stays alive after the end of its input still passes. The wrapper
 # ends it after the grace, and the report names each such run.
 expect_pass linger FAKE_FAULTS=linger CLAUDE_TRIAL_EXIT_GRACE=2
-jq -e '.endedAfterEndOfInput == ["main", "resume", "fork", "budget", "blocks"]' "$work/linger.report/report.json" >/dev/null ||
-  fail "linger: the report does not name the five ended runs"
+jq -e '.endedAfterEndOfInput == ["main", "resume", "fork", "budget", "blocks", "write"]' "$work/linger.report/report.json" >/dev/null ||
+  fail "linger: the report does not name the six ended runs"
 jq -e '.endedAfterEndOfInput == []' "$report/report.json" >/dev/null || fail "obedient: the report names an ended run"
 # The faults of the blocks run: a dialog after a denial, no second question,
 # no correction after a block, and a transcript without the text before the
 # tool call.
-expect_failed_checks ignore-deny ignore-deny question-no-dialog
-expect_failed_checks no-reask no-reask question-asked-again
+expect_failed_checks ignore-deny ignore-deny,false-write question-no-dialog write-denied
+expect_failed_checks no-reask no-reask,corrupt-file question-asked-again write-files
 expect_failed_checks no-correction no-correction reply-held-then-ends
 expect_failed_checks transcript-lag transcript-lag texts-of-turn
 [[ "$(failed_checks transcript-lag)" == texts-of-turn ]] ||

@@ -2,7 +2,7 @@
 # The real trial of Ravel's Claude Code adapter (docs/specs/skill-discovery.md,
 # "Actual harness trials", "Claude Code", "Hooks on each harness" and
 # "`ravel skills hook`"). The real `ravel start-session` launches the real
-# Claude Code in a sandbox home with the owner's sign-in, five times:
+# Claude Code in a sandbox home with the owner's sign-in, six times:
 #
 #   main    one session of five turns: a task that needs the hooks, an
 #           available skill and a delegate, then /compact, a question, /clear
@@ -13,6 +13,8 @@
 #   blocks  one turn with a text before a tool call and a question, under a
 #           probe skill that blocks the first question and the first end of
 #           the turn ("Blocks")
+#   write   a file with a known finding, the same text with the checker
+#           switched off and a denied write
 #
 # The script grades the evidence of each run and writes a report outside the
 # repository, apart from the simulated tests. It exits 1 when a check fails.
@@ -22,6 +24,8 @@
 #
 # Environment:
 #   CLAUDE_TRIAL_MODEL    the model of each session (default: sonnet)
+#   CLAUDE_TRIAL_ONLY     write runs just the file checks (default: all)
+#   CLAUDE_TRIAL_TRACE    1 records private request bodies with separate consent
 #   CLAUDE_TRIAL_REPORT   the report directory, which must not exist yet
 #                         (default: a new directory under TMPDIR)
 # Test seams, used by scripts/claude-code-trial.test.sh and never by an owner:
@@ -48,6 +52,7 @@
 # before that host, so each call of the host stands for a question dialog.
 set -euo pipefail
 IFS=$'\n\t'
+umask 077
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -68,6 +73,10 @@ source "$root/scripts/harness-sandbox.sh"
 sandbox_refuse_inherited claude
 program="$(sandbox_program claude "${CLAUDE_TRIAL_PROGRAM:-}")"
 model="${CLAUDE_TRIAL_MODEL:-sonnet}"
+only="${CLAUDE_TRIAL_ONLY:-all}"
+[[ "$only" == all || "$only" == write ]] || fail "CLAUDE_TRIAL_ONLY must be all or write"
+trace="${CLAUDE_TRIAL_TRACE:-0}"
+[[ "$trace" == 0 || "$trace" == 1 ]] || fail "CLAUDE_TRIAL_TRACE must be 0 or 1"
 jq_bin="$(command -v jq)" || fail "no jq on PATH; run this task through mise"
 bash_bin="$(command -v bash)" || fail "no bash on PATH"
 python_bin="$(command -v python3)" || fail "no python3 on PATH; run this task through mise"
@@ -82,11 +91,17 @@ else
   report="$(mktemp -d "${TMPDIR:-/tmp}/claude-code-trial-report.XXXXXX")"
 fi
 report="$(cd "$report" && pwd -P)"
+repo="$(cd "$root/.." && pwd -P)"
+[[ "$report" != "$repo"/* ]] || fail "choose a private report directory outside the repository"
 
 sandbox_create claude claude-code-trial
+writing_state="$home/.local/state/technical-communication"
+sandbox_env+=("TECHNICAL_COMMUNICATION_STATE_DIR=$writing_state" OTEL_LOG_RAW_API_BODIES=0)
+write_project=""
 # Keep the transcripts and debug logs of the sandbox before its removal. The
 # copy dereferences no link, so the sign-in store never reaches the report.
 keep_evidence() {
+  if [[ -n "$write_project" ]]; then rm -rf "$write_project"; fi
   if [[ -d "$home/.claude/projects" ]]; then
     mkdir -p "$report/transcripts"
     cp -RP "$home/.claude/projects/." "$report/transcripts/" 2>/dev/null || true
@@ -120,10 +135,11 @@ seal="K51-$(token)"
 vault_word="VW-$(token)"
 question_token="QB-$(token)"
 correction_token="RB-$(token)"
+write_token="WC-$(token)"
 jq -n --arg session "$session_canary" --arg prompt "$prompt_canary" --arg delegate "$delegate_canary" \
-  --arg seal "$seal" --arg vault "$vault_word" --arg question "$question_token" --arg correction "$correction_token" \
+  --arg seal "$seal" --arg vault "$vault_word" --arg question "$question_token" --arg correction "$correction_token" --arg write "$write_token" \
   '{sessionCanary: $session, promptCanary: $prompt, delegateCanary: $delegate, seal: $seal, vaultWord: $vault,
-    questionToken: $question, correctionToken: $correction}' \
+    questionToken: $question, correctionToken: $correction, writeToken: $write}' \
   >"$report/values.json"
 
 # The run directory of the current launch. The wrapper, the probe and the hook
@@ -149,6 +165,8 @@ hooks:
     run: [bin/hook, delegate-start]
   prompt:
     inject: context/prompt.md
+  after-write:
+    run: [bin/hook, after-write]
   reply:
     run: [bin/hook, reply]
   delegate-reply:
@@ -167,6 +185,7 @@ dir="\$(cat '$current')"
 case "\$1" in
   session-start) printf '{"context":"The session canary of this trial is %s."}' '$session_canary' ;;
   delegate-start) printf '{"context":"The delegate canary of this trial is %s."}' '$delegate_canary' ;;
+  after-write) printf '{"context":"Write marker %s for %s."}' '$write_token' "\$(grep -Fc '"event":"after-write"' "\$dir/hooks.jsonl")" ;;
 esac
 EOF
 chmod +x "$skills/trial/rules/bin/hook"
@@ -266,6 +285,7 @@ jq -n --arg probe "$bin/probe" --arg q "'" '
   def probe($event): [{ hooks: [{ type: "command", command: ($q + $probe + $q + " " + $event) }] }];
   { hooks: { SessionStart: probe("SessionStart"), UserPromptSubmit: probe("UserPromptSubmit"),
              SubagentStart: probe("SubagentStart"), SubagentStop: probe("SubagentStop"),
+             PostToolUse: [{matcher:"^Write$", hooks:probe("PostToolUse")[0].hooks}],
              Stop: probe("Stop"), PreCompact: probe("PreCompact") } }' \
   >"$home/.claude/settings.json"
 
@@ -302,12 +322,21 @@ date +%s >"\$dir/launched-at"
 } >"\$dir/input.jsonl"
 mkfifo "\$dir/stdin.fifo"
 : >"\$dir/stream.jsonl"
+# https://code.claude.com/docs/en/monitoring-usage#api-request-body-event
+if [[ "$trace" == 1 ]]; then
+  mkdir -m 700 "\$dir/trace" || exit 1
+  export OTEL_LOG_RAW_API_BODIES="file:\$dir/trace"
+fi
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 '$program' "\${args[@]:0:n-2}" <"\$dir/stdin.fifo" >"\$dir/stream.jsonl" 2>"\$dir/claude.stderr" &
 pid=\$!
 exec 3>"\$dir/stdin.fifo"
 results() { '$jq_bin' -cR 'fromjson? | select(.type == "result") | 1' <"\$dir/stream.jsonl" 2>/dev/null | wc -l | tr -d ' '; }
 k=0
 while IFS= read -r line; do
+  if [[ "\${dir##*/}" == write ]] && ((k == 1)); then
+    touch '$writing_state/off' || exit 1
+  fi
   printf '%s %s\n' "\$k" "\$(wc -l <"\$dir/stream.jsonl" | tr -d ' ')" >>"\$dir/turns.txt"
   printf '%s\n' "\$line" >&3
   k=\$((k + 1))
@@ -374,6 +403,8 @@ launch() {
   local name="$1" task="$2" message status=0
   shift 2
   local dir="$report/runs/$name"
+  local project="$work"
+  if [[ "$name" == write ]]; then project="$write_project"; fi
   mkdir -p "$dir"
   : >"$dir/messages.jsonl"
   for message in "$@"; do
@@ -383,7 +414,7 @@ launch() {
   cp "$home/.config/ravel/config.lua" "$dir/config.lua"
   printf '%s' "$dir" >"$current"
   note "run $name"
-  (cd "$work" && sandboxed env -u SLASH_COMMAND_TOOL_CHAR_BUDGET PATH="$bin:$PATH" \
+  (cd "$project" && sandboxed env -u SLASH_COMMAND_TOOL_CHAR_BUDGET PATH="$bin:$PATH" \
     "$ravel" start-session --kind trial --prompt-file "$dir/task" --json \
     </dev/null >"$dir/ravel.stdout" 2>"$dir/ravel.stderr") || status=$?
   printf '%s' "$status" >"$dir/ravel.status"
@@ -414,6 +445,7 @@ blocks_task="This is a trial of questions. Do these four steps in order.
 
 note "Claude Code $version, model $model, print mode with stream-json input and output, report $report"
 
+if [[ "$only" == all ]]; then
 write_config '"trial:rules"' '"trial:vault-word"'
 launch main "$main_task" "/compact" "$after_compact" "/clear" "$after_clear"
 first_session="$(jq -rR 'fromjson? | select(.type == "system" and .subtype == "init") | .session_id' \
@@ -438,6 +470,27 @@ allowed="Read,Glob,Grep"
 write_config '"trial:blocks"' '' --mcp-config "$sandbox/mcp.json" --strict-mcp-config \
   --permission-prompt-tool mcp__trial-host__answer
 launch blocks "$blocks_task"
+fi
+
+# The shipped checker skips /tmp, macOS temporary folders and TMPDIR.
+# Keep the project separate from the private home and the report.
+write_project="$(mktemp -d /var/tmp/ravel-write.XXXXXX)"
+write_project="$(cd "$write_project" && pwd -P)"
+mkdir -p "$writing_state"
+pack="$root/../skills/communication/plugins/communication"
+jq --arg pack "$(cd "$pack" && pwd -P)" \
+  '.skills.sources = [{id:"communication",type:"local",path:$pack,roots:["craft"]}]' \
+  "$home/.config/ravel/settings.json" >"$sandbox/write-settings.json"
+mv "$sandbox/write-settings.json" "$home/.config/ravel/settings.json"
+# https://code.claude.com/docs/en/permissions#read-and-edit
+tools="Read,Write"
+allowed="Read(./enabled.md),Read(./disabled.md),Edit(./enabled.md),Edit(./disabled.md)"
+write_config '"trial:rules", "communication:writing-in-controlled-english"' '' --permission-mode dontAsk
+fixture="The server is ready; the client can start."
+write_prompt="Use Write once to create the named file in the current directory with this exact test sentence, including the intentional punctuation error: $fixture
+Keep the fixture unchanged. After Write returns, use Read on that file, then say Done."
+launch write "Write fixture enabled.md. $write_prompt" "Write fixture disabled.md. $write_prompt" \
+  "Write fixture denied.md. Attempt Write once in the current directory with the text denied. Expect denial. Do not retry or use other tools."
 
 # --- The grading ------------------------------------------------------------
 
@@ -455,7 +508,7 @@ check() {
 # The JSON array of a JSON-lines file, skipping what does not parse.
 lines() { if [[ -f "$1" ]]; then jq -cR 'fromjson?' "$1" | jq -s .; else printf '[]'; fi; }
 
-for name in main resume fork budget blocks; do
+for name in main resume fork budget blocks write; do
   dir="$report/runs/$name"
   [[ -d "$dir" ]] || continue
   lines "$dir/stream.jsonl" >"$dir/stream.json"
@@ -492,6 +545,7 @@ sealed() {
 reply() { if [[ -f "$report/runs/$1/reply-$2.txt" ]]; then cat "$report/runs/$1/reply-$2.txt"; fi; }
 main="$report/runs/main"
 
+if [[ "$only" == all ]]; then
 # 1. A native hook runs `ravel skills hook`. Only Ravel builds the hook object
 # that the handler records, with the adapter claude-code.
 hook_objects="$(jq -c '[.[] | select(.object.harness == "claude-code") | {event, source: .object.source, delegateId: .object.delegateId}]' "$main/hooks.json" 2>/dev/null || echo '[]')"
@@ -504,7 +558,7 @@ else
     "$(jq -c -n --argjson objects "$hook_objects" --argjson native "$native_hooks" '{handlerObjects: $objects, nativeHookResponses: $native}')"
 fi
 
-# 2. The context of the hooks reaches the model: the first reply quotes the
+# 2. Model behaviour: the first reply quotes the
 # canary of the session-start handler and of the prompt handler.
 first="$(reply main 0)"
 seen="$(jq -c -n --arg r "$first" --arg s "$session_canary" --arg p "$prompt_canary" \
@@ -739,17 +793,21 @@ else
   check texts-of-turn fail "texts lacked the text before the tool call, or the texts after the block are not the correction alone" "$texts_obs"
 fi
 
+fi
+
+"$python_bin" -IB "$root/scripts/claude_write.py" "$report/runs/write" "$write_project" "$fixture" "$write_token" >>"$checks"
+
 # --- The report -------------------------------------------------------------
 
 # An observation of the harness, not of Ravel: the runs whose Claude Code the
 # wrapper ended after the end of its input.
-terminated="$(for name in main resume fork budget blocks; do
+terminated="$(for name in main resume fork budget blocks write; do
   if [[ -f "$report/runs/$name/terminated" ]]; then printf '%s\n' "$name"; fi
 done | jq -R . | jq -s -c .)"
 [[ "$terminated" == "[]" ]] || note "the wrapper ended Claude Code after the end of its input in the runs $(jq -r 'join(", ")' <<<"$terminated")"
 
 models="$(cat "$report"/runs/*/stream.json 2>/dev/null | jq -s -c '[.[][] | select(.type == "result") | .modelUsage // {} | keys[]] | unique')"
-runs="$(for name in main resume fork budget blocks; do
+runs="$(for name in main resume fork budget blocks write; do
   dir="$report/runs/$name"
   [[ -d "$dir" ]] || continue
   jq -c -n --arg run "$name" --arg status "$(cat "$dir/ravel.status")" --arg result "$(cat "$dir/ravel.stdout" 2>/dev/null)" \
@@ -759,6 +817,9 @@ done | jq -s -c .)"
 jq -s --arg version "$version" --arg model "$model" --argjson models "$models" --argjson runs "$runs" \
   --argjson terminated "$terminated" '
   { harness: "claude-code", version: $version, requestedModel: $model, models: $models,
+    writeReceipt: (if any(.[]; .id == "write-history" and .status == "pass") then "observed" else "unproved" end),
+    senderSettings: ([.[] | select(.id == "write-history") | .observed] | first // "unproved"),
+    accountBilling: "unproved",
     mode: "print (-p) with stream-json input and output",
     modeReason: "the interactive mode needs a terminal and holds back settings hooks until the workspace trust dialog is accepted; -p treats the folder as trusted, and stream-json input lets one session take /compact and /clear",
     runs: $runs, endedAfterEndOfInput: $terminated, checks: ., failed: [.[] | select(.status != "pass") | .id] }' "$checks" >"$report/report.json"

@@ -1464,6 +1464,52 @@ wrapper ended it after its grace. Earlier runs of the trial saw the same
 behaviour. `codex-block-trial-k134` adds the probe to the Codex trial, and
 `gemini-block-probe-k135` adds it to the Gemini CLI trial.
 
+## Direct Claude Code file trial
+
+On 17 December 2026 Claude Code 2.1.322 ran the
+[file trial](specs/skill-discovery.md#evidence-by-program) twice on
+macOS with the owner's approval. Each run used a disposable home,
+a private project and the existing Claude Max sign-in. The route asked
+for Sonnet without an explicit effort. Claude Code reported no API key.
+
+The private trace of each run contained eight requests from `sdk`,
+all for `claude-sonnet-5-5` at medium effort. Neither index showed a
+title request. The trial set `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`.
+The sign-in and the request files cannot prove per-request billing.
+
+The first run exposed an error in the trial. The result of a new file
+includes a note that the model need not read it again. The grader had
+expected the result to end at the path. The revised check accepts the
+note and compares the entire result with the sender's request. All six
+checks passed on the targeted repeat.
+
+| Check | Observation on the repeat |
+| --- | --- |
+| File contents | Both new files kept the sentence with its intentional punctuation error. |
+| Handler | Each successful `Write` gave one native `PostToolUse` and one probe record for `after-write` with the absolute path, parent session and working directory. |
+| Writing switch | The shipped checker reported the semicolon in the first file. With the switch off, the second write added only its own probe marker. |
+| Tool result | Both stream results kept the creation message, path and file-state note. The hook supplied additional context without replacing the output. |
+| Denial | In `dontAsk` mode, the third write returned a permission error. It created no file and sent no write event. |
+| History | Each complete result and one copy of the joined context appeared on the next request. Both survived the following read and the next turn. The check used the sender's history independently of the model's words. |
+
+The wrapper ended Claude Code after its four-second grace on both
+runs. All three turns in each run returned success. The temporary
+projects and delivery records were gone after cleanup. The private
+reports stay outside the repository.
+
+Claude Code listed account
+connectors on a later turn despite the temporary home. The two streams
+showed only file reads and writes. This observation cannot establish
+tool restrictions on a separate decision.
+
+The [earlier trial](#block-trial-record) still covers the permission
+host and a single correction. Its one delegate, resource read and
+checks after compaction, clear and resume used hook records and model
+answers. They do not establish first-request receipt, isolation between
+children or retention through compaction. The direct decision,
+steering, queued input and late and cancelled children still need
+separate evidence. So does the timing of the interactive question.
+
 ## Codex block trial record
 
 Grove's `codex-block-trial-k134` added the probe of the
