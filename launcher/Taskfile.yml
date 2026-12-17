@@ -418,6 +418,12 @@ tasks:
       - cargo build --locked --quiet -p ravel
       - python3 -IB scripts/codex_write_local.py
 
+  harness:trial:codex:decision:local:
+    desc: Rehearse both headless decisions with the pinned Codex and a loopback responder without an account
+    cmds:
+      - cargo build --locked --quiet -p ravel
+      - python3 -IB scripts/codex_write_local.py --decisions
+
   install:
     desc: Install and verify Ravel, the configuration examples and Rust notices under PREFIX (default ~/.local)
     silent: true

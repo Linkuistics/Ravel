@@ -3369,6 +3369,24 @@ loopback responder and no account. It compares the recorded requests
 with the bodies that the responder receives. This check needs the
 pinned Codex. The ordinary `check` runs the fault tests without Codex.
 
+For the [decision trial](../skill-discovery-design-evidence.md#direct-codex-decision-trial),
+obtain approval for two ChatGPT decisions and private request tracing.
+Run `task harness:trial:codex` once with `CODEX_TRIAL_ONLY=decision-read`
+and once with `CODEX_TRIAL_ONLY=decision-write`. Set `CODEX_TRIAL_TRACE=1`
+for both. Each uses a fresh report directory, a fresh home and an
+untrusted Git project. The default model is `gpt-6.3-astra` and the
+effort is fixed at medium. Keep the reports outside the repository.
+
+Each evaluated preview asks `codex exec` one question. The trial
+wrapper checks the exact input and arguments before launch. It passes
+the final answer through after a successful command and reports a
+failed command with exit 77. Plain `codex exec` can return success
+after a denied write. See the [decision tool policy](lua-configuration.md#tools-in-a-decision).
+
+`task harness:trial:codex:decision:local` exercises both previews
+with the pinned Codex, a loopback responder and no account. The
+ordinary `check` uses a fake Codex to test the failure cases.
+
 The OpenCode trial uses `task harness:trial:opencode`. Keep the
 trial workspace and settings separate. Use the harness's existing
 login without creating a Keychain or copying credentials. Check

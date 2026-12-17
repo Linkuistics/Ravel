@@ -20,8 +20,9 @@
 #   codex-trial.sh
 #
 # Environment:
-#   CODEX_TRIAL_ONLY      write selects one separate file trial. It requires
-#                         CODEX_TRIAL_TRACE=1 and approval for private tracing.
+#   CODEX_TRIAL_ONLY      write, decision-read or decision-write selects one
+#                         separate trial. Each requires CODEX_TRIAL_TRACE=1
+#                         and approval for private tracing.
 #   CODEX_TRIAL_MODEL     the model of each session (default: the model that
 #                         the app-server of the sandbox reports as its default)
 #   CODEX_TRIAL_EFFORT    the effort of each session (default: medium)
@@ -79,9 +80,12 @@ sandbox_label="codex-trial"
 source "$root/scripts/harness-sandbox.sh"
 sandbox_refuse_inherited codex
 only="${CODEX_TRIAL_ONLY:-standard}"
-[[ "$only" == standard || "$only" == write ]] || fail "expected CODEX_TRIAL_ONLY=standard or write"
-if [[ "$only" == write && "${CODEX_TRIAL_TRACE:-}" != 1 ]]; then
-  fail "the file trial requires approval for CODEX_TRIAL_TRACE=1"
+case "$only" in
+  standard | write | decision-read | decision-write) ;;
+  *) fail "expected CODEX_TRIAL_ONLY=standard, write, decision-read or decision-write" ;;
+esac
+if [[ "$only" != standard && "${CODEX_TRIAL_TRACE:-}" != 1 ]]; then
+  fail "the $only trial requires approval for CODEX_TRIAL_TRACE=1"
 fi
 unset CODEX_ROLLOUT_TRACE_ROOT
 umask 077
@@ -130,9 +134,9 @@ fi
 
 version="$(sandbox_version "$program")"
 [[ -n "${CODEX_TRIAL_PROGRAM:-}" ]] || sandbox_signed_in "$program"
-if [[ "$only" == write && -z "${CODEX_TRIAL_PROGRAM:-}" ]]; then
+if [[ "$only" != standard && -z "${CODEX_TRIAL_PROGRAM:-}" ]]; then
   (cd "$work" && sandboxed "$program" login status 2>&1 | grep -qi 'logged in using chatgpt') ||
-    fail "the file trial requires the ChatGPT sign-in"
+    fail "the $only trial requires the ChatGPT sign-in"
   check_links
 fi
 
@@ -143,6 +147,18 @@ else
   ravel="$root/target/debug/ravel"
 fi
 [[ -x "$ravel" ]] || fail "no ravel binary at $ravel"
+if [[ "$only" == decision-* ]]; then
+  [[ "$version" == "codex-cli 0.172.0" ]] || fail "expected Codex 0.172.0, got $version"
+  note "$only, report $report"
+  provider=openai
+  [[ -z "${CODEX_TRIAL_PROGRAM:-}" ]] || provider=local-test
+  status=0
+  env -i PATH="$PATH" "${sandbox_env[@]}" "$python_bin" -IB "$root/scripts/codex_decision.py" \
+    "${only#decision-}" "$report" "$ravel" "$program" "$provider" \
+    "${CODEX_TRIAL_MODEL:-gpt-6.3-astra}" || status=$?
+  check_links
+  exit "$status"
+fi
 grace="${CODEX_TRIAL_EXIT_GRACE:-60}"
 [[ "$grace" =~ ^[0-9]+$ ]] || fail "CODEX_TRIAL_EXIT_GRACE='$grace' is not a whole number of seconds"
 

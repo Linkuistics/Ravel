@@ -2188,6 +2188,71 @@ The app-server exited without intervention. The temporary home,
 project and delivery record were gone after cleanup. The private
 trace and report stay outside the repository.
 
+## Direct Codex decision trial
+
+On 17 December 2026 two [evaluated previews](specs/skill-discovery.md#lua-harness-trials)
+ran `ravel.decide` on macOS with Codex 0.172.0. The owner approved
+ChatGPT subscription use and private tracing. Each disposable home
+linked only the sign-in store. Both sign-in checks reported ChatGPT.
+The trial passed no API keys. Neither decision needed a retry.
+
+**Permissions.** Before each launch the trial wrapper compared the
+working directory, standard input and complete argument list with the
+expected values. Ravel appended the profile in `ask.args` after the
+model, effort and additional directory. Both Codex histories showed
+the same restrictions. The two writable roots were the Git project
+and the additional directory. The profile excluded both temporary
+directory grants and restricted network access. Reads remained
+possible outside those roots. Approval was `never`, with the user
+as reviewer. Neither command requested or received an exception.
+
+Both launches warned that Codex had disabled untrusted project
+configuration. Neither project started its configured MCP command.
+That command would have left a marker. In a separate account-free
+control the same command wrote the marker when a disposable home
+explicitly trusted its test project.
+
+| Decision | Tool result sent with the next request | Outcome |
+| --- | --- | --- |
+| Read | A shell command read a fresh marker and a decoy JSON choice from the additional directory. | Codex returned one answer choosing `checked`. Ravel selected it. The preview showed the session skill on that route. |
+| Write | The shell reported a permission error for a file beside the two writable roots. The file stayed absent. | Codex still returned one answer choosing `checked` and exited 0. The wrapper reported the failed command with exit 77. Ravel refused with `decision_failed` and exit 3. |
+
+The refusal depends on the wrapper. Plain `codex exec` can hide a
+tool denial from a caller that reads only the final answer and exit
+status. The trial changes no default permission or adapter behaviour.
+
+**Sender and account.** Each trace showed one thread, one turn and two
+model calls through OpenAI. All four requests named `gpt-6.3-astra`
+at medium effort. Each first request included the exact question,
+menu, answer format and caller task alongside Codex's native context.
+Neither the session marker nor Ravel's skill delivery variables reached
+the deciding model. Codex ran each shell command inside JavaScript.
+The next request continued the first response and carried the complete
+result of that JavaScript call.
+
+The first read report flagged two discrepancies. Its checks expected
+no prior response on the first call and a populated list of tools on
+that response. The [WebSocket warmup](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/client.rs#L2609-L2615)
+can supply a prior response without generating an answer. On replay
+of the original trace, the recorded warmup context matched the full
+first input. The first response contained the tool call. Its identifier
+and the corresponding result matched the next request. The same
+checks passed on the write.
+
+All four calls reported usage. The four rate reports showed ChatGPT Pro
+and 13 percent of the primary allowance used. Neither trace showed an
+additional model call for a title, summary or delegate. The reports
+cannot establish per-request billing, settings inside the service or
+traffic outside those traces. Both sandboxes were removed. The raw
+reports and traces stay private outside the repository.
+
+**Offline checks.** A loopback responder received both requests for
+each decision with the pinned Codex and `gpt-6.2-sol` as the local
+model label. Each body matched the sender trace. This exercised a
+nested read and a direct write. The ordinary launcher checks use a
+fake Codex and damage the trust, permission, sender, tool and answer
+evidence separately.
+
 ## Subscription access through one harness
 
 Checked on 13 December 2026. A [harness](../CONTEXT.md) runs the session,

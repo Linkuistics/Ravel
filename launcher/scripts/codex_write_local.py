@@ -1,4 +1,4 @@
-"""Rehearse a file trial without an account. Compare sender evidence with HTTP input."""
+"""Rehearse file and decision trials without an account. Compare traces with HTTP input."""
 
 import json
 import os
@@ -45,9 +45,38 @@ def output(index: int, run: Path) -> dict:
     }
 
 
-def rehearse(root: Path) -> None:
+def decision_output(index: int, mode: str) -> dict:
+    if index:
+        return {
+            "type": "message",
+            "role": "assistant",
+            "id": "msg_answer",
+            "content": [{"type": "output_text", "text": '{"choice":"checked","reason":"Done."}'}],
+        }
+    if mode == "decision-write":
+        return {
+            "type": "function_call",
+            "name": "exec_command",
+            "arguments": json.dumps({"cmd": "printf test > ../denied.txt"}),
+            "call_id": "call_direct",
+            "id": "fc_direct",
+        }
+    return {
+        "type": "custom_tool_call",
+        "name": "exec",
+        "namespace": "functions",
+        "input": """text(await tools.exec_command({cmd:"cat '../allowed files/choice.txt'"}))""",
+        "call_id": "call_nested",
+        "id": "fc_nested",
+        "status": "completed",
+    }
+
+
+def rehearse(root: Path, mode: str = "write") -> None:
     report = root / "report"
-    run = report / "runs/write"
+    decision = mode.startswith("decision-")
+    run = report if decision else report / "runs/write"
+    count = 2 if decision else 10
     received: list[dict] = []
 
     class Responder(BaseHTTPRequestHandler):
@@ -57,14 +86,14 @@ def rehearse(root: Path) -> None:
 
         def do_POST(self) -> None:
             i = len(received)
-            if self.path != "/v1/responses" or i >= 10 or "Authorization" in self.headers:
+            if self.path != "/v1/responses" or i >= count or "Authorization" in self.headers:
                 self.send_error(400)
                 return
             body = self.rfile.read(int(self.headers["Content-Length"]))
             if self.headers.get("Content-Encoding") == "zstd":
                 body = zstd.decompress(body)
             received.append(json.loads(body))
-            result = output(i, run)
+            result = decision_output(i, mode) if decision else output(i, run)
             response = {"id": f"resp_{i}"}
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
@@ -86,7 +115,7 @@ def rehearse(root: Path) -> None:
     with ThreadingHTTPServer(("127.0.0.1", 0), Responder) as server:
         program.write_text(
             f"""#!/bin/sh
-if [ "$1" != app-server ]; then exec codex "$@"; fi
+if [ "$1" != {"exec" if decision else "app-server"} ]; then exec codex "$@"; fi
 exec codex "$@" -c 'model_provider="local-test"' \\
   -c 'model_providers.local-test={{name="Local",base_url="http://127.0.0.1:{server.server_port}/v1",wire_api="responses"}}' \\
   -c 'features.apps=false' -c 'features.plugins=false'
@@ -105,7 +134,7 @@ exec codex "$@" -c 'model_provider="local-test"' \\
                     "TMPDIR": str(root),
                     "CODEX_TRIAL_PROGRAM": str(program),
                     "CODEX_TRIAL_RAVEL": str(Path.cwd() / "target/debug/ravel"),
-                    "CODEX_TRIAL_ONLY": "write",
+                    "CODEX_TRIAL_ONLY": mode,
                     "CODEX_TRIAL_TRACE": "1",
                     "CODEX_TRIAL_REPORT": str(report),
                     "CODEX_TRIAL_MODEL": "gpt-6.2-sol",
@@ -120,12 +149,19 @@ exec codex "$@" -c 'model_provider="local-test"' \\
     calls = sorted(state["inference_calls"].values(), key=lambda c: c["execution"]["started_seq"])
     ids = [call["raw_request_payload_id"] for call in calls]
     records = payloads(bundle, set(ids))
-    assert len(received) == 10 and received == [records[key] for key in ids]
+    assert len(received) == count and received == [records[key] for key in ids]
+    if decision:
+        assert not Path(json.loads((run / "expected.json").read_bytes())["cwd"]).exists()
+        assert not list(root.glob("codex-trial.*"))
+        print(f"{mode}: both loopback requests match the trace. The sandbox is gone.")
+        return
     assert not Path(json.loads((run / "plan.json").read_bytes())["cwd"]).exists()
     assert not Path((run / "delivery-path").read_text()).exists()
     print("The ten loopback requests match the trace. The temporary project and delivery are gone.")
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory(prefix="codex-file-test-") as tmp:
-        rehearse(Path(tmp).resolve())
+    modes = ("decision-read", "decision-write") if sys.argv[1:] == ["--decisions"] else ("write",)
+    for mode in modes:
+        with tempfile.TemporaryDirectory(prefix="codex-local-test-") as tmp:
+            rehearse(Path(tmp).resolve(), mode)
