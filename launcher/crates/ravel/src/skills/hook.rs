@@ -88,7 +88,7 @@ fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option
         "prompt" | "reply" | "delegate-start" | "delegate-reply" | "after-write"
     ) && let Some(path) = std::env::var_os(turn_state::VARIABLE)
     {
-        turn_state::dispatch(Path::new(&path), event, &payload, |boundary| {
+        turn_state::dispatch(Path::new(&path), channel, event, &payload, |boundary| {
             run(Some(boundary))
         })
         .unwrap_or_else(|error| {

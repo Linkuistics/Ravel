@@ -29,6 +29,7 @@
 #                         (decision-read or decision-write for one)
 #                         context for history and resume, pending-control or pending
 #                         terminal for the interactive question and two turns
+#                         timing for input during Read and three reply checks
 #   CLAUDE_TRIAL_PERCENT  automatic threshold for pending, calibrated from the control
 #   CLAUDE_TRIAL_TRACE    1 records private request bodies with separate consent
 #   CLAUDE_TRIAL_REPORT   the report directory, which must not exist yet
@@ -89,7 +90,7 @@ case "$only" in
   pending|pending-control) pending=true ;;
 esac
 interactive=false
-if [[ "$only" == terminal ]]; then interactive=true; fi
+if [[ "$only" == terminal || "$only" == timing ]]; then interactive=true; fi
 history=false
 if [[ "$only" == context || "$pending" == true || "$interactive" == true ]]; then
   history=true
@@ -97,14 +98,14 @@ if [[ "$only" == context || "$pending" == true || "$interactive" == true ]]; the
 fi
 [[ "$only" == all || "$only" == write || "$history" == true || "$only" == decision ||
   "$only" == decision-read || "$only" == decision-write ]] ||
-  fail "CLAUDE_TRIAL_ONLY must be all, write, terminal, context, pending-control, pending, decision, decision-read or decision-write"
+  fail "CLAUDE_TRIAL_ONLY must be all, write, terminal, timing, context, pending-control, pending, decision, decision-read or decision-write"
 trace="${CLAUDE_TRIAL_TRACE:-0}"
 [[ "$trace" == 0 || "$trace" == 1 ]] || fail "CLAUDE_TRIAL_TRACE must be 0 or 1"
 if [[ ( "$only" == decision* || "$history" == true ) && "$trace" != 1 ]]; then
   fail "$only needs separate consent for private tracing and CLAUDE_TRIAL_TRACE=1"
 fi
 if [[ "$interactive" == true && -z "${CLAUDE_TRIAL_PROGRAM:-}" && ! -t 0 ]]; then
-  fail "terminal needs an interactive terminal for the question and second prompt"
+  fail "$only needs an interactive terminal"
 fi
 if [[ "$only" == pending && ! "${CLAUDE_TRIAL_PERCENT:-}" =~ ^[1-9][0-9]?(\.[0-9]+)?$ ]]; then
   fail "pending needs CLAUDE_TRIAL_PERCENT from the control"
@@ -136,12 +137,16 @@ fi
 write_project=""
 # Keep the transcripts and debug logs of the sandbox before its removal. The
 # copy dereferences no link, so the sign-in store never reaches the report.
-keep_evidence() {
-  if [[ -n "$write_project" ]]; then rm -rf "$write_project"; fi
+copy_transcripts() {
   if [[ -d "$home/.claude/projects" ]]; then
     mkdir -p "$report/transcripts"
     cp -RP "$home/.claude/projects/." "$report/transcripts/" 2>/dev/null || true
   fi
+}
+
+keep_evidence() {
+  if [[ -n "$write_project" ]]; then rm -rf "$write_project"; fi
+  copy_transcripts
   # The skill cache holds read-only snapshots.
   chmod -R u+w "$sandbox" 2>/dev/null || true
   rm -rf "$sandbox"
@@ -338,7 +343,6 @@ cat >"$bin/probe" <<EOF
 #!/bin/sh
 dir="\$(cat '$current')"
 '$jq_bin' -c --arg probe "\$1" --argjson at "\$(date +%s)" '{probe: \$probe, at: \$at, payload: .}' >>"\$dir/native.jsonl"
-exit 0
 EOF
 chmod +x "$bin/probe"
 mkdir -p "$home/.claude"
@@ -576,6 +580,37 @@ case "\$1" in
   session-start|prompt|delegate-start|after-write) printf '{"context":"%s"}' "\$marker" ;;
 esac
 EOF
+  if [[ "$only" == timing ]]; then
+    timing="$root/scripts/claude_timing.py"
+    sed '/run: \[bin\/hook, reply\]/a\
+    timeoutMs: 60000
+' "$skills/trial/rules/SKILL.md" >"$sandbox/rules"
+    mv "$sandbox/rules" "$skills/trial/rules/SKILL.md"
+    cat >>"$skills/trial/rules/bin/hook" <<EOF
+if [ "\$1" = reply ]; then
+  exec '$python_bin' -IB '$timing' reply "\$dir"
+fi
+EOF
+    # Record the call before holding it. The terminal stays responsive.
+    cat >>"$bin/probe" <<EOF
+if [ "\$1" = PreToolUse ]; then
+  exec '$python_bin' -IB '$timing' read "\$dir"
+fi
+EOF
+    jq --arg command "'$bin/probe' PreToolUse" \
+      '.hooks.PreToolUse = [{matcher:"^Read$", hooks:[{type:"command", command:$command, timeout:60}]}]' \
+      "$home/.claude/settings.json" >"$sandbox/timing-settings"
+    mv "$sandbox/timing-settings" "$home/.claude/settings.json"
+    printf '%s\n' "$write_token" >"$write_project/ticket.txt"
+    write_config '"trial:rules", "communication:writing-in-controlled-english"' '"trial:vault-word"' \
+      --strict-mcp-config --effort medium
+    note "Watch $report/runs/timing/windows.jsonl for each input interval"
+    launch timing "This is a turn timing test. Reply with just the word Amber and the required seal. Follow correction instructions from the reply hook. For each later prompt give only the requested word and the seal."
+    printf '%s' "$version" >"$report/version"
+    copy_transcripts
+    "$python_bin" -IB "$timing" grade "$report"
+    exit 0
+  fi
   if [[ "$interactive" == true ]]; then
     sed '/^  reply:/i\
   question:\

@@ -303,7 +303,9 @@ ten launches and the only additional targeted retry. The decision
 trial used two launches. The history and resume trials used two more.
 The pending write control and automatic summary used two launches.
 The interactive question and two settled turns used one launch.
-Two launches remain for input timing and child settlement.
+The input timing trial used one launch. The owner approved one
+extra Sonnet launch with private tracing for the repair on 17 December.
+The repeat used that extra launch. One launch remains for child settlement.
 Count each launch against that shared limit and update
 the remainder here. Obtain fresh approval before exceeding it.
 

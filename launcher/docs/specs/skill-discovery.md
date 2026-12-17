@@ -3174,6 +3174,35 @@ its report outside the repository and exits 1 when a check fails.
 `task harness:trial:claude:test` tests the task against a fake Claude Code in
 `task check`.
 
+For the [input timing trial](../skill-discovery-design-evidence.md#direct-claude-code-input-timing),
+use the same task with `CLAUDE_TRIAL_ONLY=timing` and
+`CLAUDE_TRIAL_TRACE=1`. Obtain approval for subscription usage
+and private tracing first. Accept trust only for the disposable
+project. The recorder saves the terminal, so enter no credentials.
+
+Watch `runs/timing/windows.jsonl` in the private report. Each
+opening gives 45 seconds to submit one message. Send each message
+in one write, then send Enter separately.
+
+1. When Read waits, send `Reply Cedar.` and let the turn finish.
+2. Send `Reply Apple.` When the correction Berry waits, send
+   `Reply Cherry.` Wait for settlement.
+3. Send `Reply Dawn.` When its first check waits, send
+   `Reply Echo.` Wait for settlement.
+4. Send `Reply Frost.` When its first check waits, send
+   `Reply Gale.` Immediately after Enter send Ctrl+X Ctrl+S
+   together. Wait for settlement and use `/exit`.
+
+The checks compare the key positions, native queue records,
+prompt IDs, sender requests and portable events. If the terminal
+queues the input or restarts a correction after a block, that
+attempt cannot prove admission before the verdict. A request
+without an indexed response fails the sender index check.
+The grader still checks completed exchanges.
+To check a saved report without
+a launch, run `python3 -IB scripts/claude_timing.py grade REPORT`
+in the launcher directory with the private report path.
+
 For the [history trial](../skill-discovery-design-evidence.md#direct-claude-code-history-trial),
 obtain approval for two Sonnet launches, two delegates, compaction
 and private tracing. Run the same task with

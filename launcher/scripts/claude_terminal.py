@@ -11,6 +11,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from claude_context import blocks, markers, positional_preview, rows, texts
 
 
+def timing_key(data: bytes) -> str | None:
+    # Recognise only the fixed trial inputs, sent one write at a time.
+    if data == b"\x18\x13":
+        return "send-now"
+    for word in ("Cedar", "Cherry", "Echo", "Gale"):
+        if data == f"Reply {word}.".encode():
+            return word
+    return None
+
+
 def record(run: Path, ravel: str) -> int:
     # https://docs.python.org/3/library/pty.html#pty.spawn
     with (
@@ -26,7 +36,7 @@ def record(run: Path, ravel: str) -> int:
         def keyboard(fd: int) -> bytes:
             data = os.read(fd, 1024)
             if data:
-                # Only store offsets and whether Enter was pressed. Never save arbitrary input.
+                # Never save arbitrary input.
                 event = {
                     "offset": screen.tell(),
                     "enter": data in (b"\r", b"\n"),
@@ -34,6 +44,8 @@ def record(run: Path, ravel: str) -> int:
                     if (run / "events.jsonl").exists()
                     else 0,
                 }
+                if run.name == "timing":
+                    event["input"] = timing_key(data)
                 print(json.dumps(event), file=keys, flush=True)
             return data
 

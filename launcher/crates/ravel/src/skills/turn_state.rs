@@ -118,6 +118,8 @@ struct MainTurn {
     blocked: bool,
     children: HashMap<String, bool>,
     checking: String,
+    // A queued Claude prompt has already run its handlers under the old ID.
+    queued_after: Option<(String, usize)>,
 }
 
 impl State {
@@ -165,6 +167,7 @@ impl State {
 
 pub fn dispatch(
     path: &Path,
+    channel: Channel,
     event: &str,
     payload: &Value,
     run: impl FnOnce(Boundary) -> Option<String>,
@@ -210,7 +213,27 @@ pub fn dispatch(
                 return Ok(None);
             }
         }
-        "reply" if state.turn.session == id => return check(path, record, payload, run),
+        "reply" if state.turn.session == id => {
+            // https://code.claude.com/docs/en/hooks#common-input-fields
+            let prompt = payload["prompt_id"]
+                .as_str()
+                .filter(|s| channel == Channel::ClaudeCode && !s.is_empty())
+                .map(|s| hex(&Sha256::digest(s)));
+            if let (Some((old, count)), Some(current)) = (&state.turn.queued_after, &prompt)
+                && old != current
+            {
+                if state.turn.open {
+                    // Send now restarted the correction. Walk past the
+                    // dequeued input to the block feedback, then forget
+                    // this queue so a duplicate Stop cannot reopen it.
+                    state.turn.prompts = state.turn.prompts.saturating_add(*count);
+                    state.turn.queued_after = None;
+                } else {
+                    state.admit(id);
+                }
+            }
+            return check(path, record, payload, prompt, run);
+        }
         _ => {
             drop(record);
             return Ok(run(Boundary::Lost));
@@ -226,6 +249,7 @@ fn check(
     path: &Path,
     mut record: Locked,
     payload: &Value,
+    prompt: Option<String>,
     run: impl FnOnce(Boundary) -> Option<String>,
 ) -> io::Result<Option<String>> {
     let generation = record.state.generation;
@@ -245,8 +269,9 @@ fn check(
     if turn.checking == fingerprint {
         return Ok(None);
     }
+    let prompts = turn.prompts;
     let boundary = Boundary::Known {
-        prompts: turn.prompts,
+        prompts,
         blocked: turn.blocked,
     };
     turn.checking.clone_from(&fingerprint);
@@ -254,12 +279,76 @@ fn check(
     let outcome = run(boundary);
     let mut record = Locked::open(path)?;
     let turn = &mut record.state.turn;
-    if record.state.generation != generation || turn.checking != fingerprint {
+    if turn.checking != fingerprint {
         return Ok(None);
+    }
+    if record.state.generation != generation {
+        // Claude runs UserPromptSubmit even while Stop is waiting. Only an
+        // enqueue for every intervening prompt, with no other change, leaves
+        // this verdict valid. Keep the old ID through a possible correction.
+        let added = turn.prompts.saturating_sub(prompts);
+        if prompt.is_none()
+            || added == 0
+            || record.state.generation.saturating_sub(generation) != added as u64
+            || !position.is_some_and(|pos| still_queued(payload, pos, added))
+        {
+            return Ok(None);
+        }
+        turn.queued_after = prompt.map(|id| (id, added));
     }
     turn.open = outcome.is_some();
     turn.blocked = outcome.is_some();
     turn.prompts = 0;
     record.save()?;
     Ok(outcome)
+}
+
+// Claude Code 2.1.322, docs/skill-discovery-design-evidence.md#direct-claude-code-input-timing.
+// Inspect only records appended during this check. A removal (including
+// absorption into the turn), a dequeue or new work defeats the exception.
+fn still_queued(payload: &Value, (dev, ino, offset): (u64, u64, u64), count: usize) -> bool {
+    let Some(path) = payload["transcript_path"].as_str() else {
+        return false;
+    };
+    let Ok(mut file) = File::options()
+        .read(true)
+        .custom_flags(libc::O_NONBLOCK)
+        .open(path)
+    else {
+        return false;
+    };
+    let Ok(meta) = file.metadata() else {
+        return false;
+    };
+    if !meta.is_file()
+        || (meta.dev(), meta.ino()) != (dev, ino)
+        || file.seek(io::SeekFrom::Start(offset)).is_err()
+    {
+        return false;
+    }
+    let mut bytes = Vec::new();
+    let limit = super::turn::TRANSCRIPT_BYTES;
+    if file.take(limit + 1).read_to_end(&mut bytes).is_err()
+        || bytes.len() as u64 > limit
+        || !bytes.ends_with(b"\n")
+    {
+        return false;
+    }
+    let mut queued = 0;
+    for line in bytes.split_inclusive(|b| *b == b'\n') {
+        let Ok(entry) = serde_json::from_slice::<Value>(line) else {
+            return false;
+        };
+        match entry["type"].as_str() {
+            Some("queue-operation")
+                if entry["operation"] == "enqueue"
+                    && entry["sessionId"] == payload["session_id"] =>
+            {
+                queued += 1
+            }
+            Some("assistant" | "attachment") => (),
+            _ => return false,
+        }
+    }
+    queued == count
 }

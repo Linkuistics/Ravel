@@ -33,8 +33,24 @@ remaining approval. Count each launch there.
   against the [shared contract](../launcher/docs/specs/skill-discovery.md#lua-harness-trials).
   Include the input timings and correction across compaction.
   Distinguish missing observations and failures. Keep unmet work live.
+- Retain two real input checks in that verdict. Show admission before
+  the first verdict, then check both texts with the allowance intact.
+  Also check the text list when send now restarts a correction
+  after a block. Require only the texts of that correction and a spent allowance
+  even with a false native flag. Account for any interrupted request
+  separately. The child launch remains for children. Obtain approval
+  before any additional live launch.
 
 ## Notes
 
 Read `harness-contract-k232` for the cancellation requirement.
 A notification without a final check cannot establish settlement.
+
+For the combined verdict, use the [input timing evidence](../launcher/docs/skill-discovery-design-evidence.md#direct-claude-code-input-timing).
+The prompt hook can run while Claude Code still holds input in
+its queue. Check the transcript and sender before counting admission.
+Keep the live result separate from a replay through the repaired adapter.
+
+Enter and send now both reached the model after the first verdict
+on 2.1.322. Establish a path to earlier admission before repeating
+that case. A prompt callback alone cannot establish it.

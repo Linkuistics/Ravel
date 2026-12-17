@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 import tomllib
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,7 @@ assert "RAVEL_SKILL_DIRECTORIES" not in os.environ
 delivery = json.loads(record.read_text())
 writing = len(delivery["applied"]) > 1
 off = Path.home() / ".local/state/technical-communication/off"
+plugins: Path | None = None
 if claude:
     hooks = json.loads(args[args.index("--settings") + 1])["hooks"]
     system = Path(args[args.index("--append-system-prompt-file") + 1]).read_text()
@@ -31,7 +33,9 @@ assert "purple ledger" in system and "Private body" not in system
 assert [s["id"] for s in delivery["available"]] == ["one:guide", "two:guide"]
 for skill in delivery["available"]:
     name = skill["id"].split(":")[0]
-    listing = (plugins / name / "skills/guide/SKILL.md").read_text() if claude else system
+    listing = (
+        (plugins / name / "skills/guide/SKILL.md").read_text() if plugins is not None else system
+    )
     assert skill["file"] in listing and "Guide from " + name in listing
     assert (Path(skill["directory"]) / "resource.txt").read_text() == "resource from " + name
 
@@ -53,7 +57,9 @@ def call(event: str, **fields: Any) -> dict[str, Any]:
         transcript_path=str(transcript),
         **fields,
     )
-    if not claude:
+    if claude:
+        payload.update(prompt_id=turn)
+    else:
         payload.update(turn_id=turn, model="test")
     output = subprocess.run(
         argv, input=json.dumps(payload), text=True, check=True, capture_output=True, timeout=15
@@ -95,6 +101,22 @@ def admit() -> None:
 
 def stop(text: str) -> dict[str, Any]:
     return call("Stop", last_assistant_message=text, stop_hook_active=False)
+
+
+def during_check(text: str, submit: Callable[[], None]) -> dict[str, Any]:
+    with ThreadPoolExecutor(1) as pool:
+        Path("checking").unlink(missing_ok=True)
+        Path("wait").touch()
+        pending = pool.submit(stop, text)
+        try:
+            deadline = time.monotonic() + 8
+            while not Path("checking").exists():
+                assert time.monotonic() < deadline
+                time.sleep(0.01)
+            submit()
+        finally:
+            Path("wait").unlink()
+        return pending.result()
 
 
 def replies() -> list[tuple[list[str], bool]]:
@@ -200,18 +222,7 @@ assert replies()[-1] == (["D"], True), replies()
 turn = "joining"
 admit()
 append("assistant", "before")
-with ThreadPoolExecutor(1) as pool:
-    Path("wait").touch()
-    pending = pool.submit(stop, "before")
-    try:
-        deadline = time.monotonic() + 8
-        while not Path("checking").exists():
-            assert time.monotonic() < deadline
-            time.sleep(0.01)
-        admit()
-    finally:
-        Path("wait").unlink()
-    assert not pending.result()
+assert not during_check("before", admit)
 append("assistant", "after")
 assert stop("after")["decision"] == "block"
 assert replies()[-1] == (["before", "after"], False), replies()
@@ -219,6 +230,69 @@ assert replies()[-1] == (["before", "after"], False), replies()
 feedback("revise reply")
 append("assistant", "fixed")
 assert not stop("fixed")
+if claude:
+    # In the interactive terminal the prompt hook runs on enqueue. Only
+    # after the old turn settles does the queued input get its own ID.
+    def queue_record(operation: str) -> None:
+        record = {"type": "queue-operation", "operation": operation, "sessionId": "root"}
+        if operation != "dequeue":
+            record["content"] = "next"
+        with transcript.open("a") as stream:
+            print(json.dumps(record), file=stream)
+
+    def enqueue() -> None:
+        assert call("UserPromptSubmit", prompt="next")["hookSpecificOutput"]
+        queue_record("enqueue")
+
+    turn = "holding"
+    admit()
+    append("assistant", "Apple")
+    feedback(stop("Apple")["reason"])
+    append("assistant", "Berry")
+    assert not during_check("Berry", enqueue)
+    assert replies()[-1] == (["Berry"], True)
+    turn = "fresh"
+    queue_record("dequeue")
+    append("user", "next")
+    append("assistant", "Cherry")
+    fresh = stop("Cherry")
+    assert replies()[-1] == (["Cherry"], False), replies()[-1]
+    feedback(fresh["reason"])
+    append("assistant", "done")
+    assert not stop("done")
+
+    turn = "first-check"
+    admit()
+    append("assistant", "Dawn")
+    issued = during_check("Dawn", enqueue)
+    assert issued["decision"] == "block"
+    feedback(issued["reason"])
+    append("assistant", "fixed")
+    assert not stop("fixed")
+    assert replies()[-1] == (["fixed"], True)
+    turn = "after-correction"
+    queue_record("dequeue")
+    append("user", "next")
+    append("assistant", "Echo")
+    feedback(stop("Echo")["reason"])
+    assert replies()[-1] == (["Echo"], False)
+    append("assistant", "end")
+    assert not stop("end")
+
+    # Send now restarts the correction with both feedback and new input.
+    # The new prompt ID and false native flag do not restore the allowance.
+    turn = "send-now"
+    admit()
+    append("assistant", "Frost")
+    feedback(during_check("Frost", enqueue)["reason"])
+    turn = "restarted"
+    queue_record("dequeue")
+    append("user", "next")
+    append("assistant", "fixed and Gale")
+    assert not stop("fixed and Gale")
+    assert replies()[-1] == (["fixed and Gale"], True), replies()[-1]
+    assert not stop("fixed and Gale")
+
 turn = "cancel"
 admit()
 call("SubagentStart", agent_id="no-answer")

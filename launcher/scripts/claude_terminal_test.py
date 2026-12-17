@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
-def test_launch(work: Path) -> None:
+def test_launch(work: Path, mode: str) -> None:
     owner = work / "owner"
     (owner / "Library/Keychains").mkdir(parents=True)
     (owner / ".claude").mkdir()
@@ -32,7 +32,7 @@ else:
         os.environ,
         HOME=str(owner),
         ANTHROPIC_API_KEY="must-not-reach-the-terminal",
-        CLAUDE_TRIAL_ONLY="terminal",
+        CLAUDE_TRIAL_ONLY=mode,
         CLAUDE_TRIAL_PROGRAM=str(fake),
         CLAUDE_TRIAL_REPORT=str(report),
         CLAUDE_TRIAL_TRACE="0",
@@ -48,7 +48,7 @@ else:
         timeout=60,
         check=False,
     )
-    run = report / "runs/terminal"
+    run = report / "runs" / mode
     assert result.returncode == 1 and (run / "terminal").exists(), result.stderr
     assert (
         b"Positional " + (run / "prompt").read_bytes().hex().encode()
@@ -149,8 +149,9 @@ def test_question() -> None:
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory() as directory:
-        test_launch(Path(directory))
+    for mode in ("terminal", "timing"):
+        with tempfile.TemporaryDirectory() as directory:
+            test_launch(Path(directory), mode)
     test_dialog()
     test_question_results()
     test_replies()

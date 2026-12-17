@@ -1807,6 +1807,108 @@ The ordinary settings files kept their contents and permissions.
 This run leaves steering, queued input, input during a check,
 late and cancelled children and interruption unproved.
 
+## Direct Claude Code input timing
+
+On 17 December 2026 the terminal trial found a failure in the
+Claude Code adapter. Steering during Read worked. Input held until
+the next turn inherited the previous turn's texts. It also inherited
+the spent allowance when the previous turn used its correction.
+A second launch showed the repair worked for queued input. It exposed
+a missing text list when the operator used send now.
+
+**What reached the model**
+
+Both launches used Claude Code 2.1.322 on macOS with the existing
+Claude subscription. All 12 indexed requests in the first used Sonnet 5.5
+(`claude-sonnet-5-5`) at medium effort in the main session.
+The checks compared the positional prompt with the preview and
+the first request. They found the selected system text and the
+expected hook markers on each request.
+
+Each of the eight inputs ran one prompt handler. The probe
+asked for a block at all 11 reply checks. The sign-in check excluded an API key. The trace
+cannot show individual charges.
+
+The recorder marked Enter while the tool or handler was waiting.
+The transcript shows when Claude Code took each message from
+its queue. The [interactive guide](https://code.claude.com/docs/en/interactive-mode#when-claude-code-sends-what-you-queued)
+describes delivery during tools. The
+[hook reference](https://code.claude.com/docs/en/hooks#common-input-fields)
+defines `prompt_id` as the prompt in progress. In this version,
+the submission hook for a queued input carried the old ID.
+The stop for the new turn carried a different one.
+
+| Input and position of Enter | Claude Code and sender | Ravel before repair |
+| --- | --- | --- |
+| Cedar during Read | After the block on Amber the model said Birch and called Read. Claude Code recorded `absorbed_mid_turn`. The next request held the tool result and the new message. The model said Cedar. | Only Birch and Cedar reached the check. The allowance stayed spent. |
+| Cherry during the check of Berry | Berry followed the block on Apple. The end of the turn preceded the dequeue. Cherry began a new turn. | The check included Berry and Cherry with `afterBlock=true`. Cherry got no correction. |
+| Echo during the first check of Dawn | Echo reached the model after Dawn's turn ended. | Dawn lost its block. The check of Echo included Dawn. The model sent a correction for both texts. |
+| Gale during the first check of Frost | The operator also pressed Ctrl+X Ctrl+S to send immediately. The turn still ended before the dequeue. | Frost lost its block. The check of Gale included Frost. The model sent a correction for both texts. |
+
+The last two cases show no admission to ongoing work before
+a verdict. They cannot establish that a pending verdict gives
+way to such work. The Read case does show that a block already
+issued still counts after steering.
+
+**Repair and limits**
+
+The adapter counted a prompt callback as admission. The repair
+checks what Claude Code appended to the transcript while the
+reply handlers ran. When only new enqueues account for the
+change, the verdict stands. After settlement the adapter uses
+the changed prompt ID to open the queued turn. The prompt
+handlers already ran. The check depends on the queue entries
+being visible when the handlers return.
+
+The simulated command-line test reproduced the Cherry failure.
+With the repair it checked Cherry alone and issued its own block.
+It also checked a queue during a first verdict and actual admission
+during a check in separate fixtures.
+
+Two offline replays used the saved callbacks and transcript for
+Apple, Berry and Cherry with the rebuilt launcher. Both issued a
+fresh block for Cherry. Neither ran the model.
+Two passes of the evidence checks rejected the same 110 changed
+copies of the original capture.
+
+**Repeat on the same version**
+
+The repeat made 14 requests on the same model at medium effort.
+The sender recorded 13 responses. The eight inputs each ran one
+prompt handler. The probe asked for a block at all 12 checks.
+Read again joined Birch and Cedar after the block on Amber.
+
+Claude Code took Cherry from the queue after Berry settled.
+The check held Cherry alone with a fresh allowance. The model
+then supplied the requested correction.
+The block on Dawn reached the model before Echo did. Dawn and
+Echo each got one correction in separate turns.
+
+Send now gave a different result. Claude Code recorded the block
+on Frost and made a request with the feedback. The trace holds
+no response to that request. Claude Code then took Gale from the
+queue before the turn ended. The next request carried both the
+feedback and Gale. The model answered both in one text.
+
+The last stop had a new prompt ID and a false native block flag.
+Ravel kept the allowance spent. It passed the reply but gave the
+handler `texts=null`. The transcript reader stopped at Gale before
+it found the feedback. The adapter now counts the queued input
+when the ID changes during correction. Two offline replays of
+those callbacks and transcript returned the single text of the correction
+and ignored a duplicate stop.
+
+The repeat still fails three checks. The sender index lacks a
+response, the live send now case lost its text list and neither
+input reached the model before the first verdict. The last repair
+has only offline evidence. Two passes rejected the same 116 changes
+to the repeat capture.
+
+The [automatic summary](#direct-claude-code-pending-write-trial)
+covered the correction across compaction separately. Both timing
+runs left the ordinary settings unchanged. Each removed its
+disposable project and delivery. Raw evidence stays private.
+
 ## Codex block trial record
 
 Grove's `codex-block-trial-k134` added the probe of the

@@ -101,6 +101,8 @@ fn exercise(kind: &str) {
     let extra = usize::from(writing);
     let expected = if kind == "oc" {
         [8, 2, 8, 3, 2 + 2 * extra, 9, 1]
+    } else if kind == "claude" {
+        [2, 3, 13, 1, 2 + extra, 22, 1]
     } else {
         [2, 3, 7, 1, 2 + extra, 12, 1]
     };
