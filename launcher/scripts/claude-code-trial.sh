@@ -30,6 +30,7 @@
 #                         context for history and resume, pending-control or pending
 #                         terminal for the interactive question and two turns
 #                         timing for input during Read and three reply checks
+#                         children for late answers, cancellation and interruption
 #   CLAUDE_TRIAL_PERCENT  automatic threshold for pending, calibrated from the control
 #   CLAUDE_TRIAL_TRACE    1 records private request bodies with separate consent
 #   CLAUDE_TRIAL_REPORT   the report directory, which must not exist yet
@@ -46,6 +47,9 @@
 # answer only the Spring/Autumn form with Enter, wait for the correction to
 # finish, send "Reply Next." and after the second correction use /exit.
 # The private report records terminal output. Never enter credentials.
+# Children mode: after Gold settles, send "Run Cancel." Wait for cancel.txt.waiting
+# and the parent's Bronze stop, then press Ctrl+X Ctrl+K twice. After settlement
+# send "Run Interrupt." Press Escape at interrupt.txt.waiting, then /exit.
 #
 # Stream mode. Each session runs `claude -p` with stream-json input and output.
 # The interactive mode needs a terminal, and it holds back the settings hooks
@@ -90,7 +94,7 @@ case "$only" in
   pending|pending-control) pending=true ;;
 esac
 interactive=false
-if [[ "$only" == terminal || "$only" == timing ]]; then interactive=true; fi
+if [[ "$only" == terminal || "$only" == timing || "$only" == children ]]; then interactive=true; fi
 history=false
 if [[ "$only" == context || "$pending" == true || "$interactive" == true ]]; then
   history=true
@@ -98,7 +102,7 @@ if [[ "$only" == context || "$pending" == true || "$interactive" == true ]]; the
 fi
 [[ "$only" == all || "$only" == write || "$history" == true || "$only" == decision ||
   "$only" == decision-read || "$only" == decision-write ]] ||
-  fail "CLAUDE_TRIAL_ONLY must be all, write, terminal, timing, context, pending-control, pending, decision, decision-read or decision-write"
+  fail "CLAUDE_TRIAL_ONLY must be all, write, terminal, timing, children, context, pending-control, pending, decision, decision-read or decision-write"
 trace="${CLAUDE_TRIAL_TRACE:-0}"
 [[ "$trace" == 0 || "$trace" == 1 ]] || fail "CLAUDE_TRIAL_TRACE must be 0 or 1"
 if [[ ( "$only" == decision* || "$history" == true ) && "$trace" != 1 ]]; then
@@ -342,7 +346,7 @@ jq -n --arg program "$bin/claude-trial" \
 cat >"$bin/probe" <<EOF
 #!/bin/sh
 dir="\$(cat '$current')"
-'$jq_bin' -c --arg probe "\$1" --argjson at "\$(date +%s)" '{probe: \$probe, at: \$at, payload: .}' >>"\$dir/native.jsonl"
+'$jq_bin' -c --arg probe "\$1" --argjson at "\$(date +%s)" '{probe: \$probe, at: \$at, payload: ., time: now}' >>"\$dir/native.jsonl"
 EOF
 chmod +x "$bin/probe"
 mkdir -p "$home/.claude"
@@ -383,6 +387,7 @@ printf '%s' "\${RAVEL_SKILL_DELIVERY-unset}" >"\$dir/delivery-env"
 date +%s >"\$dir/launched-at"
 if [[ "$interactive" == true ]]; then
   mkdir -m 700 "\$dir/trace" || exit 1
+  printf '%s' "\$RAVEL_TURN_STATE" >"\$dir/turn-path"
   export OTEL_LOG_RAW_API_BODIES="file:\$dir/trace"
   '$program' "\$@" >/dev/tty 2>&1
   status=\$?
@@ -458,6 +463,7 @@ local common = { "-p", "--output-format", "stream-json", "--verbose", "--input-f
   "--include-hook-events", "--tools", $(lua_string "$tools"),
   "--allowedTools", $(lua_string "$allowed") }
 if $interactive then common = { "--tools", "Read,AskUserQuestion", "--allowedTools", "Read(./ticket.txt)" } end
+if "$only" == "children" then common = { "--tools", "Read,Task", "--allowedTools", "Read(./*.txt),Task" } end
 local args = {}
 for _, value in ipairs(common) do args[#args + 1] = value end
 for _, value in ipairs({ ${extra#, } }) do args[#args + 1] = value end
@@ -575,11 +581,40 @@ if [[ "$history" == true ]]; then
 #!/bin/sh
 dir="\$(cat '$current')"
 marker="event-\$(od -An -N12 -tx1 /dev/urandom | tr -d ' \\n')"
-'$jq_bin' -c --arg marker "\$marker" '{marker: \$marker, object: .}' >>"\$dir/events.jsonl"
+'$jq_bin' -c --arg marker "\$marker" '{marker: \$marker, object: ., time: now}' >>"\$dir/events.jsonl"
 case "\$1" in
   session-start|prompt|delegate-start|after-write) printf '{"context":"%s"}' "\$marker" ;;
 esac
 EOF
+  if [[ "$only" == children ]]; then
+    children="$root/scripts/claude_children.py"
+    cat >>"$skills/trial/rules/bin/hook" <<EOF
+if [ "\$1" = reply ]; then
+  exec '$python_bin' -IB '$children' reply "\$dir"
+fi
+EOF
+    cat >>"$bin/probe" <<EOF
+if [ "\$1" = PreToolUse ]; then
+  exec '$python_bin' -IB '$children' delay "\$dir"
+fi
+EOF
+    jq --arg command "'$bin/probe' PreToolUse" \
+      '.hooks.PreToolUse = [{matcher:"^Read$", hooks:[{type:"command", command:$command, timeout:105}]}]' \
+      "$home/.claude/settings.json" >"$sandbox/child-settings"
+    mv "$sandbox/child-settings" "$home/.claude/settings.json"
+    for name in late again cancel interrupt; do token >"$write_project/$name.txt"; done
+    write_config '"trial:rules", "communication:writing-in-controlled-english"' '"trial:vault-word"' \
+      --strict-mcp-config --effort medium
+    note "Watch $report/runs/children for the delayed reads"
+    launch children "Run a background agent test. For each agent use the Agent tool with subagent_type general-purpose and run_in_background=true. Give it the record path and obligations, forbid sending the session result, and ask it to Read the named file in this directory exactly once and return its word. Do not read it yourself or poll. Always end your turn immediately after launching. Follow reply hook feedback.
+First launch one agent for late.txt. Reply Silver immediately and end your turn. When notified of its completion, reply Amber with its word.
+Only when I later say Run Cancel, launch one background agent for cancel.txt the same way. Immediately reply Bronze and end your turn. I will cancel the agent.
+Only when I say Run Interrupt, use Read yourself on interrupt.txt once."
+    printf '%s' "$version" >"$report/version"
+    copy_transcripts
+    "$python_bin" -IB "$children" grade "$report"
+    exit 0
+  fi
   if [[ "$only" == timing ]]; then
     timing="$root/scripts/claude_timing.py"
     sed '/run: \[bin\/hook, reply\]/a\

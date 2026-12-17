@@ -171,7 +171,10 @@ this order, and each increment leaves the product working.
     `claude-input-timing-k251` checks steering and queuing.
     `claude-child-settlement-k252` checks late and cancelled children,
     interruption and the combined result. `codex-trial-canaries-k136`
-    covers the other direct route.
+    covers the other direct route. Before packaging,
+    `claude-settlement-verification-k253` verifies the adapter
+    repairs and the remaining input and child cases in the
+    [direct verdict](../launcher/docs/skill-discovery-design-evidence.md#direct-claude-code-verdict).
     The book and release use these direct trials and the separate
     OpenCode results. Per-request billing on ChatGPT and Claude remains
     unproved. Mini 2.5.1 covers resume and in-place clear only in the
@@ -305,7 +308,8 @@ The pending write control and automatic summary used two launches.
 The interactive question and two settled turns used one launch.
 The input timing trial used one launch. The owner approved one
 extra Sonnet launch with private tracing for the repair on 17 December.
-The repeat used that extra launch. One launch remains for child settlement.
+The repeat used that extra launch. The child settlement trial used the
+last original launch on 17 December. No approved launches remain.
 Count each launch against that shared limit and update
 the remainder here. Obtain fresh approval before exceeding it.
 

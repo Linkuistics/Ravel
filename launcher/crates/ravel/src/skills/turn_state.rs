@@ -117,12 +117,66 @@ struct MainTurn {
     prompts: usize,
     blocked: bool,
     children: HashMap<String, bool>,
+    // Child ID digest to the digest of its expected cancellation notice.
+    #[serde(default)]
+    background: HashMap<String, String>,
     checking: String,
     // A queued Claude prompt has already run its handlers under the old ID.
     queued_after: Option<(String, usize)>,
 }
 
 impl State {
+    // Claude Code 2.1.322 can wake the parent on cancellation without
+    // SubagentStop. An empty task list alone does not establish cancellation.
+    // See docs/skill-discovery-design-evidence.md#direct-claude-code-child-trial.
+    fn reconcile_background(&mut self, payload: &Value) {
+        let Some(tasks) = payload["background_tasks"].as_array() else {
+            return;
+        };
+        let mut active = Vec::new();
+        for task in tasks.iter().filter(|task| task["type"] == "subagent") {
+            let Some(id) = task["id"].as_str() else {
+                return;
+            };
+            let key = hex(&Sha256::digest(id));
+            if self.turn.children.get(&key) == Some(&true)
+                && let Some(description) = task["description"].as_str()
+            {
+                let notice = format!("Background agent \"{description}\" was stopped by the user.");
+                self.turn
+                    .background
+                    .insert(key.clone(), hex(&Sha256::digest(notice)));
+            }
+            active.push(key);
+        }
+        if self.turn.background.keys().all(|key| active.contains(key)) {
+            return;
+        }
+        let Some(entry) = super::turn::claude_origin(payload) else {
+            return;
+        };
+        if entry["origin"]["kind"] != "task-notification" {
+            return;
+        }
+        let Some(text) = entry["message"]["content"].as_str() else {
+            return;
+        };
+        let digest = hex(&Sha256::digest(text));
+        let mut candidates = self
+            .turn
+            .background
+            .iter()
+            .filter(|(id, expected)| **expected == digest && !active.contains(id));
+        if let Some((key, _)) = candidates.next()
+            && candidates.next().is_none()
+        {
+            let key = key.clone();
+            self.turn.background.remove(&key);
+            self.turn.children.insert(key, false);
+            self.generation = self.generation.saturating_add(1);
+        }
+    }
+
     fn admit(&mut self, session: String) {
         if !self.turn.open || self.turn.session != session {
             self.turn = MainTurn {
@@ -159,6 +213,7 @@ impl State {
             Some(true) if starting => return false,
             _ => {}
         }
+        self.turn.background.remove(&key);
         self.turn.children.insert(key, starting);
         self.generation = self.generation.saturating_add(1);
         true
@@ -214,6 +269,9 @@ pub fn dispatch(
             }
         }
         "reply" if state.turn.session == id => {
+            if channel == Channel::ClaudeCode && state.turn.open {
+                state.reconcile_background(payload);
+            }
             // https://code.claude.com/docs/en/hooks#common-input-fields
             let prompt = payload["prompt_id"]
                 .as_str()
@@ -254,7 +312,11 @@ fn check(
 ) -> io::Result<Option<String>> {
     let generation = record.state.generation;
     let turn = &mut record.state.turn;
-    if !turn.open || turn.children.values().any(|pending| *pending) {
+    if !turn.open {
+        return Ok(None);
+    }
+    if turn.children.values().any(|pending| *pending) {
+        record.save()?;
         return Ok(None);
     }
     // The correction can repeat the original text verbatim. Its position

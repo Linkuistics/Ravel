@@ -1909,6 +1909,111 @@ covered the correction across compaction separately. Both timing
 runs left the ordinary settings unchanged. Each removed its
 disposable project and delivery. Raw evidence stays private.
 
+## Direct Claude Code child trial
+
+On 17 December 2026 Claude Code 2.1.322 woke the parent after
+two late answers and after cancellation. Ravel missed both child
+answers. It checked the parent after the answers but skipped the
+check after cancellation. The live trial failed.
+
+The [terminal procedure](specs/skill-discovery.md#evidence-by-program)
+used one approved launch on macOS. The disposable home used the
+owner's first-party Claude subscription with no API key. The trial
+disabled account connectors and nonessential traffic and set the
+delegate model. It applied the probe and the full writing rules.
+The preview matched the positional prompt and arguments apart from
+the random delimiter. The first request contained the exact prompt.
+
+The private sender index matched all 17 requests and responses.
+Ten requests came from the parent and seven from three background
+agents. Each used `claude-sonnet-5-5` at medium effort. The parent
+kept the selected system text. Each child received only its own
+delegate marker. The trace cannot establish individual charges.
+
+### Parent checks
+
+The trial held each child's Read in a tool hook. Each early
+`Stop` listed the pending child and ran no reply handler.
+The next stop listed no background task in each case.
+
+| Parent text before the child finished | What woke the parent | What the handler received |
+| --- | --- | --- |
+| Silver | The first child returned a word. The parent answered Amber with the word. | The reply held Amber with `afterBlock=false`, but `texts` was null. The block reached the next request. |
+| Copper, during correction | A second child returned another word. The parent answered Gold with that word. | The list held Copper and Gold in order. The native flag was false and `afterBlock` was true. The second block had no effect. |
+| Bronze, after another human input | The operator stopped the third agent during Read. The parent acknowledged the cancellation. | Claude Code called Stop again. Ravel ran no check, so neither text could receive a correction. |
+
+The probe asked for a block on both checks it received.
+The operator then started a separate Read in the parent and
+interrupted it with Escape. No reply event or later model request
+followed. The cancelled child sent no answer and made no further
+request. The terminal exited successfully.
+
+### What the adapter missed
+
+The first two children each called `SubagentHandback`. The message
+of each call matched the report in the parent transcript under the
+same agent ID. The next parent request carried that report.
+The [native child stop](https://code.claude.com/docs/en/hooks#subagentstop)
+carried no final text. Ravel treated that absence as cancellation.
+
+Claude Code also sent each report and the cancellation through
+`UserPromptSubmit`. The probe received six prompt events for three
+human inputs. The extra count made the reader search past the
+opening prompt for Silver. During correction it found the block
+feedback first, so that list survived.
+
+The shortcut stopped the third agent without a child stop.
+The parent transcript identified the new input as a task
+notification. Ravel still counted the child as pending.
+
+### Replay and limits
+
+The repair recognises a system notification by the session,
+prompt ID, origin and contents in the transcript. A human can type
+the same words. A successful handback in the child's transcript
+supplies a missing answer. To release a cancelled child, the adapter
+matches a single stop notice to a previously listed agent that
+has left the task list. A missing task alone cannot supply an answer.
+
+Two offline replays through the rebuilt launcher used the saved
+callbacks up to the cancellation check. Each replay used entries
+dated no later than the callback and a substitute handler that
+always requested a block. Each delivered both child answers once,
+ran two human prompt handlers and checked the three pairs of texts
+in order. Only the first and third checks blocked. Two passes of
+the trial checks rejected the same 107 changes to the capture.
+
+The replay cannot show which entries Claude Code had flushed at
+each callback. The repair still needs a live repeat. The single
+cancellation woke the parent. Cancellation without a wake has
+only a command-line fixture, which supplies a final parent stop.
+Missing that stop would still fail the requirement. Simultaneous
+cancellations and ambiguous notices remain unproved.
+
+The ordinary Claude and Ravel settings kept their contents and
+permissions during and after the trial. The private turn file had
+mode 0600 in a directory with mode 0700. The project, disposable
+home, delivery and turn file were gone after exit. The launcher
+and Claude Code processes exited. The private report held no links.
+This comparison did not exercise a second ordinary model session.
+
+## Direct Claude Code verdict
+
+The [shared trial contract](specs/skill-discovery.md#lua-harness-trials)
+remains open. The direct trials exercised the full writing rules,
+all seven event names and both kinds of block. The background
+failures prevent a claim of full delivery.
+
+| Contract | Direct evidence and limits |
+| --- | --- |
+| Launch and decision | The [terminal](#direct-claude-code-terminal-trial) took the positional task and a second input. The [two decisions](#direct-claude-code-decision-trial) tested a permitted read and denied access under a restrictive wrapper. The last denied request lacked an index entry and response body. The stream supplied the answer. |
+| Session, prompt and history | The [history trial](#direct-claude-code-history-trial) checked startup, resume, clear, compaction and retention. The child trial found extra prompt events. |
+| Delegation and selection | Two foreground delegates received their instructions, read the record, skill and resource and returned distinct answers. Permission controls held across the tested reads and writes. A summary also produced an unmatched stop and reply. The [background trial](#direct-claude-code-child-trial) found missing answers and a skipped parent check. |
+| File change | The [file trial](#direct-claude-code-file-trial) checked the writing switch, both successful writes and a denial. The [automatic summary](#direct-claude-code-pending-write-trial) preserved one pending write result and the correction boundary. |
+| Question and reply | The terminal showed only the revised question. Both turns allowed one correction. The late correction kept its allowance spent with the native flag false. The first late check lost its list. |
+| Input order | [Steering during Read and input held until settlement](#direct-claude-code-input-timing) worked on the repeat. Neither first check admitted work before its verdict. Send now interrupted a correction request with no recorded response. The replacement request retained the feedback and input but the live check lost its text list. Only replay confirms that repair. |
+| Isolation | The child trial checked ordinary settings, interruption and cleanup. Separate concurrent session behaviour and billing per request remain unproved. |
+
 ## Codex block trial record
 
 Grove's `codex-block-trial-k134` added the probe of the

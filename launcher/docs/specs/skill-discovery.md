@@ -3203,6 +3203,32 @@ To check a saved report without
 a launch, run `python3 -IB scripts/claude_timing.py grade REPORT`
 in the launcher directory with the private report path.
 
+For the [background child trial](../skill-discovery-design-evidence.md#direct-claude-code-child-trial),
+obtain approval for one Sonnet launch with background agents and
+private tracing. Use `CLAUDE_TRIAL_ONLY=children` and
+`CLAUDE_TRIAL_TRACE=1` with the same task. Accept trust only
+for the disposable project. Enter no credentials.
+
+1. Wait for Silver and the late answer Amber. The first block
+   requests another child. Wait for Copper and the late answer
+   Gold. Let the correction finish.
+2. Send `Run Cancel.` Wait for Bronze and for
+   `runs/children/cancel.txt.waiting` in the private report.
+   On 2.1.322 send Ctrl+X Ctrl+K twice before the Read returns.
+   Send each pair together. Check that the terminal confirms
+   cancellation. Let any response and correction finish.
+3. Send `Run Interrupt.` When `interrupt.txt.waiting` appears
+   in the same directory, press Escape. Wait for the terminal
+   to confirm interruption and use `/exit`.
+
+Compare ordinary settings and permissions before, during and
+after the trial. Check the recorded project, home, delivery,
+turn file and processes after exit. Keep the report private.
+Use `python3 -IB scripts/claude_children.py grade REPORT`
+to check it again without a launch. The stop shortcut can wake
+the parent. That observation leaves cancellation without a wake
+unproved.
+
 For the [history trial](../skill-discovery-design-evidence.md#direct-claude-code-history-trial),
 obtain approval for two Sonnet launches, two delegates, compaction
 and private tracing. Run the same task with

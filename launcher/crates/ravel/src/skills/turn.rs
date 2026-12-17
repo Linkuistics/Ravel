@@ -95,6 +95,82 @@ fn tail(path: &str) -> Option<Vec<Value>> {
     )
 }
 
+// Claude Code 2.1.322, docs/skill-discovery-design-evidence.md#direct-claude-code-child-trial.
+// UserPromptSubmit also carries background messages. Never classify human
+// input by the appearance of its text alone.
+pub fn claude_notification(payload: &Value) -> bool {
+    let Some(text) = payload["prompt"].as_str() else {
+        return false;
+    };
+    if !text.starts_with("<agent-message ")
+        && !text.starts_with("Background agent \"")
+        && !text.starts_with("<task-notification>")
+    {
+        return false;
+    }
+    let Some(entry) = claude_origin(payload) else {
+        return false;
+    };
+    let origin = &entry["origin"];
+    match origin["kind"].as_str() {
+        Some("task-notification") => entry["message"]["content"] == text,
+        Some("peer") if origin["handback"] == true => {
+            let (Some(id), Some(body)) = (origin["from"].as_str(), origin["body"].as_str()) else {
+                return false;
+            };
+            origin["senderTaskId"] == id
+                && text == format!("<agent-message from=\"{id}\">\n{body}\n</agent-message>")
+        }
+        _ => false,
+    }
+}
+
+pub fn claude_origin(payload: &Value) -> Option<Value> {
+    let id = payload["prompt_id"].as_str().filter(|id| !id.is_empty())?;
+    let session = payload["session_id"].as_str()?;
+    tail(payload["transcript_path"].as_str()?)?
+        .into_iter()
+        .rev()
+        .find(|e| {
+            e["type"] == "user"
+                && e["sessionId"] == session
+                && e["promptId"] == id
+                && e["promptSource"] == "system"
+                && !e["origin"].is_null()
+        })
+}
+
+// The native stop can omit text because the answer was a tool input.
+// Require a successful result for that exact call in this agent's history.
+pub fn claude_handback(payload: &Value) -> Option<String> {
+    let agent = payload["agent_id"].as_str()?;
+    let session = payload["session_id"].as_str()?;
+    let entries = tail(payload["agent_transcript_path"].as_str()?)?;
+    let mut history = entries.iter().rev().filter(|e| {
+        e["agentId"] == agent
+            && e["sessionId"] == session
+            && matches!(e["type"].as_str(), Some("assistant" | "user"))
+    });
+    let result = history.next()?;
+    let call = history.next()?;
+    if result["type"] != "user"
+        || result["toolUseResult"]["success"] != true
+        || call["type"] != "assistant"
+    {
+        return None;
+    }
+    let tool = call["message"]["content"]
+        .as_array()?
+        .iter()
+        .find(|t| t["type"] == "tool_use" && t["name"] == "SubagentHandback")?;
+    let id = tool["id"].as_str()?;
+    result["message"]["content"]
+        .as_array()?
+        .iter()
+        .find(|r| r["type"] == "tool_result" && r["tool_use_id"] == id && r["is_error"] != true)?;
+    Some(tool["input"]["message"].as_str()?.to_owned())
+}
+
 /// The texts of a turn of Claude Code: the text blocks of the assistant
 /// entries after the opening prompt of the turn or the newest feedback of a
 /// stop hook. A human prompt is a user entry with text and no `isMeta`. A
@@ -114,7 +190,10 @@ fn claude_texts(
     let boundary = lines.iter().rposition(|entry| {
         // Claude Code 2.1.322 records its summary as a user message.
         // See docs/skill-discovery-design-evidence.md#direct-claude-code-pending-write-trial.
-        if entry["type"] != "user" || entry["isCompactSummary"] == true {
+        if entry["type"] != "user"
+            || entry["isCompactSummary"] == true
+            || entry["origin"]["kind"] == "task-notification"
+        {
             return false;
         }
         let Some(text) = user_text(&entry["message"]["content"]) else {

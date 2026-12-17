@@ -293,6 +293,101 @@ if claude:
     assert replies()[-1] == (["fixed and Gale"], True), replies()[-1]
     assert not stop("fixed and Gale")
 
+    # Claude Code 2.1.322 submits system messages through the prompt hook.
+    def notice(text: str, origin: dict[str, Any]) -> None:
+        with transcript.open("a") as stream:
+            print(
+                json.dumps(
+                    {
+                        "type": "user",
+                        "sessionId": "root",
+                        "promptId": turn,
+                        "promptSource": "system",
+                        "isMeta": origin["kind"] == "peer",
+                        "origin": origin,
+                        "message": {"role": "user", "content": text},
+                    }
+                ),
+                file=stream,
+            )
+        assert not call("UserPromptSubmit", prompt=text)
+
+    turn = "background"
+    admit()
+    for name, before, after in [("late", "Silver", "Amber"), ("again", "Copper", "Gold")]:
+        call("SubagentStart", agent_id=name)
+        append("assistant", before)
+        tasks = [{"type": "subagent", "id": name, "status": "running", "description": name}]
+        assert not call("Stop", last_assistant_message=before, background_tasks=tasks)
+        agent = Path(name + ".jsonl")
+        answer = "report " + name
+        use = {
+            "type": "tool_use",
+            "name": "SubagentHandback",
+            "id": "send",
+            "input": {"message": answer},
+        }
+        result = {"type": "tool_result", "tool_use_id": "send"}
+        with agent.open("w") as stream:
+            for role, part in [("assistant", use), ("user", result)]:
+                print(
+                    json.dumps(
+                        {
+                            "type": role,
+                            "agentId": name,
+                            "sessionId": "root",
+                            "message": {"content": [part]},
+                            "toolUseResult": {"success": True} if role == "user" else None,
+                        }
+                    ),
+                    file=stream,
+                )
+        for _ in range(2):
+            assert not call(
+                "SubagentStop",
+                agent_id=name,
+                agent_transcript_path=str(agent),
+                background_tasks=tasks,
+            )
+        turn = "wake-" + name
+        notice(
+            f'<agent-message from="{name}">\n{answer}\n</agent-message>',
+            {"kind": "peer", "handback": True, "from": name, "senderTaskId": name, "body": answer},
+        )
+        append("assistant", after)
+        outcome = call(
+            "Stop", last_assistant_message=after, background_tasks=[], stop_hook_active=False
+        )
+        assert replies()[-1] == ([before, after], name == "again")
+        if name == "late":
+            feedback(outcome["reason"])
+        else:
+            assert not outcome
+
+    turn = "cancel-background"
+    admit()
+    call("SubagentStart", agent_id="third")
+    append("assistant", "Bronze")
+    tasks = [{"type": "subagent", "id": "third", "status": "running", "description": "Read file"}]
+    assert not call("Stop", last_assistant_message="Bronze", background_tasks=tasks)
+    turn = "cancel-notification"
+    cancelled = 'Background agent "Read file" was stopped by the user.'
+    notice(cancelled, {"kind": "task-notification"})
+    append("assistant", "Stopped")
+    assert not call("Stop", last_assistant_message="Stopped", background_tasks=tasks)
+    outcome = call("Stop", last_assistant_message="Stopped", background_tasks=[])
+    assert replies()[-1] == (["Bronze", "Stopped"], False)
+    feedback(outcome["reason"])
+    append("assistant", "Fixed")
+    assert not stop("Fixed")
+    turn = "human"
+    assert call("UserPromptSubmit", prompt=cancelled)["hookSpecificOutput"]
+    append("user", cancelled)
+    append("assistant", "Human")
+    feedback(stop("Human")["reason"])
+    append("assistant", "Done")
+    assert not stop("Done")
+
 turn = "cancel"
 admit()
 call("SubagentStart", agent_id="no-answer")
@@ -309,7 +404,10 @@ expected = ["file"] if claude else ["file", "moved"]
 assert [e["paths"] for e in events if e["event"] == "after-write"] == [
     [str(Path(name).resolve()) for name in expected]
 ]
-assert [e["delegateId"] for e in events if e["event"] == "delegate-reply"] == ["first"]
+answers = [(e["delegateId"], e["reply"]) for e in events if e["event"] == "delegate-reply"]
+assert answers == [("first", "Child answer")] + (
+    [("late", "report late"), ("again", "report again")] if claude else []
+), answers
 state = Path(os.environ["RAVEL_TURN_STATE"])
 assert state.parent.stat().st_mode & 0o777 == 0o700
 Path("state-path").write_text(str(state))

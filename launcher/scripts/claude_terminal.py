@@ -21,6 +21,11 @@ def timing_key(data: bytes) -> str | None:
     return None
 
 
+def child_key(data: bytes) -> str | None:
+    # Claude Code 2.1.322, Chat bindings chat:killAgents and chat:cancel.
+    return {b"\x18\x0b": "stop-agents", b"\x1b": "interrupt"}.get(data)
+
+
 def record(run: Path, ravel: str) -> int:
     # https://docs.python.org/3/library/pty.html#pty.spawn
     with (
@@ -46,6 +51,13 @@ def record(run: Path, ravel: str) -> int:
                 }
                 if run.name == "timing":
                     event["input"] = timing_key(data)
+                if run.name == "children":
+                    event["input"] = child_key(data)
+                    event["native"] = (
+                        (run / "native.jsonl").stat().st_size
+                        if (run / "native.jsonl").exists()
+                        else 0
+                    )
                 print(json.dumps(event), file=keys, flush=True)
             return data
 

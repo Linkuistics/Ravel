@@ -70,7 +70,7 @@ fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option
     let adapter = Adapter::from_name(adapter)?;
     let &(event, adds_context) = EVENTS.iter().find(|(name, _)| *name == event)?;
     let blocks = super::form::blocks(event);
-    let payload = crate::strict_json::parse(payload).ok()?;
+    let mut payload = crate::strict_json::parse(payload).ok()?;
     let dispatch = |base| handlers(delivery, event, base, adds_context, blocks);
     let channel = match adapter {
         Adapter::OpenCode => {
@@ -81,6 +81,19 @@ fn output(delivery: &Path, adapter: &str, event: &str, payload: &[u8]) -> Option
         Adapter::ClaudeCode => Channel::ClaudeCode,
         Adapter::Codex => Channel::Codex,
     };
+    if channel == Channel::ClaudeCode {
+        if event == "prompt" && turn::claude_notification(&payload) {
+            return None;
+        }
+        if event == "delegate-reply"
+            && payload["last_assistant_message"]
+                .as_str()
+                .is_none_or(str::is_empty)
+            && let Some(answer) = turn::claude_handback(&payload)
+        {
+            payload["last_assistant_message"] = Value::String(answer);
+        }
+    }
     let fields = payload.as_object()?;
     let run = |boundary| dispatch(direct_object(channel, event, fields, boundary)?);
     let added = if matches!(
