@@ -243,8 +243,60 @@ def check_delegates(report: Path, received: list[dict], status: int) -> None:
     print("Matched 43 requests and both summaries. Reproduced the three child context failures.")
 
 
+def check_pending(report: Path, received: list[dict], status: int, compact: bool) -> None:
+    """Require the observed loss only here. The trial itself must report it."""
+    from codex_pending import FILLER
+
+    run = report / "runs/write"
+    result = json.loads((report / "report.json").read_bytes())
+    assert status == int(compact)
+    assert set(result["failed"]) == ({"writeHistory", "resultHistory"} if compact else set())
+    (bundle,) = (run / "trace").glob("trace-*")
+    state = json.loads((bundle / "state.json").read_bytes())
+    calls = sorted(state["inference_calls"].values(), key=lambda c: c["execution"]["started_seq"])
+    keys = [c["raw_request_payload_id"] for c in calls]
+    key = state["tool_calls"]["call_0"]["raw_result_payload_id"]
+    raw = payloads(bundle, {*keys, key})
+    ordinary = received[:1] + received[2:] if compact else received
+    assert len(ordinary) == 4 and ordinary == [raw[k] for k in keys]
+    markers = [event["marker"] for event in rows(run / "hooks.jsonl")]
+    contexts = [
+        entry["text"]
+        for msg in rows(run / "stream.jsonl")
+        if msg.get("method") == "hook/completed"
+        for entry in msg["params"]["run"]["entries"]
+        if entry["kind"] == "context"
+    ]
+    due = [[0, 1], [0, 1, 2], [0, 1, 2], [0, 1, 2, 3]]
+    if compact:
+        assert received[1]["input"][-1]["content"][0]["text"].startswith("You are performing")
+        due = [[0, 1], [0, 1, 2], [3], [3], [3, 4]]
+    for request, expected in zip(received, due, strict=True):
+        text = json.dumps(request["input"])
+        assert all(text.count(m) == int(i in expected) for i, m in enumerate(markers))
+        assert [
+            part["text"]
+            for row in request["input"]
+            if row.get("role") == "developer"
+            for part in row.get("content", [])
+            if any(m in part.get("text", "") for m in markers)
+        ] == [contexts[i] for i in expected]
+        outputs = [
+            row["output"]
+            for row in request["input"]
+            if row.get("call_id") == "call_0" and row["type"] == "custom_tool_call_output"
+        ]
+        assert outputs == ([raw[key]["response_item"]["output"]] if 2 in expected else [])
+        assert text.count(FILLER) == int(2 in expected)
+    assert not Path(json.loads((run / "plan.json").read_bytes())["cwd"]).exists()
+    assert not Path((run / "delivery-path").read_text()).exists()
+    assert not list(report.parent.glob("codex-trial.*"))
+    print("Reproduced the loss of both pending results." if compact else "Matched the control.")
+
+
 def rehearse(root: Path, mode: str = "write") -> None:
     report = root / "report"
+    pending = mode.startswith("pending")
     decision = mode.startswith("decision-")
     delegates = mode == "delegates"
     counts: dict[str, int] = {}
@@ -253,6 +305,8 @@ def rehearse(root: Path, mode: str = "write") -> None:
         report if decision else report / ("runs/start" if continuing or delegates else "runs/write")
     )
     count = 45 if delegates else 30 if continuing else 2 if decision else 10
+    if pending:
+        count = 5 if mode == "pending" else 4
     received: list[dict] = []
 
     class Responder(BaseHTTPRequestHandler):
@@ -272,14 +326,33 @@ def rehearse(root: Path, mode: str = "write") -> None:
             if continuing and i == 8:
                 self.send_error(400, "Failed summary control")
                 return
-            if delegates:
+            if pending:
+                from codex_pending import PATCH, REENTRY
+
+                slot = i - int(mode == "pending" and i > 0)
+                if i == 1 and mode == "pending":
+                    result = continuation_output(9, run)
+                elif slot == 0:
+                    result = output(1, run) | {
+                        "call_id": "call_0",
+                        "id": "fc_0",
+                        "input": f"text(await tools.apply_patch({json.dumps(PATCH)}));"
+                        'text(" filler".repeat(4000))',
+                    }
+                elif slot == 1:
+                    result = output(1, run)
+                    if mode == "pending":
+                        result["input"] = REENTRY
+                else:
+                    result = continuation_output(5, run) | {"id": f"msg_{i}"}
+            elif delegates:
                 result = delegate_output(i, run, received[-1], counts)
             elif continuing:
                 result = continuation_output(i, run)
             else:
                 result = decision_output(i, mode) if decision else output(i, run)
             response: dict = {"id": f"resp_{i}"}
-            if delegates:
+            if delegates or pending:
                 # Supply synthetic usage to cross the limit only on the filler read.
                 tokens = 22000 if "pressure.txt" in result.get("input", "") else 10000
                 response["usage"] = {
@@ -318,7 +391,7 @@ exec codex "$@" -c 'model_provider="local-test"' \\
         try:
             trial = subprocess.run(
                 ["bash", "scripts/codex-trial.sh"],
-                check=not delegates,
+                check=not (delegates or pending),
                 timeout=120,
                 env={
                     "PATH": os.environ["PATH"],
@@ -336,6 +409,9 @@ exec codex "$@" -c 'model_provider="local-test"' \\
         finally:
             server.shutdown()
 
+    if pending:
+        check_pending(report, received, trial.returncode, mode == "pending")
+        return
     if delegates:
         check_delegates(report, received, trial.returncode)
         return
@@ -381,6 +457,8 @@ if __name__ == "__main__":
         modes = ("continuations",)
     if sys.argv[1:] == ["--delegates"]:
         modes = ("delegates",)
+    if sys.argv[1:] == ["--pending"]:
+        modes = ("pending-control", "pending")
     for mode in modes:
         with tempfile.TemporaryDirectory(prefix="codex-local-test-") as tmp:
             rehearse(Path(tmp).resolve(), mode)

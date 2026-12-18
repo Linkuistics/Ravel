@@ -3428,6 +3428,31 @@ loopback responder and no account. It compares the recorded requests
 with the bodies that the responder receives. This check needs the
 pinned Codex. The ordinary `check` runs the fault tests without Codex.
 
+For the [pending write trial](../skill-discovery-design-evidence.md#direct-codex-pending-write),
+first run `task harness:trial:codex:pending:local`. The loopback
+responder checks the actual requests, including the local summary
+that the sender trace omits. The task expects the control to pass
+and the pinned program to lose both pending results after compaction.
+The ordinary `check` tests the grader against damaged evidence.
+
+Obtain approval for two ChatGPT launches and private tracing.
+Run `task harness:trial:codex` with `CODEX_TRIAL_TRACE=1` and
+`CODEX_TRIAL_ONLY=pending-control`, then with `CODEX_TRIAL_ONLY=pending`.
+Use separate private report directories. Both runs use the file
+trial's first patch with filler in the same JavaScript result.
+Only the second sets the automatic limit to 3,000 tokens after
+the prefix. Require one completed summary after the patch returns
+and before the next ordinary request in the same turn. After that
+summary, read the delivery record and the new file together.
+Check both against the complete command output. Print only the
+obligations and fixture to avoid triggering a second summary.
+
+Compare the original tool result and joined writing feedback on
+that request, after a separate read and on the next human turn.
+Require one copy of each, the selection and fresh session context.
+Retire the old startup and prompt results. The summary must produce
+no prompt event. The subscription grader fails each unmet check.
+
 For the [parent continuation trial](../skill-discovery-design-evidence.md#direct-codex-parent-continuations),
 obtain approval for three ChatGPT launches with private tracing.
 Set `CODEX_TRIAL_ONLY=continuations` and `CODEX_TRIAL_TRACE=1`.

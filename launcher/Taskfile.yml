@@ -418,6 +418,12 @@ tasks:
       - cargo build --locked --quiet -p ravel
       - python3 -IB scripts/codex_write_local.py
 
+  harness:trial:codex:pending:local:
+    desc: Compare a normal patch and a mid-turn Codex summary without an account
+    cmds:
+      - cargo build --locked --quiet -p ravel
+      - python3 -IB scripts/codex_write_local.py --pending
+
   harness:trial:codex:continuations:local:
     desc: Exercise Codex parent history and access through summary failure, compaction, clear, resume and fork without an account
     cmds:

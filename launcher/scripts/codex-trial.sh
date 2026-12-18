@@ -20,8 +20,9 @@
 #   codex-trial.sh
 #
 # Environment:
-#   CODEX_TRIAL_ONLY      continuations, delegates, write, decision-read or decision-write selects one
-#                         separate trial. Each requires CODEX_TRIAL_TRACE=1
+#   CODEX_TRIAL_ONLY      continuations, delegates, write, pending-control, pending,
+#                         decision-read or decision-write selects one trial.
+#                         Each requires CODEX_TRIAL_TRACE=1
 #                         and approval for private tracing.
 #   CODEX_TRIAL_MODEL     the model of each session (default: the model that
 #                         the app-server of the sandbox reports as its default)
@@ -81,12 +82,14 @@ source "$root/scripts/harness-sandbox.sh"
 sandbox_refuse_inherited codex
 only="${CODEX_TRIAL_ONLY:-standard}"
 case "$only" in
-  standard | continuations | delegates | write | decision-read | decision-write) ;;
-  *) fail "expected CODEX_TRIAL_ONLY=standard, continuations, delegates, write, decision-read or decision-write" ;;
+  standard | continuations | delegates | write | pending-control | pending | decision-read | decision-write) ;;
+  *) fail "expected CODEX_TRIAL_ONLY=standard, continuations, delegates, write, pending-control, pending, decision-read or decision-write" ;;
 esac
 if [[ "$only" != standard && "${CODEX_TRIAL_TRACE:-}" != 1 ]]; then
   fail "the $only trial requires approval for CODEX_TRIAL_TRACE=1"
 fi
+writing=false
+if [[ "$only" == write || "$only" == pending* ]]; then writing=true; fi
 history=false
 if [[ "$only" == continuations || "$only" == delegates ]]; then history=true; fi
 unset CODEX_ROLLOUT_TRACE_ROOT
@@ -125,13 +128,13 @@ keep_evidence() {
   rm -rf "$sandbox"
 }
 trap keep_evidence EXIT
-if [[ "$only" == write || "$history" == true ]]; then
+if $writing || $history; then
   project="$(mktemp -d /var/tmp/ravel-codex.XXXXXX)"
   project="$(cd "$project" && pwd -P)"
   work="$project/work"
   mkdir -p "$work"
 fi
-if [[ "$only" == write ]]; then
+if $writing; then
   writing_state="$home/.local/state/technical-communication"
   mkdir -p "$writing_state"
   sandbox_env+=("TECHNICAL_COMMUNICATION_STATE_DIR=$writing_state")
@@ -316,7 +319,7 @@ EOF
 chmod +x "$bin/probe"
 probe_events=(SessionStart UserPromptSubmit SubagentStart SubagentStop Stop)
 if [[ "$only" == continuations ]]; then probe_events=(SessionStart UserPromptSubmit); fi
-if [[ "$only" == write ]]; then probe_events=(SessionStart UserPromptSubmit PostToolUse); fi
+if $writing; then probe_events=(SessionStart UserPromptSubmit PostToolUse); fi
 mkdir -p "$config_dir/agents"
 {
   if [[ "$only" == delegates ]]; then
@@ -326,6 +329,15 @@ mkdir -p "$config_dir/agents"
 model_auto_compact_token_limit = 9000
 model_auto_compact_token_limit_scope = "body_after_prefix"
 features.subagent_default_context_limits = false
+features.token_budget = false
+EOF
+  fi
+  if [[ "$only" == pending ]]; then
+    # Count the patch output after the initial prefix, independent of the tool catalogue.
+    # https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/session/context_window.rs#L60-L83
+    cat <<'EOF'
+model_auto_compact_token_limit = 3000
+model_auto_compact_token_limit_scope = "body_after_prefix"
 features.token_budget = false
 EOF
   fi
@@ -480,7 +492,7 @@ launch() {
   [[ -f "$dir/stream.jsonl" ]] || note "run $name: Codex never started (ravel exited $status)"
 }
 
-if [[ "$only" == write || "$history" == true ]]; then
+if $writing || $history; then
   observer="$skills/trial/write"
   if $history; then observer="$skills/trial/observe"; fi
   mkdir -p "$observer"
@@ -495,7 +507,7 @@ EOF
   chmod +x "$observer/observe"
 fi
 
-if [[ "$only" == write ]]; then
+if $writing; then
   dir="$report/runs/write"
   note "Codex $version, model $model, effort $effort, report $report"
   pack="$root/../skills/communication/plugins/communication"
@@ -524,14 +536,16 @@ return { contract = 1, version = "codex-write", kinds = {
             args = { "-c", 'approval_policy="never"', "-c", 'sandbox_mode="workspace-write"' } },
 } }
 EOF
-  "$python_bin" -IB "$root/scripts/codex_write.py" plan "$dir" "$work"
+  driver="$root/scripts/codex_write.py"
+  if [[ "$only" == pending* ]]; then driver="$root/scripts/codex_pending.py"; fi
+  "$python_bin" -IB "$driver" plan "$dir" "$work"
   launch write "$(cat "$dir/first")" "$(cat "$dir/steps")" write
   for bundle in "$dir"/trace/*; do
     [[ -d "$bundle" ]] || fail "missing trace in $dir"
     (cd "$work" && sandboxed "$program" debug trace-reduce "$bundle")
   done
   check_links
-  "$python_bin" -IB "$root/scripts/codex_write.py" grade "$dir" "$work" "$version" "$model" "$effort"
+  "$python_bin" -IB "$driver" grade "$dir" "$work" "$version" "$model" "$effort"
   exit
 fi
 

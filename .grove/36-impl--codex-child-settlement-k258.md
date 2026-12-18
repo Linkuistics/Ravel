@@ -36,3 +36,14 @@ allow the mandated record reread after compaction, observe the
 parent as well as both children and obtain new approval for
 subscription use and private tracing. Bring unresolved gaps to the
 owner before any change to the standard or packaging.
+
+## Open requirements from codex-pending-write-k261
+
+Include the [pending write results](../launcher/docs/skill-discovery-design-evidence.md#pending-writes-on-chatgpt)
+in the combined verdict. Codex 0.172.0 sent the tool output and
+joined writing feedback to the summary, then omitted both from the
+ordinary continuation. The encrypted summary cannot prove exact
+retention. Keep both gaps open. Before packaging, bring them to
+the owner alongside the child gaps. A repair must pass the control
+and the single-summary case, including the mandatory record read.
+A subscription repeat needs new approval for usage and private tracing.

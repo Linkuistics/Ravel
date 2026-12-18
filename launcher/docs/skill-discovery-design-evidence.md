@@ -2349,6 +2349,97 @@ settings or traffic outside the recorded threads. The app-servers
 exited on their own. The temporary home, delivery and project were
 gone after cleanup. Raw evidence stays outside the repository.
 
+## Direct Codex pending write
+
+On 18 December 2026 the [pending write trial](specs/skill-discovery.md#lua-harness-trials)
+reproduced a loss of the tool result and writing feedback in Codex
+0.172.0 on macOS. A loopback responder supplied the actions and
+synthetic usage. The requests named `gpt-6.2-sol` at medium effort.
+No account or external model service took part.
+
+Both launches matched their previews. One patch added `enabled.md`
+and moved `old.md` to `moved.md`. The native completion and the
+portable event agreed on the patch. The writing checker reported
+one semicolon in each destination. The enclosing JavaScript call
+returned the patch result and 4,000 repetitions of a filler word.
+Only the second launch lowered the automatic compaction limit.
+
+| Request at the responder | Ordinary run | Automatic compaction |
+| --- | --- | --- |
+| First | Startup and first input results | Startup and first input results |
+| Summary | None | Both earlier results, the full tool output and the joined writing feedback |
+| First ordinary continuation | One tool output and one joined result | Fresh session context. Neither pending result appeared |
+| After the separate read | Both results remained once | Both remained absent |
+| Next human turn | Both results remained once | Both remained absent |
+
+The sender trace matched all eight ordinary requests. The responder
+received the extra summary request after the successful patch and
+before the separate read. The selection survived. Neither old marker
+returned after compaction. Each launch produced just the two prompt
+events for the two human inputs. The disposable projects and delivery
+records were gone after cleanup.
+
+Codex [builds the local history](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/compact.rs#L745-L800)
+from retained items, user messages and a summary. Ravel had supplied
+the joined result before Codex replaced that history. The local
+responder cannot establish what the [remote summary path](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/session/turn.rs#L1851-L1910)
+retains, what a model would do or what a service would bill.
+
+### Pending writes on ChatGPT
+
+The ChatGPT trial on 18 December 2026 reproduced the same two
+losses. Codex 0.172.0 sent the complete tool output and the joined
+writing feedback to the summary service. Neither appeared in the
+visible history of the ordinary request that needed them. Both
+requirements remain open.
+
+The owner approved two launches and one targeted retry with
+private tracing. Each used an isolated home with only the sign-in
+store linked and no API keys. Each trace showed one thread. All
+14 ordinary requests named `gpt-6.3-astra` at medium effort and
+returned usage. The three summary requests named the same model.
+They exposed no effort or separate usage in the trace.
+
+The control matched its preview. The model applied the patch,
+read the new file and answered both turns. The first grade rejected
+a transport annotation on the outgoing result. Comparing the saved
+request without the assigned item ID and that annotation confirmed
+the original call ID, type and all three output parts. The first
+continuation, the request after the read and the next turn each
+held one complete result and one copy of the feedback.
+
+The first automatic run produced six ordinary requests and two
+summaries. The first summary replaced the pending results. Codex
+then reread the delivery record as required. Printing the entire
+record caused a second summary, so the grader rejected the run
+as a single-summary test. The retry read the full record and
+`enabled.md` together and printed only the obligations and the
+fixture. The native command output matched both files.
+
+| Sequence in the retry | Observation |
+| --- | --- |
+| 15 | The first request matched the preview and held the selection, startup result and first input with its reminder. |
+| 25 and 28 | The patch completed, then the JavaScript call returned. One portable event named both destinations. The joined result contained the fresh marker and a finding for each file. |
+| 30–31 | One summary request carried all three marked results and the complete JavaScript output. Its encrypted response item matched the item in the next request. |
+| 36 | The first ordinary continuation carried the selection and fresh session context. The old startup and input markers retired. The pending output and feedback were missing. |
+| 49 and 59 | The request after the read and the next human turn retained the fresh context. Neither pending result appeared. The later input had its own marker. |
+
+Only the two human inputs triggered prompt events in the retry.
+The model completed the read and answered both turns. That behaviour
+does not establish what the encrypted item conveyed. Codex
+[selects which items to retain](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/compact_remote_v2.rs#L557-L679)
+when it installs the remote summary. The trace places the loss
+after Ravel supplied the feedback. A new session hook can supply
+context, but cannot restore the original tool response under its
+call ID.
+
+The account reported ChatGPT Pro and 16 percent of the primary
+allowance used. These reports cannot establish per-request billing,
+settings inside the service or traffic outside the recorded threads.
+All three app-servers exited on their own. The disposable homes,
+projects and delivery records were gone after cleanup. The raw
+evidence stays private outside the repository.
+
 ## Direct Codex delegate history
 
 On 18 December 2026 the [delegate trial](specs/skill-discovery.md#lua-harness-trials)
