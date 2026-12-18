@@ -3013,6 +3013,99 @@ projects and original delivery records were gone. The private
 reports contained no sign-in file or symbolic link. Raw data
 stayed outside the repository.
 
+## Direct Codex settlement checks
+
+On 19 December 2026 I tested whether keeping a Stop hook open
+could give the parent time to answer a child. Codex 0.172.0 on
+macOS reported the child's completion to the parent while the hook
+was still running. The parent still ended on Silver. It never sent
+Amber or issued another Stop for that turn.
+
+The [child trial](#direct-codex-child-trial) ran twice with the same
+loopback responder, writing rules and six assignments. Each run
+matched 27 ordinary requests for `gpt-6.2-sol` at medium effort.
+Neither used an account. Run both tasks from `launcher/`.
+
+| Task | Order in both late-answer cases |
+| --- | --- |
+| `task harness:trial:codex:children:local` | The parent finished before the child. |
+| `task harness:trial:codex:children:held` | A second Stop hook waited seven seconds on Silver. The child finished and the parent received the activity before that hook returned. Then the parent finished. |
+
+The second hook only waited. It returned no feedback. The grader
+matches the start and successful end of that hook to the same
+parent thread and turn. A notification outside that interval fails
+the timing check. Both runs lacked the final check after a late
+answer and after client cancellation, on the first attempt and
+during correction. Both parent cancellations passed. Each completed
+child supplied one answer. Cancelled children supplied none.
+Interrupting the parent produced no reply. Only the command-line
+tests supplied a false native flag during correction.
+
+Codex [checks for pending input](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/session/turn.rs#L722-L738)
+before it [awaits Stop](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/session/turn.rs#L852-L965).
+A block that continues the turn writes a prompt and sets the
+correction flag. The unblocked path can end the turn without
+another check. Asking the model to wait voluntarily cannot cover
+an early final answer. Sending another human input would change
+the turn under test.
+
+### What survived compaction
+
+The [delegate trial](#direct-codex-delegate-history) now checks
+the recovery read separately. In any thread that compacted, the
+first ordinary request after the summary must lead to one successful
+read of the complete delivery record before the next request.
+A different file, additional command, wrong turn or incomplete
+result fails that check.
+
+The local run matched 45 ordinary requests and two summaries.
+The parent kept its context without compacting. Both children
+reread the record and repeated the three fixture reads, the denied
+neighbour read and the denied write. The neighbour had no file
+permissions. Other readable neighbours remain accessible. The local
+responder supplied the commands, so these reads establish access
+only. Neither child received fresh start context. The auditor lost
+the selection again. The [earlier subscription run](#child-histories-on-chatgpt)
+remains separate. Its encrypted assignments cannot establish
+unaided recovery.
+
+The [pending write control](#direct-codex-pending-write) kept
+the tool output and joined writing feedback. With one summary,
+both disappeared from the ordinary continuation. The [turn trial](#direct-codex-turn-trial)
+again lost the full correction instruction after a local summary.
+The earlier ChatGPT summary retained it. In the timing run, Codex
+acknowledged the new input during the check and admitted it after
+the block. This order cannot demonstrate a discarded verdict.
+
+The [child dispatcher](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/hook_runtime.rs#L133-L159)
+skips the start hook after compaction. The [post-compaction hook](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/hook_runtime.rs#L590-L618)
+can stop or continue. The [model request hooks](https://developers.openai.com/codex/hooks/#premodelrequest-and-postmodelrequest)
+report attempts. Neither gives the adapter a way to insert the
+missing child context or restore an exact tool result.
+
+I also read the [turn loop](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/core/src/session/turn.rs#L879-L937)
+and [child dispatcher](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/core/src/hook_runtime.rs#L143-L173)
+of Codex 0.177.4. Both retain the relevant branches. This source
+comparison leaves behaviour on that version untested.
+
+### Visible question control
+
+In a separate account-free Plan run, a disposable copy of the trial
+client waited for a person to choose a colour. Only the revised
+question about the wall reached the client. I relayed that question
+and its two colour labels to a choice control in the chat. The
+owner chose Blue after the first client timed out.
+
+I repeated the run and compared the complete question and options
+byte for byte with the first request before relaying Blue. The
+app-server again sent only the revised question. The second model
+request carried the denial reason for the first call. The third
+carried Blue as the result of the revised call in the same turn.
+All 19 ordinary sender requests matched the loopback receiver.
+This checks a human choice through a relay. It leaves the native
+terminal interface untested. The [subscription trial](#turn-settlement-on-chatgpt)
+used a scripted answer.
+
 ## Direct Codex verdict
 
 Direct Codex 0.172.0 falls short of the
@@ -3031,11 +3124,35 @@ traffic outside the recorded threads unproved.
 | Session and prompt | [Parent continuations](#parent-continuations-on-chatgpt) delivered fresh context at startup, compaction, clear, resume and fork. Fork mapped to resume. Ten inputs produced ten prompt results. Corrections and summaries added none. Both children missed fresh context after compaction. |
 | Context history | [Parent events](#parent-history-on-chatgpt) appeared once through tools and later turns. Old markers stayed out after compaction. With a [pending write](#pending-writes-on-chatgpt), the result and joined feedback reached the summary and disappeared from the ordinary continuation. The encrypted item cannot establish retention of either. |
 | Delegation | [Two isolated children](#child-histories-on-chatgpt), including the auditor, received the selection before work and returned six answers across their assignments. The [child trial](#direct-codex-child-trial) found one answer per completed child and none for cancellation. |
-| Skill selection | [Switching the checker](#chatgpt-subscription) changed the applied results. The parent and children read the record, available skill and resource before and after compaction. A file mode denied the neighbour read. Creation failed. Other readable neighbours remain accessible. The auditor lost the selection after compaction. Encrypted assignments leave unaided child recovery unproved. A repeat must allow the required record reread. |
+| Skill selection | [Switching the checker](#chatgpt-subscription) changed the applied results. The parent and children read the record, available skill and resource before and after compaction. A file mode denied the neighbour read. Creation failed. Other readable neighbours remain accessible. The [local repeat](#what-survived-compaction) verified both required record rereads. The auditor still lost the selection. Encrypted assignments leave unaided recovery on ChatGPT unproved. |
 | File change | [Successful patches](#chatgpt-subscription) reported the added and moved destinations. The next request carried the result and feedback. A missing file and a denied write produced no false event. |
-| Question | In [Plan mode](#turn-settlement-on-chatgpt) the model received the denial reason. Only the revision reached the client. The client supplied Blue. A person choosing an answer in a visible form remains unproved by this run. |
-| Reply | [Steering during correction](#turn-settlement-on-chatgpt) kept the spent allowance. Queued input began a new turn. The subscription summary retained the instruction. The [local summary](#a-correction-across-automatic-compaction) lost part of it. Acknowledged steering during a check reached work after the block. Admission during the check and a discarded verdict remain unproved. The [child cases](#direct-codex-child-trial) lack four final parent checks. |
+| Question | In [Plan mode](#turn-settlement-on-chatgpt) the model received the denial reason. Only the revision reached the client. The [visible control](#visible-question-control) established the owner's choice and the matching sender request on a local repeat. The subscription client supplied its own answer. |
+| Reply | [Steering during correction](#turn-settlement-on-chatgpt) kept the spent allowance. Queued input began a new turn. The subscription summary retained the instruction. The [local summary](#a-correction-across-automatic-compaction) lost part of it. Acknowledged steering during a check reached work after the block. Admission during the check and a discarded verdict remain unproved. The [child cases](#direct-codex-child-trial) lack four final parent checks. [Holding Stop open](#direct-codex-settlement-checks) still left the parent without a response to either late answer. |
 | Isolation | The [concurrent control](#direct-codex-child-trial) kept its permissions. The trials checked cleanup after exit, cancellation and interruption. Setup failure and forced shutdown have offline controls. |
+
+## Codex ACP idle control
+
+On 19 December 2026 the [Codex adapter for the Agent Client Protocol](https://github.com/agentclientprotocol/codex-acp/tree/71ac83e8f1cef0ebf2d9d4187c534c8005ac2dd2)
+opened a session with the same Codex 0.172.0 executable as the
+direct trial. I selected adapter 2.13.0 for its
+[Codex dependency](https://github.com/agentclientprotocol/codex-acp/blob/71ac83e8f1cef0ebf2d9d4187c534c8005ac2dd2/package.json)
+and set `CODEX_PATH` explicitly. Node was 26.15.0 and the ACP SDK
+was 2.12.1. The macOS sandbox denied networking. The disposable
+home used file credentials with no account and a loopback provider.
+No model prompt ran.
+
+I negotiated ACP v1 with support for child sessions and opened a
+session with no MCP servers. The adapter advertised steering. I sent
+`_session/steering` before starting a turn, with
+`_meta.steering.idleBehavior` set to `promptRequired`. It returned
+`promptRequired` with reason `noRunningTurn`. In another new session
+the value `invalid` produced error −32602. The lockfile, adapter
+entry point, Codex executable and configuration kept their digests.
+
+This [steering option](https://github.com/agentclientprotocol/codex-acp/blob/71ac83e8f1cef0ebf2d9d4187c534c8005ac2dd2/docs/steering.md)
+lets a client detect an idle turn without starting a replacement.
+The control leaves delivery during a running turn, checks after a
+late child and history after compaction untested.
 
 ## Subscription access through one harness
 

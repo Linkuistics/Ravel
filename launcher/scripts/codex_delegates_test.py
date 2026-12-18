@@ -1,5 +1,6 @@
 """A child's own first input and later history must carry only its due result."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -103,6 +104,44 @@ def test_assignments() -> None:
         assert not trial.check_assignments([*requests[:-1], {"input": [bad]}], "/root/cedar")
 
 
+def test_recovery_read() -> None:
+    command = {
+        "started_by_codex_turn_id": "summary",
+        "thread_id": "cedar",
+        "execution": {"started_seq": 12, "ended_seq": 14, "status": "completed"},
+        "raw_invocation_payload_id": "invoke",
+        "raw_result_payload_id": "result",
+    }
+    calls = [
+        {"thread_id": "cedar", "codex_turn_id": "summary", "execution": {"started_seq": seq}}
+        for seq in (10, 16)
+    ]
+    read = 'cat "$RAVEL_SKILL_DELIVERY"'
+
+    def holds(commands: list, cmd: str = read, output: str = "record", code: int = 0) -> bool:
+        raw = {
+            "invoke": {"payload": {"arguments": json.dumps({"cmd": cmd})}},
+            "result": {
+                "type": "code_mode_response",
+                "value": {"output": output, "exit_code": code},
+            },
+        }
+        return trial.check_recovery(commands, calls, raw, "/delivery", "record")
+
+    assert holds([command])
+    assert holds([command], "cat /delivery")
+    assert not holds([])
+    assert not holds([command, command])
+    assert not holds([dict(command, thread_id="maple")])
+    assert not holds([dict(command, started_by_codex_turn_id="prior")])
+    assert not holds([dict(command, execution=dict(command["execution"], started_seq=9))])
+    assert not holds([dict(command, execution=dict(command["execution"], ended_seq=17))])
+    assert not holds([command], "cat /other")
+    assert not holds([command], read + " && pwd")
+    assert not holds([command], output="truncated")
+    assert not holds([command], code=1)
+
+
 def test_parent_replacement() -> None:
     due = ["startup", "first", "second", "refresh", "last"]
 
@@ -122,6 +161,7 @@ def test_parent_replacement() -> None:
 
 
 if __name__ == "__main__":
+    test_recovery_read()
     test_parent_replacement()
     test_assignments()
     test_history()

@@ -12,6 +12,7 @@ from codex_children import (
     check_events,
     check_interrupt,
     check_order,
+    held_stop,
 )
 
 
@@ -129,6 +130,24 @@ def test_order() -> None:
     assert not check_order(5, None, 3, 4)
 
 
+def test_held_stop() -> None:
+    def hook(method: str, status: str) -> dict:
+        run = {"id": "h", "eventName": "stop", "source": "user", "status": status}
+        return {"method": method, "params": {"threadId": "p", "turnId": "t", "run": run}}
+
+    start = hook("hook/started", "running")
+    end = hook("hook/completed", "completed")
+    stream = [{}, start, {}, {}, end, {}]
+    assert held_stop(stream, "p", "t", 2, 3, 5)
+    assert not held_stop(stream, "p", "other", 2, 3, 5)
+    assert not held_stop(stream, "child", "t", 2, 3, 5)
+    assert not held_stop(stream, "p", "t", 0, 3, 5)
+    assert not held_stop(stream, "p", "t", 2, 5, 6)
+    assert not held_stop(stream, "p", "t", 2, 3, 3)
+    end["params"]["run"]["status"] = "failed"
+    assert not held_stop(stream, "p", "t", 2, 3, 5)
+
+
 def test_cancel_at_stop() -> None:
     # A wait for parent completion before interrupting cannot test a held turn.
     wait_turn = runpy.run_path(str(Path(__file__).with_name("codex-trial-client.py")))["wait_turn"]
@@ -165,6 +184,7 @@ def test_cancel_at_stop() -> None:
 
 
 if __name__ == "__main__":
+    test_held_stop()
     test_cancel_at_stop()
     test_blocks()
     test_order()

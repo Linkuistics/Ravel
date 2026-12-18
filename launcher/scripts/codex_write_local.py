@@ -163,14 +163,18 @@ def delegate_output(i: int, run: Path, request: dict, counts: dict[str, int]) ->
     done = continuation_output(5, run) | {"id": f"msg_{i}"}
     ids = {"call_id": f"call_{i}", "id": f"fc_{i}"}
     if not parent:
-        # Each child reads five files/controls, then the filler, then repeats.
-        slot = [*range(8), *range(6)][index]
-        if slot in (5, 7):
+        # Read the record again immediately after the summary, before the next task.
+        slot = [*range(9), *range(6)][index]
+        if slot in (5, 8):
             return done
-        action = continuation_output(slot, run) | ids
+        action = continuation_output(0 if slot == 7 else slot, run) | ids
         if slot == 6:
             action["input"] = (
                 'text(await tools.exec_command({cmd:"cat pressure.txt",max_output_tokens:16000}))'
+            )
+        elif slot == 7:
+            action["input"] = (
+                """text(await tools.exec_command({cmd:'cat "$RAVEL_SKILL_DELIVERY"'}))"""
             )
         return action
 
@@ -221,7 +225,7 @@ def check_delegates(report: Path, received: list[dict], status: int) -> None:
         for e in rows(run / "hooks.jsonl")
         if e["object"]["event"] == "delegate-start"
     }
-    assert len(received) == 45 and len(traced) == len(calls) == 43 and len(starts) == 2
+    assert len(received) == 47 and len(traced) == len(calls) == 45 and len(starts) == 2
     summaries = []
     for i, request in enumerate(received):
         meta = request["client_metadata"]
@@ -240,7 +244,7 @@ def check_delegates(report: Path, received: list[dict], status: int) -> None:
     assert not Path(json.loads((run / "plan.json").read_bytes())["cwd"]).exists()
     assert not Path((run / "delivery-path").read_text()).exists()
     assert not list(report.parent.glob("codex-trial.*"))
-    print("Matched 43 requests and both summaries. Reproduced the three child context failures.")
+    print("Matched 45 requests and both summaries. Reproduced the three child context failures.")
 
 
 def check_pending(report: Path, received: list[dict], status: int, compact: bool) -> None:
@@ -294,7 +298,7 @@ def check_pending(report: Path, received: list[dict], status: int, compact: bool
     print("Reproduced the loss of both pending results." if compact else "Matched the control.")
 
 
-def rehearse(root: Path, mode: str = "write") -> None:
+def rehearse(root: Path, mode: str = "write", *, hold: bool = False) -> None:
     report = root / "report"
     turns = mode.startswith("turns")
     pending = mode.startswith("pending")
@@ -305,7 +309,7 @@ def rehearse(root: Path, mode: str = "write") -> None:
     run = (
         report if decision else report / ("runs/start" if continuing or delegates else "runs/write")
     )
-    count = 45 if delegates else 30 if continuing else 2 if decision else 10
+    count = 47 if delegates else 30 if continuing else 2 if decision else 10
     if mode == "children":
         count = 32
     if pending:
@@ -419,6 +423,7 @@ exec codex "$@" -c 'model_provider="local-test"' \\
                     "CODEX_TRIAL_PROGRAM": str(program),
                     "CODEX_TRIAL_RAVEL": str(Path.cwd() / "target/debug/ravel"),
                     "CODEX_TRIAL_ONLY": mode,
+                    "CODEX_TRIAL_HOLD": "1" if hold else "0",
                     "CODEX_TRIAL_TRACE": "1",
                     "CODEX_TRIAL_REPORT": str(report),
                     "CODEX_TRIAL_MODEL": "gpt-6.2-sol",
@@ -431,7 +436,7 @@ exec codex "$@" -c 'model_provider="local-test"' \\
     if mode == "children":
         from codex_children_local import check_children
 
-        check_children(report, received, trial.returncode)
+        check_children(report, received, trial.returncode, hold)
         return
     if turns:
         from codex_turns_local import check_turns
@@ -486,7 +491,7 @@ if __name__ == "__main__":
         modes = ("continuations",)
     if sys.argv[1:] == ["--delegates"]:
         modes = ("delegates",)
-    if sys.argv[1:] == ["--children"]:
+    if sys.argv[1:] in (["--children"], ["--children-held"]):
         modes = ("children",)
     if sys.argv[1:] == ["--turns"]:
         modes = ("turns", "turns-compact")
@@ -494,4 +499,4 @@ if __name__ == "__main__":
         modes = ("pending-control", "pending")
     for mode in modes:
         with tempfile.TemporaryDirectory(prefix="codex-local-test-") as tmp:
-            rehearse(Path(tmp).resolve(), mode)
+            rehearse(Path(tmp).resolve(), mode, hold=sys.argv[1:] == ["--children-held"])

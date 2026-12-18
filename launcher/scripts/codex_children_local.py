@@ -77,7 +77,7 @@ def respond(i: int, request: dict, counts: dict[str, int]) -> dict:
     }
 
 
-def check_children(report: Path, received: list[dict], status: int) -> None:
+def check_children(report: Path, received: list[dict], status: int, held: bool) -> None:
     run = report / "runs/write"
     result = json.loads((report / "report.json").read_bytes())
     assert status == 1 and set(result["failed"]) == {
@@ -87,11 +87,8 @@ def check_children(report: Path, received: list[dict], status: int) -> None:
     }, result
     # The interrupt can win the race with parent completion. Either order
     # still owes a final check after the child ends.
-    assert (
-        {"late", "lateCorrection"}
-        <= set(result["early"])
-        <= {"late", "lateCorrection", "noWake", "noWakeCorrection"}
-    ), result
+    late = set() if held else {"late", "lateCorrection"}
+    assert late <= set(result["early"]) <= late | {"noWake", "noWakeCorrection"}, result
     assert result["requests"] == [19, 2, 2, 1, 1, 1, 1]
     assert result["flags"] == [False, False, True, False, True, False, True, False, False, True]
     (bundle,) = (run / "trace").glob("trace-*")

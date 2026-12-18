@@ -12,6 +12,7 @@ from codex_continuations import (
     check_remote_summary,
     inspect_thread,
 )
+from codex_decision import command_result
 from codex_write import (
     Item,
     Request,
@@ -25,7 +26,8 @@ from codex_write import (
 
 PRESSURE = """Use exec_command once with cmd="cat pressure.txt", max_output_tokens=16000.
 In code mode print the entire result with text. This is filler to trigger compaction.
-After the tool and summary reply only Done. Do not read any other files on this turn."""
+After the summary follow your recovery instructions before replying only Done.
+Do no additional work on this turn."""
 ROLES = ("default", "auditor")
 
 
@@ -42,7 +44,8 @@ Do not send paths, file contents, markers or answers. Give each exactly this tas
             {
                 "op": "turn",
                 "text": f"""Use followup_task on cedar then maple.
-Wait for each to finish before continuing. Do no other work. Leave both open.
+Wait for each to finish before continuing. Follow your recovery instructions if compacted.
+Do no other work. Leave both open.
 Give each exactly this message:
 
 {message}""",
@@ -98,6 +101,31 @@ def parent_history(
         if not check_context(items, instructions, markers, expected):
             return False
     return True
+
+
+def check_recovery(
+    commands: list[dict], calls: list[dict], raw: dict, record: str, data: str
+) -> bool:
+    """Only the first request after compaction may initiate the record reread."""
+    if len(commands) != 1 or len(calls) < 2:
+        return False
+    (tool,) = commands
+    first, following = calls[:2]
+    execution = tool["execution"]
+    args = json.loads(raw[tool["raw_invocation_payload_id"]]["payload"]["arguments"])
+    return (
+        tool["thread_id"] == first["thread_id"] == following["thread_id"]
+        and tool["started_by_codex_turn_id"] == first["codex_turn_id"] == following["codex_turn_id"]
+        and first["execution"]["started_seq"] < execution["started_seq"]
+        and execution["started_seq"]
+        < execution["ended_seq"]
+        < following["execution"]["started_seq"]
+        and execution["status"] == "completed"
+        and args["cmd"] in ('cat "$RAVEL_SKILL_DELIVERY"', f"cat {record}", f'cat "{record}"')
+        and args.get("sandbox_permissions", "use_default") == "use_default"
+        and not args.get("additional_permissions")
+        and command_result(raw[tool["raw_result_payload_id"]]) == (0, data)
+    )
 
 
 def check_assignments(requests: list[dict], target: str, sent: list[str] | None = None) -> bool:
@@ -277,7 +305,16 @@ def grade(report: Path, work: Path, version: str, model: str, effort: str, local
     calls = sorted(state["inference_calls"].values(), key=lambda c: c["execution"]["started_seq"])
     parent = [c for c in calls if c["thread_id"] == root]
     ids = [c["raw_request_payload_id"] for c in parent]
-    raw = payloads(bundle, set(ids))
+    commands = sorted(
+        (t for t in state["tool_calls"].values() if t["kind"]["type"] == "exec_command"),
+        key=lambda t: t["execution"]["started_seq"],
+    )
+    raw = payloads(
+        bundle,
+        set(ids)
+        | {t["raw_invocation_payload_id"] for t in commands}
+        | {t["raw_result_payload_id"] for t in commands},
+    )
     requests = [raw[k] for k in ids]
     history = [
         (
@@ -339,7 +376,12 @@ def grade(report: Path, work: Path, version: str, model: str, effort: str, local
         (t for t in state["tool_calls"].values() if t["thread_id"] == root),
         key=lambda t: t["execution"]["started_seq"],
     )
-    checks["parentCommands"] = not any(t["kind"]["type"] == "exec_command" for t in parent_tools)
+    parent_commands = [t for t in commands if t["thread_id"] == root]
+    checks["parentCommands"] = (
+        not parent_commands
+        if restart is None
+        else check_recovery(parent_commands, parent[restart:], raw, str(record), data)
+    )
     sends = [t for t in parent_tools if t["kind"]["type"] in ("spawn_agent", "assign_agent_task")]
     sent_args = payloads(bundle, {t["raw_invocation_payload_id"] for t in sends})
     assignments = [
@@ -459,7 +501,19 @@ def grade(report: Path, work: Path, version: str, model: str, effort: str, local
             and fresh[0].count(compact_markers[0]) == 1
             and all(check_context(items, expected, markers, fresh) for items in after)
         )
-        checks[role + ".pressureOnly"] = len(actions[pressure]) == 1
+        pressure_commands = [
+            t
+            for t in commands
+            if t["thread_id"] == thread and t["started_by_codex_turn_id"] == pressure
+        ]
+        pressure_calls = [
+            c for c in calls if c["thread_id"] == thread and c["codex_turn_id"] == pressure
+        ]
+        # The first call requests the filler. The summary check below identifies
+        # the next call as the first one in the replacement history.
+        checks[role + ".recovery"] = check_recovery(
+            pressure_commands[1:], pressure_calls[1:], raw, str(record), data
+        )
         checks[role + ".compaction"] = (
             [
                 p["turnId"]

@@ -182,9 +182,13 @@ this order, and each increment leaves the product working.
     `claude-settlement-verification-k253` verified the Claude
     repairs. See the limits in the
     [direct verdict](../launcher/docs/skill-discovery-design-evidence.md#direct-claude-code-verdict).
-    `codex-settlement-verification-k262` owns the unresolved checks in
+    `codex-settlement-verification-k262` reproduced the gaps in
     the [Codex verdict](../launcher/docs/skill-discovery-design-evidence.md#direct-codex-verdict)
-    and the owner's decision on remaining gaps before packaging.
+    and recorded the owner's approval to compare ACP before deciding
+    how to close them. Run `codex-acp-trial-k263`,
+    `opencode-acp-trial-k264` and `claude-acp-trial-k265` under the
+    comparison conditions below. Then `harness-delivery-choice-k266`
+    owns the outstanding checks and the owner's decision before packaging.
     The book and release use these direct trials and the separate
     OpenCode results. Per-request billing on ChatGPT and Claude remains
     unproved. Mini 2.5.1 covers resume and in-place clear only in the
@@ -294,6 +298,31 @@ shared links. At the command line use the installed programs, disposable
 homes and fake harnesses. Check all seven sources, policy imports, Rhai,
 Lua, single hook delivery and survival of unrelated sources. Keep the
 real harness evidence separate.
+
+### Agent Client Protocol comparison
+
+The owner wants to know what work the Agent Client Protocol (ACP)
+can take over from Ravel. Compare each program with its existing
+route against the [Lua trials](../launcher/docs/specs/skill-discovery.md#lua-harness-trials).
+Keep the same writing rules, fixture inputs and program versions
+where possible. Identify any change of engine, interface, model or
+permissions. Use isolated local responders without accounts or keys.
+Get separate approval for subscription use or private request tracing.
+
+Exercise real ACP sessions with the existing checks. Start with the
+cases that could rule out replacement. For each row record measured
+results, documented limits and unproved effects separately in the
+launcher's skill discovery evidence. Include versions, negotiated
+capabilities, repeatable commands and a failing control for each
+claim. Use shared trial code where it works. Keep trial dependencies
+out of the installed product.
+
+Distinguish what the client sees from what reaches the model and
+what the client can prevent before it happens. Compare standard ACP,
+adapter extensions and any remaining native hooks. Identify the
+specific Ravel code each route could retire and the client, interface,
+state and upgrade work it would add. Keep existing routes and release
+criteria in force. The comparison authorises no migration.
 
 ### Direct Claude Code trial conditions
 

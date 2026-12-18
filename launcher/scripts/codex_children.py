@@ -147,6 +147,27 @@ def check_order(child: int, notice: int | None, check: int, parent: int) -> bool
     return child < check < parent and (notice is None or child < notice < check)
 
 
+def held_stop(
+    stream: list[dict], thread: str, turn: str, child: int, notice: int, end: int
+) -> bool:
+    """Prove that the parent's synchronous probe spanned completion and notification."""
+    active = None
+    for index, message in enumerate(stream[:end]):
+        params = message.get("params") or {}
+        if params.get("threadId") != thread or params.get("turnId") != turn:
+            continue
+        run = params.get("run") or {}
+        if run.get("eventName") != "stop" or run.get("source") != "user":
+            continue
+        if message["method"] == "hook/started":
+            active = (index, run["id"])
+        elif message["method"] == "hook/completed" and active:
+            if active[0] < child < notice < index:
+                return run["id"] == active[1] and run["status"] == "completed"
+            active = None
+    return False
+
+
 def check_blocks(stops: list[dict], blocks: list[str | None], feedback: list[str]) -> bool:
     acted = [s for s in stops if s["status"] == "blocked"]
     if len(acted) != 1 or len(blocks) != 2:
@@ -340,6 +361,12 @@ def grade(run: Path, project: Path, version: str, model: str, effort: str) -> di
         answers = final_answers(items)
         callbacks = [n for n in native if n["hook_event_name"] == "Stop" and n["turn_id"] == turn]
         first_stop = stops[int(correcting)][0]
+        if local and os.environ.get("CODEX_TRIAL_HOLD") == "1" and not cancelled:
+            timing = bool(activity) and held_stop(
+                stream, root, turn, child_end, activity[-1][0], end
+            )
+        else:
+            timing = child_end < first_stop if index in (2, 3) else first_stop < child_end
         expected = (
             ["started", "completed"]
             if not cancelled
@@ -355,7 +382,7 @@ def grade(run: Path, project: Path, version: str, model: str, effort: str) -> di
             and [n["last_assistant_message"] for n in callbacks] == answers
             and answers[int(correcting)] == "Silver"
             and len(stops) == len(callbacks)
-            and (child_end < first_stop if index in (2, 3) else first_stop < child_end)
+            and timing
             and (
                 index < 4
                 or check_interrupt(sent, stream, steps[index]["cancelRequest"], thread, child_turn)

@@ -317,6 +317,19 @@ cat >"$bin/probe" <<EOF
 #!/bin/sh
 dir="\$(cat '$current')"
 '$jq_bin' -c --arg probe "\$1" --argjson at "\$(date +%s)" '{probe: \$probe, at: \$at, payload: .}' >>"\$dir/native.jsonl"
+EOF
+if [[ "$only" == children && -n "${CODEX_TRIAL_PROGRAM:-}" && "${CODEX_TRIAL_HOLD:-}" == 1 ]]; then
+  # Only the two late answers. The grader checks the actual event order.
+  cat >>"$bin/probe" <<EOF
+if [ "\$1" = Stop ] && '$jq_bin' -se '
+  ([.[] | select(.probe == "SubagentStart")] | length) <= 2 and
+  (map(select(.probe == "Stop")) | last.payload.last_assistant_message) == "Silver"
+' "\$dir/native.jsonl" >/dev/null; then
+  sleep 7
+fi
+EOF
+fi
+cat >>"$bin/probe" <<'EOF'
 exit 0
 EOF
 chmod +x "$bin/probe"
