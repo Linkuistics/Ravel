@@ -10,6 +10,7 @@
 
 use std::collections::HashMap;
 use std::io::{Read as _, Seek as _, SeekFrom};
+use std::time::{Duration, Instant};
 
 use serde_json::{Map, Value};
 
@@ -133,6 +134,27 @@ pub fn codex_activity(payload: &Value) -> HashMap<String, ChildActivity> {
         .collect()
 }
 
+// Claude Code 2.1.322 can append the evidence after the callback. Wait
+// outside the turn lock and reparse only on growth, within the hook slack.
+// See docs/skill-discovery-design-evidence.md#direct-claude-code-settlement.
+fn after_flush<T>(path: &str, mut read: impl FnMut() -> Option<T>) -> Option<T> {
+    let deadline = Instant::now() + Duration::from_millis(500);
+    let mut previous = None;
+    loop {
+        let length = std::fs::metadata(path).ok().map(|m| m.len());
+        if length != previous {
+            if let Some(value) = read() {
+                return Some(value);
+            }
+            previous = length;
+        }
+        if Instant::now() >= deadline {
+            return None;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
 // Claude Code 2.1.322, docs/skill-discovery-design-evidence.md#direct-claude-code-child-trial.
 // UserPromptSubmit also carries background messages. Never classify human
 // input by the appearance of its text alone.
@@ -146,9 +168,37 @@ pub fn claude_notification(payload: &Value) -> bool {
     {
         return false;
     }
-    let Some(entry) = claude_origin(payload) else {
+    let Some(path) = payload["transcript_path"].as_str() else {
         return false;
     };
+    if ["session_id", "prompt_id"]
+        .iter()
+        .any(|key| payload[*key].as_str().is_none_or(str::is_empty))
+    {
+        return false;
+    }
+    after_flush(path, || {
+        let entries = tail(path)?;
+        if let Some(entry) = origin(&entries, payload) {
+            return Some(matches_notice(entry, text));
+        }
+        // Human input runs this hook on submission, before any dequeue.
+        // A notification runs it on dequeue, before its origin is written.
+        // Only accept the latest pair, never one from an earlier exchange.
+        let mut queue = entries
+            .iter()
+            .rev()
+            .take_while(|e| e["type"] != "user" && e["type"] != "assistant")
+            .filter(|e| e["type"] == "queue-operation" && e["sessionId"] == payload["session_id"]);
+        let take = queue.next()?;
+        let put = queue.next()?;
+        (take["operation"] == "dequeue" && put["operation"] == "enqueue" && put["content"] == text)
+            .then_some(true)
+    })
+    .unwrap_or(false)
+}
+
+fn matches_notice(entry: &Value, text: &str) -> bool {
     let origin = &entry["origin"];
     match origin["kind"].as_str() {
         Some("task-notification") => entry["message"]["content"] == text,
@@ -164,18 +214,20 @@ pub fn claude_notification(payload: &Value) -> bool {
 }
 
 pub fn claude_origin(payload: &Value) -> Option<Value> {
+    let entries = tail(payload["transcript_path"].as_str()?)?;
+    origin(&entries, payload).cloned()
+}
+
+fn origin<'a>(entries: &'a [Value], payload: &Value) -> Option<&'a Value> {
     let id = payload["prompt_id"].as_str().filter(|id| !id.is_empty())?;
     let session = payload["session_id"].as_str()?;
-    tail(payload["transcript_path"].as_str()?)?
-        .into_iter()
-        .rev()
-        .find(|e| {
-            e["type"] == "user"
-                && e["sessionId"] == session
-                && e["promptId"] == id
-                && e["promptSource"] == "system"
-                && !e["origin"].is_null()
-        })
+    entries.iter().rev().find(|e| {
+        e["type"] == "user"
+            && e["sessionId"] == session
+            && e["promptId"] == id
+            && e["promptSource"] == "system"
+            && !e["origin"].is_null()
+    })
 }
 
 // The native stop can omit text because the answer was a tool input.
@@ -183,7 +235,11 @@ pub fn claude_origin(payload: &Value) -> Option<Value> {
 pub fn claude_handback(payload: &Value) -> Option<String> {
     let agent = payload["agent_id"].as_str()?;
     let session = payload["session_id"].as_str()?;
-    let entries = tail(payload["agent_transcript_path"].as_str()?)?;
+    let path = payload["agent_transcript_path"].as_str()?;
+    after_flush(path, || handback(&tail(path)?, session, agent))
+}
+
+fn handback(entries: &[Value], session: &str, agent: &str) -> Option<String> {
     let mut history = entries.iter().rev().filter(|e| {
         e["agentId"] == agent
             && e["sessionId"] == session

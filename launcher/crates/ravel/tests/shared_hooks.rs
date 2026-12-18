@@ -102,7 +102,7 @@ fn exercise(kind: &str) {
     let expected = if kind == "oc" {
         [8, 2, 8, 3, 2 + 2 * extra, 9, 1]
     } else if kind == "claude" {
-        [2, 6, 16, 1, 2 + extra, 28, 3]
+        [2, 7, 16, 1, 2 + extra, 28, 3]
     } else {
         [2, 6, 9, 1, 2 + extra, 15, 3]
     };

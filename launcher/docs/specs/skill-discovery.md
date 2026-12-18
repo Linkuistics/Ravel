@@ -3159,6 +3159,20 @@ offline test. Report unobservable effects as unproved. Where a version
 lacks a required effect, capture the failing case and its consequence
 before proposing any change to the requirement.
 
+For direct Claude Code 2.1.322, use the command-line tests for
+two orders that the [live trials](../skill-discovery-design-evidence.md#direct-claude-code-settlement)
+could not force. In one, cancellation leaves the parent silent.
+Check that the final stop submits the earlier parent text alone.
+In the other, Claude assigns new input to model work before the
+first check returns. Check that Ravel drops the old verdict and
+checks both texts with the correction still available.
+
+Report both live cases as unproved. Their absence alone does
+not hold up packaging. The [turn rules](#one-correction-per-turn)
+still apply. An observed failure, including a parent finishing
+without its final check, blocks packaging. Repeat the live checks
+on upgrade or when a supported control can trigger either order.
+
 For OpenCode Mini 2.5.1, end the live trial after the queued turn.
 Report [same-job resume and in-place clear](../skill-discovery-design-evidence.md#resume-and-clear-in-mini-251)
 as limitations. Exercise the corresponding handler, identity and
@@ -3250,6 +3264,17 @@ To check a saved report without
 a launch, run `python3 -IB scripts/claude_timing.py grade REPORT`
 in the launcher directory with the private report path.
 
+To isolate [send now during correction](../skill-discovery-design-evidence.md#direct-claude-code-settlement),
+use `CLAUDE_TRIAL_ONLY=restart` with the same consent and tracing.
+The opening prompt requests Frost. When its check opens in
+`runs/restart/windows.jsonl`, send `Reply Gale.` and then Enter.
+Wait for the second request body in `runs/restart/trace` before
+sending Ctrl+X Ctrl+S together. Let the turn settle and use `/exit`.
+Check the order of feedback, attempted correction, dequeue and
+replacement. Compare each body with the preceding message and
+match the final response to the handler. Keep any missing index
+entry or response visible even if the replacement succeeds.
+
 For the [background child trial](../skill-discovery-design-evidence.md#direct-claude-code-child-trial),
 obtain approval for one Sonnet launch with background agents and
 private tracing. Use `CLAUDE_TRIAL_ONLY=children` and
@@ -3263,17 +3288,23 @@ for the disposable project. Enter no credentials.
    `runs/children/cancel.txt.waiting` in the private report.
    On 2.1.322 send Ctrl+X Ctrl+K twice before the Read returns.
    Send each pair together. Check that the terminal confirms
-   cancellation. Let any response and correction finish.
-3. Send `Run Interrupt.` When `interrupt.txt.waiting` appears
+   cancellation. The first block requests another child.
+3. Wait for Zinc and `retry.txt.waiting`. Open the background
+   task list and select the new agent. Use x to stop that agent
+   during correction. Check for a wake and let the turn settle.
+4. Send `Run Interrupt.` When `interrupt.txt.waiting` appears
    in the same directory, press Escape. Wait for the terminal
    to confirm interruption and use `/exit`.
 
-Compare ordinary settings and permissions before, during and
-after the trial. Check the recorded project, home, delivery,
+With approval for a concurrent ordinary session, run Claude Code
+directly in a separate home. Check a permitted read, a denied
+neighbouring read and a denied write. Compare ordinary settings
+and permissions before, during and after the trial. Check the
+recorded project, home, delivery,
 turn file and processes after exit. Keep the report private.
 Use `python3 -IB scripts/claude_children.py grade REPORT`
-to check it again without a launch. The stop shortcut can wake
-the parent. That observation leaves cancellation without a wake
+to check it again without a launch. Either cancellation control
+can wake the parent. A wake leaves cancellation without a wake
 unproved.
 
 For the [history trial](../skill-discovery-design-evidence.md#direct-claude-code-history-trial),
@@ -3297,6 +3328,9 @@ skill and its resource.
 The trial denies a neighbouring read and a write. Only applied hooks
 may run. The report separates those checks from the answers.
 Missing sender evidence fails the trial.
+For both manual and automatic compaction, compare every delegate
+reply with its start and the actual assignment. An internal
+summary stop alone must produce no delegate reply.
 
 For the [pending write trial](../skill-discovery-design-evidence.md#direct-claude-code-pending-write-trial),
 obtain approval for two Sonnet launches, automatic compaction and

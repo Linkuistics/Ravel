@@ -11,6 +11,7 @@ def test_controls() -> None:
 
     assert child_key(b"\x18\x0b") == "stop-agents"
     assert child_key(b"\x1b") == "interrupt"
+    assert child_key(b"x") == "stop-selected"
     assert child_key(b"arbitrary") is None
 
 
@@ -50,6 +51,9 @@ def test_settlement() -> None:
         stop("E"),
         child("three"),
         stop("E"),
+        start("four"),
+        stop("F"),
+        child("four"),
         stop("F"),
     ]
     events = [
@@ -81,6 +85,8 @@ def test_settlement() -> None:
         assert not all(settlement(calls, changed, visible, answers).values())
     for i, change in [
         (7, {"stop_hook_active": True}),
+        (15, {"stop_hook_active": True}),
+        (14, {"last_assistant_message": "fake"}),
         (10, {"last_assistant_message": "fake"}),
         (4, {"agent_id": "one"}),
         (1, {"last_assistant_message": "wrong"}),
@@ -93,11 +99,13 @@ def test_settlement() -> None:
     assert not all(settlement(calls, events, visible, ["wrong", "second"]).values())
     # The cancelled child may wake its parent without SubagentStop.
     # Successful children returned through a tool with no native stop text.
-    woke = calls[:10] + [stop("acknowledged"), stop("F")]
+    woke = calls[:10] + [stop("acknowledged"), start("four"), stop("F"), stop("done")]
     woke[2] = child("one")
     woke[6] = child("two")
     events[4] = reply("E", "acknowledged")
     visible[2].append("acknowledged")
+    events[5] = reply("F", "done", spent=True)
+    visible[3].append("done")
     assert all(settlement(woke, events, visible, answers).values())
     assert not all(settlement(woke, events[:4], visible, answers).values())
     assert not all(settlement(woke, events, visible, ["first"]).values())
@@ -109,14 +117,17 @@ def test_windows() -> None:
     keys = [
         {"input": "stop-agents", "native": 20},
         {"input": "stop-agents", "native": 20},
+        {"input": "stop-selected", "native": 42},
         {"input": "interrupt", "native": 50},
     ]
-    assert controls(keys, 20, 40, 50)
-    assert not controls(keys, 21, 40, 50)
-    assert not controls(keys, 20, 20, 50)
-    assert not controls(keys, 20, 40, 51)
-    assert not controls(keys[1:], 20, 40, 50)
-    assert not controls(keys[:-1], 20, 40, 50)
+    windows = [(20, 40), (42, 45)]
+    assert controls(keys, windows, 50)
+    assert not controls(keys, [(21, 40), (42, 45)], 50)
+    assert not controls(keys, [(20, 40), (43, 45)], 50)
+    assert not controls(keys, [(20, 40), (41, 42)], 50)
+    assert not controls(keys, windows, 51)
+    assert not controls(keys[1:], windows, 50)
+    assert not controls(keys[:-1], windows, 50)
 
 
 if __name__ == "__main__":

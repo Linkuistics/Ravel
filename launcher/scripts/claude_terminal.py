@@ -23,7 +23,7 @@ def timing_key(data: bytes) -> str | None:
 
 def child_key(data: bytes) -> str | None:
     # Claude Code 2.1.322, Chat bindings chat:killAgents and chat:cancel.
-    return {b"\x18\x0b": "stop-agents", b"\x1b": "interrupt"}.get(data)
+    return {b"\x18\x0b": "stop-agents", b"x": "stop-selected", b"\x1b": "interrupt"}.get(data)
 
 
 def record(run: Path, ravel: str) -> int:
@@ -49,8 +49,10 @@ def record(run: Path, ravel: str) -> int:
                     if (run / "events.jsonl").exists()
                     else 0,
                 }
-                if run.name == "timing":
+                if run.name in ("timing", "restart"):
                     event["input"] = timing_key(data)
+                if run.name == "restart":
+                    event["requests"] = len(list((run / "trace").glob("*.request.json")))
                 if run.name == "children":
                     event["input"] = child_key(data)
                     event["native"] = (

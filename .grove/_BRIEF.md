@@ -178,9 +178,9 @@ this order, and each increment leaves the product working.
     `claude-child-settlement-k252` checks late and cancelled children,
     interruption and the combined result. `codex-trial-canaries-k136`
     checks the direct Codex rollouts. The remaining direct Codex
-    trials below complete the shared contract. Before packaging,
-    `claude-settlement-verification-k253` verifies the adapter
-    repairs and the remaining input and child cases in the
+    trials below complete the shared contract.
+    `claude-settlement-verification-k253` verified the Claude
+    repairs. See the limits in the
     [direct verdict](../launcher/docs/skill-discovery-design-evidence.md#direct-claude-code-verdict).
     `codex-settlement-verification-k262` owns the unresolved checks in
     the [Codex verdict](../launcher/docs/skill-discovery-design-evidence.md#direct-codex-verdict)
@@ -319,9 +319,25 @@ The interactive question and two settled turns used one launch.
 The input timing trial used one launch. The owner approved one
 extra Sonnet launch with private tracing for the repair on 17 December.
 The repeat used that extra launch. The child settlement trial used the
-last original launch on 17 December. No approved launches remain.
+last original launch on 17 December. On 18 December the owner
+approved five more launches for claude-settlement-verification-k253
+on Claude Code 2.1.322 with Sonnet, background delegates, a concurrent
+ordinary session and private tracing only in disposable test homes.
+The three child repeats, the concurrent control and the send now
+check used all five. On 19 December the owner approved two more
+under the same conditions for the opening check and compaction.
+The opening check and automatic summary used both. No launch remains.
 Count each launch against that shared limit and update
 the remainder here. Obtain fresh approval before exceeding it.
+
+The owner accepted offline checks for cancellation without a
+wake and input admitted before the first verdict on direct
+Claude Code 2.1.322. Report both live orders as unproved.
+Retain the behaviour rules and repeat the live checks on upgrade
+or when the program offers a way to trigger either order.
+The [trial contract](../launcher/docs/specs/skill-discovery.md#lua-harness-trials)
+and the running log of `claude-settlement-verification-k253`
+record the scope. This decision applies only to direct Claude Code.
 
 ### Direct Codex trial conditions
 

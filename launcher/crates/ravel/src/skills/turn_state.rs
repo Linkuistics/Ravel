@@ -1,7 +1,7 @@
 //! Direct adapters invoke a new command for each native event. Serialize
 //! admission and settlement, but release the lock while skill programs run.
 //! Keep counts and digests here. Visible text stays in the native transcript.
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::ffi::OsString;
 use std::fs::File;
 use std::io::{self, Read as _, Seek as _, Write as _};
@@ -22,10 +22,10 @@ pub const VARIABLE: &str = "RAVEL_TURN_STATE";
 
 pub fn needed(delivery: &SkillDelivery) -> bool {
     matches!(delivery.channel, Channel::ClaudeCode | Channel::Codex)
-        && delivery.hooks.iter().any(|h| {
-            matches!(h.event, "reply" | "after-write")
-                || (delivery.channel == Channel::Codex && h.event == "delegate-reply")
-        })
+        && delivery
+            .hooks
+            .iter()
+            .any(|h| matches!(h.event, "reply" | "after-write" | "delegate-reply"))
 }
 
 pub fn install(env: &mut Vec<(OsString, OsString)>) -> io::Result<PrivateDirectory> {
@@ -119,7 +119,7 @@ struct MainTurn {
     open: bool,
     prompts: usize,
     blocked: bool,
-    children: HashMap<String, bool>,
+    children: HashSet<String>,
     #[serde(default)]
     codex_turn: Option<String>,
     // Agent digest to child assignment digest. An interruption names only the agent.
@@ -146,8 +146,8 @@ impl State {
             let Some(id) = task["id"].as_str() else {
                 return;
             };
-            let key = hex(&Sha256::digest(id));
-            if self.turn.children.get(&key) == Some(&true)
+            let key = child_key(&self.turn.session, id);
+            if self.turn.children.contains(&key)
                 && let Some(description) = task["description"].as_str()
             {
                 let notice = format!("Background agent \"{description}\" was stopped by the user.");
@@ -169,6 +169,15 @@ impl State {
         let Some(text) = entry["message"]["content"].as_str() else {
             return;
         };
+        // The panel stops one specific agent. The stop-all shortcut
+        // instead names the agent by its description.
+        if let Some(id) = killed_task(text) {
+            let key = child_key(&self.turn.session, id);
+            if self.turn.background.contains_key(&key) && !active.contains(&key) {
+                self.child(key, false);
+            }
+            return;
+        }
         let digest = hex(&Sha256::digest(text));
         let mut candidates = self
             .turn
@@ -179,9 +188,7 @@ impl State {
             && candidates.next().is_none()
         {
             let key = key.clone();
-            self.turn.background.remove(&key);
-            self.turn.children.insert(key, false);
-            self.generation = self.generation.saturating_add(1);
+            self.child(key, false);
         }
     }
 
@@ -269,18 +276,49 @@ impl State {
         waiting || !self.turn.codex_pending.is_empty()
     }
 
-    // https://code.claude.com/docs/en/hooks#subagentstop
+    // Internal agents such as the summariser also send SubagentStop.
+    // Only a matching start establishes that a delegate can answer.
+    // https://code.claude.com/docs/en/hooks#subagentstop-input
     fn child(&mut self, key: String, starting: bool) -> bool {
-        match self.turn.children.get(&key) {
-            Some(false) => return false,
-            Some(true) if starting => return false,
-            _ => {}
+        if starting {
+            if self.completed_children.contains(&key) || !self.turn.children.insert(key) {
+                return false;
+            }
+        } else {
+            if !self.turn.children.remove(&key) {
+                return false;
+            }
+            self.turn.background.remove(&key);
+            self.remember_completion(key);
         }
-        self.turn.background.remove(&key);
-        self.turn.children.insert(key, starting);
         self.generation = self.generation.saturating_add(1);
         true
     }
+}
+
+fn child_key(session: &str, child: &str) -> String {
+    hex(&Sha256::digest(json!([session, child]).to_string()))
+}
+
+// Read only the native header. A report can quote another task's status.
+// See docs/skill-discovery-design-evidence.md#direct-claude-code-settlement.
+fn killed_task(text: &str) -> Option<&str> {
+    let mut lines = text.lines();
+    if lines.next()? != "<task-notification>" {
+        return None;
+    }
+    let id = lines
+        .next()?
+        .strip_prefix("<task-id>")?
+        .strip_suffix("</task-id>")?;
+    for tag in ["tool-use-id", "output-file"] {
+        lines
+            .next()?
+            .strip_prefix(&format!("<{tag}>"))?
+            .strip_suffix(&format!("</{tag}>"))?;
+    }
+    (lines.next()? == "<status>killed</status>" && lines.next_back()? == "</task-notification>")
+        .then_some(id)
 }
 
 pub fn dispatch(
@@ -326,9 +364,9 @@ pub fn dispatch(
                     if !state.codex_child(child, turn, starting, &id) {
                         return Ok(None);
                     }
-                } else if state.turn.session == id
-                    && state.turn.open
-                    && !state.child(hex(&Sha256::digest(child)), starting)
+                } else if (channel == Channel::ClaudeCode
+                    || (state.turn.session == id && state.turn.open))
+                    && !state.child(child_key(&id, child), starting)
                 {
                     return Ok(None);
                 }
@@ -402,7 +440,7 @@ fn check(
     if !turn.open {
         return Ok(None);
     }
-    if turn.children.values().any(|pending| *pending) {
+    if !turn.children.is_empty() {
         record.save()?;
         return Ok(None);
     }
@@ -495,7 +533,12 @@ fn still_queued(payload: &Value, (dev, ino, offset): (u64, u64, u64), count: usi
             {
                 queued += 1
             }
-            Some("assistant" | "attachment") => (),
+            // The opening Stop can precede Claude's flush of session metadata.
+            // See docs/skill-discovery-design-evidence.md#direct-claude-code-settlement.
+            Some(
+                "assistant" | "attachment" | "last-prompt" | "mode" | "permission-mode"
+                | "session-owner" | "atis-latch",
+            ) => (),
             _ => return false,
         }
     }

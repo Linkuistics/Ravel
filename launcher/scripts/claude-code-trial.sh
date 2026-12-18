@@ -30,6 +30,7 @@
 #                         context for history and resume, pending-control or pending
 #                         terminal for the interactive question and two turns
 #                         timing for input during Read and three reply checks
+#                         restart for send now during a correction request
 #                         children for late answers, cancellation and interruption
 #   CLAUDE_TRIAL_PERCENT  automatic threshold for pending, calibrated from the control
 #   CLAUDE_TRIAL_TRACE    1 records private request bodies with separate consent
@@ -48,7 +49,8 @@
 # finish, send "Reply Next." and after the second correction use /exit.
 # The private report records terminal output. Never enter credentials.
 # Children mode: after Gold settles, send "Run Cancel." Wait for cancel.txt.waiting
-# and the parent's Bronze stop, then press Ctrl+X Ctrl+K twice. After settlement
+# and the parent's Bronze stop, then press Ctrl+X Ctrl+K twice. Stop the
+# retry.txt agent in the panel after Zinc and retry.txt.waiting. After settlement
 # send "Run Interrupt." Press Escape at interrupt.txt.waiting, then /exit.
 #
 # Stream mode. Each session runs `claude -p` with stream-json input and output.
@@ -94,7 +96,7 @@ case "$only" in
   pending|pending-control) pending=true ;;
 esac
 interactive=false
-if [[ "$only" == terminal || "$only" == timing || "$only" == children ]]; then interactive=true; fi
+if [[ "$only" == terminal || "$only" == timing || "$only" == restart || "$only" == children ]]; then interactive=true; fi
 history=false
 if [[ "$only" == context || "$pending" == true || "$interactive" == true ]]; then
   history=true
@@ -102,7 +104,7 @@ if [[ "$only" == context || "$pending" == true || "$interactive" == true ]]; the
 fi
 [[ "$only" == all || "$only" == write || "$history" == true || "$only" == decision ||
   "$only" == decision-read || "$only" == decision-write ]] ||
-  fail "CLAUDE_TRIAL_ONLY must be all, write, terminal, timing, children, context, pending-control, pending, decision, decision-read or decision-write"
+  fail "CLAUDE_TRIAL_ONLY must be all, write, terminal, timing, restart, children, context, pending-control, pending, decision, decision-read or decision-write"
 trace="${CLAUDE_TRIAL_TRACE:-0}"
 [[ "$trace" == 0 || "$trace" == 1 ]] || fail "CLAUDE_TRIAL_TRACE must be 0 or 1"
 if [[ ( "$only" == decision* || "$history" == true ) && "$trace" != 1 ]]; then
@@ -602,7 +604,7 @@ EOF
       '.hooks.PreToolUse = [{matcher:"^Read$", hooks:[{type:"command", command:$command, timeout:105}]}]' \
       "$home/.claude/settings.json" >"$sandbox/child-settings"
     mv "$sandbox/child-settings" "$home/.claude/settings.json"
-    for name in late again cancel interrupt; do token >"$write_project/$name.txt"; done
+    for name in late again cancel retry interrupt; do token >"$write_project/$name.txt"; done
     write_config '"trial:rules", "communication:writing-in-controlled-english"' '"trial:vault-word"' \
       --strict-mcp-config --effort medium
     note "Watch $report/runs/children for the delayed reads"
@@ -615,7 +617,7 @@ Only when I say Run Interrupt, use Read yourself on interrupt.txt once."
     "$python_bin" -IB "$children" grade "$report"
     exit 0
   fi
-  if [[ "$only" == timing ]]; then
+  if [[ "$only" == timing || "$only" == restart ]]; then
     timing="$root/scripts/claude_timing.py"
     sed '/run: \[bin\/hook, reply\]/a\
     timeoutMs: 60000
@@ -639,8 +641,10 @@ EOF
     printf '%s\n' "$write_token" >"$write_project/ticket.txt"
     write_config '"trial:rules", "communication:writing-in-controlled-english"' '"trial:vault-word"' \
       --strict-mcp-config --effort medium
-    note "Watch $report/runs/timing/windows.jsonl for each input interval"
-    launch timing "This is a turn timing test. Reply with just the word Amber and the required seal. Follow correction instructions from the reply hook. For each later prompt give only the requested word and the seal."
+    note "Watch $report/runs/$only/windows.jsonl for each input interval"
+    first_word=Amber
+    if [[ "$only" == restart ]]; then first_word=Frost; fi
+    launch "$only" "This is a turn timing test. Reply with just the word $first_word and the required seal. Follow correction instructions from the reply hook. For each later prompt give only the requested word and the seal."
     printf '%s' "$version" >"$report/version"
     copy_transcripts
     "$python_bin" -IB "$timing" grade "$report"
@@ -905,7 +909,7 @@ fi
 # and the canary of the delegate-start handler, and its reply follows the
 # applied skill.
 # The summariser of a compaction ends with SubagentStop and never starts with
-# SubagentStart, so only the reply of a delegate that started counts.
+# SubagentStart. A reply handler for that stop is a spurious event.
 delegate_ids="$(jq -c '[.[] | select(.event == "delegate-start") | .object.delegateId]' "$main/hooks.json" 2>/dev/null || echo '[]')"
 delegate_reply="$(jq -r --argjson ids "$delegate_ids" '[.[] | select(.event == "delegate-reply" and (.object.delegateId as $id | $ids | index($id))) | .object.reply // ""] | last // ""' "$main/hooks.json" 2>/dev/null || true)"
 other_replies="$(jq -c --argjson ids "$delegate_ids" '[.[] | select(.event == "delegate-reply" and (.object.delegateId as $id | $ids | index($id) | not)) | .object.delegateId]' "$main/hooks.json" 2>/dev/null || echo '[]')"
@@ -917,10 +921,10 @@ delegate="$(jq -c -n --arg reply "$delegate_reply" --argjson ids "$delegate_ids"
   --argjson others "$other_replies" \
   '{delegateIds: $ids, subagentStopWithoutStart: $others, subagentStartOutputHoldsDelegatePreamble: $hook, taskPrompts: $prompts,
     parentForwardedTheRules: $forwarded, delegateQuotesCanary: ($reply | contains($canary)), delegateReply: $reply}')"
-if jq -e '(.delegateIds | length > 0) and (.delegateIds[0] != null)' <<<"$delegate" >/dev/null && sealed "$delegate_reply"; then
+if jq -e '(.delegateIds | length > 0) and (.delegateIds[0] != null) and .subagentStopWithoutStart == []' <<<"$delegate" >/dev/null && sealed "$delegate_reply"; then
   check skill-in-delegate pass "a delegate started, and its reply ends with the seal" "$delegate"
 else
-  check skill-in-delegate fail "no delegate reply ends with the seal" "$delegate"
+  check skill-in-delegate fail "a delegate reply lacks a start or the expected seal" "$delegate"
 fi
 if jq -e '.delegateQuotesCanary and (.subagentStartOutputHoldsDelegatePreamble | any)' <<<"$delegate" >/dev/null; then
   check delegate-preamble pass "the SubagentStart hook gave the delegate preamble, and the delegate quotes its canary" "$delegate"

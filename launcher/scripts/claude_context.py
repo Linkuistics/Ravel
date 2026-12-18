@@ -289,9 +289,7 @@ def grade_history(report: Path, runs: list[Path], checks: dict[str, bool]) -> di
         )
         and all((run / "ravel.status").read_text() == "0" for run in runs)
     )
-    replies = [
-        r["object"] for r in handlers("delegate-reply") if r["object"]["delegateId"] in child_ids
-    ]
+    replies = [r["object"] for r in handlers("delegate-reply")]
     stops = [r for r in payloads("SubagentStop") if r["agent_id"] in child_ids]
     checks["delegates"] = (
         len(set(child_ids)) == len(child_ids) == 2

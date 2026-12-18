@@ -133,6 +133,177 @@ def sender_files(trace: Path, index: list[dict], kind: str) -> tuple[list[dict],
     return [json.loads((trace / name).read_bytes()) for name in names], complete
 
 
+def restarted(replies: list[dict], stops: list[dict], visible: list[list[str]]) -> bool:
+    return (
+        len(visible) == len(stops) == 2
+        and matches(replies, visible)
+        and all(stop["stop_hook_active"] is False and stop["prompt_id"] for stop in stops)
+        and stops[0]["prompt_id"] != stops[1]["prompt_id"]
+        and [s["last_assistant_message"] for s in stops] == [v[-1] for v in visible]
+    )
+
+
+def verify_sender(
+    index: list[dict],
+    data: list[dict],
+    responses: list[dict],
+    objects: list[dict],
+    native: list[dict],
+    checks: dict[str, bool],
+) -> None:
+    session = index[0]["session_id"]
+    checks["sender"] = (
+        bool(session)
+        and len({r["message_id"] for r in index}) == len(index)
+        and all(
+            row["query_source"] == "repl_main_thread"
+            and row["session_id"]
+            == json.loads(body["metadata"]["user_id"])["session_id"]
+            == session
+            and row["message_id"] == response["id"]
+            and body["model"] == response["model"] == row["model"] == "claude-sonnet-5-5"
+            and body["output_config"]["effort"] == "medium"
+            and sorted(t["name"] for t in body["tools"])
+            == ["AskUserQuestion", "DeferredToolPlaceholder", "Read"]
+            and (i == 0 or body["diagnostics"]["previous_message_id"] == index[i - 1]["message_id"])
+            for i, (body, response, row) in enumerate(zip(data, responses, index, strict=True))
+        )
+    )
+    checks["identity"] = all(
+        o["harness"] == "claude-code"
+        and o["sessionId"] == session
+        and o["skill"] == "trial:rules"
+        and o["delegateId"] is None
+        for o in objects
+    ) and all(n["session_id"] == session for n in native)
+
+
+def inspect_restart(run: Path, checks: dict[str, bool]) -> None:
+    checks["preview"] = positional_preview(run)
+    events = rows(run / "events.jsonl")
+    objects = [e["object"] for e in events]
+    native = [r["payload"] for r in rows(run / "native.jsonl")]
+    stops = [n for n in native if n["hook_event_name"] == "Stop"]
+    replies = [e for e in objects if e["event"] == "reply"]
+    trace = run / "trace"
+    index = rows(trace / "index.jsonl")
+    data, complete = sender_files(trace, index, "request")
+    responses, answers = sender_files(trace, index, "response")
+    checks["senderIndex"] = complete and answers
+    verify_sender(index, data, responses, objects, native, checks)
+    session = index[0]["session_id"]
+    prompt = (run / "prompt").read_text()
+    message = "Reply Gale."
+    # A retry cannot rescue the aggregate. Also check the last exchange
+    # independently so we can tell a lost first block from a bad restart.
+    checks["singleAttempt"] = len(index) == len(replies) == len(stops) == 2
+    checks["prompts"] = (
+        len(objects) == len(native) == 5
+        and native[0]["hook_event_name"] == "SessionStart"
+        and objects[0]["event"] == "session-start"
+    )
+    visible = [texts(r) for r in responses]
+    checks["responses"] = (
+        answers
+        and all(r["stop_reason"] == "end_turn" for r in responses)
+        and (
+            [e["reply"] for e in replies]
+            == [s["last_assistant_message"] for s in stops]
+            == [v[-1] for v in visible]
+        )
+    )
+    checks["correction"] = restarted(replies[-2:], stops[-2:], visible[-2:])
+    checks["restartPrompts"] = (
+        [n["hook_event_name"] for n in native[-4:]]
+        == ["UserPromptSubmit", "Stop", "UserPromptSubmit", "Stop"]
+        and native[-4]["prompt"] == (prompt if len(data) == 2 else "Reply Frost.")
+        and native[-2]["prompt"] == message
+        and [e["event"] for e in objects[-4:]] == ["prompt", "reply", "prompt", "reply"]
+    )
+
+    # A cancelled request can have a body but no response and no index row.
+    outstanding = set(trace.glob("*.request.json")) - {
+        trace / Path(row["request_file"]).name for row in index
+    }
+    checks["interruptedBody"] = len(outstanding) == 1
+    (pending,) = outstanding
+    first, last = data[-2:]
+    prior = json.loads(pending.read_bytes())
+    system = (run / "delivery/claude-code/system.md").read_text().strip()
+    context = [e["marker"] for e in events if e["object"]["event"] in ("session-start", "prompt")]
+    checks["restartContext"] = len(set(context)) == len(context) and all(
+        json.loads(body["metadata"]["user_id"])["session_id"] == session
+        and body["model"] == "claude-sonnet-5-5"
+        and body["output_config"]["effort"] == "medium"
+        and system
+        and system in "\n".join(texts({"content": body["system"]}))
+        and markers(body["messages"]) == expected
+        and body["tools"] == first["tools"]
+        for body, expected in ((first, context[:-1]), (prior, context[:-1]), (last, context))
+    )
+    checks["predecessor"] = all(
+        body["diagnostics"]["previous_message_id"] == index[-2]["message_id"]
+        and body["messages"][-3]["role"] == "assistant"
+        and texts(body["messages"][-3]) == visible[-2]
+        for body in (prior, last)
+    )
+    reasons = (run / "blocks").read_text().splitlines()
+    values = json.loads((run.parents[1] / "values.json").read_bytes())
+    checks["blocks"] = reasons == [
+        reason(i, e["reply"].split()[0].strip(".*"), values["correctionToken"])
+        for i, e in enumerate(replies, 1)
+    ]
+    reason_sent, ignored = reasons[-2:]
+    users = [
+        [t for m in d["messages"] if m["role"] == "user" for t in texts(m)]
+        for d in (first, prior, last)
+    ]
+    sent = users[1][-1]
+    checks["feedback"] = (
+        users[0][-1] == (prompt if len(data) == 2 else "Reply Frost.")
+        and users[1] == [*users[0], sent]
+        and sent.startswith("Stop hook feedback:")
+        and sent.strip().endswith(reason_sent)
+        and [t.strip() for t in users[2]] == [t.strip() for t in users[1]] + [message]
+        and ignored not in sent
+    )
+    (path,) = (run.parents[1] / "transcripts").glob(f"*/{session}.jsonl")
+    history = rows(path)
+    put, take = [r for r in history if r["type"] == "queue-operation"][-2:]
+    requests = [r["timestamp"] for r in history if r["type"] == "api-request"]
+    attempt, replacement = requests[-2:]
+    (feedback,) = [
+        r["timestamp"] for r in history if r["type"] == "user" and r["message"]["content"] == sent
+    ]
+    checks["order"] = (
+        len(requests) == len(index) + 1
+        and put["operation"] == "enqueue"
+        and put["content"] == message
+        and take["operation"] == "dequeue"
+        and put["timestamp"] < feedback < attempt < take["timestamp"] < replacement
+        and not any(
+            r.get("subtype") == "turn_duration"
+            and put["timestamp"] <= r["timestamp"] <= replacement
+            for r in history
+        )
+    )
+    keys = [k for k in rows(run / "keys.jsonl") if k.get("input")]
+    before, after = rows(run / "windows.jsonl")[-2:]
+    end = sum(map(len, (run / "events.jsonl").read_bytes().splitlines(True)[:-2]))
+    checks["keys"] = (
+        before["name"] == after["name"] == "Frost"
+        and before["phase"] == "open"
+        and after["phase"] == "close"
+        and held(run, before, after, end)
+        and [k["input"] for k in keys[-2:]] == ["Gale", "send-now"]
+        and keys[-2]["requests"] == len(requests) - 2
+        and keys[-1]["requests"] == len(requests) - 1
+    )
+    checks["exit"] = (run / "ravel.stdout").read_text() == "claude-exit-0" and (
+        run / "ravel.status"
+    ).read_text() == "0"
+
+
 def inspect(run: Path, checks: dict[str, bool]) -> None:
     checks["preview"] = positional_preview(run)
     events = rows(run / "events.jsonl")
@@ -163,31 +334,8 @@ def inspect(run: Path, checks: dict[str, bool]) -> None:
     data, requests_complete = sender_files(trace, index, "request")
     responses, responses_complete = sender_files(trace, index, "response")
     checks["senderIndex"] = requests_complete and responses_complete
+    verify_sender(index, data, responses, objects, native, checks)
     session = index[0]["session_id"]
-    checks["sender"] = (
-        bool(session)
-        and len({r["message_id"] for r in index}) == len(index)
-        and all(
-            row["query_source"] == "repl_main_thread"
-            and row["session_id"]
-            == json.loads(body["metadata"]["user_id"])["session_id"]
-            == session
-            and row["message_id"] == response["id"]
-            and body["model"] == response["model"] == row["model"] == "claude-sonnet-5-5"
-            and body["output_config"]["effort"] == "medium"
-            and sorted(t["name"] for t in body["tools"])
-            == ["AskUserQuestion", "DeferredToolPlaceholder", "Read"]
-            and (i == 0 or body["diagnostics"]["previous_message_id"] == index[i - 1]["message_id"])
-            for i, (body, response, row) in enumerate(zip(data, responses, index, strict=True))
-        )
-    )
-    checks["identity"] = all(
-        o["harness"] == "claude-code"
-        and o["sessionId"] == session
-        and o["skill"] == "trial:rules"
-        and o["delegateId"] is None
-        for o in objects
-    ) and all(n["session_id"] == session for n in native)
     visible = [texts(r) for r in responses]
     values = json.loads((run.parents[1] / "values.json").read_bytes())
     (read,) = blocks(responses, "assistant", "tool_use")
@@ -376,7 +524,10 @@ if __name__ == "__main__":
     else:
         checks: dict[str, bool] = {}
         try:
-            inspect(directory / "runs/timing", checks)
+            if (directory / "runs/restart").is_dir():
+                inspect_restart(directory / "runs/restart", checks)
+            else:
+                inspect(directory / "runs/timing", checks)
         except (
             ValueError,
             KeyError,

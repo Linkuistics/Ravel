@@ -197,6 +197,15 @@ assert write["hookSpecificOutput"]["additionalContext"] == "extra-after-write"
 assert not call("PostToolUse", tool_name=tool, tool_use_id="edit", tool_input=change)
 assert not call("PostToolUse", tool_name=tool, tool_use_id="empty", tool_input={})
 admit()
+if claude:
+    # An internal summariser can inherit a named session's agent type.
+    call(
+        "SubagentStop",
+        agent_id="summary",
+        agent_type="general-purpose",
+        last_assistant_message="Summary",
+    )
+    assert "Summary" not in Path("received").read_text()
 call("SessionStart", source="compact")
 append("assistant", "C")
 call("SubagentStart", agent_id="cancelled")
@@ -206,15 +215,18 @@ assert not call("SubagentStop", agent_id="cancelled", last_assistant_message=Non
 second = stop("C")
 assert replies() == [(["before the child", first], False), (["B", "C"], True)], replies()
 assert not second, second
-if not claude:
-    # A replay after settlement must not deliver the old answer again.
-    call("SubagentStop", agent_id="first", last_assistant_message="Child answer")
-    call("SubagentStop", agent_id="cancelled", last_assistant_message="Late answer")
+# A replay after settlement must not deliver the old answer again.
+call("SubagentStop", agent_id="first", last_assistant_message="Child answer")
+call("SubagentStop", agent_id="cancelled", last_assistant_message="Late answer")
 
 # Input held until the previous verdict opens a new turn. An identical
 # correction with a different position in the transcript is still a reply.
 turn = "queued"
 admit()
+if claude:
+    call("SubagentStop", agent_id="cancelled", last_assistant_message="Late answer")
+    assert not call("SubagentStart", agent_id="first")
+    call("SubagentStop", agent_id="first", last_assistant_message="Child answer")
 if not claude:
     turn = "opening"
     call("SubagentStop", agent_id="first", last_assistant_message="Child answer")
@@ -244,14 +256,25 @@ assert not stop("fixed")
 if claude:
     # In the interactive terminal the prompt hook runs on enqueue. Only
     # after the old turn settles does the queued input get its own ID.
-    def queue_record(operation: str) -> None:
+    def queue_record(operation: str, content: str = "next") -> None:
         record = {"type": "queue-operation", "operation": operation, "sessionId": "root"}
         if operation != "dequeue":
-            record["content"] = "next"
+            record["content"] = content
         with transcript.open("a") as stream:
             print(json.dumps(record), file=stream)
 
     def enqueue() -> None:
+        if turn == "first-check":
+            # Claude can flush the opening turn's metadata while Stop waits.
+            with transcript.open("a") as stream:
+                for kind in (
+                    "last-prompt",
+                    "mode",
+                    "permission-mode",
+                    "session-owner",
+                    "atis-latch",
+                ):
+                    print(json.dumps({"type": kind, "sessionId": "root"}), file=stream)
         assert call("UserPromptSubmit", prompt="next")["hookSpecificOutput"]
         queue_record("enqueue")
 
@@ -306,6 +329,17 @@ if claude:
 
     # Claude Code 2.1.322 submits system messages through the prompt hook.
     def notice(text: str, origin: dict[str, Any]) -> None:
+        with ThreadPoolExecutor() as pool:
+            submission = pool.submit(call, "UserPromptSubmit", prompt=text)
+            time.sleep(0.15)  # The transcript writer lags the callback.
+            queue_record("enqueue", text)
+            queue_record("dequeue")
+            assert not submission.result()
+        # Claude records the origin only once the prompt hook has returned.
+        write_notice(text, origin)
+        assert not call("UserPromptSubmit", prompt=text)
+
+    def write_notice(text: str, origin: dict[str, Any]) -> None:
         with transcript.open("a") as stream:
             print(
                 json.dumps(
@@ -321,7 +355,6 @@ if claude:
                 ),
                 file=stream,
             )
-        assert not call("UserPromptSubmit", prompt=text)
 
     turn = "background"
     admit()
@@ -339,7 +372,11 @@ if claude:
             "input": {"message": answer},
         }
         result = {"type": "tool_result", "tool_use_id": "send"}
-        with agent.open("w") as stream:
+        fields = {"agent_id": name, "agent_transcript_path": str(agent), "background_tasks": tasks}
+
+        with ThreadPoolExecutor() as pool, agent.open("w") as stream:
+            pending = pool.submit(call, "SubagentStop", **fields)
+            time.sleep(0.15)
             for role, part in [("assistant", use), ("user", result)]:
                 print(
                     json.dumps(
@@ -353,13 +390,9 @@ if claude:
                     ),
                     file=stream,
                 )
-        for _ in range(2):
-            assert not call(
-                "SubagentStop",
-                agent_id=name,
-                agent_transcript_path=str(agent),
-                background_tasks=tasks,
-            )
+        assert not pending.result()
+        assert not call("SubagentStop", **fields)
+        assert answer in Path("received").read_text()
         turn = "wake-" + name
         notice(
             f'<agent-message from="{name}">\n{answer}\n</agent-message>',
@@ -388,11 +421,32 @@ if claude:
     assert not call("Stop", last_assistant_message="Stopped", background_tasks=tasks)
     outcome = call("Stop", last_assistant_message="Stopped", background_tasks=[])
     assert replies()[-1] == (["Bronze", "Stopped"], False)
+    assert not call("SubagentStop", agent_id="third", last_assistant_message="Late")
     feedback(outcome["reason"])
-    append("assistant", "Fixed")
-    assert not stop("Fixed")
+    call("SubagentStart", agent_id="fourth")
+    append("assistant", "Zinc")
+    tasks[0]["id"] = "fourth"
+    assert not call("Stop", last_assistant_message="Zinc", background_tasks=tasks)
+    turn = "panel-notification"
+    killed = (
+        "<task-notification>\n<task-id>fourth</task-id>\n<tool-use-id>use</tool-use-id>\n"
+        "<output-file>file</output-file>\n<status>killed</status>\n"
+        '<summary>Agent "Read file" was stopped by user</summary>\n</task-notification>'
+    )
+    notice(killed, {"kind": "task-notification"})
+    append("assistant", "Cancelled")
+    assert not call(
+        "Stop", last_assistant_message="Cancelled", background_tasks=[], stop_hook_active=False
+    )
+    assert replies()[-1] == (["Zinc", "Cancelled"], True)
+    assert not call("SubagentStop", agent_id="fourth", last_assistant_message="Late")
     turn = "human"
+    # An earlier pair must not classify a newer human enqueue as a notice.
+    queue_record("enqueue", cancelled)
+    queue_record("dequeue")
+    queue_record("enqueue", cancelled)
     assert call("UserPromptSubmit", prompt=cancelled)["hookSpecificOutput"]
+    queue_record("dequeue")
     append("user", cancelled)
     append("assistant", "Human")
     feedback(stop("Human")["reason"])
@@ -446,7 +500,9 @@ if not claude:
     for kind in ("started", "completed"):
         item = activity["item"] | {"kind": kind, "agent_thread_id": "maple"}
         with transcript.open("a") as stream:
-            print(json.dumps({"type": "event_msg", "payload": activity | {"item": item}}), file=stream)
+            print(
+                json.dumps({"type": "event_msg", "payload": activity | {"item": item}}), file=stream
+            )
         if kind == "started":
             assert not stop("Copper")
             assert replies()[-1] == (["Silver"], False)
@@ -473,7 +529,9 @@ assert [e["paths"] for e in events if e["event"] == "after-write"] == [
 ]
 answers = [(e["delegateId"], e["reply"]) for e in events if e["event"] == "delegate-reply"]
 assert answers == [("first", "Child answer")] + (
-    [("late", "report late"), ("again", "report again")] if claude else [("first", "New answer"), ("maple", "Indigo")]
+    [("late", "report late"), ("again", "report again")]
+    if claude
+    else [("first", "New answer"), ("maple", "Indigo")]
 ), answers
 state = Path(os.environ["RAVEL_TURN_STATE"])
 assert state.parent.stat().st_mode & 0o777 == 0o700

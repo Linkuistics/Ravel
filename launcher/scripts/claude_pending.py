@@ -109,7 +109,7 @@ def inspect(report: Path, checks: dict[str, bool]) -> None:
         and len(rows(run / "input.jsonl")) == 1
         and [e["object"]["event"] for e in events]
         == ["session-start", "prompt", "reply", "after-write"]
-        + (["delegate-reply", "session-start"] if compact else [])
+        + (["session-start"] if compact else [])
         + ["reply"]
         and all(
             e["object"]["sessionId"] == session
@@ -186,7 +186,7 @@ def inspect(report: Path, checks: dict[str, bool]) -> None:
             summary_matches(groups["compact"], texts(messages[0])[0])
             and result_row["uuid"] in boundary["preserved_messages"]["uuids"]
             and stop["last_assistant_message"] == summary["answer"]
-            and [e["object"]["reply"] for e in handlers("delegate-reply")] == [summary["answer"]]
+            and not handlers("delegate-reply")
         )
     reason, ignored = (run / "blocks").read_text().splitlines()
     decisions = [

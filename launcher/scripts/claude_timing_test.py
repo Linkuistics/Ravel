@@ -190,7 +190,26 @@ def test_verdict() -> None:
     assert check_order(queued, visible, sent[:-1], feedback, False, echo) == "unproved"
 
 
+def test_restart() -> None:
+    from claude_timing import restarted
+
+    first = {"reply": "Frost", "texts": ["Frost"], "afterBlock": False}
+    last = {"reply": "Fixed", "texts": ["Fixed"], "afterBlock": True}
+    stops = [
+        {"prompt_id": "first", "last_assistant_message": "Frost", "stop_hook_active": False},
+        {"prompt_id": "next", "last_assistant_message": "Fixed", "stop_hook_active": False},
+    ]
+    visible = [["Frost"], ["Fixed"]]
+    assert restarted([first, last], stops, visible)
+    for change in ({"afterBlock": False}, {"texts": None}, {"texts": ["Frost", "Fixed"]}):
+        assert not restarted([first, last | change], stops, visible)
+    for change in ({"stop_hook_active": True}, {"prompt_id": "first"}):
+        assert not restarted([first, last], [stops[0], stops[1] | change], visible)
+    assert not restarted([first, last, last], stops, visible)
+
+
 if __name__ == "__main__":
+    test_restart()
     with tempfile.TemporaryDirectory() as directory:
         test_unanswered_request(Path(directory))
         test_windows(Path(directory))
