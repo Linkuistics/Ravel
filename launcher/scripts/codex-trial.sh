@@ -20,7 +20,7 @@
 #   codex-trial.sh
 #
 # Environment:
-#   CODEX_TRIAL_ONLY      continuations, delegates, write, turns, turns-compact, pending-control, pending,
+#   CODEX_TRIAL_ONLY      continuations, delegates, children, write, turns, turns-compact, pending-control, pending,
 #                         decision-read or decision-write selects one trial.
 #                         Each requires CODEX_TRIAL_TRACE=1
 #                         and approval for private tracing.
@@ -82,14 +82,14 @@ source "$root/scripts/harness-sandbox.sh"
 sandbox_refuse_inherited codex
 only="${CODEX_TRIAL_ONLY:-standard}"
 case "$only" in
-  standard | continuations | delegates | write | turns | turns-compact | pending-control | pending | decision-read | decision-write) ;;
-  *) fail "expected CODEX_TRIAL_ONLY=standard, continuations, delegates, write, turns, turns-compact, pending-control, pending, decision-read or decision-write" ;;
+  standard | continuations | delegates | children | write | turns | turns-compact | pending-control | pending | decision-read | decision-write) ;;
+  *) fail "expected CODEX_TRIAL_ONLY=standard, continuations, delegates, children, write, turns, turns-compact, pending-control, pending, decision-read or decision-write" ;;
 esac
 if [[ "$only" != standard && "${CODEX_TRIAL_TRACE:-}" != 1 ]]; then
   fail "the $only trial requires approval for CODEX_TRIAL_TRACE=1"
 fi
 writing=false
-if [[ "$only" == write || "$only" == turns* || "$only" == pending* ]]; then writing=true; fi
+if [[ "$only" == children || "$only" == write || "$only" == turns* || "$only" == pending* ]]; then writing=true; fi
 history=false
 if [[ "$only" == continuations || "$only" == delegates ]]; then history=true; fi
 unset CODEX_ROLLOUT_TRACE_ROOT
@@ -155,6 +155,9 @@ else
   ravel="$root/target/debug/ravel"
 fi
 [[ -x "$ravel" ]] || fail "no ravel binary at $ravel"
+if [[ "$only" == children && "$version" != "codex-cli 0.172.0" ]]; then
+  fail "expected Codex 0.172.0, got $version"
+fi
 if [[ "$only" == decision-* ]]; then
   [[ "$version" == "codex-cli 0.172.0" ]] || fail "expected Codex 0.172.0, got $version"
   note "$only, report $report"
@@ -342,6 +345,7 @@ features.token_budget = false
 EOF
   fi
   if [[ "$only" == turns* ]]; then probe_events+=(Stop PreToolUse); fi
+  if [[ "$only" == children ]]; then probe_events+=(Stop SubagentStart SubagentStop); fi
   for event in "${probe_events[@]}"; do
     printf '[[hooks.%s]]\n[[hooks.%s.hooks]]\ntype = "command"\ncommand = %s\ntimeout = 10\n\n' \
       "$event" "$event" "$(jq -n --arg c "'$bin/probe' $event" '$c')"
@@ -531,7 +535,7 @@ hooks:
 Preserve intentional errors in test data.
 EOF
   access=workspace-write
-  if [[ "$only" == turns* ]]; then access=read-only; fi
+  if [[ "$only" == turns* || "$only" == children ]]; then access=read-only; fi
   cat >"$home/.config/ravel/config.lua" <<EOF
 local route = { harness = "codex", provider = "openai", model = $(lua_string "$model"), effort = $(lua_string "$effort") }
 return { contract = 1, version = "codex-write", kinds = {
@@ -564,6 +568,29 @@ EOF
     cat >"$observer/observe" <<EOF
 #!/bin/sh
 exec '$python_bin' -IB '$driver' observe '$dir' '$only'
+EOF
+  fi
+  if [[ "$only" == children ]]; then
+    driver="$root/scripts/codex_children.py"
+    extra='{"turnTimeout":120}'
+    cat >"$observer/SKILL.md" <<'EOF'
+---
+description: Observe child reports and ask for one correction.
+hooks:
+  prompt:
+    run: [observe]
+  delegate-start:
+    run: [observe]
+  delegate-reply:
+    run: [observe]
+  reply:
+    run: [observe]
+---
+Keep the trial words exact. Follow the reply probe.
+EOF
+    cat >"$observer/observe" <<EOF
+#!/bin/sh
+exec '$python_bin' -IB '$driver' observe '$dir'
 EOF
   fi
   "$python_bin" -IB "$driver" plan "$dir" "$work"

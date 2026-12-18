@@ -104,7 +104,7 @@ fn exercise(kind: &str) {
     } else if kind == "claude" {
         [2, 6, 16, 1, 2 + extra, 28, 3]
     } else {
-        [2, 3, 7, 1, 2 + extra, 12, 1]
+        [2, 6, 9, 1, 2 + extra, 15, 3]
     };
     let counts = [
         "session-start",

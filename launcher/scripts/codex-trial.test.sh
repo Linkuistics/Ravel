@@ -33,10 +33,11 @@ unset CODEX_HOME CODEX_TRIAL_REPORT CODEX_TRIAL_MODEL CODEX_TRIAL_EFFORT CODEX_T
 "$python_bin" -IB "$root/scripts/codex_write_test.py"
 "$python_bin" -IB "$root/scripts/codex_pending_test.py"
 "$python_bin" -IB "$root/scripts/codex_turns_test.py"
+"$python_bin" -IB "$root/scripts/codex_children_test.py"
 "$python_bin" -IB "$root/scripts/codex_continuations_test.py"
 "$python_bin" -IB "$root/scripts/codex_delegates_test.py"
 "$python_bin" -IB "$root/scripts/codex_decision_test.py"
-for mode in turns turns-compact write pending-control pending continuations delegates decision-read decision-write; do
+for mode in children turns turns-compact write pending-control pending continuations delegates decision-read decision-write; do
   if CODEX_TRIAL_ONLY="$mode" CODEX_TRIAL_PROGRAM=/usr/bin/false bash "$trial" >"$work/guard" 2>&1 ||
     ! grep -q "requires approval for CODEX_TRIAL_TRACE=1" "$work/guard"; then
     echo "$mode did not require private trace approval before accessing Codex" >&2
@@ -95,7 +96,7 @@ import hashlib, json, os, re, subprocess, sys, time, tomllib, uuid
 faults = set(filter(None, os.environ.get("FAKE_FAULTS", "").split(",")))
 args = sys.argv[1:]
 if args[:1] == ["--version"]:
-    print("codex-cli 9.9.9")
+    print("codex-cli 0.172.0" if "setup-failure" in faults else "codex-cli 9.9.9")
     sys.exit(0)
 if args[:2] == ["login", "status"]:
     sys.exit(0)
@@ -112,6 +113,10 @@ while True:
         break
     except FileExistsError:
         n += 1
+with open(os.path.join(rec, "process"), "w") as out:
+    print(os.getpid(), os.getcwd(), os.environ["HOME"], sep="\n", file=out)
+if "setup-failure" in faults:
+    sys.exit(9)
 with open(os.path.join(rec, "argv"), "w") as out:
     out.write("\n".join(args) + "\n")
 with open(os.path.join(rec, "env"), "w") as out:
@@ -643,6 +648,22 @@ if env HOME="$owner" CODEX_TRIAL_PROGRAM="$fake" CODEX_TRIAL_REPORT="$work/exist
   fail "an existing report directory passed"
 fi
 grep -q "exists already" "$work/exists.log" || fail "an existing report directory is not named"
+
+# A setup refusal, a successful run and the shutdown timeout must each
+# remove the home, the project and the process observed at launch.
+if trial_run setup-failure CODEX_TRIAL_ONLY=children CODEX_TRIAL_TRACE=1 FAKE_FAULTS=setup-failure; then
+  fail "broken setup passed"
+fi
+grep -q 'probe hooks of the sandbox' "$work/setup-failure.log" || fail "wrong setup failure"
+for label in setup-failure obedient linger; do
+  for receipt in "$work/$label.record"/launch-*/process; do
+    mapfile -t fields <"$receipt"
+    if kill -0 "${fields[0]}" 2>/dev/null || [[ -e "${fields[1]}" || -e "${fields[2]}" ]]; then
+      fail "$label left a server, project or sandbox home"
+    fi
+  done
+  [[ -z "$(find "$work/$label.report" \( -type l -o -name auth.json \))" ]] || fail "$label retained sign-in access"
+done
 
 # No run changed the fake real home.
 [[ "$(digest "$owner")" == "$owner_digest" ]] || fail "a run changed the real home"

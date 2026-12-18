@@ -3552,6 +3552,27 @@ unproved until the assignment contents can be verified. The
 [subscription observations](../skill-discovery-design-evidence.md#child-histories-on-chatgpt)
 record the outstanding delivery failures.
 
+**Direct Codex child completion.**
+
+Run `task harness:trial:codex:children:local` without an account.
+The [child trial](../skill-discovery-design-evidence.md#direct-codex-child-trial)
+compares the order of the parent's stop, the child's completion,
+the notification and the end of the parent turn. The local task
+checks for the recorded failures on Codex 0.172.0. A successful
+reproduction still leaves the final parent check unmet.
+
+Obtain approval for one ChatGPT launch and private tracing before
+running `task harness:trial:codex` with `CODEX_TRIAL_ONLY=children`,
+`CODEX_TRIAL_TRACE=1` and the approved model and effort. Keep the
+report outside the repository. The client submits seven inputs and
+requests six fresh children. Repeat a late answer, a cancellation by
+the parent and a cancellation by the client during correction. The
+last input tests interruption of the parent. Compare actual timing
+with the requested order. A child that finishes before the first
+parent stop cannot establish the late case.
+
+**Direct Codex decisions.**
+
 For the [decision trial](../skill-discovery-design-evidence.md#direct-codex-decision-trial),
 obtain approval for two ChatGPT decisions and private request tracing.
 Run `task harness:trial:codex` once with `CODEX_TRIAL_ONLY=decision-read`

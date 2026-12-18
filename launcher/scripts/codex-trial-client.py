@@ -33,7 +33,9 @@ Each step is one of these:
              "mode": "plan" runs the turn in Plan mode, where Codex offers
              request_user_input. "steer" sends input during a command,
              "pending" during a stop check, and "queue" holds the next input
-             in the client until this turn completes.
+             in the client until this turn completes. "interrupt" cancels a
+             running command. "observeChild" waits for the child's completion
+             notice even when the parent has already finished.
     compact  thread/compact/start, then wait for the turn that it runs
 
 The client writes these files into RUN_DIR:
@@ -216,6 +218,31 @@ def turn_reply(messages, thread_id, turn_id):
     return reply
 
 
+def interrupt(client: Client, thread: str, turn: str) -> int:
+    # https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/app-server-protocol/src/protocol/v2/turn.rs
+    rid = client.next_id
+    client.next_id += 1
+    client._write({
+        "jsonrpc": "2.0", "id": rid, "method": "turn/interrupt",
+        "params": {"threadId": thread, "turnId": turn},
+    })
+    return rid
+
+
+def child_thread(client: Client, thread: str, turn: str) -> str:
+    children = [
+        m["params"]["item"]["agentThreadId"]
+        for m in client.backlog
+        if m.get("method") == "item/completed"
+        and m["params"]["threadId"] == thread and m["params"]["turnId"] == turn
+        and m["params"]["item"]["type"] == "subAgentActivity"
+        and m["params"]["item"]["kind"] == "started"
+    ]
+    if len(children) != 1:
+        raise StepFailed("expected one child")
+    return children[0]
+
+
 def wait_turn(
     client: Client, thread_id: str, turn_id: str, step: dict, record: dict, turn_timeout: int
 ) -> dict:
@@ -237,7 +264,26 @@ def wait_turn(
             and hook.get("eventName") == "stop"
             and hook.get("source") == "sessionFlags"
         )
-        if command and "queue" in step:
+        if (
+            step.get("observeChild") == "cancel" and "cancelRequest" not in record
+            and method == "hook/completed" and hook.get("eventName") == "stop"
+            and hook.get("source") == "sessionFlags" and hook.get("status") == "completed"
+        ):
+            # Send at the first unblocked stop. Waiting for turn/completed
+            # would make a final check before completion impossible by design.
+            child = child_thread(client, thread_id, turn_id)
+            ids = [
+                m["params"]["turn"]["id"] for m in client.backlog
+                if m.get("method") == "turn/started" and m["params"]["threadId"] == child
+            ]
+            if len(ids) != 1:
+                raise StepFailed("no unique child turn to interrupt")
+            record["cancelAt"] = client.stream_lines()
+            record["cancelRequest"] = interrupt(client, child, ids[0])
+        elif command and step.get("interrupt"):
+            rid = interrupt(client, thread_id, turn_id)
+            record["during"] = {"request": rid, "item": data["item"]["id"]}
+        elif command and "queue" in step:
             record["during"] = {"queue": step["queue"], "item": data["item"]["id"]}
         elif (command and "steer" in step) or (stop and "pending" in step):
             if stop:
@@ -282,6 +328,34 @@ def wait_turn(
         return completed(message)
 
     return client.wait(monitor, turn_timeout)
+
+
+def observe_child(
+    client: Client, thread: str, turn: str, step: dict, record: dict, timeout: int
+) -> None:
+    """Keep reading after parent completion. Never manufacture another parent turn."""
+    child = child_thread(client, thread, turn)
+    cancel = step["observeChild"] == "cancel"
+    if cancel and "cancelRequest" not in record:
+        raise StepFailed("no interrupt at the early stop")
+
+    def observed(message: dict) -> bool:
+        data = message.get("params") or {}
+        if cancel:
+            return (
+                message.get("method") == "turn/completed" and data["threadId"] == child
+                and data["turn"]["status"] == "interrupted"
+            )
+        item = data.get("item") or {}
+        return (
+            message.get("method") == "item/completed"
+            and data["threadId"] == thread and data["turnId"] == turn
+            and item.get("type") == "subAgentActivity"
+            and item.get("agentThreadId") == child and item.get("kind") == "completed"
+        )
+
+    if not any(observed(m) for m in client.backlog):
+        client.wait(observed, timeout)
 
 
 def main():
@@ -380,6 +454,8 @@ def run_plan(stack: ExitStack) -> int:
                 queued = record.get("during", {}).get("queue")
                 record["status"] = ((done.get("params") or {}).get("turn") or {}).get("status")
                 record["reply"] = turn_reply(client.backlog, thread_id, turn_id)
+                if step.get("observeChild"):
+                    observe_child(client, thread_id, turn_id, step, record, turn_timeout)
             elif op == "compact":
                 client.request("thread/compact/start", {"threadId": thread_id})
                 done = client.wait(

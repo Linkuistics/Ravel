@@ -306,6 +306,8 @@ def rehearse(root: Path, mode: str = "write") -> None:
         report if decision else report / ("runs/start" if continuing or delegates else "runs/write")
     )
     count = 45 if delegates else 30 if continuing else 2 if decision else 10
+    if mode == "children":
+        count = 32
     if pending:
         count = 5 if mode == "pending" else 4
     if turns:
@@ -356,6 +358,10 @@ def rehearse(root: Path, mode: str = "write") -> None:
                         result["input"] = REENTRY
                 else:
                     result = continuation_output(5, run) | {"id": f"msg_{i}"}
+            elif mode == "children":
+                from codex_children_local import respond as child_response
+
+                result = child_response(i, received[-1], counts)
             elif delegates:
                 result = delegate_output(i, run, received[-1], counts)
             elif continuing:
@@ -404,7 +410,7 @@ exec codex "$@" -c 'model_provider="local-test"' \\
         try:
             trial = subprocess.run(
                 ["bash", "scripts/codex-trial.sh"],
-                check=not (delegates or pending or turns),
+                check=not (delegates or pending or turns or mode == "children"),
                 timeout=120,
                 env={
                     "PATH": os.environ["PATH"],
@@ -422,6 +428,11 @@ exec codex "$@" -c 'model_provider="local-test"' \\
         finally:
             server.shutdown()
 
+    if mode == "children":
+        from codex_children_local import check_children
+
+        check_children(report, received, trial.returncode)
+        return
     if turns:
         from codex_turns_local import check_turns
 
@@ -475,6 +486,8 @@ if __name__ == "__main__":
         modes = ("continuations",)
     if sys.argv[1:] == ["--delegates"]:
         modes = ("delegates",)
+    if sys.argv[1:] == ["--children"]:
+        modes = ("children",)
     if sys.argv[1:] == ["--turns"]:
         modes = ("turns", "turns-compact")
     if sys.argv[1:] == ["--pending"]:

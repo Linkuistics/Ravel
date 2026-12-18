@@ -15,16 +15,17 @@ use sha2::{Digest as _, Sha256};
 use super::delivery::SkillDelivery;
 use super::native::Channel;
 use super::snapshot::hex;
+use super::turn::ChildActivity;
 use crate::private_directory::PrivateDirectory;
 
 pub const VARIABLE: &str = "RAVEL_TURN_STATE";
 
 pub fn needed(delivery: &SkillDelivery) -> bool {
     matches!(delivery.channel, Channel::ClaudeCode | Channel::Codex)
-        && delivery
-            .hooks
-            .iter()
-            .any(|h| matches!(h.event, "reply" | "after-write"))
+        && delivery.hooks.iter().any(|h| {
+            matches!(h.event, "reply" | "after-write")
+                || (delivery.channel == Channel::Codex && h.event == "delegate-reply")
+        })
 }
 
 pub fn install(env: &mut Vec<(OsString, OsString)>) -> io::Result<PrivateDirectory> {
@@ -108,6 +109,8 @@ struct State {
     generation: u64,
     turn: MainTurn,
     writes: VecDeque<String>,
+    #[serde(default)]
+    completed_children: VecDeque<String>,
 }
 
 #[derive(Default, Serialize, Deserialize)]
@@ -117,6 +120,11 @@ struct MainTurn {
     prompts: usize,
     blocked: bool,
     children: HashMap<String, bool>,
+    #[serde(default)]
+    codex_turn: Option<String>,
+    // Agent digest to child assignment digest. An interruption names only the agent.
+    #[serde(default)]
+    codex_pending: HashMap<String, String>,
     // Child ID digest to the digest of its expected cancellation notice.
     #[serde(default)]
     background: HashMap<String, String>,
@@ -177,10 +185,14 @@ impl State {
         }
     }
 
-    fn admit(&mut self, session: String) {
-        if !self.turn.open || self.turn.session != session {
+    fn admit(&mut self, session: String, codex_turn: Option<String>) {
+        if !self.turn.open
+            || self.turn.session != session
+            || matches!((&self.turn.codex_turn, &codex_turn), (Some(old), Some(new)) if old != new)
+        {
             self.turn = MainTurn {
                 session,
+                codex_turn,
                 open: true,
                 ..MainTurn::default()
             };
@@ -203,11 +215,62 @@ impl State {
         true
     }
 
-    // The native child ID, not the role name, pairs the two callbacks.
+    // Codex reuses the child for later assignments. Each has its own
+    // turn, and only the first gets a start. A cancelled turn is final too.
+    // https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/hook_runtime.rs#L135-L161
+    fn codex_child(&mut self, child: &str, turn: &str, starting: bool, session: &str) -> bool {
+        let key = hex(&Sha256::digest(json!([session, child, turn]).to_string()));
+        if self.completed_children.contains(&key) {
+            return false;
+        }
+        let agent = hex(&Sha256::digest(child));
+        if self.turn.open && self.turn.session == session {
+            if starting {
+                if self.turn.codex_pending.contains_key(&agent) {
+                    return false;
+                }
+                self.turn.codex_pending.insert(agent, key);
+                self.generation = self.generation.saturating_add(1);
+                return true;
+            }
+            if self.turn.codex_pending.get(&agent) == Some(&key) {
+                self.turn.codex_pending.remove(&agent);
+            }
+            self.generation = self.generation.saturating_add(1);
+        }
+        if !starting {
+            self.remember_completion(key);
+        }
+        true
+    }
+
+    fn remember_completion(&mut self, key: String) {
+        if self.completed_children.len() >= 1024 {
+            self.completed_children.pop_front();
+        }
+        self.completed_children.push_back(key);
+    }
+
+    fn codex_waiting(&mut self, payload: &Value) -> bool {
+        let mut waiting = false;
+        for (child, activity) in super::turn::codex_activity(payload) {
+            match activity {
+                ChildActivity::Started => waiting = true,
+                ChildActivity::Completed => {}
+                ChildActivity::Interrupted => {
+                    let agent = hex(&Sha256::digest(child));
+                    if let Some(key) = self.turn.codex_pending.remove(&agent) {
+                        self.remember_completion(key);
+                        self.generation = self.generation.saturating_add(1);
+                    }
+                }
+            }
+        }
+        waiting || !self.turn.codex_pending.is_empty()
+    }
+
     // https://code.claude.com/docs/en/hooks#subagentstop
-    // https://developers.openai.com/codex/hooks/#subagentstop
-    fn child(&mut self, child: &str, starting: bool) -> bool {
-        let key = hex(&Sha256::digest(child));
+    fn child(&mut self, key: String, starting: bool) -> bool {
         match self.turn.children.get(&key) {
             Some(false) => return false,
             Some(true) if starting => return false,
@@ -239,8 +302,14 @@ pub fn dispatch(
         }
     };
     let state = &mut record.state;
+    let codex_turn = || {
+        payload["turn_id"]
+            .as_str()
+            .filter(|t| channel == Channel::Codex && !t.is_empty())
+            .map(|t| hex(&Sha256::digest(t)))
+    };
     match event {
-        "prompt" => state.admit(id),
+        "prompt" => state.admit(id, codex_turn()),
         "after-write" => {
             if let Some(call) = payload["tool_use_id"].as_str().filter(|id| !id.is_empty())
                 && !state.first_write(payload, call)
@@ -250,12 +319,19 @@ pub fn dispatch(
         }
         "delegate-start" | "delegate-reply" => {
             let starting = event == "delegate-start";
-            if state.turn.session == id
-                && state.turn.open
-                && let Some(child) = payload["agent_id"].as_str().filter(|id| !id.is_empty())
-                && !state.child(child, starting)
-            {
-                return Ok(None);
+            if let Some(child) = payload["agent_id"].as_str().filter(|id| !id.is_empty()) {
+                if channel == Channel::Codex
+                    && let Some(turn) = payload["turn_id"].as_str().filter(|s| !s.is_empty())
+                {
+                    if !state.codex_child(child, turn, starting, &id) {
+                        return Ok(None);
+                    }
+                } else if state.turn.session == id
+                    && state.turn.open
+                    && !state.child(hex(&Sha256::digest(child)), starting)
+                {
+                    return Ok(None);
+                }
             }
             // A child interrupted without an answer releases the parent.
             // The harness must still call Stop on the parent.
@@ -269,6 +345,17 @@ pub fn dispatch(
             }
         }
         "reply" if state.turn.session == id => {
+            if channel == Channel::Codex && state.turn.open {
+                if let Some(current) = &state.turn.codex_turn
+                    && codex_turn().as_ref() != Some(current)
+                {
+                    return Ok(None);
+                }
+                if state.codex_waiting(payload) {
+                    record.save()?;
+                    return Ok(None);
+                }
+            }
             if channel == Channel::ClaudeCode && state.turn.open {
                 state.reconcile_background(payload);
             }
@@ -287,7 +374,7 @@ pub fn dispatch(
                     state.turn.prompts = state.turn.prompts.saturating_add(*count);
                     state.turn.queued_after = None;
                 } else {
-                    state.admit(id);
+                    state.admit(id, None);
                 }
             }
             return check(path, record, payload, prompt, run);

@@ -8,6 +8,7 @@
 //! the transcript, or cannot find in that window the entry that the texts
 //! follow, `texts` is `None`.
 
+use std::collections::HashMap;
 use std::io::{Read as _, Seek as _, SeekFrom};
 
 use serde_json::{Map, Value};
@@ -93,6 +94,43 @@ fn tail(path: &str) -> Option<Vec<Value>> {
             .filter(Value::is_object)
             .collect(),
     )
+}
+
+pub enum ChildActivity {
+    Started,
+    Completed,
+    Interrupted,
+}
+
+// Codex 0.172.0 can record a spawn before SubagentStart, and an
+// interruption without SubagentStop. Keep the latest activity per child.
+// See docs/skill-discovery-design-evidence.md#direct-codex-child-trial.
+pub fn codex_activity(payload: &Value) -> HashMap<String, ChildActivity> {
+    payload["transcript_path"]
+        .as_str()
+        .and_then(tail)
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|line| {
+            let event = &line["payload"];
+            let item = &event["item"];
+            if line["type"] != "event_msg"
+                || event["type"] != "item_completed"
+                || event["thread_id"] != payload["session_id"]
+                || event["turn_id"] != payload["turn_id"]
+                || item["type"] != "SubAgentActivity"
+            {
+                return None;
+            }
+            let activity = match item["kind"].as_str()? {
+                "started" => ChildActivity::Started,
+                "completed" => ChildActivity::Completed,
+                "interrupted" => ChildActivity::Interrupted,
+                _ => return None,
+            };
+            Some((item["agent_thread_id"].as_str()?.to_owned(), activity))
+        })
+        .collect()
 }
 
 // Claude Code 2.1.322, docs/skill-discovery-design-evidence.md#direct-claude-code-child-trial.

@@ -424,6 +424,12 @@ tasks:
       - cargo build --locked --quiet -p ravel
       - python3 -IB scripts/codex_write_local.py --turns
 
+  harness:trial:codex:children:local:
+    desc: Check parent completion and cancellation on the pinned Codex without an account
+    cmds:
+      - cargo build --locked --quiet -p ravel
+      - python3 -IB scripts/codex_write_local.py --children
+
   harness:trial:codex:pending:local:
     desc: Compare a normal patch and a mid-turn Codex summary without an account
     cmds:

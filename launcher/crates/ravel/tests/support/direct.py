@@ -206,11 +206,22 @@ assert not call("SubagentStop", agent_id="cancelled", last_assistant_message=Non
 second = stop("C")
 assert replies() == [(["before the child", first], False), (["B", "C"], True)], replies()
 assert not second, second
+if not claude:
+    # A replay after settlement must not deliver the old answer again.
+    call("SubagentStop", agent_id="first", last_assistant_message="Child answer")
+    call("SubagentStop", agent_id="cancelled", last_assistant_message="Late answer")
 
 # Input held until the previous verdict opens a new turn. An identical
 # correction with a different position in the transcript is still a reply.
 turn = "queued"
 admit()
+if not claude:
+    turn = "opening"
+    call("SubagentStop", agent_id="first", last_assistant_message="Child answer")
+    turn = "follow-up"
+    for _ in range(2):
+        call("SubagentStop", agent_id="first", last_assistant_message="New answer")
+    turn = "queued"
 append("assistant", "D")
 feedback(stop("D")["reason"])
 assert replies()[-1] == (["D"], False)
@@ -388,6 +399,62 @@ if claude:
     append("assistant", "Done")
     assert not stop("Done")
 
+if not claude:
+    # A pending correction cannot carry over to the next user turn.
+    turn = "aborted"
+    admit()
+    append("assistant", "Draft")
+    feedback(stop("Draft")["reason"])
+    call("SubagentStart", agent_id="unfinished")
+    append("assistant", "Waiting")
+    assert not stop("Waiting")
+
+    turn = "interrupt"
+    admit()
+    append("assistant", "Silver")
+    activity = {
+        "type": "item_completed",
+        "thread_id": "root",
+        "turn_id": turn,
+        "item": {"type": "SubAgentActivity", "kind": "interrupted", "agent_thread_id": "pine"},
+    }
+    # The parent can attempt to finish before the child start hook runs.
+    with transcript.open("a") as stream:
+        spawned = activity | {"item": activity["item"] | {"kind": "started"}}
+        print(json.dumps({"type": "event_msg", "payload": spawned}), file=stream)
+    assert not stop("Silver") and replies()[-1] == (["Draft"], False)
+    call("SubagentStart", agent_id="pine")
+    for change in (
+        {"thread_id": "other"},
+        {"turn_id": "old"},
+        {"item": activity["item"] | {"kind": "started"}},
+        {"item": activity["item"] | {"agent_thread_id": "other"}},
+        {},
+    ):
+        with transcript.open("a") as stream:
+            print(json.dumps({"type": "event_msg", "payload": activity | change}), file=stream)
+        result = stop("Silver")
+        if change:
+            assert not result and replies()[-1] == (["Draft"], False)
+    assert result.get("decision") == "block", replies()
+    assert replies()[-1] == (["Silver"], False)
+    call("SubagentStop", agent_id="pine", last_assistant_message="Too late")
+    feedback(result["reason"])
+    # During correction a false native flag must not restore the block.
+    call("SubagentStart", agent_id="maple")
+    append("assistant", "Copper")
+    for kind in ("started", "completed"):
+        item = activity["item"] | {"kind": kind, "agent_thread_id": "maple"}
+        with transcript.open("a") as stream:
+            print(json.dumps({"type": "event_msg", "payload": activity | {"item": item}}), file=stream)
+        if kind == "started":
+            assert not stop("Copper")
+            assert replies()[-1] == (["Silver"], False)
+            call("SubagentStop", agent_id="maple", last_assistant_message="Indigo")
+    append("assistant", "Gold")
+    assert not stop("Gold")
+    assert replies()[-1] == (["Copper", "Gold"], True)
+
 turn = "cancel"
 admit()
 call("SubagentStart", agent_id="no-answer")
@@ -406,7 +473,7 @@ assert [e["paths"] for e in events if e["event"] == "after-write"] == [
 ]
 answers = [(e["delegateId"], e["reply"]) for e in events if e["event"] == "delegate-reply"]
 assert answers == [("first", "Child answer")] + (
-    [("late", "report late"), ("again", "report again")] if claude else []
+    [("late", "report late"), ("again", "report again")] if claude else [("first", "New answer"), ("maple", "Indigo")]
 ), answers
 state = Path(os.environ["RAVEL_TURN_STATE"])
 assert state.parent.stat().st_mode & 0o777 == 0o700

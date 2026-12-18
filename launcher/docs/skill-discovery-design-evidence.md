@@ -2722,6 +2722,146 @@ nested read and a direct write. The ordinary launcher checks use a
 fake Codex and damage the trust, permission, sender, tool and answer
 evidence separately.
 
+## Direct Codex child trial
+
+On 18 December 2026, Codex 0.172.0 on macOS could finish the
+parent turn while a child was still working. Ravel held the early
+reply check. The app-server reported completion anyway. Once the
+child finished, the parent received no further Stop callback on
+that turn. This fails the [final check requirement](specs/skill-discovery.md#one-correction-per-turn).
+
+The client sent seven inputs to one parent with the writing rules
+and a probe that requested a block on every reply. The first six
+inputs each led to a fresh child. In each pair the second input
+first produced Copper. The block on Copper asked the parent to
+perform the same child task in its correction. That turn had
+already spent its one block.
+
+| Case | Observed order | Consequence |
+| --- | --- | --- |
+| Late answer | The parent sent Silver. Codex finished the parent, finished the child with Indigo and then reported the child's completion to the parent thread. | Each child supplied one `delegate-reply`. No parent answered Amber. Neither turn had a check that included Silver. |
+| Parent cancelled the child | The parent called `interrupt_agent`. Codex reported the interruption before the stop on Silver. | The first check on Silver blocked and the correction ended with Gold. In the repeat, Silver was already a correction. Its check reported the allowance spent. Neither child supplied an answer. |
+| Client interrupted the child | The parent sent Silver. Both subscription runs finished the parent before reporting the child's interruption. The local responder also exposed the reverse order. | No child answer, parent wake or final check followed in either order. Even the earlier parent text alone still required a check. |
+| Client interrupted the parent | The last input started a command. The client interrupted that turn and Codex reported it as interrupted. | No final answer or reply check followed. |
+
+The [native dispatcher](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/hook_runtime.rs#L376-L452)
+separates parent and child stops. An interrupted child supplied no
+`SubagentStop`. Ravel now checks the latest child activity in the
+parent's rollout against the parent thread, turn and child. A start
+can precede the child's own callback. An interruption can release
+the parent even when no child answer follows. The
+[Codex turn loop](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/session/turn.rs#L853-L904)
+can continue on a block with feedback. Using that path to wait
+would spend the correction. The trial sent no substitute prompt.
+The observed ordering applies to this app-server client.
+
+**Offline controls.** With a loopback responder, the preview and
+launch agreed. The receiver matched the sender's 27 requests by
+thread, 19 for the parent, two for each answering child and one
+for each interrupted child. The local model label was
+`gpt-6.2-sol` with medium effort. In three concurrent local runs,
+the first client interruption finished the child before the parent.
+The parent had already passed its early Stop and received no
+further check. In correction the parent finished first. The local
+task records the order and requires the same eight failures of
+the parent and block checks. The subscription grader reports them
+as failures.
+
+The command-line tests supply a later Stop explicitly. They check
+ordered parent texts, a false native flag during correction,
+unrelated activity, duplicate reports, late answers after cancellation
+and a new assignment to the same child. Ravel retains digests of
+the last 1,024 completed or cancelled child assignments it could
+identify. The rollout check sees only the last 8 MiB. An older
+interruption outside that window can leave a child pending.
+A new parent turn ID clears a stranded correction. The tests
+cannot make Codex issue a missing callback.
+
+In copies of a local recording, thirteen separate changes to the
+launch permissions, prompt, child answers, parent texts, spent
+allowance, block instructions, interrupt, activity, provider and
+selection each failed the corresponding check. The ordinary
+offline tests also reject a final check before the notification,
+a missing progress message and a second effective block.
+
+**Isolation.** A second account-free app-server opened threads
+before, during and after the local run. Its approval policy stayed
+on request and its sandbox allowed workspace writes. The trial
+used read-only access with approval set to never. The contents and
+modes of the control configuration and the owner's Codex and Ravel
+settings stayed unchanged. The control asked no model for an
+answer. Fake runs also checked setup refusal, ordinary shutdown
+and forced shutdown after a timeout.
+
+### Child completion on ChatGPT
+
+The owner approved one launch and one targeted retry with private
+tracing. Both used Codex 0.172.0 with ChatGPT sign-in. A version
+check also refused 0.177.4 during setup before any model request.
+Both launches matched their previews. Each produced seven prompt
+events and six distinct child starts. The four early completions
+in the table above occurred in both launches.
+
+In the first run the client waited for parent completion before
+interrupting the last two children. That only tested a late
+interrupt. In the retry the client sent each interrupt on the
+first unblocked Stop with a child. At dispatch the stream reader
+had reached that Stop. It had yet to see parent completion.
+The next parent completion preceded both the acknowledgement and
+the child's interrupted status. The stream establishes the client's
+order. It cannot show when the server took the request.
+
+| Launch | Parent requests | Child requests in assignment order | Completed with usage | Cancelled without a response or usage |
+| --- | ---: | --- | ---: | ---: |
+| First | 25 | 3, 3, 2, 2, 1, 2 | 34 | 4 |
+| Earlier interrupt | 26 | 3, 3, 1, 2, 2, 2 | 36 | 3 |
+
+The sender recorded only the parent and six child threads in each
+run, with no summary. Every request named OpenAI, `gpt-6.3-astra`
+and medium effort. Each cancelled call was the last request of
+an interrupted child. The rate reports showed ChatGPT Pro and
+18 percent of the primary allowance used. Those reports cannot
+attribute charges to a request.
+
+The first grader treated progress messages as final answers and
+required a response for interrupted requests. Replaying the saved
+trace matched final answers to native stops and compared every
+visible phase with the handler texts on each side of block feedback.
+The sender comparison included the cancelled calls. Both launches
+then failed the same eight checks out of 24. The two cancellations
+by the parent passed in each run. Native corrections reported a
+true stop flag. Only the command-line tests exercised a false flag
+in correction.
+
+Both servers exited without intervention. The temporary homes,
+projects and original delivery records were gone. The private
+reports contained no sign-in file or symbolic link. Raw data
+stayed outside the repository.
+
+## Direct Codex verdict
+
+Direct Codex 0.172.0 falls short of the
+[Lua trials](specs/skill-discovery.md#lua-harness-trials). The
+approved ChatGPT runs used isolated homes on macOS without API
+keys. Their ordinary sender requests named OpenAI,
+`gpt-6.3-astra` and medium effort. The account reported Pro.
+Summary requests did not expose effort. The traces and rate
+reports leave service-side settings, per-request charges and
+traffic outside the recorded threads unproved.
+
+| Case | Evidence and remaining limits |
+| --- | --- |
+| Launch and decision | The [parent](#parent-history-on-chatgpt) received the prepared prompt and selected instructions and took later inputs. Each [decision](#direct-codex-decision-trial) received the question, choices, answer format and caller task without the session skill. Each returned one choice. |
+| Decision tools | The [restricted profile](#direct-codex-decision-trial) allowed the fixture read and denied the outside write. Only the wrapper surfaced the failed command as a failed decision. Untrusted project configuration stayed disabled. A trusted control ran the project command. |
+| Session and prompt | [Parent continuations](#parent-continuations-on-chatgpt) delivered fresh context at startup, compaction, clear, resume and fork. Fork mapped to resume. Ten inputs produced ten prompt results. Corrections and summaries added none. Both children missed fresh context after compaction. |
+| Context history | [Parent events](#parent-history-on-chatgpt) appeared once through tools and later turns. Old markers stayed out after compaction. With a [pending write](#pending-writes-on-chatgpt), the result and joined feedback reached the summary and disappeared from the ordinary continuation. The encrypted item cannot establish retention of either. |
+| Delegation | [Two isolated children](#child-histories-on-chatgpt), including the auditor, received the selection before work and returned six answers across their assignments. The [child trial](#direct-codex-child-trial) found one answer per completed child and none for cancellation. |
+| Skill selection | [Switching the checker](#chatgpt-subscription) changed the applied results. The parent and children read the record, available skill and resource before and after compaction. A file mode denied the neighbour read. Creation failed. Other readable neighbours remain accessible. The auditor lost the selection after compaction. Encrypted assignments leave unaided child recovery unproved. A repeat must allow the required record reread. |
+| File change | [Successful patches](#chatgpt-subscription) reported the added and moved destinations. The next request carried the result and feedback. A missing file and a denied write produced no false event. |
+| Question | In [Plan mode](#turn-settlement-on-chatgpt) the model received the denial reason. Only the revision reached the client. The client supplied Blue. A person choosing an answer in a visible form remains unproved by this run. |
+| Reply | [Steering during correction](#turn-settlement-on-chatgpt) kept the spent allowance. Queued input began a new turn. The subscription summary retained the instruction. The [local summary](#a-correction-across-automatic-compaction) lost part of it. Acknowledged steering during a check reached work after the block. Admission during the check and a discarded verdict remain unproved. The [child cases](#direct-codex-child-trial) lack four final parent checks. |
+| Isolation | The [concurrent control](#direct-codex-child-trial) kept its permissions. The trials checked cleanup after exit, cancellation and interruption. Setup failure and forced shutdown have offline controls. |
+
 ## Subscription access through one harness
 
 Checked on 13 December 2026. A [harness](../CONTEXT.md) runs the session,

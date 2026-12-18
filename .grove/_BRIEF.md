@@ -182,6 +182,9 @@ this order, and each increment leaves the product working.
     `claude-settlement-verification-k253` verifies the adapter
     repairs and the remaining input and child cases in the
     [direct verdict](../launcher/docs/skill-discovery-design-evidence.md#direct-claude-code-verdict).
+    `codex-settlement-verification-k262` owns the unresolved checks in
+    the [Codex verdict](../launcher/docs/skill-discovery-design-evidence.md#direct-codex-verdict)
+    and the owner's decision on remaining gaps before packaging.
     The book and release use these direct trials and the separate
     OpenCode results. Per-request billing on ChatGPT and Claude remains
     unproved. Mini 2.5.1 covers resume and in-place clear only in the
@@ -357,6 +360,9 @@ Check a summary with a write result still due in
 
 The file, decision, history and turn trials precede the child trial.
 The child trial records the combined verdict before packaging.
+Its subscription launch and targeted retry used the full approval.
+Keep the remaining delivery requirements live until verified or
+explicitly changed by the owner.
 
 ## Out of scope
 
