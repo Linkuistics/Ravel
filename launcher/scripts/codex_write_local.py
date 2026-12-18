@@ -296,6 +296,7 @@ def check_pending(report: Path, received: list[dict], status: int, compact: bool
 
 def rehearse(root: Path, mode: str = "write") -> None:
     report = root / "report"
+    turns = mode.startswith("turns")
     pending = mode.startswith("pending")
     decision = mode.startswith("decision-")
     delegates = mode == "delegates"
@@ -307,6 +308,8 @@ def rehearse(root: Path, mode: str = "write") -> None:
     count = 45 if delegates else 30 if continuing else 2 if decision else 10
     if pending:
         count = 5 if mode == "pending" else 4
+    if turns:
+        count = 5 if mode == "turns-compact" else 20
     received: list[dict] = []
 
     class Responder(BaseHTTPRequestHandler):
@@ -326,7 +329,15 @@ def rehearse(root: Path, mode: str = "write") -> None:
             if continuing and i == 8:
                 self.send_error(400, "Failed summary control")
                 return
-            if pending:
+            results = []
+            if turns:
+                from codex_turns_local import respond
+
+                results = respond(i, mode == "turns-compact", received[-1], counts.get("wait", 0))
+                if results[-1].get("name") == "wait":
+                    counts["wait"] = counts.get("wait", 0) + 1
+                result = results[-1]
+            elif pending:
                 from codex_pending import PATCH, REENTRY
 
                 slot = i - int(mode == "pending" and i > 0)
@@ -352,7 +363,9 @@ def rehearse(root: Path, mode: str = "write") -> None:
             else:
                 result = decision_output(i, mode) if decision else output(i, run)
             response: dict = {"id": f"resp_{i}"}
-            if delegates or pending:
+            if not turns:
+                results = [result]
+            if delegates or pending or turns:
                 # Supply synthetic usage to cross the limit only on the filler read.
                 tokens = 22000 if "pressure.txt" in result.get("input", "") else 10000
                 response["usage"] = {
@@ -365,10 +378,10 @@ def rehearse(root: Path, mode: str = "write") -> None:
             self.end_headers()
             for event in (
                 {"type": "response.created", "response": response},
-                {"type": "response.output_item.done", "item": result},
+                *({"type": "response.output_item.done", "item": r} for r in results),
                 {
                     "type": "response.completed",
-                    "response": {**response, "status": "completed", "output": [result]},
+                    "response": {**response, "status": "completed", "output": results},
                 },
             ):
                 self.wfile.write(b"data: " + json.dumps(event).encode() + b"\n\n")
@@ -391,7 +404,7 @@ exec codex "$@" -c 'model_provider="local-test"' \\
         try:
             trial = subprocess.run(
                 ["bash", "scripts/codex-trial.sh"],
-                check=not (delegates or pending),
+                check=not (delegates or pending or turns),
                 timeout=120,
                 env={
                     "PATH": os.environ["PATH"],
@@ -409,6 +422,11 @@ exec codex "$@" -c 'model_provider="local-test"' \\
         finally:
             server.shutdown()
 
+    if turns:
+        from codex_turns_local import check_turns
+
+        check_turns(report, received, trial.returncode, mode == "turns-compact")
+        return
     if pending:
         check_pending(report, received, trial.returncode, mode == "pending")
         return
@@ -457,6 +475,8 @@ if __name__ == "__main__":
         modes = ("continuations",)
     if sys.argv[1:] == ["--delegates"]:
         modes = ("delegates",)
+    if sys.argv[1:] == ["--turns"]:
+        modes = ("turns", "turns-compact")
     if sys.argv[1:] == ["--pending"]:
         modes = ("pending-control", "pending")
     for mode in modes:

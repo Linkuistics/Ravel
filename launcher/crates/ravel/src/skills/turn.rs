@@ -281,8 +281,9 @@ fn user_text(content: &Value) -> Option<String> {
 /// `internal_chat_message_metadata_passthrough.turn_id`, and the payload of
 /// `Stop` names the same turn (codex-rs/core/src/session/mod.rs and
 /// codex-rs/core/src/hook_runtime.rs at rust-v0.172.0). A reasoning item is
-/// no message. The rollout also keeps an `agent_message` event of each text,
-/// which holds no turn, so the reader takes only the `response_item` lines.
+/// no message. A local summary can have the same turn and phase as a visible
+/// answer. Codex marks it on the envelope:
+/// https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/history/src/lib.rs#L187-L189
 fn codex_texts(lines: &[Value], turn: &str, blocked: bool) -> Option<Vec<String>> {
     let mut feedback = false;
     let mut found = false;
@@ -290,6 +291,7 @@ fn codex_texts(lines: &[Value], turn: &str, blocked: bool) -> Option<Vec<String>
     for line in lines {
         let item = &line["payload"];
         if line["type"] != "response_item"
+            || line["metadata"]["compaction_output"] == true
             || item["type"] != "message"
             || item["internal_chat_message_metadata_passthrough"]["turn_id"] != turn
         {
@@ -463,6 +465,30 @@ mod tests {
             "type": "message", "role": role, "content": [{"type": kind, "text": text}],
             "phase": "commentary",
             "internal_chat_message_metadata_passthrough": {"turn_id": turn}}})
+    }
+
+    #[test]
+    fn codex_excludes_compaction_output_between_visible_correction_texts() {
+        let mut summary = codex_message("t1", "assistant", "output_text", "Summary.");
+        summary["payload"]["phase"] = json!("final_answer");
+        summary["metadata"] = json!({"compaction_output": true});
+        let entries = [
+            codex_message("t1", "assistant", "output_text", "Copper"),
+            codex_message(
+                "t1",
+                "user",
+                "input_text",
+                "<hook_prompt>Correct.</hook_prompt>",
+            ),
+            codex_message("t1", "assistant", "output_text", "Silver"),
+            summary,
+            json!({"type": "compacted", "payload": {"message": "Summary."}}),
+            codex_message("t1", "assistant", "output_text", "Gold"),
+        ];
+        assert_eq!(
+            codex_texts(&entries, "t1", true).unwrap(),
+            ["Silver", "Gold"]
+        );
     }
 
     #[test]

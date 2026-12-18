@@ -2349,6 +2349,124 @@ settings or traffic outside the recorded threads. The app-servers
 exited on their own. The temporary home, delivery and project were
 gone after cleanup. Raw evidence stays outside the repository.
 
+## Direct Codex turn trial
+
+On 18 December 2026 the [turn trial](specs/skill-discovery.md#lua-harness-trials)
+found a hidden summary in the reply check and a limit on when a
+steering message can reach the model. Codex 0.172.0 ran on macOS
+with a loopback responder, synthetic usage and no account. The
+requests named `gpt-6.2-sol` at medium effort. Both read-only
+launches matched their previews.
+
+The [earlier Plan trial](#codex-block-trial-record) established that
+the client received only the second question. This time the shipped
+writing checker denied the first question because it named
+`paint-k42`. The next request held the reason on the failed tool
+call. The revised question named the wall. Its call alone reached
+the client, and the next request carried the answer Blue. The first
+reply used three codes. Both the writing checker and the probe
+requested a correction.
+
+### When the new input reached Codex
+
+The first run produced nine prompt events in six turns. The probe
+requested a block at each of twelve checks. One block acted per
+turn. The stream and the hook agreed on the ordered texts before
+and after each block.
+
+| When the client received input | What the model request and reply checks showed |
+| --- | --- |
+| During a command before the first check | Night reached the sender before the block. The first check saw Dusk and Night together. |
+| During a command after the block on Amber | The correction check saw Birch and Cedar with the allowance spent. |
+| Held in the client during the correction of Apple | The correction check saw Berry and Plum. Cherry opened a new turn with a fresh allowance and no earlier text. |
+| During the first check of Dawn | The client received an acknowledgement while the handler waited. The next request placed the block before the steering message. Echo spent no further allowance. |
+
+Codex [reserves an order when it queues a steer](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/session/turn_input.rs#L1080-L1113).
+The rollout gave the last input an earlier acceptance number than
+the block. But Codex [awaits the stop check and records its feedback](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/session/turn.rs#L852-L895)
+before taking queued input on the next iteration. The prompt hook
+ran after the block. The handler could not see new model work while
+it waited. The trial therefore reports `pendingAdmission` as unproved.
+The early command case cannot demonstrate discarding a pending verdict.
+
+### A correction across automatic compaction
+
+The second run blocked Copper. The responder sent Silver and called
+a tool that produced 4,000 filler words. Codex summarised the history,
+ran the session hooks again and read the delivery record before Gold.
+Only the opening input ran a prompt hook.
+
+At first Ravel included the summary between Silver and Gold. The
+rollout gave it the same turn and final phase as a visible answer.
+Ravel now excludes messages with [the compaction output flag](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/history/src/lib.rs#L187-L189).
+The repeated check received only Silver and Gold. It ignored the
+second block and completed the turn.
+
+The local summary request received the full correction instruction.
+Neither subsequent ordinary request contained it. Codex
+[distinguishes hook prompts from human input](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/event_mapping.rs#L194-L196).
+Its local history builder [selects human messages](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/compact.rs#L635-L650)
+and the scripted summary said only “Summary.” The scripted Gold
+can show which texts the hook received. It cannot establish that
+the model still had the instruction. The local trial reports
+`reasonRetained` as failed.
+
+The responder matched the sender trace for the ordinary requests
+and received the separate local summary request. The disposable
+projects and delivery records were gone after each run. These
+scripted responses leave model behaviour on ChatGPT, the remote
+summary, service settings and per-request charges unproved.
+
+### Turn settlement on ChatGPT
+
+On 18 December 2026 two approved launches of Codex 0.172.0 on
+macOS matched their previews. Each used an isolated home, a
+read-only sandbox and ChatGPT sign-in without an API key. The
+client reported Pro. Each trace covered one parent thread.
+
+The timing run made 20 ordinary requests. In Plan mode the model
+announced an instruction read and made the read before asking a
+question. The grader initially assumed that the question came
+first. Replaying the saved trace by tool identifier and completion
+order showed the following sequence.
+
+| Sender sequence | What reached the model |
+| --- | --- |
+| 37 | The writing checker's reason on the denied question. The model revised the question. |
+| 44 | Blue on the revised call. Only that call reached the client. The reply included Blue and the three fixture codes. |
+| 48 | The writing block and the probe's correction together. The model answered Done. |
+
+The nine prompt events and twelve reply checks in six turns
+matched the [local timing cases](#when-the-new-input-reached-codex).
+Night joined before the first check, Cedar during correction and
+Cherry in a fresh turn. For Dawn, Codex acknowledged the steer
+while the check waited. It reserved order 34 for the input and
+35 for the block. The prompt hook ran after the verdict. Request
+176 carried both for the first time, with the block first. The
+check of Echo reported the allowance spent. The same Codex queue
+ordering left admission during the check unproved. No verdict
+was discarded.
+
+The compaction run made four ordinary requests and one summary
+request. The block on Copper reached request 19. The model sent
+Silver and used the tool. The summary request at 29 included the
+block and 4,000 filler words. Request 33 contained the returned
+encrypted item, fresh session context and the block. After the
+delivery record read, request 48 still contained the block. The
+model answered Gold. All three ordinary requests from 19 onward
+carried the full correction instruction once each. The second
+check received only Silver and Gold with the allowance spent.
+Only one prompt event ran.
+
+All 24 ordinary requests named OpenAI's `gpt-6.3-astra` at medium
+effort, consistent with the launch settings. Each recorded usage.
+The separate summary named the same model and recorded no effort
+or usage. The traces establish neither the service's internal
+settings nor charges or activity outside the recorded threads.
+Both temporary projects and delivery records were gone after
+cleanup. The raw traces stayed outside the repository. The two
+launches needed no retry.
+
 ## Direct Codex pending write
 
 On 18 December 2026 the [pending write trial](specs/skill-discovery.md#lua-harness-trials)

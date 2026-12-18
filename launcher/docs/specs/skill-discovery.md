@@ -3428,6 +3428,39 @@ loopback responder and no account. It compares the recorded requests
 with the bodies that the responder receives. This check needs the
 pinned Codex. The ordinary `check` runs the fault tests without Codex.
 
+For the [turn trial](../skill-discovery-design-evidence.md#direct-codex-turn-trial),
+run `task harness:trial:codex:turns:local` first. It compares the
+ordinary sender requests with a loopback responder and checks the
+extra summary request there. It expects the pinned version to take
+input sent during the reply check only after the verdict. The fixed
+local summary also loses the correction instruction. The trial
+reports must keep both limitations visible.
+
+Obtain approval for two ChatGPT launches with private tracing. Run
+`task harness:trial:codex` with `CODEX_TRIAL_TRACE=1` and
+`CODEX_TRIAL_ONLY=turns`, then with `CODEX_TRIAL_ONLY=turns-compact`.
+Use separate private directories. Both apply the writing rules
+and a probe that requests a block at each reply.
+
+- In Plan mode, put a task handle in the first question and remove it
+  from the revision. Match the denial to the failed call in the next
+  request. Only the revision may reach the client. Check its answer
+  on the following request and check the writing block on a coded reply.
+- During a correction, steer while a command runs. Repeat with the
+  input held in the client until completion. Steer during a command
+  before the first check too. Compare the texts on screen with both
+  checks of each turn. Match the prompt events to the admitted inputs.
+- Hold the first check open until Codex acknowledges a steer or the
+  probe times out. Compare the input order Codex reserves with the
+  rollout, prompt event and first outgoing request containing that
+  input. Require a discarded verdict only if the work joined before
+  the block. Acknowledgement alone leaves that case unproved.
+- In the second launch, cross the automatic compaction limit during
+  correction. Read the delivery record after the summary. Require
+  one summary, fresh start context, no extra prompt, a spent allowance
+  and only the visible correction texts on either side of the summary.
+  Check the full correction instruction in each continuation.
+
 For the [pending write trial](../skill-discovery-design-evidence.md#direct-codex-pending-write),
 first run `task harness:trial:codex:pending:local`. The loopback
 responder checks the actual requests, including the local summary

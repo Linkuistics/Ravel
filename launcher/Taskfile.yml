@@ -418,6 +418,12 @@ tasks:
       - cargo build --locked --quiet -p ravel
       - python3 -IB scripts/codex_write_local.py
 
+  harness:trial:codex:turns:local:
+    desc: Rehearse question blocking, steering, queued input and compaction without an account
+    cmds:
+      - cargo build --locked --quiet -p ravel
+      - python3 -IB scripts/codex_write_local.py --turns
+
   harness:trial:codex:pending:local:
     desc: Compare a normal patch and a mid-turn Codex summary without an account
     cmds:

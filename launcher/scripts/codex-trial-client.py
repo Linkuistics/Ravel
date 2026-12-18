@@ -31,7 +31,9 @@ Each step is one of these:
     turn     turn/start on the current thread, then wait for turn/completed.
              A null "text" sends RUN_DIR/prompt, which holds Ravel's prompt.
              "mode": "plan" runs the turn in Plan mode, where Codex offers
-             request_user_input
+             request_user_input. "steer" sends input during a command,
+             "pending" during a stop check, and "queue" holds the next input
+             in the client until this turn completes.
     compact  thread/compact/start, then wait for the turn that it runs
 
 The client writes these files into RUN_DIR:
@@ -62,6 +64,7 @@ import subprocess
 import sys
 import threading
 import time
+from contextlib import ExitStack
 from pathlib import Path
 
 # The answers to the approval requests of the server: a refusal of each.
@@ -78,11 +81,11 @@ class StepFailed(Exception):
 
 
 class Client:
-    def __init__(self, run_dir, argv, answer=None):
+    def __init__(self, stack: ExitStack, run_dir, argv, answer=None):
         self.run_dir = run_dir
         self.answer = answer
-        self.stream = open(os.path.join(run_dir, "stream.jsonl"), "a", encoding="utf-8")
-        self.sent = open(os.path.join(run_dir, "sent.jsonl"), "a", encoding="utf-8")
+        self.stream = stack.enter_context((Path(run_dir) / "stream.jsonl").open("a", encoding="utf-8"))
+        self.sent = stack.enter_context((Path(run_dir) / "sent.jsonl").open("a", encoding="utf-8"))
         self.lines = 0
         self.lock = threading.Lock()
         self.inbox = queue.Queue()
@@ -90,13 +93,15 @@ class Client:
         # The messages that no wait asked for, since the last reset. A turn
         # reads the items of its reply from them.
         self.backlog = []
-        stderr = open(os.path.join(run_dir, "codex.stderr"), "ab")
+        stderr = stack.enter_context((Path(run_dir) / "codex.stderr").open("ab"))
         self.process = subprocess.Popen(
             argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr
         )
-        threading.Thread(target=self._read, daemon=True).start()
+        self.reader = threading.Thread(target=self._read, daemon=True)
+        self.reader.start()
 
     def _read(self):
+        assert self.process.stdout is not None
         for raw in self.process.stdout:
             line = raw.decode("utf-8", errors="replace").rstrip("\n")
             with self.lock:
@@ -119,6 +124,7 @@ class Client:
         line = json.dumps(message, separators=(",", ":"))
         self.sent.write(line + "\n")
         self.sent.flush()
+        assert self.process.stdin is not None
         self.process.stdin.write((line + "\n").encode("utf-8"))
         self.process.stdin.flush()
 
@@ -180,6 +186,7 @@ class Client:
     def shut_down(self, grace):
         """Close the input, wait for the exit, then end the app-server."""
         try:
+            assert self.process.stdin is not None
             self.process.stdin.close()
         except OSError:
             pass
@@ -203,13 +210,86 @@ def turn_reply(messages, thread_id, turn_id):
             continue
         params = message.get("params") or {}
         item = params.get("item") or {}
-        if params.get("threadId") == thread_id and params.get("turnId") == turn_id:
-            if item.get("type") == "agentMessage":
-                reply = item.get("text") or ""
+        if (params.get("threadId") == thread_id and params.get("turnId") == turn_id
+                and item.get("type") == "agentMessage"):
+            reply = item.get("text") or ""
     return reply
 
 
+def wait_turn(
+    client: Client, thread_id: str, turn_id: str, step: dict, record: dict, turn_timeout: int
+) -> dict:
+    run_dir = client.run_dir
+
+    def completed(message: dict) -> bool:
+        method = message.get("method")
+        data = message.get("params") or {}
+        if data.get("threadId") != thread_id:
+            return False
+        if method == "turn/completed":
+            return data["turn"]["id"] == turn_id
+        if data.get("turnId") != turn_id or "during" in record:
+            return False
+        hook = data.get("run") or {}
+        command = method == "item/started" and data["item"]["type"] == "commandExecution"
+        stop = (
+            method == "hook/started"
+            and hook.get("eventName") == "stop"
+            and hook.get("source") == "sessionFlags"
+        )
+        if command and "queue" in step:
+            record["during"] = {"queue": step["queue"], "item": data["item"]["id"]}
+        elif (command and "steer" in step) or (stop and "pending" in step):
+            if stop:
+                deadline = time.monotonic() + 4
+                while not (Path(run_dir) / "waiting").exists():
+                    if time.monotonic() >= deadline:
+                        raise StepFailed("the reply probe did not start")
+                    time.sleep(0.02)
+            # Keep consuming the same stream. A nested wait can swallow completion.
+            # https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/app-server-protocol/src/protocol/v2/turn.rs
+            rid = client.next_id
+            client.next_id += 1
+            record["during"] = {"request": rid, "item": (hook if stop else data["item"])["id"]}
+            client._write(
+                {
+                    "jsonrpc": "2.0",
+                    "id": rid,
+                    "method": "turn/steer",
+                    "params": {
+                        "threadId": thread_id,
+                        "expectedTurnId": turn_id,
+                        "input": [
+                            {
+                                "type": "text",
+                                "text": step.get("steer") or step["pending"],
+                                "text_elements": [],
+                            }
+                        ],
+                    },
+                }
+            )
+        return False
+
+    def monitor(message: dict) -> bool:
+        if (
+            "pending" in step
+            and "during" in record
+            and message.get("id") == record["during"]["request"]
+            and (message.get("result") or {}).get("turnId") == turn_id
+        ):
+            (Path(run_dir) / "accepted").touch()
+        return completed(message)
+
+    return client.wait(monitor, turn_timeout)
+
+
 def main():
+    with ExitStack() as stack:
+        return run_plan(stack)
+
+
+def run_plan(stack: ExitStack) -> int:
     if len(sys.argv) < 3:
         sys.stderr.write("usage: codex-trial-client.py RUN_DIR CODEX [APP_SERVER_ARG...]\n")
         return 2
@@ -218,10 +298,10 @@ def main():
         plan = json.load(handle)
     cwd = plan["cwd"]
     turn_timeout = plan.get("turnTimeout", 900)
-    steps_file = open(os.path.join(run_dir, "steps.jsonl"), "a", encoding="utf-8")
+    steps_file = stack.enter_context((Path(run_dir) / "steps.jsonl").open("a", encoding="utf-8"))
 
     try:
-        client = Client(run_dir, [codex, "app-server", *args], plan.get("answer"))
+        client = Client(stack, run_dir, [codex, "app-server", *args], plan.get("answer"))
     except OSError as error:
         steps_file.write(json.dumps({"op": "launch", "error": str(error)}) + "\n")
         return 1
@@ -244,6 +324,7 @@ def main():
         status, ended = client.shut_down(5)
         return status
 
+    queued = None
     for index, step in enumerate(plan["steps"]):
         op = step["op"]
         record = {"step": index, "op": op, "streamFrom": client.stream_lines()}
@@ -269,6 +350,8 @@ def main():
                 if step.get("disableWriting"):
                     (Path(os.environ["TECHNICAL_COMMUNICATION_STATE_DIR"]) / "off").touch()
                 text = step.get("text")
+                if queued is not None:
+                    text, queued = queued, None
                 if text is None:
                     with open(os.path.join(run_dir, "prompt"), encoding="utf-8") as handle:
                         text = handle.read()
@@ -291,18 +374,16 @@ def main():
                 result = client.request("turn/start", params)
                 turn_id = result["turn"]["id"]
                 record["turnId"] = turn_id
-                done = client.wait(
-                    lambda m: m.get("method") == "turn/completed"
-                    and (m.get("params") or {}).get("threadId") == thread_id
-                    and ((m.get("params") or {}).get("turn") or {}).get("id") == turn_id,
-                    turn_timeout,
-                )
+                if thread_id is None:
+                    raise StepFailed("turn requires an active thread")
+                done = wait_turn(client, thread_id, turn_id, step, record, turn_timeout)
+                queued = record.get("during", {}).get("queue")
                 record["status"] = ((done.get("params") or {}).get("turn") or {}).get("status")
                 record["reply"] = turn_reply(client.backlog, thread_id, turn_id)
             elif op == "compact":
                 client.request("thread/compact/start", {"threadId": thread_id})
                 done = client.wait(
-                    lambda m: m.get("method") == "turn/completed"
+                    lambda m, thread_id=thread_id: m.get("method") == "turn/completed"
                     and (m.get("params") or {}).get("threadId") == thread_id,
                     turn_timeout,
                 )
@@ -320,6 +401,7 @@ def main():
             break
 
     status, ended = client.shut_down(plan.get("exitGrace", 60))
+    client.reader.join(timeout=2)
     if ended:
         with open(os.path.join(run_dir, "terminated"), "w", encoding="utf-8") as out:
             out.write("1\n")

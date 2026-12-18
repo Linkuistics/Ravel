@@ -47,3 +47,17 @@ retention. Keep both gaps open. Before packaging, bring them to
 the owner alongside the child gaps. A repair must pass the control
 and the single-summary case, including the mandatory record read.
 A subscription repeat needs new approval for usage and private tracing.
+
+## Open requirements from codex-turn-settlement-k257
+
+Include the [turn evidence](../launcher/docs/skill-discovery-design-evidence.md#turn-settlement-on-chatgpt)
+in the combined verdict. Keep admission during a pending reply check
+open. Codex 0.172.0 queued the steer while the handler waited, then
+recorded the block before taking the input. Neither acknowledgement
+nor reserved order demonstrates work joining during the check.
+Require evidence of admission and a discarded verdict together.
+Also distinguish the local summary that lost the correction
+instruction from the ChatGPT run that retained it. Keep the
+local limitation open. Bring the gaps to the owner before
+changing the standard or packaging.
+A subscription repeat needs fresh approval for usage and private tracing.

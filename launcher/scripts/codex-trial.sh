@@ -20,7 +20,7 @@
 #   codex-trial.sh
 #
 # Environment:
-#   CODEX_TRIAL_ONLY      continuations, delegates, write, pending-control, pending,
+#   CODEX_TRIAL_ONLY      continuations, delegates, write, turns, turns-compact, pending-control, pending,
 #                         decision-read or decision-write selects one trial.
 #                         Each requires CODEX_TRIAL_TRACE=1
 #                         and approval for private tracing.
@@ -82,14 +82,14 @@ source "$root/scripts/harness-sandbox.sh"
 sandbox_refuse_inherited codex
 only="${CODEX_TRIAL_ONLY:-standard}"
 case "$only" in
-  standard | continuations | delegates | write | pending-control | pending | decision-read | decision-write) ;;
-  *) fail "expected CODEX_TRIAL_ONLY=standard, continuations, delegates, write, pending-control, pending, decision-read or decision-write" ;;
+  standard | continuations | delegates | write | turns | turns-compact | pending-control | pending | decision-read | decision-write) ;;
+  *) fail "expected CODEX_TRIAL_ONLY=standard, continuations, delegates, write, turns, turns-compact, pending-control, pending, decision-read or decision-write" ;;
 esac
 if [[ "$only" != standard && "${CODEX_TRIAL_TRACE:-}" != 1 ]]; then
   fail "the $only trial requires approval for CODEX_TRIAL_TRACE=1"
 fi
 writing=false
-if [[ "$only" == write || "$only" == pending* ]]; then writing=true; fi
+if [[ "$only" == write || "$only" == turns* || "$only" == pending* ]]; then writing=true; fi
 history=false
 if [[ "$only" == continuations || "$only" == delegates ]]; then history=true; fi
 unset CODEX_ROLLOUT_TRACE_ROOT
@@ -332,8 +332,8 @@ features.subagent_default_context_limits = false
 features.token_budget = false
 EOF
   fi
-  if [[ "$only" == pending ]]; then
-    # Count the patch output after the initial prefix, independent of the tool catalogue.
+  if [[ "$only" == pending || "$only" == turns-compact ]]; then
+    # Count the tool output after the initial prefix, independent of the tool catalogue.
     # https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/session/context_window.rs#L60-L83
     cat <<'EOF'
 model_auto_compact_token_limit = 3000
@@ -341,6 +341,7 @@ model_auto_compact_token_limit_scope = "body_after_prefix"
 features.token_budget = false
 EOF
   fi
+  if [[ "$only" == turns* ]]; then probe_events+=(Stop PreToolUse); fi
   for event in "${probe_events[@]}"; do
     printf '[[hooks.%s]]\n[[hooks.%s.hooks]]\ntype = "command"\ncommand = %s\ntimeout = 10\n\n' \
       "$event" "$event" "$(jq -n --arg c "'$bin/probe' $event" '$c')"
@@ -529,22 +530,55 @@ hooks:
 ---
 Preserve intentional errors in test data.
 EOF
+  access=workspace-write
+  if [[ "$only" == turns* ]]; then access=read-only; fi
   cat >"$home/.config/ravel/config.lua" <<EOF
 local route = { harness = "codex", provider = "openai", model = $(lua_string "$model"), effort = $(lua_string "$effort") }
 return { contract = 1, version = "codex-write", kinds = {
   write = { route, applied = { "trial:write", "communication:writing-in-controlled-english" },
-            args = { "-c", 'approval_policy="never"', "-c", 'sandbox_mode="workspace-write"' } },
+            args = { "-c", 'approval_policy="never"', "-c", 'sandbox_mode="$access"' } },
 } }
 EOF
   driver="$root/scripts/codex_write.py"
   if [[ "$only" == pending* ]]; then driver="$root/scripts/codex_pending.py"; fi
+  extra='{}'
+  if [[ "$only" == turns* ]]; then
+    driver="$root/scripts/codex_turns.py"
+    extra='{"experimentalApi":true,"answer":"Blue","turnTimeout":180}'
+    cat >"$observer/SKILL.md" <<'EOF'
+---
+description: Observe prompt and question delivery and ask for one correction.
+hooks:
+  session-start:
+    run: [observe]
+  prompt:
+    run: [observe]
+  question:
+    run: [observe]
+  reply:
+    run: [observe]
+    timeoutMs: 8000
+---
+Preserve intentional errors in test data. Follow the reply probe exactly.
+EOF
+    cat >"$observer/observe" <<EOF
+#!/bin/sh
+exec '$python_bin' -IB '$driver' observe '$dir' '$only'
+EOF
+  fi
   "$python_bin" -IB "$driver" plan "$dir" "$work"
-  launch write "$(cat "$dir/first")" "$(cat "$dir/steps")" write
+  launch write "$(cat "$dir/first")" "$(cat "$dir/steps")" write "$extra"
   for bundle in "$dir"/trace/*; do
     [[ -d "$bundle" ]] || fail "missing trace in $dir"
     (cd "$work" && sandboxed "$program" debug trace-reduce "$bundle")
   done
   check_links
+  if [[ "$only" == turns ]]; then
+    rollout="$(jq -sr '[.[] | select(.probe == "Stop")][0].payload.transcript_path' "$dir/native.jsonl")"
+    if [[ "$rollout" == "$(physical "$config_dir")"/sessions/* && -f "$rollout" ]]; then
+      cp "$rollout" "$dir/rollout.jsonl"
+    fi
+  fi
   "$python_bin" -IB "$driver" grade "$dir" "$work" "$version" "$model" "$effort"
   exit
 fi
