@@ -529,7 +529,9 @@ pub(crate) fn capture_namespace(
 ) -> Result<Captured, Refusal> {
     let place = match namespace.place {
         catalog::Place::Configured(index) => Place::Setting(index),
-        catalog::Place::Owner | catalog::Place::Installed => Place::Entry(namespace.path.clone()),
+        catalog::Place::Project(_) | catalog::Place::Owner | catalog::Place::Installed => {
+            Place::Entry(namespace.path.clone())
+        }
     };
     let source = Source {
         id: namespace.name.clone(),

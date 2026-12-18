@@ -1,4 +1,4 @@
-//! The skills of a Lua configuration: the namespaces of the three places and
+//! The skills of a Lua configuration: the namespaces of each source and
 //! each skill of each namespace, read in place
 //! (docs/specs/skill-discovery.md, "The skill form" and "Namespaces and
 //! sources").
@@ -26,6 +26,7 @@ use super::settings::{ID_GRAMMAR, LuaSkillSettings, SkillSettings, source_id};
 use super::snapshot::{self, Chain};
 use super::watch::Watch;
 use super::{Place as SourcePlace, Protected, Source, installed, origin, refuse};
+use crate::authority::ConfigEntry;
 use crate::refusal::Refusal;
 
 /// The owner skill directory, relative to HOME.
@@ -44,6 +45,8 @@ pub enum Place {
     Installed,
     /// The record at this index of `skills.sources`.
     Configured(usize),
+    /// Rank among directories with project skills, nearest first.
+    Project(usize),
 }
 
 impl Place {
@@ -53,6 +56,7 @@ impl Place {
             Place::Owner => "owner",
             Place::Installed => "installed",
             Place::Configured(_) => "configured",
+            Place::Project(_) => "project",
         }
     }
 
@@ -61,6 +65,7 @@ impl Place {
         match self {
             Place::Owner => "the owner skill directory".to_owned(),
             Place::Installed => "the default skill directory".to_owned(),
+            Place::Project(_) => "the project skill directory".to_owned(),
             Place::Configured(index) => format!("the configured source skills.sources[{index}]"),
         }
     }
@@ -141,10 +146,8 @@ impl Catalog {
 }
 
 /// List the namespaces of `settings` under `home` and read their skills.
-/// `also` holds further protected paths, such as the directory of the
-/// configuration entry.
-pub fn list(home: &Path, settings: &LuaSkillSettings, also: &[&Path]) -> Catalog {
-    list_watched(home, settings, also, &watch(settings))
+pub fn list(home: &Path, settings: &LuaSkillSettings, entry: &ConfigEntry) -> Catalog {
+    list_watched(home, settings, entry, &watch(settings))
 }
 
 /// The watch of one resolution under `settings`, with its deadline from now.
@@ -160,7 +163,7 @@ pub fn watch(settings: &LuaSkillSettings) -> Watch {
 pub fn list_watched(
     home: &Path,
     settings: &LuaSkillSettings,
-    also: &[&Path],
+    entry: &ConfigEntry,
     watch: &Watch,
 ) -> Catalog {
     let mut catalog = Catalog::default();
@@ -178,11 +181,27 @@ pub fn list_watched(
             refusal: None,
         });
     }
+    for (rank, path) in entry.project_skills.iter().enumerate() {
+        catalog.namespaces.push(Namespace {
+            name: format!("project-{}", rank + 1),
+            place: Place::Project(rank),
+            path: path.to_string_lossy().into_owned(),
+            roots: vec![".".into()],
+            origin: None,
+            refusal: None,
+        });
+    }
     catalog
         .namespaces
         .sort_by(|a, b| (a.name.as_bytes(), &a.place).cmp(&(b.name.as_bytes(), &b.place)));
 
-    let protected = Protected::new(home, also);
+    let config_dir = Path::new(&entry.path)
+        .parent()
+        .expect("a canonical entry has a parent");
+    let protected = Protected::new(home, &[config_dir]);
+    // The sibling skills directory is the sole project source allowed
+    // inside the selected configuration directory.
+    let project_protected = std::cell::LazyCell::new(|| Protected::new(home, &[]));
     let owner_protected = Protected::owner(home);
     let mut skills = Vec::new();
     for index in 0..catalog.namespaces.len() {
@@ -193,6 +212,9 @@ pub fn list_watched(
         }
         let reached = match namespace.place {
             Place::Owner => owner_origin(namespace, &owner_protected),
+            Place::Project(_) if Path::new(&namespace.path).parent() == Some(config_dir) => {
+                source_origin(namespace, &project_protected)
+            }
             _ => source_origin(namespace, &protected),
         };
         let boundary = match reached {
@@ -382,7 +404,9 @@ fn owner_origin(namespace: &Namespace, protected: &Protected) -> Result<PathBuf,
 fn source_origin(namespace: &Namespace, protected: &Protected) -> Result<PathBuf, Refusal> {
     let place = match namespace.place {
         Place::Configured(index) => SourcePlace::Setting(index),
-        Place::Owner | Place::Installed => SourcePlace::Entry(namespace.path.clone()),
+        Place::Project(_) | Place::Owner | Place::Installed => {
+            SourcePlace::Entry(namespace.path.clone())
+        }
     };
     let source = Source {
         id: namespace.name.clone(),
@@ -390,7 +414,22 @@ fn source_origin(namespace: &Namespace, protected: &Protected) -> Result<PathBuf
         roots: namespace.roots.clone(),
         place,
     };
-    origin(&source, protected).map(|origin| origin.canonical)
+    let boundary = origin(&source, protected)?.canonical;
+    // A configuration can run a harness between discovery and listing.
+    // A replaced project directory must not redirect a snapshot elsewhere.
+    if matches!(namespace.place, Place::Project(_)) && boundary != Path::new(&namespace.path) {
+        return Err(refuse(
+            "skill_access_unavailable",
+            format!(
+                "the project skill directory {} now resolves to {}",
+                namespace.path,
+                boundary.display()
+            ),
+            "restore the real directory and retry",
+        )
+        .source(namespace.path.clone()));
+    }
+    Ok(boundary)
 }
 
 /// A candidate entry of a root: its bare name, its shape, the path of its

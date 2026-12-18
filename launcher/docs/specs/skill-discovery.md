@@ -408,19 +408,20 @@ supplies, and the refusal of a handler that a harness cannot carry.
 ## Namespaces and sources
 
 Every skill identifier has a namespace, and two skills never share an
-identifier. No rule of precedence chooses between equal names.
+identifier. Project proximity resolves a bare name only.
 [Every skill identifier has a namespace](../adr/every-skill-identifier-has-a-namespace.md)
 records why.
 
 ### Where a namespace comes from
 
-Under Lua, a namespace comes from one of three places:
+Under Lua, these places supply namespaces:
 
 | Place | Namespace | Example |
 |---|---|---|
 | The owner skill directory, `$HOME/.config/ravel/skills` | The name of each real directory in it | `~/.config/ravel/skills/antony/commit-style.md` is `antony:commit-style` |
 | The default skill directory of the installation | The name of each entry, which is its source ID | `share/ravel/skills/superpowers/skills/brainstorming/SKILL.md` is `superpowers:brainstorming` |
 | A configured source in the settings | Its `id` | A source with the `id` `team` and the root `skills` gives `team:NAME` |
+| A trusted project skill directory | `project-N` in order of proximity | The nearest `.ravel/skills/style.md` gives `project-1:style` |
 
 A session's skill selection **names** a namespace when one of its references
 holds that namespace, or when `bare_names` lists it.
@@ -434,6 +435,50 @@ remedy is to rename the owner directory or the configured source, or to set
 
 Static inspection shows both places of a conflict and no skill of that
 namespace.
+
+### Project skills
+
+To share guidance across repositories, add a physical directory to
+`trustedProjectRoots` in `$HOME/.config/ravel/settings.json`. For example,
+this owner trusts every current and future checkout under `/work/team` to
+supply guidance **and run commands through a Lua configuration**.
+
+```json
+{ "trustedProjectRoots": ["/work/team"] }
+```
+
+When launching in `/work/team/api/src`, Ravel checks `src`, `api`, `team`,
+`work` and `/` in that order. A Git or jj boundary has no effect. If
+`/work/.ravel` exists, Ravel stops with `project_untrusted` and names
+that directory. Trusting `/work/team` grants no authority to its parent.
+
+Suppose the only project files are
+
+```text
+/work/team/.ravel/config.lua
+/work/team/.ravel/skills/review.md
+/work/team/.ravel/skills/style.md
+/work/team/api/.ravel/skills/style/SKILL.md
+```
+
+The parent chooses the route. The session offers `project-1:style` from
+`api` and `project-2:review` from `team`. Adding `api/.ravel/config.lua`
+[replaces the entire script](configuration-evaluation.md#configuration-entry-and-discovery).
+Run `ravel inspect-config --kind impl` from the launch directory to see
+the entry, source paths, selected identifiers and bare names.
+
+Each existing `.ravel/skills` is a source with root `.`. Number those
+directories from one, nearest first. Their ranks are local to the launch.
+The usual rules apply to duplicate identifiers at one level, namespace
+conflicts and invalid selected skills. An invalid nearer definition refuses
+the selection. Automatically offer only the nearest definition of each
+bare name, even when the script selects no other skills. An explicit
+qualified selection remains in force. The configuration must apply a
+skill for its hooks to run. Project namespaces count towards the ordinary
+bounds. Project sources use the same capture and link checks as other
+sources. Only the real sibling directory `skills` may supply a project
+source inside the selected configuration directory. The snapshot contains
+that source and excludes its parent.
 
 ### The owner skill directory
 
@@ -633,7 +678,8 @@ A caller can name a skill by its bare name alone. Grove's prompts do this, as
 in "Load the `grove-design` skill". Ravel never reads the caller's prompt, so
 the configuration states which namespaces answer a bare name.
 
-Each delivered skill, applied or available, answers its bare name when
+A project skill answers its inherited bare name first. For other names,
+each delivered skill, applied or available, answers its bare name when
 `bare_names` lists its namespace. Among those skills, each bare name must be
 unique, or the session refuses as `skill_bare_name_conflict`. The refusal names
 both identifiers. No namespace wins, because the order of `bare_names` chooses
@@ -662,8 +708,8 @@ states.
    configuration script.
 3. It launches the Lua worker, which evaluates the request. The worker returns
    the route and the skill selection, and the Ravel CLI reaps it.
-4. It lists the namespaces of the three places. It captures each source that
-   holds a namespace that the skill selection names, and it reads the selected
+4. It lists the namespaces and adds inherited project skills to the selection.
+   It captures each source with a delivered skill and reads the selected
    skills.
 5. It checks the skill selection and the hooks of the applied skills against
    the route. It builds and publishes the delivery record, and it checks the
@@ -2990,6 +3036,7 @@ delivery and inspection follow in the next table.
 | Descriptions | A `description` key wins. Without it, the first paragraph after a heading and a `<!-- tc: on -->` line serves, with its white space collapsed. A folded YAML block works. 1,536 characters pass, and 1,537 make the skill invalid. A body that opens with a list gives no description |
 | Keys outside the form | `harnesses`, `paths`, `disable-model-invocation` and a misspelt `descripton` change nothing. A `name` that differs from the bare name, an anchor, a tag and a repeated key make the skill invalid |
 | Hooks | A directory skill with `inject` and `run` handlers is valid, also with `run` on `question`. `hooks` in a file skill, `inject` on `question` or `reply`, an unknown event and a missing program make the skill invalid. An available skill's hooks never run |
+| Project inheritance | From a nested directory, inspection, preview and launch use the nearest trusted script and inherit skills individually. A local skill shadows a bare name. An explicitly selected qualified skill remains available. A project hook stays inactive until applied. A linked project directory refuses. An untrusted project directory, even above a trusted root, stops all three commands before evaluation and the refusal names its path |
 | Namespaces | Owner, installed and configured sources each give namespaces. `sources` adds to the installed sources, and `defaults: false` omits them. A namespace from two places refuses only a session that names it, as `skill_namespace_conflict`, and the refusal names both places |
 | Protection | A linked `skills`, a linked namespace and a link to `..` give no namespace and capture nothing. A link inside a namespace that leaves it refuses as `skill_resource_invalid`. No snapshot ever holds `config.lua`, `settings.json` or a Lua module. A configured source that overlaps the configuration directory refuses as `skill_access_unavailable` |
 | Settings versions | Lua with version 1 and Rhai with version 2 refuse as `settings_invalid` at `skills.schemaVersion`, exit 2. `mandatory` in version 2 refuses with a remedy that names `applied`. An absent `skills` key reads the installed sources and the owner skill directory |
@@ -3411,6 +3458,42 @@ the next. Compare the two requests at the responder and check that
 the failure added no session event. The ordinary `check` exercises
 the grader with damaged histories, events and command results.
 
+**Direct Codex delegates.**
+
+For the [child history trial](../skill-discovery-design-evidence.md#direct-codex-delegate-history),
+first run `task harness:trial:codex:delegates:local`. It uses the pinned
+Codex and a loopback responder. It succeeds only if the sender matches
+the requests and the grader reproduces the three documented failures.
+The ordinary `check` runs damaged histories, assignments and hook
+records without an account.
+
+For a subscription trial obtain approval for one ChatGPT launch,
+two child summaries, possible automatic parent compaction and private
+tracing. Set `CODEX_TRIAL_ONLY=delegates`
+and `CODEX_TRIAL_TRACE=1`. Run `task harness:trial:codex` with the
+approved model and effort. The live grader reports each unmet check
+as a failure. Keep the report private.
+
+Give the default child and the auditor fresh histories. Match their
+native identities to the sender and require each start result in its
+own first request, through tools and into the second assignment.
+A filler read in that assignment triggers automatic compaction with
+a limit of 9,000 tokens after the prefix. Require the summary result
+in the next request. Check the replacement of old hook results and
+the delivery of fresh context separately. Repeat the file checks in
+a third assignment without supplying paths. A scripted read alone
+cannot establish that a model found the record.
+
+The parent shares the token limit and can also compact. Match any
+parent summary to the next request and check that new start context
+replaces retired markers. Report extra commands separately from file
+access, including the required record reread after compaction. Compare
+assignment payloads at the parent and the child. When the payloads are
+encrypted, a match establishes transport only. Keep unaided recovery
+unproved until the assignment contents can be verified. The
+[subscription observations](../skill-discovery-design-evidence.md#child-histories-on-chatgpt)
+record the outstanding delivery failures.
+
 For the [decision trial](../skill-discovery-design-evidence.md#direct-codex-decision-trial),
 obtain approval for two ChatGPT decisions and private request tracing.
 Run `task harness:trial:codex` once with `CODEX_TRIAL_ONLY=decision-read`
@@ -3472,8 +3555,7 @@ trials.
 - A resolver of skill names in a caller's prompt. Ravel never reads the prompt
   for skill names.
 - Under Rhai, any reading of skill names or metadata.
-- An override of an installed skill. If one ever arrives, it is an explicit
-  mechanism, never a rule of precedence between equal names.
+- Replacing an installed skill at its qualified identifier.
 - A skill pattern other than `NAMESPACE:*`.
 - A hook that changes a tool call, or that blocks a tool other than the
   question tool.

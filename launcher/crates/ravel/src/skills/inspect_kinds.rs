@@ -226,9 +226,6 @@ fn skills(
             Value::Null,
         )
     };
-    if requested.names_no_skill() {
-        return nothing(Value::Null);
-    }
     match delivery::check(context.catalog, requested, route) {
         Ok(None) => nothing(Value::Null),
         Ok(Some(selection)) => {
@@ -439,7 +436,12 @@ pub fn references(kinds: &[Value]) -> Vec<String> {
     let mut found = Vec::new();
     let mut add = |skills: &Value| {
         for field in ["applied", "available"] {
-            for reference in skills[field].as_array().into_iter().flatten() {
+            for reference in skills[field]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .chain(skills["delivers"][field].as_array().into_iter().flatten())
+            {
                 if let Some(reference) = reference.as_str() {
                     found.push(reference.to_owned());
                 }

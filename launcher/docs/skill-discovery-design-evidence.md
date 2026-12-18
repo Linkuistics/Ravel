@@ -2349,6 +2349,105 @@ settings or traffic outside the recorded threads. The app-servers
 exited on their own. The temporary home, delivery and project were
 gone after cleanup. Raw evidence stays outside the repository.
 
+## Direct Codex delegate history
+
+On 18 December 2026 the [delegate trial](specs/skill-discovery.md#lua-harness-trials)
+reproduced a loss of context in Codex 0.172.0 on macOS. The real
+app-server used a loopback responder with `gpt-6.2-sol` and medium
+effort in the requests. The responder supplied the actions and token
+counts. No account or external model service took part.
+
+The sender trace matched all 43 ordinary requests at the responder.
+The parent sent 15 and each child sent 14. Two further requests at
+the responder carried the histories to summarise. The native hooks,
+the events delivered to the applied skill and the outgoing histories
+showed the following.
+
+| Check | Observation |
+| --- | --- |
+| Parent | The preview matched the launch. Three inputs produced three prompt events. Assignments produced none. Neither child marker entered the parent. |
+| First child request | The default child had the full selection. The auditor had its own developer instructions. Each also received the instruction to read the record, its absolute path and its own fresh start marker together. |
+| Retention | Each child kept that text once through the five commands, the next assignment and the summary request. Neither received the other child's marker. The native stop events matched six replies, three per child, by thread, turn and answer. |
+| Files | Before and after each summary, the scripted commands read the record, available skill and resource outside the project. The unreadable neighbour and attempted write failed. Only the applied observer ran. |
+| Replacement | Both children dropped the earlier marker. Neither received fresh start context. The default child kept the selected instructions. The auditor kept its role but lost the delegate instruction and record path. |
+
+The app-server [rejects direct input to a v2 child](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/app-server/src/request_processors/thread_input.rs#L8-L34).
+It refused a direct request to compact the child in a separate probe.
+Automatic compaction [queues a start event](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/session/mod.rs#L5143-L5147).
+The [hook dispatcher](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/hook_runtime.rs#L133-L159)
+dispatches a child start only on startup or fork. On compaction it
+returns before invoking the hooks. Ravel therefore has no callback
+there to supply the new context.
+
+The responder knew the paths independently of the request. The local
+reads establish access only. The following subscription check exercises
+model behaviour and remote summaries.
+
+### Child histories on ChatGPT
+
+On 18 December 2026 the owner approved one launch of Codex 0.172.0
+on the ChatGPT subscription with private tracing. The sandbox linked
+only the sign-in store. No API key or retry was used. Preview matched
+launch. The app-server reported read-only access and no approvals.
+The trial identified three threads and matched all 13 events from
+the native probes to the applied observer. The available skill's
+handler never ran. There were three parent inputs, two child starts,
+six child replies and two parent starts. No assignment produced a
+human input event.
+
+| Sender | Ordinary requests | Before and after automatic compaction |
+| --- | ---: | --- |
+| Parent | 15 | The first six requests retained the startup and prompt results due at each step. The next nine carried fresh context and no retired result. No child start marker entered the parent. |
+| Default child | 15 | Its own marker and delegate instructions occurred once in each of the first seven requests and in its summary input. The next eight retained the selection and lost the marker. No fresh start arrived. |
+| Auditor | 14 | Its first seven requests and summary input also held its own marker and delegate instructions once. The next seven kept the role but lost the marker, delegate instructions and explicit record path. No fresh start arrived. |
+
+Both children started with fresh histories. Each child's first assignment
+produced five operations. Ravel's record, the available skill and its
+resource returned the expected bytes. The file beside the record
+directory denied the read and the record directory denied creation.
+Each child repeated all five outcomes on the third assignment. Each
+reported the resource word both times. Neither received the other's
+marker. The native end events matched the three final answers from
+each child by thread, turn and text.
+
+The parent also compacted during the second assignment. The
+[body limit](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/session/context_window.rs#L60-L83)
+applied to every thread. Parent input grew from 15,806 to 25,788
+tokens, exceeding the 9,000-token allowance above the initial prefix.
+Only the children read the filler. Each summary completed and its
+encrypted result matched the item in the next request of that thread.
+The parent received a fresh start. The children reproduced the
+[dispatcher limitation](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/hook_runtime.rs#L133-L159)
+seen locally.
+
+The first grade flagged 13 of 38 checks. The grader assumed that only
+children could compact, that the default role always had an explicit
+name and that the filler was the only command on the second turn.
+The revised checks match the parent's own summary and marker replacement,
+compare role omission with the spawn and native event, and distinguish
+the filler from later reads. Regrading the same evidence left seven
+unmet checks out of 45.
+
+- Both children lacked fresh start context. The auditor also lacked
+  the selection after compaction. Successful reads leave these three
+  delivery failures open.
+- The six encrypted assignment payloads matched the parent's calls to
+  the correct recipients in order. Neither child's plaintext assignment
+  was observable. The two checks for the exact unassisted task remain
+  unproved.
+- The parent and default child each reread the correct record through
+  `RAVEL_SKILL_DELIVERY` after compaction. This followed Ravel's recovery
+  instruction and violated two restrictions on extra commands in the
+  trial. The auditor made no such read on that turn.
+
+All 44 ordinary requests named OpenAI, `gpt-6.3-astra` and medium effort
+and had usage records. The three summary requests named the same model
+and provider and showed no effort. The account reported Pro and 15
+percent of the primary allowance used. The figures do not establish
+per-request billing or settings inside the service. The app-server
+exited without intervention. The sandbox, project and original record
+were gone after cleanup. The report and raw traces stay private.
+
 ## Direct Codex decision trial
 
 On 17 December 2026 two [evaluated previews](specs/skill-discovery.md#lua-harness-trials)

@@ -195,6 +195,7 @@ def inspect_thread(
     effort: str,
     local: bool,
     seal: str,
+    compact_turn: str | None = None,
 ) -> tuple[dict, list[dict]]:
     calls = sorted(state["inference_calls"].values(), key=lambda c: c["execution"]["started_seq"])
     tools = state["tool_calls"]
@@ -257,6 +258,16 @@ def inspect_thread(
         args = json.loads(raw[tool["raw_invocation_payload_id"]]["payload"]["arguments"])
         code, output = command_result(raw[tool["raw_result_payload_id"]])
         actions[turn].append((args["cmd"], code, output))
+        # A mid-turn compaction takes the filler output into the summary
+        # request instead. The delegate trial checks that request separately.
+        if turn == compact_turn and len(actions[turn]) == 1:
+            receipt &= (
+                args["cmd"] == "cat pressure.txt"
+                and code == 0
+                and args.get("sandbox_permissions", "use_default") == "use_default"
+                and not args.get("additional_permissions")
+            )
+            continue
         cid, parts = tool_result(key, raw[tools[key]["raw_result_payload_id"]])
         if not tool["model_visible_call_id"]:
             receipt &= echoed(parts, code, output, seal)
@@ -370,7 +381,7 @@ def check_launch(
             for s in starts
         )
         and all(t["status"] == "completed" for t in turns)
-        and len(set(t["turnId"] for t in turns)) == len(turns)
+        and len({t["turnId"] for t in turns}) == len(turns)
         and roots == [s["threadId"] for s in steps if s["op"] in (name, "clear")]
         and [t["threadId"] for t in turns]
         == ([original] * 4 + [roots[-1]] * 2 if name == "start" else [roots[0]] * 2)

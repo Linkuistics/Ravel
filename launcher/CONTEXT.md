@@ -45,7 +45,7 @@ routes requests.
 _Avoid_: owner policy, policy (unqualified)
 
 **Settings**: The **Owner**'s values in `settings.json`, such as bounds, the
-harnesses and environment grants. The **Configuration script** cannot change
+harnesses, trusted project roots and environment grants. The **Configuration script** cannot change
 them.
 _Avoid_: owner settings
 
@@ -185,7 +185,7 @@ _Avoid_: confinement, for anything that Ravel 2.0.0 does
 **Skill source**: A local directory of skill guidance. The
 **Owner** names it in the **Settings**, or a package exposes it in the
 **Default skill directory**. Each **Skill namespace** of the **Owner skill
-directory** is one too. It holds the guidance with its resources. Ravel reads it
+directory** and each trusted project directory `.ravel/skills` is one too. It holds the guidance with its resources. Ravel reads it
 and never fetches, installs or updates it. A tool outside Ravel puts it in
 place, for example as a checkout of a repository or as a Homebrew keg.
 
@@ -196,7 +196,9 @@ _Avoid_: skill name, for the identifier
 
 **Skill namespace**: The part of a **Skill identifier** before the colon. It
 is the source ID of an installed or configured **Skill source**, or the name of
-a directory in the **Owner skill directory**.
+a directory in the **Owner skill directory**. For a project source it is
+`project-N`, counting skill directories from the working directory upwards
+starting at one.
 _Avoid_: plugin, scope
 
 **Bare name**: The part of a **Skill identifier** after the colon. It is the
@@ -207,7 +209,8 @@ the **Owner** keeps their own skills for a Lua **Configuration script**. Each
 directory in it is one **Skill namespace**.
 
 **Skill selection**: The **Applied skills**, the **Available skills** and the
-bare-name namespaces that a Lua **Configuration script** gives one **Session**.
+bare-name namespaces for one **Session**. Ravel adds inherited project
+skills to those the Lua **Configuration script** selects.
 _Avoid_: selection (unqualified)
 
 **Skill hook**: An action that the metadata of a skill declares for one of

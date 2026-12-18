@@ -24,3 +24,15 @@ turn trial. See the pending child cases in the
 - Exercise offline faults and approved live cases. Reconcile the
   combined evidence against every Lua trial row. Record each limitation
   and keep missing behaviour live under the root conditions.
+
+## Open requirements from codex-delegate-history-k260
+
+Include the [child subscription evidence](../launcher/docs/skill-discovery-design-evidence.md#child-histories-on-chatgpt)
+in the combined verdict. Keep fresh child start context and the
+auditor's post-summary selection open. Codex 0.172.0 skips the
+callback that would deliver them. Require independently observable
+assignment contents to establish unassisted recovery. A repeat must
+allow the mandated record reread after compaction, observe the
+parent as well as both children and obtain new approval for
+subscription use and private tracing. Bring unresolved gaps to the
+owner before any change to the standard or packaging.

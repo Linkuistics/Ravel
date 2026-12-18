@@ -5,7 +5,7 @@ use std::ffi::OsStr;
 use std::fs;
 use std::io::ErrorKind;
 use std::ops::RangeInclusive;
-use std::path::Path;
+use std::path::{Component, Path, PathBuf};
 
 use serde_json::Value;
 
@@ -30,6 +30,8 @@ pub struct Settings {
     pub timeout_ms: Option<u64>,
     pub context_bytes: Option<u64>,
     pub config_env: Vec<String>,
+    /// Physical directory trees in which the owner authorises project Lua and skills.
+    pub trusted_project_roots: Vec<PathBuf>,
     pub harnesses: Harnesses,
     pub budgets: BudgetSettings,
     /// The `skills` object of version 1, when the file holds one and the
@@ -115,6 +117,28 @@ impl Settings {
                 "contextBytes" => {
                     let range = CONTEXT_MIN_BYTES..=CONTEXT_MAX_BYTES;
                     settings.context_bytes = Some(bound(&file, key, value, "bytes", range)?);
+                }
+                "trustedProjectRoots" if version == SkillsVersion::Two => {
+                    let roots = value.as_array().ok_or_else(|| {
+                        invalid(
+                            &file,
+                            "must hold an array of absolute paths in trustedProjectRoots",
+                        )
+                        .location(key)
+                    })?;
+                    for (index, root) in roots.iter().enumerate() {
+                        let Some(path) = root.as_str().map(Path::new).filter(|path| {
+                            path.is_absolute()
+                                && !path.components().any(|part| part == Component::ParentDir)
+                        }) else {
+                            return Err(invalid(
+                                &file,
+                                "must name an absolute project root without '..'",
+                            )
+                            .location(format!("{key}[{index}]")));
+                        };
+                        settings.trusted_project_roots.push(path.to_owned());
+                    }
                 }
                 "configEnv" => {
                     let names = value.as_array().ok_or_else(|| {

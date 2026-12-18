@@ -33,7 +33,7 @@ use crate::languages;
 use crate::limits::Limits;
 use crate::preview::{settle, unavailable};
 use crate::refusal::{EXIT_MALFORMED, EXIT_WORKER, Failure, Refusal, Stage};
-use crate::settings::{Directory, Settings};
+use crate::settings::Directory;
 use crate::signal_state;
 
 /// The command, as a remedy names it.
@@ -106,7 +106,8 @@ fn inspect(
     // an entry of a language that keeps the directory delivery refuses here,
     // with the command of its language, before its settings could refuse as
     // settings_invalid.
-    let entry = authority::resolve(config, &cwd, home.as_deref())?;
+    let discovery = authority::discover(config, &cwd, home.as_deref());
+    let entry = discovery.entry?;
     if !entry.engine.reads_skill_form {
         return Err(Refusal::new(
             "command_language_unsupported",
@@ -123,7 +124,9 @@ fn inspect(
         .source(entry.path.clone())
         .into());
     }
-    let settings = Settings::read_lua(home.as_deref())?;
+    let settings = discovery
+        .lua_settings
+        .expect("a Lua entry selects version-two settings")?;
     // The owner's bounds and grants, with no caller input over them.
     let limits = Limits::read(None, None, &settings)?;
     let grants = Grants::read(&settings.config_env, &[])?;
@@ -155,16 +158,9 @@ fn inspect(
         }
     };
 
-    let config_dir = Path::new(&entry.path)
-        .parent()
-        .expect("a canonical configuration entry has a parent");
     let home = home.map(PathBuf::from).filter(|home| home.is_absolute());
     let catalog = match &home {
-        Some(home) => catalog::list(
-            home,
-            &settings.lua_skills.unwrap_or_default(),
-            &[config_dir],
-        ),
+        Some(home) => catalog::list(home, &settings.lua_skills.unwrap_or_default(), &entry),
         None => Catalog::default(),
     };
     let path = std::env::var_os("PATH");

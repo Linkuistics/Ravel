@@ -104,9 +104,10 @@ because a [harness run](#llm-calls-through-a-harness) makes each LLM call.
 
 The default directory is `$HOME/.config/ravel`, and `HOME` must be absolute.
 `--config PATH` names another entry, relative to the caller's working
-directory. There is no search, no environment override and no fallback.
+directory. It wins over project and personal entries. The environment
+cannot select a replacement script.
 
-Discovery reads only the [language registry](#the-configuration-languages).
+Personal discovery uses the [language registry](#the-configuration-languages).
 Lua has the default entry `config.lua` and the extension `.lua`. Rhai has the
 default entry `config.rhai` and the extension `.rhai`. The retired TypeScript
 format names `policy.ts` and six extensions, which refuse with a remedy.
@@ -123,6 +124,35 @@ format names `policy.ts` and six extensions, which refuse with a remedy.
 | `--config` names a `.ts`, `.mts`, `.cts`, `.js`, `.mjs` or `.cjs` file | `config_format_retired`, exit 3 |
 | `--config` names any other file | `config_unreadable`, exit 3. The remedy asks for a `.lua` or a `.rhai` file |
 
+The table gives the defaults before project discovery. For Lua, the
+optional `trustedProjectRoots` array in the personal settings names physical
+absolute directories without `..`. The default is empty. Walk from the
+physical working directory to the filesystem root, across repository
+boundaries. For each `.ravel` directory, check that its parent equals or
+lies below a listed root before looking inside it.
+
+The first untrusted `.ravel` stops inspection, preview and launch before
+script evaluation, even if the directory is empty, a nearer directory
+is trusted or the caller gave `--config`. The refusal names the path
+and the personal setting that controls trust. An absent `.ravel` has no
+effect.
+
+The nearest `.ravel/config.lua` replaces the complete personal Lua
+script, including its routes, model choices, skill fields, functions and
+version. It can supply the only script when no personal entry exists. The personal language conflict still refuses.
+A personal Rhai entry keeps its own discovery rules.
+
+An explicit `--config` skips project script selection. A Lua launch still
+[discovers project skills](skill-discovery.md#project-skills). Project
+settings files have no authority. Trust includes all descendant checkouts
+and allows them to select commands and run harnesses. Use a root only
+when you trust everyone who can change that tree.
+
+For project discovery, `.ravel` and `skills` must be real directories and
+`config.lua` a regular file. Only absence continues the search. A link,
+an unreadable path or the wrong type refuses as `config_unreadable`.
+A selected script that fails to load refuses the launch.
+
 The owner chose the refusal for both files on 2026-11-26. Ravel checks both
 default files before it reads either, so it never evaluates the wrong script in
 silence. An explicit `--config` names one file, so it never conflicts.
@@ -132,7 +162,7 @@ basename with a registered extension, including `policy.rhai`. The `policy.ts`
 probe only produces a retired-format refusal. It never selects an entry.
 
 The entry must canonicalise to a readable regular UTF-8 file of at most 1 MiB.
-Ravel admits a symlink by its real file. Modules then resolve from the
+For personal and explicit entries Ravel admits a symlink by its real file. Modules then resolve from the
 directory of that real file. Settings stay at `$HOME/.config/ravel/settings.json`,
 also with `--config`.
 
@@ -1010,7 +1040,7 @@ script in its output.
 
 Settings remain at `$HOME/.config/ravel/settings.json`, including with an explicit `--config` entry. A missing settings file selects defaults. Without an absolute `HOME`, an explicit entry uses defaults.
 
-A settings file must be a readable regular JSON object. Its only keys are `timeoutMs`, `contextBytes`, `configEnv`, `harnesses`, `budgets` and `skills`. Unknown keys refuse as `settings_invalid`, exit 2.
+A settings file must be a readable regular JSON object. Both languages accept `timeoutMs`, `contextBytes`, `configEnv`, `harnesses`, `budgets` and `skills`. Lua also accepts `trustedProjectRoots`. Unknown keys refuse as `settings_invalid`, exit 2.
 
 A member name that repeats in any object of the file refuses the same way. The [skill discovery specification](skill-discovery.md#settings) owns the `skills` object.
 
@@ -1230,7 +1260,8 @@ A script function returns synchronously, so it cannot leave a promise unsettled.
 | `home_unset` | `authority` | 3 | Default discovery lacks an absolute `HOME` |
 | `config_missing` | `authority` | 3 | No configuration entry exists. The message names `config.lua` |
 | `config_conflict` | `authority` | 3 | Both `config.lua` and `config.rhai` exist. Ravel opens neither |
-| `config_unreadable` | `authority` | 3 | Entry admission, reading or extension checks failed |
+| `project_untrusted` | `authority` | 3 | A discovered `.ravel` directory lies outside every trusted tree. Review the directory and trust its parent only if its entire tree may run commands |
+| `config_unreadable` | `authority` | 3 | Entry admission, reading, extension or project path checks failed |
 | `context_unreadable` | `context` | 3 | Ravel cannot read the caller's context document |
 | `context_invalid` | `context` | 3 | Caller or loader context failed shape checks |
 | `context_too_large` | `context` | 3 | Caller or delivered context exceeds its byte budget |

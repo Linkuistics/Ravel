@@ -5,10 +5,10 @@ the bare name of the skill, such as `superpowers:brainstorming`. The namespace
 of an installed or configured source is its source ID. In the owner skill
 directory `~/.config/ravel/skills`, each real directory is one namespace.
 
-Two skills never share an identifier, and no rule of precedence chooses between
-equal names. A namespace that two places give is a conflict, and it refuses a
-session that names it. A bare name answers only through the namespaces that
-`bare_names` lists, and two matches refuse. The
+Two skills never share an identifier. A namespace that two places give is a
+conflict, and it refuses a session that names it. For a bare name the nearest
+trusted project skill wins. Otherwise `bare_names` selects the namespaces
+that answer and two matches refuse. The
 [skill discovery specification](../specs/skill-discovery.md#namespaces-and-sources)
 owns the rules.
 
@@ -24,6 +24,15 @@ The owner rejected a precedence rule for repeated names on 2026-11-26:
 
 The owner chose the first directory level as the namespace of the owner's own
 skills, and a list of namespaces for bare names, on 2026-11-26.
+
+On 2026-12-18 the owner made an exception for inherited project skills.
+
+> Yes, a directory would provide shared skills to repos below it. It might also be useful to allow configuration overrides in the same manner - it would be ok if the model selection was entirely overridden by local config. Skill shadowing would be fine in the case of duplicate names.
+
+A project can specialise a shared guide while inheriting the other guides.
+Proximity settles only the bare name. An explicitly selected qualified skill
+keeps its identity and any applied hooks. Project namespace numbers describe
+positions in one launch and can change as directories appear or disappear.
 
 ## The trade-off
 
@@ -42,7 +51,7 @@ installs a clashing source ID therefore stops no other session.
 
 ## Considered options
 
-- **A rule of precedence for repeated names.** The owner rejected it on
+- **A general rule of precedence for repeated names.** The owner rejected it on
   2026-11-26, in the words above.
 - **A table that maps each bare name to an identifier.** The configuration
   mock-ups offered it, and the owner chose the list of namespaces. A table

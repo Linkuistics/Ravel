@@ -781,3 +781,282 @@ fn version_1_settings_refuse_a_lua_launch_and_skills_resolve_refuses_beside_conf
     let resolved = resolve(&sandbox);
     assert_eq!(resolved.code, Some(0), "{}", resolved.stderr);
 }
+
+fn trust_projects(sandbox: &Sandbox) {
+    let mut settings: Value = serde_json::from_str(SETTINGS).unwrap();
+    settings["trustedProjectRoots"] = json!([sandbox.root]);
+    settings["skills"] = json!({"schemaVersion": 2, "defaults": false});
+    sandbox.settings(&settings.to_string());
+}
+
+fn inspect_project(sandbox: &Sandbox) -> Value {
+    let output = run(sandbox
+        .command()
+        .args(["inspect-config", "--json", "--kind", "impl"]));
+    assert_eq!(output.code, Some(0), "{}", output.stderr);
+    serde_json::from_str(&output.stdout).unwrap()
+}
+
+#[test]
+fn project_skills_inherit_individually_and_shadow_only_bare_names() {
+    let sandbox = sandbox();
+    trust_projects(&sandbox);
+    let agent = agent(&sandbox);
+    owner(&sandbox, "team/style.md", "Owner style.");
+    sandbox.personal_lua(&routing(
+        &prompt_route(),
+        "available = { 'team:*' }, bare_names = { 'team' },",
+    ));
+    write(
+        &sandbox.root.join(".ravel/skills/style.md"),
+        "Parent style.",
+    );
+    write(
+        &sandbox.root.join(".ravel/skills/shared.md"),
+        "Shared guidance.",
+    );
+    sandbox.file(".ravel/skills/style/SKILL.md", "Repo style.");
+    sandbox.file(".ravel/skills/style/notes", "Local resource.");
+    let inspection = inspect_project(&sandbox);
+    let expected = json!(["project-1:style", "project-2:shared", "team:style"]);
+    assert_eq!(
+        inspection["kinds"][0]["skills"]["delivers"]["available"], expected,
+        "{inspection}"
+    );
+    assert_eq!(inspection["skills"].as_array().unwrap().len(), 3);
+    assert!(!sandbox.home.join(".cache").exists());
+    let notice = launch(&sandbox, "impl", TASK).report();
+    assert_eq!(notice["skills"]["available"], expected);
+    assert_eq!(notice["skills"]["sources"][0]["place"], "project");
+    let record = agent.record();
+    assert_eq!(
+        record["bareNames"],
+        json!([
+            {"name":"shared","id":"project-2:shared"},
+            {"name":"style","id":"project-1:style"}
+        ])
+    );
+    let dir = record["available"][0]["directory"].as_str().unwrap();
+    assert_eq!(read(&format!("{dir}/notes")), "Local resource.");
+    assert!(!agent.prompt().contains("Parent style."));
+    assert!(agent.prompt().contains("Repo style."));
+}
+
+#[test]
+fn project_configuration_replaces_the_route_and_explicit_config_wins() {
+    let sandbox = sandbox();
+    let personal = sandbox.personal_lua(&routing(&prompt_route(), ""));
+    let agent = agent(&sandbox);
+    let claude = sandbox.recording("claude");
+    let parent = sandbox.root.join(".ravel/config.lua");
+    write(&parent, &config("impl = claude,", ""));
+    sandbox.file(".ravel/skills/local.md", "From the checkout.");
+    sandbox.file(".ravel/settings.json", "invalid");
+    trust_projects(&sandbox);
+    assert_eq!(
+        inspect_project(&sandbox)["configuration"]["entry"],
+        json!(parent)
+    );
+    launch(&sandbox, "impl", TASK).report();
+    assert!(
+        claude
+            .argv()
+            .unwrap()
+            .windows(2)
+            .any(|args| args == ["--model", "m"])
+    );
+    let local = sandbox.file(".ravel/config.lua", &routing(&prompt_route(), ""));
+    assert_eq!(
+        inspect_project(&sandbox)["configuration"]["entry"],
+        json!(local)
+    );
+    launch(&sandbox, "impl", TASK).report();
+    assert!(agent.prompt().contains("From the checkout."));
+    let preview = run(sandbox.command().args([
+        "preview-session",
+        "--json",
+        "--kind",
+        "impl",
+        "--prompt",
+        TASK,
+    ]));
+    assert_eq!(preview.code, Some(0), "{}", preview.stderr);
+    assert!(
+        preview.stdout.contains(local.to_str().unwrap()),
+        "{}",
+        preview.stdout
+    );
+    write(&local, "invalid Lua");
+    assert_ne!(launch(&sandbox, "impl", TASK).code, Some(0));
+    sandbox
+        .start(&[
+            "--json",
+            "--kind",
+            "impl",
+            "--config",
+            personal.to_str().unwrap(),
+        ])
+        .report();
+}
+
+#[test]
+fn project_trust_checks_above_a_trusted_root_and_rejects_linked_metadata() {
+    let sandbox = sandbox();
+    sandbox.settings(&json!({"trustedProjectRoots":[sandbox.cwd]}).to_string());
+    sandbox.personal_lua(&routing(&prompt_route(), ""));
+    let agent = agent(&sandbox);
+    write(&sandbox.root.join(".ravel/config.lua"), "invalid Lua");
+    write(&sandbox.root.join(".ravel/skills/foreign.md"), "Outside.");
+    sandbox.file(".ravel/config.lua", "also invalid");
+    let refusal = launch(&sandbox, "impl", TASK).refusal(3);
+    assert_eq!(refusal["error"]["code"], "project_untrusted");
+    assert_eq!(
+        refusal["error"]["source"],
+        json!(sandbox.root.join(".ravel"))
+    );
+    assert!(!agent.started());
+    fs::rename(sandbox.cwd.join(".ravel"), sandbox.cwd.join("saved")).unwrap();
+    std::os::unix::fs::symlink(sandbox.root.join(".ravel"), sandbox.cwd.join(".ravel")).unwrap();
+    assert_eq!(
+        launch(&sandbox, "impl", TASK).refusal(3)["error"]["code"],
+        "config_unreadable"
+    );
+}
+
+#[test]
+fn project_untrusted_stops_inspection_preview_and_launch_before_evaluation() {
+    let sandbox = sandbox();
+    let agent = agent(&sandbox);
+    let personal = sandbox.personal_lua("invalid Lua");
+    let project = sandbox.cwd.join(".ravel");
+    fs::create_dir(&project).unwrap();
+    for cmd in ["inspect-config", "preview-session", "start-session"] {
+        let mut command = sandbox.command();
+        command.args([cmd, "--json", "--kind", "impl"]);
+        if cmd != "inspect-config" {
+            command.args(["--prompt", TASK]);
+        }
+        for explicit in [false, true] {
+            if explicit {
+                command.arg("--config").arg(&personal);
+            }
+            let refusal = run(&mut command).refusal(3);
+            let error = &refusal["error"];
+            assert_eq!(error["code"], "project_untrusted", "{cmd}: {error}");
+            assert_eq!(error["stage"], "authority");
+            assert_eq!(error["source"], json!(project));
+            assert!(
+                error["message"]
+                    .as_str()
+                    .unwrap()
+                    .contains(project.to_str().unwrap())
+            );
+            assert!(
+                error["remedy"]
+                    .as_str()
+                    .unwrap()
+                    .contains("trustedProjectRoots")
+            );
+        }
+    }
+    assert!(!agent.started());
+    assert!(!sandbox.home.join(".cache").exists());
+}
+
+#[test]
+fn project_untrusted_reports_the_nearest_directory_even_without_a_personal_script() {
+    let sandbox = Sandbox::new();
+    write(&sandbox.root.join(".ravel/skills/team.md"), "Team guide.");
+    sandbox.file(".ravel/config.lua", "invalid Lua");
+    let result = sandbox.start(&["--kind", "impl"]);
+    assert_eq!(result.code, Some(3));
+    assert!(
+        result
+            .stderr
+            .contains(sandbox.cwd.join(".ravel").to_str().unwrap()),
+        "{}",
+        result.stderr
+    );
+    assert!(result.stderr.contains("trustedProjectRoots"));
+    assert!(result.stderr.contains("settings.json"));
+    sandbox.settings(&json!({"trustedProjectRoots":[sandbox.root.join("other")]}).to_string());
+    assert_eq!(
+        launch(&sandbox, "impl", TASK).refusal(3)["error"]["code"],
+        "project_untrusted"
+    );
+}
+
+#[test]
+fn project_config_can_supply_the_only_lua_entry() {
+    let sandbox = sandbox();
+    trust_projects(&sandbox);
+    let agent = agent(&sandbox);
+    let path = sandbox.file(".ravel/config.lua", &routing(&prompt_route(), ""));
+    assert_eq!(
+        inspect_project(&sandbox)["configuration"]["entry"],
+        json!(path)
+    );
+    launch(&sandbox, "impl", TASK).report();
+    assert_eq!(agent.prompt(), TASK);
+}
+
+#[test]
+fn project_hooks_stay_inactive_and_an_invalid_nearer_skill_does_not_fall_back() {
+    let sandbox = sandbox();
+    trust_projects(&sandbox);
+    let agent = agent(&sandbox);
+    sandbox.personal_lua(&routing(&prompt_route(), ""));
+    write(&sandbox.root.join(".ravel/skills/logged.md"), "Fallback.");
+    sandbox.file(".ravel/skills/logged/SKILL.md",
+        "---\ndescription: Log each delegate reply.\nhooks:\n  delegate-reply:\n    run: [bin/log]\n---\nLog.\n");
+    let program = sandbox.file(".ravel/skills/logged/bin/log", "#!/bin/sh\nexit 1\n");
+    fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
+    let launch_notice = launch(&sandbox, "impl", TASK).report();
+    assert_eq!(
+        launch_notice["skills"]["sources"].as_array().unwrap().len(),
+        1
+    );
+    assert_eq!(agent.record()["hooks"], json!([]));
+    assert_eq!(agent.record()["applied"], json!([]));
+    sandbox.file(".ravel/skills/logged.md", "Duplicate.");
+    refused(&launch(&sandbox, "impl", TASK), "skill_invalid");
+}
+
+#[test]
+fn project_links_cannot_import_a_configuration_or_capture_a_sibling_file() {
+    use std::os::unix::fs::symlink;
+    let sandbox = sandbox();
+    trust_projects(&sandbox);
+    sandbox.personal_lua(&routing(&prompt_route(), ""));
+    let project = sandbox.cwd.join(".ravel");
+    fs::create_dir(&project).unwrap();
+    symlink(sandbox.personal_lua_path(), project.join("config.lua")).unwrap();
+    assert_eq!(
+        launch(&sandbox, "impl", TASK).refusal(3)["error"]["code"],
+        "config_unreadable"
+    );
+    fs::remove_file(project.join("config.lua")).unwrap();
+    symlink(&sandbox.home, project.join("skills")).unwrap();
+    assert_eq!(
+        launch(&sandbox, "impl", TASK).refusal(3)["error"]["code"],
+        "config_unreadable"
+    );
+    fs::remove_file(project.join("skills")).unwrap();
+    sandbox.file(".ravel/config.lua", &routing(&prompt_route(), ""));
+    sandbox.file(".ravel/skills/normal.md", "Valid.");
+    symlink("../config.lua", project.join("skills/leak")).unwrap();
+    refused(&launch(&sandbox, "impl", TASK), "skill_resource_invalid");
+}
+
+#[test]
+fn project_trust_requires_absolute_roots() {
+    let sandbox = sandbox();
+    sandbox.personal_lua(&routing(&prompt_route(), ""));
+    for roots in [json!("."), json!(["../work"]), json!(["/work/../"])] {
+        sandbox.settings(&json!({"trustedProjectRoots":roots}).to_string());
+        assert_eq!(
+            launch(&sandbox, "impl", TASK).refusal(2)["error"]["code"],
+            "settings_invalid"
+        );
+    }
+}

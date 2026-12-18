@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use crate::languages::{self, Engine, Status};
 use crate::refusal::{EXIT_REFUSED, Refusal, Stage};
+use crate::settings::{SETTINGS_FILE, Settings};
 
 /// The personal configuration directory, relative to HOME. `XDG_CONFIG_HOME`
 /// is deliberately not consulted: it would be an environment-selected entry.
@@ -51,12 +52,115 @@ pub struct ConfigEntry {
     /// The engine of the entry's language, from the language registry.
     pub engine: Engine,
     pub admitted: Admission,
+    /// Real skill directories within the trusted tree, nearest first.
+    pub project_skills: Vec<PathBuf>,
 }
 
 impl ConfigEntry {
     pub fn display(&self) -> String {
         self.path.clone()
     }
+}
+
+/// Keep entry and settings failures separate. A launch checks settings and
+/// caller inputs first, whereas inspection first reports a wrong language.
+pub struct Discovery {
+    pub entry: Result<ConfigEntry, Refusal>,
+    pub lua_settings: Option<Result<Settings, Refusal>>,
+}
+
+pub fn discover(config: Option<&Path>, cwd: &Path, home: Option<&OsStr>) -> Discovery {
+    let mut discovery = Discovery {
+        entry: resolve(config, cwd, home),
+        lua_settings: None,
+    };
+    let settings = match &discovery.entry {
+        Ok(entry) if entry.engine.reads_skill_form => Settings::read_lua(home),
+        Err(error) if config.is_none() && error.code == "config_missing" => {
+            // A project may supply the only entry. Keep the original settings
+            // check for a directory-based configuration.
+            match Settings::read_lua(home) {
+                Ok(settings) => Ok(settings),
+                Err(_) => return discovery,
+            }
+        }
+        _ => return discovery,
+    };
+    if let Ok(settings) = &settings {
+        discovery.entry = with_projects(
+            discovery.entry,
+            config.is_some(),
+            cwd,
+            &settings.trusted_project_roots,
+        );
+    }
+    discovery.lua_settings = Some(settings);
+    discovery
+}
+
+/// Inspect every ancestor, even above a trusted root. An explicit entry
+/// still receives project skills, so it needs the same trust check.
+fn with_projects(
+    mut found: Result<ConfigEntry, Refusal>,
+    explicit: bool,
+    cwd: &Path,
+    roots: &[PathBuf],
+) -> Result<ConfigEntry, Refusal> {
+    let mut selected = explicit;
+    let mut skills = Vec::new();
+    for ancestor in cwd.ancestors() {
+        let project = ancestor.join(".ravel");
+        if !project_item(&project, fs::Metadata::is_dir)? {
+            continue;
+        }
+        if !roots.iter().any(|root| ancestor.starts_with(root)) {
+            return Err(Refusal::new(
+                "project_untrusted",
+                Stage::Authority,
+                EXIT_REFUSED,
+                format!("untrusted project directory {}", project.display()),
+                format!(
+                    "review the directory first. Add {ancestor:?} to trustedProjectRoots in \
+                     $HOME/{SETTINGS_FILE} only if you trust that entire tree to run commands. \
+                     Otherwise run outside that tree"
+                ),
+            )
+            .source(project.to_string_lossy()));
+        }
+        if !selected {
+            let candidate = project.join(languages::primary().default_entry);
+            if project_item(&candidate, fs::Metadata::is_file)? {
+                found = resolve(Some(&candidate), cwd, None);
+                selected = true;
+            }
+        }
+        let source = project.join("skills");
+        if project_item(&source, fs::Metadata::is_dir)? {
+            skills.push(source);
+        }
+    }
+    let mut entry = found?;
+    entry.project_skills = skills;
+    Ok(entry)
+}
+
+/// Only absence permits fallback. Never follow a project link out of
+/// the tree the owner authorised.
+fn project_item(path: &Path, expected: fn(&fs::Metadata) -> bool) -> Result<bool, Refusal> {
+    let why = match fs::symlink_metadata(path) {
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(false),
+        Err(error) => format!("cannot be inspected: {error}"),
+        Ok(meta) if expected(&meta) && path.to_str().is_some() => return Ok(true),
+        Ok(_) => "has the wrong type, is a link or has a non-UTF-8 name".to_owned(),
+    };
+    Err(Refusal::new(
+        "config_unreadable",
+        Stage::Authority,
+        EXIT_REFUSED,
+        format!("the project path {} {why}", path.display()),
+        "use real directories for .ravel and skills and a regular file for config.lua",
+    )
+    .source(path.to_string_lossy()))
 }
 
 /// Resolve the selected entry and prove it is a readable regular file
@@ -235,6 +339,7 @@ fn admit(
         path,
         engine,
         admitted: Admission { shown, remedy },
+        project_skills: Vec::new(),
     })
 }
 

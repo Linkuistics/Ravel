@@ -90,21 +90,25 @@ pub fn prepare(args: &SelectionArgs) -> Result<Prepared, Failure> {
     // The language of the entry decides the version of `skills`, so the entry
     // comes first. When the entry refuses, the settings and the inputs still
     // refuse before it, in the order of Ravel 2.0.0.
-    let found = std::env::current_dir()
+    let discovery = std::env::current_dir()
         .ok()
-        .map(|cwd| authority::resolve(args.config.as_deref(), &cwd, home.as_deref()));
-    let lua = matches!(&found, Some(Ok(entry)) if entry.engine.reads_skill_form);
-    let settings = if lua {
-        Settings::read_lua(home.as_deref())?
-    } else {
-        Settings::read(home.as_deref())?
+        .map(|cwd| authority::discover(args.config.as_deref(), &cwd, home.as_deref()));
+    let (found, settings) = match discovery {
+        Some(authority::Discovery {
+            entry,
+            lua_settings: Some(settings),
+        }) => (Some(entry), settings?),
+        other => (
+            other.map(|found| found.entry),
+            Settings::read(home.as_deref())?,
+        ),
     };
     let inputs = Inputs::read(args, &settings)?;
     let entry = match found {
         Some(found) => found?,
         None => authority::resolve(args.config.as_deref(), &inputs.cwd, home.as_deref())?,
     };
-    if lua {
+    if entry.engine.reads_skill_form {
         return Ok(Prepared {
             inputs,
             entry,
@@ -268,13 +272,10 @@ pub(crate) fn evaluate_and_resolve_lua(
         _ => Route::Command,
     };
     let home = std::env::var_os("HOME");
-    let config_dir = Path::new(&entry.path)
-        .parent()
-        .expect("a canonical configuration entry has a parent");
     let delivered = delivery::deliver(
         home.as_deref().map(Path::new),
         &inputs.lua_skills,
-        config_dir,
+        &entry,
         &judged.skills,
         route,
         &original,

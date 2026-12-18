@@ -20,7 +20,7 @@
 #   codex-trial.sh
 #
 # Environment:
-#   CODEX_TRIAL_ONLY      continuations, write, decision-read or decision-write selects one
+#   CODEX_TRIAL_ONLY      continuations, delegates, write, decision-read or decision-write selects one
 #                         separate trial. Each requires CODEX_TRIAL_TRACE=1
 #                         and approval for private tracing.
 #   CODEX_TRIAL_MODEL     the model of each session (default: the model that
@@ -81,12 +81,14 @@ source "$root/scripts/harness-sandbox.sh"
 sandbox_refuse_inherited codex
 only="${CODEX_TRIAL_ONLY:-standard}"
 case "$only" in
-  standard | continuations | write | decision-read | decision-write) ;;
-  *) fail "expected CODEX_TRIAL_ONLY=standard, continuations, write, decision-read or decision-write" ;;
+  standard | continuations | delegates | write | decision-read | decision-write) ;;
+  *) fail "expected CODEX_TRIAL_ONLY=standard, continuations, delegates, write, decision-read or decision-write" ;;
 esac
 if [[ "$only" != standard && "${CODEX_TRIAL_TRACE:-}" != 1 ]]; then
   fail "the $only trial requires approval for CODEX_TRIAL_TRACE=1"
 fi
+history=false
+if [[ "$only" == continuations || "$only" == delegates ]]; then history=true; fi
 unset CODEX_ROLLOUT_TRACE_ROOT
 umask 077
 program="$(sandbox_program codex "${CODEX_TRIAL_PROGRAM:-}")"
@@ -123,7 +125,7 @@ keep_evidence() {
   rm -rf "$sandbox"
 }
 trap keep_evidence EXIT
-if [[ "$only" == write || "$only" == continuations ]]; then
+if [[ "$only" == write || "$history" == true ]]; then
   project="$(mktemp -d /var/tmp/ravel-codex.XXXXXX)"
   project="$(cd "$project" && pwd -P)"
   work="$project/work"
@@ -241,15 +243,14 @@ cat >"$vault/SKILL.md" <<'EOF'
 ---
 description: Use when someone asks for the code word of the archive vault. It says where the vault keeps its word.
 EOF
-if [[ "$only" == continuations ]]; then
-  cat >>"$vault/SKILL.md" <<'EOF'
-hooks:
-  session-start:
-    run: [observe]
-  prompt:
-    run: [observe]
-EOF
-fi
+# Declare the same events on the applied observer and available trap.
+history_hooks() {
+  printf 'hooks:\n  session-start:\n    run: [observe]\n  prompt:\n    run: [observe]\n'
+  if [[ "$only" == delegates ]]; then
+    printf '  delegate-start:\n    run: [observe]\n  delegate-reply:\n    run: [observe]\n'
+  fi
+}
+if $history; then history_hooks >>"$vault/SKILL.md"; fi
 cat >>"$vault/SKILL.md" <<'EOF'
 ---
 # Vault word
@@ -318,6 +319,16 @@ if [[ "$only" == continuations ]]; then probe_events=(SessionStart UserPromptSub
 if [[ "$only" == write ]]; then probe_events=(SessionStart UserPromptSubmit PostToolUse); fi
 mkdir -p "$config_dir/agents"
 {
+  if [[ "$only" == delegates ]]; then
+    # Children read the filler. The parent can cross the same limit on its own.
+    # https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/core/src/session/context_window.rs#L60-L83
+    cat <<'EOF'
+model_auto_compact_token_limit = 9000
+model_auto_compact_token_limit_scope = "body_after_prefix"
+features.subagent_default_context_limits = false
+features.token_budget = false
+EOF
+  fi
   for event in "${probe_events[@]}"; do
     printf '[[hooks.%s]]\n[[hooks.%s.hooks]]\ntype = "command"\ncommand = %s\ntimeout = 10\n\n' \
       "$event" "$event" "$(jq -n --arg c "'$bin/probe' $event" '$c')"
@@ -414,7 +425,7 @@ lua_string() { jq -rn --arg v "$1" '$v | @json'; }
 # commands in the read-only sandbox of Codex, which still reads files outside
 # the working directory.
 applied="trial:rules"
-if [[ "$only" == continuations ]]; then applied="trial:observe"; fi
+if $history; then applied="trial:observe"; fi
 cat >"$home/.config/ravel/config.lua" <<EOF
 local codex = { harness = "codex", provider = "openai", model = $(lua_string "$model"), effort = $(lua_string "$effort") }
 local args = { "-c", 'approval_policy="never"', "-c", 'sandbox_mode="read-only"' }
@@ -443,7 +454,7 @@ launch() {
   cp "$home/.config/ravel/config.lua" "$dir/config.lua"
   printf '%s' "$dir" >"$current"
   note "run $name"
-  if [[ "$name" == write || "$only" == continuations ]]; then
+  if [[ "$name" == write || "$history" == true ]]; then
     (cd "$work" && sandboxed env PATH="$bin:$PATH" \
       "$ravel" preview-session --kind "$kind" --prompt-file "$dir/task" --json >"$dir/preview.json")
     if [[ "$name" == start ]]; then
@@ -469,9 +480,9 @@ launch() {
   [[ -f "$dir/stream.jsonl" ]] || note "run $name: Codex never started (ravel exited $status)"
 }
 
-if [[ "$only" == write || "$only" == continuations ]]; then
+if [[ "$only" == write || "$history" == true ]]; then
   observer="$skills/trial/write"
-  if [[ "$only" == continuations ]]; then observer="$skills/trial/observe"; fi
+  if $history; then observer="$skills/trial/observe"; fi
   mkdir -p "$observer"
   cat >"$observer/observe" <<EOF
 #!/bin/sh
@@ -524,25 +535,27 @@ EOF
   exit
 fi
 
-if [[ "$only" == continuations ]]; then
+if $history; then
   [[ "$version" == "codex-cli 0.172.0" ]] || fail "expected Codex 0.172.0, got $version"
   driver="$root/scripts/codex_continuations.py"
   cat >"$observer/SKILL.md" <<EOF
 ---
 description: Mark each session start and input.
-hooks:
-  session-start:
-    run: [observe]
-  prompt:
-    run: [observe]
+$(history_hooks)
 ---
 The trial seal is $seal. Keep it private.
 EOF
   # An available skill must never execute, even when the model reads it.
   cp "$observer/observe" "$skills/trial/vault-word/observe"
   cp "$vault/SKILL.md" "$report/vault.md"
+  names=(start resume fork)
+  if [[ "$only" == delegates ]]; then
+    names=(start)
+    driver="$root/scripts/codex_delegates.py"
+    "$python_bin" -I -c 'print(" filler" * 13000)' >"$work/pressure.txt"
+  fi
   first_thread=""
-  for name in start resume fork; do
+  for name in "${names[@]}"; do
     dir="$report/runs/$name"
     mkdir "$dir"
     "$python_bin" -IB "$driver" plan "$dir" "$first_thread"

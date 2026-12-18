@@ -148,12 +148,111 @@ def check_continuations(report: Path, received: list[dict]) -> None:
     print("Matched 28 sender requests and checked both summary attempts. The sandbox is gone.")
 
 
+def delegate_output(i: int, run: Path, request: dict, counts: dict[str, int]) -> dict:
+    """Drive a fixed script for each agent, independent of the scheduling of the wait."""
+    from codex_delegates import ACCESS, PRESSURE
+
+    history = request["input"]
+    if history[-1].get("content", [{}])[0].get("text", "").startswith("You are performing"):
+        return continuation_output(9, run) | {"id": f"msg_{i}"}
+    meta = request["client_metadata"]
+    agent = meta["thread_id"]
+    parent = agent == meta["session_id"]
+    index = counts.get(agent, 0)
+    counts[agent] = index + 1
+    done = continuation_output(5, run) | {"id": f"msg_{i}"}
+    ids = {"call_id": f"call_{i}", "id": f"fc_{i}"}
+    if not parent:
+        # Each child reads five files/controls, then the filler, then repeats.
+        slot = [*range(8), *range(6)][index]
+        if slot in (5, 7):
+            return done
+        action = continuation_output(slot, run) | ids
+        if slot == 6:
+            action["input"] = (
+                'text(await tools.exec_command({cmd:"cat pressure.txt",max_output_tokens:16000}))'
+            )
+        return action
+
+    stage, pos = divmod(index, 5)
+    if pos == 4:
+        return done
+    name = "wait_agent"
+    args: dict = {"timeout_ms": 10000}
+    if pos in (0, 2):
+        target = "cedar" if pos == 0 else "maple"
+        if stage == 0:
+            name = "spawn_agent"
+            args = {
+                "task_name": target,
+                "fork_turns": "none",
+                "message": ACCESS,
+                "agent_type": "default" if pos == 0 else "auditor",
+            }
+        else:
+            name = "followup_task"
+            args = {"target": target, "message": PRESSURE if stage == 1 else ACCESS}
+    return {
+        **ids,
+        "type": "function_call",
+        "namespace": "collaboration",
+        "name": name,
+        "arguments": json.dumps(args),
+    }
+
+
+def check_delegates(report: Path, received: list[dict], status: int) -> None:
+    run = report / "runs/start"
+    result = json.loads((report / "report.json").read_bytes())
+    # The local responder can issue literal reads even when the model loses
+    # its instructions. Require the actual failure report from the pinned CLI.
+    assert status == 1 and set(result["failed"]) == {
+        "default.freshStart",
+        "auditor.freshStart",
+        "auditor.selectionAfter",
+    }, result["failed"]
+    (bundle,) = (run / "trace").glob("trace-*")
+    state = json.loads((bundle / "state.json").read_bytes())
+    calls = list(state["inference_calls"].values())
+    raw = payloads(bundle, {c["raw_request_payload_id"] for c in calls})
+    traced = {int(c["response_id"].split("_")[1]): raw[c["raw_request_payload_id"]] for c in calls}
+    starts = {
+        e["object"]["delegateId"]: e["marker"]
+        for e in rows(run / "hooks.jsonl")
+        if e["object"]["event"] == "delegate-start"
+    }
+    assert len(received) == 45 and len(traced) == len(calls) == 43 and len(starts) == 2
+    summaries = []
+    for i, request in enumerate(received):
+        meta = request["client_metadata"]
+        thread = meta["thread_id"]
+        if i in traced:
+            assert traced[i] == request
+        else:
+            assert request["input"][-1]["content"][0]["text"].startswith("You are performing")
+            assert " filler" * 100 in json.dumps(request["input"])
+            summaries.append(thread)
+        # Count markers independently on the actual HTTP input, including summaries.
+        for owner, marker in starts.items():
+            due = thread == owner and meta["x-codex-window-id"] == owner + ":0"
+            assert json.dumps(request["input"]).count(marker) == int(due)
+    assert summaries == list(starts)
+    assert not Path(json.loads((run / "plan.json").read_bytes())["cwd"]).exists()
+    assert not Path((run / "delivery-path").read_text()).exists()
+    assert not list(report.parent.glob("codex-trial.*"))
+    print("Matched 43 requests and both summaries. Reproduced the three child context failures.")
+
+
 def rehearse(root: Path, mode: str = "write") -> None:
     report = root / "report"
     decision = mode.startswith("decision-")
+    delegates = mode == "delegates"
+    counts: dict[str, int] = {}
     continuing = mode == "continuations"
-    run = report if decision else report / ("runs/start" if continuing else "runs/write")
-    count = 30 if continuing else 2 if decision else 10
+    run = (
+        report if decision else report / ("runs/start" if continuing or delegates else "runs/write")
+    )
+    count = 45 if delegates else 30 if continuing else 2 if decision else 10
     received: list[dict] = []
 
     class Responder(BaseHTTPRequestHandler):
@@ -173,11 +272,21 @@ def rehearse(root: Path, mode: str = "write") -> None:
             if continuing and i == 8:
                 self.send_error(400, "Failed summary control")
                 return
-            if continuing:
+            if delegates:
+                result = delegate_output(i, run, received[-1], counts)
+            elif continuing:
                 result = continuation_output(i, run)
             else:
                 result = decision_output(i, mode) if decision else output(i, run)
-            response = {"id": f"resp_{i}"}
+            response: dict = {"id": f"resp_{i}"}
+            if delegates:
+                # Supply synthetic usage to cross the limit only on the filler read.
+                tokens = 22000 if "pressure.txt" in result.get("input", "") else 10000
+                response["usage"] = {
+                    "input_tokens": tokens,
+                    "output_tokens": 5,
+                    "total_tokens": tokens + 5,
+                }
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.end_headers()
@@ -207,9 +316,9 @@ exec codex "$@" -c 'model_provider="local-test"' \\
         program.chmod(0o700)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            subprocess.run(
+            trial = subprocess.run(
                 ["bash", "scripts/codex-trial.sh"],
-                check=True,
+                check=not delegates,
                 timeout=120,
                 env={
                     "PATH": os.environ["PATH"],
@@ -227,6 +336,9 @@ exec codex "$@" -c 'model_provider="local-test"' \\
         finally:
             server.shutdown()
 
+    if delegates:
+        check_delegates(report, received, trial.returncode)
+        return
     if continuing:
         assert len(received) == count
         check_continuations(report, received)
@@ -267,6 +379,8 @@ if __name__ == "__main__":
     modes = ("decision-read", "decision-write") if sys.argv[1:] == ["--decisions"] else ("write",)
     if sys.argv[1:] == ["--continuations"]:
         modes = ("continuations",)
+    if sys.argv[1:] == ["--delegates"]:
+        modes = ("delegates",)
     for mode in modes:
         with tempfile.TemporaryDirectory(prefix="codex-local-test-") as tmp:
             rehearse(Path(tmp).resolve(), mode)

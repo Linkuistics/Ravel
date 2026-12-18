@@ -24,6 +24,11 @@ The running logs of `plan-k1`, `review-method-k29`,
 `antigravity-switch-k165`, `harness-contract-k221` and `pack-shipping-k12`
 record the owner's decisions.
 
+- **Project discovery.** Under Lua, trusted directories share skills with
+  their descendants. An untrusted `.ravel` anywhere on the path stops
+  discovery and Ravel names it. The nearest skill wins a bare name. A
+  nearer configuration can replace model selection. See the owner's direction in
+  `codex-delegate-history-k260`.
 - **Lua configuration.** Ravel embeds a pinned standard Lua as its primary
   configuration language, and it needs no separate Lua installation.
 - **Selection.** A Lua script selects the harness route, the applied skills
@@ -33,9 +38,10 @@ record the owner's decisions.
   exactly and gets no new feature. A build without the Rhai module passes the
   Lua tests.
 - **Skill form.** A skill has one authoring form and one optional metadata
-  form. Every skill identifier has a namespace, and no precedence rule settles
-  equal names. The owner's skills live in `~/.config/ravel/skills`, and
-  installed skills stay as aliases in `share/ravel/skills`.
+  form. Every skill identifier has a namespace. A conflict between
+  qualified identifiers still refuses. The owner's skills live in
+  `~/.config/ravel/skills`, and installed skills stay as aliases in
+  `share/ravel/skills`.
 - **Descriptions.** An available skill takes its description from its
   metadata, or else from its first paragraph. Inspection shows each
   description.
@@ -372,9 +378,8 @@ The child trial records the combined verdict before packaging.
   adapter even when it calls an API service.
   Also the executable plugins for interface features that #4 names. Issue 4
   stays open for those.
-- An override of an installed skill. No requirement for one exists. If one
-  arrives, it is an explicit mechanism, never a precedence rule between equal
-  names.
+- Replacing an installed skill by its qualified identifier. Project skills
+  may shadow it by bare name.
 - PersonalSkills. It keeps its own repository and formula, and the corpus
   review leaves it out.
 - Research into a separate stage of communication: a second session that

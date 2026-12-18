@@ -14,7 +14,7 @@
 //! record through their native channels, and the prompt holds the short
 //! preamble and the caller block (`native.rs`).
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, btree_map};
 use std::path::Path;
 use std::time::Instant;
 
@@ -31,6 +31,7 @@ use super::settings::LuaSkillSettings;
 use super::snapshot::{self, Budget, Generated};
 use super::watch::Watch;
 use super::{Captured, capture_namespace, metadata, publish_record, record_directory, refuse};
+use crate::authority::ConfigEntry;
 use crate::refusal::Refusal;
 
 /// The environment variable that holds the path of the delivery record in
@@ -272,24 +273,22 @@ fn measure(text: &str) -> Value {
 pub fn deliver(
     home: Option<&Path>,
     settings: &LuaSkillSettings,
-    config_dir: &Path,
+    entry: &ConfigEntry,
     requested: &Requested,
     route: Route<'_>,
     original: &str,
 ) -> Result<Option<SkillDelivery>, Refusal> {
-    if requested.names_no_skill() {
+    if requested.names_no_skill() && entry.project_skills.is_empty() {
         return Ok(None);
     }
     let started = Instant::now();
     let watch = catalog::watch(settings);
-    let delivered = watched(
-        home, settings, config_dir, requested, route, original, &watch,
-    )
-    .and_then(|delivered| {
-        watch.enter("the end of the resolution", None);
-        watch.check().map(|()| delivered)
-    })
-    .map_err(|refusal| watch.overrule(refusal))?;
+    let delivered = watched(home, settings, entry, requested, route, original, &watch)
+        .and_then(|delivered| {
+            watch.enter("the end of the resolution", None);
+            watch.check().map(|()| delivered)
+        })
+        .map_err(|refusal| watch.overrule(refusal))?;
     Ok(delivered.map(|mut delivered| {
         delivered.resolution_ms = started.elapsed().as_millis();
         delivered
@@ -321,6 +320,41 @@ impl From<Refusal> for Blocked<'_> {
     }
 }
 
+fn inherit<'c>(
+    catalog: &'c Catalog,
+    requested: &Requested,
+) -> (Requested, BTreeMap<&'c str, &'c str>) {
+    // An inherited directory offers each skill unless a nearer directory
+    // already offered the same bare name. Explicit references stay intact.
+    let mut projects: Vec<_> = catalog
+        .namespaces
+        .iter()
+        .filter_map(|namespace| match namespace.place {
+            catalog::Place::Project(rank) => Some((rank, &namespace.name)),
+            _ => None,
+        })
+        .collect();
+    projects.sort_unstable();
+    let mut effective = requested.clone();
+    let mut inherited = BTreeMap::new();
+    for (_, name) in projects {
+        if !effective.bare_names.contains(name) {
+            effective.bare_names.push(name.clone());
+        }
+        for skill in catalog
+            .skills
+            .iter()
+            .filter(|skill| skill.namespace == *name)
+        {
+            if let btree_map::Entry::Vacant(entry) = inherited.entry(skill.bare.as_str()) {
+                entry.insert(skill.identifier.as_str());
+                effective.available.push(skill.identifier.clone());
+            }
+        }
+    }
+    (effective, inherited)
+}
+
 /// Check `requested` against `catalog`, before any capture: the bounds, the
 /// namespaces that it names, the expansion of its references, the hooks of
 /// the applied skills and the number of sources. A launch runs this check
@@ -334,6 +368,16 @@ pub fn check<'c>(
     requested: &Requested,
     route: Route<'_>,
 ) -> Result<Option<Selection<'c>>, Blocked<'c>> {
+    if requested.names_no_skill()
+        && !catalog
+            .namespaces
+            .iter()
+            .any(|ns| matches!(ns.place, catalog::Place::Project(_)))
+    {
+        return Ok(None);
+    }
+    let (effective, inherited) = inherit(catalog, requested);
+    let requested = &effective;
     bounds::count(
         BARE_NAME_NAMESPACES,
         BARE_NAMES_LIMIT,
@@ -345,7 +389,7 @@ pub fn check<'c>(
         LISTED_NAMESPACES,
         NAMESPACES_LIMIT,
         catalog.namespaces.len(),
-        "the namespaces of the three places",
+        "the namespaces of the skill sources",
     )?;
     for name in requested
         .applied
@@ -356,7 +400,7 @@ pub fn check<'c>(
     {
         namespace_of(catalog, name)?;
     }
-    let selection = select(catalog, requested)?;
+    let selection = select(catalog, requested, &inherited)?;
     if selection.applied.is_empty() && selection.available.is_empty() {
         return Ok(None);
     }
@@ -381,7 +425,7 @@ pub fn check<'c>(
 fn watched(
     home: Option<&Path>,
     settings: &LuaSkillSettings,
-    config_dir: &Path,
+    entry: &ConfigEntry,
     requested: &Requested,
     route: Route<'_>,
     original: &str,
@@ -390,7 +434,7 @@ fn watched(
     let home = home.filter(|home| home.is_absolute());
     watch.enter("the listing of the namespaces", None);
     let mut catalog = match home {
-        Some(home) => catalog::list_watched(home, settings, &[config_dir], watch),
+        Some(home) => catalog::list_watched(home, settings, entry, watch),
         None => Catalog::default(),
     };
     watch.check()?;
@@ -662,7 +706,11 @@ fn namespace_of<'c>(catalog: &'c Catalog, name: &str) -> Result<(), Blocked<'c>>
 /// Expand the references of `requested` and check the selected skills
 /// (docs/specs/skill-discovery.md, "Order and overlap" and "Checks before the
 /// launch").
-fn select<'c>(catalog: &'c Catalog, requested: &Requested) -> Result<Selection<'c>, Refusal> {
+fn select<'c>(
+    catalog: &'c Catalog,
+    requested: &Requested,
+    inherited: &BTreeMap<&str, &str>,
+) -> Result<Selection<'c>, Refusal> {
     let expand = |field: &str| -> Result<Vec<&'c Skill>, Refusal> {
         let references = match field {
             "applied" => &requested.applied,
@@ -752,11 +800,15 @@ fn select<'c>(catalog: &'c Catalog, requested: &Requested) -> Result<Selection<'
     )
     .map_err(|refusal| refusal.location("available"))?;
 
-    // Each delivered skill of a bare-name namespace answers its bare name,
-    // and no namespace wins a shared one.
+    // A project shadows only the bare name. Its qualified alternatives
+    // remain available when the configuration selected them.
     let mut bare_names: BTreeMap<&str, &Skill> = BTreeMap::new();
     for skill in applied.iter().chain(&available) {
-        if !requested.bare_names.contains(&skill.namespace) {
+        if !requested.bare_names.contains(&skill.namespace)
+            || inherited
+                .get(skill.bare.as_str())
+                .is_some_and(|winner| *winner != skill.identifier)
+        {
             continue;
         }
         if let Some(first) = bare_names.insert(&skill.bare, skill) {

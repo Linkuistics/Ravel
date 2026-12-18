@@ -1,9 +1,9 @@
 # The configuration script selects skills
 
 Under a Lua configuration, the configuration script selects the applied and
-the available skills of each kind. Ravel evaluates the script first. Then it
-captures only the sources that the skill selection names, checks the skill
-selection and builds the delivery. The worker reads no skill, and it receives
+the available skills of each kind. Ravel evaluates the script first. It then
+adds the nearest definition of each inherited project skill as available,
+checks the selection and captures only its sources to build the delivery. The worker reads no skill, and it receives
 only the original prompt. The
 [skill discovery specification](../specs/skill-discovery.md#the-order-of-a-lua-launch)
 owns the order, the fields and the checks.
@@ -14,6 +14,28 @@ prepared prompt carries directory locations and mandatory file reads, and the
 agent finds the skills. Rhai gets no new feature, as
 [the configuration script uses Lua](the-configuration-script-uses-lua.md)
 records.
+
+## Project authority
+
+The owner can trust a directory tree in personal settings. Repositories in
+that tree can share a configuration and skills through their ancestors.
+A configuration can choose a program to execute. Automatically loading
+every checkout would give that power to anyone who could write a checkout.
+Trust therefore defaults to an empty list. Adding a root grants that power
+to every descendant, including future checkouts.
+
+Silently skipping a project directory could select a different model
+or omit guidance the caller expects. The owner chose to stop and notify
+on discovery of an untrusted `.ravel`. The search therefore continues
+above a trusted root. A launch reports the first untrusted directory
+before it evaluates a script. An explicit script still inherits project
+skills, so the same rule applies.
+
+The nearest complete script replaces the personal choice. Merging scripts
+would leave ambiguous which functions and route defaults govern a kind.
+In contrast, skills have individual identities, so they inherit
+[by bare name](every-skill-identifier-has-a-namespace.md). Merely adding a
+skill to the tree activates no hook. The script still decides what to apply.
 
 ## Why the skill selection comes first under Lua
 
