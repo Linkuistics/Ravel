@@ -96,3 +96,11 @@ copy-edit. Each later stage reads the entire book.
   OpenCode program twice. Show where the recovery rule, database
   guide and hook go. Only Mini gets the private plugin. The earlier
   decision reads the task and menu without skills.
+- Art — In chapters 5 and 6, update the Rhai label in
+  `selection-cancellation.typ` for the Lua call with the fake
+  `cancel-selection` program. In `source-components.typ` show both
+  workers as alternatives and the different times of skill capture.
+  In `installed-files.typ` include both engines, both sets of examples,
+  the Grove commands and policy, bundled skill sources, links and notices
+  from the installed layout in chapter 6. The shared result-path and
+  routing figures need the same changes noted above for chapters 1 and 2.
