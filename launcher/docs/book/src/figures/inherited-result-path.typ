@@ -5,7 +5,7 @@
 #let ents = (
   ent("caller", "external", [caller], [«process»], cx: 350, top: 0, w: 270, desc: [RAVEL_EXIT_FILE: none]),
   ent("outer", "ravel", [outer start-session], [«process»], cx: 350, top: 180, w: 270, desc: [RAVEL_EXIT_FILE: none]),
-  ent("worker", "ravel", [Rhai worker], [«process»], cx: 30, top: 400, w: 240, desc: [RAVEL_EXIT_FILE: none]),
+  ent("worker", "ravel", [configuration worker], [«process»], cx: 30, top: 400, w: 240, desc: [RAVEL_EXIT_FILE: none]),
   ent("harness", "external", [outer harness], [«process»], cx: 350, top: 400, w: 270, desc: [RAVEL_EXIT_FILE: outer path]),
   ent("shell", "external", [child shell], [«process»], cx: 350, top: 620, w: 270, desc: [RAVEL_EXIT_FILE: outer path]),
   ent("end", "external", [end-session], [«process»], cx: 100, top: 850, w: 240, desc: [RAVEL_EXIT_FILE: outer path. Writes result there]),

@@ -1,6 +1,6 @@
 {
   "w": 883.1796875,
-  "h": 3427.636718750001,
+  "h": 3641.940625000001,
   "elements": [
     {
       "id": "title",
@@ -27,7 +27,7 @@
         ],
         [
           41.99609375,
-          3335.989843750001
+          3531.957031250001
         ]
       ],
       "dashed": true,
@@ -44,7 +44,7 @@
         ],
         [
           155.83203125,
-          3335.989843750001
+          3531.957031250001
         ]
       ],
       "dashed": true,
@@ -61,7 +61,7 @@
         ],
         [
           293.140625,
-          1101.696875
+          1138.3703125000002
         ]
       ],
       "dashed": true,
@@ -91,11 +91,11 @@
       "pts": [
         [
           545.765625,
-          1677.9734375000005
+          1873.9406250000004
         ],
         [
           545.765625,
-          2579.8781250000006
+          2775.8453125000005
         ]
       ],
       "dashed": true,
@@ -108,11 +108,11 @@
       "pts": [
         [
           705.578125,
-          2009.7703125000007
+          2205.7375000000006
         ],
         [
           705.578125,
-          3335.989843750001
+          3531.957031250001
         ]
       ],
       "dashed": true,
@@ -125,11 +125,11 @@
       "pts": [
         [
           830.78515625,
-          1479.7867187500003
+          1657.4171875000002
         ],
         [
           830.78515625,
-          3077.049218750001
+          3273.0164062500007
         ]
       ],
       "dashed": true,
@@ -353,7 +353,7 @@
       "shape": "text",
       "role": "ravel",
       "face": "name",
-      "text": "Rhai\nworker",
+      "text": "Lua\nworker",
       "x": 293.140625,
       "y": 370.54609374999995,
       "anchor": "center",
@@ -423,7 +423,7 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Check worker identity. Reader thread reads config.rhai",
+      "text": "Check worker identity. Reader thread reads config.lua",
       "x": 183.83203125,
       "y": 508.40429687499994,
       "anchor": "west",
@@ -493,7 +493,7 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Evaluate configuration script",
+      "text": "demo calls ravel.run_harness",
       "x": 321.140625,
       "y": 651.361328125,
       "anchor": "west",
@@ -690,11 +690,11 @@
       "pts": [
         [
           293.140625,
-          940.43984375
+          958.7765625000001
         ],
         [
           155.83203125,
-          940.43984375
+          958.7765625000001
         ]
       ],
       "dashed": true,
@@ -705,14 +705,14 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "selection",
+      "text": "selection frame: route",
       "x": 224.486328125,
-      "y": 936.43984375,
+      "y": 954.7765625000001,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
-      "w": 64.9248046875,
-      "h": 10.63671875
+      "w": 125.30859375,
+      "h": 28.9734375
     },
     {
       "id": "msg-13",
@@ -721,19 +721,19 @@
       "pts": [
         [
           155.83203125,
-          969.0949218750001
+          987.4316406250001
         ],
         [
           177.83203125,
-          969.0949218750001
+          987.4316406250001
         ],
         [
           177.83203125,
-          987.0949218750001
+          1005.4316406250001
         ],
         [
           155.83203125,
-          987.0949218750001
+          1005.4316406250001
         ]
       ],
       "dashed": false,
@@ -744,9 +744,9 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "reply_judge: check selection",
+      "text": "reply_judge: check route",
       "x": 183.83203125,
-      "y": 978.0949218750001,
+      "y": 996.4316406250001,
       "anchor": "west",
       "align": "left",
       "wrapped": true,
@@ -760,19 +760,19 @@
       "pts": [
         [
           293.140625,
-          1021.23671875
+          1048.741796875
         ],
         [
           315.140625,
-          1021.23671875
+          1048.741796875
         ],
         [
           315.140625,
-          1039.23671875
+          1066.741796875
         ],
         [
           293.140625,
-          1039.23671875
+          1066.741796875
         ]
       ],
       "dashed": false,
@@ -783,14 +783,14 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Exit after selection",
+      "text": "Exit after its last frame",
       "x": 321.140625,
-      "y": 1030.23671875,
+      "y": 1057.741796875,
       "anchor": "west",
       "align": "left",
       "wrapped": true,
       "w": 67.0,
-      "h": 28.9734375
+      "h": 47.31015625
     },
     {
       "id": "msg-15",
@@ -799,19 +799,19 @@
       "pts": [
         [
           155.83203125,
-          1064.21015625
+          1100.88359375
         ],
         [
           177.83203125,
-          1064.21015625
+          1100.88359375
         ],
         [
           177.83203125,
-          1082.21015625
+          1118.88359375
         ],
         [
           155.83203125,
-          1082.21015625
+          1118.88359375
         ]
       ],
       "dashed": false,
@@ -824,7 +824,7 @@
       "face": "body",
       "text": "Reap worker",
       "x": 183.83203125,
-      "y": 1073.21015625,
+      "y": 1109.88359375,
       "anchor": "west",
       "align": "left",
       "wrapped": true,
@@ -838,11 +838,11 @@
       "pts": [
         [
           285.140625,
-          1093.696875
+          1130.3703125000002
         ],
         [
           301.140625,
-          1109.696875
+          1146.3703125000002
         ]
       ],
       "dashed": false,
@@ -855,11 +855,11 @@
       "pts": [
         [
           285.140625,
-          1109.696875
+          1146.3703125000002
         ],
         [
           301.140625,
-          1093.696875
+          1130.3703125000002
         ]
       ],
       "dashed": false,
@@ -872,19 +872,19 @@
       "pts": [
         [
           155.83203125,
-          1184.1937500000001
+          1193.3621093750003
         ],
         [
           177.83203125,
-          1184.1937500000001
+          1193.3621093750003
         ],
         [
           177.83203125,
-          1202.1937500000001
+          1211.3621093750003
         ],
         [
           155.83203125,
-          1202.1937500000001
+          1211.3621093750003
         ]
       ],
       "dashed": false,
@@ -895,71 +895,14 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Collect diagnostics\nRemove worker directory\nResolve fake-agent",
+      "text": "Collect diagnostics\nRemove worker directory",
       "x": 183.83203125,
-      "y": 1193.1937500000001,
+      "y": 1202.3621093750003,
       "anchor": "west",
       "align": "left",
       "wrapped": true,
       "w": 67.0,
-      "h": 138.99375
-    },
-    {
-      "id": "div-56-rule-a",
-      "shape": "line",
-      "role": "rule",
-      "pts": [
-        [
-          0.0,
-          1288.6906250000002
-        ],
-        [
-          883.1796875,
-          1288.6906250000002
-        ]
-      ],
-      "dashed": false,
-      "arrow": false
-    },
-    {
-      "id": "div-56-rule-b",
-      "shape": "line",
-      "role": "rule",
-      "pts": [
-        [
-          0.0,
-          1292.6906250000002
-        ],
-        [
-          883.1796875,
-          1292.6906250000002
-        ]
-      ],
-      "dashed": false,
-      "arrow": false
-    },
-    {
-      "id": "div-56",
-      "shape": "box",
-      "role": "divider",
-      "x0": 373.7236328125,
-      "y0": 1282.3722656250002,
-      "x1": 509.4560546875,
-      "y1": 1299.0089843750002
-    },
-    {
-      "id": "div-56-label",
-      "shape": "text",
-      "role": "label",
-      "face": "body",
-      "text": "Managed launch",
-      "x": 441.58984375,
-      "y": 1290.6906250000002,
-      "anchor": "center",
-      "align": "center",
-      "wrapped": false,
-      "w": 115.732421875,
-      "h": 10.63671875
+      "h": 83.98359375
     },
     {
       "id": "msg-17",
@@ -968,19 +911,19 @@
       "pts": [
         [
           155.83203125,
-          1347.6824218750003
+          1291.3457031250002
         ],
         [
           177.83203125,
-          1347.6824218750003
+          1291.3457031250002
         ],
         [
           177.83203125,
-          1365.6824218750003
+          1309.3457031250002
         ],
         [
           155.83203125,
-          1365.6824218750003
+          1309.3457031250002
         ]
       ],
       "dashed": false,
@@ -991,9 +934,9 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Reserve stdout\nRedirect stdout to stderr",
+      "text": "selection::judge again\ndeliver: no skill here",
       "x": 183.83203125,
-      "y": 1356.6824218750003,
+      "y": 1300.3457031250002,
       "anchor": "west",
       "align": "left",
       "wrapped": true,
@@ -1007,11 +950,19 @@
       "pts": [
         [
           155.83203125,
-          1444.2304687500002
+          1389.3292968750002
         ],
         [
-          784.390625,
-          1444.2304687500002
+          177.83203125,
+          1389.3292968750002
+        ],
+        [
+          177.83203125,
+          1407.3292968750002
+        ],
+        [
+          155.83203125,
+          1407.3292968750002
         ]
       ],
       "dashed": false,
@@ -1022,9 +973,136 @@
       "shape": "text",
       "role": "label",
       "face": "body",
+      "text": "Check the latch\nResolve fake-agent",
+      "x": 183.83203125,
+      "y": 1398.3292968750002,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 67.0,
+      "h": 83.98359375
+    },
+    {
+      "id": "div-60-rule-a",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          1466.32109375
+        ],
+        [
+          883.1796875,
+          1466.32109375
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-60-rule-b",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          1470.32109375
+        ],
+        [
+          883.1796875,
+          1470.32109375
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-60",
+      "shape": "box",
+      "role": "divider",
+      "x0": 373.7236328125,
+      "y0": 1460.002734375,
+      "x1": 509.4560546875,
+      "y1": 1476.639453125
+    },
+    {
+      "id": "div-60-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Managed launch",
+      "x": 441.58984375,
+      "y": 1468.32109375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 115.732421875,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-19",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          155.83203125,
+          1525.3128906250001
+        ],
+        [
+          177.83203125,
+          1525.3128906250001
+        ],
+        [
+          177.83203125,
+          1543.3128906250001
+        ],
+        [
+          155.83203125,
+          1543.3128906250001
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-19-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Reserve stdout\nRedirect stdout to stderr",
+      "x": 183.83203125,
+      "y": 1534.3128906250001,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 67.0,
+      "h": 83.98359375
+    },
+    {
+      "id": "msg-20",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          155.83203125,
+          1621.8609375
+        ],
+        [
+          784.390625,
+          1621.8609375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-20-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
       "text": "Allocate channel directory",
       "x": 470.111328125,
-      "y": 1440.2304687500002,
+      "y": 1617.8609375,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
@@ -1036,9 +1114,9 @@
       "shape": "cylinder",
       "role": "temporary",
       "x0": 784.390625,
-      "y0": 1408.6742187500001,
+      "y0": 1586.3046875,
       "x1": 877.1796875,
-      "y1": 1479.7867187500003,
+      "y1": 1657.4171875000002,
       "cap": 9
     },
     {
@@ -1048,167 +1126,12 @@
       "face": "name",
       "text": "result\nchannel",
       "x": 830.78515625,
-      "y": 1451.2304687500002,
+      "y": 1628.8609375,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
       "w": 70.7890625,
       "h": 33.112500000000004
-    },
-    {
-      "id": "msg-19",
-      "shape": "line",
-      "role": "relation",
-      "pts": [
-        [
-          155.83203125,
-          1541.1152343750002
-        ],
-        [
-          177.83203125,
-          1541.1152343750002
-        ],
-        [
-          177.83203125,
-          1559.1152343750002
-        ],
-        [
-          155.83203125,
-          1559.1152343750002
-        ]
-      ],
-      "dashed": false,
-      "arrow": true
-    },
-    {
-      "id": "msg-19-label",
-      "shape": "text",
-      "role": "label",
-      "face": "body",
-      "text": "Write routing notice\ntry_block_and_check\nPrepare argv and environment",
-      "x": 183.83203125,
-      "y": 1550.1152343750002,
-      "anchor": "west",
-      "align": "left",
-      "wrapped": true,
-      "w": 67.0,
-      "h": 120.65703125
-    },
-    {
-      "id": "msg-20",
-      "shape": "line",
-      "role": "relation",
-      "pts": [
-        [
-          155.83203125,
-          1655.4171875000004
-        ],
-        [
-          493.05859375,
-          1655.4171875000004
-        ]
-      ],
-      "dashed": false,
-      "arrow": true
-    },
-    {
-      "id": "msg-20-label",
-      "shape": "text",
-      "role": "label",
-      "face": "body",
-      "text": "Runner: spawn in own group\nSet new RAVEL_EXIT_FILE",
-      "x": 324.4453125,
-      "y": 1651.4171875000004,
-      "anchor": "south",
-      "align": "center",
-      "wrapped": true,
-      "w": 201.7529296875,
-      "h": 28.9734375
-    },
-    {
-      "id": "head-managed",
-      "shape": "box",
-      "role": "external",
-      "x0": 493.05859375,
-      "y0": 1632.8609375000003,
-      "x1": 598.47265625,
-      "y1": 1677.9734375000005
-    },
-    {
-      "id": "head-managed-label",
-      "shape": "text",
-      "role": "external",
-      "face": "name",
-      "text": "managed\nprocess",
-      "x": 545.765625,
-      "y": 1655.4171875000004,
-      "anchor": "center",
-      "align": "center",
-      "wrapped": false,
-      "w": 83.4140625,
-      "h": 33.112500000000004
-    },
-    {
-      "id": "note-72",
-      "shape": "polygon",
-      "role": "note",
-      "pts": [
-        [
-          91.9921875,
-          1685.9734375000005
-        ],
-        [
-          588.47265625,
-          1685.9734375000005
-        ],
-        [
-          598.47265625,
-          1695.9734375000005
-        ],
-        [
-          598.47265625,
-          1710.6101562500005
-        ],
-        [
-          91.9921875,
-          1710.6101562500005
-        ]
-      ]
-    },
-    {
-      "id": "note-72-fold",
-      "shape": "line",
-      "role": "fold",
-      "pts": [
-        [
-          588.47265625,
-          1685.9734375000005
-        ],
-        [
-          588.47265625,
-          1695.9734375000005
-        ],
-        [
-          598.47265625,
-          1695.9734375000005
-        ]
-      ],
-      "dashed": false,
-      "arrow": false
-    },
-    {
-      "id": "note-72-label",
-      "shape": "text",
-      "role": "label",
-      "face": "body",
-      "text": "Before exec: child takes terminal if Ravel owns foreground.",
-      "x": 345.232421875,
-      "y": 1698.2917968750005,
-      "anchor": "center",
-      "align": "center",
-      "wrapped": true,
-      "w": 486.48046875,
-      "h": 10.63671875
     },
     {
       "id": "msg-21",
@@ -1217,19 +1140,19 @@
       "pts": [
         [
           155.83203125,
-          1777.9386718750004
+          1718.745703125
         ],
         [
           177.83203125,
-          1777.9386718750004
+          1718.745703125
         ],
         [
           177.83203125,
-          1795.9386718750004
+          1736.745703125
         ],
         [
           155.83203125,
-          1795.9386718750004
+          1736.745703125
         ]
       ],
       "dashed": false,
@@ -1240,9 +1163,9 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Started: start check\nrestores mask\nThen watch",
+      "text": "Write routing notice\ntry_block_and_check\nPrepare argv and environment",
       "x": 183.83203125,
-      "y": 1786.9386718750004,
+      "y": 1727.745703125,
       "anchor": "west",
       "align": "left",
       "wrapped": true,
@@ -1250,136 +1173,17 @@
       "h": 120.65703125
     },
     {
-      "id": "note-77",
-      "shape": "polygon",
-      "role": "note",
-      "pts": [
-        [
-          91.9921875,
-          1859.2671875000005
-        ],
-        [
-          588.47265625,
-          1859.2671875000005
-        ],
-        [
-          598.47265625,
-          1869.2671875000005
-        ],
-        [
-          598.47265625,
-          1883.9039062500005
-        ],
-        [
-          91.9921875,
-          1883.9039062500005
-        ]
-      ]
-    },
-    {
-      "id": "note-77-fold",
-      "shape": "line",
-      "role": "fold",
-      "pts": [
-        [
-          588.47265625,
-          1859.2671875000005
-        ],
-        [
-          588.47265625,
-          1869.2671875000005
-        ],
-        [
-          598.47265625,
-          1869.2671875000005
-        ]
-      ],
-      "dashed": false,
-      "arrow": false
-    },
-    {
-      "id": "note-77-label",
-      "shape": "text",
-      "role": "label",
-      "face": "body",
-      "text": "Inside watch: parent lends terminal if Ravel owns foreground.",
-      "x": 345.232421875,
-      "y": 1871.5855468750005,
-      "anchor": "center",
-      "align": "center",
-      "wrapped": true,
-      "w": 486.48046875,
-      "h": 10.63671875
-    },
-    {
-      "id": "div-80-rule-a",
-      "shape": "line",
-      "role": "rule",
-      "pts": [
-        [
-          0.0,
-          1911.9039062500005
-        ],
-        [
-          883.1796875,
-          1911.9039062500005
-        ]
-      ],
-      "dashed": false,
-      "arrow": false
-    },
-    {
-      "id": "div-80-rule-b",
-      "shape": "line",
-      "role": "rule",
-      "pts": [
-        [
-          0.0,
-          1915.9039062500005
-        ],
-        [
-          883.1796875,
-          1915.9039062500005
-        ]
-      ],
-      "dashed": false,
-      "arrow": false
-    },
-    {
-      "id": "div-80",
-      "shape": "box",
-      "role": "divider",
-      "x0": 378.21826171875,
-      "y0": 1905.5855468750005,
-      "x1": 504.96142578125,
-      "y1": 1922.2222656250005
-    },
-    {
-      "id": "div-80-label",
-      "shape": "text",
-      "role": "label",
-      "face": "body",
-      "text": "Send the result",
-      "x": 441.58984375,
-      "y": 1913.9039062500005,
-      "anchor": "center",
-      "align": "center",
-      "wrapped": false,
-      "w": 106.7431640625,
-      "h": 10.63671875
-    },
-    {
       "id": "msg-22",
       "shape": "line",
       "role": "relation",
       "pts": [
         [
-          545.765625,
-          1987.2140625000006
+          155.83203125,
+          1851.3843750000003
         ],
         [
-          640.765625,
-          1987.2140625000006
+          493.05859375,
+          1851.3843750000003
         ]
       ],
       "dashed": false,
@@ -1390,9 +1194,283 @@
       "shape": "text",
       "role": "label",
       "face": "body",
+      "text": "Runner: spawn in own group\nArgs short and the prompt\nSet new RAVEL_EXIT_FILE",
+      "x": 324.4453125,
+      "y": 1847.3843750000003,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 201.7529296875,
+      "h": 47.31015625
+    },
+    {
+      "id": "head-managed",
+      "shape": "box",
+      "role": "external",
+      "x0": 493.05859375,
+      "y0": 1828.8281250000002,
+      "x1": 598.47265625,
+      "y1": 1873.9406250000004
+    },
+    {
+      "id": "head-managed-label",
+      "shape": "text",
+      "role": "external",
+      "face": "name",
+      "text": "managed\nprocess",
+      "x": 545.765625,
+      "y": 1851.3843750000003,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 83.4140625,
+      "h": 33.112500000000004
+    },
+    {
+      "id": "note-76",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          91.9921875,
+          1881.9406250000004
+        ],
+        [
+          588.47265625,
+          1881.9406250000004
+        ],
+        [
+          598.47265625,
+          1891.9406250000004
+        ],
+        [
+          598.47265625,
+          1906.5773437500004
+        ],
+        [
+          91.9921875,
+          1906.5773437500004
+        ]
+      ]
+    },
+    {
+      "id": "note-76-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          588.47265625,
+          1881.9406250000004
+        ],
+        [
+          588.47265625,
+          1891.9406250000004
+        ],
+        [
+          598.47265625,
+          1891.9406250000004
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-76-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Before exec: child takes terminal if Ravel owns foreground.",
+      "x": 345.232421875,
+      "y": 1894.2589843750004,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 486.48046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-23",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          155.83203125,
+          1973.9058593750003
+        ],
+        [
+          177.83203125,
+          1973.9058593750003
+        ],
+        [
+          177.83203125,
+          1991.9058593750003
+        ],
+        [
+          155.83203125,
+          1991.9058593750003
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-23-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Started: start check\nrestores mask\nThen watch",
+      "x": 183.83203125,
+      "y": 1982.9058593750003,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 67.0,
+      "h": 120.65703125
+    },
+    {
+      "id": "note-81",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          91.9921875,
+          2055.2343750000005
+        ],
+        [
+          588.47265625,
+          2055.2343750000005
+        ],
+        [
+          598.47265625,
+          2065.2343750000005
+        ],
+        [
+          598.47265625,
+          2079.8710937500005
+        ],
+        [
+          91.9921875,
+          2079.8710937500005
+        ]
+      ]
+    },
+    {
+      "id": "note-81-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          588.47265625,
+          2055.2343750000005
+        ],
+        [
+          588.47265625,
+          2065.2343750000005
+        ],
+        [
+          598.47265625,
+          2065.2343750000005
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-81-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Inside watch: parent lends terminal if Ravel owns foreground.",
+      "x": 345.232421875,
+      "y": 2067.5527343750005,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 486.48046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "div-84-rule-a",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          2107.8710937500005
+        ],
+        [
+          883.1796875,
+          2107.8710937500005
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-84-rule-b",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          2111.8710937500005
+        ],
+        [
+          883.1796875,
+          2111.8710937500005
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-84",
+      "shape": "box",
+      "role": "divider",
+      "x0": 378.21826171875,
+      "y0": 2101.5527343750005,
+      "x1": 504.96142578125,
+      "y1": 2118.1894531250005
+    },
+    {
+      "id": "div-84-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Send the result",
+      "x": 441.58984375,
+      "y": 2109.8710937500005,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 106.7431640625,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-24",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          545.765625,
+          2183.1812500000005
+        ],
+        [
+          640.765625,
+          2183.1812500000005
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-24-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
       "text": "end-session finished",
       "x": 593.265625,
-      "y": 1983.2140625000006,
+      "y": 2179.1812500000005,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
@@ -1404,93 +1482,23 @@
       "shape": "box",
       "role": "ravel",
       "x0": 640.765625,
-      "y0": 1964.6578125000005,
+      "y0": 2160.6250000000005,
       "x1": 770.390625,
-      "y1": 2009.7703125000007
+      "y1": 2205.7375000000006
     },
     {
       "id": "head-end-label",
       "shape": "text",
       "role": "ravel",
       "face": "name",
-      "text": "Ravel CLI\nend-session",
+      "text": "ravel\nend-session",
       "x": 705.578125,
-      "y": 1987.2140625000006,
+      "y": 2183.1812500000005,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
       "w": 107.625,
       "h": 33.112500000000004
-    },
-    {
-      "id": "msg-23",
-      "shape": "line",
-      "role": "relation",
-      "pts": [
-        [
-          705.578125,
-          2025.2570312500006
-        ],
-        [
-          727.578125,
-          2025.2570312500006
-        ],
-        [
-          727.578125,
-          2043.2570312500006
-        ],
-        [
-          705.578125,
-          2043.2570312500006
-        ]
-      ],
-      "dashed": false,
-      "arrow": true
-    },
-    {
-      "id": "msg-23-label",
-      "shape": "text",
-      "role": "label",
-      "face": "body",
-      "text": "Read RAVEL_EXIT_FILE",
-      "x": 733.578125,
-      "y": 2034.2570312500006,
-      "anchor": "west",
-      "align": "left",
-      "wrapped": true,
-      "w": 67.0,
-      "h": 28.9734375
-    },
-    {
-      "id": "msg-24",
-      "shape": "line",
-      "role": "result",
-      "pts": [
-        [
-          705.578125,
-          2112.0539062500006
-        ],
-        [
-          830.78515625,
-          2112.0539062500006
-        ]
-      ],
-      "dashed": false,
-      "arrow": true
-    },
-    {
-      "id": "msg-24-label",
-      "shape": "text",
-      "role": "result",
-      "face": "body",
-      "text": "Check directory\nWrite and flush temporary file",
-      "x": 768.181640625,
-      "y": 2108.0539062500006,
-      "anchor": "south",
-      "align": "center",
-      "wrapped": true,
-      "w": 113.20703125,
-      "h": 47.31015625
     },
     {
       "id": "msg-25",
@@ -1499,11 +1507,19 @@
       "pts": [
         [
           705.578125,
-          2175.3640625000007
+          2221.2242187500005
         ],
         [
-          830.78515625,
-          2175.3640625000007
+          727.578125,
+          2221.2242187500005
+        ],
+        [
+          727.578125,
+          2239.2242187500005
+        ],
+        [
+          705.578125,
+          2239.2242187500005
         ]
       ],
       "dashed": false,
@@ -1514,146 +1530,27 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Hard link adds completion name",
-      "x": 768.181640625,
-      "y": 2171.3640625000007,
-      "anchor": "south",
-      "align": "center",
+      "text": "Read RAVEL_EXIT_FILE",
+      "x": 733.578125,
+      "y": 2230.2242187500005,
+      "anchor": "west",
+      "align": "left",
       "wrapped": true,
-      "w": 113.20703125,
-      "h": 47.31015625
-    },
-    {
-      "id": "note-94",
-      "shape": "polygon",
-      "role": "note",
-      "pts": [
-        [
-          493.05859375,
-          2187.3640625000007
-        ],
-        [
-          867.1796875,
-          2187.3640625000007
-        ],
-        [
-          877.1796875,
-          2197.3640625000007
-        ],
-        [
-          877.1796875,
-          2212.0007812500007
-        ],
-        [
-          493.05859375,
-          2212.0007812500007
-        ]
-      ]
-    },
-    {
-      "id": "note-94-fold",
-      "shape": "line",
-      "role": "fold",
-      "pts": [
-        [
-          867.1796875,
-          2187.3640625000007
-        ],
-        [
-          867.1796875,
-          2197.3640625000007
-        ],
-        [
-          877.1796875,
-          2197.3640625000007
-        ]
-      ],
-      "dashed": false,
-      "arrow": false
-    },
-    {
-      "id": "note-94-label",
-      "shape": "text",
-      "role": "label",
-      "face": "body",
-      "text": "First result wins. No wait for job cleanup.",
-      "x": 685.119140625,
-      "y": 2199.6824218750007,
-      "anchor": "center",
-      "align": "center",
-      "wrapped": true,
-      "w": 364.12109375,
-      "h": 10.63671875
-    },
-    {
-      "id": "div-97-rule-a",
-      "shape": "line",
-      "role": "rule",
-      "pts": [
-        [
-          0.0,
-          2240.0007812500007
-        ],
-        [
-          883.1796875,
-          2240.0007812500007
-        ]
-      ],
-      "dashed": false,
-      "arrow": false
-    },
-    {
-      "id": "div-97-rule-b",
-      "shape": "line",
-      "role": "rule",
-      "pts": [
-        [
-          0.0,
-          2244.0007812500007
-        ],
-        [
-          883.1796875,
-          2244.0007812500007
-        ]
-      ],
-      "dashed": false,
-      "arrow": false
-    },
-    {
-      "id": "div-97",
-      "shape": "box",
-      "role": "divider",
-      "x0": 284.09423828125,
-      "y0": 2233.6824218750007,
-      "x1": 599.08544921875,
-      "y1": 2250.3191406250007
-    },
-    {
-      "id": "div-97-label",
-      "shape": "text",
-      "role": "label",
-      "face": "body",
-      "text": "Optional: result observed before child exit",
-      "x": 441.58984375,
-      "y": 2242.0007812500007,
-      "anchor": "center",
-      "align": "center",
-      "wrapped": false,
-      "w": 294.9912109375,
-      "h": 10.63671875
+      "w": 67.0,
+      "h": 28.9734375
     },
     {
       "id": "msg-26",
       "shape": "line",
-      "role": "relation",
+      "role": "result",
       "pts": [
         [
-          155.83203125,
-          2278.6375000000007
+          705.578125,
+          2308.0210937500005
         ],
         [
           830.78515625,
-          2278.6375000000007
+          2308.0210937500005
         ]
       ],
       "dashed": false,
@@ -1662,16 +1559,16 @@
     {
       "id": "msg-26-label",
       "shape": "text",
-      "role": "label",
+      "role": "result",
       "face": "body",
-      "text": "Appearance starts grace",
-      "x": 493.30859375,
-      "y": 2274.6375000000007,
+      "text": "Check directory\nWrite and flush temporary file",
+      "x": 768.181640625,
+      "y": 2304.0210937500005,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
-      "w": 174.3955078125,
-      "h": 10.63671875
+      "w": 113.20703125,
+      "h": 47.31015625
     },
     {
       "id": "msg-27",
@@ -1679,12 +1576,12 @@
       "role": "relation",
       "pts": [
         [
-          155.83203125,
-          2323.6109375000005
+          705.578125,
+          2371.3312500000006
         ],
         [
-          545.765625,
-          2323.6109375000005
+          830.78515625,
+          2371.3312500000006
         ]
       ],
       "dashed": false,
@@ -1695,70 +1592,132 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "If alive: TERM after 2 s\nIf still alive: KILL 5 s later",
-      "x": 350.798828125,
-      "y": 2319.6109375000005,
+      "text": "Hard link adds completion name",
+      "x": 768.181640625,
+      "y": 2367.3312500000006,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
-      "w": 177.6220703125,
-      "h": 28.9734375
+      "w": 113.20703125,
+      "h": 47.31015625
     },
     {
-      "id": "div-105-rule-a",
-      "shape": "line",
-      "role": "rule",
+      "id": "note-98",
+      "shape": "polygon",
+      "role": "note",
       "pts": [
         [
-          0.0,
-          2349.6109375000005
+          493.05859375,
+          2383.3312500000006
         ],
         [
-          883.1796875,
-          2349.6109375000005
+          867.1796875,
+          2383.3312500000006
+        ],
+        [
+          877.1796875,
+          2393.3312500000006
+        ],
+        [
+          877.1796875,
+          2407.9679687500006
+        ],
+        [
+          493.05859375,
+          2407.9679687500006
+        ]
+      ]
+    },
+    {
+      "id": "note-98-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          867.1796875,
+          2383.3312500000006
+        ],
+        [
+          867.1796875,
+          2393.3312500000006
+        ],
+        [
+          877.1796875,
+          2393.3312500000006
         ]
       ],
       "dashed": false,
       "arrow": false
     },
     {
-      "id": "div-105-rule-b",
-      "shape": "line",
-      "role": "rule",
-      "pts": [
-        [
-          0.0,
-          2353.6109375000005
-        ],
-        [
-          883.1796875,
-          2353.6109375000005
-        ]
-      ],
-      "dashed": false,
-      "arrow": false
-    },
-    {
-      "id": "div-105",
-      "shape": "box",
-      "role": "divider",
-      "x0": 380.6962890625,
-      "y0": 2343.2925781250005,
-      "x1": 502.4833984375,
-      "y1": 2359.9292968750005
-    },
-    {
-      "id": "div-105-label",
+      "id": "note-98-label",
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "After child exit",
+      "text": "First result wins. No wait for job cleanup.",
+      "x": 685.119140625,
+      "y": 2395.6496093750006,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 364.12109375,
+      "h": 10.63671875
+    },
+    {
+      "id": "div-101-rule-a",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          2435.9679687500006
+        ],
+        [
+          883.1796875,
+          2435.9679687500006
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-101-rule-b",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          2439.9679687500006
+        ],
+        [
+          883.1796875,
+          2439.9679687500006
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-101",
+      "shape": "box",
+      "role": "divider",
+      "x0": 284.09423828125,
+      "y0": 2429.6496093750006,
+      "x1": 599.08544921875,
+      "y1": 2446.2863281250006
+    },
+    {
+      "id": "div-101-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Optional: result observed before child exit",
       "x": 441.58984375,
-      "y": 2351.6109375000005,
+      "y": 2437.9679687500006,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 101.787109375,
+      "w": 294.9912109375,
       "h": 10.63671875
     },
     {
@@ -1768,19 +1727,11 @@
       "pts": [
         [
           155.83203125,
-          2417.7710937500005
+          2474.6046875000006
         ],
         [
-          177.83203125,
-          2417.7710937500005
-        ],
-        [
-          177.83203125,
-          2435.7710937500005
-        ],
-        [
-          155.83203125,
-          2435.7710937500005
+          830.78515625,
+          2474.6046875000006
         ]
       ],
       "dashed": false,
@@ -1791,14 +1742,14 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "watch: observe exit\nRetain identity until reap",
-      "x": 183.83203125,
-      "y": 2426.7710937500005,
-      "anchor": "west",
-      "align": "left",
+      "text": "Appearance starts grace",
+      "x": 493.30859375,
+      "y": 2470.6046875000006,
+      "anchor": "south",
+      "align": "center",
       "wrapped": true,
-      "w": 67.0,
-      "h": 102.3203125
+      "w": 174.3955078125,
+      "h": 10.63671875
     },
     {
       "id": "msg-29",
@@ -1807,11 +1758,11 @@
       "pts": [
         [
           155.83203125,
-          2504.5679687500005
+          2519.5781250000005
         ],
         [
           545.765625,
-          2504.5679687500005
+          2519.5781250000005
         ]
       ],
       "dashed": false,
@@ -1822,13 +1773,70 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Stop the group before reap",
+      "text": "If alive: TERM after 2 s\nIf still alive: KILL 5 s later",
       "x": 350.798828125,
-      "y": 2500.5679687500005,
+      "y": 2515.5781250000005,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
-      "w": 191.84765625,
+      "w": 177.6220703125,
+      "h": 28.9734375
+    },
+    {
+      "id": "div-109-rule-a",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          2545.5781250000005
+        ],
+        [
+          883.1796875,
+          2545.5781250000005
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-109-rule-b",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          2549.5781250000005
+        ],
+        [
+          883.1796875,
+          2549.5781250000005
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-109",
+      "shape": "box",
+      "role": "divider",
+      "x0": 380.6962890625,
+      "y0": 2539.2597656250005,
+      "x1": 502.4833984375,
+      "y1": 2555.8964843750005
+    },
+    {
+      "id": "div-109-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "After child exit",
+      "x": 441.58984375,
+      "y": 2547.5781250000005,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 101.787109375,
       "h": 10.63671875
     },
     {
@@ -1838,19 +1846,19 @@
       "pts": [
         [
           155.83203125,
-          2533.2230468750004
+          2613.7382812500005
         ],
         [
           177.83203125,
-          2533.2230468750004
+          2613.7382812500005
         ],
         [
           177.83203125,
-          2551.2230468750004
+          2631.7382812500005
         ],
         [
           155.83203125,
-          2551.2230468750004
+          2631.7382812500005
         ]
       ],
       "dashed": false,
@@ -1861,48 +1869,14 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Reap direct child",
+      "text": "watch: observe exit\nRetain identity until reap",
       "x": 183.83203125,
-      "y": 2542.2230468750004,
+      "y": 2622.7382812500005,
       "anchor": "west",
       "align": "left",
       "wrapped": true,
       "w": 67.0,
-      "h": 47.31015625
-    },
-    {
-      "id": "end-115-a",
-      "shape": "line",
-      "role": "end",
-      "pts": [
-        [
-          537.765625,
-          2571.8781250000006
-        ],
-        [
-          553.765625,
-          2587.8781250000006
-        ]
-      ],
-      "dashed": false,
-      "arrow": false
-    },
-    {
-      "id": "end-115-b",
-      "shape": "line",
-      "role": "end",
-      "pts": [
-        [
-          537.765625,
-          2587.8781250000006
-        ],
-        [
-          553.765625,
-          2571.8781250000006
-        ]
-      ],
-      "dashed": false,
-      "arrow": false
+      "h": 102.3203125
     },
     {
       "id": "msg-31",
@@ -1911,19 +1885,11 @@
       "pts": [
         [
           155.83203125,
-          2644.0382812500006
+          2700.5351562500005
         ],
         [
-          177.83203125,
-          2644.0382812500006
-        ],
-        [
-          177.83203125,
-          2662.0382812500006
-        ],
-        [
-          155.83203125,
-          2662.0382812500006
+          545.765625,
+          2700.5351562500005
         ]
       ],
       "dashed": false,
@@ -1934,14 +1900,14 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Recover terminal if lent\nConfirm group absent",
-      "x": 183.83203125,
-      "y": 2653.0382812500006,
-      "anchor": "west",
-      "align": "left",
+      "text": "Stop the group before reap",
+      "x": 350.798828125,
+      "y": 2696.5351562500005,
+      "anchor": "south",
+      "align": "center",
       "wrapped": true,
-      "w": 67.0,
-      "h": 102.3203125
+      "w": 191.84765625,
+      "h": 10.63671875
     },
     {
       "id": "msg-32",
@@ -1950,11 +1916,19 @@
       "pts": [
         [
           155.83203125,
-          2730.8351562500006
+          2729.1902343750003
         ],
         [
-          830.78515625,
-          2730.8351562500006
+          177.83203125,
+          2729.1902343750003
+        ],
+        [
+          177.83203125,
+          2747.1902343750003
+        ],
+        [
+          155.83203125,
+          2747.1902343750003
         ]
       ],
       "dashed": false,
@@ -1965,14 +1939,48 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "supervise_reported: recheck appearance",
-      "x": 493.30859375,
-      "y": 2726.8351562500006,
-      "anchor": "south",
-      "align": "center",
+      "text": "Reap direct child",
+      "x": 183.83203125,
+      "y": 2738.1902343750003,
+      "anchor": "west",
+      "align": "left",
       "wrapped": true,
-      "w": 288.494140625,
-      "h": 10.63671875
+      "w": 67.0,
+      "h": 47.31015625
+    },
+    {
+      "id": "end-119-a",
+      "shape": "line",
+      "role": "end",
+      "pts": [
+        [
+          537.765625,
+          2767.8453125000005
+        ],
+        [
+          553.765625,
+          2783.8453125000005
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "end-119-b",
+      "shape": "line",
+      "role": "end",
+      "pts": [
+        [
+          537.765625,
+          2783.8453125000005
+        ],
+        [
+          553.765625,
+          2767.8453125000005
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
     },
     {
       "id": "msg-33",
@@ -1981,19 +1989,19 @@
       "pts": [
         [
           155.83203125,
-          2786.9953125000006
+          2840.0054687500005
         ],
         [
           177.83203125,
-          2786.9953125000006
+          2840.0054687500005
         ],
         [
           177.83203125,
-          2804.9953125000006
+          2858.0054687500005
         ],
         [
           155.83203125,
-          2804.9953125000006
+          2858.0054687500005
         ]
       ],
       "dashed": false,
@@ -2004,9 +2012,9 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Return Ended to run\nresult_after: check job facts",
+      "text": "Recover terminal if lent\nConfirm group absent",
       "x": 183.83203125,
-      "y": 2795.9953125000006,
+      "y": 2849.0054687500005,
       "anchor": "west",
       "align": "left",
       "wrapped": true,
@@ -2020,11 +2028,11 @@
       "pts": [
         [
           155.83203125,
-          2873.7921875000006
+          2926.8023437500005
         ],
         [
           830.78515625,
-          2873.7921875000006
+          2926.8023437500005
         ]
       ],
       "dashed": false,
@@ -2035,102 +2043,53 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Validate and read through held directory",
+      "text": "supervise_reported: recheck appearance",
       "x": 493.30859375,
-      "y": 2869.7921875000006,
+      "y": 2922.8023437500005,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
-      "w": 286.4365234375,
+      "w": 288.494140625,
       "h": 10.63671875
     },
     {
       "id": "msg-35",
       "shape": "line",
-      "role": "result",
+      "role": "relation",
       "pts": [
         [
-          830.78515625,
-          2900.4289062500006
+          155.83203125,
+          2982.9625000000005
+        ],
+        [
+          177.83203125,
+          2982.9625000000005
+        ],
+        [
+          177.83203125,
+          3000.9625000000005
         ],
         [
           155.83203125,
-          2900.4289062500006
+          3000.9625000000005
         ]
       ],
-      "dashed": true,
+      "dashed": false,
       "arrow": true
     },
     {
       "id": "msg-35-label",
       "shape": "text",
-      "role": "result",
-      "face": "body",
-      "text": "finished",
-      "x": 493.30859375,
-      "y": 2896.4289062500006,
-      "anchor": "south",
-      "align": "center",
-      "wrapped": true,
-      "w": 57.248046875,
-      "h": 10.63671875
-    },
-    {
-      "id": "div-127-rule-a",
-      "shape": "line",
-      "role": "rule",
-      "pts": [
-        [
-          0.0,
-          2926.4289062500006
-        ],
-        [
-          883.1796875,
-          2926.4289062500006
-        ]
-      ],
-      "dashed": false,
-      "arrow": false
-    },
-    {
-      "id": "div-127-rule-b",
-      "shape": "line",
-      "role": "rule",
-      "pts": [
-        [
-          0.0,
-          2930.4289062500006
-        ],
-        [
-          883.1796875,
-          2930.4289062500006
-        ]
-      ],
-      "dashed": false,
-      "arrow": false
-    },
-    {
-      "id": "div-127",
-      "shape": "box",
-      "role": "divider",
-      "x0": 362.13671875,
-      "y0": 2920.1105468750006,
-      "x1": 521.04296875,
-      "y1": 2936.7472656250006
-    },
-    {
-      "id": "div-127-label",
-      "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Cleanup and output",
-      "x": 441.58984375,
-      "y": 2928.4289062500006,
-      "anchor": "center",
-      "align": "center",
-      "wrapped": false,
-      "w": 138.90625,
-      "h": 10.63671875
+      "text": "Return Ended to run\nresult_after: check job facts",
+      "x": 183.83203125,
+      "y": 2991.9625000000005,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 67.0,
+      "h": 102.3203125
     },
     {
       "id": "msg-36",
@@ -2139,19 +2098,11 @@
       "pts": [
         [
           155.83203125,
-          2985.4207031250007
+          3069.7593750000005
         ],
         [
-          177.83203125,
-          2985.4207031250007
-        ],
-        [
-          177.83203125,
-          3003.4207031250007
-        ],
-        [
-          155.83203125,
-          3003.4207031250007
+          830.78515625,
+          3069.7593750000005
         ]
       ],
       "dashed": false,
@@ -2162,79 +2113,102 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Report operations\nRestore entry mask",
-      "x": 183.83203125,
-      "y": 2994.4207031250007,
-      "anchor": "west",
-      "align": "left",
+      "text": "Validate and read through held directory",
+      "x": 493.30859375,
+      "y": 3065.7593750000005,
+      "anchor": "south",
+      "align": "center",
       "wrapped": true,
-      "w": 67.0,
-      "h": 83.98359375
+      "w": 286.4365234375,
+      "h": 10.63671875
     },
     {
       "id": "msg-37",
       "shape": "line",
-      "role": "relation",
+      "role": "result",
       "pts": [
         [
-          155.83203125,
-          3063.049218750001
+          830.78515625,
+          3096.3960937500005
         ],
         [
-          830.78515625,
-          3063.049218750001
+          155.83203125,
+          3096.3960937500005
         ]
       ],
-      "dashed": false,
+      "dashed": true,
       "arrow": true
     },
     {
       "id": "msg-37-label",
       "shape": "text",
-      "role": "label",
+      "role": "result",
       "face": "body",
-      "text": "Close: remove channel directory",
+      "text": "finished",
       "x": 493.30859375,
-      "y": 3059.049218750001,
+      "y": 3092.3960937500005,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
-      "w": 229.3974609375,
+      "w": 57.248046875,
       "h": 10.63671875
     },
     {
-      "id": "end-135-a",
+      "id": "div-131-rule-a",
       "shape": "line",
-      "role": "end",
+      "role": "rule",
       "pts": [
         [
-          822.78515625,
-          3069.049218750001
+          0.0,
+          3122.3960937500005
         ],
         [
-          838.78515625,
-          3085.049218750001
+          883.1796875,
+          3122.3960937500005
         ]
       ],
       "dashed": false,
       "arrow": false
     },
     {
-      "id": "end-135-b",
+      "id": "div-131-rule-b",
       "shape": "line",
-      "role": "end",
+      "role": "rule",
       "pts": [
         [
-          822.78515625,
-          3085.049218750001
+          0.0,
+          3126.3960937500005
         ],
         [
-          838.78515625,
-          3069.049218750001
+          883.1796875,
+          3126.3960937500005
         ]
       ],
       "dashed": false,
       "arrow": false
+    },
+    {
+      "id": "div-131",
+      "shape": "box",
+      "role": "divider",
+      "x0": 362.13671875,
+      "y0": 3116.0777343750005,
+      "x1": 521.04296875,
+      "y1": 3132.7144531250005
+    },
+    {
+      "id": "div-131-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Cleanup and output",
+      "x": 441.58984375,
+      "y": 3124.3960937500005,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 138.90625,
+      "h": 10.63671875
     },
     {
       "id": "msg-38",
@@ -2243,19 +2217,19 @@
       "pts": [
         [
           155.83203125,
-          3132.041015625001
+          3181.3878906250006
         ],
         [
           177.83203125,
-          3132.041015625001
+          3181.3878906250006
         ],
         [
           177.83203125,
-          3150.041015625001
+          3199.3878906250006
         ],
         [
           155.83203125,
-          3150.041015625001
+          3199.3878906250006
         ]
       ],
       "dashed": false,
@@ -2266,9 +2240,9 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Restore stdout\nfinalise: signal checks",
+      "text": "Report operations\nRestore entry mask",
       "x": 183.83203125,
-      "y": 3141.041015625001,
+      "y": 3190.3878906250006,
       "anchor": "west",
       "align": "left",
       "wrapped": true,
@@ -2282,19 +2256,11 @@
       "pts": [
         [
           155.83203125,
-          3211.687890625001
+          3259.0164062500007
         ],
         [
-          177.83203125,
-          3211.687890625001
-        ],
-        [
-          177.83203125,
-          3229.687890625001
-        ],
-        [
-          155.83203125,
-          3229.687890625001
+          830.78515625,
+          3259.0164062500007
         ]
       ],
       "dashed": false,
@@ -2305,27 +2271,69 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "settle: require success",
-      "x": 183.83203125,
-      "y": 3220.687890625001,
-      "anchor": "west",
-      "align": "left",
+      "text": "Close: remove channel directory",
+      "x": 493.30859375,
+      "y": 3255.0164062500007,
+      "anchor": "south",
+      "align": "center",
       "wrapped": true,
-      "w": 67.0,
-      "h": 47.31015625
+      "w": 229.3974609375,
+      "h": 10.63671875
+    },
+    {
+      "id": "end-139-a",
+      "shape": "line",
+      "role": "end",
+      "pts": [
+        [
+          822.78515625,
+          3265.0164062500007
+        ],
+        [
+          838.78515625,
+          3281.0164062500007
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "end-139-b",
+      "shape": "line",
+      "role": "end",
+      "pts": [
+        [
+          822.78515625,
+          3281.0164062500007
+        ],
+        [
+          838.78515625,
+          3265.0164062500007
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
     },
     {
       "id": "msg-40",
       "shape": "line",
-      "role": "result",
+      "role": "relation",
       "pts": [
         [
           155.83203125,
-          3325.989843750001
+          3328.008203125001
         ],
         [
-          41.99609375,
-          3325.989843750001
+          177.83203125,
+          3328.008203125001
+        ],
+        [
+          177.83203125,
+          3346.008203125001
+        ],
+        [
+          155.83203125,
+          3346.008203125001
         ]
       ],
       "dashed": false,
@@ -2334,11 +2342,81 @@
     {
       "id": "msg-40-label",
       "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Restore stdout\nfinalise: signal checks",
+      "x": 183.83203125,
+      "y": 3337.008203125001,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 67.0,
+      "h": 83.98359375
+    },
+    {
+      "id": "msg-41",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          155.83203125,
+          3407.6550781250007
+        ],
+        [
+          177.83203125,
+          3407.6550781250007
+        ],
+        [
+          177.83203125,
+          3425.6550781250007
+        ],
+        [
+          155.83203125,
+          3425.6550781250007
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-41-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "settle: require success",
+      "x": 183.83203125,
+      "y": 3416.6550781250007,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 67.0,
+      "h": 47.31015625
+    },
+    {
+      "id": "msg-42",
+      "shape": "line",
+      "role": "result",
+      "pts": [
+        [
+          155.83203125,
+          3521.957031250001
+        ],
+        [
+          41.99609375,
+          3521.957031250001
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-42-label",
+      "shape": "text",
       "role": "result",
       "face": "body",
       "text": "Write and flush finished\nunchanged. Exit 0",
       "x": 98.9140625,
-      "y": 3321.989843750001,
+      "y": 3517.957031250001,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
@@ -2349,24 +2427,24 @@
       "id": "key",
       "shape": "box",
       "role": "key",
-      "x0": 159.0537109375,
-      "y0": 3341.989843750001,
-      "x1": 724.1259765625,
-      "y1": 3427.636718750001
+      "x0": 107.58984375,
+      "y0": 3537.957031250001,
+      "x1": 775.58984375,
+      "y1": 3641.940625000001
     },
     {
       "id": "key-text",
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Blue: Ravel. Grey: external processes. Gold: files. Green: result.\nX: confirmed reap or removal. Second CLI exit/reap omitted.\nThe advisor is fake-advisor. Example without selection context or a terminal.\nEarly child exit skips the optional region. Later checks still find the result.",
+      "text": "Blue: Ravel. Grey: external processes. Gold: files. Green: result.\nX: confirmed reap or removal. ravel end-session is a second ravel process. Its exit and reap are omitted.\nThe advisor is fake-advisor. Example without selection context or a terminal.\nEarly child exit skips the optional region. Later checks still find the result.",
       "x": 441.58984375,
-      "y": 3384.813281250001,
+      "y": 3589.948828125001,
       "anchor": "center",
       "align": "center",
-      "wrapped": false,
-      "w": 537.072265625,
-      "h": 65.64687500000001
+      "wrapped": true,
+      "w": 640.0,
+      "h": 83.98359375
     }
   ]
 }

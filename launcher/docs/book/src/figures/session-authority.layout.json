@@ -95,13 +95,13 @@
       "shape": "text",
       "role": "ravel",
       "face": "name",
-      "text": "Rhai worker",
+      "text": "Lua worker",
       "x": 100,
       "y": 386.3515625,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 108.1796875,
+      "w": 100.5703125,
       "h": 12.15625
     },
     {
@@ -333,9 +333,9 @@
       "id": "key",
       "shape": "box",
       "role": "key",
-      "x0": 62.26171875,
+      "x0": 40.64306640625,
       "y0": 478.73984375,
-      "x1": 637.73828125,
+      "x1": 659.35693359375,
       "y1": 564.38671875
     },
     {
@@ -343,13 +343,13 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Blue: Ravel processes. Grey: programs in the example.\nThe CLI starts and supervises the harness run and the final managed process.\nThe two result channels are separate and exist at different stages.\nThe worker cannot send the final session result.",
+      "text": "Blue: Ravel processes. Grey: programs in the example.\nThe Ravel CLI starts and supervises the harness run and the final managed process.\nThe two result channels are separate and exist at different stages.\nThe worker cannot send the final session result.",
       "x": 350.0,
       "y": 521.5632812499999,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 547.4765625,
+      "w": 590.7138671875,
       "h": 65.64687500000001
     }
   ]

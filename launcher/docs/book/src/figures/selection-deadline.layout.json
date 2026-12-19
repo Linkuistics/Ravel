@@ -1,5 +1,5 @@
 {
-  "w": 636.4111328125,
+  "w": 632.6064453125,
   "h": 599.3398437499999,
   "elements": [
     {
@@ -8,7 +8,7 @@
       "role": "label",
       "face": "title",
       "text": "Deadline during a harness run — UML sequence",
-      "x": 318.20556640625,
+      "x": 316.30322265625,
       "y": 6.078125,
       "anchor": "center",
       "align": "center",
@@ -157,9 +157,9 @@
       "id": "head-worker",
       "shape": "box",
       "role": "ravel",
-      "x0": 500.2314453125,
+      "x0": 504.0361328125,
       "y0": 26.15625,
-      "x1": 630.4111328125,
+      "x1": 626.6064453125,
       "y1": 50.3125
     },
     {
@@ -167,13 +167,13 @@
       "shape": "text",
       "role": "ravel",
       "face": "name",
-      "text": "Rhai worker",
+      "text": "Lua worker",
       "x": 565.3212890625,
       "y": 38.234375,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 108.1796875,
+      "w": 100.5703125,
       "h": 12.15625
     },
     {
@@ -489,15 +489,15 @@
           489.39296874999997
         ],
         [
-          620.4111328125,
+          616.6064453125,
           489.39296874999997
         ],
         [
-          630.4111328125,
+          626.6064453125,
           499.39296874999997
         ],
         [
-          630.4111328125,
+          626.6064453125,
           514.0296874999999
         ],
         [
@@ -512,15 +512,15 @@
       "role": "fold",
       "pts": [
         [
-          620.4111328125,
+          616.6064453125,
           489.39296874999997
         ],
         [
-          620.4111328125,
+          616.6064453125,
           499.39296874999997
         ],
         [
-          630.4111328125,
+          626.6064453125,
           499.39296874999997
         ]
       ],
@@ -533,21 +533,21 @@
       "role": "label",
       "face": "body",
       "text": "No signal: selection_timeout, 124. With TERM: selection_cancelled, 143.",
-      "x": 318.20556640625,
+      "x": 316.30322265625,
       "y": 501.7113281249999,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
-      "w": 604.4111328125,
+      "w": 600.6064453125,
       "h": 10.63671875
     },
     {
       "id": "key",
       "shape": "box",
       "role": "key",
-      "x0": 39.67529296875,
+      "x0": 16.154296875,
       "y0": 532.0296874999999,
-      "x1": 596.73583984375,
+      "x1": 616.4521484375,
       "y1": 599.3398437499999
     },
     {
@@ -555,13 +555,13 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Blue: Ravel. Grey: harness run and group. Cleanup steps are attempts.\nSignal arrows are attempts. The second example adds the TERM to the CLI.\nNo final managed process starts.",
-      "x": 318.20556640625,
+      "text": "Blue: Ravel. Grey: harness run and group. Cleanup steps are attempts.\nSignal arrows are attempts. The second example adds the TERM to the Ravel CLI.\nNo final managed process starts.",
+      "x": 316.30322265625,
       "y": 565.684765625,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 529.060546875,
+      "w": 572.2978515625,
       "h": 47.31015625
     }
   ]

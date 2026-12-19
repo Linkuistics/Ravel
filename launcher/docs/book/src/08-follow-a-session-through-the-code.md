@@ -126,6 +126,8 @@ decision.
 
 ![The Ravel CLI checks and reaps the Lua worker before it launches the managed process. A second ravel process, ravel end-session, sends finished through the result channel. The runner stops the group before reap and checks the channel again after cleanup. Only successful cleanup and the final decision permit unchanged output.](figures/session-code-path.svg)
 
+*Figure: The result reaches the caller only after worker cleanup, managed-job cleanup and the final decision.*
+
 [Open the full session sequence at full size](figures/session-code-path.svg).
 The optional region applies when `watch` sees the result before the child
 exits. The later appearance check also finds the result when the child exits
@@ -1053,6 +1055,8 @@ The sequence shows why cancellation stops the harness run before worker teardown
 
 ![During selection, the Lua worker requests a harness run and waits for data. The Ravel CLI starts the fake evaluation harness with its own result channel. The harness sends INT to the Ravel CLI. Ravel attempts harness group shutdown, reap and directory cleanup within the stop bound, then worker teardown and private-directory cleanup. It retains cleanup problems and reports cancellation. It launches no final managed process and returns no result to the caller.](figures/selection-cancellation.svg)
 
+*Figure: Cancellation stops the harness run before worker teardown.*
+
 [Open the selection cancellation sequence at full size](figures/selection-cancellation.svg).
 The figure is the direct-signal example of
 [chapter 5](05-running-sessions.md#cancel-during-selection-or-supervision),
@@ -1239,6 +1243,8 @@ The sequence shows why a sent result does not override cancellation.
 
 ![The managed process sends candidate, then sends INT to the Ravel CLI. The Ravel CLI attempts group cleanup, reap, terminal recovery and temporary cleanup. Cancellation returns no result to the caller, even when cleanup fails.](figures/supervision-cancellation.svg)
 
+*Figure: Cancellation suppresses the sent result, even when cleanup fails.*
+
 [Open the supervision cancellation sequence at full size](figures/supervision-cancellation.svg).
 The figure shows chapter 5's `cancel-session` example, whose program sends
 `candidate`. The path is the same as for `finished` in this chapter. Its
@@ -1309,9 +1315,11 @@ it reports that failure too.
 
 The activity shows which outcome wins when several observations compete.
 
-![Ravel checks for cancellation, an original failure, a cleanup error and a group that survives, in that order. Only success permits the result write and flush.](figures/outcome-precedence.svg)
+![After the first cleanup steps, Ravel takes the signal, then cleans up the job directory. It reports an original failure only when a signal overrides it, then each cleanup error and a group that survives. A cancelled skill resolution keeps its own refusal. Otherwise Ravel checks for a signal, an original failure, a cleanup error and a group that survives, in that order. Only success permits the result write and flush.](figures/outcome-precedence.svg)
 
-[Open the outcome-precedence activity at full size](figures/outcome-precedence.svg).
+*Figure: Report order and outcome priority are separate. Only a pass of every decision reaches the result write.*
+
+[Open the final-outcome activity at full size](figures/outcome-precedence.svg).
 The figure separates report order from outcome priority after the required
 cleanup attempts. The signal step shows the priority of sources. In `run`,
 the signal check precedes cleanup of the job directory.

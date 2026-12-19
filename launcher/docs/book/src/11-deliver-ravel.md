@@ -175,6 +175,8 @@ keep dependencies of tools for book authors out of the Looper notices.
 
 ![The three commands share one prefix. Each skill link leads to a private source. Homebrew adds the installation record and links the commands and sources into the shared prefix.](figures/installed-files.svg)
 
+*Figure: The three commands and the skill sources come from one keg.*
+
 [Open the installed-file view at full size](figures/installed-files.svg).
 
 Compare the archive with [the installed layout](06-reference.md#installed-layout).
@@ -682,9 +684,9 @@ Before the installation step, prepare the machine for the
 [change of links](#keep-each-old-keg-for-its-active-readers).
 
 The activity diagram below shows which checks come before the first public
-write and where each failure resumes. It shows the steps of the task, so it
-does not show the manual upgrade check. After a version write, recovery keeps the
-selected version.
+write and where each failure resumes. It shows the steps of the task. A
+separate partition shows the manual upgrade check, which the task does not
+run. After a version write, recovery keeps the selected version.
 
 The exits to recovery refer to the
 [recovery table](#recover-a-partial-release-without-another-bump). Each
@@ -693,7 +695,9 @@ at its own step, before the later actions in that group. The book build stays
 local. The Pages branch check comes before the tap update. The check of the
 book on GitHub Pages comes last.
 
-![The local cut, tagged-book checks, book and archive builds, formula test and every-target smoke test precede the push of main. The GitHub release precedes the Pages branch push and check, then the tap update, installation and release evidence. Recovery branches cover failures through the final Pages check. At the combined switch, the tap update changes both the Ravel and Grove entries. After a version write, none starts another version cut.](figures/release-delivery.svg)
+![The local cut, tagged-book checks, book and archive builds, formula test and every-target smoke test precede the push of main. The GitHub release precedes the Pages branch push and check, then the tap update, installation and release evidence. For the 2.1.0 switch, a manual upgrade check outside the task comes between the smoke test and the push. Recovery branches cover failures through the final Pages check. At the combined switch, one tap commit changes ravel.rb and the disabled grove.rb. After a version write, none starts another version cut.](figures/release-delivery.svg)
+
+*Figure: Every local check precedes the first push, and a failure stops at its own step.*
 
 [Open the release activity at full size.](figures/release-delivery.svg)
 

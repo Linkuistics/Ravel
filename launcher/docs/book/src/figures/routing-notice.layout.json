@@ -1,19 +1,19 @@
 {
-  "w": 671.77734375,
-  "h": 551.603125,
+  "w": 684.37109375,
+  "h": 617.09140625,
   "elements": [
     {
       "id": "title",
       "shape": "text",
       "role": "label",
       "face": "title",
-      "text": "Selection and routing notice — UML sequence",
-      "x": 335.888671875,
+      "text": "Command route and routing notice — UML sequence",
+      "x": 342.185546875,
       "y": 6.078125,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 413.78125,
+      "w": 474.1328125,
       "h": 12.15625
     },
     {
@@ -27,7 +27,7 @@
         ],
         [
           41.99609375,
-          478.29296875
+          543.78125
         ]
       ],
       "dashed": true,
@@ -44,7 +44,7 @@
         ],
         [
           221.99609375,
-          478.29296875
+          543.78125
         ]
       ],
       "dashed": true,
@@ -56,12 +56,12 @@
       "role": "lifeline",
       "pts": [
         [
-          467.0859375,
-          152.3375
+          473.3828125,
+          162.815625
         ],
         [
-          467.0859375,
-          286.9578125
+          473.3828125,
+          334.109375
         ]
       ],
       "dashed": true,
@@ -73,12 +73,12 @@
       "role": "lifeline",
       "pts": [
         [
-          605.9765625,
-          433.65625
+          618.5703125,
+          499.14453125
         ],
         [
-          605.9765625,
-          478.29296875
+          618.5703125,
+          543.78125
         ]
       ],
       "dashed": true,
@@ -197,23 +197,23 @@
       "shape": "box",
       "role": "ravel",
       "x0": 401.99609375,
-      "y0": 128.18125,
-      "x1": 532.17578125,
-      "y1": 152.3375
+      "y0": 117.703125,
+      "x1": 544.76953125,
+      "y1": 162.815625
     },
     {
       "id": "head-worker-label",
       "shape": "text",
       "role": "ravel",
       "face": "name",
-      "text": "Rhai worker",
-      "x": 467.0859375,
+      "text": "configuration\nworker (Lua)",
+      "x": 473.3828125,
       "y": 140.259375,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 108.1796875,
-      "h": 12.15625
+      "w": 120.7734375,
+      "h": 33.112500000000004
     },
     {
       "id": "msg-3",
@@ -221,12 +221,12 @@
       "role": "relation",
       "pts": [
         [
-          467.0859375,
-          229.984375
+          473.3828125,
+          277.1359375
         ],
         [
           221.99609375,
-          229.984375
+          277.1359375
         ]
       ],
       "dashed": true,
@@ -237,14 +237,14 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Selection: program fake-agent, args.\nprovider local, model fake, effort low",
-      "x": 344.541015625,
-      "y": 225.984375,
+      "text": "Command route: program fake-agent, one argument\nthat joins the instruction and the prompt marker.\nprovider local, model fake, effort low",
+      "x": 347.689453125,
+      "y": 273.1359375,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
-      "w": 233.08984375,
-      "h": 65.64687500000001
+      "w": 239.38671875,
+      "h": 102.3203125
     },
     {
       "id": "msg-4",
@@ -253,19 +253,19 @@
       "pts": [
         [
           221.99609375,
-          249.47109375
+          296.62265625000003
         ],
         [
           243.99609375,
-          249.47109375
+          296.62265625000003
         ],
         [
           243.99609375,
-          267.47109375
+          314.62265625000003
         ],
         [
           221.99609375,
-          267.47109375
+          314.62265625000003
         ]
       ],
       "dashed": false,
@@ -276,9 +276,9 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Check selection and reap worker",
+      "text": "Check route and reap worker",
       "x": 249.99609375,
-      "y": 258.47109375,
+      "y": 305.62265625000003,
       "anchor": "west",
       "align": "left",
       "wrapped": true,
@@ -291,12 +291,12 @@
       "role": "end",
       "pts": [
         [
-          459.0859375,
-          278.9578125
+          465.3828125,
+          326.109375
         ],
         [
-          475.0859375,
-          294.9578125
+          481.3828125,
+          342.109375
         ]
       ],
       "dashed": false,
@@ -308,12 +308,12 @@
       "role": "end",
       "pts": [
         [
-          459.0859375,
-          294.9578125
+          465.3828125,
+          342.109375
         ],
         [
-          475.0859375,
-          278.9578125
+          481.3828125,
+          326.109375
         ]
       ],
       "dashed": false,
@@ -326,11 +326,11 @@
       "pts": [
         [
           221.99609375,
-          394.94140625
+          442.09296875
         ],
         [
           41.99609375,
-          394.94140625
+          442.09296875
         ]
       ],
       "dashed": false,
@@ -343,7 +343,7 @@
       "face": "body",
       "text": "Text routing notice on standard error: provider local,\nmodel fake, effort low for kind \"review\"",
       "x": 131.99609375,
-      "y": 390.94140625,
+      "y": 438.09296875,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
@@ -357,11 +357,11 @@
       "pts": [
         [
           221.99609375,
-          421.578125
+          487.06640625
         ],
         [
-          546.17578125,
-          421.578125
+          558.76953125,
+          487.06640625
         ]
       ],
       "dashed": false,
@@ -372,23 +372,23 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Launch fake-agent with args",
-      "x": 384.0859375,
-      "y": 417.578125,
+      "text": "Launch fake-agent. Its one argument\nholds the instruction, then the prompt",
+      "x": 390.3828125,
+      "y": 483.06640625,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
-      "w": 201.240234375,
-      "h": 10.63671875
+      "w": 269.61328125,
+      "h": 28.9734375
     },
     {
       "id": "head-agent",
       "shape": "box",
       "role": "external",
-      "x0": 546.17578125,
-      "y0": 409.5,
-      "x1": 665.77734375,
-      "y1": 433.65625
+      "x0": 558.76953125,
+      "y0": 474.98828125,
+      "x1": 678.37109375,
+      "y1": 499.14453125
     },
     {
       "id": "head-agent-label",
@@ -396,8 +396,8 @@
       "role": "external",
       "face": "name",
       "text": "fake-agent",
-      "x": 605.9765625,
-      "y": 421.578125,
+      "x": 618.5703125,
+      "y": 487.06640625,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -411,23 +411,23 @@
       "pts": [
         [
           169.32421875,
-          441.65625
+          507.14453125
         ],
         [
-          655.77734375,
-          441.65625
+          668.37109375,
+          507.14453125
         ],
         [
-          665.77734375,
-          451.65625
+          678.37109375,
+          517.14453125
         ],
         [
-          665.77734375,
-          466.29296875
+          678.37109375,
+          531.78125
         ],
         [
           169.32421875,
-          466.29296875
+          531.78125
         ]
       ]
     },
@@ -437,16 +437,16 @@
       "role": "fold",
       "pts": [
         [
-          655.77734375,
-          441.65625
+          668.37109375,
+          507.14453125
         ],
         [
-          655.77734375,
-          451.65625
+          668.37109375,
+          517.14453125
         ],
         [
-          665.77734375,
-          451.65625
+          678.37109375,
+          517.14453125
         ]
       ],
       "dashed": false,
@@ -458,22 +458,22 @@
       "role": "label",
       "face": "body",
       "text": "Labels go to the notice, not to the program.",
-      "x": 417.55078125,
-      "y": 453.974609375,
+      "x": 423.84765625,
+      "y": 519.462890625,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
-      "w": 476.453125,
+      "w": 489.046875,
       "h": 10.63671875
     },
     {
       "id": "key",
       "shape": "box",
       "role": "key",
-      "x0": 57.51904296875,
-      "y0": 484.29296875,
-      "x1": 614.25830078125,
-      "y1": 551.603125
+      "x0": 63.81591796875,
+      "y0": 549.78125,
+      "x1": 620.55517578125,
+      "y1": 617.09140625
     },
     {
       "id": "key-text",
@@ -481,8 +481,8 @@
       "role": "label",
       "face": "body",
       "text": "Blue: Ravel processes. Grey: external participants.\nAn X ends the worker lifetime after reap.\nWith --json, the JSON notice replaces the line after the supervision attempt.",
-      "x": 335.888671875,
-      "y": 517.948046875,
+      "x": 342.185546875,
+      "y": 583.436328125,
       "anchor": "center",
       "align": "center",
       "wrapped": false,

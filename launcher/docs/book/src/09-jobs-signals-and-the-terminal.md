@@ -252,6 +252,8 @@ group query.
 
 ![A child that outlasts both grace periods receives TERM and KILL attempts. An early exit skips the later escalation. The final group stops precede the reap.](figures/escalation-timing.svg)
 
+*Figure: Full escalation and an early exit both stop the group before the reap.*
+
 [Open the escalation figure at full size.](figures/escalation-timing.svg)
 
 TERM lets the program handle its own shutdown. A program can ignore TERM.
@@ -404,6 +406,8 @@ first INT, TERM or HUP there.
 The sequence figure shows why harness cleanup precedes worker teardown, and why a later signal changes the final refusal.
 
 ![At the deadline Ravel stops the harness group and reaps the run before it stops and reaps the worker. After directory cleanup it reads the latch again. A later TERM changes the outcome from selection_timeout, status 124, to selection_cancelled, status 143.](figures/selection-deadline.svg)
+
+*Figure: Harness cleanup precedes worker teardown, and a later signal changes the refusal.*
 
 [Open the deadline sequence at full size](figures/selection-deadline.svg).
 
@@ -746,6 +750,8 @@ Ravel attempts cleanup before it raises the signal again.
 
 ![The managed process sends the result candidate, then sends INT to the Ravel CLI. Cleanup attempts precede cancellation, and the caller receives no result.](figures/supervision-cancellation.svg)
 
+*Figure: Cancellation suppresses the sent result, even when cleanup fails.*
+
 [Open the supervision cancellation sequence at full size](figures/supervision-cancellation.svg).
 
 The managed process can itself supervise another process, for example a nested
@@ -857,6 +863,8 @@ The sequence figure shows why the runner keeps the terminal lease across the exe
 Its recovery branches depend on the child outcome and the current foreground holder.
 
 ![The child records its group before the terminal handoff. After normal supervision or a failed exec, Ravel applies the conditional recovery rules.](figures/terminal-lending-recovery.svg)
+
+*Figure: Ravel recovers the terminal only under the conditions of its lease.*
 
 [Open the terminal sequence at full size.](figures/terminal-lending-recovery.svg)
 

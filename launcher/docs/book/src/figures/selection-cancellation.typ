@@ -6,19 +6,19 @@
 #let parts = (
   part("caller", [caller]),
   part("cli", [Ravel CLI \ (runner inside)], kind: "ravel"),
-  part("worker", [Rhai \ worker], kind: "ravel"),
-  part("harness", [evaluation \ harness]),
+  part("worker", [Lua \ worker], kind: "ravel"),
+  part("harness", [cancel-selection \ (evaluation harness)]),
 )
 
 #let rows = (
   msg("caller", "cli", [start-session]),
   msg("cli", "worker", [Start worker. Check identity. Send request], create: true),
-  note("cli", "worker", [The worker evaluates trusted configuration script. \ It has no session-result context.]),
-  msg("worker", "cli", [Host call: run_harness]),
+  note("cli", "worker", [The worker evaluates config.lua. \ It has no session-result context.]),
+  msg("worker", "cli", [Host call: ravel.run_harness for the entry cancel]),
   msg("cli", "harness", [Start harness run with its own result channel], create: true),
   note("worker", "harness", [The script waits for data. The harness has no terminal. \ Its result channel cannot complete the outer session.]),
   div([Cancellation reaches the Ravel CLI]),
-  msg("harness", "cli", [INT (the fake harness sends it to its parent)]),
+  msg("harness", "cli", [INT (the fake sends it to its parent)]),
   msg("cli", "harness", [Attempt to stop the harness run's group]),
   msg("cli", "cli", [Attempt harness reap, group confirmation \ and run-directory cleanup within the stop bound]),
   msg("cli", "worker", [Close protocol. Attempt bounded stop and wait]),

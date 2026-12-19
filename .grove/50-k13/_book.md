@@ -78,76 +78,13 @@ copy-edit. Each later stage reads the entire book.
 
 ## Handed forward
 
-- Art — In `launcher/docs/book/src/figures/`, `successful-session.typ`
-  still labels the worker as Rhai for the Lua example in chapter 3.
-  Check the other worker labels against their examples, especially the
-  routing notice, authority and code path figures. Check the source and
-  installation diagrams against the new package. A match between SVG
-  and source alone cannot establish that the labels are current.
-- Art — Copy-edit `book-k279` made the chapters say “Ravel CLI” in
-  place of a bare “CLI”. It also reserved “launch” for the managed
-  process. In `host-bridge.typ`, the participants are “CLI reader
-  thread” and “CLI runtime thread”. In `session-code-path.typ`, the
-  key says “Second CLI exit/reap omitted”, but the chapter 8 text says
-  “a second ravel process, ravel end-session”. In
-  `evaluation-harness.typ`, the label of a harness run is “Launch in a new
-  POSIX session”. Make the other figure text use the same words.
-- Art — In `source-components.typ`, the key says “Skill preparation
-  precedes the worker”. That is the Rhai order, but chapter 7 follows
-  the Lua path, where skill preparation comes after the worker. The key
-  also says “The CLI and Rhai worker are separate processes” beside a
-  Lua example.
-- Art — In `release-delivery.typ`, “Retain local tap work” differs
-  from the chapter 11 words “Keep the local tap work”. “Write the
-  receipt again” calls the evidence file a receipt, but chapter 11
-  uses “receipt” for the promotion records.
-- Art — For chapters 1 and 2, change the worker in `routing-notice.typ`,
-  `inherited-result-path.typ` and `process-authority.typ`. The review
-  now uses a Lua command route with a joined prompt argument. In
-  chapter 4, reconcile `evaluation-harness.typ` with the Lua menu.
-  The fake adviser answers on standard output. The final fake sends
-  `short` or `full`. The old figure describes the Rhai prime test.
-  The later `skill-review` example in chapter 4 uses the same fake
-  OpenCode program twice. Show where the recovery rule, database
-  guide and hook go. Only Mini gets the private plugin. The earlier
-  decision reads the task and menu without skills.
-- Art — In chapters 5 and 6, update the Rhai label in
-  `selection-cancellation.typ` for the Lua call with the fake
-  `cancel-selection` program. In `source-components.typ` show both
-  workers as alternatives and the different times of skill capture.
-  In `installed-files.typ`, include both engines, both sets of examples,
-  the Grove commands and policy, bundled skill sources, links and notices.
-  Take them from the installed layout in chapter 6. The shared result-path and
-  routing figures need the same changes noted above for chapters 1 and 2.
-- Art — In chapters 7–9, show the Lua worker in `session-authority.typ`,
-  `host-bridge.typ`, `session-code-path.typ` and `selection-deadline.typ`.
-  In `config.lua`, `demo` calls `ravel.run_harness`. After worker reap,
-  show the skill check before program lookup. This example has no
-  skills. The final program gets `short` and the prompt. In
-  `outcome-precedence.typ`, place job directory cleanup after the signal
-  check. Show the separate report of an original failure only when
-  cancellation overrides it. Skill cancellation keeps its own refusal.
-- Art — In `settled-exit-status.typ`, add the skill refusal and the
-  separate skill deadline to 3 and 124. Keep cancellation and operational
-  failure distinct. In `release-delivery.typ`, show the combined archives
-  and one tap commit for both `ravel.rb` and the disabled `grove.rb`.
-  Also show the separate manual upgrade check after smoke and before
-  push for 2.1.0. Keep the three assets, tag, Pages checks and recovery
-  order in chapter 11. The 2.0.0 promotion is already complete.
-- Art — Copy-edit `book-k281` made “priority” the book's word for the
-  order in which one outcome wins. The key of `settled-exit-status.typ`
-  says “This order expresses precedence”. `outcome-precedence.typ`
-  says “precedence order”. Use “priority” in the figure text. If art
-  renames the figure, change the chapter 8 link text “Open the
-  outcome-precedence activity at full size”.
-- Art — In `routing-notice.typ`, the title “Selection and routing
-  notice” and the label “Selection: program fake-agent, args.” use
-  “selection” for a value. In `ste.md`, “selection” alone names the
-  stage, and the value of a Lua script is a route. If the title
-  changes, change the chapter 6 link text “Open the selection and
-  routing notice at full size”. In chapter 2 the process-authority
-  figure has no caption line. Chapter 3 numbers its captions as
-  “Figure 3.1 —”, and the other chapters write “Figure:”.
+- Proof — Art `book-k282` changed 18 of the 21 figures and saw them
+  only as PNG exports of the SVG. Inspect the changed figures at
+  chapter width in the available browsers. Art also added a caption
+  line `*Figure: …*` to each figure that had none, in chapters 2 and
+  5–11. Check each caption against the role sentence before the image
+  for repetition. In chapter 6 the caption form replaced the
+  blockquote figure labels.
 - Proof — Derive the five inventories again and check direct entries,
   links and figure explanations after art. Use the chapter 3 version
   check. Distinguish the private package from the release. Check the

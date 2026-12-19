@@ -1,17 +1,21 @@
 // How the outcome is chosen when failures and signals combine — UML activity.
 // The only editable source of this figure: the flow from the end of supervision
-// to the exit status, top to bottom, each decision with its exit beside it, and
-// the key. Nothing here has a coordinate: _activity.typ measures the text and
+// to the exit status, top to bottom, in the order of `run` and `settle` in
+// crates/ravel/src/run.rs, each decision with its exit beside it, and the key. Nothing here has a coordinate: _activity.typ measures the text and
 // places the nodes, and the drawing is _draw.typ's.
 #import "_activity.typ": *
 #import "_draw.typ": render
 
 #let nodes = (
   initial("start"),
-  action("cleanup", [Attempt every cleanup step, \ whatever happened before]),
-  action("signals", [Take the first available source: \ early CLI latch, runner outcome, \ late runner latch, another CLI latch read, \ then the earlier look(true) snapshot], limit: 360),
-  action("original-report", [Under cancellation: report \ any original failure first]),
-  action("report", [Report every cleanup error \ and a process group that survives]),
+  action("cleanup", [Restore the entry mask, remove the result \ channel and restore standard output], limit: 300),
+  action("signals", [Take the first available signal source: \ early Ravel CLI latch, runner outcome, \ late runner latch, another Ravel CLI \ latch read, then the look(true) snapshot], limit: 360),
+  action("job-dir", [Clean up the job directory. \ Add any signal-state reports]),
+  action("report", [If a signal overrides an original failure, \ report that failure. Then report every cleanup \ error and a process group that survives], limit: 340),
+  decision("skills", [Skill resolution cancelled?],
+    right: branch([[cancelled skill resolution]],
+      outcome("skill-cancelled", [Keeps its own refusal \ skill_resolution_cancelled])),
+    down: branch([[otherwise]])),
   decision("signal", [Signal found?],
     right: branch([[signal found]],
       outcome("cancelled", [Cancelled \ 129: HUP \ 130: INT \ 143: TERM], note: [Ravel returns no result \ to the caller. Cleanup \ failures stay as reports.])),
@@ -39,11 +43,11 @@
 #render(activity([How the outcome is chosen — UML activity], nodes, (
   [Blue: steps. Grey: outcomes. A diamond is a decision.],
   [The label in square brackets is the guard of a flow.],
-  [Ravel attempts all cleanup steps before it chooses an outcome.],
+  [Ravel attempts every cleanup step before it chooses an outcome.],
   [Signal sources have priority, not an order of arrival.],
-  [The look(true) snapshot uses the CLI latch, then an eligible queued signal.],
-  [The decisions run in precedence order: the first that applies gives the outcome.],
-  [Cancellation normally wins. Cancelled skill resolution keeps skill_resolution_cancelled.],
+  [The look(true) snapshot uses the Ravel CLI latch, then an eligible queued signal.],
+  [The decisions run in order of priority: the first that applies gives the outcome.],
+  [Cancellation wins over every outcome except a cancelled skill resolution.],
   [An original failure keeps its own status when cancellation does not apply.],
   [The write happens only when every earlier decision passes.],
 )))

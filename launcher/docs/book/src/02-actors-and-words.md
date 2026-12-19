@@ -343,7 +343,9 @@ before it launches the final managed process. The participants do not all run at
 The figure omits evaluation harness runs and their result channels.
 Those runs return data to the configuration script through host replies, as the table of the three types of process shows.
 
-![The Ravel CLI starts a second copy of its own executable as the configuration worker, with an empty environment and no session-result context. The worker evaluates the configuration script and sends host calls and its route or refusal through a private socket. The CLI controls host calls and returns their replies. Every host call and worker cleanup ends before the final managed launch. This view omits evaluation harness runs and their separate channels. The final managed process sends its result through its own channel, and the CLI returns it to the caller only after successful cleanup.](figures/process-authority.svg)
+![The Ravel CLI starts a second copy of its own executable as the configuration worker, with an empty environment and no session-result context. The worker evaluates the configuration script and sends host calls and its route or refusal through a private socket. The Ravel CLI controls host calls and returns their replies. Every host call and worker cleanup ends before the final managed launch. This view omits evaluation harness runs and their separate channels. The final managed process sends its result through its own channel, and the Ravel CLI returns it to the caller only after successful cleanup.](figures/process-authority.svg)
+
+*Figure: The route of the configuration script and the result of the managed process reach the Ravel CLI on separate paths.*
 
 [Open the process-and-authority figure at full size](figures/process-authority.svg).
 

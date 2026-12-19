@@ -1,10 +1,10 @@
-// One host call across the worker, CLI threads and runner.
+// One host call across the worker, the Ravel CLI threads and the runner.
 #import "_sequence.typ": *
 #import "_draw.typ": render
 #let parts = (
-  part("worker", [Rhai worker], kind: "ravel"),
-  part("runtime", [CLI runtime \ thread], kind: "ravel"),
-  part("reader", [CLI reader \ thread], kind: "ravel"),
+  part("worker", [Lua worker], kind: "ravel"),
+  part("runtime", [Ravel CLI \ runtime thread], kind: "ravel"),
+  part("reader", [Ravel CLI \ reader thread], kind: "ravel"),
   part("runner", [runner], kind: "ravel"),
   part("advisor", [fake-advisor]),
 )

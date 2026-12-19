@@ -61,6 +61,8 @@ The process view separates the harness run from the managed process. Each uses i
 
 ![The Ravel CLI starts and reaps the Lua worker, supervises fake-advisor during selection, then launches fake-agent after worker cleanup. The harness run and managed process use separate result channels.](figures/session-authority.svg)
 
+*Figure: The harness run and the managed process each send a result through their own channel.*
+
 [Open the process authority view at full size](figures/session-authority.svg).
 
 Each path has one purpose:
@@ -282,7 +284,9 @@ The table shows where each part runs. Paths in this chapter start in `launcher/`
 The figure shows that the runner runs inside the process of the Ravel CLI, while
 the worker is a separate process. The dashed outline is the Ravel CLI process.
 
-![Source responsibilities: crates/ravel prepares skills, checks requests and serves host calls through its reader thread and runtime. The Ravel CLI decides the final outcome. crates/keyed-launch supplies the runner inside the process of the Ravel CLI. A separate Lua worker uses the same binary to evaluate the configuration script and request host capabilities. The runner supervises each evaluation harness run, whose data returns to the configuration script. Every host call and worker cleanup ends before the runner launches the final managed process.](figures/source-components.svg)
+![Source responsibilities: crates/ravel prepares skills, checks requests and serves host calls through its reader thread and runtime. The Ravel CLI decides the final outcome. crates/keyed-launch supplies the runner inside the process of the Ravel CLI. A separate Lua worker uses the same binary to evaluate the configuration script and request host capabilities. For a Rhai entry, a Rhai worker takes its place, and skill capture precedes that worker. The runner supervises each evaluation harness run, whose data returns to the configuration script. Every host call and worker cleanup ends before the runner launches the final managed process.](figures/source-components.svg)
+
+*Figure: The runner runs inside the Ravel CLI process. Each worker is a separate process.*
 
 [Open the source-responsibility view at full size](figures/source-components.svg).
 
@@ -443,6 +447,8 @@ replies. Follow the `advisor` call:
 The sequence shows the two threads of the Ravel CLI separately. The runtime thread can watch the worker while the reader thread waits for the harness run.
 
 ![The worker sends a host frame to the runtime thread. The reader thread resolves the harness and asks the runner to supervise it. After group cleanup and channel removal, the runtime returns the run map to the worker.](figures/host-bridge.svg)
+
+*Figure: The runtime thread keeps watch while the reader thread waits for the harness run.*
 
 [Open the host bridge sequence at full size](figures/host-bridge.svg).
 

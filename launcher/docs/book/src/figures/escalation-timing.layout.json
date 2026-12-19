@@ -1,5 +1,5 @@
 {
-  "w": 799.8955078125,
+  "w": 812.6064453125,
   "h": 1443.9187500000003,
   "elements": [
     {
@@ -8,7 +8,7 @@
       "role": "label",
       "face": "title",
       "text": "After a sent result — UML timing",
-      "x": 399.94775390625,
+      "x": 406.30322265625,
       "y": 6.078125,
       "anchor": "center",
       "align": "center",
@@ -36,11 +36,11 @@
       "role": "lifeline",
       "pts": [
         [
-          162.984375,
+          175.6953125,
           85.2859375
         ],
         [
-          162.984375,
+          175.6953125,
           322.6234375
         ]
       ],
@@ -53,7 +53,7 @@
       "role": "label",
       "face": "body",
       "text": "Result\nsent",
-      "x": 162.984375,
+      "x": 175.6953125,
       "y": 81.2859375,
       "anchor": "south",
       "align": "center",
@@ -67,11 +67,11 @@
       "role": "lifeline",
       "pts": [
         [
-          233.0634765625,
+          245.7744140625,
           85.2859375
         ],
         [
-          233.0634765625,
+          245.7744140625,
           356.6234375
         ]
       ],
@@ -84,7 +84,7 @@
       "role": "label",
       "face": "body",
       "text": "File\nobserved",
-      "x": 233.0634765625,
+      "x": 245.7744140625,
       "y": 81.2859375,
       "anchor": "south",
       "align": "center",
@@ -98,11 +98,11 @@
       "role": "lifeline",
       "pts": [
         [
-          343.64453125,
+          356.35546875,
           85.2859375
         ],
         [
-          343.64453125,
+          356.35546875,
           356.6234375
         ]
       ],
@@ -115,7 +115,7 @@
       "role": "label",
       "face": "body",
       "text": "TERM\nattempt",
-      "x": 343.64453125,
+      "x": 356.35546875,
       "y": 81.2859375,
       "anchor": "south",
       "align": "center",
@@ -129,11 +129,11 @@
       "role": "lifeline",
       "pts": [
         [
-          454.2255859375,
+          466.9365234375,
           85.2859375
         ],
         [
-          454.2255859375,
+          466.9365234375,
           356.6234375
         ]
       ],
@@ -146,7 +146,7 @@
       "role": "label",
       "face": "body",
       "text": "KILL\nattempt",
-      "x": 454.2255859375,
+      "x": 466.9365234375,
       "y": 81.2859375,
       "anchor": "south",
       "align": "center",
@@ -160,11 +160,11 @@
       "role": "lifeline",
       "pts": [
         [
-          565.61279296875,
+          578.32373046875,
           85.2859375
         ],
         [
-          565.61279296875,
+          578.32373046875,
           322.6234375
         ]
       ],
@@ -177,7 +177,7 @@
       "role": "label",
       "face": "body",
       "text": "Exit\nobserved",
-      "x": 565.61279296875,
+      "x": 578.32373046875,
       "y": 81.2859375,
       "anchor": "south",
       "align": "center",
@@ -191,7 +191,7 @@
       "role": "external",
       "x0": 0.0,
       "y0": 95.2859375,
-      "x1": 118.984375,
+      "x1": 131.6953125,
       "y1": 144.3984375
     },
     {
@@ -200,7 +200,7 @@
       "role": "external",
       "face": "head",
       "text": "Managed\nchild",
-      "x": 59.4921875,
+      "x": 65.84765625,
       "y": 119.84218750000001,
       "anchor": "center",
       "align": "center",
@@ -212,9 +212,9 @@
       "id": "p1-process-1",
       "shape": "box",
       "role": "external",
-      "x0": 132.984375,
+      "x0": 145.6953125,
       "y0": 95.2859375,
-      "x1": 343.64453125,
+      "x1": 356.35546875,
       "y1": 144.3984375
     },
     {
@@ -223,7 +223,7 @@
       "role": "external",
       "face": "body",
       "text": "Runs",
-      "x": 238.314453125,
+      "x": 251.025390625,
       "y": 119.84218750000001,
       "anchor": "center",
       "align": "center",
@@ -235,9 +235,9 @@
       "id": "p1-process-2",
       "shape": "box",
       "role": "external",
-      "x0": 343.64453125,
+      "x0": 356.35546875,
       "y0": 95.2859375,
-      "x1": 454.2255859375,
+      "x1": 466.9365234375,
       "y1": 144.3984375
     },
     {
@@ -246,7 +246,7 @@
       "role": "external",
       "face": "body",
       "text": "Continues\nafter TERM",
-      "x": 398.93505859375,
+      "x": 411.64599609375,
       "y": 119.84218750000001,
       "anchor": "center",
       "align": "center",
@@ -258,9 +258,9 @@
       "id": "p1-process-3",
       "shape": "box",
       "role": "external",
-      "x0": 454.2255859375,
+      "x0": 466.9365234375,
       "y0": 95.2859375,
-      "x1": 565.61279296875,
+      "x1": 578.32373046875,
       "y1": 144.3984375
     },
     {
@@ -269,7 +269,7 @@
       "role": "external",
       "face": "body",
       "text": "Exit not yet\nobserved",
-      "x": 509.919189453125,
+      "x": 522.630126953125,
       "y": 119.84218750000001,
       "anchor": "center",
       "align": "center",
@@ -281,9 +281,9 @@
       "id": "p1-process-4",
       "shape": "box",
       "role": "note",
-      "x0": 565.61279296875,
+      "x0": 578.32373046875,
       "y0": 95.2859375,
-      "x1": 663.0478515625,
+      "x1": 675.7587890625,
       "y1": 144.3984375
     },
     {
@@ -292,7 +292,7 @@
       "role": "note",
       "face": "body",
       "text": "Exited,\nunreaped",
-      "x": 614.330322265625,
+      "x": 627.041259765625,
       "y": 119.84218750000001,
       "anchor": "center",
       "align": "center",
@@ -306,7 +306,7 @@
       "role": "ravel",
       "x0": 0.0,
       "y0": 184.3984375,
-      "x1": 118.984375,
+      "x1": 131.6953125,
       "y1": 233.5109375
     },
     {
@@ -314,22 +314,22 @@
       "shape": "text",
       "role": "ravel",
       "face": "head",
-      "text": "Runner\ninside CLI",
-      "x": 59.4921875,
+      "text": "Runner inside\nRavel CLI",
+      "x": 65.84765625,
       "y": 208.9546875,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 77.2578125,
+      "w": 109.6953125,
       "h": 33.112500000000004
     },
     {
       "id": "p1-runner-1",
       "shape": "box",
       "role": "ravel",
-      "x0": 132.984375,
+      "x0": 145.6953125,
       "y0": 184.3984375,
-      "x1": 233.0634765625,
+      "x1": 245.7744140625,
       "y1": 233.5109375
     },
     {
@@ -338,7 +338,7 @@
       "role": "ravel",
       "face": "body",
       "text": "Waits for\nthe file",
-      "x": 183.02392578125,
+      "x": 195.73486328125,
       "y": 208.9546875,
       "anchor": "center",
       "align": "center",
@@ -350,9 +350,9 @@
       "id": "p1-runner-2",
       "shape": "box",
       "role": "ravel",
-      "x0": 233.0634765625,
+      "x0": 245.7744140625,
       "y0": 184.3984375,
-      "x1": 343.64453125,
+      "x1": 356.35546875,
       "y1": 233.5109375
     },
     {
@@ -361,7 +361,7 @@
       "role": "ravel",
       "face": "body",
       "text": "Grace",
-      "x": 288.35400390625,
+      "x": 301.06494140625,
       "y": 208.9546875,
       "anchor": "center",
       "align": "center",
@@ -373,9 +373,9 @@
       "id": "p1-runner-3",
       "shape": "box",
       "role": "ravel",
-      "x0": 343.64453125,
+      "x0": 356.35546875,
       "y0": 184.3984375,
-      "x1": 454.2255859375,
+      "x1": 466.9365234375,
       "y1": 233.5109375
     },
     {
@@ -384,7 +384,7 @@
       "role": "ravel",
       "face": "body",
       "text": "Kill grace",
-      "x": 398.93505859375,
+      "x": 411.64599609375,
       "y": 208.9546875,
       "anchor": "center",
       "align": "center",
@@ -396,9 +396,9 @@
       "id": "p1-runner-4",
       "shape": "box",
       "role": "ravel",
-      "x0": 454.2255859375,
+      "x0": 466.9365234375,
       "y0": 184.3984375,
-      "x1": 565.61279296875,
+      "x1": 578.32373046875,
       "y1": 233.5109375
     },
     {
@@ -407,7 +407,7 @@
       "role": "ravel",
       "face": "body",
       "text": "Checks\nfor exit",
-      "x": 509.919189453125,
+      "x": 522.630126953125,
       "y": 208.9546875,
       "anchor": "center",
       "align": "center",
@@ -419,9 +419,9 @@
       "id": "p1-runner-5",
       "shape": "box",
       "role": "ravel",
-      "x0": 565.61279296875,
+      "x0": 578.32373046875,
       "y0": 184.3984375,
-      "x1": 663.0478515625,
+      "x1": 675.7587890625,
       "y1": 233.5109375
     },
     {
@@ -430,7 +430,7 @@
       "role": "ravel",
       "face": "body",
       "text": "Go to C",
-      "x": 614.330322265625,
+      "x": 627.041259765625,
       "y": 208.9546875,
       "anchor": "center",
       "align": "center",
@@ -444,7 +444,7 @@
       "role": "external",
       "x0": 0.0,
       "y0": 273.5109375,
-      "x1": 118.984375,
+      "x1": 131.6953125,
       "y1": 322.6234375
     },
     {
@@ -453,7 +453,7 @@
       "role": "external",
       "face": "head",
       "text": "Other group\nmembers",
-      "x": 59.4921875,
+      "x": 65.84765625,
       "y": 298.0671875,
       "anchor": "center",
       "align": "center",
@@ -465,9 +465,9 @@
       "id": "p1-group-1",
       "shape": "box",
       "role": "external",
-      "x0": 132.984375,
+      "x0": 145.6953125,
       "y0": 273.5109375,
-      "x1": 343.64453125,
+      "x1": 356.35546875,
       "y1": 322.6234375
     },
     {
@@ -476,7 +476,7 @@
       "role": "external",
       "face": "body",
       "text": "Can run",
-      "x": 238.314453125,
+      "x": 251.025390625,
       "y": 298.0671875,
       "anchor": "center",
       "align": "center",
@@ -488,9 +488,9 @@
       "id": "p1-group-2",
       "shape": "box",
       "role": "external",
-      "x0": 343.64453125,
+      "x0": 356.35546875,
       "y0": 273.5109375,
-      "x1": 454.2255859375,
+      "x1": 466.9365234375,
       "y1": 322.6234375
     },
     {
@@ -499,7 +499,7 @@
       "role": "external",
       "face": "body",
       "text": "Can run",
-      "x": 398.93505859375,
+      "x": 411.64599609375,
       "y": 298.0671875,
       "anchor": "center",
       "align": "center",
@@ -511,9 +511,9 @@
       "id": "p1-group-3",
       "shape": "box",
       "role": "external",
-      "x0": 454.2255859375,
+      "x0": 466.9365234375,
       "y0": 273.5109375,
-      "x1": 663.0478515625,
+      "x1": 675.7587890625,
       "y1": 322.6234375
     },
     {
@@ -522,7 +522,7 @@
       "role": "external",
       "face": "body",
       "text": "Absence not yet confirmed",
-      "x": 558.63671875,
+      "x": 571.34765625,
       "y": 298.0671875,
       "anchor": "center",
       "align": "center",
@@ -536,11 +536,11 @@
       "role": "relation",
       "pts": [
         [
-          343.64453125,
+          356.35546875,
           184.3984375
         ],
         [
-          343.64453125,
+          356.35546875,
           144.3984375
         ]
       ],
@@ -553,7 +553,7 @@
       "role": "label",
       "face": "body",
       "text": "TERM",
-      "x": 350.64453125,
+      "x": 363.35546875,
       "y": 164.3984375,
       "anchor": "west",
       "align": "left",
@@ -567,11 +567,11 @@
       "role": "relation",
       "pts": [
         [
-          343.64453125,
+          356.35546875,
           233.5109375
         ],
         [
-          343.64453125,
+          356.35546875,
           273.5109375
         ]
       ],
@@ -584,7 +584,7 @@
       "role": "label",
       "face": "body",
       "text": "TERM",
-      "x": 350.64453125,
+      "x": 363.35546875,
       "y": 253.5109375,
       "anchor": "west",
       "align": "left",
@@ -598,11 +598,11 @@
       "role": "relation",
       "pts": [
         [
-          454.2255859375,
+          466.9365234375,
           184.3984375
         ],
         [
-          454.2255859375,
+          466.9365234375,
           144.3984375
         ]
       ],
@@ -615,7 +615,7 @@
       "role": "label",
       "face": "body",
       "text": "KILL",
-      "x": 461.2255859375,
+      "x": 473.9365234375,
       "y": 164.3984375,
       "anchor": "west",
       "align": "left",
@@ -629,11 +629,11 @@
       "role": "relation",
       "pts": [
         [
-          454.2255859375,
+          466.9365234375,
           233.5109375
         ],
         [
-          454.2255859375,
+          466.9365234375,
           273.5109375
         ]
       ],
@@ -646,7 +646,7 @@
       "role": "label",
       "face": "body",
       "text": "KILL",
-      "x": 461.2255859375,
+      "x": 473.9365234375,
       "y": 253.5109375,
       "anchor": "west",
       "align": "left",
@@ -660,11 +660,11 @@
       "role": "relation",
       "pts": [
         [
-          247.0634765625,
+          259.7744140625,
           350.6234375
         ],
         [
-          233.0634765625,
+          245.7744140625,
           350.6234375
         ]
       ],
@@ -677,11 +677,11 @@
       "role": "relation",
       "pts": [
         [
-          329.64453125,
+          342.35546875,
           350.6234375
         ],
         [
-          343.64453125,
+          356.35546875,
           350.6234375
         ]
       ],
@@ -694,7 +694,7 @@
       "role": "label",
       "face": "body",
       "text": "2 seconds",
-      "x": 288.35400390625,
+      "x": 301.06494140625,
       "y": 350.6234375,
       "anchor": "center",
       "align": "center",
@@ -708,11 +708,11 @@
       "role": "relation",
       "pts": [
         [
-          357.64453125,
+          370.35546875,
           350.6234375
         ],
         [
-          343.64453125,
+          356.35546875,
           350.6234375
         ]
       ],
@@ -725,11 +725,11 @@
       "role": "relation",
       "pts": [
         [
-          440.2255859375,
+          452.9365234375,
           350.6234375
         ],
         [
-          454.2255859375,
+          466.9365234375,
           350.6234375
         ]
       ],
@@ -742,7 +742,7 @@
       "role": "label",
       "face": "body",
       "text": "5 seconds",
-      "x": 398.93505859375,
+      "x": 411.64599609375,
       "y": 350.6234375,
       "anchor": "center",
       "align": "center",
@@ -760,7 +760,7 @@
           375.6234375
         ],
         [
-          799.8955078125,
+          812.6064453125,
           375.6234375
         ]
       ],
@@ -787,11 +787,11 @@
       "role": "lifeline",
       "pts": [
         [
-          268.0810546875,
+          280.7919921875,
           447.753125
         ],
         [
-          268.0810546875,
+          280.7919921875,
           719.090625
         ]
       ],
@@ -804,7 +804,7 @@
       "role": "label",
       "face": "body",
       "text": "File\nobserved",
-      "x": 268.0810546875,
+      "x": 280.7919921875,
       "y": 443.753125,
       "anchor": "south",
       "align": "center",
@@ -818,11 +818,11 @@
       "role": "lifeline",
       "pts": [
         [
-          450.1318359375,
+          462.8427734375,
           447.753125
         ],
         [
-          450.1318359375,
+          462.8427734375,
           719.090625
         ]
       ],
@@ -835,7 +835,7 @@
       "role": "label",
       "face": "body",
       "text": "Child\nexits",
-      "x": 450.1318359375,
+      "x": 462.8427734375,
       "y": 443.753125,
       "anchor": "south",
       "align": "center",
@@ -849,11 +849,11 @@
       "role": "lifeline",
       "pts": [
         [
-          516.2392578125,
+          528.9501953125,
           447.753125
         ],
         [
-          516.2392578125,
+          528.9501953125,
           685.090625
         ]
       ],
@@ -866,7 +866,7 @@
       "role": "label",
       "face": "body",
       "text": "Exit\nobserved",
-      "x": 516.2392578125,
+      "x": 528.9501953125,
       "y": 443.753125,
       "anchor": "south",
       "align": "center",
@@ -880,7 +880,7 @@
       "role": "external",
       "x0": 0.0,
       "y0": 457.753125,
-      "x1": 118.984375,
+      "x1": 131.6953125,
       "y1": 506.865625
     },
     {
@@ -889,7 +889,7 @@
       "role": "external",
       "face": "head",
       "text": "Managed\nchild",
-      "x": 59.4921875,
+      "x": 65.84765625,
       "y": 482.30937500000005,
       "anchor": "center",
       "align": "center",
@@ -901,9 +901,9 @@
       "id": "p2-process-1",
       "shape": "box",
       "role": "external",
-      "x0": 132.984375,
+      "x0": 145.6953125,
       "y0": 457.753125,
-      "x1": 450.1318359375,
+      "x1": 462.8427734375,
       "y1": 506.865625
     },
     {
@@ -912,7 +912,7 @@
       "role": "external",
       "face": "body",
       "text": "Runs",
-      "x": 291.55810546875,
+      "x": 304.26904296875,
       "y": 482.30937500000005,
       "anchor": "center",
       "align": "center",
@@ -924,9 +924,9 @@
       "id": "p2-process-2",
       "shape": "box",
       "role": "note",
-      "x0": 450.1318359375,
+      "x0": 462.8427734375,
       "y0": 457.753125,
-      "x1": 788.02734375,
+      "x1": 800.73828125,
       "y1": 506.865625
     },
     {
@@ -935,7 +935,7 @@
       "role": "note",
       "face": "body",
       "text": "Exited, unreaped",
-      "x": 619.07958984375,
+      "x": 631.79052734375,
       "y": 482.30937500000005,
       "anchor": "center",
       "align": "center",
@@ -949,7 +949,7 @@
       "role": "ravel",
       "x0": 0.0,
       "y0": 546.865625,
-      "x1": 118.984375,
+      "x1": 131.6953125,
       "y1": 595.9781250000001
     },
     {
@@ -957,22 +957,22 @@
       "shape": "text",
       "role": "ravel",
       "face": "head",
-      "text": "Runner\ninside CLI",
-      "x": 59.4921875,
+      "text": "Runner inside\nRavel CLI",
+      "x": 65.84765625,
       "y": 571.421875,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 77.2578125,
+      "w": 109.6953125,
       "h": 33.112500000000004
     },
     {
       "id": "p2-runner-1",
       "shape": "box",
       "role": "ravel",
-      "x0": 132.984375,
+      "x0": 145.6953125,
       "y0": 546.865625,
-      "x1": 268.0810546875,
+      "x1": 280.7919921875,
       "y1": 595.9781250000001
     },
     {
@@ -981,7 +981,7 @@
       "role": "ravel",
       "face": "body",
       "text": "Waits for the file",
-      "x": 200.53271484375,
+      "x": 213.24365234375,
       "y": 571.421875,
       "anchor": "center",
       "align": "center",
@@ -993,9 +993,9 @@
       "id": "p2-runner-2",
       "shape": "box",
       "role": "ravel",
-      "x0": 268.0810546875,
+      "x0": 280.7919921875,
       "y0": 546.865625,
-      "x1": 516.2392578125,
+      "x1": 528.9501953125,
       "y1": 595.9781250000001
     },
     {
@@ -1004,7 +1004,7 @@
       "role": "ravel",
       "face": "body",
       "text": "Checks for exit",
-      "x": 392.16015625,
+      "x": 404.87109375,
       "y": 571.421875,
       "anchor": "center",
       "align": "center",
@@ -1016,9 +1016,9 @@
       "id": "p2-runner-3",
       "shape": "box",
       "role": "ravel",
-      "x0": 516.2392578125,
+      "x0": 528.9501953125,
       "y0": 546.865625,
-      "x1": 788.02734375,
+      "x1": 800.73828125,
       "y1": 595.9781250000001
     },
     {
@@ -1027,7 +1027,7 @@
       "role": "ravel",
       "face": "body",
       "text": "Go to C. No TERM or escalation KILL",
-      "x": 652.13330078125,
+      "x": 664.84423828125,
       "y": 571.421875,
       "anchor": "center",
       "align": "center",
@@ -1041,7 +1041,7 @@
       "role": "external",
       "x0": 0.0,
       "y0": 635.9781250000001,
-      "x1": 118.984375,
+      "x1": 131.6953125,
       "y1": 685.090625
     },
     {
@@ -1050,7 +1050,7 @@
       "role": "external",
       "face": "head",
       "text": "Other group\nmembers",
-      "x": 59.4921875,
+      "x": 65.84765625,
       "y": 660.534375,
       "anchor": "center",
       "align": "center",
@@ -1062,9 +1062,9 @@
       "id": "p2-group-1",
       "shape": "box",
       "role": "external",
-      "x0": 132.984375,
+      "x0": 145.6953125,
       "y0": 635.9781250000001,
-      "x1": 788.02734375,
+      "x1": 800.73828125,
       "y1": 685.090625
     },
     {
@@ -1073,7 +1073,7 @@
       "role": "external",
       "face": "body",
       "text": "Can still run. No new grace period",
-      "x": 460.505859375,
+      "x": 473.216796875,
       "y": 660.534375,
       "anchor": "center",
       "align": "center",
@@ -1087,11 +1087,11 @@
       "role": "relation",
       "pts": [
         [
-          282.0810546875,
+          294.7919921875,
           713.090625
         ],
         [
-          268.0810546875,
+          280.7919921875,
           713.090625
         ]
       ],
@@ -1104,11 +1104,11 @@
       "role": "relation",
       "pts": [
         [
-          436.1318359375,
+          448.8427734375,
           713.090625
         ],
         [
-          450.1318359375,
+          462.8427734375,
           713.090625
         ]
       ],
@@ -1121,7 +1121,7 @@
       "role": "label",
       "face": "body",
       "text": "Less than 2 seconds",
-      "x": 359.1064453125,
+      "x": 371.8173828125,
       "y": 713.090625,
       "anchor": "center",
       "align": "center",
@@ -1139,7 +1139,7 @@
           738.090625
         ],
         [
-          799.8955078125,
+          812.6064453125,
           738.090625
         ]
       ],
@@ -1166,11 +1166,11 @@
       "role": "lifeline",
       "pts": [
         [
-          174.97509765625,
+          187.68603515625,
           810.2203125000001
         ],
         [
-          174.97509765625,
+          187.68603515625,
           1081.5578125000002
         ]
       ],
@@ -1183,7 +1183,7 @@
       "role": "label",
       "face": "body",
       "text": "Group KILL\nattempt 1",
-      "x": 174.97509765625,
+      "x": 187.68603515625,
       "y": 806.2203125000001,
       "anchor": "south",
       "align": "center",
@@ -1197,11 +1197,11 @@
       "role": "lifeline",
       "pts": [
         [
-          323.65966796875,
+          336.37060546875,
           810.2203125000001
         ],
         [
-          323.65966796875,
+          336.37060546875,
           1081.5578125000002
         ]
       ],
@@ -1214,7 +1214,7 @@
       "role": "label",
       "face": "body",
       "text": "Group KILL\nattempt 2",
-      "x": 323.65966796875,
+      "x": 336.37060546875,
       "y": 806.2203125000001,
       "anchor": "south",
       "align": "center",
@@ -1228,11 +1228,11 @@
       "role": "lifeline",
       "pts": [
         [
-          402.1640625,
+          414.875,
           810.2203125000001
         ],
         [
-          402.1640625,
+          414.875,
           1047.5578125000002
         ]
       ],
@@ -1245,7 +1245,7 @@
       "role": "label",
       "face": "body",
       "text": "Child\nreaped",
-      "x": 402.1640625,
+      "x": 414.875,
       "y": 806.2203125000001,
       "anchor": "south",
       "align": "center",
@@ -1259,11 +1259,11 @@
       "role": "lifeline",
       "pts": [
         [
-          505.1171875,
+          517.828125,
           810.2203125000001
         ],
         [
-          505.1171875,
+          517.828125,
           1081.5578125000002
         ]
       ],
@@ -1276,7 +1276,7 @@
       "role": "label",
       "face": "body",
       "text": "Terminal recovery\ncompleted, if lent",
-      "x": 505.1171875,
+      "x": 517.828125,
       "y": 806.2203125000001,
       "anchor": "south",
       "align": "center",
@@ -1290,11 +1290,11 @@
       "role": "lifeline",
       "pts": [
         [
-          650.4931640625,
+          663.2041015625,
           810.2203125000001
         ],
         [
-          650.4931640625,
+          663.2041015625,
           1081.5578125000002
         ]
       ],
@@ -1307,7 +1307,7 @@
       "role": "label",
       "face": "body",
       "text": "Group query\ncompletes",
-      "x": 650.4931640625,
+      "x": 663.2041015625,
       "y": 806.2203125000001,
       "anchor": "south",
       "align": "center",
@@ -1321,7 +1321,7 @@
       "role": "external",
       "x0": 0.0,
       "y0": 820.2203125000001,
-      "x1": 118.984375,
+      "x1": 131.6953125,
       "y1": 869.3328125
     },
     {
@@ -1330,7 +1330,7 @@
       "role": "external",
       "face": "head",
       "text": "Managed\nchild",
-      "x": 59.4921875,
+      "x": 65.84765625,
       "y": 844.7765625000001,
       "anchor": "center",
       "align": "center",
@@ -1342,9 +1342,9 @@
       "id": "p3-process-1",
       "shape": "box",
       "role": "note",
-      "x0": 132.984375,
+      "x0": 145.6953125,
       "y0": 820.2203125000001,
-      "x1": 402.1640625,
+      "x1": 414.875,
       "y1": 869.3328125
     },
     {
@@ -1353,7 +1353,7 @@
       "role": "note",
       "face": "body",
       "text": "Exited, unreaped. Identity reserved",
-      "x": 267.57421875,
+      "x": 280.28515625,
       "y": 844.7765625000001,
       "anchor": "center",
       "align": "center",
@@ -1367,11 +1367,11 @@
       "role": "end",
       "pts": [
         [
-          406.1640625,
+          418.875,
           836.7765625000001
         ],
         [
-          422.1640625,
+          434.875,
           852.7765625000001
         ]
       ],
@@ -1384,11 +1384,11 @@
       "role": "end",
       "pts": [
         [
-          406.1640625,
+          418.875,
           852.7765625000001
         ],
         [
-          422.1640625,
+          434.875,
           836.7765625000001
         ]
       ],
@@ -1401,7 +1401,7 @@
       "role": "ravel",
       "x0": 0.0,
       "y0": 909.3328125,
-      "x1": 118.984375,
+      "x1": 131.6953125,
       "y1": 958.4453125
     },
     {
@@ -1409,22 +1409,22 @@
       "shape": "text",
       "role": "ravel",
       "face": "head",
-      "text": "Runner\ninside CLI",
-      "x": 59.4921875,
+      "text": "Runner inside\nRavel CLI",
+      "x": 65.84765625,
       "y": 933.8890625,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 77.2578125,
+      "w": 109.6953125,
       "h": 33.112500000000004
     },
     {
       "id": "p3-runner-1",
       "shape": "box",
       "role": "ravel",
-      "x0": 132.984375,
+      "x0": 145.6953125,
       "y0": 909.3328125,
-      "x1": 323.65966796875,
+      "x1": 336.37060546875,
       "y1": 958.4453125
     },
     {
@@ -1433,7 +1433,7 @@
       "role": "ravel",
       "face": "body",
       "text": "Final group stops",
-      "x": 228.322021484375,
+      "x": 241.032958984375,
       "y": 933.8890625,
       "anchor": "center",
       "align": "center",
@@ -1445,9 +1445,9 @@
       "id": "p3-runner-2",
       "shape": "box",
       "role": "ravel",
-      "x0": 323.65966796875,
+      "x0": 336.37060546875,
       "y0": 909.3328125,
-      "x1": 402.1640625,
+      "x1": 414.875,
       "y1": 958.4453125
     },
     {
@@ -1456,7 +1456,7 @@
       "role": "ravel",
       "face": "body",
       "text": "Reap",
-      "x": 362.911865234375,
+      "x": 375.622802734375,
       "y": 933.8890625,
       "anchor": "center",
       "align": "center",
@@ -1468,9 +1468,9 @@
       "id": "p3-runner-3",
       "shape": "box",
       "role": "ravel",
-      "x0": 402.1640625,
+      "x0": 414.875,
       "y0": 909.3328125,
-      "x1": 505.1171875,
+      "x1": 517.828125,
       "y1": 958.4453125
     },
     {
@@ -1479,7 +1479,7 @@
       "role": "ravel",
       "face": "body",
       "text": "Recover\nterminal",
-      "x": 453.640625,
+      "x": 466.3515625,
       "y": 933.8890625,
       "anchor": "center",
       "align": "center",
@@ -1491,9 +1491,9 @@
       "id": "p3-runner-4",
       "shape": "box",
       "role": "ravel",
-      "x0": 505.1171875,
+      "x0": 517.828125,
       "y0": 909.3328125,
-      "x1": 650.4931640625,
+      "x1": 663.2041015625,
       "y1": 958.4453125
     },
     {
@@ -1502,7 +1502,7 @@
       "role": "ravel",
       "face": "body",
       "text": "Query group\nwith signal 0",
-      "x": 577.80517578125,
+      "x": 590.51611328125,
       "y": 933.8890625,
       "anchor": "center",
       "align": "center",
@@ -1514,9 +1514,9 @@
       "id": "p3-runner-5",
       "shape": "box",
       "role": "ravel",
-      "x0": 650.4931640625,
+      "x0": 663.2041015625,
       "y0": 909.3328125,
-      "x1": 793.8955078125,
+      "x1": 806.6064453125,
       "y1": 958.4453125
     },
     {
@@ -1525,7 +1525,7 @@
       "role": "ravel",
       "face": "body",
       "text": "Check\noutcome",
-      "x": 722.1943359375,
+      "x": 734.9052734375,
       "y": 933.8890625,
       "anchor": "center",
       "align": "center",
@@ -1539,7 +1539,7 @@
       "role": "external",
       "x0": 0.0,
       "y0": 998.4453125,
-      "x1": 118.984375,
+      "x1": 131.6953125,
       "y1": 1047.5578125000002
     },
     {
@@ -1548,7 +1548,7 @@
       "role": "external",
       "face": "head",
       "text": "Other group\nmembers",
-      "x": 59.4921875,
+      "x": 65.84765625,
       "y": 1023.0015625000001,
       "anchor": "center",
       "align": "center",
@@ -1560,9 +1560,9 @@
       "id": "p3-group-1",
       "shape": "box",
       "role": "external",
-      "x0": 132.984375,
+      "x0": 145.6953125,
       "y0": 998.4453125,
-      "x1": 650.4931640625,
+      "x1": 663.2041015625,
       "y1": 1047.5578125000002
     },
     {
@@ -1571,7 +1571,7 @@
       "role": "external",
       "face": "body",
       "text": "Absence not yet confirmed",
-      "x": 391.73876953125,
+      "x": 404.44970703125,
       "y": 1023.0015625000001,
       "anchor": "center",
       "align": "center",
@@ -1583,9 +1583,9 @@
       "id": "p3-group-2",
       "shape": "box",
       "role": "note",
-      "x0": 650.4931640625,
+      "x0": 663.2041015625,
       "y0": 998.4453125,
-      "x1": 793.8955078125,
+      "x1": 806.6064453125,
       "y1": 1047.5578125000002
     },
     {
@@ -1594,7 +1594,7 @@
       "role": "note",
       "face": "body",
       "text": "Only ESRCH\nconfirms absence",
-      "x": 722.1943359375,
+      "x": 734.9052734375,
       "y": 1023.0015625000001,
       "anchor": "center",
       "align": "center",
@@ -1608,11 +1608,11 @@
       "role": "relation",
       "pts": [
         [
-          174.97509765625,
+          187.68603515625,
           958.4453125
         ],
         [
-          174.97509765625,
+          187.68603515625,
           998.4453125
         ]
       ],
@@ -1625,7 +1625,7 @@
       "role": "label",
       "face": "body",
       "text": "KILL",
-      "x": 181.97509765625,
+      "x": 194.68603515625,
       "y": 978.4453125,
       "anchor": "west",
       "align": "left",
@@ -1639,11 +1639,11 @@
       "role": "relation",
       "pts": [
         [
-          323.65966796875,
+          336.37060546875,
           958.4453125
         ],
         [
-          323.65966796875,
+          336.37060546875,
           998.4453125
         ]
       ],
@@ -1656,7 +1656,7 @@
       "role": "label",
       "face": "body",
       "text": "KILL",
-      "x": 330.65966796875,
+      "x": 343.37060546875,
       "y": 978.4453125,
       "anchor": "west",
       "align": "left",
@@ -1670,11 +1670,11 @@
       "role": "relation",
       "pts": [
         [
-          188.97509765625,
+          201.68603515625,
           1075.5578125000002
         ],
         [
-          174.97509765625,
+          187.68603515625,
           1075.5578125000002
         ]
       ],
@@ -1687,11 +1687,11 @@
       "role": "relation",
       "pts": [
         [
-          309.65966796875,
+          322.37060546875,
           1075.5578125000002
         ],
         [
-          323.65966796875,
+          336.37060546875,
           1075.5578125000002
         ]
       ],
@@ -1704,7 +1704,7 @@
       "role": "label",
       "face": "body",
       "text": "20 milliseconds",
-      "x": 249.3173828125,
+      "x": 262.0283203125,
       "y": 1075.5578125000002,
       "anchor": "center",
       "align": "center",
@@ -1718,11 +1718,11 @@
       "role": "relation",
       "pts": [
         [
-          519.1171875,
+          531.828125,
           1075.5578125000002
         ],
         [
-          505.1171875,
+          517.828125,
           1075.5578125000002
         ]
       ],
@@ -1735,11 +1735,11 @@
       "role": "relation",
       "pts": [
         [
-          636.4931640625,
+          649.2041015625,
           1075.5578125000002
         ],
         [
-          650.4931640625,
+          663.2041015625,
           1075.5578125000002
         ]
       ],
@@ -1752,7 +1752,7 @@
       "role": "label",
       "face": "body",
       "text": "Up to 1 second",
-      "x": 577.80517578125,
+      "x": 590.51611328125,
       "y": 1075.5578125000002,
       "anchor": "center",
       "align": "center",
@@ -1764,9 +1764,9 @@
       "id": "key",
       "shape": "box",
       "role": "key",
-      "x0": 65.94775390625,
+      "x0": 72.30322265625,
       "y0": 1101.5578125000002,
-      "x1": 733.94775390625,
+      "x1": 740.30322265625,
       "y1": 1443.9187500000003
     },
     {
@@ -1774,8 +1774,8 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Time runs left to right. Distances are not to scale. A and B are alternatives. Both continue at C.\nBlue: runner inside the Ravel CLI. Grey: child and group. Pale child state: exited but unreaped. X: confirmed reap.\nA signal arrow is an attempt, not proof of exit. The final group query sends no signal.\nManaged-process polls: 500 milliseconds before escalation KILL, then 10 milliseconds. The scheduler can add delay.\nHarness runs use the same grace stages, with 20-millisecond polls before KILL and no terminal loan.\nThe first escalation KILL starts one 2-second retry bound for exit checks and reap attempts. Errors do not restart it.\nAn expired bound or unconfirmed cleanup returns no result. C shows the normal path, not every failure path.\nEarly exit during either grace skips later escalation. Descendants receive no new grace.\nAfter reap, Ravel sends no signal to that group ID. Query success or EPERM does not confirm absence.\nThe CLI supplies the grace values. They are not a session deadline or a wall-clock guarantee.",
-      "x": 399.94775390625,
+      "text": "Time runs left to right. Distances are not to scale. A and B are alternatives. Both continue at C.\nBlue: runner inside the Ravel CLI. Grey: child and group. Pale child state: exited but unreaped. X: confirmed reap.\nA signal arrow is an attempt, not proof of exit. The final group query sends no signal.\nManaged-process polls: 500 milliseconds before escalation KILL, then 10 milliseconds. The scheduler can add delay.\nHarness runs use the same grace stages, with 20-millisecond polls before KILL and no terminal loan.\nThe first escalation KILL starts one 2-second retry bound for exit checks and reap attempts. Errors do not restart it.\nAn expired bound or unconfirmed cleanup returns no result. C shows the normal path, not every failure path.\nEarly exit during either grace skips later escalation. Descendants receive no new grace.\nAfter reap, Ravel sends no signal to that group ID. Query success or EPERM does not confirm absence.\nThe Ravel CLI supplies the grace values. They are not a session deadline or a wall-clock guarantee.",
+      "x": 406.30322265625,
       "y": 1272.7382812500002,
       "anchor": "center",
       "align": "center",

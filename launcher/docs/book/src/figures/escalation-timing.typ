@@ -19,7 +19,7 @@
       state([Exit not yet \ observed], to: "exit"),
       state([Exited, \ unreaped], role: "note"),
     )),
-    lifeline("runner", [Runner \ inside CLI], "ravel", (
+    lifeline("runner", [Runner inside \ Ravel CLI], "ravel", (
       state([Waits for \ the file], to: "seen"),
       state([Grace], to: "term"),
       state([Kill grace], to: "kill"),
@@ -56,7 +56,7 @@
       state([Runs], to: "exit"),
       state([Exited, unreaped], role: "note"),
     )),
-    lifeline("runner", [Runner \ inside CLI], "ravel", (
+    lifeline("runner", [Runner inside \ Ravel CLI], "ravel", (
       state([Waits for the file], to: "seen"),
       state([Checks for exit], to: "noticed"),
       state([Go to C. No TERM or escalation KILL]),
@@ -81,7 +81,7 @@
     lifeline("process", [Managed \ child], "external", (
       state([Exited, unreaped. Identity reserved], to: "reap", role: "note"),
     ), destroy: true),
-    lifeline("runner", [Runner \ inside CLI], "ravel", (
+    lifeline("runner", [Runner inside \ Ravel CLI], "ravel", (
       state([Final group stops], to: "second"),
       state([Reap], to: "reap"),
       state([Recover \ terminal], to: "recovery"),
@@ -113,5 +113,5 @@
   [An expired bound or unconfirmed cleanup returns no result. C shows the normal path, not every failure path.],
   [Early exit during either grace skips later escalation. Descendants receive no new grace.],
   [After reap, Ravel sends no signal to that group ID. Query success or EPERM does not confirm absence.],
-  [The CLI supplies the grace values. They are not a session deadline or a wall-clock guarantee.],
+  [The Ravel CLI supplies the grace values. They are not a session deadline or a wall-clock guarantee.],
 )))

@@ -122,21 +122,21 @@ and alt text follow `ste.md` and the contract's STE writing rules.
 |---|---|
 | `review-flow` | One review request through the sent result, cleanup and the orchestrator’s next action. The prompt permits two results; the adjacent table gives all outcomes. |
 | `system-context` | Ravel between a caller, such as an orchestrator, and a harness that runs an LLM session or another selected program; the owner controls command selection. The sent result asks Ravel to stop, and return follows confirmed cleanup. Responsibility boundaries are not security boundaries. |
-| `process-authority` | Processes and temporary files across a session, not simultaneous lifetimes or OS containers. The worker response and opaque result use separate paths. Every host call and worker cleanup ends before the final managed launch. The runner runs inside the Ravel CLI. Evaluation harness runs and their channels are omitted here. |
+| `process-authority` | Processes and temporary files across a session, not simultaneous lifetimes or OS containers. The configuration worker is the Lua or Rhai worker. The worker response and opaque result use separate paths. Every host call and worker cleanup ends before the final managed launch. The runner runs inside the Ravel CLI. Evaluation harness runs and their channels are omitted here. |
 | `successful-session` | The successful path. An X ends a pictured lifetime only after confirmed reap or directory removal, not process exit. The sent result precedes cleanup. Only the last result arrow delivers to the caller. Terminal recovery applies only when the terminal was lent. |
-| `session-code-path` | Chapter 8's full successful path, with the runner inside the original CLI and a second CLI for `end-session`. Worker cleanup precedes launch. The optional region covers result-triggered grace and escalation. A later appearance check also finds a result after early child exit. Group stop precedes reap. X marks confirmed reap or channel removal. The second CLI's exit and reap are omitted. |
+| `session-code-path` | Chapter 8's full successful path, with the runner inside the original Ravel CLI and a second `ravel` process for `end-session`. Worker cleanup precedes the skill check, and the skill check precedes the program lookup. The optional region covers result-triggered grace and escalation. A later appearance check also finds a result after early child exit. Group stop precedes reap. X marks confirmed reap or channel removal. The figure omits the exit and reap of `ravel end-session`. |
 | `session-outcomes` | Work phases and final outcomes. Cleanup is attempted on every path; an attempt need not succeed. The only green route requires a valid result, no cancellation, confirmed cleanup and a successful final write. The diagram groups operations rather than giving the full precedence algorithm. |
-| `settled-exit-status` | Outcome precedence for `start-session`, not implementation call order: cancellation, original failure, required cleanup, final write. Ravel attempts cleanup before it reports. After evaluation, an original failure keeps its status if later cleanup fails. Failed harness cleanup can first replace an evaluation deadline with status 5. The filename keeps links stable. |
-| `outcome-precedence` | The source priority in `Handlers::finalise`, then the report and decision order in `settle`. Signal sources have priority, not an order of arrival. Under cancellation, an original failure is reported before cleanup errors and group survival. The flow groups cleanup attempts. It does not place each system call in time. Only a pass of every decision reaches the final write. |
-| `release-delivery` | Sequential release actions, with local checks and the tagged book build before the first push of `main`. The GitHub release precedes the Pages branch push and `verify`, which precede the tap. The served-site check, `live`, comes last. Each decision summarises the actions since the previous decision. A failure stops at its own step. Grey exits name manual recovery points, with no new version cut after a version write. CHANNEL selects the formula, and a separate promotion moves the same release to ravel. The chapter's recovery table gives the full procedure. |
-| `host-bridge` | The worker, runtime thread, reader thread and runner exchange one harness call. The harness channel is separate from the final session channel. |
-| `session-authority` | The example separates the worker, harness run and managed process. The CLI supervises each and the two runs use separate result channels. |
-| `selection-deadline` | The deadline stops the harness run before worker teardown. The second example adds a signal to the CLI, which changes the final outcome. Signal arrows are attempts. |
-| `selection-cancellation`, `supervision-cancellation` | The fake evaluation harness or final managed process sends INT directly to the Ravel CLI. These are not keyboard signals. Harness cleanup precedes worker teardown during selection. Cleanup steps are attempts and no X promises confirmed removal. Cancellation suppresses the result. HUP/TERM use the same rule. |
-| `source-components` | Skill preparation, the reader thread, host runtime, request checks and linked runner share one CLI process. The Rhai worker is a separate process of the same executable. The runner supervises evaluation harness runs and the final managed process at different times. The boundary means process membership, not a restriction of access. |
+| `settled-exit-status` | Outcome priority for `start-session`, not implementation call order: cancellation, original failure, required cleanup, final write. Cancellation covers skill resolution, selection and supervision. Status 3 includes a skill refusal, and 124 includes the separate skill deadline. Ravel attempts cleanup before it reports. After evaluation, an original failure keeps its status if later cleanup fails. Failed harness cleanup can first replace an evaluation deadline with status 5. The filename keeps links stable. |
+| `outcome-precedence` | The order of `run` and `settle`: the first cleanup steps, the signal source in `Handlers::finalise`, job directory cleanup, the reports, then the decisions. Signal sources have priority, not an order of arrival. Ravel reports an original failure only when a signal overrides it. A cancelled skill resolution keeps its own refusal. Only a pass of every decision reaches the final write. The filename keeps links stable. |
+| `release-delivery` | Sequential release actions, with local checks and the tagged book build before the first push of `main`. A separate partition shows the manual upgrade check of the 2.1.0 switch, which the task does not run. The GitHub release precedes the Pages branch push and `verify`, which precede the tap. For 2.1.0, one tap commit changes `ravel.rb` and the disabled `grove.rb`. The served-site check, `live`, comes last. Each decision summarises the actions since the previous decision. A failure stops at its own step. Grey exits name manual recovery points, with no new version cut after a version write. CHANNEL selects the formula, and a separate promotion moves the same release to ravel. The chapter's recovery table gives the full procedure. |
+| `host-bridge` | The Lua worker, the runtime thread and reader thread of the Ravel CLI, and the runner exchange one harness call. The harness channel is separate from the final session channel. |
+| `session-authority` | The example separates the Lua worker, harness run and managed process. The Ravel CLI supervises each, and the two runs use separate result channels. |
+| `selection-deadline` | The deadline stops the harness run before worker teardown. The second example adds a signal to the Ravel CLI, which changes the final outcome. Signal arrows are attempts. |
+| `selection-cancellation`, `supervision-cancellation` | The fake evaluation harness `cancel-selection` or final managed process sends INT directly to the Ravel CLI. These are not keyboard signals. Harness cleanup precedes worker teardown during selection. Cleanup steps are attempts and no X promises confirmed removal. Cancellation suppresses the result. HUP/TERM use the same rule. |
+| `source-components` | Request checks, skill capture and delivery, the reader thread, host runtime and linked runner share one Ravel CLI process. The Lua worker and the Rhai worker are alternative processes of the same executable. Skill capture follows Lua worker cleanup and precedes the Rhai worker. The runner supervises evaluation harness runs and the final managed process at different times. The boundary means process membership, not a restriction of access. |
 | `escalation-timing` | A and B compare full escalation with early child exit. Both continue at C, the normal cleanup path. Signal arrows are attempts, not confirmed exit. Group stops precede reap. Terminal recovery precedes the signal-0 query, where only ESRCH confirms absence. Poll intervals and retry bounds supply no wall-clock guarantee. The time axis is not to scale. |
-| `terminal-lending-recovery` | The terminal lease spans the exec attempt. A shows spawn-reported success, normal supervision and outcome-dependent recovery. B shows failed spawn or unknown status, with conditional handback and no promised reap. The runner stays inside the CLI. A1 and A2 are alternative holder rules, not consecutive takeovers. The X certifies only A's child reap. The private pipe carries a group record, not proof of exec. |
-| `installed-files` | One executable supplies the CLI, linked runner and Rhai worker's engine. Outlines group installation directories. The file group lists the three editable Rhai examples. The Homebrew record and a separate skill source keg show the default-source path. The key names third-party notices without an unsettled path. It identifies the archive-only README and licence. |
+| `terminal-lending-recovery` | The terminal lease spans the exec attempt. A shows spawn-reported success, normal supervision and outcome-dependent recovery. B shows failed spawn or unknown status, with conditional handback and no promised reap. The runner stays inside the Ravel CLI. A1 and A2 are alternative holder rules, not consecutive takeovers. The X certifies only A's child reap. The private pipe carries a group record, not proof of exec. |
+| `installed-files` | The keg's `bin`, `libexec` and `share/ravel` directories and the shared Homebrew prefix. One executable supplies the Ravel CLI, the linked runner and both engines. The Grove commands sit beside it. Each skill link in the shared prefix resolves through the keg's link to its payload. The key names the seven source IDs and the archive-only README and licence. |
 
 Chapters 1–6 also use page-native tables for the sent result through cleanup and
 return, responsibilities, result versus
@@ -1571,3 +1571,38 @@ This pass supplies no reader-comprehension result, published-site inspection,
 editor-preview inspection or new platform qualification. The full-size links
 remain available beside the figures. The owner's reader checkpoints remain
 separate from this art pass.
+
+### Lua correction art (`book-k282`, 2026-12-20)
+
+The art pass read all eleven chapters after the draft correction and
+its copy-edit. It closed the figure entries that draft and copy-edit
+handed forward. The figures of Lua examples show the Lua worker. The
+figures of chapters 1, 2 and 6 say “configuration worker”, as their
+alternative text does. The source view shows the Lua worker and the
+Rhai worker as alternatives, with the two times of skill capture.
+
+The evaluation sequence follows the menu of chapter 4. Its key states
+where the skill-review example puts the recovery rule, the guide and
+the hook. The installed view follows the combined keg and the shared
+Homebrew prefix. The release activity shows the manual upgrade check
+of the 2.1.0 switch in its own partition, and one tap commit for both
+formulae. The outcome activity follows the order of `run` and `settle`.
+
+The figure text now uses “Ravel CLI”, “priority” and “route”, as the
+chapters do. The release activity escapes `--book-only` and
+`--tap-only`. Typst drew both with an en dash before. Every embedded
+figure has one caption form, `*Figure: …*`, between the image and the
+full-size link.
+
+The pinned renderer regenerated all 21 figures, and `task docs:figures`
+matched them. PNG exports from `rsvg-convert` showed the changed
+figures without overlap or clipping. They show the SVG, not the
+browser. The installed view became 680 units wide, with body text at
+about 15.4 pixels in the chapter column. The release activity became
+830 units wide, with body text at about 12.7 pixels.
+
+The skill delivery of the review stays in a key line and in the
+chapter 4 table. A separate delivery drawing would repeat that table.
+That is an editorial choice. Art declined no figure because the
+medium could not carry it. This pass supplies no browser inspection,
+reader-comprehension result or published-site inspection.

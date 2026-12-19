@@ -45,5 +45,5 @@
   [Green: the only route to successful result delivery.],
   [A failed write can leave a prefix on standard output.],
   [Select includes evaluation harness runs, before the final managed launch.],
-  [This view groups operations. It is not the full failure-precedence algorithm.],
+  [This view groups operations. It does not give the full priority of failures.],
 ), col-gap: 30, row-gap: (56, 56, 56, 56, 100, 56)))

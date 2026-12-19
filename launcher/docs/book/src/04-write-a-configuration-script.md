@@ -1166,7 +1166,7 @@ before the final launch. A **deciding model** chooses one entry
 from your menu. Only the program for the review gets the review's
 result path.
 
-![The configuration worker requests a harness run from the Ravel CLI and waits. The CLI checks the budget and starts the run with its own result channel. The run reads standard input, writes its answer and exits. After cleanup the CLI returns a record to the worker. The configuration script selects. The CLI reaps the worker, writes the routing notice and launches the managed process.](figures/evaluation-harness.svg)
+![For ravel.decide, the Lua worker asks the Ravel CLI for a run of the advisor entry and waits. The Ravel CLI checks the budget and starts the fake adviser with its own result channel. The adviser reads the question and menu on standard input, writes the choice short and exits. After cleanup the Ravel CLI returns the run to the worker. The script takes the route short. The Ravel CLI reaps the worker and launches fake-agent, which sends short as the session result.](figures/evaluation-harness.svg)
 
 *Figure: The evaluation harness run and the managed process are two separate programs. Ravel starts the run first and launches the managed process later.*
 

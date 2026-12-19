@@ -1788,7 +1788,9 @@ Ravel attempts the applicable cleanup before it reports an outcome.
 The view covers `start-session`. The table also covers `end-session` and the
 help and version invocations.
 
-![Ravel checks cancellation first and keeps any original failure with its status. Then it requires confirmed cleanup before it writes the result unchanged. Cancellation gives 129, 130 or 143 and returns no result to the caller. Original failures keep 1, 2, 3, 5, 124, 126 or 127. A cleanup or final-write failure gives 5. Only a successful write and flush gives 0.](figures/settled-exit-status.svg)
+![Ravel checks cancellation first and keeps any original failure with its status. Then it requires confirmed cleanup before it writes the result unchanged. Cancellation gives 129, 130 or 143 and returns no result to the caller. Original failures, which include skill refusals and the skill deadline, keep 1, 2, 3, 5, 124, 126 or 127. A cleanup or final-write failure gives 5. Only a successful write and flush gives 0.](figures/settled-exit-status.svg)
+
+*Figure: Cancellation has priority. Only a valid result with confirmed cleanup reaches the final write.*
 
 [Open the final-outcome view at full size](figures/settled-exit-status.svg).
 
@@ -1829,7 +1831,9 @@ The selection sequence shows that Ravel attempts harness cleanup before worker t
 The fake evaluation harness sends the signal directly to the Ravel CLI.
 Its own result channel is separate from the channel of a final managed process.
 
-![During selection, the configuration worker requests a harness run and waits for data. The Ravel CLI starts the fake evaluation harness with its own result channel. The harness sends INT to the Ravel CLI. Ravel attempts harness group shutdown, reap and directory cleanup within the stop bound, then worker teardown and private-directory cleanup. It retains cleanup problems and reports cancellation. It launches no final managed process and returns no result to the caller.](figures/selection-cancellation.svg)
+![During selection, the Lua worker requests a harness run and waits for data. The Ravel CLI starts the fake evaluation harness cancel-selection with its own result channel. The harness sends INT to the Ravel CLI. Ravel attempts harness group shutdown, reap and directory cleanup within the stop bound, then worker teardown and private-directory cleanup. It retains cleanup problems and reports cancellation. It launches no final managed process and returns no result to the caller.](figures/selection-cancellation.svg)
+
+*Figure: Ravel attempts harness cleanup before worker teardown, and the caller receives no result.*
 
 [Open the selection cancellation sequence at full size](figures/selection-cancellation.svg).
 
@@ -1956,6 +1960,8 @@ descendants that stay in that group. The cleanup steps in the figure are
 attempts, and Ravel keeps their failures as diagnostics.
 
 ![The managed process sends candidate through end-session. Then it sends INT to the Ravel CLI. The Ravel CLI attempts group shutdown, reap, terminal recovery and temporary cleanup. It returns no result to the caller and reports cancellation, even if cleanup fails.](figures/supervision-cancellation.svg)
+
+*Figure: Cancellation suppresses the sent result, even when cleanup fails.*
 
 [Open the supervision cancellation sequence at full size](figures/supervision-cancellation.svg).
 

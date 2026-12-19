@@ -1,5 +1,5 @@
 // The chapter 8 example through the code — one authoritative sequence source.
-// Runner actions stay on the original CLI lifeline. Conditional section labels
+// Runner actions stay on the lifeline of the original Ravel CLI. Conditional section labels
 // carry the optional escalation region without adding a new layout primitive.
 #import "_sequence.typ": *
 #import "_draw.typ": render
@@ -7,10 +7,10 @@
 #let parts = (
   part("caller", [caller]),
   part("cli", [Ravel CLI \ with runner], kind: "ravel"),
-  part("worker", [Rhai \ worker], kind: "ravel"),
+  part("worker", [Lua \ worker], kind: "ravel"),
   part("advisor", [advisor \ harness run]),
   part("managed", [managed \ process]),
-  part("end", [Ravel CLI \ end-session], kind: "ravel"),
+  part("end", [ravel \ end-session], kind: "ravel"),
   part("channel", [result \ channel], kind: "temporary", db: true),
 )
 
@@ -20,25 +20,27 @@
   div([Configuration evaluation]),
   msg("cli", "worker", [Start in private directory], create: true),
   msg("worker", "cli", [hello: worker identity], dashed: true),
-  msg("cli", "cli", [Check worker identity. Reader thread reads config.rhai]),
+  msg("cli", "cli", [Check worker identity. Reader thread reads config.lua]),
   msg("cli", "worker", [evaluate: source and request]),
-  msg("worker", "worker", [Evaluate configuration script]),
+  msg("worker", "worker", [demo calls ravel.run_harness]),
   msg("worker", "cli", [host: run_harness]),
   msg("cli", "advisor", [Runner starts harness with its own result channel and RAVEL_CONFIG_RUN=1], create: true),
   msg("advisor", "cli", [Result through harness channel. Cleanup and reap], dashed: true),
   destroy("advisor"),
   msg("cli", "worker", [reply: harness result], dashed: true),
-  msg("worker", "cli", [selection], dashed: true),
-  msg("cli", "cli", [reply_judge: check selection]),
-  msg("worker", "worker", [Exit after selection]),
+  msg("worker", "cli", [selection frame: route], dashed: true),
+  msg("cli", "cli", [reply_judge: check route]),
+  msg("worker", "worker", [Exit after its last frame]),
   msg("cli", "cli", [Reap worker]),
   destroy("worker"),
-  msg("cli", "cli", [Collect diagnostics \ Remove worker directory \ Resolve fake-agent]),
+  msg("cli", "cli", [Collect diagnostics \ Remove worker directory]),
+  msg("cli", "cli", [selection::judge again \ deliver: no skill here]),
+  msg("cli", "cli", [Check the latch \ Resolve fake-agent]),
   div([Managed launch]),
   msg("cli", "cli", [Reserve stdout \ Redirect stdout to stderr]),
   msg("cli", "channel", [Allocate channel directory], create: true),
   msg("cli", "cli", [Write routing notice \ try_block_and_check \ Prepare argv and environment]),
-  msg("cli", "managed", [Runner: spawn in own group \ Set new RAVEL_EXIT_FILE], create: true),
+  msg("cli", "managed", [Runner: spawn in own group \ Args short and the prompt \ Set new RAVEL_EXIT_FILE], create: true),
   note("cli", "managed", [Before exec: child takes terminal if Ravel owns foreground.]),
   msg("cli", "cli", [Started: start check \ restores mask \ Then watch]),
   note("cli", "managed", [Inside watch: parent lends terminal if Ravel owns foreground.]),
@@ -72,7 +74,7 @@
 
 #render(sequence([The session code path — UML sequence], parts, rows, (
   [Blue: Ravel. Grey: external processes. Gold: files. Green: result.],
-  [X: confirmed reap or removal. Second CLI exit/reap omitted.],
+  [X: confirmed reap or removal. ravel end-session is a second ravel process. Its exit and reap are omitted.],
   [The advisor is fake-advisor. Example without selection context or a terminal.],
   [Early child exit skips the optional region. Later checks still find the result.],
 ), max-label: 65))

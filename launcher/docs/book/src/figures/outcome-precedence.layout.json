@@ -1,6 +1,6 @@
 {
-  "w": 744.57470703125,
-  "h": 1102.92109375,
+  "w": 780.3515625,
+  "h": 1198.23125,
   "elements": [
     {
       "id": "title",
@@ -8,7 +8,7 @@
       "role": "label",
       "face": "title",
       "text": "How the outcome is chosen — UML activity",
-      "x": 372.287353515625,
+      "x": 390.17578125,
       "y": 6.078125,
       "anchor": "center",
       "align": "center",
@@ -20,7 +20,7 @@
       "id": "start",
       "shape": "circle",
       "role": "initial",
-      "x": 205.615234375,
+      "x": 211.234375,
       "y": 35.15625,
       "r": 9
     },
@@ -28,9 +28,9 @@
       "id": "cleanup",
       "shape": "box",
       "role": "phase",
-      "x0": 83.62255859375,
+      "x0": 40.41943359375,
       "y0": 74.15625,
-      "x1": 327.60791015625,
+      "x1": 382.04931640625,
       "y1": 121.1296875
     },
     {
@@ -38,22 +38,22 @@
       "shape": "text",
       "role": "phase",
       "face": "body",
-      "text": "Attempt every cleanup step,\nwhatever happened before",
-      "x": 205.615234375,
+      "text": "Restore the entry mask, remove the result\nchannel and restore standard output",
+      "x": 211.234375,
       "y": 97.64296875,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 199.9853515625,
+      "w": 297.6298828125,
       "h": 28.9734375
     },
     {
       "id": "signals",
       "shape": "box",
       "role": "phase",
-      "x0": 40.63818359375,
+      "x0": 49.125,
       "y0": 151.1296875,
-      "x1": 370.59228515625,
+      "x1": 373.34375,
       "y1": 234.7765625
     },
     {
@@ -61,59 +61,119 @@
       "shape": "text",
       "role": "phase",
       "face": "body",
-      "text": "Take the first available source:\nearly CLI latch, runner outcome,\nlate runner latch, another CLI latch read,\nthen the earlier look(true) snapshot",
-      "x": 205.615234375,
+      "text": "Take the first available signal source:\nearly Ravel CLI latch, runner outcome,\nlate runner latch, another Ravel CLI\nlatch read, then the look(true) snapshot",
+      "x": 211.234375,
       "y": 192.953125,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 285.9541015625,
+      "w": 280.21875,
       "h": 65.64687500000001
     },
     {
-      "id": "original-report",
+      "id": "job-dir",
       "shape": "box",
       "role": "phase",
-      "x0": 91.92138671875,
+      "x0": 90.1474609375,
       "y0": 264.7765625,
-      "x1": 319.30908203125,
+      "x1": 332.3212890625,
       "y1": 311.75
     },
     {
-      "id": "original-report-text",
+      "id": "job-dir-text",
       "shape": "text",
       "role": "phase",
       "face": "body",
-      "text": "Under cancellation: report\nany original failure first",
-      "x": 205.615234375,
+      "text": "Clean up the job directory.\nAdd any signal-state reports",
+      "x": 211.234375,
       "y": 288.26328125000003,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 183.3876953125,
+      "w": 198.173828125,
       "h": 28.9734375
     },
     {
       "id": "report",
       "shape": "box",
       "role": "phase",
-      "x0": 64.44091796875,
+      "x0": 29.6357421875,
       "y0": 341.75,
-      "x1": 346.78955078125,
-      "y1": 388.7234375
+      "x1": 392.8330078125,
+      "y1": 407.06015625
     },
     {
       "id": "report-text",
       "shape": "text",
       "role": "phase",
       "face": "body",
-      "text": "Report every cleanup error\nand a process group that survives",
-      "x": 205.615234375,
-      "y": 365.23671875,
+      "text": "If a signal overrides an original failure,\nreport that failure. Then report every cleanup\nerror and a process group that survives",
+      "x": 211.234375,
+      "y": 374.405078125,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 238.3486328125,
+      "w": 319.197265625,
+      "h": 47.31015625
+    },
+    {
+      "id": "skills",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          211.234375,
+          444.546875
+        ],
+        [
+          233.234375,
+          460.546875
+        ],
+        [
+          211.234375,
+          476.546875
+        ],
+        [
+          189.234375,
+          460.546875
+        ]
+      ]
+    },
+    {
+      "id": "skills-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Skill resolution cancelled?",
+      "x": 181.234375,
+      "y": 460.546875,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 181.234375,
+      "h": 10.63671875
+    },
+    {
+      "id": "skill-cancelled",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 440.369140625,
+      "y0": 437.06015625,
+      "x1": 661.6796875,
+      "y1": 484.03359374999997
+    },
+    {
+      "id": "skill-cancelled-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "Keeps its own refusal\nskill_resolution_cancelled",
+      "x": 551.0244140625,
+      "y": 460.546875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 177.310546875,
       "h": 28.9734375
     },
     {
@@ -122,20 +182,20 @@
       "role": "control",
       "pts": [
         [
-          205.615234375,
-          444.546875
+          211.234375,
+          539.85703125
         ],
         [
-          227.615234375,
-          460.546875
+          233.234375,
+          555.85703125
         ],
         [
-          205.615234375,
-          476.546875
+          211.234375,
+          571.85703125
         ],
         [
-          183.615234375,
-          460.546875
+          189.234375,
+          555.85703125
         ]
       ]
     },
@@ -145,8 +205,8 @@
       "role": "label",
       "face": "body",
       "text": "Signal found?",
-      "x": 175.615234375,
-      "y": 460.546875,
+      "x": 181.234375,
+      "y": 555.85703125,
       "anchor": "east",
       "align": "center",
       "wrapped": false,
@@ -157,10 +217,10 @@
       "id": "cancelled",
       "shape": "box",
       "role": "outcome",
-      "x0": 404.59228515625,
-      "y0": 418.7234375,
-      "x1": 523.68505859375,
-      "y1": 502.3703125
+      "x0": 440.369140625,
+      "y0": 514.0335937499999,
+      "x1": 559.4619140625,
+      "y1": 597.6804687499999
     },
     {
       "id": "cancelled-text",
@@ -168,8 +228,8 @@
       "role": "outcome",
       "face": "body",
       "text": "Cancelled\n129: HUP\n130: INT\n143: TERM",
-      "x": 464.138671875,
-      "y": 460.546875,
+      "x": 499.91552734375,
+      "y": 555.85703125,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -182,24 +242,24 @@
       "role": "note",
       "pts": [
         [
-          551.68505859375,
-          424.891796875
+          587.4619140625,
+          520.201953125
         ],
         [
-          734.57470703125,
-          424.891796875
+          770.3515625,
+          520.201953125
         ],
         [
-          744.57470703125,
-          434.891796875
+          780.3515625,
+          530.201953125
         ],
         [
-          744.57470703125,
-          496.201953125
+          780.3515625,
+          591.5121093749999
         ],
         [
-          551.68505859375,
-          496.201953125
+          587.4619140625,
+          591.5121093749999
         ]
       ]
     },
@@ -209,16 +269,16 @@
       "role": "fold",
       "pts": [
         [
-          734.57470703125,
-          424.891796875
+          770.3515625,
+          520.201953125
         ],
         [
-          734.57470703125,
-          434.891796875
+          770.3515625,
+          530.201953125
         ],
         [
-          744.57470703125,
-          434.891796875
+          780.3515625,
+          530.201953125
         ]
       ],
       "dashed": false,
@@ -230,8 +290,8 @@
       "role": "label",
       "face": "body",
       "text": "Ravel returns no result\nto the caller. Cleanup\nfailures stay as reports.",
-      "x": 648.1298828125,
-      "y": 460.546875,
+      "x": 683.90673828125,
+      "y": 555.85703125,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -244,20 +304,20 @@
       "role": "control",
       "pts": [
         [
-          205.615234375,
-          539.85703125
+          211.234375,
+          635.1671875
         ],
         [
-          227.615234375,
-          555.85703125
+          233.234375,
+          651.1671875
         ],
         [
-          205.615234375,
-          571.85703125
+          211.234375,
+          667.1671875
         ],
         [
-          183.615234375,
-          555.85703125
+          189.234375,
+          651.1671875
         ]
       ]
     },
@@ -267,8 +327,8 @@
       "role": "label",
       "face": "body",
       "text": "Original failure?",
-      "x": 175.615234375,
-      "y": 555.85703125,
+      "x": 181.234375,
+      "y": 651.1671875,
       "anchor": "east",
       "align": "center",
       "wrapped": false,
@@ -279,10 +339,10 @@
       "id": "original",
       "shape": "box",
       "role": "outcome",
-      "x0": 404.59228515625,
-      "y0": 532.3703125,
-      "x1": 622.02001953125,
-      "y1": 579.34375
+      "x0": 440.369140625,
+      "y0": 627.6804687499999,
+      "x1": 657.796875,
+      "y1": 674.65390625
     },
     {
       "id": "original-text",
@@ -290,8 +350,8 @@
       "role": "outcome",
       "face": "body",
       "text": "Original failure\nkeeps its own exit status",
-      "x": 513.30615234375,
-      "y": 555.85703125,
+      "x": 549.0830078125,
+      "y": 651.1671875,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -304,20 +364,20 @@
       "role": "control",
       "pts": [
         [
-          205.615234375,
-          609.34375
+          211.234375,
+          704.65390625
         ],
         [
-          227.615234375,
-          625.34375
+          233.234375,
+          720.65390625
         ],
         [
-          205.615234375,
-          641.34375
+          211.234375,
+          736.65390625
         ],
         [
-          183.615234375,
-          625.34375
+          189.234375,
+          720.65390625
         ]
       ]
     },
@@ -327,8 +387,8 @@
       "role": "label",
       "face": "body",
       "text": "Cleanup step failed?",
-      "x": 175.615234375,
-      "y": 625.34375,
+      "x": 181.234375,
+      "y": 720.65390625,
       "anchor": "east",
       "align": "center",
       "wrapped": false,
@@ -339,10 +399,10 @@
       "id": "cleanup-failed",
       "shape": "box",
       "role": "outcome",
-      "x0": 404.59228515625,
-      "y0": 611.025390625,
-      "x1": 592.22900390625,
-      "y1": 639.662109375
+      "x0": 440.369140625,
+      "y0": 706.335546875,
+      "x1": 628.005859375,
+      "y1": 734.972265625
     },
     {
       "id": "cleanup-failed-text",
@@ -350,8 +410,8 @@
       "role": "outcome",
       "face": "body",
       "text": "5: first cleanup error",
-      "x": 498.41064453125,
-      "y": 625.34375,
+      "x": 534.1875,
+      "y": 720.65390625,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -364,20 +424,20 @@
       "role": "control",
       "pts": [
         [
-          205.615234375,
-          671.34375
+          211.234375,
+          766.65390625
         ],
         [
-          227.615234375,
-          687.34375
+          233.234375,
+          782.65390625
         ],
         [
-          205.615234375,
-          703.34375
+          211.234375,
+          798.65390625
         ],
         [
-          183.615234375,
-          687.34375
+          189.234375,
+          782.65390625
         ]
       ]
     },
@@ -387,8 +447,8 @@
       "role": "label",
       "face": "body",
       "text": "Process group survived?",
-      "x": 175.615234375,
-      "y": 687.34375,
+      "x": 181.234375,
+      "y": 782.65390625,
       "anchor": "east",
       "align": "center",
       "wrapped": false,
@@ -399,10 +459,10 @@
       "id": "group-survived",
       "shape": "box",
       "role": "outcome",
-      "x0": 404.59228515625,
-      "y0": 673.025390625,
-      "x1": 629.90869140625,
-      "y1": 701.662109375
+      "x0": 440.369140625,
+      "y0": 768.335546875,
+      "x1": 665.685546875,
+      "y1": 796.972265625
     },
     {
       "id": "group-survived-text",
@@ -410,8 +470,8 @@
       "role": "outcome",
       "face": "body",
       "text": "5: process group survived",
-      "x": 517.25048828125,
-      "y": 687.34375,
+      "x": 553.02734375,
+      "y": 782.65390625,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -422,10 +482,10 @@
       "id": "write",
       "shape": "box",
       "role": "phase",
-      "x0": 94.84375,
-      "y0": 733.34375,
-      "x1": 316.38671875,
-      "y1": 761.98046875
+      "x0": 100.462890625,
+      "y0": 828.65390625,
+      "x1": 322.005859375,
+      "y1": 857.290625
     },
     {
       "id": "write-text",
@@ -433,8 +493,8 @@
       "role": "phase",
       "face": "body",
       "text": "Write the result and flush",
-      "x": 205.615234375,
-      "y": 747.662109375,
+      "x": 211.234375,
+      "y": 842.972265625,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -447,20 +507,20 @@
       "role": "control",
       "pts": [
         [
-          205.615234375,
-          791.98046875
+          211.234375,
+          887.290625
         ],
         [
-          227.615234375,
-          807.98046875
+          233.234375,
+          903.290625
         ],
         [
-          205.615234375,
-          823.98046875
+          211.234375,
+          919.290625
         ],
         [
-          183.615234375,
-          807.98046875
+          189.234375,
+          903.290625
         ]
       ]
     },
@@ -470,8 +530,8 @@
       "role": "label",
       "face": "body",
       "text": "Write and flush succeed?",
-      "x": 175.615234375,
-      "y": 807.98046875,
+      "x": 181.234375,
+      "y": 903.290625,
       "anchor": "east",
       "align": "center",
       "wrapped": false,
@@ -482,10 +542,10 @@
       "id": "write-failed",
       "shape": "box",
       "role": "outcome",
-      "x0": 404.59228515625,
-      "y0": 793.662109375,
-      "x1": 589.15966796875,
-      "y1": 822.298828125
+      "x0": 440.369140625,
+      "y0": 888.972265625,
+      "x1": 624.9365234375,
+      "y1": 917.608984375
     },
     {
       "id": "write-failed-text",
@@ -493,8 +553,8 @@
       "role": "outcome",
       "face": "body",
       "text": "5: result write failed",
-      "x": 496.8759765625,
-      "y": 807.98046875,
+      "x": 532.65283203125,
+      "y": 903.290625,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -505,10 +565,10 @@
       "id": "succeeded",
       "shape": "box",
       "role": "outcome",
-      "x0": 63.615234375,
-      "y0": 860.6171875,
-      "x1": 347.615234375,
-      "y1": 907.590625
+      "x0": 69.234375,
+      "y0": 955.92734375,
+      "x1": 353.234375,
+      "y1": 1002.90078125
     },
     {
       "id": "succeeded-text",
@@ -516,8 +576,8 @@
       "role": "outcome",
       "face": "body",
       "text": "0: Ravel returns the result unchanged",
-      "x": 205.615234375,
-      "y": 884.10390625,
+      "x": 211.234375,
+      "y": 979.4140625,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
@@ -530,11 +590,11 @@
       "role": "relation",
       "pts": [
         [
-          205.615234375,
+          211.234375,
           44.15625
         ],
         [
-          205.615234375,
+          211.234375,
           74.15625
         ]
       ],
@@ -547,11 +607,11 @@
       "role": "relation",
       "pts": [
         [
-          205.615234375,
+          211.234375,
           121.1296875
         ],
         [
-          205.615234375,
+          211.234375,
           151.1296875
         ]
       ],
@@ -559,16 +619,16 @@
       "arrow": true
     },
     {
-      "id": "flow-signals-original-report",
+      "id": "flow-signals-job-dir",
       "shape": "line",
       "role": "relation",
       "pts": [
         [
-          205.615234375,
+          211.234375,
           234.7765625
         ],
         [
-          205.615234375,
+          211.234375,
           264.7765625
         ]
       ],
@@ -576,16 +636,16 @@
       "arrow": true
     },
     {
-      "id": "flow-original-report-report",
+      "id": "flow-job-dir-report",
       "shape": "line",
       "role": "relation",
       "pts": [
         [
-          205.615234375,
+          211.234375,
           311.75
         ],
         [
-          205.615234375,
+          211.234375,
           341.75
         ]
       ],
@@ -593,16 +653,16 @@
       "arrow": true
     },
     {
-      "id": "flow-report-signal",
+      "id": "flow-report-skills",
       "shape": "line",
       "role": "relation",
       "pts": [
         [
-          205.615234375,
-          388.7234375
+          211.234375,
+          407.06015625
         ],
         [
-          205.615234375,
+          211.234375,
           444.546875
         ]
       ],
@@ -610,17 +670,79 @@
       "arrow": true
     },
     {
+      "id": "flow-skills-skill-cancelled",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          233.234375,
+          460.546875
+        ],
+        [
+          440.369140625,
+          460.546875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "skills-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[cancelled skill resolution]",
+      "x": 336.8017578125,
+      "y": 456.546875,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 183.134765625,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-skills-signal",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          211.234375,
+          476.546875
+        ],
+        [
+          211.234375,
+          539.85703125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-skills-signal-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[otherwise]",
+      "x": 219.234375,
+      "y": 508.201953125,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 79.4677734375,
+      "h": 10.63671875
+    },
+    {
       "id": "flow-signal-cancelled",
       "shape": "line",
       "role": "relation",
       "pts": [
         [
-          227.615234375,
-          460.546875
+          233.234375,
+          555.85703125
         ],
         [
-          404.59228515625,
-          460.546875
+          440.369140625,
+          555.85703125
         ]
       ],
       "dashed": false,
@@ -632,8 +754,8 @@
       "role": "label",
       "face": "body",
       "text": "[signal found]",
-      "x": 316.103759765625,
-      "y": 456.546875,
+      "x": 336.8017578125,
+      "y": 551.85703125,
       "anchor": "south",
       "align": "center",
       "wrapped": false,
@@ -646,12 +768,12 @@
       "role": "boundary",
       "pts": [
         [
-          523.68505859375,
-          460.546875
+          559.4619140625,
+          555.85703125
         ],
         [
-          551.68505859375,
-          460.546875
+          587.4619140625,
+          555.85703125
         ]
       ],
       "dashed": true,
@@ -663,12 +785,12 @@
       "role": "relation",
       "pts": [
         [
-          205.615234375,
-          476.546875
+          211.234375,
+          571.85703125
         ],
         [
-          205.615234375,
-          539.85703125
+          211.234375,
+          635.1671875
         ]
       ],
       "dashed": false,
@@ -680,8 +802,8 @@
       "role": "label",
       "face": "body",
       "text": "[no signal]",
-      "x": 213.615234375,
-      "y": 508.201953125,
+      "x": 219.234375,
+      "y": 603.5121093749999,
       "anchor": "west",
       "align": "center",
       "wrapped": false,
@@ -694,12 +816,12 @@
       "role": "relation",
       "pts": [
         [
-          227.615234375,
-          555.85703125
+          233.234375,
+          651.1671875
         ],
         [
-          404.59228515625,
-          555.85703125
+          440.369140625,
+          651.1671875
         ]
       ],
       "dashed": false,
@@ -711,8 +833,8 @@
       "role": "label",
       "face": "body",
       "text": "[original failure]",
-      "x": 316.103759765625,
-      "y": 551.85703125,
+      "x": 336.8017578125,
+      "y": 647.1671875,
       "anchor": "south",
       "align": "center",
       "wrapped": false,
@@ -725,12 +847,12 @@
       "role": "relation",
       "pts": [
         [
-          205.615234375,
-          571.85703125
+          211.234375,
+          667.1671875
         ],
         [
-          205.615234375,
-          609.34375
+          211.234375,
+          704.65390625
         ]
       ],
       "dashed": false,
@@ -742,8 +864,8 @@
       "role": "label",
       "face": "body",
       "text": "[no failure]",
-      "x": 213.615234375,
-      "y": 590.600390625,
+      "x": 219.234375,
+      "y": 685.9105468749999,
       "anchor": "west",
       "align": "center",
       "wrapped": false,
@@ -756,12 +878,12 @@
       "role": "relation",
       "pts": [
         [
-          227.615234375,
-          625.34375
+          233.234375,
+          720.65390625
         ],
         [
-          404.59228515625,
-          625.34375
+          440.369140625,
+          720.65390625
         ]
       ],
       "dashed": false,
@@ -773,8 +895,8 @@
       "role": "label",
       "face": "body",
       "text": "[cleanup error]",
-      "x": 316.103759765625,
-      "y": 621.34375,
+      "x": 336.8017578125,
+      "y": 716.65390625,
       "anchor": "south",
       "align": "center",
       "wrapped": false,
@@ -787,12 +909,12 @@
       "role": "relation",
       "pts": [
         [
-          205.615234375,
-          641.34375
+          211.234375,
+          736.65390625
         ],
         [
-          205.615234375,
-          671.34375
+          211.234375,
+          766.65390625
         ]
       ],
       "dashed": false,
@@ -804,8 +926,8 @@
       "role": "label",
       "face": "body",
       "text": "[no cleanup error]",
-      "x": 213.615234375,
-      "y": 656.34375,
+      "x": 219.234375,
+      "y": 751.65390625,
       "anchor": "west",
       "align": "center",
       "wrapped": false,
@@ -818,12 +940,12 @@
       "role": "relation",
       "pts": [
         [
-          227.615234375,
-          687.34375
+          233.234375,
+          782.65390625
         ],
         [
-          404.59228515625,
-          687.34375
+          440.369140625,
+          782.65390625
         ]
       ],
       "dashed": false,
@@ -835,8 +957,8 @@
       "role": "label",
       "face": "body",
       "text": "[group survived]",
-      "x": 316.103759765625,
-      "y": 683.34375,
+      "x": 336.8017578125,
+      "y": 778.65390625,
       "anchor": "south",
       "align": "center",
       "wrapped": false,
@@ -849,12 +971,12 @@
       "role": "relation",
       "pts": [
         [
-          205.615234375,
-          703.34375
+          211.234375,
+          798.65390625
         ],
         [
-          205.615234375,
-          733.34375
+          211.234375,
+          828.65390625
         ]
       ],
       "dashed": false,
@@ -866,8 +988,8 @@
       "role": "label",
       "face": "body",
       "text": "[group absent]",
-      "x": 213.615234375,
-      "y": 718.34375,
+      "x": 219.234375,
+      "y": 813.65390625,
       "anchor": "west",
       "align": "center",
       "wrapped": false,
@@ -880,12 +1002,12 @@
       "role": "relation",
       "pts": [
         [
-          205.615234375,
-          761.98046875
+          211.234375,
+          857.290625
         ],
         [
-          205.615234375,
-          791.98046875
+          211.234375,
+          887.290625
         ]
       ],
       "dashed": false,
@@ -897,12 +1019,12 @@
       "role": "relation",
       "pts": [
         [
-          227.615234375,
-          807.98046875
+          233.234375,
+          903.290625
         ],
         [
-          404.59228515625,
-          807.98046875
+          440.369140625,
+          903.290625
         ]
       ],
       "dashed": false,
@@ -914,8 +1036,8 @@
       "role": "label",
       "face": "body",
       "text": "[write or flush fails]",
-      "x": 316.103759765625,
-      "y": 803.98046875,
+      "x": 336.8017578125,
+      "y": 899.290625,
       "anchor": "south",
       "align": "center",
       "wrapped": false,
@@ -928,12 +1050,12 @@
       "role": "relation",
       "pts": [
         [
-          205.615234375,
-          823.98046875
+          211.234375,
+          919.290625
         ],
         [
-          205.615234375,
-          860.6171875
+          211.234375,
+          955.92734375
         ]
       ],
       "dashed": false,
@@ -945,8 +1067,8 @@
       "role": "label",
       "face": "body",
       "text": "[succeed]",
-      "x": 213.615234375,
-      "y": 842.298828125,
+      "x": 219.234375,
+      "y": 937.608984375,
       "anchor": "west",
       "align": "center",
       "wrapped": false,
@@ -957,23 +1079,23 @@
       "id": "key",
       "shape": "box",
       "role": "key",
-      "x0": 56.678955078125,
-      "y0": 925.590625,
-      "x1": 687.895751953125,
-      "y1": 1102.92109375
+      "x0": 93.64306640625,
+      "y0": 1020.90078125,
+      "x1": 686.70849609375,
+      "y1": 1198.23125
     },
     {
       "id": "key-text",
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Blue: steps. Grey: outcomes. A diamond is a decision.\nThe label in square brackets is the guard of a flow.\nRavel attempts all cleanup steps before it chooses an outcome.\nSignal sources have priority, not an order of arrival.\nThe look(true) snapshot uses the CLI latch, then an eligible queued signal.\nThe decisions run in precedence order: the first that applies gives the outcome.\nCancellation normally wins. Cancelled skill resolution keeps skill_resolution_cancelled.\nAn original failure keeps its own status when cancellation does not apply.\nThe write happens only when every earlier decision passes.",
-      "x": 372.287353515625,
-      "y": 1014.255859375,
+      "text": "Blue: steps. Grey: outcomes. A diamond is a decision.\nThe label in square brackets is the guard of a flow.\nRavel attempts every cleanup step before it chooses an outcome.\nSignal sources have priority, not an order of arrival.\nThe look(true) snapshot uses the Ravel CLI latch, then an eligible queued signal.\nThe decisions run in order of priority: the first that applies gives the outcome.\nCancellation wins over every outcome except a cancelled skill resolution.\nAn original failure keeps its own status when cancellation does not apply.\nThe write happens only when every earlier decision passes.",
+      "x": 390.17578125,
+      "y": 1109.566015625,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 603.216796875,
+      "w": 565.0654296875,
       "h": 157.33046875
     }
   ]

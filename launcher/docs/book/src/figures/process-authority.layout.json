@@ -31,11 +31,11 @@
         ],
         [
           761.0,
-          795.9109375
+          816.8671875
         ],
         [
           -51.0,
-          795.9109375
+          816.8671875
         ],
         [
           -51.0,
@@ -180,7 +180,7 @@
       "shape": "text",
       "role": "ravel",
       "face": "body",
-      "text": "Controls host calls and checks the selection. The runner executes inside this process and owns launch and supervision.",
+      "text": "Controls host calls and checks the route. The runner executes inside this process and owns launch and supervision.",
       "x": 350,
       "y": 390.3703125,
       "anchor": "center",
@@ -196,7 +196,7 @@
       "x0": -25.0,
       "y0": 618.15625,
       "x1": 185.0,
-      "y1": 769.9109375
+      "y1": 790.8671875
     },
     {
       "id": "worker-stereo",
@@ -217,14 +217,14 @@
       "shape": "text",
       "role": "ravel",
       "face": "name",
-      "text": "Rhai worker",
+      "text": "configuration worker",
       "x": 80,
-      "y": 648.3515625,
+      "y": 658.8296875,
       "anchor": "center",
       "align": "center",
-      "wrapped": false,
-      "w": 108.1796875,
-      "h": 12.15625
+      "wrapped": true,
+      "w": 186.0,
+      "h": 33.112500000000004
     },
     {
       "id": "worker-tech",
@@ -233,7 +233,7 @@
       "face": "qual",
       "text": "[Separate process: same ravel binary]",
       "x": 80,
-      "y": 670.846875,
+      "y": 691.8031249999999,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
@@ -245,9 +245,9 @@
       "shape": "text",
       "role": "ravel",
       "face": "body",
-      "text": "Evaluates configuration script. Empty environment. No session-result context.",
+      "text": "Evaluates the Lua or Rhai configuration script. Empty environment. No session-result context.",
       "x": 80,
-      "y": 726.0875,
+      "y": 747.0437499999999,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
@@ -692,9 +692,9 @@
       "id": "key",
       "shape": "box",
       "role": "key",
-      "x0": 49.73779296875,
+      "x0": 45.66357421875,
       "y0": 1090.73984375,
-      "x1": 660.26220703125,
+      "x1": 664.33642578125,
       "y1": 1378.0906250000003
     },
     {
@@ -702,13 +702,13 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Blue: Ravel processes. Grey: external participants. Gold: temporary channel.\nGreen arrows carry the opaque result.\nThe LLM asks its harness to run end-session.\nThe managed process’s children inherit its session-result context.\nThe sent result asks Ravel to stop. Ravel returns only after successful cleanup.\n1 precedes 2: the worker and managed process are not concurrent phases.\nBefore 2: the worker ends. Ravel reaps it and removes its private directory.\nEvery host call ends before 2. Harness runs complete their required cleanup.\nEvaluation harness runs and their separate result channels are omitted here.\nTheir output and results return to the configuration script as data, not to the caller.\nA separate process isolates script failure. At the deadline the CLI can signal it.\nA kernel stall can delay worker exit. A valid selection alone cannot permit launch.\nThe runner is library code inside the Ravel CLI, not another process.\nThe outer outline is software membership, not a sandbox.\nBoundaries do not authenticate same-user code or contain detached children.",
+      "text": "Blue: Ravel processes. Grey: external participants. Gold: temporary channel.\nGreen arrows carry the opaque result.\nThe LLM asks its harness to run end-session.\nThe managed process’s children inherit its session-result context.\nThe sent result asks Ravel to stop. Ravel returns only after successful cleanup.\n1 precedes 2: the worker and managed process are not concurrent phases.\nBefore 2: the worker ends. Ravel reaps it and removes its private directory.\nEvery host call ends before 2. Harness runs complete their required cleanup.\nEvaluation harness runs and their separate result channels are omitted here.\nTheir output and results return to the configuration script as data, not to the caller.\nA separate process isolates script failure. At the deadline the Ravel CLI can signal it.\nA kernel stall can delay worker exit. A valid route alone cannot permit the launch.\nThe runner is library code inside the Ravel CLI, not another process.\nThe outer outline is software membership, not a sandbox.\nBoundaries do not authenticate same-user code or contain detached children.",
       "x": 355.0,
       "y": 1234.4152343750002,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 582.5244140625,
+      "w": 590.6728515625,
       "h": 267.35078125000007
     }
   ]

@@ -1,6 +1,6 @@
 {
-  "w": 901.51953125,
-  "h": 849.85859375,
+  "w": 875.4140625,
+  "h": 1105.075,
   "elements": [
     {
       "id": "title",
@@ -8,7 +8,7 @@
       "role": "label",
       "face": "title",
       "text": "Harness run during evaluation — UML sequence",
-      "x": 450.759765625,
+      "x": 437.70703125,
       "y": 6.078125,
       "anchor": "center",
       "align": "center",
@@ -27,7 +27,7 @@
         ],
         [
           41.99609375,
-          721.53828125
+          848.3976562500001
         ]
       ],
       "dashed": true,
@@ -44,7 +44,7 @@
         ],
         [
           201.99609375,
-          721.53828125
+          848.3976562500001
         ]
       ],
       "dashed": true,
@@ -56,12 +56,12 @@
       "role": "lifeline",
       "pts": [
         [
-          427.0859375,
-          134.00078125
+          423.28125,
+          152.3375
         ],
         [
-          427.0859375,
-          605.51328125
+          423.28125,
+          707.6750000000001
         ]
       ],
       "dashed": true,
@@ -73,12 +73,12 @@
       "role": "lifeline",
       "pts": [
         [
-          603.49609375,
-          293.33593749999994
+          595.28125,
+          377.1609375
         ],
         [
-          603.49609375,
-          407.6195312499999
+          595.28125,
+          509.78125
         ]
       ],
       "dashed": true,
@@ -90,12 +90,12 @@
       "role": "lifeline",
       "pts": [
         [
-          805.16796875,
-          715.53828125
+          771.75,
+          770.7875
         ],
         [
-          805.16796875,
-          721.53828125
+          771.75,
+          848.3976562500001
         ]
       ],
       "dashed": true,
@@ -154,11 +154,11 @@
       "pts": [
         [
           41.99609375,
-          76.94921875
+          95.2859375
         ],
         [
           201.99609375,
-          76.94921875
+          95.2859375
         ]
       ],
       "dashed": false,
@@ -169,14 +169,14 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "start-session",
+      "text": "start-session --kind review",
       "x": 121.99609375,
-      "y": 72.94921875,
+      "y": 91.2859375,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
-      "w": 91.482421875,
-      "h": 10.63671875
+      "w": 148.0,
+      "h": 28.9734375
     },
     {
       "id": "msg-2",
@@ -185,11 +185,11 @@
       "pts": [
         [
           201.99609375,
-          121.92265625
+          140.259375
         ],
         [
           361.99609375,
-          121.92265625
+          140.259375
         ]
       ],
       "dashed": false,
@@ -202,7 +202,7 @@
       "face": "body",
       "text": "Evaluate configuration script",
       "x": 281.99609375,
-      "y": 117.92265625,
+      "y": 136.259375,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
@@ -214,22 +214,22 @@
       "shape": "box",
       "role": "ravel",
       "x0": 361.99609375,
-      "y0": 109.84453125,
-      "x1": 492.17578125,
-      "y1": 134.00078125
+      "y0": 128.18125,
+      "x1": 484.56640625,
+      "y1": 152.3375
     },
     {
       "id": "head-worker-label",
       "shape": "text",
       "role": "ravel",
       "face": "name",
-      "text": "Rhai worker",
-      "x": 427.0859375,
-      "y": 121.92265625,
+      "text": "Lua worker",
+      "x": 423.28125,
+      "y": 140.259375,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 108.1796875,
+      "w": 100.5703125,
       "h": 12.15625
     },
     {
@@ -238,12 +238,12 @@
       "role": "relation",
       "pts": [
         [
-          427.0859375,
-          174.97421874999998
+          423.28125,
+          211.64765625
         ],
         [
           201.99609375,
-          174.97421874999998
+          211.64765625
         ]
       ],
       "dashed": false,
@@ -254,14 +254,14 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "run_harness over private socket: claude, args and stdin",
-      "x": 314.541015625,
-      "y": 170.97421874999998,
+      "text": "Host call for ravel.decide: harness advisor, model judge, question and menu",
+      "x": 312.638671875,
+      "y": 207.64765625,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
-      "w": 213.08984375,
-      "h": 28.9734375
+      "w": 209.28515625,
+      "h": 47.31015625
     },
     {
       "id": "msg-4",
@@ -270,19 +270,19 @@
       "pts": [
         [
           201.99609375,
-          194.46093749999997
+          240.302734375
         ],
         [
           223.99609375,
-          194.46093749999997
+          240.302734375
         ],
         [
           223.99609375,
-          212.46093749999997
+          258.302734375
         ],
         [
           201.99609375,
-          212.46093749999997
+          258.302734375
         ]
       ],
       "dashed": false,
@@ -293,14 +293,14 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Find program. Check run budget",
+      "text": "Find ./bin/adviser. Check the run budget",
       "x": 229.99609375,
-      "y": 203.46093749999997,
+      "y": 249.302734375,
       "anchor": "west",
       "align": "left",
       "wrapped": true,
       "w": 132.0,
-      "h": 28.9734375
+      "h": 47.31015625
     },
     {
       "id": "msg-5",
@@ -309,11 +309,11 @@
       "pts": [
         [
           201.99609375,
-          281.25781249999994
+          354.6046875
         ],
         [
-          506.17578125,
-          281.25781249999994
+          530.4765625,
+          354.6046875
         ]
       ],
       "dashed": false,
@@ -324,37 +324,37 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Launch in a new POSIX session,\nwith its own result channel and RAVEL_CONFIG_RUN",
-      "x": 354.0859375,
-      "y": 277.25781249999994,
+      "text": "Start in a new POSIX session with its own result channel and RAVEL_CONFIG_RUN. Standard input: question, menu, answer format and caller task",
+      "x": 366.236328125,
+      "y": 350.6046875,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
-      "w": 292.1796875,
-      "h": 47.31015625
+      "w": 316.48046875,
+      "h": 65.64687500000001
     },
     {
       "id": "head-run",
       "shape": "box",
       "role": "external",
-      "x0": 506.17578125,
-      "y0": 269.17968749999994,
-      "x1": 700.81640625,
-      "y1": 293.33593749999994
+      "x0": 530.4765625,
+      "y0": 332.04843750000003,
+      "x1": 660.0859375,
+      "y1": 377.1609375
     },
     {
       "id": "head-run-label",
       "shape": "text",
       "role": "external",
       "face": "name",
-      "text": "claude harness run",
-      "x": 603.49609375,
-      "y": 281.25781249999994,
+      "text": "advisor\nharness run",
+      "x": 595.28125,
+      "y": 354.6046875,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 172.640625,
-      "h": 12.15625
+      "w": 107.609375,
+      "h": 33.112500000000004
     },
     {
       "id": "msg-6",
@@ -362,20 +362,20 @@
       "role": "relation",
       "pts": [
         [
-          603.49609375,
-          317.99101562499993
+          595.28125,
+          410.984375
         ],
         [
-          625.49609375,
-          317.99101562499993
+          617.28125,
+          410.984375
         ],
         [
-          625.49609375,
-          335.99101562499993
+          617.28125,
+          428.984375
         ],
         [
-          603.49609375,
-          335.99101562499993
+          595.28125,
+          428.984375
         ]
       ],
       "dashed": false,
@@ -386,14 +386,14 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Read stdin, write answer on stdout, exit",
-      "x": 631.49609375,
-      "y": 326.99101562499993,
+      "text": "Write the JSON choice short on standard output. Exit",
+      "x": 623.28125,
+      "y": 419.984375,
       "anchor": "west",
       "align": "left",
       "wrapped": true,
       "w": 132.0,
-      "h": 47.31015625
+      "h": 65.64687500000001
     },
     {
       "id": "msg-7",
@@ -402,19 +402,19 @@
       "pts": [
         [
           201.99609375,
-          370.13281249999994
+          472.29453125000003
         ],
         [
           223.99609375,
-          370.13281249999994
+          472.29453125000003
         ],
         [
           223.99609375,
-          388.13281249999994
+          490.29453125000003
         ],
         [
           201.99609375,
-          388.13281249999994
+          490.29453125000003
         ]
       ],
       "dashed": false,
@@ -427,7 +427,7 @@
       "face": "body",
       "text": "Complete run group cleanup",
       "x": 229.99609375,
-      "y": 379.13281249999994,
+      "y": 481.29453125000003,
       "anchor": "west",
       "align": "left",
       "wrapped": true,
@@ -440,12 +440,12 @@
       "role": "end",
       "pts": [
         [
-          595.49609375,
-          399.6195312499999
+          587.28125,
+          501.78125
         ],
         [
-          611.49609375,
-          415.6195312499999
+          603.28125,
+          517.78125
         ]
       ],
       "dashed": false,
@@ -457,12 +457,12 @@
       "role": "end",
       "pts": [
         [
-          595.49609375,
-          415.6195312499999
+          587.28125,
+          517.78125
         ],
         [
-          611.49609375,
-          399.6195312499999
+          603.28125,
+          501.78125
         ]
       ],
       "dashed": false,
@@ -475,11 +475,11 @@
       "pts": [
         [
           201.99609375,
-          460.5929687499999
+          544.41796875
         ],
         [
-          427.0859375,
-          460.5929687499999
+          423.28125,
+          544.41796875
         ]
       ],
       "dashed": true,
@@ -490,14 +490,14 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Return status, exitCode and stdout as a map",
-      "x": 314.541015625,
-      "y": 456.5929687499999,
+      "text": "Return the run as a map",
+      "x": 312.638671875,
+      "y": 540.41796875,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
-      "w": 213.08984375,
-      "h": 28.9734375
+      "w": 172.7412109375,
+      "h": 10.63671875
     },
     {
       "id": "msg-9",
@@ -505,20 +505,20 @@
       "role": "relation",
       "pts": [
         [
-          427.0859375,
-          489.2480468749999
+          423.28125,
+          573.073046875
         ],
         [
-          449.0859375,
-          489.2480468749999
+          445.28125,
+          573.073046875
         ],
         [
-          449.0859375,
-          507.2480468749999
+          445.28125,
+          591.073046875
         ],
         [
-          427.0859375,
-          507.2480468749999
+          423.28125,
+          591.073046875
         ]
       ],
       "dashed": false,
@@ -529,9 +529,9 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Script reads answer and selects",
-      "x": 455.0859375,
-      "y": 498.2480468749999,
+      "text": "Check the answer. Take the route short",
+      "x": 451.28125,
+      "y": 582.073046875,
       "anchor": "west",
       "align": "left",
       "wrapped": true,
@@ -544,12 +544,12 @@
       "role": "relation",
       "pts": [
         [
-          427.0859375,
-          548.5398437499999
+          423.28125,
+          650.7015625
         ],
         [
           201.99609375,
-          548.5398437499999
+          650.7015625
         ]
       ],
       "dashed": true,
@@ -560,14 +560,14 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Selection",
-      "x": 314.541015625,
-      "y": 544.5398437499999,
+      "text": "Command route: fake-agent with short and the prompt",
+      "x": 312.638671875,
+      "y": 646.7015625,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
-      "w": 66.517578125,
-      "h": 10.63671875
+      "w": 209.28515625,
+      "h": 28.9734375
     },
     {
       "id": "msg-11",
@@ -576,19 +576,19 @@
       "pts": [
         [
           201.99609375,
-          568.0265625
+          670.18828125
         ],
         [
           223.99609375,
-          568.0265625
+          670.18828125
         ],
         [
           223.99609375,
-          586.0265625
+          688.18828125
         ],
         [
           201.99609375,
-          586.0265625
+          688.18828125
         ]
       ],
       "dashed": false,
@@ -599,9 +599,9 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Check selection and reap worker",
+      "text": "Check route and reap worker",
       "x": 229.99609375,
-      "y": 577.0265625,
+      "y": 679.18828125,
       "anchor": "west",
       "align": "left",
       "wrapped": true,
@@ -614,12 +614,12 @@
       "role": "end",
       "pts": [
         [
-          419.0859375,
-          597.51328125
+          415.28125,
+          699.6750000000001
         ],
         [
-          435.0859375,
-          613.51328125
+          431.28125,
+          715.6750000000001
         ]
       ],
       "dashed": false,
@@ -631,12 +631,12 @@
       "role": "end",
       "pts": [
         [
-          419.0859375,
-          613.51328125
+          415.28125,
+          715.6750000000001
         ],
         [
-          435.0859375,
-          597.51328125
+          431.28125,
+          699.6750000000001
         ]
       ],
       "dashed": false,
@@ -649,11 +649,11 @@
       "pts": [
         [
           201.99609375,
-          676.8234375
+          748.23125
         ],
         [
-          41.99609375,
-          676.8234375
+          674.0859375,
+          748.23125
         ]
       ],
       "dashed": false,
@@ -664,27 +664,50 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Write text routing notice on standard error",
-      "x": 121.99609375,
-      "y": 672.8234375,
+      "text": "Launch fake-agent with short and the prompt",
+      "x": 438.041015625,
+      "y": 744.23125,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
-      "w": 148.0,
-      "h": 47.31015625
+      "w": 320.52734375,
+      "h": 10.63671875
+    },
+    {
+      "id": "head-managed",
+      "shape": "box",
+      "role": "external",
+      "x0": 674.0859375,
+      "y0": 725.6750000000001,
+      "x1": 869.4140625,
+      "y1": 770.7875
+    },
+    {
+      "id": "head-managed-label",
+      "shape": "text",
+      "role": "external",
+      "face": "name",
+      "text": "fake-agent\n(managed process)",
+      "x": 771.75,
+      "y": 748.23125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 173.328125,
+      "h": 33.112500000000004
     },
     {
       "id": "msg-13",
       "shape": "line",
-      "role": "relation",
+      "role": "result",
       "pts": [
         [
-          201.99609375,
-          703.46015625
+          771.75,
+          793.42421875
         ],
         [
-          714.81640625,
-          703.46015625
+          201.99609375,
+          793.42421875
         ]
       ],
       "dashed": false,
@@ -693,62 +716,70 @@
     {
       "id": "msg-13-label",
       "shape": "text",
-      "role": "label",
+      "role": "result",
       "face": "body",
-      "text": "Launch selected program",
-      "x": 458.40625,
-      "y": 699.46015625,
+      "text": "end-session short through the session result channel",
+      "x": 486.873046875,
+      "y": 789.42421875,
       "anchor": "south",
       "align": "center",
       "wrapped": true,
-      "w": 180.4521484375,
+      "w": 372.740234375,
       "h": 10.63671875
     },
     {
-      "id": "head-managed",
-      "shape": "box",
-      "role": "external",
-      "x0": 714.81640625,
-      "y0": 691.38203125,
-      "x1": 895.51953125,
-      "y1": 715.53828125
+      "id": "msg-14",
+      "shape": "line",
+      "role": "result",
+      "pts": [
+        [
+          201.99609375,
+          838.3976562500001
+        ],
+        [
+          41.99609375,
+          838.3976562500001
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
     },
     {
-      "id": "head-managed-label",
+      "id": "msg-14-label",
       "shape": "text",
-      "role": "external",
-      "face": "name",
-      "text": "managed process",
-      "x": 805.16796875,
-      "y": 703.46015625,
-      "anchor": "center",
+      "role": "result",
+      "face": "body",
+      "text": "After cleanup: short on standard output",
+      "x": 121.99609375,
+      "y": 834.3976562500001,
+      "anchor": "south",
       "align": "center",
-      "wrapped": false,
-      "w": 158.703125,
-      "h": 12.15625
+      "wrapped": true,
+      "w": 148.0,
+      "h": 28.9734375
     },
     {
       "id": "key",
       "shape": "box",
       "role": "key",
-      "x0": 121.71533203125,
-      "y0": 727.53828125,
-      "x1": 779.80419921875,
-      "y1": 849.85859375
+      "x0": 103.70703125,
+      "y0": 854.3976562500001,
+      "x1": 771.70703125,
+      "y1": 1105.075
     },
     {
       "id": "key-text",
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Blue: Ravel processes. Grey: external participants.\nAn X ends the pictured lifetime after cleanup or reap.\nThe run’s answer goes to the configuration script. The managed process is a later launch.\nIn the Claude example the run exits 0. It sends no end-session result.\nThe later managed process sends the final result prime.\nWith --json, the notice follows the supervision attempt.",
-      "x": 450.759765625,
-      "y": 788.6984375,
+      "text": "Blue: Ravel processes. Grey: external participants. Green: the session result.\nThe adapter claude-code builds the arguments of the run. The adviser also saves the question.\nAn X ends the pictured lifetime after cleanup or reap.\nThe run’s answer goes to the configuration script. The managed process is a later launch.\nThe adviser sends no end-session result. Only the final fake sends one.\nWith --json, the notice follows the supervision attempt. Without it, a text notice precedes the launch.\nravel.run_harness uses the same path. The script then reads the map itself.\nIn skill-review, one fake OpenCode program serves both calls. The decision run gets no skills.\nOnly the review launch gets the private plugin and agent. Its delivery record holds the recovery rule, the description of the database guide and the prompt hook.",
+      "x": 437.70703125,
+      "y": 979.7363281250001,
       "anchor": "center",
       "align": "center",
-      "wrapped": false,
-      "w": 630.0888671875,
-      "h": 102.3203125
+      "wrapped": true,
+      "w": 640.0,
+      "h": 230.67734375000006
     }
   ]
 }

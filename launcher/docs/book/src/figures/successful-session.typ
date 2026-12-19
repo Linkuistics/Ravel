@@ -7,7 +7,7 @@
 #let parts = (
   part("caller", [caller]),
   part("cli", [Ravel CLI \ (runner inside)], kind: "ravel"),
-  part("worker", [Rhai \ worker], kind: "ravel"),
+  part("worker", [Lua \ worker], kind: "ravel"),
   part("managed", [managed \ process]),
   part("channel", [result channel \ (temporary files)], kind: "temporary", db: true),
 )
@@ -19,11 +19,11 @@
   msg("cli", "worker", [Start in empty private directory], create: true),
   msg("worker", "cli", [Identity. Ravel CLI checks the match], dashed: true),
   msg("cli", "worker", [Send evaluation request (no session-result context)]),
-  msg("worker", "worker", [Import configuration script and select]),
-  msg("worker", "cli", [Script response on private socket], dashed: true),
+  msg("worker", "worker", [Evaluate config.lua and return the route]),
+  msg("worker", "cli", [Route on private socket], dashed: true),
   msg("cli", "cli", [Check response and confirm worker reap. \ Remove the private directory of the worker]),
   destroy("worker"),
-  msg("cli", "cli", [Resolve selected executable]),
+  msg("cli", "cli", [Check the skill selection (none here). \ Resolve selected executable]),
   div([Launch and result]),
   msg("cli", "channel", [Allocate fresh result channel], create: true),
   msg("cli", "managed", [Launch in its own process group. \ Pass session-result context], create: true),

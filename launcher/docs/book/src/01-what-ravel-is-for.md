@@ -378,11 +378,11 @@ ravel: starting provider local, model fake, effort low for kind "review"
 
 The command route separates the command that Ravel launches from the labels that the caller reads.
 
-![The configuration worker returns the fake-agent command and the local, fake and low labels. The Ravel CLI reaps the worker, writes the routing notice on the caller's standard error and launches fake-agent with args. Labels do not go to the program. With JSON, the notice follows the supervision attempt.](figures/routing-notice.svg)
+![The configuration worker returns the fake-agent command and the local, fake and low labels. The Ravel CLI reaps the worker, writes the routing notice on the caller's standard error and launches fake-agent. Its one argument joins the instruction and the prompt. Labels do not go to the program. With JSON, the notice follows the supervision attempt.](figures/routing-notice.svg)
 
 *Figure: The review route reaches the program and the caller by separate paths.*
 
-[Open the selection and routing notice at full size](figures/routing-notice.svg).
+[Open the command route and routing notice at full size](figures/routing-notice.svg).
 
 With `--json`, Ravel writes a JSON routing notice in place of that line. The
 JSON document gives more detail, such as the `reason` and the program file

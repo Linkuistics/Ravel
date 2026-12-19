@@ -146,13 +146,13 @@
       "shape": "text",
       "role": "ravel",
       "face": "name",
-      "text": "Rhai worker",
+      "text": "configuration worker",
       "x": 30,
       "y": 456.3515625,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 108.1796875,
+      "w": 188.9609375,
       "h": 12.15625
     },
     {

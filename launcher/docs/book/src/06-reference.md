@@ -1562,11 +1562,11 @@ ravel: starting provider local, model fake, effort low for kind "review"
 
 In this review the command runs the fake agent. The labels go to the caller.
 
-![The configuration worker returns the fake-agent command and the local, fake and low labels. The Ravel CLI reaps the worker, writes the routing notice on the caller's standard error and launches fake-agent with args. Labels do not go to the program. With JSON, the notice follows the supervision attempt.](figures/routing-notice.svg)
+![The configuration worker returns the fake-agent command and the local, fake and low labels. The Ravel CLI reaps the worker, writes the routing notice on the caller's standard error and launches fake-agent. Its one argument joins the instruction and the prompt. Labels do not go to the program. With JSON, the notice follows the supervision attempt.](figures/routing-notice.svg)
 
 *Figure: The review route reaches the program and the caller by separate paths.*
 
-[Open the selection and routing notice at full size](figures/routing-notice.svg).
+[Open the command route and routing notice at full size](figures/routing-notice.svg).
 
 The line names the provider, model and effort that the script chose.
 It also names the caller's kind. The line does not show `program` or
@@ -2850,9 +2850,9 @@ How does the answer get back to the script? Follow one harness run:
 
 The harness run returns its answer to the configuration script before Ravel launches the final managed process.
 
-![The configuration worker requests a claude harness run from the Ravel CLI and waits. The CLI checks the budget and starts the run with its own result channel. The run reads standard input, writes its answer and exits. After cleanup the CLI returns a map to the worker. The configuration script selects, the CLI reaps the worker, writes the routing notice and launches the managed process.](figures/evaluation-harness.svg)
+![The configuration worker requests a harness run from the Ravel CLI and waits. The Ravel CLI checks the budget and starts the run with its own result channel. The run reads standard input, writes its answer and exits. After cleanup the Ravel CLI returns a map to the worker. After the script selects, the Ravel CLI reaps the worker and launches the managed process. The labels follow the menu example of chapter 4.](figures/evaluation-harness.svg)
 
-*Figure: The evaluation harness run and the managed process are separate launches.*
+*Figure: The evaluation harness run and the managed process are separate programs. Only the managed process sends the session result.*
 
 [Open the evaluation harness sequence at full size](figures/evaluation-harness.svg).
 
@@ -3181,21 +3181,23 @@ Ravel's runner is library code in the Ravel CLI, not a service or another execut
 The configuration worker is a separate process of the same binary.
 Ravel completes host calls, reaps the worker and removes its directory before the final managed launch.
 
-> **Figure — Source responsibilities:** This C4 view groups internal code by process responsibility.
-> The same linked runner supervises evaluation harness runs and the final managed process at different times.
-> It does not define a sandbox or a supported library interface.
+The C4 view groups internal code by process responsibility.
+It does not define a sandbox or a supported library interface.
 
-![Source responsibilities: crates/ravel prepares skills and checks requests. Its reader thread and runtime control host calls and decide the final outcome. crates/keyed-launch supplies the runner inside the process of the Ravel CLI. A separate configuration worker uses the same binary to evaluate the configuration script and request host capabilities. The runner supervises each evaluation harness run, whose data returns to the configuration script. Every host call and worker cleanup ends before the runner launches the final managed process.](figures/source-components.svg)
+![Source responsibilities: crates/ravel prepares skills and checks requests. Its reader thread and runtime control host calls and decide the final outcome. crates/keyed-launch supplies the runner inside the process of the Ravel CLI. A separate Lua worker, or a Rhai worker for a Rhai entry, uses the same binary to evaluate the configuration script and request host capabilities. Ravel captures skills after Lua worker cleanup, or before the Rhai worker starts. The runner supervises each evaluation harness run, whose data returns to the configuration script. Every host call and worker cleanup ends before the runner launches the final managed process.](figures/source-components.svg)
 
-> **Figure link:** [Open the source-responsibility view at full size](figures/source-components.svg).
+*Figure: The same linked runner supervises evaluation harness runs and the final managed process at different times.*
 
-> **Figure — Installed files:** This deployment view groups installed files by directory.
-> One Ravel executable supplies the Ravel CLI and its worker. The Lua and Rhai examples stay editable.
-> Directory outlines do not show concurrent process lifetimes.
+[Open the source-responsibility view at full size](figures/source-components.svg).
 
-![Installed files. The Ravel CLI and its worker use bin/ravel. The Grove commands are in the same directory. The examples and notices are under share/ravel. The skill links point to the private sources under libexec. Homebrew adds installation.json.](figures/installed-files.svg)
+The deployment view groups installed files by directory.
+Directory outlines do not show concurrent process lifetimes.
 
-> **Figure link:** [Open the installed-file view at full size](figures/installed-files.svg).
+![Installed files. The Ravel CLI and its Lua or Rhai worker use bin/ravel. The Grove commands are in the same directory. The Grove policy modules and the skill sources are under libexec. The examples, skill links and notices are under share/ravel. Homebrew adds installation.json and links the commands and skill links into the shared prefix.](figures/installed-files.svg)
+
+*Figure: One Ravel executable supplies the Ravel CLI and its worker. The Lua and Rhai examples stay editable.*
+
+[Open the installed-file view at full size](figures/installed-files.svg).
 
 > **Note:** Ravel supports no separate component. Another program invokes the Ravel CLI as a child process.
 > The private runner can change process-wide signal state and does not restore that state on return.

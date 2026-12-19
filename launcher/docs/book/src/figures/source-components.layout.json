@@ -1,6 +1,6 @@
 {
   "w": 891.0,
-  "h": 1188.9734375,
+  "h": 1385.646875,
   "elements": [
     {
       "id": "title",
@@ -31,11 +31,11 @@
         ],
         [
           286.0,
-          664.4234375000001
+          834.4234374999999
         ],
         [
           -26.0,
-          664.4234375000001
+          834.4234374999999
         ],
         [
           -26.0,
@@ -80,7 +80,7 @@
       "x0": 0.0,
       "y0": 112.38593750000001,
       "x1": 260.0,
-      "y1": 303.43359375
+      "y1": 321.77031250000005
     },
     {
       "id": "front-stereo",
@@ -89,7 +89,7 @@
       "face": "qual",
       "text": "«component»",
       "x": 130,
-      "y": 127.94453125000001,
+      "y": 127.94453125,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -129,32 +129,32 @@
       "shape": "text",
       "role": "ravel",
       "face": "body",
-      "text": "Prepares skills (crates/ravel/src/skills), then controls host calls. Checks the configuration script and its response. Decides the final outcome.",
+      "text": "Checks the request, the configuration script and its route. Controls host calls. Captures and delivers skills (crates/ravel/src/skills). Decides the final outcome.",
       "x": 130,
-      "y": 250.44179687500002,
+      "y": 259.61015625000005,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
       "w": 236.0,
-      "h": 83.98359375
+      "h": 102.3203125
     },
     {
-      "id": "worker",
+      "id": "lua",
       "shape": "box",
       "role": "ravel",
       "x0": 615.0,
-      "y0": 149.059375,
+      "y0": 158.227734375,
       "x1": 865.0,
-      "y1": 266.76015625
+      "y1": 275.92851562500005
     },
     {
-      "id": "worker-stereo",
+      "id": "lua-stereo",
       "shape": "text",
       "role": "ravel",
       "face": "qual",
       "text": "«container»",
       "x": 740,
-      "y": 164.61796875,
+      "y": 173.786328125,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -162,27 +162,27 @@
       "h": 9.1171875
     },
     {
-      "id": "worker-name",
+      "id": "lua-name",
       "shape": "text",
       "role": "ravel",
       "face": "name",
-      "text": "Rhai worker",
+      "text": "Lua worker",
       "x": 740,
-      "y": 179.2546875,
+      "y": 188.423046875,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 108.1796875,
+      "w": 100.5703125,
       "h": 12.15625
     },
     {
-      "id": "worker-tech",
+      "id": "lua-tech",
       "shape": "text",
       "role": "ravel",
       "face": "qual",
       "text": "[Separate process: same bin/ravel]",
       "x": 740,
-      "y": 193.89140625,
+      "y": 203.059765625,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -190,13 +190,78 @@
       "h": 9.1171875
     },
     {
-      "id": "worker-desc",
+      "id": "lua-desc",
       "shape": "text",
       "role": "ravel",
       "face": "body",
-      "text": "crates/ravel/src/rhai_worker\nEvaluates configuration script and requests host capabilities.",
+      "text": "crates/ravel/src/lua_worker\nEvaluates a Lua entry and requests host capabilities.",
       "x": 740,
-      "y": 232.10507812499998,
+      "y": 241.2734375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 226.0,
+      "h": 47.31015625
+    },
+    {
+      "id": "rhai",
+      "shape": "box",
+      "role": "ravel",
+      "x0": 615.0,
+      "y0": 412.3859375,
+      "x1": 865.0,
+      "y1": 530.08671875
+    },
+    {
+      "id": "rhai-stereo",
+      "shape": "text",
+      "role": "ravel",
+      "face": "qual",
+      "text": "«container»",
+      "x": 740,
+      "y": 427.94453125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 71.54296875,
+      "h": 9.1171875
+    },
+    {
+      "id": "rhai-name",
+      "shape": "text",
+      "role": "ravel",
+      "face": "name",
+      "text": "Rhai worker",
+      "x": 740,
+      "y": 442.58125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 108.1796875,
+      "h": 12.15625
+    },
+    {
+      "id": "rhai-tech",
+      "shape": "text",
+      "role": "ravel",
+      "face": "qual",
+      "text": "[Separate process: same bin/ravel]",
+      "x": 740,
+      "y": 457.21796875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 210.69140625,
+      "h": 9.1171875
+    },
+    {
+      "id": "rhai-desc",
+      "shape": "text",
+      "role": "ravel",
+      "face": "body",
+      "text": "crates/ravel/src/rhai_worker\nEvaluates a Rhai entry during the 2.x transition.",
+      "x": 740,
+      "y": 495.431640625,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
@@ -208,9 +273,9 @@
       "shape": "box",
       "role": "ravel",
       "x0": 0.0,
-      "y0": 502.3859375,
+      "y0": 672.3859375,
       "x1": 260.0,
-      "y1": 638.4234375000001
+      "y1": 808.4234374999999
     },
     {
       "id": "runner-stereo",
@@ -219,7 +284,7 @@
       "face": "qual",
       "text": "«component»",
       "x": 130,
-      "y": 517.9445312500001,
+      "y": 687.94453125,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -233,7 +298,7 @@
       "face": "name",
       "text": "runner",
       "x": 130,
-      "y": 532.5812500000001,
+      "y": 702.58125,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -247,7 +312,7 @@
       "face": "qual",
       "text": "[Rust: crates/keyed-launch]",
       "x": 130,
-      "y": 547.2179687500001,
+      "y": 717.21796875,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -261,7 +326,7 @@
       "face": "body",
       "text": "Linked library code. Supervises harness runs and the final managed job inside the Ravel CLI.",
       "x": 130,
-      "y": 594.6,
+      "y": 764.5999999999999,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
@@ -273,9 +338,9 @@
       "shape": "box",
       "role": "external",
       "x0": 615.0,
-      "y0": 518.1128906250001,
+      "y0": 688.1128906249999,
       "x1": 865.0,
-      "y1": 622.696484375
+      "y1": 792.696484375
     },
     {
       "id": "harness-stereo",
@@ -284,7 +349,7 @@
       "face": "qual",
       "text": "«external_system»",
       "x": 740,
-      "y": 533.671484375,
+      "y": 703.6714843749999,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -298,7 +363,7 @@
       "face": "name",
       "text": "evaluation harness",
       "x": 740,
-      "y": 548.308203125,
+      "y": 718.3082031249999,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -312,7 +377,7 @@
       "face": "body",
       "text": "Program from settings. Returns data to the configuration script. Own result channel.",
       "x": 740,
-      "y": 588.04140625,
+      "y": 758.0414062499999,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
@@ -324,9 +389,9 @@
       "shape": "box",
       "role": "external",
       "x0": 615.0,
-      "y0": 852.3859375,
+      "y0": 1012.3859375,
       "x1": 865.0,
-      "y1": 938.6328125
+      "y1": 1098.6328125
     },
     {
       "id": "managed-stereo",
@@ -335,7 +400,7 @@
       "face": "qual",
       "text": "«external_system»",
       "x": 740,
-      "y": 867.9445312500001,
+      "y": 1027.9445312500002,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -349,7 +414,7 @@
       "face": "name",
       "text": "final managed process",
       "x": 740,
-      "y": 882.5812500000001,
+      "y": 1042.5812500000002,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -363,7 +428,7 @@
       "face": "body",
       "text": "Program that configuration script selects",
       "x": 740,
-      "y": 913.1460937500001,
+      "y": 1073.14609375,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
@@ -371,30 +436,83 @@
       "h": 28.9734375
     },
     {
-      "id": "rel-front-worker",
+      "id": "rel-front-lua",
       "shape": "line",
       "role": "relation",
       "pts": [
         [
           260.0,
-          207.909765625
+          217.078125
         ],
         [
           615.0,
-          207.909765625
+          217.078125
         ]
       ],
       "dashed": false,
       "arrow": true
     },
     {
-      "id": "rel-front-worker-label",
+      "id": "rel-front-lua-label",
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Evaluates configuration script",
+      "text": "Evaluates a Lua entry",
       "x": 447.5,
-      "y": 161.58867187500002,
+      "y": 179.92539062500003,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 170.0,
+      "h": 10.63671875
+    },
+    {
+      "id": "rel-front-lua-tech",
+      "shape": "text",
+      "role": "label",
+      "face": "qual",
+      "text": "[skills captured after worker cleanup]",
+      "x": 447.5,
+      "y": 200.66093750000002,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 170.0,
+      "h": 24.834374999999998
+    },
+    {
+      "id": "rel-front-rhai",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          260.0,
+          277.078125
+        ],
+        [
+          437.5,
+          277.078125
+        ],
+        [
+          437.5,
+          471.236328125
+        ],
+        [
+          615.0,
+          471.236328125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "rel-front-rhai-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Or evaluates a Rhai entry",
+      "x": 526.25,
+      "y": 424.91523437500007,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
@@ -402,13 +520,13 @@
       "h": 28.9734375
     },
     {
-      "id": "rel-front-worker-tech",
+      "id": "rel-front-rhai-tech",
       "shape": "text",
       "role": "label",
       "face": "qual",
-      "text": "[request, host calls and replies on private socket]",
-      "x": 447.5,
-      "y": 191.49257812500002,
+      "text": "[skills captured before the worker starts]",
+      "x": 526.25,
+      "y": 454.81914062500005,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
@@ -422,11 +540,11 @@
       "pts": [
         [
           130,
-          303.43359375
+          321.77031250000005
         ],
         [
           130,
-          502.3859375
+          672.3859375
         ]
       ],
       "dashed": false,
@@ -437,9 +555,9 @@
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Uses for each launch",
+      "text": "Uses for each job",
       "x": 193.0,
-      "y": 388.9925781250001,
+      "y": 483.1609375000001,
       "anchor": "center",
       "align": "left",
       "wrapped": true,
@@ -453,7 +571,7 @@
       "face": "qual",
       "text": "[Rust library interface]",
       "x": 193.0,
-      "y": 418.89648437500006,
+      "y": 513.0648437500001,
       "anchor": "center",
       "align": "left",
       "wrapped": true,
@@ -467,11 +585,11 @@
       "pts": [
         [
           260.0,
-          570.4046875
+          740.4046874999999
         ],
         [
           615.0,
-          570.4046875
+          740.4046874999999
         ]
       ],
       "dashed": false,
@@ -484,7 +602,7 @@
       "face": "body",
       "text": "Supervises harness run",
       "x": 447.5,
-      "y": 548.969140625,
+      "y": 718.9691406249999,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
@@ -498,7 +616,7 @@
       "face": "qual",
       "text": "[during evaluation]",
       "x": 447.5,
-      "y": 561.84609375,
+      "y": 731.8460937499999,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
@@ -512,15 +630,15 @@
       "pts": [
         [
           130,
-          638.4234375000001
+          808.4234374999999
         ],
         [
           130,
-          895.5093750000001
+          1055.509375
         ],
         [
           615.0,
-          895.5093750000001
+          1055.509375
         ]
       ],
       "dashed": false,
@@ -533,7 +651,7 @@
       "face": "body",
       "text": "Launches after evaluation",
       "x": 372.5,
-      "y": 849.18828125,
+      "y": 1009.18828125,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
@@ -547,7 +665,7 @@
       "face": "qual",
       "text": "[selected program and arguments]",
       "x": 372.5,
-      "y": 879.0921875000001,
+      "y": 1039.0921875000001,
       "anchor": "center",
       "align": "center",
       "wrapped": true,
@@ -558,24 +676,24 @@
       "id": "key",
       "shape": "box",
       "role": "key",
-      "x0": 87.96728515625,
-      "y0": 956.6328125,
-      "x1": 751.03271484375,
-      "y1": 1188.9734375
+      "x0": 85.5,
+      "y0": 1116.6328125,
+      "x1": 753.5,
+      "y1": 1385.646875
     },
     {
       "id": "key-text",
       "shape": "text",
       "role": "label",
       "face": "body",
-      "text": "Blue: Ravel code or process. Grey: external programs.\nDashed outline: components inside the Ravel CLI, not a sandbox.\nC4 components here are internal code. Ravel supports no separate component.\nThe runner has no separate process or installed executable.\nArrows name use or supervision, not a complete chronology.\nSkill preparation precedes the worker. The reader thread serves the host runtime.\nBefore managed launch: the worker ends. Ravel reaps it and removes its private directory.\nEvery host call ends first. Each harness run completes its required cleanup.\nHarness-run data returns to the configuration script. It cannot complete the final session.\nThe worker never receives the session-result context.\nTwo Rust packages: crates/ravel and crates/keyed-launch.\nThe CLI and Rhai worker are separate processes of the same installed executable.",
+      "text": "Blue: Ravel code or process. Grey: external programs.\nDashed outline: components inside the Ravel CLI, not a sandbox.\nC4 components here are internal code. None of them is a program that Ravel supports on its own.\nThe runner has no separate process or installed executable.\nArrows name use or supervision, not a complete chronology.\nOne worker evaluates each entry: the Lua worker, or the Rhai worker for a Rhai entry.\nLua: skill capture follows worker cleanup. Rhai: skill capture precedes the worker.\nBefore managed launch: the worker ends. Ravel reaps it and removes its private directory.\nEvery host call ends first. Each harness run completes its required cleanup.\nHarness-run data returns to the configuration script. It cannot complete the final session.\nThe worker never receives the session-result context.\nTwo Rust packages: crates/ravel and crates/keyed-launch.\nThe Ravel CLI and either worker are separate processes of the same installed executable.",
       "x": 419.5,
-      "y": 1072.803125,
+      "y": 1251.13984375,
       "anchor": "center",
       "align": "center",
-      "wrapped": false,
-      "w": 635.0654296875,
-      "h": 212.34062500000005
+      "wrapped": true,
+      "w": 640.0,
+      "h": 249.01406250000005
     }
   ]
 }
