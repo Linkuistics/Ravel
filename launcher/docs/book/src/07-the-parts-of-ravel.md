@@ -107,7 +107,7 @@ the output. The marker `ravel.prompt` reserves the next argument for
 the prompt that the agent receives.
 
 Complete example. Ask a fake harness for advice, then select a fake agent.
-Both fakes record which process started them.
+Both fakes record their parent process.
 
 **`settings.json`**
 
@@ -247,17 +247,17 @@ Each line of the output comes from one part of Ravel:
 | `The two result paths differ.` | Each program received its own result channel | The result channel |
 | `The directory tmp is empty again.` | Ravel removed both result channels | The result channel and the Ravel CLI |
 
-The Ravel CLI started both fakes. The Lua worker started neither.
-It asked the Ravel CLI to run the adviser. The rest of
+The Ravel CLI started `fake-advisor` and launched `fake-agent`. The Lua
+worker made neither process. It asked the Ravel CLI to run the adviser. The rest of
 this chapter explains each part and why it is separate.
 
 ## Find each part in the source
 
 In the example, both `ravel start-session` and `ravel end-session` use
-the same executable. The **Launcher** is the part of the Ravel product
+the same executable. The **launcher** is the component of the Ravel product
 that supplies that executable. Its directory, `launcher/`, holds the
 Rust code in `crates/`, this book in `docs/` and release tools in `scripts/`.
-The **Looper** is a separate part of the same product. It supplies
+The **Looper** is another component of the same product. It supplies
 `grove` and `grove-llm` from `looper/`.
 
 The Cargo workspace in `launcher/` contains two Rust
@@ -724,12 +724,14 @@ dependencies. A Homebrew installation adds the installation record
 The [installed layout in chapter 6](06-reference.md#installed-layout) lists
 each file, and [chapter 11](11-deliver-ravel.md) explains delivery.
 
-To summarise the chapter: the Ravel CLI starts every program, decides every
-outcome and writes the only result. The Lua worker only computes, and it asks
+To summarise the chapter: the Ravel CLI starts the worker and each harness
+run, and it launches the managed process. It decides every outcome and writes
+the only result. The Lua worker only computes, and it asks
 the Ravel CLI for each effect through the host bridge. The runner supervises
 each job inside the Ravel CLI. Each job receives its own result channel.
 
-The example shows how the owner's two programs work with the Ravel CLI.
+The example shows how two fake programs, `fake-advisor` and `fake-agent`,
+work with the Ravel CLI.
 It gives no guarantee that another program you supply works with Ravel.
 The packages also give no contract to a program that embeds them. The
 [test record in chapter 1](01-what-ravel-is-for.md#see-what-we-tested-and-what-remains-unchecked)

@@ -32,7 +32,7 @@ with status 0 only if its final write to standard output also succeeds.
 ## Install Ravel and check its version
 
 These instructions cover the combined package from Ravel 2.1.
-If you read a checkout before release, check that Homebrew offers
+If you read a checkout before the release, check that Homebrew offers
 that version before you change any links.
 
 Ravel 2.1 supplies three commands. Use `ravel` to run a session.
@@ -121,7 +121,7 @@ unversioned Ravel and have no separate Grove, install unversioned Ravel.
 ### Release Grove's links
 
 Keep the separate package for recovery. Remove the request for Grove
-from your Brewfile or mise package list and keep Ravel there.
+from your Brewfile or mise package list. Keep Ravel there.
 If Grove installed Ravel as a dependency, run
 `brew tab --installed-on-request ravel`. Check that
 `brew list --installed-on-request` now includes Ravel.
@@ -210,7 +210,7 @@ Both the separate and bundled Grove commands report 22.15.0.
 The directory that `brew --prefix ravel` prints contains the
 [Ravel CLI](02-actors-and-words.md#evaluation-and-supervision), `bin/ravel`.
 That executable contains the Lua and Rhai engines. Ravel runs
-a second copy as a separate
+a second copy of that executable as a separate
 [configuration worker](02-actors-and-words.md#evaluation-and-supervision).
 It evaluates your script. You install no separate worker or language runtime.
 
@@ -446,7 +446,7 @@ parts:
 | `--config config.lua` | Selects the configuration script of the example, relative to the current directory |
 | `--prompt '…'` | Gives the caller's prompt. The script passes it unchanged to the fake. |
 
-The private home keeps your usual settings out of this session. The
+With the private home, Ravel does not read your usual settings. The
 `skills` object uses version 2 for Lua. Its `defaults` field excludes
 the installed sources here. The private home contains no owner skills.
 The script selects no skills, so Ravel adds no instructions to the prompt.
@@ -479,7 +479,7 @@ Before the launch, Ravel redirects the standard output of the managed process
 to the caller's standard error.
 
 The fake does not interpret the prompt. Its
-author wrote the script to run `end-session`, which is the action that the
+author wrote the fake to run `end-session`, which is the action that the
 prompt requests. Ravel does not understand that instruction and does not add it.
 
 The caller's [kind](02-actors-and-words.md#caller-and-owner) names the
@@ -530,7 +530,7 @@ when `--config` is present.
 
 The other settings use their defaults. Ravel still checks project trust.
 
-The Ravel CLI starts a second copy of its own binary, the Lua worker, in
+The Ravel CLI starts a second copy of its own executable, the Lua worker, in
 the worker's empty private directory. The Lua worker is the configuration
 worker that evaluates a Lua configuration script. At the deadline, the Ravel
 CLI ends evaluation and can signal the separate worker. A kernel stall can
@@ -539,13 +539,13 @@ the worker.
 
 The Ravel CLI checks the identity of the worker before it sends the evaluation
 request. The worker receives an empty environment and no
-[session-result context](02-actors-and-words.md#three-different-kinds-of-information),
+[session-result context](02-actors-and-words.md#three-different-types-of-information),
 the `RAVEL_EXIT_FILE` path with which a program sends the session result.
 
 The Ravel CLI reads `config.lua` and sends the source to the worker.
 The worker evaluates the script and finds the entry for `demo`.
 The caller supplies no
-[selection context](02-actors-and-words.md#three-different-kinds-of-information),
+[selection context](02-actors-and-words.md#three-different-types-of-information),
 the optional JSON data that can inform the choice.
 This script needs no files or advice from a model.
 
@@ -608,8 +608,9 @@ program controls as one unit. Ravel stays the parent of the managed process
 while it supervises the process. `start-session` does not replace itself with
 the selected program.
 
-The new process group does not make a new Ravel session or a new login.
-These three terms name different units:
+The new process group does not make a new Ravel session or a new POSIX
+session. It also does not make a new login. The table compares the
+group with the two sessions:
 
 | Unit | What it means | In this example |
 |---|---|---|
@@ -672,7 +673,7 @@ of its process group. After cleanup, `finished` becomes the result of
 
 The request does not mean that the job already ended. Also,
 `end-session` does not wait for the cleanup of the enclosing session. In this
-fake, the script has no more commands, so it exits.
+fake, the shell script has no more commands, so it exits.
 
 A managed process can continue to run after it sends the result. The runner
 then uses these stages. [Chapter 9](09-jobs-signals-and-the-terminal.md#follow-the-escalation-after-a-result) gives the exact times.
@@ -726,12 +727,12 @@ delivery of the result. The figure follows the successful path of this
 chapter.
 
 In this UML sequence, an X ends the pictured lifetime after confirmed reap or
-removal, not at the instant a process exits. The runner shares the Ravel
+removal, not at the instant that a process exits. The runner shares the Ravel
 CLI's lifeline because it runs inside that process.
 
 ![The caller requests a session. The Ravel CLI checks the request, evaluates the configuration script in its Lua worker and confirms the cleanup of the worker. Then it launches the managed process, which sends the result to the temporary result channel. The Ravel CLI stops the group before it reaps the direct child, and recovers the terminal if it lent it. It confirms that the group is gone, reads the result, removes the temporary files and decides the final outcome. Then it returns the result unchanged to the caller.](figures/successful-session.svg)
 
-*Figure 3.1 — The sent result requests completion. The final write of the
+*Figure 3.1 — The sent result requests the end of the session. The final write of the
 result requires successful cleanup and no cancellation.*
 [Open the successful-session sequence at full size](figures/successful-session.svg).
 
@@ -758,7 +759,7 @@ others. A caller needs to recognise each one.
 
 - A [refusal](02-actors-and-words.md#evaluation-and-supervision) occurs
   before the final managed launch. It occurs when the configuration script
-  declines the request, or when Ravel cannot accept the file, behaviour or
+  refuses the request, or when Ravel cannot accept the file, behaviour or
   data of the script. Evaluation harness runs can occur before the refusal.
   Ravel does not try a different route and returns no result to the caller.
 - Cancellation by an INT, TERM or HUP signal can occur during selection or

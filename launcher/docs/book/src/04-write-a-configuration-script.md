@@ -69,8 +69,8 @@ The first example is `fixed-route`. Here are its paths.
 2. Make the directories with the first setup command below.
 3. Use the second setup command to `cd` into `fixed-route`.
 4. Save each file at the path above its block.
-5. Run one command block without the shell prompts `$ `.
-6. Immediately check the status with `echo "$?"`.
+5. Run the first command block without the shell prompts `$ `.
+6. Immediately after the block, check the status with `echo "$?"`.
 7. Compare both streams and the status with the example.
 8. For each later command block, repeat steps 5 to 7 with that block.
 
@@ -1388,7 +1388,7 @@ end
 local count = ravel.json_check(ravel.json_parse(run.stdout), { type = "integer" })
 ```
 
-The counter takes no arguments. Use `ravel.array()` for an empty list.
+The counter takes no arguments. Use `ravel.array()` for an empty list of arguments.
 Here Ravel cannot tell whether `{}` means an empty array or an
 empty object. With `{}`, Ravel refuses the request with
 `host_request_invalid` before the counter can answer.
@@ -1942,9 +1942,11 @@ show that the hook takes effect.
 
 ### Check the delivery before launch
 
-Use the files from `skill-review`. Static inspection shows both menu
-choices without a model call. Preview runs the decision again. Keep
-the fake for this check. Keep the reports private.
+Use the files from `skill-review`. Run the two commands below in
+order, then check their reports with the steps after them.
+
+Static inspection shows both menu choices without a model call. Preview runs
+the decision again. Keep the fake for this check. Keep the reports private.
 With a real program, even a preview can use
 tools and incur charges.
 
@@ -2130,8 +2132,9 @@ Only the first four events in the table allow `inject`.
 For a check, place an executable in the skill directory and use
 `run`. Ravel finds the program relative to the skill directory.
 It passes the arguments directly and supplies one JSON object on
-standard input. The harness reports its working directory at the
-time of the event in `cwd`. Ravel runs the program there.
+standard input. The `cwd` field of that object holds the working
+directory that the harness reports for the event. Ravel runs the
+program there.
 
 Fragment of the YAML metadata of a directory skill. It omits the
 marker lines, instructions and executable.
@@ -2179,15 +2182,15 @@ Keep the same record after compaction. Do not give delegates
 the caller's instructions to end the session. A delegate can
 inherit `RAVEL_EXIT_FILE`. Only the parent should send the result.
 
-The trials used OpenCode Mini 2.5.1 with ChatGPT on 14 December 2026
-and with Claude Agent and Kimi Code on 17 December 2026.
+The trials used OpenCode Mini 2.5.1 with ChatGPT on 2026-12-14
+and with Claude Agent and Kimi Code on 2026-12-17.
 They exercised all seven events, both blocks, delegates and recovery after a
 summary. The Kimi and Claude Agent trials added a wait for the
 first delegate. Ordinary launches do not add that wait. Only
 offline tests cover resume and clear of the same history in Mini
 2.5.1.
 
-On 17 and 18 December 2026, the trials of direct Claude Code 2.1.322
+On 2026-12-17 and 2026-12-18, the trials of direct Claude Code 2.1.322
 exercised all seven events and both blocks.
 Delegates read the record and resources. The result of a write
 reached the model after an automatic summary. Only offline checks
@@ -2195,7 +2198,7 @@ cover two cases. In one, the harness cancels a delegate and
 does not notify the parent. In the other, new work starts before the
 first reply check returns.
 
-The trials of direct Codex 0.172.0 ran from 17 to 19 December 2026.
+The trials of direct Codex 0.172.0 ran from 2026-12-17 to 2026-12-19.
 The parent received fresh instructions after compaction.
 The trials saw completed delegate answers and a reason
 for a rejected question. The [open checks in Ravel issue 38](https://github.com/Linkuistics/Ravel/issues/38)

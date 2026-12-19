@@ -33,7 +33,7 @@ chapter's example:
 
 This chapter follows one path. It does not cover the complete
 source. It omits the `load_context` exchange of the
-[selection context](02-actors-and-words.md#three-different-kinds-of-information),
+[selection context](02-actors-and-words.md#three-different-types-of-information),
 the other host calls, platform system calls and test instruments. [Chapter 7](07-the-parts-of-ravel.md) explains the parts and why each
 one is separate. [Chapter 9](09-jobs-signals-and-the-terminal.md) explains
 the job-control details.
@@ -1039,8 +1039,8 @@ CLI cannot confirm the reap. It reports `harness_cleanup_failed`, but
 cancellation still takes priority. [Chapter 9](09-jobs-signals-and-the-terminal.md#stop-the-evaluation-at-its-deadline)
 explains the same wait when the evaluation deadline expires.
 
-In this example the run ends and cleanup succeeds. Then `serve` returns,
-and `converse` retires the runtime. `worker::supervise` sends TERM to the
+When the run ends and its cleanup succeeds, `serve` returns, and
+`converse` retires the runtime. `worker::supervise` sends TERM to the
 worker, reaps it, collects its output and removes its directory.
 
 The conversation ended without a reply, so `supervise` first makes a
@@ -1369,7 +1369,7 @@ neighbour that the change can affect.
 | A Lua route field | `lua_worker/routes.rs` and `selection.rs` | `lua_worker/engine.rs`, `skills/inspect.rs` and `preview.rs` |
 | The code or status of a Lua script failure | `lua_refusal` in `choice.rs` | The worker's failure and the exit statuses in chapter 6 |
 | The program arguments for a harness | `adapters.rs` | The decision call in `lua_worker/decide.rs` and the final command in `selection.rs` |
-| Project trust or skill precedence | `authority.rs` and `skills/delivery.rs` | `skills/catalog.rs` and static inspection |
+| Project trust or skill priority | `authority.rs` and `skills/delivery.rs` | `skills/catalog.rs` and static inspection |
 | A hook event | `skills/native.rs` and `skills/hook.rs` | `skills/turn_state.rs`, `adapters/events.mjs` and the checks in `skills/delivery.rs` |
 | The deadline, the output limit or worker teardown | `worker::supervise` in `worker.rs` | `Watch` in `config_worker/serve.rs` |
 | A harness run | `harness::execute` in `config_worker/harness.rs` | `Host::run_harness` and `Host::settle` in `config_worker/host.rs` |

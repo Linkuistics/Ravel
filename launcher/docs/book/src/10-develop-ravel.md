@@ -23,7 +23,7 @@ part exists.
 follows a session through the code that a change can affect.
 
 Ravel supports no separate component. Its runner is private Rust library code
-that starts and supervises each job. The runner serves the Ravel
+that launches and supervises each job. The runner serves the Ravel
 CLI, which supervises one session and then exits. The runner's return does
 not restore process-wide signal state. A program that needs supervised
 harness sessions invokes the Ravel CLI as a child process. This chapter
@@ -119,6 +119,7 @@ A harness or a hook program can have its own requirements.
 
 ## Build the executable
 
+<!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step -->
 `task build` runs `cargo build --locked --workspace`. Cargo builds both Rust
 packages and writes the executable to `target/debug/ravel`, with the default
 Cargo target directory. The configuration worker uses that same executable. The Ravel
@@ -166,7 +167,7 @@ The launcher workspace has two Rust packages. `ravel` holds the Ravel CLI, both 
 roles and the result channel. `keyed-launch` holds the
 [runner](07-the-parts-of-ravel.md#the-runner-owns-the-local-job-mechanics).
 The package boundary does not promise a separately supported component. The
-table maps each kind of source and test to its directory.
+table maps each type of source and test to its directory.
 
 | Path from the launcher directory | What a contributor finds there |
 |---|---|
@@ -189,7 +190,7 @@ chapter, the result goes through the
 `end-session` writes and flushes a private file. It then adds the result
 pathname through an atomic hard link. The Ravel CLI reads the result after job
 cleanup. Tests with real subprocesses check nested
-[session-result context](02-actors-and-words.md#three-different-kinds-of-information),
+[session-result context](02-actors-and-words.md#three-different-types-of-information),
 which is the inherited `RAVEL_EXIT_FILE` path. They also check cancellation, process cleanup, and empty and multiline results. Thus, a change
 to this boundary needs more than a test of a parser.
 
@@ -344,7 +345,7 @@ visualiser in `universal-grammar/`, the skill format, shared hooks and
 release files.
 
 The regression screen compares agent behaviour after a skill change.
-The root check tests the screen with fake harnesses. The separate
+The root task tests the screen with fake harnesses. The separate
 `task regression-screen` uses the owner's Claude Code and Codex accounts.
 Before a live trial, ask the account owner to approve the subscription use.
 
@@ -632,7 +633,7 @@ under `target/book`. Its script, `scripts/book.sh`, fails on an mdBook `ERROR`
 or `WARN` diagnostic, even if mdBook exits with status 0. A successful build
 does not show that every link resolves or that a figure is legible.
 
-The table matches each kind of book change to the check that can find a
+The table matches each type of book change to the check that can find a
 related defect.
 
 | Change | Check | What the check shows |
@@ -774,7 +775,7 @@ its observations.
 | Does an archive contain and run the required files? | [Archive evidence](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/archive-evidence.md) | `release:smoke`, `release:test` and `release:formula`, at the revision named in the note |
 | Does the release procedure refuse an unsafe cut or resume the right step? | [Release lifecycle evidence](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/release-lifecycle-evidence.md) | `release:lifecycle:test` and the archive and formula checks |
 | Which resource and failure paths motivated the later repairs? <!-- tc: depart synonym-rotation because repairs names the recorded work of the completion-failure notes, while fixture names a test input --> | [Result/job source evidence](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/result-job-source-evidence.md) | A source read at the revision named in the note, not a runtime task |
-| Which checks distinguish the completion-failure repairs? | [Completion failure evidence](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/completion-failure-design-evidence.md) | Focused runner and CLI tests, `test:terminal-recovery` and `check`, with their recorded controls |
+| Which checks distinguish the completion-failure repairs? | [Completion failure evidence](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/completion-failure-design-evidence.md) | Focused runner and Ravel CLI tests, `test:terminal-recovery` and `check`, with their recorded controls |
 | Why does native entry follow this protocol? | [Native-entry design](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/native-entry-transition-design.md) | Source and design analysis, with later observations linked separately |
 | What did the native-entry instruments measure? | [Native-entry evidence](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/native-entry-development-evidence.md) | The current native-entry and Linux checks, and archived campaign receipts |
 | What did the TypeScript worker of Ravel 1.x establish? | [Runtime evidence](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/runtime-evidence.md) and [component evidence](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/component-evidence.md) | Historical runs. Each note says that its worker, SDK and Bun controls are retired |
@@ -857,7 +858,7 @@ with a responder on the same machine.
 
 These checks need no account. The tasks with only `claude`,
 `codex` or `opencode` after the prefix use a real connection.
-Before a live trial, ask the account owner to approve the model, effort and usage.
+Before one of these live trials, ask the account owner to approve the model, effort and usage.
 For OpenRouter, ask for separate approval for charges. Keep reports outside the
 repository. See [chapter 4](04-write-a-configuration-script.md)
 for the sign-in precautions and the limits of each trial.

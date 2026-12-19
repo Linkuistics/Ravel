@@ -134,6 +134,20 @@ copy-edit. Each later stage reads the entire book.
   Also show the separate manual upgrade check after smoke and before
   push for 2.1.0. Keep the three assets, tag, Pages checks and recovery
   order in chapter 11. The 2.0.0 promotion is already complete.
+- Art — Copy-edit `book-k281` made “priority” the book's word for the
+  order in which one outcome wins. The key of `settled-exit-status.typ`
+  says “This order expresses precedence”. `outcome-precedence.typ`
+  says “precedence order”. Use “priority” in the figure text. If art
+  renames the figure, change the chapter 8 link text “Open the
+  outcome-precedence activity at full size”.
+- Art — In `routing-notice.typ`, the title “Selection and routing
+  notice” and the label “Selection: program fake-agent, args.” use
+  “selection” for a value. In `ste.md`, “selection” alone names the
+  stage, and the value of a Lua script is a route. If the title
+  changes, change the chapter 6 link text “Open the selection and
+  routing notice at full size”. In chapter 2 the process-authority
+  figure has no caption line. Chapter 3 numbers its captions as
+  “Figure 3.1 —”, and the other chapters write “Figure:”.
 - Proof — Derive the five inventories again and check direct entries,
   links and figure explanations after art. Use the chapter 3 version
   check. Distinguish the private package from the release. Check the
@@ -144,3 +158,65 @@ copy-edit. Each later stage reads the entire book.
   Chapter 11 names the local rehearsal record, `launcher/docs/package-upgrade.md`.
   Its GitHub main URL returned 404 during draft. Check the remote path
   after publication before you rely on it.
+- Proof — The text routing notice names the provider, model, effort and
+  kind, not the harness. See `crates/ravel/src/run.rs` and chapter 6
+  at about line 1571. Five sentences say “which harness, model and
+  effort the configuration script chose”. They are in chapter 5 at
+  about lines 27 and 1408, and in chapter 6 at about lines 186, 497
+  and 1553. Check
+  chapter 5 at about line 1376 too. The JSON notice adds `harness`
+  only for a harness route. The contract's example under “Say who does
+  what” has the same words, outside the book.
+- Proof — Chapter 6 at about line 1256 says “For each event, Ravel
+  adds five seconds to the sum of the `run` timeouts”. It no longer
+  says which value the sum gives. In `skills/native.rs` it is the timeout of the
+  native hook that Ravel declares to the harness.
+- Proof — In chapter 6 at about line 472, “For each grant, Ravel
+  reports the name and whether the caller set it” names no report. In
+  the chapter, the `configEnvironment` field of the JSON routing notice
+  is the only such report.
+- Proof — In chapter 5 at about lines 1660–1666, the rule for
+  `operationReports` mixes tenses: “completed … returned”, then
+  “returns”. “It also omits the field if supervision never starts”
+  seems to be a case of the sentence before it. Check the force
+  against the source.
+- Proof — Some command lines end in `|| exit "$?"`: 13 lines in
+  chapter 4 and 5 lines in chapter 5. The steps tell the reader to type each
+  line in an interactive shell. A failed line then closes that shell
+  before `echo "$?"` can run. Draft `book-k276` added this form.
+  Reconcile the steps with what the example check needs.
+- Proof — Five chapters say “Ravel supports no separate component”.
+  Find it in chapters 1, 6, 7, 9 and 10 at about lines 711, 3200,
+  629, 1070 and 25. The glossary uses “component” for the launcher and the Looper,
+  and chapter 7 now calls both components. The sentence means a
+  persistent runner or another program that embeds the runner.
+- Proof — In chapter 3 at about line 157, “If both `config.lua` and
+  `config.rhai` are there, Ravel refuses with `config_conflict`” omits
+  the condition that the command has no `--config`. Chapter 2 at about
+  line 96 and chapter 6 at about line 2489 give it.
+- Proof — In chapter 2 at about line 459, “Ravel refuses `--confine`
+  and `--runtime-read`” uses “refuses” outside the glossary sense. The
+  flag gives `confinement_withdrawn`, category `cli` and status 2,
+  before Ravel reads the settings (chapter 5, about line 1327).
+- Proof — In chapter 3 at about line 643, the table row “Any other
+  group” says “Ravel leaves the group and its modes alone”. This is an
+  idiom, and “its modes” reads as the group's modes. The saved modes
+  are the terminal's.
+- Proof — In chapter 11 at about lines 627–635, the steps create and
+  remove “the lock”. The text explains `.jj/release-lock` only later,
+  at about lines 646–648.
+- Proof — In chapter 11 at about line 637, the label says “Fragment of
+  the automatic interface. It omits preparation and the manual upgrade
+  check.” `task release:minor` runs preparation (`release-prepare.sh`),
+  and the chapter uses “preparation” for that step at about lines 516
+  and 555. Say what the fragment omits.
+- Proof — In chapter 10 at about line 861, “For OpenRouter, ask for
+  separate approval for charges” does not say what OpenRouter is.
+  Chapter 1 at about line 160 and chapter 4 at about line 2013 say it.
+- Proof — Chapter 10 at about lines 789–796 says “if Ravel inherits
+  an instruction to ignore `SIGCHLD`, it changes that state”. It does
+  not say what the state becomes. Check it against the source and against the
+  ignored disposition in chapter 9 at about line 926.
+- Proof — The book writes “the launcher” in lower case and “the
+  Looper” with a capital. The glossary capitalises both terms. Decide
+  one form for the two component names.

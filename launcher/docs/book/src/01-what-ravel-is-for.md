@@ -72,7 +72,7 @@ the files and the command of a simpler first session.
 Ravel gives the kind and the prompt to the owner's configuration. The
 **owner** is the person who controls Ravel's configuration for an account. The
 configuration is the configuration script, with the settings that it cannot
-change. It chooses a harness for each kind. A **harness** is the program in
+change. The configuration chooses a harness for each kind. A **harness** is the program in
 which an LLM works on a prompt, such as Claude Code. In this example, the
 configuration chooses Claude Code for the kind `review`.
 
@@ -480,7 +480,7 @@ for the session. The result channel is a private temporary directory, with a
 path for one result file in it. Ravel puts that path in the `RAVEL_EXIT_FILE`
 environment variable of the program that it launches. The book calls this
 path the
-[session-result context](02-actors-and-words.md#three-different-kinds-of-information).
+[session-result context](02-actors-and-words.md#three-different-types-of-information).
 
 How does the path reach `end-session`? When a process starts a child, the
 child gets a copy of the environment of its parent, unless the parent changes
@@ -531,7 +531,7 @@ it. A nested session gives only its own child a new path.
 
 The [configuration worker](02-actors-and-words.md#evaluation-and-supervision),
 the second copy of the `ravel` executable that evaluates the configuration
-script, never receives `RAVEL_EXIT_FILE`. A harness run that the script starts
+script, never receives `RAVEL_EXIT_FILE`. A harness run that the script requests
 gets a path of its own, so its result goes back to the script.
 
 What if `end-session` finds no path? Then it stops with status 1 and writes a

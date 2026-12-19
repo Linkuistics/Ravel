@@ -97,7 +97,7 @@ commands also write files, such as `result.txt` and `review-notes.md`. A file
 from one example must not change the result of another example.
 
 The chapter has eight examples. Each row names the example, its directory
-under `~/ravel-chapter-5` and its task files. Each also needs `settings.json`.
+under `~/ravel-chapter-5` and its task files. Each example also needs `settings.json`.
 
 | Example | Section | What the example shows | Files that you save |
 |---|---|---|---|
@@ -113,11 +113,12 @@ under `~/ravel-chapter-5` and its task files. Each also needs `settings.json`.
 Do these steps for each example, in a shell where `ravel --version` succeeds:
 
 1. Make the example directory and the subdirectories of its files.
-2. `cd` into the example directory. The paragraph before each example gives
+2. `cd` into the example directory. The text before each example gives
    the commands for steps 1 and 2.
 3. Save the files of the complete example at their labelled paths. Each label
    is a path in the example directory.
-4. Run one command block at a time without the shell prompts `$ `.
+4. Run each line of one command block, without its first `$ `. The `$ `
+   stands for the prompt of your shell.
 5. Run `echo "$?"` immediately after the last line of each command block to
    see its exit status.
 6. Compare the output and the status with the example before you continue to the next block.
@@ -236,7 +237,7 @@ read a task or to give the task a meaning:
 | `--context caller-context.json` | A JSON document of facts about the task, which Ravel measures and validates. If the configuration script has no loader, the document becomes the second argument to the route function. A loader can make a different document for the script. The compact JSON text of the document that the route function receives has a maximum of 262,144 bytes by default. The owner's `contextBytes` setting or `--context-bytes` changes that limit. <!-- tc: depart synonym-rotation because validation enforces a data shape, while confirmation establishes cleanup --> |
 
 That last document is
-[selection context](02-actors-and-words.md#three-different-kinds-of-information),
+[selection context](02-actors-and-words.md#three-different-types-of-information),
 which is data that the configuration script uses to make its choice. The
 complete example below shows a context document with its required
 `schemaVersion` field.
@@ -247,7 +248,7 @@ things, and it always names which one:
 | Name | What it is | Who uses it |
 |---|---|---|
 | Selection context | The JSON document from `--context`, or the document that the `load_context` function of the configuration script makes | The configuration script, to make its choice |
-| [Session-result context](02-actors-and-words.md#three-different-kinds-of-information) | The path of the result file, which Ravel puts in the `RAVEL_EXIT_FILE` environment variable of the program that it launches | `ravel end-session`, to send the result |
+| [Session-result context](02-actors-and-words.md#three-different-types-of-information) | The path of the result file, which Ravel puts in the `RAVEL_EXIT_FILE` environment variable of the program that it launches | `ravel end-session`, to send the result |
 | Working directory, `cwd` | The current directory of the caller | The selected program, which runs there |
 
 Chapter 4 teaches
@@ -358,7 +359,7 @@ Each path has one purpose in the example:
 
 | Path in `prompt-and-data` | Who makes it | Purpose |
 |---|---|---|
-| `settings.json` | You | Excludes installed skill sources. The script selects no skills and this example has no project skills. |
+| `settings.json` | You | Excludes installed skill sources. The script selects no skills. This example has no project skills. |
 | `config.lua` | You | The configuration script. The option `--config config.lua` selects it. It gives the prompt and the value of `profile` to `echo-prompt`. |
 | `prompt.txt` | You | The prompt, with a final newline. The option `--prompt-file prompt.txt` gives it to Ravel. |
 | `caller-context.json` | You | The selection context. The option `--context caller-context.json` gives it to the configuration script, which does not use it here. |
@@ -366,7 +367,7 @@ Each path has one purpose in the example:
 | `home/` | The first command line | A private home directory. The second command line copies the settings to `home/.config/ravel/settings.json`. |
 | `tmp/` | The first command line | A private temporary directory. Ravel makes the result channel of the session here. |
 
-The command also names `tasks/check.md` with `--task-file`. You do not make
+The `start-session` command also names `tasks/check.md` with `--task-file`. You do not make
 that file. Ravel gives its absolute path to the configuration script and does
 not read it.
 
@@ -517,13 +518,13 @@ unless the script already applies that skill. It keeps copies of
 the selected sources and a delivery record in the skill cache.
 If a selected skill is missing, Ravel stops the launch with `skill_not_found`, status 3.
 
-The table names two kinds of Lua
+The table names two types of Lua
 [route](04-write-a-configuration-script.md#select-a-command-or-refuse), the
 choice that a configuration script gives one kind. A harness route names a
 harness entry of the settings, and its adapter makes the command line. A
 command route names a program and its arguments.
 
-| Choice of program | How the agent gets the guidance |
+| Choice of command | How the agent gets the guidance |
 |---|---|
 | Lua harness route | The adapter supplies the applied skills and a catalogue of the available skills through the harness. A short prompt points to the delivery record. |
 | Lua command route | The script puts `ravel.prompt` in the arguments. It carries the applied skills, the catalogue and the caller's task together. If an applied skill has a hook, Ravel refuses this route. |
@@ -572,10 +573,10 @@ Use `mkdir -p ~/ravel-chapter-5/before-review/bin`, then
 | `bin/codex` | Checks the six arguments and sends `approved`. No account or model takes part. |
 
 The commands make `home` and `tmp` as before. They also save two
-reports in `inspection.txt` and `preview.txt`. Read both files locally.
-The commands show only the lines you need here. The check of the
+reports in `inspection.txt` and `preview.txt`. Open both files to read the full reports.
+The commands show only the lines that this section needs. The check of the
 model and configuration options used Codex CLI 0.172.0 help on
-2026-12-19. The model name here tests the arguments only.
+2026-12-19. The example uses the model name only in the argument checks.
 
 Complete example: find a variable that can change the account of the
 harness. Then remove the variable, and check the prompt before you run the
@@ -722,7 +723,6 @@ The refusal belongs to `otherwise`, the rule for every other kind.
 Status 0 of `inspect-config` means that you received a report. The last command requests the kind `deploy`,
 and `preview-session` reports that refusal with status 3.
 
-<!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step -->
 The review preview runs in a clean environment and omits the key.
 Check `Evaluation` for account warnings even if `Limitations` says
 `none`. Even if `Evaluation` shows no account warnings, check
@@ -775,12 +775,14 @@ Status 0 means that all of these conditions are true:
 - The required cleanup succeeded.
 - The final write and flush of the result succeeded.
 
+<!-- tc: depart synonym-rotation because correct is an adjective for the work, while fix is the example's kind name -->
+
 An empty sent result is a successful result with zero bytes. If a managed
 process exits with status 0 and sends no result, the status is 1. Ravel then
 returns no result to the caller. But if a program sends a result and the child
 then exits with a nonzero status, `start-session` can still exit with status 0.
 Ravel's status shows whether Ravel delivered a sent result after cleanup. It
-does not show whether the work in the prompt was correct. <!-- tc: depart synonym-rotation because correct is an adjective for the work, while fix is the example's kind name -->
+does not show whether the work in the prompt was correct.
 
 `end-session` takes one UTF-8 argument with a maximum size of 1 MiB. Quote
 it, and put `--` before a value that looks like an option, such as `--help`.
@@ -793,8 +795,10 @@ How does Ravel receive the result? `end-session` writes it through the
 [result channel](02-actors-and-words.md#the-managed-process-and-its-result),
 the private directory and result file that Ravel made for the session.
 
+<!-- tc: depart synonym-rotation because start names the beginning of the shutdown here, while launch names process creation -->
+
 Ravel keeps the first complete result that it receives. When that first result
-arrives, Ravel starts to stop the <!-- tc: depart synonym-rotation because start names the beginning of the shutdown here, while launch names process creation -->
+arrives, Ravel starts to stop the
 [harness](02-actors-and-words.md#the-managed-process-and-its-result). Thus, a
 second `end-session` call and the shutdown are in a race: either can occur
 first. For example, another process in the group can send a result before
@@ -1129,7 +1133,7 @@ launch, Ravel makes a
 which is a private temporary directory with a path for one result file. Ravel
 puts that path in the `RAVEL_EXIT_FILE` environment variable of the program
 that it launches. The book calls this path the
-[session-result context](02-actors-and-words.md#three-different-kinds-of-information).
+[session-result context](02-actors-and-words.md#three-different-types-of-information).
 
 A child process gets a copy of the environment of its parent. Thus, each
 descendant of the managed process inherits the same path, unless its parent
@@ -1183,7 +1187,10 @@ result, the outer session does not finish.
 
 An inner session with Lua makes its own
 [skill selection](#give-the-agent-skills).
-It can see a change to a skill source. If the inner session has skills,
+For that skill selection, Ravel copies the selected sources again.
+Thus, the inner copies can include a change to a source after the
+outer session made its copies.
+If the inner session has skills,
 its managed process gets the path of its own delivery record.
 The outer process keeps its original paths and copies.
 
@@ -1372,7 +1379,7 @@ Use this table to see what the managed process receives:
 Your program needs the result. It can also want to know what the
 configuration script chose. For example, the orchestrator of the review can
 record which harness, model and effort did each review. Ravel gives these two
-kinds of information on two different streams. This section shows what each
+types of information on two different streams. This section shows what each
 stream carries and when Ravel writes to it.
 
 In chapter 1's run of the review, the two streams had these lines:
@@ -1622,12 +1629,12 @@ result channel.
 
 A grant lets the configuration script read a variable from the caller's
 environment. For each name in `configEnv` or `--config-env`, Ravel
-lists `name` and `set` in `configEnvironment`. If the caller has that
-variable, `set` is `true`, even for an empty value.
+lists `name` and `set` in `configEnvironment`. If that variable is in the
+caller's environment, `set` is `true`, even for an empty value.
 Ravel omits the value from this list.
 
-The configuration script can still write values itself. Thus, keep its
-diagnostics with the care that those values need.
+The configuration script can still write the value of a variable in its own
+diagnostics. Thus, keep these diagnostics with the care that those values need.
 
 For a route that a model decision chose through `ravel.decide`, check `decision.outcome` and `decision.choice`.
 If the model gave an invalid answer, the choice can be the fallback.
@@ -1706,7 +1713,7 @@ together with the original failure.
 
 An evaluation harness run has an exception. If its cleanup fails after the
 whole deadline expires, `harness_cleanup_failed` replaces `selection_timeout`.
-The status is then 5, not 124. Cancellation has precedence over both.
+The status is then 5, not 124. Cancellation has priority over both.
 
 If cancellation occurs, Ravel sets the cancellation status, keeps the original
 and cleanup diagnostics and returns no result to the caller. If required cleanup
@@ -1775,7 +1782,7 @@ does not replace that failure's status. During evaluation, failed harness
 cleanup can first replace a deadline with `harness_cleanup_failed`.
 Only a valid result with confirmed cleanup reaches the final write.
 
-The view shows the precedence of outcomes, not the order of function calls.
+The view shows the priority of outcomes, not the order of function calls.
 Ravel attempts the applicable cleanup before it reports an outcome.
 
 The view covers `start-session`. The table also covers `end-session` and the
@@ -1928,7 +1935,7 @@ The table follows this example to what the caller receives:
 
 The whole deadline uses the same stop order as cancellation.
 Cleanup takes additional time. If the Ravel CLI consumes a cancellation
-signal before its final decision, cancellation takes priority over the deadline.
+signal before its final decision, cancellation has priority over the deadline.
 The Ravel CLI still reports the earlier failure.
 
 When Ravel stops an LLM call, it ends only the local work. A model service can still complete

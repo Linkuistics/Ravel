@@ -166,8 +166,8 @@ directory. If you move the directory, copy all of it.
 The seven values of `ID` are `communication`, `design`, `engineering`,
 `looper`, `process`, `requirements` and `research`.
 The build takes this list from `scripts/release-payload.py`.
-The Looper uses `plugins/packs.json` in `looper/` to choose which
-groups of skills to check. That list does not control the archive contents.
+The Looper's own checks use `plugins/packs.json` in `looper/` to choose
+the groups of skills that they check. That file does not control the archive contents.
 
 The build generates `THIRD-PARTY-NOTICES.md` for the launcher and
 `grove.md` and `grove-llm.md` for the two Looper commands. Separate scans
@@ -214,9 +214,9 @@ task release:smoke
 ```
 
 Each environment extracts its archive with its own tar into a fresh prefix.
-It checks the CLI version and runs `scripts/installed-smoke.sh`, the same
+It checks the version of the Ravel CLI and runs `scripts/installed-smoke.sh`, the same
 script that [chapter 10's `task install`](10-develop-ravel.md#install-and-test-the-installed-files)
-runs. That script tests both the direct CLI path and a relative symlink from
+runs. That script tests both the direct path to the Ravel CLI and a relative symlink from
 another prefix. Its private utility `PATH` has no Bun, Node or Grove. It
 supplies a fresh home and temporary directory through a cleared environment.
 
@@ -390,7 +390,7 @@ tap.
 | Two channels from one template | `ravel.rb` and `ravel@2.rb` differ only in the class line and the `keg_only` line |
 | Installed paths | The prefix holds the three commands, the examples, the `ravel-policy` files, the skill files and the installation record |
 | Installation record | The record names `$(brew --prefix)/share/ravel/skills`. A copy of the installed executable, with a private record, resolves a fixture source with no settings and reports its directory |
-| Real configuration script and shell fake agent | The static example works through a symlink to the installed CLI |
+| Real configuration script and shell fake agent | The static example works through a symlink to the installed Ravel CLI |
 | Result comparisons | Ordinary, empty, multiline and option-like results return unchanged |
 | Cleared environment | The sessions use private home and temporary directories |
 | Temporary resources | The formula's sessions leave their temporary directory empty |
@@ -475,7 +475,7 @@ It cannot show how a model responds.
 ## Prepare a version cut
 
 After the rehearsal, you can make the release itself. A version cut selects
-the next version and creates its source commit and tag. Ravel's stable CLI uses semantic versions: compatible changes use patch
+the next version and creates its source commit and tag. The stable Ravel CLI uses semantic versions: compatible changes use patch
 or minor releases, and incompatible changes need a major release.
 
 | Task | Effect |
@@ -624,19 +624,19 @@ in `Taskfile.yml` yourself. Stop at the first failure. Do not start a
 second cut.
 
 1. In the default colocated jj workspace, run `cd launcher` from the repository root.
-2. Create the lock with the task's `mkdir` command. If it fails, stop.
-3. When you read the task commands, use `minor` for `{{.LEVEL}}` and `unversioned` for `{{.CHANNEL}}`.
-4. Run the commands after `defer` in order from `scripts/release-doctor.sh` through `scripts/release-smoke.sh --archives target/dist`.
+2. Create the lock with the task's `mkdir` command. If the command fails, stop.
+3. In the task commands, replace `{{.LEVEL}}` with `minor` and `{{.CHANNEL}}` with `unversioned`.
+4. Run the commands after the `defer` entry in order, from `scripts/release-doctor.sh` through `scripts/release-smoke.sh --archives target/dist`.
    At the nested `task: check` entry, run `task check`.
-5. Before the first push, run the extra upgrade check below on the tagged archives.
+5. Before the first push, run the manual upgrade check below on the tagged archives.
 6. If the check passes, continue from the push of `main` through the tap update.
 7. Before installation, [prepare the links](#keep-each-old-keg-for-its-active-readers).
 8. Run the commands from installation through the final `live` check.
 9. When you finish or stop, use the `defer` entry's `rmdir` command to remove only the lock you created.
 
-Fragment of the automatic interface. It omits preparation and the extra
-check. This command can change the public release and your installation.
-Do not run it for the switch that needs the extra check.
+Fragment of the automatic interface. It omits preparation and the manual
+upgrade check. This command can change the public release and your installation.
+Do not run it for the switch that needs the manual upgrade check.
 
 ```sh
 task release:minor CHANNEL=unversioned
@@ -648,7 +648,7 @@ While it exists, a second release task or a promotion stops. A `defer`
 command in the task removes the lock when the task succeeds or fails.
 
 The table shows the sequence of the internal task. It also shows where you
-must insert the extra check, which the task does not run.
+must insert the manual upgrade check, which the task does not run.
 
 | Step | What it changes or checks |
 |---|---|
@@ -660,14 +660,14 @@ must insert the extra check, which the task does not run.
 | Record and build the book | Move `main` to the release commit, then build the tag's book into `target/book-release/vX.Y.Z/` |
 | Build the archives | Build all archives, checksums and the formula files into a fresh `target/dist` |
 | Test the archives | Run the smoke test for every target at its floors |
-| Manual check for the switch | The task does not run this check. For the 2.1.0 switch, stop here and rehearse the upgrade on these same files before you send the source |
+| Manual upgrade check for the switch | The task does not run this check. For the 2.1.0 switch, stop here and rehearse the upgrade on these same files before you send the source |
 | Send the source | Push `main`, then push the tag |
 | Deliver | Create the GitHub release. Put the book on the Pages branch and check it with `verify`. Then update the channel's formula in the tap |
 | Install | Install or upgrade the channel's formula with cleanup suppressed, run its test, and check its keg and installation record |
 | Record the evidence | Write `target/release-evidence/vX.Y.Z.json` |
 | Check the book on GitHub Pages | Run `scripts/release-book.sh live vX.Y.Z` against the pages that GitHub Pages serves |
 
-Fragment of the extra check in `launcher/`. It omits the local cut,
+Fragment of the manual upgrade check in `launcher/`. It omits the local cut,
 the old inputs and all public steps.
 
 ```sh
@@ -683,7 +683,7 @@ Before the installation step, prepare the machine for the
 
 The activity diagram below shows which checks come before the first public
 write and where each failure resumes. It shows the steps of the task, so it
-does not show the manual check. After a version write, recovery keeps the
+does not show the manual upgrade check. After a version write, recovery keeps the
 selected version.
 
 The exits to recovery refer to the
@@ -734,9 +734,9 @@ to exit. The driver can still need files in the old keg after that exit.
 
 <!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step -->
 Keep the complete old installations, imported files, settings,
-caches and snapshots until all readers finish.
+caches and snapshots until all active readers finish.
 Stop new launches. Wait for each driver to finish with its original
-commands before you change its links. Use a separate terminal.
+commands before you change the links of those commands. Use a separate terminal.
 
 If separate Grove owns the links, follow
 [Prepare the upgrade](03-a-complete-session.md#prepare-the-upgrade)
@@ -800,7 +800,7 @@ and its prefix, version and installation record.
 For the combined release, the installation script checks all three
 shared commands against the new keg. It compares `REVISION` with
 the tag commit and checks the `ravel-policy` files, sources and links.
-It refuses any entry named `grove-core` or `writing` in the shared
+It refuses any entry named `grove-core` or `writing` in the default
 skill directory, even a broken link.
 
 Then [move the configuration](03-a-complete-session.md#move-your-configuration)
@@ -844,7 +844,7 @@ Ravel 1.x read `~/.config/ravel/policy.ts`. Ravel 2.0.0 replaced it with
 configuration script as `~/.config/ravel/config.lua`. You can keep a Rhai script during
 the 2.x transition. Keep only one of the two default files.
 
-The example below shows that refusal. Its directory holds one file,
+The example below shows how Ravel refuses the old TypeScript file. Its directory holds one file,
 `home/.config/ravel/policy.ts`. The command gives Ravel that `home` as its
 `HOME` and no `--config` option. Thus, Ravel looks for the default entry,
 finds neither `config.lua` nor `config.rhai` and detects `policy.ts`.
@@ -1075,15 +1075,15 @@ parent and the release's changes show as uncommitted. Run `jj new RELEASE_COMMIT
 | A promotion stopped after its tap write | Run `task release:promote VERSION=X.Y.Z` again. It keeps the formulae on the remote, pushes a local promotion commit and finishes the installation |
 
 The last two rows cover only the [promotion of 2.0.0](#promote-a-versioned-release).
-A retry uses the original release evidence and a current receipt for
+A retry of a promotion uses the original release evidence and a current receipt for
 the compatible caller. A change to the caller's version requires
 a new receipt. A failed installation or push needs no new release.
 
-For a version cut, finish the later
+For a version cut, after the row's action, finish the later
 steps of the task in their order. After the tap update, those steps are the
 installation, the release evidence and the `live` check.
 
-For 2.1.0, repeat the upgrade rehearsal on the tagged files
+For 2.1.0, repeat the manual upgrade check on the tagged files
 after a rebuild.
 
 If a formula file alone is missing, keep the original

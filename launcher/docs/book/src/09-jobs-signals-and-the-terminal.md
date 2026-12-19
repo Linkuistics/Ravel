@@ -60,7 +60,7 @@ helper process could keep a file lock or continue to change the caller's files. 
 group gives Ravel a scope for shutdown that includes ordinary descendants.
 
 A **POSIX session** can contain several process groups and can have a
-controlling terminal. The two kinds of job differ here. A harness is an agent
+controlling terminal. The two types of job differ here. A harness is an agent
 program, such as OpenCode, in which an LLM works. The managed process
 can need the caller's terminal, because an interactive harness talks to a
 human there. A harness run gives its output to the configuration script, so it
@@ -327,7 +327,7 @@ Ravel therefore continues to watch after a group stop answers `EPERM`. The
 report then waits for the same three checks. A rejected signal to the direct
 child, or another error, ends the watch at once.
 
-The following failures prevent success. Their outcome depends on the kind of job:
+The following failures prevent success. Their outcome depends on the type of job:
 
 | Failure | For the managed process | For a harness run |
 |---|---|---|
@@ -413,11 +413,13 @@ Only one host call runs at a time, so only one of steps 2 and 3 applies. A
 stop drops the host call that waits, which abandons a read at once. A run
 continues after that drop, until `Host::settle` asks the runner to stop it.
 
+<!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step -->
+
 The Lua worker waits for the reply to its host call. The Ravel CLI closes its end of
 the socket before it tries to stop the worker. In `worker.rs`,
 `bounded_stop` allows two seconds in all for the worker stop and reap.
 If it cannot confirm the reap, Ravel reports the failure and launches
-no managed process. <!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step -->
+no managed process.
 
 `Host::settle` requests a stop and waits up to 8 seconds for the reader
 thread to report the outcome of the run. That is the 5-second

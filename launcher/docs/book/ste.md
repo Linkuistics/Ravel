@@ -144,6 +144,16 @@ selection. Name the value by its kind. Use “route” for Lua, “Rhai
 selection” for the map and “skill selection” for the skills. Keep
 literal fields such as `selection` and diagnostic text unchanged.
 
+## Priority and type
+
+Use “priority” for the order in which one outcome wins over another,
+for example “cancellation has priority over a failure”. Do not use
+“precedence” in prose. A figure file name, such as
+`outcome-precedence`, keeps its spelling.
+
+The term “kind” names the caller's token. For the everyday sense, use
+“type”, for example “three types of process”.
+
 ## JSON documents
 
 Name a JSON document by its purpose, for example “the JSON routing notice”,

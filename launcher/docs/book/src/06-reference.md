@@ -378,7 +378,7 @@ the first:
 
 <!-- tc: depart synonym-rotation because validation enforces a data shape, while confirmation establishes cleanup -->
 `--context` reads a regular file, relative to the caller's working directory,
-as [selection context](02-actors-and-words.md#three-different-kinds-of-information).
+as [selection context](02-actors-and-words.md#three-different-types-of-information).
 Ravel validates it and records its canonical name, byte count and SHA-256.
 The [selection-context entry](#context-and-deliveredcontext) shows a real
 document as a Rhai script receives it.
@@ -393,7 +393,7 @@ nor loader, the second argument is `nil` in Lua or `()` in Rhai.
 Ravel refuses an unreadable, invalid or oversized document with status 3.
 Malformed command-line syntax still gives status 2. This option supplies
 selection context, never a
-[session-result context](02-actors-and-words.md#three-different-kinds-of-information). See [supply selection context](04-write-a-configuration-script.md#supply-selection-context).
+[session-result context](02-actors-and-words.md#three-different-types-of-information). See [supply selection context](04-write-a-configuration-script.md#supply-selection-context).
 
 ### `--timeout-ms MS`
 
@@ -418,7 +418,7 @@ The deadline begins when the Ravel CLI spawns the [configuration worker](02-acto
 It covers the worker startup, the import of the configuration script, the
 loader of the selection context and the selection, with every host call. At expiry, Ravel stops any evaluation
 harness run, then the worker. It reports `selection_timeout`, status 124,
-unless cancellation or failed harness cleanup takes precedence. Cleanup time is additional.
+unless cancellation or failed harness cleanup has priority. Cleanup time is additional.
 
 The deadline does not limit the time that the managed process
 works. See
@@ -559,7 +559,7 @@ In a nested session, Ravel sets a new path for the inner harness.
 [Open the inherited result paths at full size](figures/inherited-result-path.svg).
 
 The book calls this path the
-[session-result context](02-actors-and-words.md#three-different-kinds-of-information).
+[session-result context](02-actors-and-words.md#three-different-types-of-information).
 The [`RAVEL_EXIT_FILE` entry](#ravel_exit_file) shows real paths, also for a
 nested session. The verb accepts no settings option, and it reads no configuration
 script or settings. `-h` and `--help` show the help of this verb. `--` permits a result
@@ -596,7 +596,7 @@ mean that the job ended or that the result reached the caller. A
 cancellation or a failure of required cleanup still returns no result to
 the caller.
 
-`end-session` exits 1, with a text diagnostic on standard error, if the [session-result context](02-actors-and-words.md#three-different-kinds-of-information)
+`end-session` exits 1, with a text diagnostic on standard error, if the [session-result context](02-actors-and-words.md#three-different-types-of-information)
 is missing, empty, stale or invalid. It also exits 1 for an oversized value
 or an I/O failure of the send. If the Ravel CLI finds an argument-count or encoding
 error, it exits 2. The operating system can set a smaller argument limit
@@ -677,7 +677,8 @@ and any `refusal` before you spend usage.
 ```
 
 For a kind other than `review`, this script refuses the request.
-The owner supplies `unknown_kind`. Ravel reports `config_refused`.
+The script supplies the owner's code `unknown_kind`. Ravel reports
+its own code, `config_refused`.
 
 Status 0 means the report exists, even with refusals. A cache error
 or a change to a source can still stop a launch. Bad options, bad
@@ -695,9 +696,9 @@ Inspect first. Preview evaluates Lua, performs any evaluation harness runs
 and saves the selected sources and delivery record. Those runs can use tools
 and incur charges.
 
-Preview creates no final result channel. It also omits the private
-plugin that Ravel creates at launch for OpenCode Mini to deliver
-[skills and hooks](#lua-delivery). Preview launches no final program
+Preview creates no final result channel. It also does not create the
+private plugin that delivers [skills and hooks](#lua-delivery) to
+OpenCode Mini at launch. Preview launches no final program
 and writes no routing notice.
 The script's own output goes to standard error.
 
@@ -773,7 +774,7 @@ Which check fits your configuration? Find it in this table:
 |---|---|
 | The default personal entry resolves to Lua | `skills resolve` gives `command_language_unsupported`, status 2. Use [inspection](#inspect-config) or [preview](#preview-session). |
 | No default personal Lua entry, even with a Lua project script | `skills resolve` checks the Rhai settings. A `skills` object with `schemaVersion` 2 or the Lua key `trustedProjectRoots` gives `settings_invalid`. |
-| Valid Rhai settings | See [how to give an agent the owner's directories](05-running-sessions.md#give-the-agent-skills). |
+| Valid Rhai settings | See [how an agent receives skills under Rhai](05-running-sessions.md#give-the-agent-skills). |
 
 Do you want an agent to read the skill sources of the owner, but outside a
 session? `ravel skills resolve` prepares those sources and prints the discovery
@@ -1014,7 +1015,7 @@ passes. A larger value refuses as `skill_limit_exceeded`, status 3.
 The refusal gives the value, the bound and the subject. Its `bound` member holds
 the name and the value of the bound. Ravel never truncates a file, omits a
 directory or a mandatory file, or disables delivery to meet a bound.
-See [the directory example](05-running-sessions.md#give-the-agent-skills).
+See [how an agent receives skills](05-running-sessions.md#give-the-agent-skills).
 
 | Subject | Bound | `bound.name` |
 |---|---|---|
@@ -1071,7 +1072,7 @@ again, so the caller sees that signal.
 | TERM | 143 |
 | HUP | 129 |
 
-A signal that arrives before another refusal takes precedence over that refusal. The
+A signal that arrives before another refusal has priority over that refusal. The
 report keeps the other refusal as the original failure. At launch
 the resolution deadline applies before evaluation for Rhai and
 after evaluation for Lua.
@@ -1257,9 +1258,8 @@ All handlers run in applied order. For each event, Ravel adds five seconds to th
 a fractional total up to a whole second. For example, 7,500 ms
 becomes 8 seconds and 5,000 ms stays 5 seconds.
 
-When the joined
-added context exceeds 10,000 characters, Claude Code gives the model
-a file path and a preview.
+When the joined added context exceeds 10,000 characters, Claude Code
+gives the model a file path and a preview.
 
 Native delivery includes `delegate-start` even without a handler
 for that event. For a `reply` check, the direct adapters also
@@ -1401,7 +1401,7 @@ result channel allocation and the managed launch.
 
 Check that the sandbox lets the agent and its delegates read
 the descriptor directory and each `snapshotRoot`, with its resources.
-See [how to supply the directories](05-running-sessions.md#give-the-agent-skills).
+See [how an agent receives skills](05-running-sessions.md#give-the-agent-skills).
 
 A launch also protects the directory of the selected configuration entry. A
 source that overlaps that directory refuses as `skill_access_unavailable`.
@@ -1473,12 +1473,12 @@ managed process, which collects its exit status from the operating system.
 Ravel then confirms that the group is gone and removes the private result
 channel.
 
-Cancellation has precedence over an original failure. Failed harness cleanup
+Cancellation has priority over an original failure. Failed harness cleanup
 can replace an evaluation deadline with `harness_cleanup_failed`, status 5.
 After evaluation, an original failure keeps its status if later cleanup also fails.
 Required cleanup failures prevent success. All applicable cleanup
 reports stay as diagnostics. See
-[outcome precedence](05-running-sessions.md#read-notices-separately-from-results).
+[outcome priority](05-running-sessions.md#read-notices-separately-from-results).
 
 | Status | Meaning and next action | Taught in |
 |---|---|---|
@@ -1839,7 +1839,7 @@ An empty `accountWarnings` array cannot confirm a login or exclude charges.
 ### `RAVEL_EXIT_FILE`
 
 `RAVEL_EXIT_FILE` is the inherited
-[session-result context](02-actors-and-words.md#three-different-kinds-of-information):
+[session-result context](02-actors-and-words.md#three-different-types-of-information):
 the path that `end-session` uses to send the result to its enclosing session.
 The path names one result file in the private result channel of the session.
 The Ravel CLI sets it separately for each managed launch and evaluation harness run. The configuration worker never
@@ -2083,7 +2083,7 @@ See [set bounds](04-write-a-configuration-script.md#set-bounds-and-environment-g
 
 | Request field / notice name | Default or fixed value | Adjustment and consequence | Taught in <!-- tc: depart synonym-rotation because fixed describes an immutable bound, not an action to correct an error --> |
 |---|---:|---|---|
-| `selectionMs` / `selection` | 30,000 ms | `timeoutMs`, then `--timeout-ms`, within 1,000–600,000. Ravel measures it from the worker spawn through the startup, the import, the loader and the selection. Expiry is `selection_timeout`, status 124, unless cancellation or failed harness cleanup takes precedence. The cleanup time is additional. | [Selection deadline](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
+| `selectionMs` / `selection` | 30,000 ms | `timeoutMs`, then `--timeout-ms`, within 1,000–600,000. Ravel measures it from the worker spawn through the startup, the import, the loader and the selection. Expiry is `selection_timeout`, status 124, unless cancellation or failed harness cleanup has priority. The cleanup time is additional. | [Selection deadline](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
 | `contextBytes` / `context` | 262,144 bytes | `contextBytes`, then `--context-bytes`, within 1–8,388,608. The caller file and the compact delivered JSON with `measured` must both fit. If one does not fit, the code is `context_too_large`, status 3. | [Selection-context budget](04-write-a-configuration-script.md#supply-selection-context) |
 | `sourceBytes` / `source` | The smaller of 65,536 bytes and `contextBytes` | A positive whole-number `max_bytes` of a host read can replace the default, up to `contextBytes`. Too many bytes, or a requested limit that is too large, cause `source_too_large`, status 3. No script `try` can prevent this refusal. | [Host reads](04-write-a-configuration-script.md#supply-selection-context) |
 | `sources` / `sources` | Fixed 256 | It applies separately to the measured reads, with the caller document and reads in every phase, and to the attributed `sources` array of the document. If either has more, the code is `too_many_sources`, status 3. A caught exception for a read bound still causes the refusal. | [Measured and attributed sources](04-write-a-configuration-script.md#supply-selection-context) |
@@ -2247,7 +2247,7 @@ were `()` in the script. See [read the request](04-write-a-configuration-script.
 ## Selection and refusal
 
 During selection, the script chooses what to run for the requested kind.
-Lua gives the kind a route. In Rhai, `select` returns a map that
+A Lua script gives the kind a route. In Rhai, `select` returns a map that
 names the program and its arguments. Either script can instead refuse
 the request and tell the caller how to correct it.
 
@@ -2465,7 +2465,7 @@ With `--json`, the same failure is a
 `error.code`, `error.stage` and `error.exit` identify a Ravel failure. These
 tables give the usual classification of each code.
 
-Cancellation has precedence over a failure that already occurred.
+Cancellation has priority over a failure that already occurred.
 Failed evaluation harness cleanup can replace a deadline with status 5.
 After evaluation, the original error decides the code and status.
 Ravel reports later cleanup errors beside it. Thus, a code in these tables can also occur
@@ -2872,8 +2872,8 @@ See [run a harness](04-write-a-configuration-script.md#run-a-harness-during-eval
 | `stdin` | Optional string for standard input. Without it, input is at end of file. |
 | `timeoutMs` | Optional positive integer in milliseconds. Ravel lowers it to the time left for evaluation. Without it, all the time left applies. |
 
-For example, use `args = ravel.array()` for no arguments in
-a Lua host request. Ravel converts the whole request before it checks
+For no arguments in a Lua host request, use `args = ravel.array()`.
+Ravel converts the whole request before it checks
 each field. At that point, a plain `{}` in `args` has no keys to show
 whether it holds an array or an object. Ravel reports
 `host_request_invalid`. A [command route](#lua-routes) gives
@@ -3130,8 +3130,8 @@ See [let a repository choose an arrangement](04-write-a-configuration-script.md#
 | Choice input | Outcome |
 |---|---|
 | Missing file, also a dangling symlink | Use `default`. |
-| Exactly `default` | Keep the original Lua route or Rhai selection. |
-| Exactly `careful` | Preserve program, model and provider. Set effort to `high`, rebuild the arguments, and use reason `careful choice`. A starter refusal stays a refusal. |
+| Exactly `default` | Keep the Lua route or Rhai selection of the static example unchanged. |
+| Exactly `careful` | Preserve program, model and provider. Set effort to `high`, rebuild the arguments, and use reason `careful choice`. A refusal of the static example stays a refusal. |
 | Empty file or multiple offered names | Return owner code `one_choice`. |
 | An unoffered name | Return owner code `choice_unoffered`. |
 | Unreadable, non-regular or invalid-UTF-8 file | Return owner code `choice_unreadable`. |
