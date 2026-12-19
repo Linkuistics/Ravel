@@ -206,9 +206,10 @@ this order, and each increment leaves the product working.
     installation and commissions the review of the complete candidate.
     All targets must preserve the three programs, launcher assets, sources,
     links, modes, policy imports, licences and notices from that revision.
-    `package-upgrade-k241` exercises the upgrade and
-    recovery in isolation. These siblings supply working paths and tested
-    instructions for the book and release.
+    `package-upgrade-k241` records the [tested upgrade and recovery
+    steps](../launcher/docs/package-upgrade.md) for the book, launch
+    configuration skill and release. Repeat the launcher's
+    `release:upgrade` on the final artifacts before publication.
 13. **Book and release.** `book-k13` follows its editorial pipeline. Then
     `configure-grove-rewrite-k180` brings the launch configuration skill
     up to date. Repeat the common skill screen in

@@ -35,23 +35,23 @@ absolute directory printed by the first task.
 
 ```sh
 mise exec -C launcher -- task release:candidate
-mise exec -C launcher -- task release:fresh ARCHIVES="$ARCHIVES"
+mise exec -C launcher -- task release:upgrade ARCHIVES="$ARCHIVES"
 ```
 
 The first task exports the tracked product sources into a private jj
 repository under `launcher/target/`. Only the launcher workspace version
 and its lock entries change. It builds and smokes all targets and renders
 `ravel.rb` and `grove.rb` beside the archives. Keep that repository with
-the archives. The second task uses a copy of Homebrew, the local macOS
-archive and a disposable tap. It verifies the disabled Grove entry and
-tests the installation, links, skill selection and policy imports. The
-Homebrew test runner may fetch its own Ruby dependencies. Neither task
-publishes or installs into the owner's prefix.
+the archives. The second task includes `release:fresh` and rehearses
+the upgrade from the two separate releases. Save the
+[previous inputs](../../launcher/docs/package-upgrade.md#repeat-the-rehearsal)
+before switching. The Homebrew test runner may fetch its own Ruby
+dependencies. Neither task publishes or installs into the owner's prefix.
 
 Use a private Homebrew prefix for installation and upgrade trials. A private
 HOME alone still shares the installed commands and default skill directory.
 Keep the three archives under `launcher/target/archives` and the checksums
-for this revision together. Run the [installation checks](#4-check-the-installation)
+for this revision together. Run the [installation checks](#check-the-installation)
 on the unversioned candidate and exercise rollback before publication.
 
 ## Release notes
@@ -82,6 +82,12 @@ and the corresponding `--book-only` or `--tap-only` option. A digest mismatch
 requires investigation before any tap change.
 
 ## Existing installations
+
+Use the [tested switch and recovery steps](../../launcher/docs/package-upgrade.md).
+An ordinary upgrade while Grove is linked can remove the shared
+`ravel` command and the old Ravel keg even though linking failed.
+If 2.1.0 is already installed, resolve the conflict and link that keg.
+Do not overwrite Grove's links.
 
 Inventory commands, source links, policy imports and active readers first.
 Wait for readers to finish before changing any path they use. Preserve the
