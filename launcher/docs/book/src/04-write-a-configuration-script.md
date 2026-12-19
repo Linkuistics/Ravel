@@ -1,276 +1,104 @@
 # Write a configuration script
 
-In chapter 1, an orchestrator asked Ravel for a code review with the kind
-`review`. A short Rhai script chose the program for that kind, and Ravel ran
-it. You write that script. This chapter teaches you to write and check a
-configuration script, and to let an LLM help it choose.
+Suppose that your tool asks for a review. You want one program to
+review the change and a different program to fix it. How can you
+test that choice without a model account?
 
-First, the words that this chapter uses on every page:
+Start with the [first session](03-a-complete-session.md#run-the-first-session).
+For the kind `demo`, a fake agent printed your prompt and sent
+`finished`. This time, ask the fake to send its first argument back
+as the result. You can then see whether your script put the right
+instructions in the right place. Ask for a fix too. Until you give
+it a rule for fixes, the script refuses.
 
-| Word | What it names |
+As the [owner](02-actors-and-words.md#caller-and-owner), you control
+two files. Your **configuration script** gives each kind of work a
+route, the choice of program and how to run it. Your **settings** set
+limits and name the harnesses that the script can use. A harness is an
+agent program such as Claude Code. You also act as the caller when
+you test the script with `ravel start-session`.
+
+| Your task | Where to start |
 |---|---|
-| [Session](02-actors-and-words.md#caller-and-owner) | One run of `ravel start-session`, from the request to the result |
-| [Caller](02-actors-and-words.md#caller-and-owner) | The person or program that runs that command, for example an orchestrator. The caller gives a prompt and a kind. |
-| [Kind](02-actors-and-words.md#caller-and-owner) | A short token from the caller that names the sort of work, such as `review` |
-| [Owner](02-actors-and-words.md#caller-and-owner) | The person who controls the configuration of Ravel for the account. In this chapter, the owner is you. |
-| [Configuration script](02-actors-and-words.md#caller-and-owner) | A file of Rhai code that you write. Ravel gives the request to the script. The script then selects a program and its arguments, or it refuses the request. |
-| [Settings](02-actors-and-words.md#caller-and-owner) | Values in the JSON file `$HOME/.config/ravel/settings.json`, such as limits and the harnesses that the script can run. The script cannot change them. |
-| **Configuration** | The configuration script and the settings together |
-
-Ravel uses configuration names in its file paths, options and diagnostic codes,
-for example `config.rhai`, `--config-env` and `config_refused`.
-
-## Know the Rhai language
-
-What is Rhai? Rhai is a small computer language for programs in the Rust
-language. The Rhai engine is part of the `ravel` executable. Thus, you install
-no separate language runtime for your configuration script.
-[Chapter 1](01-what-ravel-is-for.md#the-configuration-script-chooses-a-program)
-introduces Rhai with a short script. These characteristics of Rhai are
-important for a configuration script:
-
-- **A familiar syntax.** Rhai looks like a mix of JavaScript and Rust. It has
-  variables, functions, `if`, loops, arrays and maps.
-- **Dynamic types.** You do not declare a type. Each value has its type while
-  the script runs.
-- **A sandbox.** Rhai code changes things outside the script only through
-  functions that the host program gives it. In Ravel, these are the `ravel::`
-  functions.
-- **Protection against runaway scripts.** Ravel sets limits on the operations,
-  the call depth and the data size of a script. One deadline covers each
-  evaluation.
-- **Modules.** A configuration script can import other Rhai files.
-
-Each example explains the Rhai that it uses. Rhai also has its own
-documentation:
-
-- [The Rhai Book](https://rhai.rs/book/) is the manual. On 27 October 2026, it
-  documented Rhai 1.27.0, the version that Ravel contains.
-- [The language reference](https://rhai.rs/book/ref/) gives the syntax in a
-  short form.
-- [The online playground](https://rhai.rs/playground/stable/) runs Rhai code in
-  your web browser. It has no `ravel::` functions and none of Ravel's limits.
-  Thus, a script that calls a `ravel::` function does not run there.
-
-The sections of this chapter go from a fixed route to an LLM that helps the
-configuration script choose. Read them in order, or go to the task that you
-need:
-
-| Section | Why you may want it |
-|---|---|
-| [Define a configuration script and read the request](#define-a-configuration-script-and-read-the-request) | Make Ravel find your script, and read what the caller asked for |
-| [Select a command or refuse](#select-a-command-or-refuse) | Choose the program and its arguments, or refuse with a message that the caller can act on |
-| [Validate a configuration script with fake agents](#validate-a-configuration-script-with-fake-agents) <!-- tc: depart synonym-rotation because validate names the end-to-end test of a script, while check names a single diagnostic inspection --> | Test each route and each refusal before a real harness runs |
-| [Put each kind and its route in one table](#put-each-kind-and-its-route-in-one-table) | See each kind and its route in one place |
-| [Import other Rhai files](#import-other-rhai-files) | Keep routes or helper functions in separate files |
-| [Let a repository choose an arrangement](#let-a-repository-choose-an-arrangement) | Let a repository ask for one of the arrangements that you offer |
-| [Supply selection context](#supply-selection-context) | Let facts about the task change the choice |
-| [Check JSON with the data helpers](#check-json-with-the-data-helpers) | Reject JSON from a file or a model when it has the wrong shape |
-| [Set bounds and environment grants in the settings](#set-bounds-and-environment-grants-in-the-settings) | Give the script more time, or let it read an environment variable |
-| [Run a harness during evaluation](#run-a-harness-during-evaluation) | Ask another program a question before you choose |
-| [Ask a model through Claude Code](#ask-a-model-through-claude-code) | Let an LLM in Claude Code help with the choice |
-| [Ask a model through Codex](#ask-a-model-through-codex) | Let an LLM in Codex help with the choice |
-| [Select Claude Code or Codex for the caller's work](#select-claude-code-or-codex-for-the-callers-work) | Run an interactive LLM session as the program of the session |
-| [Copy a configuration script and its files](#copy-a-configuration-script-and-its-files) | Move a script and its files to another place |
-
-## Follow the evaluation of a configuration script
-
-What happens between the caller's command and the start of a program? Start
-with the review of chapter 1. The orchestrator ran the command below.
-
-Fragment: the request of the review example in chapter 1. This block omits
-the code of the orchestrator that runs the command and the prompt file.
-
-```sh
-ravel start-session --kind review --prompt-file review-prompt.txt
-```
-
-The configuration script of that chapter had one rule. For the kind `review`,
-it selected `fake-agent` and put `You are a careful code reviewer.` before the
-caller's prompt. The table follows that request from the command to the start
-of `fake-agent`. In the table, the **Rhai worker** is a second copy of the
-`ravel` executable that evaluates the script. This section explains it after
-the table.
-
-| Order | Who acts | What happens in the review |
-|---|---|---|
-| 1 | The orchestrator | Runs `ravel start-session` with the kind `review` and the prompt file |
-| 2 | The Ravel CLI | Reads the settings, finds the configuration script and starts the Rhai worker |
-| 3 | The Rhai worker | Runs the top-level statements of the script one time. Here, they are only the two `export const` lines. |
-| 4 | The Rhai worker | Calls `select(request, context)`. `request.kind` is `review`, so `select` returns a selection of `fake-agent`. |
-| 5 | The Ravel CLI | Checks the map that `select` returned, reaps the worker and checks the selection again before launch |
-| 6 | The Ravel CLI | Writes `ravel: starting provider local, model fake, effort low for kind "review"` on the orchestrator's standard error, then starts `fake-agent` |
-
-A successful selection follows this order. The values depend on the request
-and the script. A script can also define `load_context(request)`, which the
-worker calls between steps 3 and 4. The section
-[“Supply selection context”](#supply-selection-context) teaches it. With
-`--json`, the routing notice is a JSON document, and it follows the
-supervision attempt.
-
-To reap a child process, its parent collects the exit status of that child.
-Ravel reaps the worker before it starts the selected program. Thus, the Rhai
-worker no longer runs when the selected program starts.
-
-A **selection** is the map that `select` returns when it chooses a program.
-In the review, it held `fake-agent`, one argument and the labels `local`,
-`fake` and `low` for the provider, model and effort. A
-[refusal](02-actors-and-words.md#evaluation-and-supervision) is a map that
-says why Ravel starts no final managed process. The **routing notice** is the
-line in step 6. It tells the caller which provider, model and effort the
-configuration script chose.
-[Chapter 1, “The selection and the routing notice”](01-what-ravel-is-for.md#the-selection-and-the-routing-notice),
-shows both with real values.
-
-What is the Rhai worker? The
-[Ravel CLI](02-actors-and-words.md#evaluation-and-supervision), the `ravel`
-command-line program, does not run your script in its own process. It
-starts a second copy of its own executable as a child process. That child
-is the [Rhai worker](02-actors-and-words.md#evaluation-and-supervision). The
-worker evaluates the configuration script and sends the selection or the
-refusal to its parent.
-
-The worker has an empty environment. It has no direct access to files, the
-network or other programs.
-
-Why a separate process? The parent stays in control while the script runs:
-
-| Reason | What the separate process permits |
-|---|---|
-| The deadline | When the deadline expires, the parent ends evaluation and can signal the worker process. Rhai cannot interrupt some of its own functions, such as `sleep`. A kernel stall can delay the worker's exit. |
-| Requests from the script | The worker only computes. When the script reads a file or runs a harness, the worker asks the parent. The parent does the work and sends the data back. |
-| Isolation of a failure | If the script exhausts the memory of the worker or overflows its stack, only the worker stops. The parent continues, reports the failure to the caller and starts no program. |
-
-The worker does not run at the same time as the selected program. Ravel waits
-until the worker exits and collects its exit status. Only then does Ravel
-start the program that the script selected.
-
-How does the script read a file or start a program, if the worker cannot? It
-asks the Ravel CLI. A
-[host capability](02-actors-and-words.md#evaluation-and-supervision) is an
-operation that the configuration script asks Ravel to perform. Each host
-capability is a function in the `ravel` namespace, such as `ravel::read_text`.
-
-When the script calls a host capability, the worker sends the request to the
-Ravel CLI over a private socket and waits. The Ravel CLI does the work within
-the limits of your settings and sends the answer back. For the script, the
-call looks like an ordinary function call. The data helpers, such as
-`ravel::json_parse`, are different. They run inside the worker and send no
-request.
-
-The script can call host capabilities at the top level of the module, in
-`load_context` and in `select`. A **measured read** is a read of a file through
-`ravel::read_text` or `ravel::read_json`. Ravel reads the file for the script
-and records its canonical path, its byte count and its SHA-256 digest. The JSON
-routing notice lists each measured read and each harness run of the
-evaluation.
-
-A [harness](02-actors-and-words.md#the-managed-process-and-its-result) is the
-program in which an LLM works on a prompt, such as Claude Code or Codex. Your
-configuration script can use a harness in two different ways:
-
-| Use of the harness | When it runs | Where its answer goes |
-|---|---|---|
-| A [harness run](02-actors-and-words.md#evaluation-and-supervision) | During evaluation, when the script calls `ravel::run_harness` | Back to the script, as data for its choice |
-| The [managed process](02-actors-and-words.md#the-managed-process-and-its-result) | After evaluation, when the script selects the harness | To the caller, as the result of the session |
-
-The managed process is the program that Ravel starts and supervises for the
-session. Ravel starts it only after the evaluation ends and Ravel reaps the
-worker.
+| Try a command and a refusal | [Run the examples](#run-the-examples-of-this-chapter) |
+| Find the script that a project uses | [Find the entry and read the request](#define-a-configuration-script-and-read-the-request) |
+| Share routes across kinds and files | [Put the routes in a table](#put-each-kind-and-its-route-in-one-table) |
+| Choose from project data | [Read a choice file](#let-a-repository-choose-an-arrangement) or [use selection context](#supply-selection-context) |
+| Let the script read an environment variable | [Set bounds and grants](#set-bounds-and-environment-grants-in-the-settings) |
+| Ask a model for help | [Run a harness during evaluation](#run-a-harness-during-evaluation) |
+| Adapt a script from Ravel 2.0 | [Move from Rhai to Lua](#move-from-rhai-to-lua) |
 
 ## Run the examples of this chapter
 
-Every example includes `settings.json`. Its `skills` entry has an empty
-source array, so the fake receives only the caller's prompt. The command
-block copies this file into the example's private home before Ravel runs.
-Other settings in an example serve that example's task.
+Use a new directory for each complete example. The examples reuse file
+names. Some commands change the files for the next test. Use a location
+without a `.ravel` directory in it or in any parent up to the filesystem
+root. A private home isolates your settings. It does not change where
+Ravel looks for project files.
 
-Every complete example in this chapter uses fake programs. A **fake agent** is
-a small shell script that stands where a harness stands. Most fake agents here
-run `ravel end-session` with the arguments that the configuration script gave
-them. Thus, the result of an example shows you what the script chose. The fake
-harnesses for an LLM call print a fixed answer. No example needs a model
-account or a real harness.
-
-Each example has a name and a directory of its own. Put these directories in
-one workspace directory, `~/ravel-chapter-4`, in your home directory. Why a
-new directory for each example? Several examples use the same
-file names, such as `config.rhai` and `bin/fake-agent`, with different
-contents. Some commands also write files, such as `.ravel-choice`, that
-change the result of the next command.
-
-The first example is `fixed-route`. Its configuration script selects one fake
-agent for every request. The fake sends the caller's prompt back as the
-result. When you finish the steps, the directory holds these paths:
+The first example is `fixed-route`. Here are its paths.
 
 ```text
-~/ravel-chapter-4/
-└── fixed-route/
-    ├── settings.json      you save it
-    ├── config.rhai        you save it
-    ├── bin/               you make it
-    │   └── fake-agent     you save it
-    ├── home/              the first command line makes it
-    └── tmp/               the first command line makes it
+~/ravel-chapter-4/fixed-route/
+├── config.lua
+├── bin/
+│   └── fake-agent
+├── home/
+│   └── .config/ravel/settings.json
+└── tmp/
 ```
 
-Each path has one purpose in the example:
+| Path | Purpose |
+|---|---|
+| `config.lua` | A Lua script that directs only reviews to the fake |
+| `bin/fake-agent` | A shell script that returns the first argument |
+| `home/.config/ravel/settings.json` | Private settings that exclude installed skill sources. The script selects no skills. |
+| `tmp/` | The command creates this directory for the temporary files of the session |
 
-| Path in `fixed-route` | Who makes it | Purpose |
-|---|---|---|
-| `settings.json` | You | Disables skill delivery with an empty source array. The setup copies it into the private home. |
-| `config.rhai` | You | The configuration script. The option `--config config.rhai` selects it. |
-| `bin/fake-agent` | You | The fake agent that the configuration script selects. It sends its first argument as the result. |
-| `home/` | The first command line | A private home directory. The setup copies the example's settings here and disables skill delivery. |
-| `tmp/` | The first command line | A private temporary directory. Ravel makes the result channel of the session here. |
+1. Use the shell where `ravel --version` succeeded in chapter 3.
+2. Make the directories and `cd` into `fixed-route` with the commands below.
+3. Save the three files at the paths above each block.
+4. Run each command block in order. Omit the shell prompt `$ `.
+5. Check the status with `echo "$?"` immediately after each block. Compare both streams and the status.
 
-Do these steps in a shell where `ravel --version` succeeds:
-
-1. Make the example directory and its `bin` subdirectory, then `cd` into the
-   example directory. The fragment after these steps gives the two commands.
-2. Save the three files of the complete example at their labelled paths. Each
-   label is a path in `fixed-route`.
-3. Type each command line of the example without its first `$ `, which
-   stands for the prompt of your shell.
-4. Run `echo "$?"` immediately after the final line to see its exit status.
-   Compare the output and the status with the example.
-
-Fragment: make the directory of `fixed-route` and `cd` into it. This block
-omits the three files, which you save next. The book checker makes its own
-directory for each example and does not run this block.
+Fragment for setup. It omits the three files and the tests.
+For each later example, replace `fixed-route` in both commands with
+the example name. Make any extra directories that the example names.
 
 ```sh
-mkdir -p ~/ravel-chapter-4/fixed-route/bin
+mkdir -p ~/ravel-chapter-4/fixed-route/bin ~/ravel-chapter-4/fixed-route/home/.config/ravel
 cd ~/ravel-chapter-4/fixed-route
 ```
 
-The `~` stands for your home directory, so these commands work from any
-current directory.
+Complete example. Check the review instruction and the refusal of a fix.
 
-Complete example: pass the caller's prompt to a fake agent.
-
-**`settings.json`**
+**`home/.config/ravel/settings.json`**
 
 ```json
-{"skills":{"schemaVersion":1,"sources":[]}}
+{"skills":{"schemaVersion":2,"defaults":false}}
 ```
 
-**`config.rhai`**
+**`config.lua`**
 
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "fixed-route-1";
-
-fn select(request, context) {
-    #{
-        status: "selected",
-        program: "fake-agent",
-        args: [request.prompt],
-        provider: "example",
-        model: "fake",
-        effort: "low",
-        reason: "one fixed route",
-    }
+```lua
+return {
+    contract = 1,
+    version = "fixed-route",
+    kinds = {
+        review = {
+            program = "fake-agent",
+            args = { "You are a careful code reviewer. " .. ravel.prompt },
+            provider = "local",
+            model = "fake",
+            effort = "low",
+            reason = "Reviews go to the fake agent.",
+        },
+    },
+    otherwise = ravel.refuse {
+        code = "unknown_kind",
+        message = "This script only handles reviews.",
+        remedy = "Use the kind review.",
+    },
 }
 ```
 
@@ -278,21 +106,27 @@ fn select(request, context) {
 
 ```sh
 #!/bin/sh
+set -eu
 ravel end-session -- "$1"
 ```
 
 **Command**
 
 ```console
-$ mkdir -p home/.config/ravel tmp && chmod +x bin/*
-$ cp settings.json home/.config/ravel/settings.json
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind question --prompt "Explain this change."
+$ mkdir -p tmp && chmod +x bin/fake-agent || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --prompt "Check the parser."
 ```
 
 **Standard output, without a final newline**
 
 ```text
-Explain this change.
+You are a careful code reviewer. Check the parser.
+```
+
+**Standard error includes**
+
+```text
+ravel: starting provider local, model fake, effort low for kind "review"
 ```
 
 **Exit status**
@@ -301,589 +135,319 @@ Explain this change.
 0
 ```
 
-In your terminal, standard error also shows the routing notice and can show
-reports of cleanup operations. The book makes no claim about standard error
-in this example.
+**Command**
 
-The command block prepares the directories, copies the settings and runs
-the session. These are its parts:
+```console
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind fix --prompt "Fix the parser."
+```
 
-| Part of the command | What it does in `fixed-route` |
+**Standard output**
+
+```text
+```
+
+**Standard error includes**
+
+```text
+  config code: unknown_kind
+  remedy: Use the kind review.
+```
+
+**Exit status**
+
+```text
+3
+```
+
+In the first test, the text after `reviewer.` came from the caller.
+The script supplied the first sentence and the space. The fake received
+both sentences in one argument. It sent them back with `end-session`.
+Ravel wrote the result unchanged after cleanup. In a terminal, the next
+shell prompt can appear on that same line.
+
+In the second test, the caller asked for `fix`. The script chose
+`otherwise`. You get a remedy on standard error and status 3.
+No program ran to fix the parser.
+
+| Part of the first test | Effect |
 |---|---|
-| `mkdir -p home/.config/ravel tmp` | Makes the private configuration directory and `tmp`. |
-| `cp settings.json home/.config/ravel/settings.json` | Puts the example's settings where Ravel reads them. |
-| `chmod +x bin/*` | Makes each file in `bin`, here only `fake-agent`, executable |
-| `env -i` | Runs the rest of the line with an empty environment. Your own variables, such as a `RAVEL_EXIT_FILE` of an enclosing session, do not enter the example. |
-| `HOME="$PWD/home"` and `TMPDIR="$PWD/tmp"` | Give Ravel the private directories. Your shell expands `$PWD` before `env` runs, so each value is an absolute path. |
-| `PATH="$PWD/bin:$PATH"` | Puts `bin` first on the search path. Your shell expands `$PATH` before `env -i` clears the environment, so your installed `ravel` stays on the path. |
-| `ravel start-session` | Asks Ravel for one session |
-| `--config config.rhai` | Selects the configuration script of the example, relative to the current directory |
-| `--kind question` | Gives the caller's kind. This configuration script does not examine it. |
-| `--prompt "Explain this change."` | Gives the caller's prompt. The script passes it to the fake as its first argument. |
+| `chmod +x bin/fake-agent` | Lets Ravel execute the file |
+| `env -i`, `HOME` and `TMPDIR` | Start with an empty environment and give this example its own home and temporary directory |
+| `PATH="$PWD/bin:$PATH"` | Puts the fake first. Keep the installed `ravel` on the rest of the path. |
+| `--config config.lua` | Chooses this script, with settings still in the private home |
+| `--kind review` | Asks for the route at `kinds.review` |
+| `--prompt "Check the parser."` | Supplies the caller's text. The fake knows how to finish without instructions in the prompt. |
 
-The private home and the explicit `--config` keep your own settings and
-configuration script out of the example.
+A real prompt also tells the agent what result to send and when to run
+`ravel end-session`. The [review prompt](01-what-ravel-is-for.md#follow-one-code-review-from-request-to-result)
+gives both outcomes. Ravel adds no such instruction.
 
-What happened in the session? Follow the request from the caller to the
-result:
+## Follow the evaluation of a configuration script
 
-| Order | Who acts | What happens in this example |
-|---|---|---|
-| 1 | The caller | Runs `ravel start-session` with the kind `question` and the prompt `Explain this change.` |
-| 2 | The configuration script | `select` returns a selection with the program `fake-agent` and one argument, the prompt |
-| 3 | The Ravel CLI | Writes the routing notice `ravel: starting provider example, model fake, effort low for kind "question"` on standard error, then starts `fake-agent` |
-| 4 | `fake-agent` | Runs `ravel end-session -- "$1"`, which sends its first argument as the result |
-| 5 | The Ravel CLI | Stops `fake-agent` and the rest of its process group, then completes cleanup |
-| 6 | The Ravel CLI | Writes `Explain this change.` on standard output. This text is the result of `ravel start-session`. |
+How does a file become a command? Ravel includes
+[Lua 5.5](https://www.lua.org/manual/5.5/manual.html), a language
+for scripts. A Lua **table** associates keys with values. In
+`fixed-route`, `return` gives Ravel a table.
 
-A process group is the operating-system unit that holds the program and the
-descendants that remain in its group. Ravel stops each process in that group
-before it returns the result.
+The field `contract`
+has the integer value `1`. It identifies the Lua interface. Give
+`version` a nonblank string so that you can recognise your revision
+in a JSON notice. The third required field, `kinds`, holds another
+table. Each key in it is a nonempty kind.
 
-The `--` in `ravel end-session -- "$1"` ends the options of `end-session`.
-Thus, a result that starts with `-` stays a result and does not become an
-option. Ravel writes the result unchanged and adds no newline. This is why the
-label says “without a final newline”, and why your next shell prompt can start
-on the same line as the result.
+| Step | What happens for `review` |
+|---|---|
+| Load | The Ravel CLI starts a second copy of itself, the [configuration worker](02-actors-and-words.md#evaluation-and-supervision). It runs the file once and checks the table. |
+| Collect facts | An optional function, `load_context`, can read data for this choice. The first example needs none. |
+| Choose | The worker finds `review` in `kinds`. The entry gives the route directly. A function there could choose one for this request. |
+| Prepare | The Ravel CLI checks the response and completes worker cleanup. It prepares the prompt for the chosen skills and replaces the marker. |
+| Launch | The Ravel CLI reports the choice on standard error and starts `fake-agent`. The fake alone receives the new result path. |
 
-Each later example of this chapter uses the same four steps in a new
-directory under `~/ravel-chapter-4`. For example, step 1 of the next example,
-`refusals`, is `mkdir -p ~/ravel-chapter-4/refusals/bin`, then
-`cd ~/ravel-chapter-4/refusals`. Before its complete example, a paragraph
-names the directory and says how the example is different from `fixed-route`.
-An example can have more files, more command lines or different options. The setup appears only in the first command block of each example. A later block uses the directories that the
-first block made.
+The parent can enforce a deadline and handle requests while the worker
+runs. A failure in the worker leaves the parent able to report it.
+The parent collects the worker's exit status before the final launch.
+The worker has no `RAVEL_EXIT_FILE` with which to send the session result.
 
-The book checker runs the same files and commands with the built Ravel CLI.
-For each example, it makes a new directory, saves the labelled files and makes
-the files in `bin` executable. Then it runs the command blocks in order and
-compares each output with the output that the book shows. You do the
-preparation by hand, in the steps above.
+The worker accepts Lua source text. You can use `string`, `table`,
+`math`, `utf8` and `coroutine`. Ravel omits direct file and process
+access through `io` and `os`. It also omits `package`, `debug`,
+`load`, `loadfile`, `dofile` and `string.dump`. A script can print
+diagnostics with `print`. Keep private data out of those messages.
+
+To read a file, the script asks the parent to do it. The book calls
+such an operation a [host capability](02-actors-and-words.md#evaluation-and-supervision).
+The parent can read files that your account can read. The script
+can also select a program with your permissions. Only use code you trust.
 
 ## Define a configuration script and read the request
 
-The `config.rhai` of `fixed-route` has two `export const` lines and one
-function. What must a configuration script contain, and where does Ravel find
-it? Ravel looks in one place. The default script is
-`$HOME/.config/ravel/config.rhai`. `HOME` must be absolute for that default.
+Which file controls the review? The file where evaluation starts is
+the **entry**. In `fixed-route`, `--config config.lua` selects the
+file in the caller's working directory. Without that option, try the
+personal path `$HOME/.config/ravel/config.lua` in a private home.
 
-`--config PATH` selects another file, relative to the caller's working directory.
-Ravel searches no parent directory and tries no fallback script.
-Thus, a missing script is an error.
-It is not a silent change of route.
-
-The file must be readable UTF-8, regular, and at most 1 MiB.
-A symlink identifies its canonical real file.
-
-A configuration script is a Rhai module. A module is one file of Rhai code,
-which can export constants for other code to read. Your script exports two
-constants and defines a function:
-
-| Declaration | Purpose |
+| Personal files without `--config` | What Ravel does |
 |---|---|
-| `export const SCHEMA_VERSION = 4;` | Name the version of the interface between Ravel and the script that this file uses. |
-| `export const VERSION = "fixed-route-1";` | Name this revision of your script. The JSON routing notice shows it. |
-| `fn select(request, context)` | Return a selection or a [refusal](02-actors-and-words.md#evaluation-and-supervision). |
-| `fn load_context(request)` | Optionally assemble selection context before `select`. |
+| Only `config.lua` | Uses Lua and checks for a nearer project script |
+| Only `config.rhai` | Uses the earlier language, Rhai, without project discovery |
+| Both | Refuses with `config_conflict` before it opens either script |
+| Neither | A trusted project can supply the Lua script. With no entry, `config_missing` names the file to create. A lone retired `policy.ts` gives `config_format_retired`. |
 
-`SCHEMA_VERSION` is independent of the Ravel release and of the version of
-the context document. `VERSION` is a nonblank string that you change when your
-script changes. The functions need the parameter counts shown above.
-Top-level statements run once before the functions.
+Use an absolute `HOME` for personal discovery. An explicit `--config`
+accepts a `.lua` or `.rhai` file even when both personal files exist.
+The entry resolves to a readable regular UTF-8 file of at most 1 MiB.
+For a personal or explicit entry, a symbolic link selects the real file.
+The script cannot supply replacement settings.
 
-The `select` function of `fixed-route` used this Rhai:
+### Decide which projects you trust
 
-- `#{ ... }` makes a map, which is a set of named fields.
-- `request.prompt` reads the field `prompt` of the map `request`.
-- `[request.prompt]` makes an array with one element.
-- The last expression of a function, without a semicolon, is its return value.
-  `return value;` returns earlier.
+Suppose you work in `/work/team/api/src`. The team supplies
+`/work/team/.ravel/config.lua`. The API project supplies
+`/work/team/api/.ravel/config.lua`. Do you trust everyone who can
+change either tree to choose programs for your account?
 
-What can the script read about the request? The request is a map with these
-fields. Optional inputs have the value `()` when they are absent. In Rhai, `()`
-means “no value”, and it becomes `null` in JSON.
+Fragment of personal `settings.json`. It omits the scripts and
+all other settings. This example assumes that `/work/team` is a
+physical directory that you trust, with all its present and future
+descendants.
 
-| Field | Value |
-|---|---|
-| `schemaVersion` | The integer `4`. |
-| `kind` | The caller's [kind](02-actors-and-words.md#caller-and-owner) token, from `--kind`. |
-| `originalPrompt` | The caller's prompt, unchanged. |
-| `prompt` | The prompt to give to the harness. With skill delivery disabled, it holds the same bytes as `originalPrompt`. With delivery enabled, it holds the discovery instructions, then the caller's prompt in one delimited block. |
-| `cwd` | The caller's working directory. |
-| `params` | A map of strings from `--param NAME=VALUE`. |
-| `taskFile` | The absolute `--task-file` path, or `()`. Ravel does not read it. |
-| `taskId` | The `--task-id` string, or `()`. |
-| `context` | The caller's checked context document, or `()`. |
-| `skills` | `()` with skill delivery disabled. Otherwise a map with `descriptorPath`, `sources`, `directories` and `mandatory`. |
-| `limits` | The effective bounds that the script can read. |
-
-Put `request.prompt` into the arguments of the harness. Read
-`request.originalPrompt` when the script examines the task, for example when
-it asks a model to classify the task.
-
-The owner can enable skill delivery in the settings. Then `request.prompt`
-also holds the skill directories and the discovery instructions, and the
-script needs no change for them. A harness that reads only some directories
-needs a read grant for the skill snapshots. Make that grant from
-`request.skills`, for example one argument for each `snapshotRoot`. The
-repository example `harness-table.rhai` does this for its lead harness.
-
-Excerpt from `crates/ravel/tests/fixtures/harness-table.rhai`: the function that
-lists the snapshot roots. The function `harness_args` puts each root after
-`--add-dir`.
-
-```rhai
-fn skill_reads(skills) {
-    if skills == () { return []; }
-    let reads = [];
-    for source in skills.sources { reads.push(source.snapshotRoot); }
-    reads
-}
+```json
+{"trustedProjectRoots":["/work/team"]}
 ```
 
-[Skill delivery at launch](06-reference.md#skill-delivery-at-launch) gives the
-parts of the prepared prompt and the members of `request.skills`.
+Use absolute physical paths without `..`. The default list is empty.
+Lua discovery starts at the physical working directory and checks
+every ancestor across repository boundaries. Each `.ravel` needs a
+parent at or below a trusted root.
 
-The second argument, `context`, is the delivered
-[selection context](#supply-selection-context): JSON data for the choice. A
-loader can make it different from `request.context`. Neither value gives the
-script authority to end the session.
+| What Ravel finds | Consequence |
+|---|---|
+| Both project scripts, no other `.ravel` | The API script replaces the whole team or personal script. A missing kind has no rule from the parent. |
+| Only the team script | That script supplies the routes to the API project too. |
+| An empty `/work/.ravel` as well | `project_untrusted` names that path. Inspection, preview and launch stop before evaluation. |
+| An explicit Lua file | That file wins. Trust checks still apply because the session inherits project skills. |
 
-Ravel checks undefined variables when it compiles the script.
-It also refuses an absent map property when the script reads it.
-Check `request.params.contains("name")` before you read an optional parameter.
-The documented request fields themselves are always present.
+A project can supply skills individually through `.ravel/skills`.
+The nearest definition wins for each short name. A project
+`settings.json` has no authority.
+
+Use real directories for `.ravel`
+and `skills` and a regular file for the project script. A link in
+place of one of these entries can cause `config_unreadable`.
+If a path surprises you, inspect it or work outside that tree.
+Do not widen trust just to run an example.
+
+### Read the caller's data
+
+The top level of the Lua file runs before the request is available.
+If a rule needs the request, put a function in `kinds`. For example,
+let the caller request a short review.
+
+Fragment for `kinds.review`. It omits the outer configuration table
+and the two routes `short` and `full`.
+
+```lua
+review = function(request, context)
+    if request.params.scope == "short" then
+        return short
+    end
+    return full
+end
+```
+
+The function gets two arguments. The first holds the request.
+The second holds optional [selection context](#supply-selection-context),
+facts that can help the choice. This function uses only the first.
+
+The test `==` compares values. When the test succeeds, `return`
+ends the function with `short`. Otherwise the function returns `full`.
+
+| Request field | What the caller supplies |
+|---|---|
+| `kind` | A nonempty token such as `review` |
+| `originalPrompt` | The exact text from `--prompt` or `--prompt-file`, up to 1 MiB. The system can limit arguments further. |
+| `params` | Strings from `--param scope=short` and other distinct names. The first `=` separates name and value. |
+| `cwd` | The caller's working directory |
+| `taskFile`, `taskId` | Optional `--task-file` and `--task-id`. Ravel makes the file path absolute without a read. |
+| `context` | The caller's checked `--context` document, before the loader or Ravel's measurements |
+| `limits` | The effective bounds, which the script cannot raise |
+
+The request is a record with known fields. If the caller omits
+`--task-id`, `request.taskId` is `nil`, Lua's absent value.
+A spelling error such as `request.taskID` raises an error.
+
+The keys in `params` are ordinary data. An absent `scope` there
+gives `nil`, so the function chooses `full`. In Lua, only `nil`
+and `false` fail a truth test. An empty string passes.
 
 ## Select a command or refuse
 
-Your configuration script gives one of two answers to each request. A selection tells Ravel
-which program to start. A refusal prevents the start of the final managed
-process. Why refuse?
-You may want a request that does not fit your routes to stop with a clear
-message, and not go to the wrong harness.
+For `review`, the first script returns a **command route**.
+Ravel looks for `fake-agent` on the caller's `PATH`. A program
+name with a slash can instead give an absolute path or a path
+relative to the caller's working directory.
 
-A selection is the map that `select` returns when it chooses a program. Its
-`status` field is `"selected"`. A selected map holds seven fields, and Ravel
-needs each of them. Ravel refuses an unknown field.
+Fragment from the review route. It omits the program and labels.
 
-| Field | What the script supplies |
+```lua
+args = { "You are a careful code reviewer. " .. ravel.prompt },
+```
+
+Each item between these braces supplies one argument after the
+program name. Lua numbers the items from 1. The operator `..` joins
+text and a marker into one item. Separate two items with a comma.
+
+Ravel performs no shell expansion or word splitting. An empty list
+`{}` gives no arguments. An empty string gives one empty argument.
+No argument can contain NUL.
+
+| Marker in `args` | What the program receives |
 |---|---|
-| `status` | The literal `"selected"`. |
-| `program` | A nonblank program name or path, without NUL. |
-| `args` | An array of strings after the program. Empty strings are valid, but NUL is not. |
-| `provider` | A nonblank owner label for the model origin. |
-| `model` | A nonblank owner label for the model. |
-| `effort` | A nonblank owner label for the effort. |
-| `reason` | A nonblank explanation of the choice. |
+| `ravel.prompt` | The prepared prompt, with the skill instructions and intact caller text. With no skills, just the original prompt. |
+| `ravel.original_prompt` | The caller's text alone |
+| `ravel.preamble` | The instructions before the caller's text, or an empty string with no skills |
 
-A bare program name resolves through the caller's `PATH`.
-A relative path with `/` resolves from the caller's working directory.
-Each member of `args` is one argument.
-Ravel performs no word splitting, shell expansion or template substitution.
-A prompt with spaces therefore stays one argument when the script puts it there.
+Use markers only in the arguments of a command route. If you omit
+all markers, Ravel inserts no prompt text. If you copy
+`request.originalPrompt` directly into an argument, the JSON notice
+can expose it. A marker leaves a placeholder in that notice.
 
-`program` and `args` are the command that Ravel starts. `provider`, `model`,
-`effort` and `reason` are labels. A label describes the choice of the script,
-but it does not configure the program.
-For example, `model: "haiku"` records a label, whereas
-`args: ["--model", "haiku"]` gives a model option to a program.
-Your script sets both, and Ravel does not compare them.
+For a command route, supply nonblank `provider`, `model` and `effort`
+labels. They describe the choice in the [routing notice](01-what-ravel-is-for.md#the-selection-and-the-routing-notice).
+The provider labels the model's origin. A label adds no option to a
+command route. The optional `reason` explains the choice. If you
+omit it, Ravel reports where it found the route.
 
-Why have labels, then? The caller usually wants to know what the script chose,
-but the caller does not read your script. Ravel tells the caller in the routing
-notice. Before it starts the program, the Ravel CLI writes one line on the
-caller's standard error. For the first example of this chapter,
-`fixed-route`, that line was:
+A **harness route** uses `harness` in place of `program`. It names
+an entry in the settings. The adapter for that harness builds the
+arguments for the model, optional effort and prompt. The route can
+add options in `args` and absolute paths in `directories`.
+Give each route exactly one of `program` and `harness`.
 
-Fragment: the routing notice of `fixed-route`, on standard error. This block
-omits the command, the reports of cleanup operations and the result on
-standard output.
+What happens if you cannot serve a request? Compare these cases.
 
-```text
-ravel: starting provider example, model fake, effort low for kind "question"
-```
-
-With `--json`, a JSON document replaces this line after the supervision
-attempt. That document also gives the `reason`.
-[Chapter 5, “Read notices separately from results”](05-running-sessions.md#read-notices-separately-from-results),
-teaches both forms.
-
-A refusal is a map with `status: "refused"` and three more strings. Each
-string is nonblank:
-
-| Field | What the script supplies | Who reads it |
-|---|---|---|
-| `code` | A short token that names the reason, such as `unknown_kind` | A caller program that acts on the reason |
-| `message` | A sentence that says what is wrong | The person who reads standard error |
-| `remedy` | A sentence that says what to change | The person who reads standard error |
-
-After a refusal, Ravel reports `config_refused` with exit status 3.
-Your `code` appears separately as `configCode` in the JSON failure document.
-No managed process starts, and Ravel tries no other route.
-The caller receives no result.
-
-The next example is `refusals`. Make its directory as for `fixed-route`:
-`~/ravel-chapter-4/refusals`, with a `bin` subdirectory. It has the same three
-file paths. `settings.json` and `bin/fake-agent` have the same contents.
-`config.rhai` is different.
-
-The example has three command blocks. Run them in order:
-
-- The first block makes `home` and `tmp`, then asks with the kind `question`.
-- The second block asks with the kind `unknown`.
-- The third block asks with the kind `question` and adds `--param model=other`.
-
-Complete example: accept one kind and refuse an unknown kind or a forbidden
-parameter.
-
-**`settings.json`**
-
-```json
-{"skills":{"schemaVersion":1,"sources":[]}}
-```
-
-**`config.rhai`**
-
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "checked-route-1";
-
-fn refuse(code, message, remedy) {
-    #{ status: "refused", code: code, message: message, remedy: remedy }
-}
-
-fn select(request, context) {
-    if request.kind != "question" {
-        return refuse("unknown_kind", "This configuration script accepts question only.",
-                      "Use --kind question.");
-    }
-    if request.params.contains("model") {
-        return refuse("owner_model", "The owner chooses the model.",
-                      "Remove the model parameter.");
-    }
-    #{ status: "selected", program: "fake-agent", args: [request.prompt],
-       provider: "example", model: "fake", effort: "low", reason: "question route" }
-}
-```
-
-**`bin/fake-agent`**
-
-```sh
-#!/bin/sh
-ravel end-session -- "$1"
-```
-
-**Command**
-
-```console
-$ mkdir -p home/.config/ravel tmp && chmod +x bin/*
-$ cp settings.json home/.config/ravel/settings.json
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind question --prompt "hello"
-```
-
-**Standard output, without a final newline**
-
-```text
-hello
-```
-
-**Exit status**
-
-```text
-0
-```
-
-**Command**
-
-```console
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind unknown --prompt "hello"
-```
-
-**Standard output**
-
-```text
-```
-
-**Standard error**
-
-```text
-ravel: refused (config_refused, stage selection): the configuration script <scratch>/work/config.rhai refused the selection: This configuration script accepts question only.
-  input: --kind unknown
-  source: <scratch>/work/config.rhai
-  config code: unknown_kind
-  remedy: Use --kind question.
-```
-
-**Exit status**
-
-```text
-3
-```
-
-**Command**
-
-```console
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind question --param model=other --prompt "hello"
-```
-
-**Standard output**
-
-```text
-```
-
-**Standard error**
-
-```text
-ravel: refused (config_refused, stage selection): the configuration script <scratch>/work/config.rhai refused the selection: The owner chooses the model.
-  input: --kind question
-  source: <scratch>/work/config.rhai
-  config code: owner_model
-  remedy: Remove the model parameter.
-```
-
-**Exit status**
-
-```text
-3
-```
-
-How do you read a refusal? The first command succeeded, and the two refused
-commands wrote nothing on standard output. Each refusal wrote these lines on
-standard error. The values come from the third command:
-
-| Line | What it tells you |
+| Rule | What the caller sees |
 |---|---|
-| `ravel: refused (config_refused, stage selection)` | Ravel's code for the outcome, and the stage in which it occurred. The script refused during selection. |
-| `the configuration script … refused the selection: The owner chooses the model.` | The file of the configuration script, then the script's `message` |
-| `input: --kind question` | The kind of the request |
-| `source: <scratch>/work/config.rhai` | The file of the configuration script. `<scratch>/work` stands for the example's directory. In your shell, the line shows the absolute path of your `refusals` directory. |
-| `config code: owner_model` | The script's own `code` |
-| `remedy: Remove the model parameter.` | The script's `remedy`, which tells the caller what to change |
+| No rule for `fix` and no `otherwise` | `kind_not_routed`, with the kind and the file |
+| `otherwise = ravel.refuse { ... }` as in `fixed-route` | `config_refused` with your own code, message and remedy |
+| A route function returns `nil` | `selection_abstained` |
+| A route function raises an error that it does not catch | `selection_threw` with the location |
 
-The exit status 3 tells a caller program that a refusal occurred, without a
-read of the text. With `--json`, the same fields are in the JSON failure
-document, and the script's code is in `configCode`.
+All four cases return status 3 without a final launch. For a deliberate
+refusal, give `ravel.refuse` exactly three nonblank strings. Use
+`code` for a stable name, `message` for the problem and `remedy` for
+the action the caller can take.
 
-`if` chooses a branch. `!=` compares values for inequality.
-`fn refuse(...)` is an ordinary helper function, with no special Ravel role.
-Rhai functions have no parameter type declarations here.
-Ravel checks the value when it crosses the boundary from the script.
-
-A return of `()` gives `selection_abstained`.
-An uncaught error in `select` gives `selection_threw` with a source location.
-A wrong field or type gives `selection_malformed`.
-After any of these outcomes, Ravel starts no managed process.
-
-<!-- tc: depart synonym-rotation because validate names the end-to-end test of a script, while check names a single diagnostic inspection -->
 ## Validate a configuration script with fake agents
 
-How do you know that your configuration script does what you want before a
-real harness runs? You test it with fake agents. Ravel has no separate command
-that type-checks a script or evaluates it without the start of a program.
-`start-session`
-evaluates the script and then runs the selected program. Thus, each test of a
-script is a real session.
-A fake agent makes that session cheap and safe, because it only sends back its
-arguments.
+Can a mistake in the rule for fixes prevent a review? Ravel checks
+every fixed route when it loads the file. A function can hide a
+mistake until a request takes that path. Test both the file and
+each choice.
 
-For each route, test the arguments and the result.
-For each refusal, test the diagnostic and absence of a managed process.
-Include absent optional inputs, unknown kinds and malformed local data.
-The examples in this chapter show success and failure at that same boundary.
+In `fixed-route`, keep the three files. The second command below
+creates `broken.lua`, a test copy with a misspelt field. The last
+command evaluates the original file without a final launch.
 
-You may also want to see values while the script runs. `print(text)` writes to
-the script's standard output, and `debug(text)` writes to the script's standard
-error. Ravel captures both streams of the Rhai worker. Then it writes the
-captured text on its own standard error, before the routing notice.
-Each line starts with `config stdout:` or `config stderr:`.
-
-These lines are diagnostics for you. They are not the
-[opaque result](02-actors-and-words.md#the-managed-process-and-its-result) on
-Ravel's standard output, which Ravel does not interpret. The managed process
-sends that result with `end-session`. With `--json`, the JSON routing notice
-holds the captured text in its `diagnostics` member.
-
-The next example is `print-and-parse`, in `~/ravel-chapter-4/print-and-parse`
-with a `bin` subdirectory. It has a fourth file, `broken.rhai`, beside
-`config.rhai`. `broken.rhai` is a second configuration script with a syntax
-error. `bin/fake-agent` is the same as in `fixed-route`. The second command
-block selects `broken.rhai` with `--config broken.rhai`.
-
-Complete example: print a value from the script, then find a syntax error.
-
-**`settings.json`**
-
-```json
-{"skills":{"schemaVersion":1,"sources":[]}}
-```
-
-**`config.rhai`**
-
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "print-1";
-
-fn select(request, context) {
-    print("kind is " + request.kind);
-    #{ status: "selected", program: "fake-agent", args: [request.prompt],
-       provider: "example", model: "fake", effort: "low", reason: "print demo" }
-}
-```
-
-**`broken.rhai`**
-
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "broken-1";
-
-fn select(request, context) {
-    #{ status: "selected", program: "fake-agent" args: [] }
-}
-```
-
-**`bin/fake-agent`**
+Fragment for a manual check. It omits the files from `fixed-route`
+and the reports. Use the same shell and directory as for the first test.
 
 ```sh
-#!/bin/sh
-ravel end-session -- "$1"
+env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel inspect-config --config config.lua --kind review
+sed 's/effort =/efort =/' config.lua > broken.lua
+env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel inspect-config --config broken.lua
+env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel preview-session --config config.lua --kind review --prompt "Check the parser."
 ```
 
-**Command**
+| Check | What to look for | Limit |
+|---|---|---|
+| `inspect-config` | Find `review` under `Kinds`. Check the program and the prompt marker. The copy gives `config_invalid` at `kinds.review.efort`. | Inspection runs the top level, which can read files. It reports route functions and menus without a harness run. Status 0 can include warnings or a future refusal. |
+| `preview-session` | Compare the command, limitations and exact prompt with the request. Keep this output private. | Evaluation can run a harness, use tools and spend account usage. The final program does not run. |
+| `start-session` | Compare the arguments that the fake received, the notice, the result and the status. | The fake gives no evidence about a real service or its charges. |
 
-```console
-$ mkdir -p home/.config/ravel tmp && chmod +x bin/*
-$ cp settings.json home/.config/ravel/settings.json
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind question --prompt "hello"
-```
-
-**Standard output, without a final newline**
-
-```text
-hello
-```
-
-**Standard error includes**
-
-```text
-config stdout: kind is question
-```
-
-**Exit status**
-
-```text
-0
-```
-
-**Command**
-
-```console
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config broken.rhai --kind question --prompt "hello"
-```
-
-**Standard output**
-
-```text
-```
-
-**Standard error**
-
-```text
-ravel: refused (config_parse_failed, stage load): Expecting ',' to separate the items of this object map literal
-  source: <scratch>/work/broken.rhai
-  location: 5:50
-  remedy: fix the syntax error in <scratch>/work/broken.rhai, at the line and column the location names
-```
-
-**Exit status**
-
-```text
-3
-```
-
-`+` joins two strings. The first command wrote the line of `print` on standard
-error, and the result `hello` on standard output. The second script has no
-comma after `"fake-agent"`. Ravel found the error when it compiled the file, in
-the stage `load`. `location: 5:50` names line 5, column 50 of `broken.rhai`.
-Ravel started no program.
-
-The table says where to look for each outcome that a test can show:
-
-| Observation | What to examine |
-|---|---|
-| A parse failure | The source file, line and column in the diagnostic. |
-| `config_invalid` | The exports, their types and the function parameter counts. |
-| `selection_threw` | The property or expression at the reported location. |
-| `selection_malformed` | The shape and field types of the returned map. |
-| `config_refused` | The `configCode`, message and remedy of your script. |
-| `selection_timeout` | The work before the selection and its whole deadline. |
-
-`debug(text)` also names the file, the line and the position of the call.
-Use `--json` when a program, not a person, reads the routing notice and the
-diagnostics.
+For a syntax error, use the file and line in `config_parse_failed`.
+For a worker failure, check the installation before you change a
+route. The parent needs to start the same executable in its worker role.
+A timeout applies to the whole evaluation, even before the script
+chooses a program.
 
 ## Put each kind and its route in one table
 
-As your configuration script gets more kinds, you may want to see each kind
-and its route in one place. A table in the script does this. It also makes a
-review of your choices easy, because each route is one line.
-Ravel ships an example configuration script, `static.rhai`, that has one such
-table. You can start from it.
-Its program, provider and model are placeholders that you replace.
+Now give `fix` a route. Both kinds can share the same program. Let
+the fake report each argument on a separate line. That check can
+distinguish two arguments from one with a space in it.
 
-Excerpt from `crates/ravel/examples/static.rhai`: the example's kinds and efforts.
+In `two-kinds`, use the [same paths](#run-the-examples-of-this-chapter)
+as in `fixed-route`. The new script shares a base route. The new
+fake prints the arguments and sends `checked`. The private settings
+stay the same.
 
-```rhai
-export const ROUTES = #{
-    question: agent("low"),
-    bugfix: agent("medium"),
-    feature: agent("high"),
-    migration: agent("xhigh"),
-    architecture: agent("xhigh"),
-};
-```
+Complete example. Test both argument lists and an unknown kind.
 
-These kinds and efforts belong to this example.
-Ravel defines neither list. A kind is the caller's token, and only your script
-gives it a meaning.
-The helper `select_route` refuses an unknown kind with `incomplete_mapping`.
-When a route matches, it returns a command. The helper adds `status` and `reason`.
-
-A smaller table can store strings directly.
-`const` declares a value that the script does not reassign.
-A function reads a top-level constant through `global::`, as the next example
-shows. `let` declares a local variable that the script can change.
-
-The next example is `route-table`, in `~/ravel-chapter-4/route-table` with a
-`bin` subdirectory. It has the same three file paths as `fixed-route`.
-`settings.json` has the same contents. The other two files are different.
-This `bin/fake-agent` sends its first two arguments,
-joined by `|`. The three command blocks ask with the kinds `question`,
-`feature` and `other`.
-
-Complete example: route two kinds through a local table.
-
-**`settings.json`**
+**`home/.config/ravel/settings.json`**
 
 ```json
-{"skills":{"schemaVersion":1,"sources":[]}}
+{"skills":{"schemaVersion":2,"defaults":false}}
 ```
 
-**`config.rhai`**
+**`config.lua`**
 
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "table-1";
-const EFFORTS = #{ question: "low", feature: "high" };
+```lua
+local base = {
+    program = "fake-agent",
+    provider = "local",
+    model = "fake",
+    effort = "low",
+    args = { "--read-only", ravel.prompt },
+}
 
-fn select(request, context) {
-    if !global::EFFORTS.contains(request.kind) {
-        return #{ status: "refused", code: "unknown_kind",
-                  message: "The table has no route for this kind.",
-                  remedy: "Use question or feature." };
-    }
-    let effort = global::EFFORTS[request.kind];
-    #{ status: "selected", program: "fake-agent", args: [effort, request.prompt],
-       provider: "example", model: "fake", effort: effort, reason: "table lookup" }
+return {
+    contract = 1,
+    version = "two-kinds",
+    kinds = {
+        review = base,
+        fix = { base, effort = "high", args = { "--edit", "--task=" .. ravel.prompt } },
+    },
 }
 ```
 
@@ -891,21 +455,29 @@ fn select(request, context) {
 
 ```sh
 #!/bin/sh
-ravel end-session -- "$1|$2"
+set -eu
+printf 'arg=<%s>\n' "$@"
+ravel end-session checked
 ```
 
 **Command**
 
 ```console
-$ mkdir -p home/.config/ravel tmp && chmod +x bin/*
-$ cp settings.json home/.config/ravel/settings.json
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind question --prompt "hello"
+$ mkdir -p tmp && chmod +x bin/fake-agent || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --prompt "Check two files."
 ```
 
 **Standard output, without a final newline**
 
 ```text
-low|hello
+checked
+```
+
+**Standard error includes**
+
+```text
+arg=<--read-only>
+arg=<Check two files.>
 ```
 
 **Exit status**
@@ -917,13 +489,20 @@ low|hello
 **Command**
 
 ```console
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind feature --prompt "hello"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind fix --prompt "Fix two files."
 ```
 
 **Standard output, without a final newline**
 
 ```text
-high|hello
+checked
+```
+
+**Standard error includes**
+
+```text
+arg=<--edit>
+arg=<--task=Fix two files.>
 ```
 
 **Exit status**
@@ -935,7 +514,7 @@ high|hello
 **Command**
 
 ```console
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind other --prompt "hello"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind test --prompt "Run tests."
 ```
 
 **Standard output**
@@ -946,7 +525,7 @@ $ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-se
 **Standard error includes**
 
 ```text
-config_refused
+kind_not_routed
 ```
 
 **Exit status**
@@ -955,184 +534,97 @@ config_refused
 3
 ```
 
-The `!` operator means logical negation.
-`table[key]` selects a property whose name comes from a variable.
-The earlier `contains` check prevents an absent property error.
-Rhai functions do not capture the variables around their definitions.
-Pass local values as parameters, or use a top-level constant through `global::`.
+The word `local` gives the table a name in this file. The rule
+for `review` uses it unchanged. The rule for `fix` lists `base`
+inside its own braces. Ravel takes the fields of the base, then
+replaces `effort` and the whole `args` list.
 
-## Import other Rhai files
+That is why the fake
+receives no `--read-only` for `fix`. These are test options. They
+give the fake no access restrictions.
 
-When a configuration script grows, you may want to keep the route table or
-some helper functions in a separate file. You may also want two scripts to
-share the same helpers. An import does this. It gives a name to another module, which is
-another Rhai file.
+For a kind with a dash, use a string key such as
+`["review-fix"] = base`. For several bases, list them before the
+named fields. Two bases that supply the same field give
+`route_conflict` even if the route also supplies it. Remove the
+field from one base. A cycle or more than eight levels of bases
+also gives this refusal.
 
-`import "routes" as routes;` reads `routes.rhai` beside the file that imports it.
-An absolute import uses that path.
-Ravel appends `.rhai` when the path has no extension.
-For a symlinked script, imports start from the real file's directory.
+## Share routes with Lua modules
 
-Imports and measured reads use different bases. An import starts from the
-directory of the file that imports it. A measured read starts from the caller's
-directory. Thus, the same relative name can find two different files:
+To share a table, put it in a separate file that returns it.
+Lua calls such a file a module. In the next example, the entry
+uses `require "lib.routes"` to read `lib/routes.lua`.
+Ravel replaces each dot with a directory separator and adds `.lua`.
 
-| Operation | Base for a relative path |
+| Question | Rule for a Lua module |
 |---|---|
-| `import "routes" as routes;` | The directory of the file that imports it. |
-| `ravel::read_text("choice.txt")` | The caller's `request.cwd`. |
-| `ravel::read_json("choice.json")` | The caller's `request.cwd`. |
-| `--config config.rhai` | The caller's working directory. |
+| Where does the search start? | Beside the real entry file, even for a request from another module. A link there can lead to another directory. |
+| Which names work? | Use 1–64 ASCII letters, digits, underscores or dashes per segment. Ravel reserves `ravel` as the first segment. |
+| What happens on a second request for the same name? | Ravel reuses the value in that evaluation. A file that returns nothing gives `true`. |
+| What can stop the load? | A missing module, a cycle or a 65th distinct module gives `config_import_failed`. Each file has the same 1 MiB limit as the entry. |
 
-Each distinct imported module loads once per evaluation.
-Ravel measures the entry and each module with its canonical path, byte count
-and SHA-256 digest. The JSON routing notice reports those measurements in
-`config.modules`. Thus, the notice shows exactly which bytes of which files
-made the choice.
-
-A missing module, import cycle or 65th distinct imported module gives
-`config_import_failed`.
-Ravel embeds no Rhai module of its own. Imports name files, which can be
-copies of the shipped examples.
-
-The next example is `imports`, in `~/ravel-chapter-4/imports` with a `bin`
-subdirectory. It has a fourth file, `routes.rhai`, beside `config.rhai`.
-`routes.rhai` is the module that `config.rhai` imports. `bin/fake-agent` is
-the same as in `route-table`. The command is the same as in `fixed-route`,
-with the prompt `hello`.
-
-Complete example: call an imported function and use its exported constant.
-
-**`settings.json`**
-
-```json
-{"skills":{"schemaVersion":1,"sources":[]}}
-```
-
-**`config.rhai`**
-
-```rhai
-import "routes" as routes;
-export const SCHEMA_VERSION = 4;
-export const VERSION = "import-1";
-
-fn select(request, context) {
-    routes::choose(request, routes::EFFORT)
-}
-```
-
-**`routes.rhai`**
-
-```rhai
-export const EFFORT = "medium";
-
-fn choose(request, effort) {
-    #{ status: "selected", program: "fake-agent", args: [effort, request.prompt],
-       provider: "example", model: "fake", effort: effort, reason: "local module" }
-}
-```
-
-**`bin/fake-agent`**
-
-```sh
-#!/bin/sh
-ravel end-session -- "$1|$2"
-```
-
-**Command**
-
-```console
-$ mkdir -p home/.config/ravel tmp && chmod +x bin/*
-$ cp settings.json home/.config/ravel/settings.json
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind question --prompt "hello"
-```
-
-**Standard output, without a final newline**
-
-```text
-medium|hello
-```
-
-**Exit status**
-
-```text
-0
-```
+Ravel records the real path, byte count and SHA-256 digest of the
+entry and its modules. Check the JSON notice if you suspect that a
+different copy supplied a rule.
 
 ## Let a repository choose an arrangement
 
-You may want one repository to get more careful work than another. For
-example, a repository with a production service can ask for a higher effort.
-But you still want to decide which arrangements exist. A checkout choice does
-this. The repository names one arrangement in a file, and your configuration
-script accepts only the names that you offer.
+You can let a checkout choose how much to review without permission
+to supply a script. Offer two names in your own script. Read one
+name from a data file in the caller's directory. A name outside
+your list gives a refusal.
 
-The shipped `sample.rhai` reads `.ravel-choice` from `request.cwd`, the
-caller's working directory.
-That filename is a rule of the sample, not a Ravel configuration search rule.
+In `choice`, make `lib/` beside `bin/`. Save the two Lua files,
+the private settings and the fake below. The module holds the
+permitted routes. The fake returns its first argument. The second
+and third commands write `.ravel-choice`. Start without that file.
 
-The sample imports an adjacent copy of `static.rhai`.
-An absent choice file uses `default`.
-A file with exactly `careful` changes the selected effort to `high` and rebuilds
-the arguments. It leaves an unknown kind as a refusal.
+Complete example. Compare an absent choice, a known name and an unknown name.
 
-| Choice file | Sample behaviour |
-|---|---|
-| Absent | Use `default`. |
-| `default` | Use the route table of `static.rhai` unchanged. |
-| `careful` | Use the route table of `static.rhai` with effort `high`. |
-| Empty or more than one offered name | Refuse with `one_choice`. |
-| An unoffered name | Refuse with `choice_unoffered`. |
-| An unreadable file or a directory | Refuse with `choice_unreadable`. |
-
-The sample implements this behaviour with `ravel::read_text` and ordinary
-Rhai string operations. No special choice-file API is necessary.
-The next example uses a smaller choice rule so you can test every branch.
-
-The next example is `checkout-choice`, in `~/ravel-chapter-4/checkout-choice`
-with a `bin` subdirectory. It has the same three file paths as `fixed-route`.
-`settings.json` and `bin/fake-agent` have the same contents. `config.rhai` is different.
-The example directory stands for the caller's repository. Do not save a
-`.ravel-choice` file:
-
-- The first command block runs without `.ravel-choice`.
-- The second block first writes `careful` to `.ravel-choice` with `printf`.
-- The third block replaces that text with `other`.
-
-Run the three blocks in order, because each block uses the file that the
-block before it left.
-
-Complete example: accept `careful`, use a default when absent, and refuse any
-other text.
-
-**`settings.json`**
+**`home/.config/ravel/settings.json`**
 
 ```json
-{"skills":{"schemaVersion":1,"sources":[]}}
+{"skills":{"schemaVersion":2,"defaults":false}}
 ```
 
-**`config.rhai`**
+**`config.lua`**
 
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "choice-1";
+```lua
+local routes = require "lib.routes"
 
-fn select(request, context) {
-    let choice = "default";
-    try {
-        choice = ravel::read_text(".ravel-choice", 4096).text;
-        choice.trim();
-    } catch (error) {
-        if error.code != "source_missing" { throw error; }
+local function review(request)
+    local path = ravel.path_resolve(request.cwd, ".ravel-choice")
+    local ok, read = pcall(ravel.read_text, path, 4096)
+    if not ok then
+        if read.code == "source_missing" then
+            return routes.short
+        end
+        return ravel.refuse {
+            code = "choice_unreadable", message = read.message,
+            remedy = "Check the choice file.",
+        }
+    end
+    local name = read.text:match("^%s*(%S+)%s*$")
+    if name and routes[name] then
+        return routes[name]
+    end
+    return ravel.refuse {
+        code = "bad_choice", message = "Unknown review scope.",
+        remedy = "Write short or full in .ravel-choice.",
     }
-    if choice != "default" && choice != "careful" {
-        return #{ status: "refused", code: "choice_unoffered",
-                  message: "The choice is not offered.",
-                  remedy: "Write default or careful in .ravel-choice." };
-    }
-    let effort = if choice == "careful" { "high" } else { "low" };
-    #{ status: "selected", program: "fake-agent", args: [effort],
-       provider: "example", model: "fake", effort: effort, reason: "checkout choice" }
+end
+
+return { contract = 1, version = "choice", kinds = { review = review } }
+```
+
+**`lib/routes.lua`**
+
+```lua
+local base = { program = "fake-agent", provider = "local", model = "fake", effort = "low" }
+return {
+    short = { base, args = { "short", ravel.prompt } },
+    full = { base, args = { "full", ravel.prompt } },
 }
 ```
 
@@ -1140,21 +632,21 @@ fn select(request, context) {
 
 ```sh
 #!/bin/sh
+set -eu
 ravel end-session -- "$1"
 ```
 
 **Command**
 
 ```console
-$ mkdir -p home/.config/ravel tmp && chmod +x bin/*
-$ cp settings.json home/.config/ravel/settings.json
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind question --prompt "hello"
+$ mkdir -p tmp && chmod +x bin/fake-agent || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --prompt "Check the parser."
 ```
 
 **Standard output, without a final newline**
 
 ```text
-low
+short
 ```
 
 **Exit status**
@@ -1166,14 +658,14 @@ low
 **Command**
 
 ```console
-$ printf 'careful\n' > .ravel-choice
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind question --prompt "hello"
+$ echo full > .ravel-choice || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --prompt "Check the parser."
 ```
 
 **Standard output, without a final newline**
 
 ```text
-high
+full
 ```
 
 **Exit status**
@@ -1185,8 +677,8 @@ high
 **Command**
 
 ```console
-$ printf 'other\n' > .ravel-choice
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind question --prompt "hello"
+$ echo other > .ravel-choice || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --prompt "Check the parser."
 ```
 
 **Standard output**
@@ -1197,7 +689,7 @@ $ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-se
 **Standard error includes**
 
 ```text
-config_refused
+config code: bad_choice
 ```
 
 **Exit status**
@@ -1206,242 +698,96 @@ config_refused
 3
 ```
 
-What happened in the three commands? Without `.ravel-choice`, the read threw
-`source_missing`. The script caught it and kept `default`, so the effort was
-`low`. With `careful` in the file, the effort was `high`. With `other` in the
-file, the script refused, and the caller received no result.
+The field `review = review` gives the kind on the left the function
+on the right. That function calls `pcall` to try a read. The first
+return value tells you whether the call succeeded. The second holds
+the record from the read or an error.
 
-The script used this Rhai:
+Only `source_missing` selects
+the default. A file larger than 4,096 bytes stops evaluation with
+`source_too_large`. No `pcall` can catch that breach.
 
-- `try` runs a block whose ordinary error can reach `catch (error)`.
-- `throw error` passes an error onwards.
-- A measured read throws a map with `code` and `message`, and a `name` where
-  applicable. The script catches only the absent file here.
-- `trim()` removes spaces and line ends at the start and the end of the string.
-  It changes the string in place.
+The Lua pattern in `match` accepts one word with optional whitespace
+on either side. The expression `routes[name]` looks for the key
+whose value is in `name`. An unknown key gives `nil`. The text from
+the file never supplies a command.
 
-A successful read returns `text` and `source`.
-`source` holds the canonical `name`, the byte count and `sha256`.
-The JSON routing notice records the read in `reads`, with the evaluation
-phase: `load` for the top level, `context` for `load_context` or `selection`
-for `select`.
-
-The context budget is your limit on the bytes of selection context, and
-[“Set bounds and environment grants in the settings”](#set-bounds-and-environment-grants-in-the-settings)
-explains it. The default read bound is the smaller of 65,536 bytes and the
-context budget. The optional second argument changes it, up to the context
-budget. The example gives 4096 bytes. A choice is one short word, so a small
-bound is enough.
-
-| Read failure | Can the script catch it? |
+| Operation | What it gives you |
 |---|---|
-| `source_missing`, `source_not_regular`, `source_unreadable`, `source_not_utf8` | Yes. |
-| `source_invalid_json` from `read_json` | Yes. |
-| `source_too_large`, `too_many_sources` | No. They end evaluation. |
-| A malformed host request | No. It ends evaluation as `host_request_invalid`. |
+| `ravel.path_resolve(request.cwd, ".ravel-choice")` | An absolute path. An absolute second argument replaces the base. |
+| `ravel.path_parent(request.cwd)` | The parent path. Both path helpers work on text without a file read. |
+| `ravel.read_text(path, 4096)` | The text and a `source` record with the real path, byte count and digest |
+| `ravel.read_json(path)` | The parsed `value` and a `source` record. Invalid JSON gives `source_invalid_json`. |
+
+A relative read starts at `request.cwd`. A relative module name
+starts beside the entry. Thus, a caller in a subdirectory can get
+a different choice file with the same module.
 
 ## Supply selection context
 
-You may want facts about the task to change the choice. For example, a large
-change can go to a higher effort, or a task with a security label can go to a
-particular model. Selection context carries such facts to `select`.
+Suppose the caller knows which file changed. Your script knows how
+to read the latest test report. You want the review to cover both.
+Put the caller's facts in a JSON document and give its path with
+`--context`. A **context loader** can combine those facts with
+a report before the route function runs.
 
-The book uses the word “context” for three different things. This section is
-about the second:
+In `facts`, use the same three paths as in `fixed-route`. Add
+`task.json` for the caller and `tests.json` for the report, both
+beside `config.lua`. The script reads the report only if the caller
+supplies a document. The fake returns the scope of the review.
 
-| Name | What it is | Who uses it |
-|---|---|---|
-| Session-result context | The path in `RAVEL_EXIT_FILE`, through which `end-session` sends the result | The managed process. The configuration script never receives it. |
-| Selection context | A JSON document of data for the choice | `select`, as its second argument |
-| The caller's working directory | The directory of the request, in `request.cwd` | The script, for measured reads and relative program paths |
+Complete example. Use both files, then omit the caller document.
 
-Selection context is data for the decision, not authority to execute a command.
-The caller can supply a JSON context document with `--context PATH`.
-Without a loader, `select` receives that document with its measured source,
-or `()` when no document exists.
-
-Why write a loader? You may want facts that the caller does not send, such as
-a file in the caller's repository. A `load_context(request)` function can
-assemble a different document. Ravel calls it before `select`.
-
-The loader can read the caller's input at `request.context` and read local sources.
-Ravel checks its return value before it calls `select`.
-A loader that returns `()` gives `context_invalid`.
-A loader can also return a refusal, in which case `select` never runs.
-
-| Document field | Purpose |
-|---|---|
-| `schemaVersion` | Required integer `1`. |
-| `summary` | Optional text for the configuration script. |
-| `facts` | Optional map of JSON values. |
-| `assessments` | Optional map of judgements, each with `by` and `value`. |
-| `sources` | Optional attributed source records, each with `name` and a digest or version. |
-| `acceptanceCriteria` | Optional array of strings that state the caller's criteria. |
-
-Ravel adds `measured` to the delivered document.
-The caller and loader do not supply that field themselves.
-It lists the caller's context file first, then the reads made by the loader.
-A read in `select` appears in the routing notice but changes no delivered context.
-
-Attributed `sources` describe claims. `measured` records the bytes Ravel read.
-Neither measurement establishes that a claim is true.
-
-The next example is `selection-context`, in
-`~/ravel-chapter-4/selection-context` with a `bin` subdirectory. It has a fourth
-file, `task.json`, beside `config.rhai`. `task.json` holds the task data that
-the loader reads from the caller's working directory. This `bin/fake-agent`
-sends its first three arguments, joined by `|`. The command uses the kind
-`review`.
-
-Complete example: read task data, build selection context, and use it in the
-selection.
-
-**`settings.json`**
+**`home/.config/ravel/settings.json`**
 
 ```json
-{"skills":{"schemaVersion":1,"sources":[]}}
-```
-
-**`config.rhai`**
-
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "context-1";
-
-fn load_context(request) {
-    let task = ravel::read_json("task.json");
-    #{ schemaVersion: 1, summary: task.value.title,
-       facts: #{ effort: task.value.effort } }
-}
-
-fn select(request, context) {
-    #{ status: "selected", program: "fake-agent",
-       args: [context.summary, context.facts.effort,
-              context.measured.len().to_string()],
-       provider: "example", model: "fake", effort: context.facts.effort,
-       reason: "task facts" }
-}
+{"skills":{"schemaVersion":2,"defaults":false}}
 ```
 
 **`task.json`**
 
 ```json
-{"title":"Review the change","effort":"high"}
+{"schemaVersion":1,"summary":"src/parse.rs"}
 ```
 
-**`bin/fake-agent`**
-
-```sh
-#!/bin/sh
-ravel end-session -- "$1|$2|$3"
-```
-
-**Command**
-
-```console
-$ mkdir -p home/.config/ravel tmp && chmod +x bin/*
-$ cp settings.json home/.config/ravel/settings.json
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind review --prompt "hello"
-```
-
-**Standard output, without a final newline**
-
-```text
-Review the change|high|1
-```
-
-**Exit status**
-
-```text
-0
-```
-
-Follow the data from the file to the result:
-
-| Order | Who acts | What happens in this example |
-|---|---|---|
-| 1 | `load_context` | Reads `task.json` with `ravel::read_json` and builds a document with a `summary` and one fact |
-| 2 | The Ravel CLI | Checks the document and adds `measured`, with one record for `task.json` |
-| 3 | `select` | Puts the summary, the effort and the count of measured records in `args` |
-| 4 | `fake-agent` | Sends `Review the change|high|1` with `end-session` |
-
-`read_json` returns `value` and `source`.
-The loader chooses which values enter the document.
-`.len()` counts the measured records, and `.to_string()` makes a string for
-`args`. Ravel refuses an integer in that array, because each argument of a
-program is a string.
-
-The context budget applies to the caller's file and to the delivered JSON,
-with `measured`. The default is 262,144 bytes.
-At most 256 measured sources can contribute to one evaluation.
-A file counts when its bytes arrive, even if the bytes are not valid JSON or UTF-8.
-An absent file does not consume a source.
-
-## Check JSON with the data helpers
-
-Your configuration script reads JSON from files, and later from models. You
-may want to be sure that this JSON has the shape that you expect before the
-script acts on it. A model can give an answer with a wrong field or a value
-that you did not offer. The data helpers let the script parse, check and
-write JSON strictly.
-
-Ravel supplies strict JSON operations in the `ravel` namespace.
-They run inside the Rhai worker and send no request to the Ravel CLI.
-Use them for data that crosses between the script and another program.
-The Rhai built-in `parse_json` accepts syntax that strict JSON rejects.
-Its `to_json` can produce string escapes that are not JSON.
-
-| Helper | Use |
-|---|---|
-| `ravel::json_parse(text)` | Parse strict JSON into a Rhai value. |
-| `ravel::json_encode(value)` | Encode JSON with sorted object keys and no whitespace. |
-| `ravel::json_check(value, schema)` | Check a JSON Schema subset and return the value unchanged. |
-| `ravel::uuid_v4()` | Generate a random version-4 UUID string. |
-| `ravel::path_resolve(base, path)` | Join a path to an absolute base and normalise `.` and `..`. |
-| `ravel::path_parent(path)` | Return the parent of an absolute path. |
-
-The path helpers read no file and resolve no symlink.
-An absolute second path replaces the base in `path_resolve`.
-A relative base or relative `path_parent` input throws `path_not_absolute`.
-Use a measured read when you also need to establish what a file contains.
-
-Values at the boundary are JSON values: null, booleans, numbers, strings,
-arrays and maps. Rhai's `()` represents null.
-Characters, function pointers, ranges and other non-JSON types do not cross.
-Ravel also refuses non-finite numbers. Arrays and maps nest at most 100 levels.
-A JSON integer outside the signed 64-bit range becomes a float.
-
-The next example is `data-helpers`, in `~/ravel-chapter-4/data-helpers` with a
-`bin` subdirectory. It has the same three file paths as `fixed-route`.
-`settings.json` and `bin/fake-agent` have the same contents. `config.rhai` is different.
-The command is the same as in `fixed-route`, with the prompt `hello`.
-
-Complete example: check data, handle a failed check, and encode the result.
-
-**`settings.json`**
+**`tests.json`**
 
 ```json
-{"skills":{"schemaVersion":1,"sources":[]}}
+{"failed":2}
 ```
 
-**`config.rhai`**
+**`config.lua`**
 
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "data-1";
+```lua
+local function collect(request)
+    if not request.context then
+        return ravel.refuse {
+            code = "need_task", message = "No task document.",
+            remedy = "Pass --context task.json.",
+        }
+    end
+    local report = ravel.read_json("tests.json")
+    return {
+        schemaVersion = 1,
+        summary = request.context.summary,
+        facts = report.value,
+    }
+end
 
-fn select(request, context) {
-    let schema = #{ type: "object",
-                    properties: #{ effort: #{ type: "string", enum: ["low", "high"] } },
-                    required: ["effort"], additionalProperties: false };
-    let good = ravel::json_check(ravel::json_parse("{\"effort\":\"high\"}"), schema);
-    let failure = "none";
-    try { ravel::json_check(#{ effort: "other" }, schema); }
-    catch (error) { failure = error.code; }
-    let values = [];
-    for value in [good.effort, failure] { values.push(value); }
-    #{ status: "selected", program: "fake-agent", args: [ravel::json_encode(values)],
-       provider: "example", model: "fake", effort: good.effort, reason: "checked data" }
+local function review(request, context)
+    local scope = context.summary or "all files"
+    if context.facts.failed > 0 then
+        scope = scope .. " and failed tests"
+    end
+    return {
+        program = "fake-agent", args = { scope, ravel.prompt },
+        provider = "local", model = "fake", effort = "low",
+    }
+end
+
+return {
+    contract = 1, version = "facts",
+    load_context = collect, kinds = { review = review },
 }
 ```
 
@@ -1449,21 +795,21 @@ fn select(request, context) {
 
 ```sh
 #!/bin/sh
+set -eu
 ravel end-session -- "$1"
 ```
 
 **Command**
 
 ```console
-$ mkdir -p home/.config/ravel tmp && chmod +x bin/*
-$ cp settings.json home/.config/ravel/settings.json
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind question --prompt "hello"
+$ mkdir -p tmp && chmod +x bin/fake-agent || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --context task.json --prompt "Check the change."
 ```
 
 **Standard output, without a final newline**
 
 ```text
-["high","json_mismatch"]
+src/parse.rs and failed tests
 ```
 
 **Exit status**
@@ -1472,155 +818,122 @@ $ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-se
 0
 ```
 
-What did the script do? It parsed `{"effort":"high"}` and checked it against
-the schema, which passed. Then it checked `#{ effort: "other" }`, which failed
-with the code `json_mismatch`. The script caught that code and sent both values
-to the fake agent as one JSON array.
+**Command**
 
-`for value in array` visits each element.
-`push` adds an element to the array.
-The schema requires a string whose value is `low` or `high`.
-It also rejects properties other than `effort`.
-A schema checks shape and permitted values. The script still decides their meaning.
-
-The supported schema keywords are `type`, `properties`, `required`,
-`additionalProperties`, `items`, `enum`, `title` and `description`.
-The last two are descriptive only.
-`additionalProperties` is a boolean, and `enum` holds scalar JSON values.
-Unknown keywords and schema depth beyond 32 levels throw `schema_invalid`.
-A mismatch throws `json_mismatch`. Its message names the location and can include
-property names, but omits property values.
-
-`json_parse` throws `json_invalid` for invalid JSON or excessive depth.
-`json_encode` and `json_check` throw `json_unencodable` for a non-JSON value.
-Ravel disables `eval`, so a model's answer cannot become code through that function.
-Keep model answers as data that the script checks and interprets.
-
-## Set bounds and environment grants in the settings
-
-You may want to give a slow configuration script more time, or let the script
-read an environment variable of the caller. You may also want to name the
-harnesses that the script can run. Your settings do each of these things. They
-are the second part of your configuration, in a JSON file next to the default
-script.
-
-Ravel reads the settings from `$HOME/.config/ravel/settings.json`. It reads
-this file also when `--config` selects another script. Thus, a script that you
-copy to another place does not carry its own settings.
-An absent file sets nothing. Each key is optional, and Ravel refuses unknown keys.
-
-| Key | Meaning and range |
-|---|---|
-| `timeoutMs` | Whole evaluation deadline, 1,000–600,000 ms. Default: 30,000. |
-| `contextBytes` | Context budget, 1–8,388,608 bytes. Default: 262,144. |
-| `configEnv` | Additional caller environment names that `ravel::env` can read. |
-| `harnesses` | Named programs available to `ravel::run_harness`. |
-| `budgets` | An object whose optional `harnessRuns` is an integer from 0 to 16. Default: 0. |
-| `skills` | Local skill sources and mandatory guidance. An empty `sources` array disables delivery. See [skill settings](06-reference.md#settingsjson). |
-
-The caller can also change two bounds for one session.
-`--timeout-ms` and `--context-bytes` replace the settings of those bounds.
-Ravel checks the settings first, so a flag cannot override an invalid file.
-`--config-env NAME` adds a grant to those in `configEnv`.
-Duplicate grants count once.
-
-`request.limits` holds `selectionMs`, `contextBytes`, `sourceBytes`, `sources`,
-`messageBytes`, `diagnosticsBytes` and `harnessRuns`.
-These values describe the effective bounds. A change to the map cannot raise them.
-`ravel::remaining()` reports what remains of the evaluation: time in `ms`,
-`harnessRuns` and `sources`.
-
-The whole deadline covers module loads, the context loader, selection and all
-host calls. It does not bound the final managed process.
-At expiry, Ravel reports `selection_timeout`, exit status 124.
-Cancellation or failed harness cleanup can take precedence.
-Cleanup takes additional time.
-Other fixed bounds include 1 MiB worker messages and 262,144 bytes of
-diagnostics from the script.
-
-| Bound reached | Effect |
-|---|---|
-| Whole deadline | End evaluation and start no managed process. |
-| Source, context, message or diagnostics bound | End evaluation and start no managed process. |
-| Engine operation, depth or data bound | End evaluation with `script_limit`. |
-| Worker heap bound of 1 GiB | End evaluation with `memory_limit`. |
-| Harness-run budget | End evaluation with `harness_budget_exhausted`. |
-| One harness run's deadline or output bound | Return a status to the script if the whole evaluation can continue. |
-
-The script cannot catch an evaluation bound with `try`.
-This rule also applies inside a closure passed to an array or map helper.
-A deadline or output bound of one harness run is different: it returns data,
-as the next section explains.
-
-Why would a configuration script read an environment variable? The caller can
-set a variable, for example a name for the effort that it wants, and the
-script can use it in the choice.
-
-But the
-[Rhai worker](02-actors-and-words.md#evaluation-and-supervision) has
-an empty environment. Thus, the script asks the Ravel CLI: `ravel::env` is a
-host capability that returns the caller's value of one variable.
-It permits `HOME`, `PATH`, `TMPDIR`, `LANG`, `LC_*` and explicit grants.
-An unset permitted name returns `()`.
-An ungranted name throws `env_not_granted`, even if it is unset.
-A value outside UTF-8 throws `env_not_utf8`.
-
-The next example is `settings-grants`, in `~/ravel-chapter-4/settings-grants`
-with a `bin` subdirectory. It has the same three file paths as `fixed-route`.
-All three files have different contents. This `bin/fake-agent` sends its first three
-arguments, joined by `|`. The command block has three lines:
-
-- The first line prepares the directories and executable files.
-- The second line copies `settings.json` into `home/.config/ravel/`. Ravel
-  reads the settings only from that path in the private home.
-- The third line sets `BOOK_EFFORT` and `BOOK_HIDDEN` after `env -i`, and
-  adds `--timeout-ms 10000`.
-
-Complete example: grant one variable and observe a CLI bound replacement.
-The command installs settings only in the example's private home.
-
-**`settings.json`**
-
-```json
-{"timeoutMs":5000,"contextBytes":4096,"configEnv":["BOOK_EFFORT"],"skills":{"schemaVersion":1,"sources":[]}}
+```console
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --prompt "Check the change."
 ```
 
-**`config.rhai`**
+**Standard output**
 
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "settings-1";
+```text
+```
 
-fn select(request, context) {
-    let effort = ravel::env("BOOK_EFFORT");
-    let hidden = "none";
-    try { ravel::env("BOOK_HIDDEN"); }
-    catch (error) { hidden = error.code; }
-    #{ status: "selected", program: "fake-agent",
-       args: [effort, request.limits.selectionMs.to_string(), hidden],
-       provider: "example", model: "fake", effort: effort, reason: "settings" }
+**Standard error includes**
+
+```text
+config code: need_task
+```
+
+**Exit status**
+
+```text
+3
+```
+
+The two arguments to `review` give you different views of the task.
+
+| Value | In this test |
+|---|---|
+| `request.context` | The original task document. It has no test report. |
+| `context` | The document from `collect`. It has the summary and the report in `facts`. |
+| `context.measured` | Ravel's record of the reads. The caller's document comes first, then the report. |
+
+The loader gets its own copy of the request. Return the facts you
+need instead of a change to that copy. Without a loader, the function
+gets the caller's document with measurements, or `nil` if there is
+no document. With a loader, a return of `nil` gives `context_invalid`.
+A refusal from the loader stops evaluation before `review`.
+
+Each document needs `schemaVersion = 1`. You can add a string
+`summary`, a list of strings `acceptanceCriteria`, an object `facts`,
+`assessments` and `sources`. Each assessment names its author in
+`by` and carries data in `value`. Each source needs a `name` and
+at least a `version` or a `sha256` digest. You can also give its
+byte count in `bytes`.
+
+Only Ravel supplies `measured`. The JSON notice also lists reads
+at load time and in the route function. The measurements tell you
+which bytes the script read. They cannot establish that the caller
+or report is trustworthy.
+
+## Check JSON with the data helpers
+
+What if `tests.json` gives the string `"two"`? The comparison with
+zero needs a number. Check the shape of the report before you use it.
+A **schema** describes the values that you accept.
+
+In `report`, use the usual three paths. This time the caller gives
+the report as text in `--param`. The script checks the text and
+sends the checked data to the fake. No report file is necessary.
+
+Complete example. Accept an integer and refuse a string.
+
+**`home/.config/ravel/settings.json`**
+
+```json
+{"skills":{"schemaVersion":2,"defaults":false}}
+```
+
+**`config.lua`**
+
+```lua
+local schema = {
+    type = "object",
+    properties = { failed = { type = "integer" } },
+    required = { "failed" },
+    additionalProperties = false,
 }
+
+local function review(request)
+    local ok, report = pcall(function()
+        local value = ravel.json_parse(request.params.report or "")
+        return ravel.json_check(value, schema)
+    end)
+    if not ok then
+        return ravel.refuse {
+            code = "bad_report", message = report.message,
+            remedy = "Give failed as an integer in the report.",
+        }
+    end
+    return {
+        program = "fake-agent", args = { ravel.json_encode(report) },
+        provider = "local", model = "fake", effort = "low",
+    }
+end
+
+return { contract = 1, version = "report", kinds = { review = review } }
 ```
 
 **`bin/fake-agent`**
 
 ```sh
 #!/bin/sh
-ravel end-session -- "$1|$2|$3"
+set -eu
+ravel end-session -- "$1"
 ```
 
 **Command**
 
 ```console
-$ mkdir -p home tmp && chmod +x bin/*
-$ mkdir -p home/.config/ravel && cp settings.json home/.config/ravel/settings.json
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" BOOK_EFFORT=high BOOK_HIDDEN=unused PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind question --timeout-ms 10000 --prompt "hello"
+$ mkdir -p tmp && chmod +x bin/fake-agent || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --param 'report={ "failed": 2 }' --prompt "Check."
 ```
 
 **Standard output, without a final newline**
 
 ```text
-high|10000|env_not_granted
+{"failed":2}
 ```
 
 **Exit status**
@@ -1629,163 +942,548 @@ high|10000|env_not_granted
 0
 ```
 
-What happened in this example? The settings granted `BOOK_EFFORT`, so
-`ravel::env` returned `high`. The caller also set `BOOK_HIDDEN`, but the
-settings did not grant it. Thus, `ravel::env` threw `env_not_granted`, and the
-script caught the code. The caller's `--timeout-ms 10000` replaced the
-`timeoutMs` of 5000 in the settings, so `request.limits.selectionMs` was
-`10000`.
+**Command**
 
-Environment grants control this helper, not the environment of a
-managed process or harness run. Those programs receive the caller's environment,
-with the control variables of an enclosing session or driver removed or replaced.
-Ravel refuses grants for its reserved variables and dynamic-loader variables.
-The [reference](06-reference.md) lists the reserved classes.
+```console
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --param 'report={"failed":"two"}' --prompt "Check."
+```
 
-A measured read can reach files that the user can read.
-These grants therefore do not create a filesystem sandbox for the script.
-You control the configuration script and choose which data it reads.
+**Standard output**
+
+```text
+```
+
+**Standard error includes**
+
+```text
+config code: bad_report
+```
+
+**Exit status**
+
+```text
+3
+```
+
+The function inside `pcall` groups two checks. The first failure
+stops that function. The script then returns its own refusal.
+On success, this route deliberately sends only the report to the fake.
+
+| Helper | What you get |
+|---|---|
+| `ravel.json_parse` | Data from strict JSON, or `json_invalid` for a syntax error |
+| `ravel.json_check` | The same data if it matches. A wrong type gives `json_mismatch`. An unsupported schema keyword gives `schema_invalid`. |
+| `ravel.json_encode` | Compact JSON with object keys in code point order. A value without a JSON form gives `json_unencodable`. |
+
+The check accepts a negative integer too. Check its range separately
+if a negative count would change your decision.
+
+For JSON data, use string keys for an object or consecutive integer
+keys from 1 for an array. A mixture, a gap, a cycle or more than
+100 levels fails conversion. Use `ravel.null` for JSON `null`.
+A Lua `nil` removes the key. Where the type of an empty table is
+unclear, use `ravel.array()` or `ravel.object()`.
+
+## Set bounds and environment grants in the settings
+
+Suppose you run reviews on a test server. You want the script to
+read `REVIEW_SCOPE` from the caller. The worker itself starts with
+an empty environment. A **grant** lets it ask the Ravel CLI for
+one name. The grant makes no change to the environment of the
+program that Ravel launches.
+
+In `grant`, save the same three paths. The settings permit a read of
+`REVIEW_SCOPE`. Compare a value, an absent value and a name without
+a grant. The fake sends the first argument back.
+
+Complete example. Distinguish an unset variable from a refused read.
+
+**`home/.config/ravel/settings.json`**
+
+```json
+{"configEnv":["REVIEW_SCOPE"],"timeoutMs":30000,"contextBytes":262144,"skills":{"schemaVersion":2,"defaults":false}}
+```
+
+**`config.lua`**
+
+```lua
+local function review(request)
+    print("Limit: " .. request.limits.contextBytes)
+    local ok, value = pcall(ravel.env, request.params.name or "REVIEW_SCOPE")
+    if not ok then
+        return ravel.refuse {
+            code = value.code, message = value.message,
+            remedy = "Use REVIEW_SCOPE.",
+        }
+    end
+    return {
+        program = "fake-agent", args = { value or "short" },
+        provider = "local", model = "fake", effort = "low",
+    }
+end
+
+return { contract = 1, version = "grant", kinds = { review = review } }
+```
+
+**`bin/fake-agent`**
+
+```sh
+#!/bin/sh
+set -eu
+ravel end-session -- "$1"
+```
+
+**Command**
+
+```console
+$ mkdir -p tmp && chmod +x bin/fake-agent || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" REVIEW_SCOPE=full ravel start-session --context-bytes 8192 --config config.lua --kind review --prompt "Check."
+```
+
+**Standard output, without a final newline**
+
+```text
+full
+```
+
+**Standard error includes**
+
+```text
+config stdout: Limit: 8192
+```
+
+**Exit status**
+
+```text
+0
+```
+
+**Command**
+
+```console
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --prompt "Check."
+```
+
+**Standard output, without a final newline**
+
+```text
+short
+```
+
+**Exit status**
+
+```text
+0
+```
+
+**Command**
+
+```console
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --param name=OTHER --prompt "Check."
+```
+
+**Standard output**
+
+```text
+```
+
+**Standard error includes**
+
+```text
+config code: env_not_granted
+```
+
+**Exit status**
+
+```text
+3
+```
+
+The first command replaces the setting of 262,144 bytes with 8,192.
+The script prints the effective limit. Ravel sends that diagnostic
+to standard error. Only `full` reaches standard output.
+
+A permitted name with no value gives `nil`. The expression
+`value or "short"` then selects the default. With no grant, the
+read raises `env_not_granted` even if the name is unset. Never use
+this test to send a secret as a result.
+
+| Names | Rule |
+|---|---|
+| `HOME`, `PATH`, `TMPDIR`, `LANG` and `LC_*` | Readable without a grant |
+| `LD_*`, `DYLD_*`, `RAVEL_*` and `HARNESS_DISPATCH_*` | Reserved. A grant gives `excluded_grant`, status 2. |
+| Other names | List nonempty UTF-8 names without `=` in `configEnv`. Each `--config-env NAME` adds a grant. |
+
+A missing settings file selects defaults. Ravel rejects unknown
+keys and duplicate keys, even inside objects. A flag can replace
+a valid limit. It cannot repair an invalid setting.
+
+| Limit for one evaluation | Default and control |
+|---|---|
+| Whole deadline | `timeoutMs` or `--timeout-ms`, 30,000 ms. Range 1,000–600,000. It covers worker startup, modules, the loader, route choice and host calls. |
+| Caller document and delivered selection context | Each fits `contextBytes` or `--context-bytes`, 262,144 bytes. Range 1–8,388,608. Allow space for measurements. |
+| One measured read | The smaller of 65,536 bytes and the context limit. An explicit positive byte limit can reach the context limit. |
+| Sources | 256 measured sources, with the caller document. Reads that yield bytes count even if conversion fails. The document can also list up to 256 sources. |
+| Worker messages and diagnostics | 1 MiB per worker message. The two diagnostic streams together have 262,144 bytes. |
+| Harness runs | `budgets.harnessRuns`, 0 by default. The owner can permit up to 16. |
+| Lua work | 100 million instructions and a 1 GiB worker heap. A chain of route functions has at most 16 levels. |
+
+Read `request.limits` for the effective bounds. Use `ravel.remaining()`
+for the time in `ms`, the `harnessRuns` and the `sources` left.
+The whole deadline gives `selection_timeout` and status 124.
+It does not limit the final managed process. A malformed host call
+gives `host_request_invalid`. Neither this error nor a breach of an
+evaluation bound gives the script a chance to recover with `pcall`.
 
 ## Run a harness during evaluation
 
-You may want an LLM to choose the best harness, model, effort and prompt
-additions for a kind and a prompt. You can do this with a harness run in your
-configuration script. A harness run is one run of a program from your
-`harnesses` settings, during evaluation. The script starts it with the host
-capability `ravel::run_harness`. Then the script reads the output of the run
-as data and makes its own choice.
+Suppose that the request says which files changed but gives no
+review scope. You want a model to choose a short or full review.
+You still want to control which program runs. Give the model two
+names and a description of each choice. Keep the programs and
+arguments in your own table.
 
-How does the answer get back to the script? Follow one harness run:
+This choice needs a **harness run**, a separate execution of a
+program in your settings. The Ravel CLI starts it for the worker
+before the final launch. A **deciding model** chooses one entry
+from your menu. Only the program for the review gets the review's
+result path.
 
-| Order | Who acts | What happens |
-|---|---|---|
-| 1 | The configuration script | Calls `ravel::run_harness` with the name of a settings entry, the arguments and the text for standard input |
-| 2 | The Rhai worker | Sends the request to the Ravel CLI and waits |
-| 3 | The Ravel CLI | Finds the entry's program, checks the run budget and starts the program in a new POSIX session with its own result channel |
-| 4 | The harness run | Reads its standard input, writes its answer on standard output and exits |
-| 5 | The Ravel CLI | Stops the processes that remain in the group of the run, completes cleanup and sends a map back to the worker |
-| 6 | The configuration script | Reads `status`, `exitCode` and `stdout` from the map, then continues |
-
-The harness run returns its answer to the script before Ravel starts the final
-managed process.
-
-![The Rhai worker requests a claude harness run from the Ravel CLI and waits. The CLI checks the budget and starts the run with its own result channel. The run reads standard input, writes its answer and exits. After cleanup the CLI returns a map to the worker. The configuration script selects, the CLI reaps the worker, writes the routing notice and starts the managed process.](figures/evaluation-harness.svg)
+![The configuration worker requests a harness run from the Ravel CLI and waits. The CLI checks the budget and starts the run with its own result channel. The run reads standard input, writes its answer and exits. After cleanup the CLI returns a record to the worker. The configuration script selects, the CLI reaps the worker, writes the routing notice and starts the managed process.](figures/evaluation-harness.svg)
 
 *Figure: The evaluation harness run and the managed process are two separate programs that Ravel starts.*
 
 [Open the evaluation harness sequence at full size](figures/evaluation-harness.svg).
 
-A [result channel](02-actors-and-words.md#the-managed-process-and-its-result)
-is a private temporary directory with a path for one result file. The path
-goes to the program in `RAVEL_EXIT_FILE`. A harness run gets a result channel
-of its own. Thus, a run that uses `end-session` sends its value to the script,
-not to the session.
+### Test a menu with a fake adviser
 
-The answer goes back to the script, not to the caller. The caller sees the
-script's selection in the routing notice and receives the final session's
-result after cleanup. The JSON routing notice also records each harness run,
-but not its prompt or its answer.
+In `menu`, save the usual three files and `bin/adviser`. The settings
+name that fake and permit one run. The adapter builds arguments for
+the Claude Code interface, but the program is a local shell script.
+The names of both models in this test are fictitious.
 
-Fragment: the `harnessRuns` member of the JSON routing notice, from a real run
-of the next section's Claude Code example with `--json`. This block omits the
-other members of the document. The value of `elapsedMs` changes in each run.
+The adviser checks the arguments and saves the question in `question.txt`.
+It gives a fixed answer. The second command creates `invalid-answer`
+to request a name outside the menu. The third replaces the private
+settings without a run budget. The final fake returns its first
+argument as the session result.
+
+Complete example. Check the choice and the fallback with the same caller prompt.
+
+**`home/.config/ravel/settings.json`**
 
 ```json
-{"harnessRuns":[{"elapsedMs":314,"exitCode":0,"harness":"claude","sentResult":false,"signal":null,"status":"exited"}]}
+{"harnesses":{"advisor":{"program":"./bin/adviser","adapter":"claude-code"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":2,"defaults":false}}
 ```
 
-The record names the settings entry `claude`. The run exited with status 0
-after 314 milliseconds, and no signal stopped it. `sentResult: false` says that
-the run did not use `end-session`. It wrote its answer on standard output.
+**`config.lua`**
 
-A harness entry fixes the program that a host call can run.
-Its name has 1–64 lowercase letters, digits or dashes. Its first character is a letter
-or digit. The entry has a required `program` and optional `capabilities` labels.
-Ravel gives those labels no meaning.
+```lua
+local base = { program = "fake-agent", provider = "local", model = "fake", effort = "low" }
 
-Fragment: settings for a harness run. This block omits the configuration
-script and the program.
-
-```json
-{
-  "harnesses": {
-    "classifier": {"program":"my-classifier","capabilities":["classify"]}
-  },
-  "budgets": {"harnessRuns":1}
+return {
+    contract = 1,
+    version = "menu",
+    kinds = {
+        review = ravel.decide {
+            ask = { harness = "advisor", provider = "local", model = "judge" },
+            question = "How much review does this change need?",
+            sees = { "kind" },
+            choose = {
+                short = {
+                    when = "Only a comment changed.",
+                    route = { base, args = { "short", ravel.prompt } },
+                },
+                full = {
+                    when = "The change affects behaviour.",
+                    route = { base, args = { "full", ravel.prompt } },
+                },
+            },
+            fallback = "full",
+            timeoutMs = 5000,
+        },
+    },
 }
 ```
 
-`ravel::harnesses()` reports the entries in name order and runs no program.
-Each map has `name`, `program`, `available`, `resolved`, `reason` and
-`capabilities`. An available program has a resolved path and `reason: ()`.
-An unavailable one has `resolved: ()` and a reason of `not_found` or
-`not_executable`. Discovery reports availability, not a recommendation or live model list.
+**`bin/adviser`**
 
-`ravel::run_harness` accepts this request:
+```sh
+#!/bin/sh
+set -eu
+test "$#" = 3
+test "$1" = -p
+test "$2" = --model
+test "$3" = judge
+cat > question.txt
+grep -Fq 'Only a comment changed.' question.txt
+grep -Fq 'Check the new comment.' question.txt
+if test -f invalid-answer; then
+    printf '%s\n' '{"choice":"other","reason":"No match."}'
+else
+    printf '%s\n' '{"choice":"short","reason":"Only a comment changed."}'
+fi
+```
 
-| Field | Meaning |
+**`bin/fake-agent`**
+
+```sh
+#!/bin/sh
+set -eu
+ravel end-session -- "$1"
+```
+
+**Command**
+
+```console
+$ mkdir -p tmp && chmod +x bin/adviser bin/fake-agent || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --json --config config.lua --kind review --prompt "Check the new comment."
+```
+
+**Standard output, without a final newline**
+
+```text
+short
+```
+
+**Standard error includes**
+
+```text
+"decision":{"choice":"short","kind":"review","outcome":"chosen"
+```
+
+**Exit status**
+
+```text
+0
+```
+
+**Command**
+
+```console
+$ touch invalid-answer || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --json --config config.lua --kind review --prompt "Check the new comment."
+```
+
+**Standard output, without a final newline**
+
+```text
+full
+```
+
+**Standard error includes**
+
+```text
+"decision":{"choice":"full","kind":"review","outcome":"invalid_answer"
+```
+
+**Exit status**
+
+```text
+0
+```
+
+**Command**
+
+```console
+$ printf '%s\n' '{"harnesses":{"advisor":{"program":"./bin/adviser","adapter":"claude-code"}},"skills":{"schemaVersion":2,"defaults":false}}' > home/.config/ravel/settings.json || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --json --config config.lua --kind review --prompt "Check the new comment."
+```
+
+**Standard output, without a final newline**
+
+```text
+full
+```
+
+**Standard error includes**
+
+```text
+"decision":{"choice":"full","kind":"review","outcome":"no_budget"
+```
+
+**Exit status**
+
+```text
+0
+```
+
+The option `--json` puts a JSON notice on standard error. Compare
+the `decision` fields above. The result `full` alone cannot tell
+you whether the adviser chose it or the script used its fallback.
+
+Read `question.txt` in `menu`. The model gets your question, the
+names and descriptions, the requested fields and the answer format.
+The original prompt comes last. The menu text omits the commands.
+Even if you omit `sees`, the model still gets the caller's task.
+
+| Field | How to use it |
 |---|---|
-| `harness` | Required name of a settings entry. |
-| `args` | Required array of argument strings, without NUL. |
-| `stdin` | Optional text for standard input. Without it, input is at end of file. |
-| `timeoutMs` | Optional positive integer in milliseconds, capped by the time left for evaluation. |
+| `ask` | Name a harness route with an adapter in the settings. This route asks the question. |
+| `choose` | Give 1–16 entries, each with a `when` description and a `route` table. Start each name with a lowercase ASCII letter. Use up to 64 lowercase ASCII letters, digits, underscores or dashes. |
+| `sees` | Include only the extra data you need from `kind`, `cwd`, `params`, `taskId` and `context`. |
+| `fallback` | Name a menu entry for a failed choice. Omit this field to refuse with `decision_failed`, status 3. |
+| `timeoutMs` | Set a maximum duration of 1,000 ms or more. Ravel reserves time for cleanup and the answer check. |
 
-The call is synchronous: the script waits until the run ends. Only one host
-call runs at a time.
+The first answer has the two required fields, `choice` and `reason`.
+The choice names `short`. For the second answer, `other` gives
+`invalid_answer`. Ravel uses `full` because the script names that
+fallback. The model's own explanation stays out of the notice.
 
-The run starts in `request.cwd`, without a terminal, in a new POSIX session.
-A POSIX session is the operating system's group of process groups, which
-`setsid` makes. It is not a Ravel session.
-It receives the environment of a managed process.
-Ravel does not restrict its filesystem access, as [chapter 2](02-actors-and-words.md#trust-limits) states.
-The arguments that the script supplies select the sandbox of the harness, such as `codex exec --sandbox read-only`.
+The third test also gives `full`, this time with `no_budget`.
+Without a budget, Ravel takes the fallback without a run.
+Too little time can have the same effect. An unavailable program, a failed run or an invalid
+answer can also lead there. When Ravel tries to use an unsupported
+route, `route_unsupported` stops the choice even with a fallback.
+A cancellation, expiry of the whole deadline or a failure to clean
+up the harness run also stops evaluation.
 
-The script supplies every argument and chooses where the prompt goes.
-Ravel builds no argument that is specific to a harness.
+A real decision can incur charges before the review starts.
+The menu limits the choice of route. The `sees` field limits the
+extra text in the question. Neither limits the tools of the harness.
+Ravel warns you about this risk with `decision_tools`, even during preview.
+Check its permissions for the caller's working directory before
+you preview a real decision.
 
-The returned map describes the completed run:
+### Ask your own question
 
-| Field | Value |
+What if you need a test count instead of a route name?
+Use `ravel.run_harness` in a function to request a run and examine
+the answer yourself. The settings name the executable. The call
+supplies all arguments. You can use `ravel.headless_args(route)`
+for the arguments of a harness route without a terminal.
+
+Fragment of a route function. It omits the settings entry `counter`,
+the fake that prints a JSON integer and the route that uses the count.
+
+```lua
+local run = ravel.run_harness {
+    harness = "counter", args = {}, stdin = "How many tests failed?", timeoutMs = 5000,
+}
+if run.status ~= "exited" or run.exitCode ~= 0 then
+    return ravel.refuse {
+        code = "count_failed", message = "No test count.",
+        remedy = "Check the counter program.",
+    }
+end
+local count = ravel.json_check(ravel.json_parse(run.stdout), { type = "integer" })
+```
+
+Here `~=` means unequal. Check both the status and the exit code
+before you parse `stdout`. An error from a JSON helper escapes
+this fragment. Use `pcall` as in [the report test](#check-json-with-the-data-helpers)
+if you want a specific remedy.
+
+| Observation | Consequence |
 |---|---|
-| `status` | `exited`, `signalled`, `timed_out`, `output_limit` or `unavailable`. |
-| `exitCode` | An integer or `()`. |
-| `signal` | A signal name or `()`. |
-| `stdout`, `stderr` | Captured text. Invalid UTF-8 becomes the replacement character. |
-| `result` | The value sent by the run with `end-session`, or `()`. |
-| `elapsedMs` | Elapsed milliseconds. |
-| `error` | `()`, or a map with `code` and `message` for an unavailable run. |
+| `ravel.harnesses()` lists an available program | Ravel found the executable without a run. This check tells you nothing about sign-in or model access. |
+| `unavailable` | Check `error` and the settings entry. No run consumed the budget. |
+| `exited` or `signalled` | Check `exitCode` or `signal`. Read `stderr` for diagnostics. |
+| `timed_out` or `output_limit` | The run reached its own deadline or exceeded 1 MiB on either stream. The script can respond if evaluation still has time. |
+| `result` has a value | The run sent that value with `end-session` on its own channel. It cannot finish the review. |
 
-A run can finish by natural exit and return standard output to the script.
-It does not have to call `end-session`.
-If it does, that result belongs only to this run.
-It cannot complete the outer session.
-The final managed process later receives a different
-[result channel](02-actors-and-words.md#the-managed-process-and-its-result).
+The run starts in the caller's working directory without a controlling
+terminal. It gets no Lua skill delivery. Ravel sets `RAVEL_CONFIG_RUN`
+to prevent a new `start-session` during evaluation. The runner can
+stop descendants only while they stay in the process group of the run.
 
-An unavailable run reports `unknown_harness`, `harness_not_found`,
-`harness_not_executable` or `harness_launch_failed` and consumes no run budget.
-Each run that starts consumes one.
-Each output stream has a 1 MiB bound.
-A per-run timeout or output overflow stops the run and returns its status.
-A cleanup failure ends evaluation as `harness_cleanup_failed`, exit status 5.
+A direct `ravel.run_harness` call at load time gives `host_request_invalid`.
+A call with no budget gives `harness_budget_exhausted`. In contrast,
+`ravel.decide` can check the budget before it requests a run.
 
-Can a harness run start a Ravel session of its own? No. Ravel puts the
-marker `RAVEL_CONFIG_RUN` in the environment of each harness run, and each
-child of the run inherits it. `start-session` finds the marker and refuses as
-`config_reentry_refused`, before it reads the settings or a configuration
-script. Thus, a harness run cannot start a second evaluation inside the first.
+## Move from Rhai to Lua
 
-Do you need the route of another kind during evaluation? Call that route's
-function in your script directly. The final managed process never receives the
-marker, so a session that the final harness nests stays allowed.
+If your personal script is `config.rhai`, you can keep it for now.
+Ravel 2.x preserves the behaviour of Ravel 2.0 for Rhai. New features
+such as the choice of skills in the script need Lua. A later major
+release removes Rhai. Translate a copy before you change the default.
 
-The marker does not protect against code that removes it.
-A descendant that leaves the process group is outside group cleanup.
+### Know the Rhai language
+
+[Rhai](https://rhai.rs/book/) is the script language that Ravel 2.0
+embeds. To find the rules in an old script, look for `fn select`.
+It receives the request and selection context. It returns a map,
+a set of named fields between `#{` and `}`.
+
+Fragment of a Rhai script for the transition. It omits the version
+exports and the refusal for other kinds.
+
+```rhai
+if request.kind == "review" {
+    return #{
+        status: "selected",
+        program: "fake-agent",
+        args: ["You are a careful code reviewer. " + request.prompt],
+        provider: "local", model: "fake", effort: "low",
+        reason: "Reviews go to the fake agent.",
+    };
+}
+```
+
+Compare this branch with [the Lua review](#run-the-examples-of-this-chapter).
+Use a command route first if you want to compare the argument lists
+without a change of harness options.
+
+| In Rhai | In Lua |
+|---|---|
+| `export const SCHEMA_VERSION = 4;` and `export const VERSION = "v1";` | Return a table with `contract = 1`, `version = "v1"` and `kinds` |
+| `fn select(request, context)` | Put each branch under its kind. Use a function only where the rule needs data. Keep a default or refusal in `otherwise`. |
+| `status: "selected"` | Omit the status. Use `program` and `args` for a command route. |
+| `status: "refused"` | Give the code, message and remedy to `ravel.refuse` |
+| `"prefix" + request.prompt` | Use `"prefix" .. ravel.prompt` in `args`. Lua has no `request.prompt`, `request.skills` or `request.schemaVersion`. |
+| `fn load_context(request)` | Give `load_context` a Lua function. Keep `schemaVersion = 1` in the document. |
+| `global::ROUTES` | Declare `local routes` before the functions that use it |
+| `ravel::read_text` and `try` with `catch` | Call `ravel.read_text` through `pcall` for a recoverable read error |
+| `()` | Use `nil` for absent fields and `ravel.null` for JSON null |
+
+### Import other Rhai files
+
+A relative Rhai import starts beside the file that imports the module.
+Ravel adds `.rhai` if you omit the extension. An absolute import also
+works in Rhai. In Lua, give `require` a module name relative to the
+entry directory, even from a second module.
+
+For example, suppose `lib/review.rhai` contains
+`import "routes" as routes;`. It reads `lib/routes.rhai`.
+For a Lua entry one level above `lib`, use
+`local routes = require "lib.routes"` to load `lib/routes.lua`.
+Translate each module and its return value too.
+
+### Compare the two configurations
+
+A Rhai script receives a prepared prompt before it chooses a command.
+With Lua, Ravel prepares the prompt after the script chooses skills.
+A match between commands without skills cannot establish that the
+same instructions reach the agent.
+
+| Personal settings | Rhai | Lua |
+|---|---|---|
+| `skills.schemaVersion` | `1` | `2` |
+| Installed sources | An explicit `sources` array replaces them. An empty array disables them. | Configured sources add to them. Use `"defaults": false` inside the `skills` object to exclude them. |
+| Instructions for every task | `mandatory` names files | Apply skills by identifier in the Lua script. Offer optional skills separately. |
+| Projects | No project search | `trustedProjectRoots` controls which trees can supply scripts and skills |
+
+1. Keep a copy of the old script, modules and settings outside the default directory.
+2. Make separate test directories for the two versions, each with its own `home/.config/ravel/settings.json` and fake programs.
+3. Use `--config` with each entry and the private environment from [the review test](#run-the-examples-of-this-chapter).
+4. Compare each kind, an unknown kind, missing inputs and failed decisions. Check arguments, notices, results and exit statuses.
+5. Inspect the Lua file and preview each route with the fake programs. Compare the prompt and the skills too.
+6. Between sessions, move the old entry out of the default location. Install the Lua file, its modules and its settings.
+7. Check the default route from the directory where you work. A project script can now replace your personal choice.
+
+To return to Rhai in 2.x, move the Lua entry aside and restore
+the old files together. An explicit script selects one language.
+It still reads the settings of its `HOME`. A version 1 `skills`
+object does not work with a Lua script.
 
 ## Ask a model through Claude Code
 
-Do you want an LLM in Claude Code to help your configuration script choose? This section
-gives the recipe. An
+This Rhai transition example tests a direct call through Claude Code.
+Use a separate directory as in [the review test](#run-the-examples-of-this-chapter).
+Save `settings.json` beside `config.rhai` for these Rhai tests.
+Their commands copy the settings into the private home.
+
+An
 [LLM call](02-actors-and-words.md#evaluation-and-supervision) is a
 harness run that asks a model a question. Claude Code runs the call under your
 own sign-in, so the call can use your subscription. Ravel stores no model
@@ -1834,7 +1532,7 @@ The fake `claude` writes two files when it runs: `call.args` and
 an empty file, `invalid-answer`, with `touch`. That file makes the fake give
 an answer that the schema does not permit.
 
-Complete example: ask through a fake Claude Code and refuse an invalid answer.
+Complete example for the Rhai transition. Ask through a fake Claude Code and refuse an invalid answer.
 
 **`settings.json`**
 
@@ -1986,7 +1684,7 @@ It imports `static.rhai`, so both files must be present.
 
 ## Ask a model through Codex
 
-Do you use Codex and not Claude Code? The recipe is almost the same. The
+This Rhai transition example tests a direct call through Codex. The
 script asks for structured output, reads the answer from standard output and
 checks it with the same schema.
 
@@ -2027,8 +1725,8 @@ That file makes the fake Codex fail. In the output of the first block,
 `<scratch>/work` stands for the example's directory. In your shell, the line
 shows the absolute path of your `codex-question` directory.
 
-Complete example: ask through a fake Codex, check the schema and inspect every
-argument.
+Complete example for the Rhai transition. Ask through a fake Codex,
+check the schema and inspect every argument.
 
 **`settings.json`**
 
@@ -2168,8 +1866,7 @@ in a Ravel checkout prove the recipes with real calls:
 | `task harness:smoke:claude` | The Claude Code recipe, with a real call | An installed Claude Code with the owner's sign-in. Task and the Rust toolchain, because the task builds Ravel from the checkout. The call spends subscription usage. |
 | `task harness:smoke:codex` | The Codex recipe, with a real call | An installed Codex with the owner's sign-in. Task and the Rust toolchain, because the task builds Ravel from the checkout. The call spends subscription usage. |
 
-Run the appropriate task in the root directory of the checkout after a
-harness upgrade.
+These tasks run from `launcher/` in the checkout. Use them only if you intend to spend account usage.
 [Chapter 10, “Prepare a checkout”](10-develop-ravel.md#prepare-a-checkout),
 gives the tools that a checkout needs.
 
@@ -2191,13 +1888,14 @@ names a directory in your real home. Run the task again without that variable.
 
 The harness owns its authentication.
 See the [Claude Code setup documentation](https://code.claude.com/docs/en/setup)
-and [Codex authentication documentation](https://learn.chatgpt.com/docs/auth)
+and [Codex authentication documentation](https://developers.openai.com/codex/auth/)
 for account setup. This chapter assumes an installed, signed-in harness for real calls.
 Ravel reports no token usage. Its notice lists run metadata, not the prompt or answer.
 A script that copies an answer into diagnostics or delivered context exposes it there.
 
 ## Select Claude Code or Codex for the caller's work
 
+This Rhai transition example tests the final launch.
 The harness runs above answer a question for the configuration script.
 Usually, you also want a harness to do the caller's work, such as the review
 of chapter 1. Then the harness is the managed process: the program that Ravel
@@ -2272,7 +1970,7 @@ The first command block is a `for` loop over two kinds, `claude-demo` and
 continuation prompt for the second to fifth lines. The second block asks with
 the kind `other`.
 
-Complete example: pass an instruction to end the session to two fake interactive
+Complete example for the Rhai transition. Pass an instruction to end the session to two fake interactive
 harnesses.
 
 **`settings.json`**
@@ -2401,57 +2099,81 @@ A natural exit without `end-session`, even exit status 0, returns no result to t
 
 ## Copy a configuration script and its files
 
-You may want to move a configuration script to another account, or start from
-one of the example scripts that Ravel ships. A script can be more than one
-file. It can import modules, read data files and need settings entries.
+The installation includes scripts that you can copy and edit.
+Look in `$(brew --prefix ravel)/share/ravel/examples/` for a
+Homebrew installation. In a checkout, use `launcher/crates/ravel/examples/`.
 
-Copy a configuration script with its imported modules and data files.
-Preserve relative import paths, and check paths relative to `request.cwd` separately.
-Copy only the settings entries and environment grants that the new script needs.
-The script does not carry its own settings file through `--config`.
-
-The shipped examples are under `share/ravel/examples/` in a Ravel 2.0.0 installation.
-In a checkout, their source is `crates/ravel/examples/`.
-The examples are editable copies, not embedded imports.
-
-| Example | Files and purpose |
+| Lua file | What to change for your own test |
 |---|---|
-| `static.rhai` | A fixed route table with placeholder commands and labels. |
-| `sample.rhai` | A checkout choice. It also needs `static.rhai`. |
-| `llm.rhai` | An LLM-assisted choice through Claude Code. It needs `static.rhai` and harness settings. |
+| `static.lua` | Replace `my-agent-wrapper` with your fake. Check the model and effort arguments for each kind. |
+| `sample.lua` | Copy `static.lua` beside it. Try `default` and `careful` in `.ravel-choice` in the caller's directory. The careful choice sets high effort and replaces the arguments. |
+| `llm.lua` | Copy `static.lua` beside it. Listed kinds use their routes directly. For another kind, provide a fake `claude` entry with the `claude-code` adapter and a budget of one run. |
 
-Before real use, replace placeholder commands and test every route with fake
-agents. Check that the script refuses unknown kinds as intended.
-Check that absent data and unsuccessful harness runs produce the outcome you chose.
-Then put the script at `$HOME/.config/ravel/config.rhai`, or select it with
-`--config`.
+How does `static.lua` keep the label and the command consistent?
+The same local value supplies the model option and the model label.
+The function argument supplies the effort in both places.
+
+Excerpt from `crates/ravel/examples/static.lua`. The helper returns
+one command route.
+
+```lua
+local function agent(effort)
+  local model = "your-model"
+  return {
+    program = "my-agent-wrapper",
+    args = { "--model", model, "--effort", effort, ravel.prompt },
+    provider = "your-provider",
+    model = model,
+    effort = effort,
+  }
+end
+```
+
+Excerpt from `crates/ravel/examples/static.lua`. The entry calls
+the helper once for each kind when Ravel loads the file.
+
+```lua
+return {
+  contract = 1,
+  version = "ravel/examples/static 1",
+  kinds = {
+    question = agent("low"),
+    bugfix = agent("medium"),
+    feature = agent("high"),
+    migration = agent("xhigh"),
+    architecture = agent("xhigh"),
+  },
+}
+```
+
+For example, `agent("medium")` builds the route for `bugfix`.
+You can replace the kinds and efforts with your own. An unlisted
+kind gives `kind_not_routed` because this file has no `otherwise`.
+
+In `llm.lua`, a failed choice can take the `feature` route.
+With the default budget of zero, even a successful launch can
+therefore have no model decision run. Check the JSON notice.
+The Rhai files `static.rhai`, `sample.rhai` and `llm.rhai` serve
+the earlier interface. The two latter files need `static.rhai`.
+Their choices can differ from the Lua examples.
+
+Copy modules with their entry. Preserve the paths for `require`.
+Check paths for data files from each caller's working directory.
+Move only the settings entries and grants the new script needs.
 
 ## Review your configuration script before real use
 
-In short, the caller asks with a kind and a prompt. Ravel evaluates your Rhai
-configuration script in the Rhai worker, a second copy of the `ravel`
-executable. The script can read measured files, read granted environment
-variables and run harnesses through `ravel::` functions.
-Each of these host capabilities asks the Ravel CLI to do the work, within the
-limits of your settings. Then `select` returns a selection or a refusal.
+Start with the command that your caller will use. Keep the private
+home and fake programs until you can explain each outcome.
 
-After a selection, Ravel reaps the worker and starts the selected program as
-the managed process. Ravel writes the routing notice on the caller's standard
-error. The text notice comes before the start of the program, and the JSON
-notice follows the supervision attempt. The program sends a result with
-`ravel end-session`, as the caller's prompt tells it. After cleanup, that
-result becomes the result of `ravel start-session`, unchanged. The caller
-gives the result its meaning.
-
-Before you use a configuration script with real harnesses, test each of these
-points with fake agents:
-
-| Point to test | What a good script does |
+| Test | What to check |
 |---|---|
-| Each route | Starts the program with the arguments that you expect, and the fake agent sends them back |
-| Each unknown kind | Refuses with a `code`, a `message` and a `remedy` that the caller can act on |
-| Absent optional inputs | Gives the outcome that you chose, without an error from an absent map property |
-| Absent or malformed data files | Refuses or uses a default, as you chose |
-| Each harness run | Checks the status, the exit code and the answer before the script uses the answer |
-| An unusable answer from a model | Refuses or uses a fixed fallback, as you chose |
-| The interactive routes | Pass the caller's prompt, with its instruction to run `ravel end-session` |
+| Each kind and an unknown kind | The expected route or a refusal with a useful remedy |
+| Empty arguments, spaces and an initial dash | The fake receives each argument intact, with the prompt where you intended |
+| Absent and malformed inputs | The script distinguishes a default from a refusal and a bound breach |
+| A model decision | The adviser gets the intended data. A failed choice takes only the fallback you chose or refuses. |
+| The final session | The caller supplies instructions to end the session. It reads the result only after a successful exit. |
+
+For a real harness, check the account, tool permissions and any
+limitations before you spend usage. [Chapter 5](05-running-sessions.md)
+shows how to run a session and interpret the outcome.

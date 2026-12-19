@@ -477,10 +477,10 @@ What did the configuration script choose? Look at the first line on standard
 error. This line is the **routing notice**. The Ravel CLI writes it on your
 standard error after the script selects a program and before the launch. It
 tells you, the caller, which provider, model and effort the script chose, and
-for which kind. The values come from the labels of the selection.
+for which kind. The values come from the labels of the command route.
 
-The program, its arguments and the labels together form the
-**selection**. Ravel gets them from the entry for `demo`.
+The program, its arguments and the labels together form a
+**command route**. Ravel gets them from the entry for `demo`.
 
 | Field | Value in this example | Effect |
 |---|---|---|
@@ -491,9 +491,9 @@ The program, its arguments and the labels together form the
 | `effort` | `none` | Describes the effort in the routing notice |
 | `reason` | `"Learn the session protocol without a model service."` | Explains the choice in the JSON form of the routing notice |
 
-The `provider`, `model` and `effort` labels do not select a model service.
-A real configuration script puts the options of its harness in `args`. The labels only
-report the choice.
+On this command route, `provider`, `model` and `effort` only report
+the choice. Put any program options in `args`. On a harness route,
+Ravel builds the arguments for the model and effort.
 
 Lua is the script language that Ravel embeds. The braces in
 `return { ... }` enclose a table, a set of fields. The field

@@ -2,7 +2,7 @@
 
 Remember the code review of chapter 1. An orchestrator asked for a review of
 two files. Its prompt permitted two results, `approved` and `changes-needed`.
-The owner's configuration chose Claude Code for the kind `review`. Ravel
+The owner's Lua configuration chose Claude Code for the kind `review`. Ravel
 launched Claude Code, and the LLM sent `changes-needed` with
 `ravel end-session`.
 
@@ -54,7 +54,7 @@ the account. The configuration has two parts:
 
 | Part | Default path | What it does |
 |---|---|---|
-| **Configuration script** | `$HOME/.config/ravel/config.rhai` | Rhai code that selects a program and its arguments, or refuses the request |
+| **Configuration script** | `$HOME/.config/ravel/config.lua` | Lua code that chooses a route and skills, or refuses the request |
 | **Settings** | `$HOME/.config/ravel/settings.json` | Values that the script cannot change, such as the deadline, limits, environment grants, harnesses and budgets |
 
 The caller and the owner can be the same person, but their roles stay
@@ -67,45 +67,54 @@ has both roles.
 | Caller | The requested work and the meaning of the result | Which command the configuration script selects |
 | Owner | The configuration script that selects a command or refuses a request, and the settings | The caller's task and next step |
 
-What is Rhai? Rhai is a small computer language for programs that are written
-in Rust. Ravel contains the Rhai engine, so your configuration script runs in
-Ravel's own binary, and you install no separate language runtime. Rhai looks
-like a mix of JavaScript and Rust, and you do not declare types. A Rhai script
-changes nothing outside itself, except through functions that Ravel gives it.
-Ravel also limits how long a script runs and how much data it makes.
+For example, the owner can direct reviews to Claude Code and tests
+to a fake agent. Lua is the language that Ravel includes for these
+rules. A Lua table holds named fields. A **route** describes how to
+run the program for one kind. The field `kinds.review` holds the rule
+for reviews. A function can choose a route when the request arrives.
 
 [Chapter 1](01-what-ravel-is-for.md#the-configuration-script-chooses-a-program)
-shows a short configuration script and links to
-[the Rhai Book](https://rhai.rs/book/), Rhai's own manual.
-[Chapter 4](04-write-a-configuration-script.md) teaches the Rhai that a
-configuration script needs.
+shows a script. The [Lua manual](https://www.lua.org/manual/5.5/manual.html)
+describes the language. Ravel supplies the functions that let the
+script request work outside Lua.
 
-By default, Ravel uses the account's configuration script,
-`$HOME/.config/ravel/config.rhai`. `--config PATH` names a different script.
-Ravel resolves that path relative to the caller's working directory. Ravel
-does not search the caller's repository for a configuration script.
+The owner also decides which projects can supply rules. By default,
+Ravel trusts no project. In a tree the owner trusts, the nearest
+`.ravel/config.lua` replaces the whole personal Lua script. An explicit
+`--config PATH` chooses the script for one invocation. Lua still
+checks each project directory `.ravel` up to the filesystem root
+because projects also supply skills. An untrusted one stops the launch.
 
-What does the configuration script give back? When it chooses a program, it
-returns a **selection**. A selection is the map that the script's `select`
-function returns with `status: "selected"`. It names a program and its
-arguments. It also has the labels `provider`, `model`, `effort` and `reason`,
-which describe the choice.
+The old personal script `config.rhai` keeps the rules of Ravel 2.0,
+without project discovery. If both personal scripts exist, default
+discovery refuses. [Chapter 4](04-write-a-configuration-script.md#move-from-rhai-to-lua)
+shows how to change languages before a later major release removes Rhai.
 
-The **provider** is the owner's label for the model's origin. Ravel reports
-it unchanged and never connects to it. The labels do not configure the
-program. The configuration script puts the actual options, such as a model
-option, in the arguments. Ravel runs that command without shell expansion or
-word splitting. A shell runs only if the script selects one.
+A skill gives the agent instructions for a task. Ravel prepares
+the prompt after the Lua script chooses the skills. With no skills,
+the prepared prompt is the caller's original text. With skills, Ravel
+puts instructions before that text.
 
-Then why does a selection have labels? They tell the caller what the
-configuration script chose. After selection and before the launch, the Ravel
-CLI writes the text **routing notice** as one line on the caller's standard
-error. The caller, or the person who watches the terminal, reads the choice
-there. Standard output stays free for the result. For example, a script that
-returns `provider: "local"`, `model: "fake"` and `effort: "low"` for the kind
-`review` gives the routing notice below.
+What does the program receive? Compare two ways to express the choice.
 
-Fragment: the routing notice of that selection. This block omits the other
+| Lua route | Who supplies the arguments | What the model and effort mean |
+|---|---|---|
+| Command route to `fake-agent` | The script supplies all arguments. Ravel replaces `ravel.prompt` with the prepared prompt. | Labels for the caller. They add no arguments. |
+| Harness route to Claude Code | The script names an entry in the settings. Ravel's adapter builds the command for that harness. | The adapter uses them to request the model and effort. |
+
+The **provider** is the owner's label for the origin of the model.
+Ravel reports it unchanged. The harness connects to the model service
+with its own sign-in. Check which account it uses. A subscription
+can cover a request, but a service can also charge for API use.
+The provider label establishes neither the account nor the cost.
+
+The **routing notice** tells the caller what the script chose.
+The Ravel CLI, the `ravel` command-line program, writes the text
+notice on standard error before launch.
+Standard output carries only the result. In the test of the review,
+the script chose the fake agent with the labels `local`, `fake` and `low`.
+
+Fragment of the test with the fake agent. This notice omits the other
 lines on standard error.
 
 ```text
@@ -133,7 +142,7 @@ program. Its **runner** is the Rust library code that launches and supervises
 the managed process. The runner runs in the process of the Ravel CLI. It is
 not a separate service.
 
-The **Rhai worker** is a separate process that evaluates the configuration
+The **configuration worker** is a separate process that evaluates the configuration
 script for the Ravel CLI. The Ravel CLI launches a second copy of its own
 executable, in an internal role, as a child process. Here, “worker” means a
 process, not a thread. You install no separate language runtime.
@@ -143,7 +152,7 @@ while the script runs:
 
 | Reason | What the separate process permits |
 |---|---|
-| The deadline | When the deadline expires, the parent ends evaluation and can signal the worker process. Rhai cannot interrupt some of its own functions, such as `sleep`. A kernel stall can delay the worker's exit. |
+| The deadline | When the deadline expires, the parent ends evaluation and can signal the worker process. A long call to a C function can delay the next Lua instruction. A kernel stall can delay the worker's exit. |
 | Host requests | The worker only computes. The parent performs each read or harness run that the script asks for and sends the data back. |
 | Isolation of a failure | If the script exhausts the memory of the worker or overflows its stack, only the worker stops. The parent reports the failure and launches nothing. |
 
@@ -171,8 +180,12 @@ model, effort or prompt additions? The script can ask one through a harness
 run.
 
 A **harness run** is one execution of a program from the `harnesses` entry of
-the settings. The configuration script requests it with `ravel::run_harness`
-during evaluation. An **LLM call** is a harness run that asks a model a
+the settings. A Lua script can request it with `ravel.run_harness`
+during evaluation. With `ravel.decide`, Ravel asks a model to
+choose a route from the owner's menu. The default budget permits
+no harness run.
+
+An **LLM call** is a harness run that asks a model a
 question. The harness uses the owner's sign-in, and Ravel holds no model
 credential. The script reads the answer as data and decides what it means.
 
@@ -184,7 +197,7 @@ rules:
 
 | Execution | Purpose | How it ends |
 |---|---|---|
-| Rhai worker | Evaluate the configuration script | Return a selection or refusal, then exit |
+| configuration worker | Evaluate the configuration script | Return a route or refusal, then exit |
 | Evaluation harness run | Return data to the configuration script, such as an LLM answer | Natural exit or its own `end-session` result, followed by cleanup |
 | Final managed process | Perform the work of the caller's session | Send the session result with `end-session`, followed by cleanup |
 
@@ -201,7 +214,7 @@ evaluation or supervision. Evaluation harness runs can occur before the script
 refuses.
 
 <!-- tc: depart synonym-rotation because confirmation establishes completed cleanup, while checks also cover input validation -->
-A valid selection alone is not sufficient to start the launch. Ravel also
+A valid route alone is not sufficient to start the launch. Ravel also
 confirms the cleanup conditions in this table before it launches the
 selected program.
 
@@ -225,7 +238,8 @@ configuration script selects the harness command. Here, “harness” means the
 agent program, not a test harness. Ravel supervises it as any other selected
 program.
 
-The configuration script decides whether to pass the prompt to that program.
+On a command route, the configuration script decides whether to pass
+the prompt to that program. A harness route includes the prompt.
 Ravel does not require an LLM or a program that understands prompts. An
 ordinary program can take the place of the harness and send a value with
 `end-session`, as the examples do.
@@ -298,7 +312,7 @@ cancellation.
 The result channel uses the completion channel of the runner. That completion
 channel only reports that a file appeared. Ravel's code for the result
 channel checks and reads the contents. The appearance of the file is not a
-successful session. The selection from the Rhai worker is also not a
+successful session. The route from the configuration worker is also not a
 successful session.
 
 The figure shows why a response from the configuration script cannot complete
@@ -316,7 +330,7 @@ before the final managed process starts. The participants do not all run at the 
 The figure omits evaluation harness runs and their result channels.
 Those runs return data to the configuration script through host replies, as the table above shows.
 
-![The Ravel CLI launches a second copy of its own executable as the Rhai worker, with an empty environment and no session-result context. The worker evaluates the Rhai configuration script and sends host calls and its selection or refusal through a private socket. The CLI controls host calls and returns their replies. Every host call and worker cleanup ends before the final managed launch. This view omits evaluation harness runs and their separate channels. The final managed process sends its result through its own channel, and the CLI returns it to the caller only after successful cleanup.](figures/process-authority.svg)
+![The Ravel CLI launches a second copy of its own executable as the configuration worker, with an empty environment and no session-result context. The worker evaluates the configuration script and sends host calls and its selection or refusal through a private socket. The CLI controls host calls and returns their replies. Every host call and worker cleanup ends before the final managed launch. This view omits evaluation harness runs and their separate channels. The final managed process sends its result through its own channel, and the CLI returns it to the caller only after successful cleanup.](figures/process-authority.svg)
 
 [Open the process-and-authority figure at full size.](figures/process-authority.svg)
 
@@ -327,7 +341,7 @@ final outcome. The caller and the owner keep their separate decisions.
 |---|---|---|
 | Caller, such as an orchestrator | Supplies the task and the instructions to end the session. Interprets the result. | Start the session and decide the next step |
 | Owner | Writes the configuration script and the settings | Configure which commands the requests select |
-| Rhai worker | Evaluates the configuration script and sends its response | Receive bounded request data and ask for host capabilities, with no environment or session-result context |
+| configuration worker | Evaluates the configuration script and sends its response | Receive bounded request data and ask for host capabilities, with no environment or session-result context |
 | Ravel CLI, with its runner | Checks the request, launches and supervises the program, and decides the outcome | Supervise processes, control the terminal and write the final result |
 | Managed process, such as a harness | Runs the LLM session and the commands that it requests, which include `end-session`. Another selected program can take its place. | Use its own session-result context, which its children inherit |
 
@@ -365,13 +379,17 @@ session. The outer process keeps its own path for the result.
 | Outer managed process and its ordinary children | Path of the outer session | Result channel of the outer session |
 | Inner managed process and its ordinary children | New path of the inner session | Result channel of the inner session |
 
-The **selection context** is JSON data that the `select` function of the
-configuration script receives as `context`. It comes from the caller's
-context document, which `--context PATH` names, or from the optional
-`load_context` function of the script. It can describe the work and the
-sources that inform a choice. The script reads files through `ravel::read_text`
-and `ravel::read_json`. For each successful read, Ravel records the canonical
-name, the byte count and the SHA-256 digest of the bytes that it read.
+The **selection context** is JSON data that can help a script choose
+a route. For example, it can tell a review function which tests failed.
+The caller can supply a document with `--context PATH`. The script can
+also define `load_context` to return a document of its own.
+A Lua route function receives the request and the selection
+context as separate arguments.
+
+The script can request `ravel.read_text` or `ravel.read_json`.
+For each successful read, Ravel records the real path, byte count and
+SHA-256 digest of the bytes. These measurements tell you what the
+script read.
 
 The configuration script cannot read a file directly. A harness program can
 read files, but Ravel does not measure those reads for the script. Selection
@@ -388,7 +406,8 @@ the worker is the same.
 The Ravel CLI starts the worker in an empty private directory.
 The configuration script cannot change that directory or use it to read files.
 Relative measured reads use `request.cwd`.
-Relative imports use the directory of the file that imports them.
+Lua looks for modules relative to the real entry file.
+Rhai looks for a relative import beside the file that imports it.
 After the worker ends and Ravel reaps it, Ravel removes its private directory.
 
 The table identifies the directory for each path operation or program execution.
@@ -396,7 +415,8 @@ The table identifies the directory for each path operation or program execution.
 | Operation | Directory used |
 |---|---|
 | Relative `--config` path | Caller's working directory |
-| Relative import in the configuration script | Directory of the real file that imports the module |
+| Lua `require`, even inside a module | Directory of the real entry file |
+| Relative Rhai import | Directory of the real file that imports the module |
 | Relative measured read | Caller's `request.cwd` |
 | Evaluation harness run or final managed process | Caller's working directory |
 
@@ -422,8 +442,8 @@ evaluation harness run. Each receives the environment of the caller, less the
 launch controls of an enclosing session. The **harness sandbox** is the only
 boundary of either process. The configuration script selects that sandbox
 through the arguments of the harness, such as `codex --sandbox
-workspace-write`. A harness with its sandbox off has no boundary at all. Ravel
-2.0.0 refuses `--confine` and `--runtime-read`, which Ravel 1.1 accepts.
+workspace-write`. With that sandbox off, the harness still has the permissions of
+the account. Ravel refuses `--confine` and `--runtime-read`.
 
 The inherited session-result context keeps nested sessions separate while
 each process uses the path that it inherited. It is not a security check
@@ -440,7 +460,10 @@ same-user code. It also does not confirm that the work for the task of the
 caller is correct.
 
 [Chapter 3, “A complete session, end to end”](03-a-complete-session.md), uses
-these roles in one session with a small configuration script and a fake agent.
-You make its directory, `~/ravel-first-session`, and save its three files in it.
+these roles in one session with the Lua script `config.lua` and a fake agent.
+For the kind `demo`, `bin/fake-agent` prints the prompt and sends `finished`.
+The third file, `home/.config/ravel/settings.json`, excludes installed skills.
+[Chapter 3 gives the setup](03-a-complete-session.md#run-the-first-session)
+for all three files under `~/ravel-first-session`.
 The fake agent makes the selected command, the sent result and the cleanup
 visible. It needs no agent account and no model service.

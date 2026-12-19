@@ -86,3 +86,10 @@ copy-edit. Each later stage reads the entire book.
   “upgrading” in `launcher/README.md` and “counting” and “starting” in
   `launcher/CONTEXT.md`. These predate the book changes and fall outside
   the published chapters. Keep that distinction in the validation report.
+- Art — For chapters 1 and 2, change the worker in `routing-notice.typ`,
+  `inherited-result-path.typ` and `process-authority.typ`. The review
+  now uses a Lua command route with a joined prompt argument. In
+  chapter 4, reconcile `evaluation-harness.typ` with the Lua menu.
+  The fake adviser answers on standard output. The final fake sends
+  `short` or `full`. The old figure describes the Rhai prime test.
+  Check the adapter examples after the rest of chapter 4 lands.
