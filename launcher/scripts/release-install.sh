@@ -172,7 +172,10 @@ main() {
   # The keg's installation record names the shared skill directory, not the
   # keg (docs/specs/skill-discovery.md, "The installation record").
   bash "$REPO_ROOT/scripts/installed-record.sh" "$keg" "$brew_prefix/share/ravel/skills"
-  if [[ "$version" == 2.1.0 ]]; then
+  # The tap handover happens once. Every combined release needs these checks.
+  local major minor
+  IFS=. read -r major minor _ <<<"$version"
+  if [[ -z "$CHANNEL_KEG_ONLY" ]] && ((10#$major > 2 || (10#$major == 2 && 10#$minor >= 1))); then
     local program revision alias
     for program in grove grove-llm; do
       [[ -x "$keg/bin/$program" && "$brew_prefix/bin/$program" -ef "$keg/bin/$program" ]] ||
@@ -185,6 +188,10 @@ main() {
     for alias in "$keg"/share/ravel/skills/*; do
       [[ "$brew_prefix/share/ravel/skills/${alias##*/}" -ef "$alias" ]] ||
         die "the shared skill directory does not expose $alias"
+    done
+    for alias in "$brew_prefix"/share/ravel/skills/{grove-core,writing}; do
+      [[ ! -e "$alias" && ! -L "$alias" ]] ||
+        die "retired Grove source at $alias. Check link ownership and follow the Grove migration before relinking"
     done
   fi
   echo "release-install: $CHANNEL_FORMULA $version installed and verified at $keg (CHANNEL=$CHANNEL_ID)"

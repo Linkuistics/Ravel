@@ -362,6 +362,14 @@ section_combined() (
   dist="$source/target/dist"
   mkdir -p "$source/scripts/templates" "$dist" "$fixtures/product/looper/testing/grove-22.15.0"
   cp "$fixtures/source/scripts/"*.sh "$source/scripts/"
+  cp "$subject/scripts/release-payload.py" "$source/scripts/"
+  local pack
+  for pack in communication design engineering looper process requirements research; do
+    mkdir -p "$fixtures/product/skills/$pack/plugins/$pack"
+    echo "$pack" >"$fixtures/product/skills/$pack/plugins/$pack/README.md"
+  done
+  mkdir -p "$fixtures/product/looper/assets/ravel-policy"
+  echo policy >"$fixtures/product/looper/assets/ravel-policy/README.md"
   cp "$subject/scripts/templates/ravel.rb.tmpl" "$source/scripts/templates/"
   local original="$fixtures/product/looper/testing/grove-22.15.0/grove.rb"
   cp "$repo_root/../looper/testing/grove-22.15.0/grove.rb" "$original"
@@ -631,6 +639,40 @@ SH
   chmod +x "$fixtures/bin/brew"
 }
 
+# Repeat the install check on a linked product with other owners in the
+# shared directory. Only the two retired Grove names block the handover.
+check_shared_sources() {
+  local product="$fixtures/product/launcher" p="$fixtures/brew-shared" keg revision alias retired
+  local -x FAKE_BREW_PREFIX="$p" FAKE_BREW_VERSION=2.1.0
+  local verify=(bash "$product/scripts/release-install.sh" --channel unversioned --version 2.1.0)
+  make_brew_prefix "$p" fresh
+  "$fixtures/bin/brew" install linkuistics/taps/ravel
+  keg="$p/Cellar/ravel/2.1.0"
+  revision="$("$real_git" -C "$product" rev-parse 'v2.1.0^{commit}')"
+  mkdir -p "$keg/share/ravel/notices"
+  echo "$revision" >"$keg/share/ravel/notices/REVISION"
+  python3 -I "$product/scripts/release-payload.py" stage "$revision" "$keg"
+  for alias in "$keg"/share/ravel/skills/*; do
+    ln -s "$alias" "$p/share/ravel/skills/"
+  done
+  for alias in grove grove-llm; do
+    cp "$keg/bin/ravel" "$keg/bin/$alias"
+    ln -s "$keg/bin/$alias" "$p/bin/"
+  done
+  mkdir "$p/other"
+  ln -s "$p/other" "$p/share/ravel/skills/personal"
+  "${verify[@]}"
+  for retired in grove-core writing; do
+    ln -s "$p/other" "$p/share/ravel/skills/$retired"
+    refuses "retired $retired" "skills/$retired" "${verify[@]}"
+    unlink "$p/share/ravel/skills/$retired"
+  done
+  ln -s "$p/missing" "$p/share/ravel/skills/writing"
+  refuses 'dangling retired link' 'skills/writing' "${verify[@]}"
+  [[ "$p/share/ravel/skills/personal" -ef "$p/other" ]] || fail 'lost the unrelated source'
+  ok 'the shared directory admits unrelated sources and rejects retired Grove names'
+}
+
 section_install() {
   local source="$fixtures/source" p before
   write_brew
@@ -647,9 +689,13 @@ section_install() {
   refuses 'install with an unknown channel' 'unknown release channel' install --channel stable
   [[ ! -s "$p/.log" ]] || fail 'a refused channel ran Homebrew'
 
-  p="$fixtures/brew-combined" && make_brew_prefix "$p" fresh && export FAKE_BREW_PREFIX="$p"
-  refuses 'launcher without Looper' 'bin/grove' with_env FAKE_BREW_VERSION=2.1.0 install --channel unversioned --version 2.1.0
-  ok 'the combined install refuses a launcher without Grove'
+  local version
+  for version in 2.1.0 2.1.1 2.2.0 2.10.0 3.0.0; do
+    p="$fixtures/brew-$version" && make_brew_prefix "$p" fresh && export FAKE_BREW_PREFIX="$p"
+    refuses "launcher alone at $version" 'bin/grove' with_env FAKE_BREW_VERSION="$version" install --channel unversioned --version "$version"
+  done
+  ok 'combined installs refuse a launcher without Grove from 2.1.0 onwards'
+  check_shared_sources
 
   # Without either formula, Homebrew links a plain install of ravel@2.
   p="$fixtures/brew-fresh" && make_brew_prefix "$p" fresh && export FAKE_BREW_PREFIX="$p"

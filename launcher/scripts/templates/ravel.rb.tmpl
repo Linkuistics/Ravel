@@ -50,6 +50,9 @@ class @CLASS@ < Formula
 
   test do
     assert_equal "ravel @VERSION@\n", shell_output([(bin/"ravel").to_s, "--version"].shelljoin)
+    %w[grove grove-llm].each do |command|
+      assert_equal "#{command} 22.15.0\n", shell_output([(bin/command).to_s, "--version"].shelljoin)
+    end
     (testpath/"home").mkpath
     (testpath/"tmp").mkpath
     # The default skill directory belongs to the installation, not to a HOME,

@@ -112,6 +112,10 @@ proved. Distinguish a fresh install, Ravel alone and Grove with Ravel.
    executable, ending command and old kegs through reap. Suppress cleanup
    during the switch. Plan the running release session's own handoff
    outside the installation it needs.
+   Explain that standalone and bundled `grove` and `grove-llm` all
+   report 22.15.0 despite the changes to provider evidence and admission
+   messages. Show how to follow the command links to their owning keg
+   and identify the bundled build by Ravel's `share/ravel/notices/REVISION`.
 2. Ensure Ravel is explicitly requested if Grove installed it as a
    dependency. Update managed package lists, including the owner's mise
    declaration, so they retain Ravel and stop requesting Grove. Remove

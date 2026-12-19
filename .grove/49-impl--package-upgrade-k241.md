@@ -9,7 +9,12 @@ repeatable check for the final artifacts. Change no live installation.
 ## Context
 
 - The installed package checks in the root brief and `pack-shipping-k12`.
-- `combined-package-k269` supplies the candidate and tap changes.
+- Use the reviewed candidate from `combined-package-k272` in
+  `launcher/target/candidate.l5EcVZ/launcher/target/archives`, revision
+  `38d26d325aee302b7f535bfab6c35607cac4a977`. It replaces the candidate
+  from `combined-package-k269`. Keep the enclosing private repository.
+  Verify the shared directory has neither `grove-core` nor `writing`,
+  including dangling links, and keep unrelated sources.
   `release-k14` lists the policy, hook, service and skill migrations.
 - Adapt the private-prefix tests in the Looper's release guide and the
   launcher's release lifecycle fixtures. Use real Homebrew in isolation.

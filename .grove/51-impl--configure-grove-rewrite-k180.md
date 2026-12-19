@@ -26,6 +26,12 @@ as the owner decided in `looper-decisions-k100`, questions 15 and 16.
   explicit references to `grove-core` and `writing`. Include the
   `process` dependencies. Distinguish Lua's additive sources from Rhai's
   replacement list. Use only names that the installed release provides.
+- Repair the links from `SKILL.md` and `references/policy.md` to
+  `looper/docs/USAGE.md`, `looper/docs/specs/codex-skill-provisioning.md`
+  and the policy README. They leave the shipped source. Check that a
+  reader of the installed skill can follow the rewritten guidance without
+  a checkout, including from a captured skill directory. See F3 in
+  combined-package-k272.
 - The sentence on harness runs takes the owner's approved text, from the
   running log of `looper-decisions-k100`, question 15.
 - The routes and remedies agree with `harness-contract-k221` and the
