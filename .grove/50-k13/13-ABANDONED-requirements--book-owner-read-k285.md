@@ -27,3 +27,9 @@ built book. Figures must load there first.
 - The report keeps the owner's results, task performance, mechanical
   checks and model-proxy results apart.
 - An early comprehension failure stops the read, as in Read 1.
+
+## Handoff
+
+The owner moved this read to [issue 39](https://github.com/Linkuistics/Ravel/issues/39)
+with Read 1. See the decision in `book-owner-read-k284`. Read 2 has
+no reader result.

@@ -22,8 +22,8 @@ so the owner can retire both local Grove directories.
 ## Done when
 
 The running logs of `plan-k1`, `review-method-k29`,
-`antigravity-switch-k165`, `harness-contract-k221`, `harness-delivery-choice-k266`
-and `pack-shipping-k12` record the owner's decisions.
+`antigravity-switch-k165`, `harness-contract-k221`, `harness-delivery-choice-k266`,
+`pack-shipping-k12` and `book-owner-read-k284` record the owner's decisions.
 
 - **Project discovery.** Under Lua, trusted directories share skills with
   their descendants. An untrusted `.ravel` anywhere on the path stops
@@ -130,9 +130,13 @@ and `pack-shipping-k12` record the owner's decisions.
   and revision once each. Keep only the evidence and history the work
   requires. Verify independence from both local Grove directories and
   settle their retirement with the owner. This grove owns that work.
-- **Documentation.** The book, specs, decision records, examples, packaging and
-  third-party notices match the delivered contract. A record states how the
-  outcome relates to #4, #5 and #7.
+- **Documentation.** Ship the book that passed proof. Keep the book checks
+  and update its version at release. The installed guidance, examples,
+  migration and recovery steps, known limits, packaging and third-party
+  notices must match the release. Keep the specs and decision records
+  aligned with the delivered contract subject to the documentation
+  findings in [issue 39](https://github.com/Linkuistics/Ravel/issues/39).
+  A record states how the outcome relates to #4, #5 and #7.
 
 ## Decomposition
 
@@ -210,9 +214,11 @@ this order, and each increment leaves the product working.
     steps](../launcher/docs/package-upgrade.md) for the book, launch
     configuration skill and release. Repeat the launcher's
     `release:upgrade` on the final artifacts before publication.
-13. **Book and release.** `book-k13` follows its editorial pipeline. Then
-    `configure-grove-rewrite-k180` brings the launch configuration skill
-    up to date. Repeat the common skill screen in
+13. **Book and release.** Proof `book-k283` completed the editorial stages
+    of `book-k13`. The owner moved the reader checks and documentation
+    improvements out of the release path in `book-owner-read-k284`.
+    `configure-grove-rewrite-k180` brings the installed launch configuration
+    skill up to date. Repeat the common skill screen in
     `looper-release-screen-k270`. Complete the review and screen before
     `release-k14` publishes 2.1.0 with the migration notes. Recheck the final package.
 14. **Decomposition evaluation** (`decomposition-evaluation-k242`).
@@ -226,9 +232,8 @@ the prototype and the tail leaves serve several increments, so they stay flat
 at the root. The design leaves cut their own review chains. The corpus review
 waits for its method and for the second merge stage before its leaves exist.
 
-The owner chose this grove for every increment above. So they stay in one
-grove, although each could form a separate grove. A split needs the owner's
-confirmation.
+The owner kept these increments in one grove except for the documentation
+work in issue 39. Any further split needs the owner's confirmation.
 
 ## Pointers
 
@@ -428,6 +433,12 @@ They do not block packaging. Do not count them as passes.
 
 ## Out of scope
 
+- Both reader checks from part 4 of the
+  [book contract](../launcher/docs/book/contract.md), the corrections they
+  uncover and the other documentation improvements belong to a separate
+  grove after release. The owner approved the transfer to
+  [issue 39](https://github.com/Linkuistics/Ravel/issues/39) in
+  `book-owner-read-k284`. Neither read has a verdict.
 - The removal of Rhai. A later major removes it, together with the
   unification of Linkuistics/Ravel#10.
 - The unification of the launcher and Grove into one `ravel` program, with

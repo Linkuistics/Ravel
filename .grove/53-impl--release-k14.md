@@ -24,10 +24,10 @@ follows this release in the same grove.
   `ravel@2` at 2.0.0. In the same tap change disable the `grove` formula
   with an explanation, a replacement and a pointer to migration. Publish
   no further Grove release. Keep the commands and `.grove/` until issue 10.
-- After the book, launch skill and reviews, rerun the package checks and
-  upgrade rehearsal on the final candidate. Verify published artifacts,
-  digests and installed behaviour against that candidate. Include the
-  migration and recovery steps with the release notes.
+- After the launch skill, its review and the regression screen, rerun the
+  package checks and upgrade rehearsal on the final candidate. Verify
+  published artifacts, digests and installed behaviour against that
+  candidate. Include the migration and recovery steps with the release notes.
 - Describe `design:decomposition-design` as experimental. A selection
   of `design:*` includes it. The trials ran and evaluation is incomplete.
   No effectiveness claim or trial content belongs in the release.
@@ -38,15 +38,22 @@ follows this release in the same grove.
   beyond 2.1. Name the failed and unproved cases in the release notes.
   Check that inspection and preview expose the relevant limits. Test
   the migration below with disposable settings and scripts.
-- The specs, the decision records and the examples match the delivered
-  contract.
+- Ship the book from proof `book-k283`. Keep its release version, example
+  checks and publication steps. Verify the instructions and examples
+  people need to install, migrate, recover and run the product. Record
+  known limits and any deferred work. Keep the specs and decision records
+  aligned with the delivered contract except for the documentation
+  findings in [issue 39](https://github.com/Linkuistics/Ravel/issues/39).
+  The owner moved both reads and further documentation improvements there
+  in `book-owner-read-k284`. Do not wait for a reader verdict or claim one.
 - A record states how the outcome relates to Linkuistics/Ravel#4, #5 and #7.
   Leave #4 open for executable UI extensions. Generic commands receive
   prompt delivery only. Link the landing revision and migration results
   from #6 in #5 and the package and upgrade evidence in #24.
 - Each issue whose acceptance criteria are met is closed, and no other.
-  Leave issue 9 open for `decomposition-evaluation-k242`. The release
-  does not finish this grove.
+  Leave issue 9 open for `decomposition-evaluation-k242` and issue 39
+  open for the separate documentation grove. The release does not finish
+  this grove.
 
 ## Notes
 

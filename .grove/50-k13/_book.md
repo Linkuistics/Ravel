@@ -21,8 +21,9 @@ inspection and the migration from Rhai.
 
 ## Done when
 
-- The book teaches the delivered contract to the reader that its contract
-  declares.
+- The book covers the delivered contract and passes proof. For 2.1 the
+  owner separated publication from the test of reader understanding.
+  See the decision in `book-owner-read-k284`.
 - Chapter 4 teaches a Lua configuration script. Rhai appears as the 2.x
   transition and its removal in a later major.
 - Teach fresh installation and the tested move from Ravel alone or
@@ -47,9 +48,11 @@ These stages share one subgoal, a book that teaches the combined 2.1
 product. They need the same human structure brief, chapter anchors,
 example and excerpt conventions, figure sources and reader checkpoints.
 These belong here because the launch skill and release tasks have
-different readers and checks. Completion requires the whole book to
-satisfy the contract through draft, copy-edit, art and proof, with the
-book checks green.
+different readers and checks. Proof `book-k283` completed the editorial
+stages and checked all eleven chapters. The owner moved both reads and
+the findings below to [issue 39](https://github.com/Linkuistics/Ravel/issues/39)
+for a separate grove after publication. The document contract still
+requires both reads. Neither read has a verdict.
 
 The old draft still taught Rhai throughout eleven chapters. The first
 acceptance run also exposed stale quotations and a changed refusal.
@@ -78,8 +81,8 @@ copy-edit. Each later stage reads the entire book.
 
 ## Outside the book
 
-Proof `book-k283` found these defects outside the book's text. Each
-belongs to its file's owner. The book follows the code in each case.
+Check these findings from the editorial stages against the released
+version. Paths in this list start in `launcher/`.
 
 - The contract keeps "Ravel supports no separate component" at about
   lines 74, 215 and 418. The book now says "Ravel supports no use of
@@ -98,3 +101,11 @@ belongs to its file's owner. The book follows the code in each case.
 - Three rows of `docs/specs/configuration-evaluation.md` differ from
   the code: the stages of `config_import_failed` and
   `route_unsupported`, and the failure of `uuid_v4`.
+- Draft `book-k278` reported differences between the OpenCode prompt
+  argument and `docs/specs/lua-configuration.md`. Check the actual
+  preview for `delivery.readRoots` and the routing notice for
+  `hooks.canBlock` against `docs/specs/skill-discovery.md`.
+- Copy-edit `book-k281` reported “previewing” and “upgrading” in
+  `README.md` in the wider prose check.
+- Proof could inspect the local book and Markdown. Verify the rendering
+  on GitHub and the published version on Pages once they are available.
