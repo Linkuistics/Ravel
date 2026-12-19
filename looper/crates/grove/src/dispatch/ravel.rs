@@ -36,11 +36,11 @@ fn check_version(executable: &std::path::Path) -> Result<()> {
         format!(
             "{} must report an admitted stable Ravel CLI version. Grove admits \
              1.x from 1.1.0, which reads `~/.config/ravel/policy.ts`, and 2.x from \
-             2.0.0, which reads `~/.config/ravel/config.rhai`. Put the bin directory \
-             of the installation that matches your configuration first on the PATH \
-             of this invocation. Homebrew installs 2.x as the keg-only `ravel@2`, \
-             in `$(brew --prefix ravel@2)/bin`. Do not upgrade a shared installation \
-             that other sessions or configurations still use.",
+             2.0.0 with `~/.config/ravel/config.rhai`. From 2.1.0 use the unversioned \
+             `ravel` for `config.lua` or Rhai. The keg-only `ravel@2` stays at 2.0.0. \
+             Put the matching bin directory first on the PATH of this invocation. \
+             Do not upgrade a shared installation that other sessions or \
+             configurations still use.",
             executable.display()
         )
     };
@@ -215,6 +215,8 @@ mod tests {
             "policy.ts",
             "2.x from 2.0.0",
             "config.rhai",
+            "config.lua",
+            "unversioned `ravel`",
             "ravel@2",
             "first on the PATH",
         ] {

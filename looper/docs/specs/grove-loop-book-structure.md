@@ -1230,7 +1230,7 @@ loop read the configuration twice per iteration, and the comment named both
 reads in the same sentence that said *once*. `template-source-read-count-k86`
 landed the fix. The file, both reads and the chapter that explained the sentence
 have since gone: Grove reads no configuration, and the loop launches each
-session through independently installed `ravel start-session`.
+session through `ravel start-session`.
 
 <!-- tc: on -->
 

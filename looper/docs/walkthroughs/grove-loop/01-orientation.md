@@ -43,7 +43,7 @@ read: a crate that is allowed to be domain-bound says so in the one file that
 holds no code, and the dependency declarations expose the cost of that
 permission.
 
-<!-- fragment «manifest-domain-bound» owner="allowed-to-mean" source="crates/grove-loop/Cargo.toml" lines="1-66" parent="source-crate-manifest" -->
+<!-- fragment «manifest-domain-bound» owner="allowed-to-mean" source="crates/grove-loop/Cargo.toml" lines="1-56" parent="source-crate-manifest" -->
 <!-- insert «manifest-package-identity» -->
 <!-- insert «manifest-dependencies» -->
 <!-- insert «manifest-extracted-tree» -->
@@ -60,7 +60,7 @@ book's subject in one line: the task tree in grove's vocabulary, and the verbs a
 session invokes over it. Every claim the rest of this chapter makes is a reading
 of that sentence.
 
-<!-- fragment «manifest-package-identity» owner="allowed-to-mean" source="crates/grove-loop/Cargo.toml" lines="1-10" parent="manifest-domain-bound" -->
+<!-- fragment «manifest-package-identity» owner="allowed-to-mean" source="crates/grove-loop/Cargo.toml" lines="1-11" parent="manifest-domain-bound" -->
 ````toml
 [package]
 name = "grove-loop"
@@ -72,6 +72,7 @@ repository.workspace = true
 # Inherited from the workspace root, whose comment carries the evidence: the
 # locked dependency graph cannot be parsed by a cargo below 1.85.
 rust-version.workspace = true
+publish = false
 ````
 <!-- /fragment -->
 
@@ -84,7 +85,7 @@ result capture and temporary test directories.
 The loop spawns and reaps independent Ravel through its own `ravel_job` module.
 The verb surface writes only Grove's teardown record in the launch directory.
 
-<!-- fragment «manifest-dependencies» owner="allowed-to-mean" source="crates/grove-loop/Cargo.toml" lines="11-37" parent="manifest-domain-bound" -->
+<!-- fragment «manifest-dependencies» owner="allowed-to-mean" source="crates/grove-loop/Cargo.toml" lines="12-38" parent="manifest-domain-bound" -->
 ````toml
 
 # **This crate and grove-tui are domain-bound.** The two reusable
@@ -173,7 +174,7 @@ in `the_library_imposes_only_libc` and
 evidence rather than corpus, and chapter 20 returns to them as the third
 question's proof.
 
-<!-- fragment «manifest-extracted-tree» owner="allowed-to-mean" source="crates/grove-loop/Cargo.toml" lines="38-45" parent="manifest-domain-bound" -->
+<!-- fragment «manifest-extracted-tree» owner="allowed-to-mean" source="crates/grove-loop/Cargo.toml" lines="39-46" parent="manifest-domain-bound" -->
 ````toml
 # The extracted tree library (gh issue #13). `default-features = false` turns off
 # its `cli` feature, which exists for its own `syllabus` binary and pulls in
@@ -190,7 +191,7 @@ The lints table inherits the workspace's lint configuration rather than declarin
 its own, which is the mechanism by which this crate is held to the same clippy
 and rustc settings as every other member.
 
-<!-- fragment «manifest-lints» owner="allowed-to-mean" source="crates/grove-loop/Cargo.toml" lines="46-51" parent="manifest-domain-bound" -->
+<!-- fragment «manifest-lints» owner="allowed-to-mean" source="crates/grove-loop/Cargo.toml" lines="47-52" parent="manifest-domain-bound" -->
 ````toml
 
 [dev-dependencies]
@@ -204,29 +205,14 @@ workspace = true
 <a id="the-release-block"></a>
 ## `release = false`, and what it does not freeze
 
-The last block is the one most likely to be misread, and its comment exists to
-close the misreading. `release = false` removes this package from what
-`cargo release` cuts: no tag of its own, no changelog section, no publish. It
-does **not** freeze the version, because the package block above takes
-`version.workspace = true`, so a cut moves this crate with every other crate the
-release ships. The second paragraph records that publication is an answered
-question rather than an open one, and names where the answer lives.
+The crate inherits the Looper version. The last block excludes it from
+separate releases. Ravel builds both commands from one revision and
+distributes them together.
 
-<!-- fragment «manifest-release» owner="allowed-to-mean" source="crates/grove-loop/Cargo.toml" lines="52-66" parent="manifest-domain-bound" -->
+<!-- fragment «manifest-release» owner="allowed-to-mean" source="crates/grove-loop/Cargo.toml" lines="53-56" parent="manifest-domain-bound" -->
 ````toml
 
-# `cargo release` cuts *grove* (`crates/grove`), and `release.toml` configures
-# that cut. `release = false` here means no tag, no changelog section and no
-# publish of its own. It does **not** mean a frozen version: this crate takes
-# `version.workspace = true`, so a cut moves it with every other crate the
-# release ships — one workspace, one release version
-# (`docs/specs/module-decomposition.md`, decision 1).
-#
-# **This crate is not published on its own, and that is settled**
-# (`docs/RELEASING.md`, *One release, eight packages, one tag*): it ships inside
-# grove's cut, wearing grove's version, and no library member has a release lane
-# of its own. Removing this line does not reopen the question — it corrupts the
-# cut, which was measured rather than assumed.
+# Ravel ships this component. Keep its workspace version out of separate cuts.
 [package.metadata.release]
 release = false
 ````
@@ -235,7 +221,7 @@ release = false
 That answer matters to a reader of this book in one specific way. A crate whose
 publication was undecided would have an argument for a documented error taxonomy,
 because consumers outside this repository would be matching on it. This one ships
-inside grove's cut, and the one-error rule the library root states next reads
+inside Ravel, and the one-error rule the library root states next reads
 differently in that light.
 
 <a id="the-library-root"></a>

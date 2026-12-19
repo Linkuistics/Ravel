@@ -118,7 +118,7 @@ role  = "lookup"
 [[root]]
 id    = "source-crate-manifest"
 path  = "crates/ordinal-fs-tree/Cargo.toml"
-lines = 112
+lines = 102
 
 [[root]]
 id    = "source-syllabus-cli"
@@ -204,31 +204,31 @@ lines = 108
 id    = "manifest-package-and-library-dependency"
 root  = "source-crate-manifest"
 owner = "orientation-k11"
-lines = "1-42"
+lines = "1-43"
 
 [[block]]
 id    = "manifest-cli-feature"
 root  = "source-crate-manifest"
 owner = "syllabus-cli-k17"
-lines = "43-45"
+lines = "44-46"
 
 [[block]]
 id    = "manifest-library-cli-boundary"
 root  = "source-crate-manifest"
 owner = "orientation-k11"
-lines = "46-61"
+lines = "47-62"
 
 [[block]]
 id    = "manifest-cli-binary"
 root  = "source-crate-manifest"
 owner = "syllabus-cli-k17"
-lines = "62-65"
+lines = "63-66"
 
 [[block]]
 id    = "manifest-development-and-release"
 root  = "source-crate-manifest"
 owner = "orientation-k11"
-lines = "66-112"
+lines = "67-102"
 
 [[block]]
 id    = "syllabus-cli-source"

@@ -24,19 +24,13 @@ _Avoid_: "command" (a Claude Code slash command is a different artifact), "promp
 Claude Code's packaging unit — `plugins/<name>/` holding `.claude-plugin/plugin.json`
 and a `skills/` directory — and a Claude Code concept only; Ravel delivers
 the same [[Skill]] directories to every harness. The skill folders of the
-Ravel repository hold no plugin manifest. The marketplace files of Grove's keg
-name the hooks plugin `technical-communication-hooks`. Their own repositories
-ship `personal`, `guardrail` and `testanyware`.
-
-<!-- tc: on -->
+Ravel repository hold no plugin manifest. The separate `personal` formula supplies `guardrail`.
 
 **Pack**:
-A repository whose plugin directories ship methodology skills or craft skills.
-Core is the pack in Grove's repository, and its plugin `grove` holds the spine
-and the core kind skills. An external pack is a pack in another repository,
-such as RequirementsSkills. `docs/specs/external-pack-contract.md` states how an
-external pack joins Grove's methodology.
-_Avoid_: "plugin" for a whole pack. One pack can ship more than one [[Plugin]].
+A collection of methodology or craft skills. The product packs live under
+`skills/ID` in the Ravel repository. `looper` holds the spine and core kind
+skills. The [pack contract](../docs/specs/external-pack-contract.md)
+describes how domain skills participate in the methodology.
 
 **Source directory**:
 The plugin directory `plugins/<plugin>/` inside a checkout of a [[Pack]]. Ravel
@@ -68,36 +62,25 @@ _Avoid_: `~/.config/ravel/skills/`. Ravel refuses a real source inside its
 configuration directory, and Homebrew cannot write in HOME.
 
 **Skill formula**:
-A Homebrew formula that installs one or more [[Keg source]]s. Grove's formula
-carries core and the five domain packs. The formulae `personal`,
+A Homebrew formula that installs one or more [[Keg source]]s. Ravel's formula
+carries core, the five domains and `process`. The formulae `personal`,
 `superpowers`, `quint-llm-kit` and `testanyware` carry the others.
 _Avoid_: "plugin installation" for it. A formula installs files, and Ravel
 delivers them.
 
 **Pack record**:
-Grove's `plugins/packs.json`. For each domain [[Pack]] that Grove's formula
-carries, it holds the pack's `path`, its source directory in the Ravel
-repository. `task check:packs` reads it, and the release copies each pack from
-it.
-_Avoid_: the marketplace as the record of a pack's revision. That role ended
-with native distribution.
+Grove's `plugins/packs.json` supplies the five local domain paths to
+`task check:packs`. The launcher owns the complete release inventory.
 
 **Hook adapter**:
-A native plugin or extension that runs a skill's hooks, such as
-`technical-communication-hooks`. Ravel installs no hook. A keg therefore ships
-the marketplace file of each adapter, and each harness registers it from the
-keg's stable path.
-_Avoid_: "hooks skill". An adapter holds no skill.
-
-<!-- tc: pending because the conversion has not reached this part of the document -->
+An integration that runs a skill's hooks. Lua can activate the communication
+skill's declared hooks. Older installations used native plugins or extensions.
 
 **Marketplace**:
 A catalogue file that a harness registers to reach each [[Plugin]] in it. **Its
-identity is the `name` field, not its location.** Two kinds exist. A keg's
-marketplace files, such as `writing-hooks` and `personal`, list the
-[[Hook adapter]]s of that keg, and each harness registers them from the keg's
-path. Grove's `.claude-plugin/marketplace.json` keeps the name `linkuistics`,
-is retired and lists no plugin.
+identity is the `name` field, not its location.** The retired
+`linkuistics` marketplace listed skills. The old `writing-hooks` marketplace
+supplied native adapters. `personal` still supplies `guardrail`.
 _Avoid_: treating the repository URL or owner as the namespace. Also avoid
 naming a marketplace as the route of a skill.
 
@@ -167,37 +150,21 @@ _Avoid_: "when-to-use only" (that is upstream's rule, not this one).
 A frontmatter glob list scoping a [[Skill]] to matching files — a **Claude Code
 plugin auto-activation extension beyond the Agent Skills spec**, whose only
 activation channel is the `description`. Carried by the `applying-<language>-coding-conventions` skills of
-EngineeringSkills, and inert wherever they arrive as a Ravel skill directory.
+the engineering pack, and inert wherever they arrive as a Ravel skill directory.
 _Avoid_: assuming a `paths:`-triggered skill fires on a spec-only harness.
 
 **Hook-carrying skill**:
-A [[Skill]] whose frontmatter declares Claude Code `hooks:`, so activating it
-installs tool-call interception for the session. Only `guardrail`, in the
-`guardrail` plugin of PersonalSkills, does — a
-`PreToolUse` gate that asks rather than denies. Claude Code only; the block is a
-no-op elsewhere.
-_Avoid_: calling an [[Always-on skill]] hook-carrying. Its hooks are not in its
-frontmatter, and they run in every session.
+A skill with hook declarations. For example, Lua can apply
+`communication:writing-in-controlled-english` to a session. The separate
+`guardrail` plugin uses Claude Code's native `PreToolUse` hook.
 
 **Always-on skill**:
-A [[Skill]] whose instruction reaches every session through a [[Harness entry]],
-not only when its `description` matches. It costs context on every turn, so one
-switch turns all of its always-on layers off. `writing-in-controlled-english`, in the
-`writing` plugin of WritingSkills, is the instance: its off file is the switch.
-_Avoid_: "hook-carrying skill", which names a skill whose frontmatter declares
-hooks that last only while the skill is active.
+Guidance that applies throughout a session once activated. The writing
+skill's off file controls its layers. Availability alone leaves hooks off.
 
 **Harness entry**:
-The thin file, one for each harness, that maps that harness's events onto an
-[[Always-on skill]]'s shared hook script. It is a plugin `hooks/hooks.json` for
-Claude Code, a hooks plugin for Codex and an extension file for Pi. It never changes
-shape, because Codex trusts a hash of each entry. Changes of behaviour go into
-the script. `writing-in-controlled-english` has three: `hooks/hooks.json` of the Claude
-Code plugin `technical-communication-hooks`, `harnesses/codex/hooks.json` and
-`harnesses/pi/technical-communication.ts`. All three are in the skill directory in
-WritingSkills. Gemini CLI has none, so it gets the skill only.
-_Avoid_: "adapter", which names the code for one harness's payload inside the
-shared script.
+A native integration for one harness. The earlier `writing-hooks` plugins
+and Pi extension predate [delivery through Ravel](../docs/USAGE.md#usage-hook-adapters).
 
 ### Authoring
 
@@ -225,10 +192,8 @@ the literal marker `UNVERIFIED` rather than let the prose imply confidence.
 The version Claude Code derives for a [[Plugin]] when neither its manifest nor its
 [[Marketplace]] entry declares one: the commit SHA of the plugin's *source*. Native
 distribution through the `linkuistics` marketplace used it as the cache key of each
-update. That route has ended. The manifests still declare no `version`, because
-a Homebrew formula carries the version, and a cut must leave the `grove-core` bytes
-of a release equal to those of its candidate
-([Versioning](README.md#versioning)).
+update. That route has ended. Ravel now ships
+the product skill sources at the revision of its [release](README.md#versioning).
 _Avoid_: adding a `version` to silence `claude plugin validate --strict`.
 
 **Manual installer** (retired):
@@ -243,7 +208,7 @@ their owner removes them.
 
 **Harness eligibility** (`harnesses:`):
 The frontmatter key by which a [[Skill]] declares which harnesses can follow it.
-No installer reads it now, and Ravel reads no frontmatter, so it stays as
+No installer reads it now, so it stays as
 metadata. It is a YAML flow list, either the single claim `[any]` or an explicit
 allowlist of harness ids (`claude-code`, `codex`, `gemini`, `pi`). It answers one
 question: *can a session on this harness follow these instructions?* `guardrail`,
@@ -266,7 +231,7 @@ The frontmatter key by which a [[Skill]] declares that its content names the
 author's own models, subscriptions, or machine configuration — so it is correct
 here and misleading for anyone else. Orthogonal to [[Harness eligibility]]. No
 installer reads it now, so it stays as metadata for the reader. No skill here carries it. In PersonalSkills,
-`machine-environment` carries it. In EngineeringSkills, `challenging-decisions-during-development` carries it for
+`machine-environment` carries it. In the engineering pack, `challenging-decisions-during-development` carries it for
 `references/harness-spawns.md`.
 _Avoid_: overloading it onto a skill that merely needs a tool installed — a missing
 `codebase-memory-mcp` binary is a dependency, not a private

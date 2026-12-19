@@ -70,7 +70,7 @@ fn owned_source_totals_disagreeing_with_the_manifest_are_rejected() {
     let mut snapshot = support::corpus(true);
     edit_source_index(&mut snapshot, |text| {
         text.replace(
-            "| `orientation-k11` | `01-orientation.md` | 216 |\n",
+            "| `orientation-k11` | `01-orientation.md` | 206 |\n",
             "| `orientation-k11` | `01-orientation.md` | 210 |\n",
         )
     });
@@ -173,7 +173,7 @@ fn malformed_source_root_row_is_rejected() {
 fn reordered_source_root_rows_are_rejected() {
     let mut snapshot = support::corpus(true);
     edit_source_index(&mut snapshot, |text| {
-        let first = "| `source-crate-manifest` | `crates/ordinal-fs-tree/Cargo.toml` | 112 |\n";
+        let first = "| `source-crate-manifest` | `crates/ordinal-fs-tree/Cargo.toml` | 102 |\n";
         let second =
             "| `source-syllabus-cli` | `crates/ordinal-fs-tree/bin/syllabus.rs` | 1,743 |\n";
         text.replacen(&format!("{first}{second}"), &format!("{second}{first}"), 1)

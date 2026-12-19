@@ -1,5 +1,10 @@
 # Preserve the original driver during the Ravel release
 
+This record covers the earlier standalone Grove installation. Preserve
+its readers and original inputs. For the combined product follow [Ravel
+release and recovery](RELEASING.md).
+
+
 The extraction grove is running under installed Grove **22.1.0** and its
 original `harness-dispatch` supervision contract. k13 upgrades public Grove
 while this driver stays alive. Preserve the complete original keg at its

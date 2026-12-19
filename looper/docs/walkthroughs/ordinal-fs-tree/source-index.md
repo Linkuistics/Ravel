@@ -8,7 +8,7 @@
 
 | Root ID | Source path | Lines |
 |---|---|---|
-| `source-crate-manifest` | `crates/ordinal-fs-tree/Cargo.toml` | 112 |
+| `source-crate-manifest` | `crates/ordinal-fs-tree/Cargo.toml` | 102 |
 | `source-syllabus-cli` | `crates/ordinal-fs-tree/bin/syllabus.rs` | 1,743 |
 | `source-library` | `crates/ordinal-fs-tree/src/lib.rs` | 111 |
 | `source-conformance` | `crates/ordinal-fs-tree/src/conformance.rs` | 713 |
@@ -26,7 +26,7 @@
 | `source-filesystem-remove` | `crates/ordinal-fs-tree/src/fs/remove.rs` | 275 |
 | `source-filesystem-lock` | `crates/ordinal-fs-tree/src/fs/lock.rs` | 108 |
 
-<!-- source-root «source-crate-manifest» source="crates/ordinal-fs-tree/Cargo.toml" lines="1-112" -->
+<!-- source-root «source-crate-manifest» source="crates/ordinal-fs-tree/Cargo.toml" lines="1-102" -->
 <!-- insert «manifest-package-and-library-dependency» -->
 <!-- insert «manifest-cli-feature» -->
 <!-- insert «manifest-library-cli-boundary» -->
@@ -99,11 +99,11 @@
 
 | Block ID | Root ID | Owner | Source lines | Count | State |
 |---|---|---|---|---|---|
-| `manifest-package-and-library-dependency` | `source-crate-manifest` | `orientation-k11` | `1-42` | 42 | `resolved` |
-| `manifest-cli-feature` | `source-crate-manifest` | `syllabus-cli-k17` | `43-45` | 3 | `resolved` |
-| `manifest-library-cli-boundary` | `source-crate-manifest` | `orientation-k11` | `46-61` | 16 | `resolved` |
-| `manifest-cli-binary` | `source-crate-manifest` | `syllabus-cli-k17` | `62-65` | 4 | `resolved` |
-| `manifest-development-and-release` | `source-crate-manifest` | `orientation-k11` | `66-112` | 47 | `resolved` |
+| `manifest-package-and-library-dependency` | `source-crate-manifest` | `orientation-k11` | `1-43` | 43 | `resolved` |
+| `manifest-cli-feature` | `source-crate-manifest` | `syllabus-cli-k17` | `44-46` | 3 | `resolved` |
+| `manifest-library-cli-boundary` | `source-crate-manifest` | `orientation-k11` | `47-62` | 16 | `resolved` |
+| `manifest-cli-binary` | `source-crate-manifest` | `syllabus-cli-k17` | `63-66` | 4 | `resolved` |
+| `manifest-development-and-release` | `source-crate-manifest` | `orientation-k11` | `67-102` | 36 | `resolved` |
 | `syllabus-cli-source` | `source-syllabus-cli` | `syllabus-cli-k17` | `1-1743` | 1,743 | `resolved` |
 | `library-crate-surface` | `source-library` | `orientation-k11` | `1-111` | 111 | `resolved` |
 | `reference-conformance-source` | `source-conformance` | `reference-domain-k13` | `1-713` | 713 | `resolved` |
@@ -138,12 +138,12 @@
 
 | Fragment ID | Page ID | Root ID | Kind | Owner | Source lines | Parent ID | Child IDs |
 |---|---|---|---|---|---|---|---|
-| `source-crate-manifest` | `source-index` | `source-crate-manifest` | `root` | `—` | `1-112` | `—` | `manifest-package-and-library-dependency`, `manifest-cli-feature`, `manifest-library-cli-boundary`, `manifest-cli-binary`, `manifest-development-and-release` |
-| `manifest-package-and-library-dependency` | `orientation` | `source-crate-manifest` | `literal` | `orientation-k11` | `1-42` | `source-crate-manifest` | `—` |
-| `manifest-cli-feature` | `syllabus-cli` | `source-crate-manifest` | `literal` | `syllabus-cli-k17` | `43-45` | `source-crate-manifest` | `—` |
-| `manifest-library-cli-boundary` | `orientation` | `source-crate-manifest` | `literal` | `orientation-k11` | `46-61` | `source-crate-manifest` | `—` |
-| `manifest-cli-binary` | `syllabus-cli` | `source-crate-manifest` | `literal` | `syllabus-cli-k17` | `62-65` | `source-crate-manifest` | `—` |
-| `manifest-development-and-release` | `orientation` | `source-crate-manifest` | `literal` | `orientation-k11` | `66-112` | `source-crate-manifest` | `—` |
+| `source-crate-manifest` | `source-index` | `source-crate-manifest` | `root` | `—` | `1-102` | `—` | `manifest-package-and-library-dependency`, `manifest-cli-feature`, `manifest-library-cli-boundary`, `manifest-cli-binary`, `manifest-development-and-release` |
+| `manifest-package-and-library-dependency` | `orientation` | `source-crate-manifest` | `literal` | `orientation-k11` | `1-43` | `source-crate-manifest` | `—` |
+| `manifest-cli-feature` | `syllabus-cli` | `source-crate-manifest` | `literal` | `syllabus-cli-k17` | `44-46` | `source-crate-manifest` | `—` |
+| `manifest-library-cli-boundary` | `orientation` | `source-crate-manifest` | `literal` | `orientation-k11` | `47-62` | `source-crate-manifest` | `—` |
+| `manifest-cli-binary` | `syllabus-cli` | `source-crate-manifest` | `literal` | `syllabus-cli-k17` | `63-66` | `source-crate-manifest` | `—` |
+| `manifest-development-and-release` | `orientation` | `source-crate-manifest` | `literal` | `orientation-k11` | `67-102` | `source-crate-manifest` | `—` |
 | `source-syllabus-cli` | `source-index` | `source-syllabus-cli` | `root` | `—` | `1-1743` | `—` | `syllabus-cli-source` |
 | `cli-command-line` | `syllabus-cli` | `source-syllabus-cli` | `literal` | `syllabus-cli-k17` | `1-570` | `syllabus-cli-source` | `—` |
 | `syllabus-cli-source` | `syllabus-cli` | `source-syllabus-cli` | `composite` | `syllabus-cli-k17` | `1-1743` | `source-syllabus-cli` | `cli-command-line`, `cli-parsing-and-failure`, `cli-streams-and-paths`, `cli-mutation-output`, `cli-main-dispatch`, `cli-reading`, `cli-mutations`, `cli-stream-contract-tests` |
@@ -281,12 +281,12 @@
 ## Owned source totals
 
 Every line of the seventeen source roots is credited once, to the slice whose
-page owns it; the table shows how the 8,905 lines divide across the eight
+page owns it; the table shows how the 8,895 lines divide across the eight
 chapters, and its total is what a completed book must account for.
 
 | Slice | Page | Owned lines |
 |---|---|---:|
-| `orientation-k11` | `01-orientation.md` | 216 |
+| `orientation-k11` | `01-orientation.md` | 206 |
 | `name-seam-k12` | `02-name-seam.md` | 842 |
 | `reference-domain-k13` | `03-reference-domain.md` | 1,268 |
 | `read-path-k14` | `04-read-path.md` | 1,412 |
@@ -294,4 +294,4 @@ chapters, and its total is what a completed book must account for.
 | `filesystem-interpreter-k16` | `06-filesystem-interpreter.md` | 1,998 |
 | `syllabus-cli-k17` | `07-syllabus-cli.md` | 1,750 |
 | `book-assembly-k18` | `08-invariants-and-trade-offs.md` | 0 |
-| **Total** | 17 source roots | **8,905** |
+| **Total** | 17 source roots | **8,895** |

@@ -57,7 +57,7 @@ The book has six chapters, a contents page and two lookup pages.
 | `source-index.md` | lookup | none | Source index |
 
 Chapter 6 explains `grove run`, which is one isolated invocation. It stages the
-inputs and launches the independently installed Ravel through the shared launch
+inputs and launches the Ravel launcher through the shared launch
 function of `grove-loop`, in the detached shape. It publishes the outputs only
 after a successful result. The chapter owns four blocks.
 

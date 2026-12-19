@@ -10,7 +10,7 @@
 # formulae:
 #
 # - `grove`, a disposable copy of Grove's keg. It takes the SKILL_SOURCES
-#   constant and the install block of scripts/templates/grove.rb.tmpl, and it
+#   constant and the install block of testing/grove-22.15.0/grove.rb, and it
 #   installs ARCHIVE, a native Grove archive. Version 1 and version 2 differ
 #   only in one marker line at the end of always-on/instruction.md of the
 #   writing source, which the SessionStart hook prints. A hook's text
@@ -49,7 +49,7 @@ ARCHIVE="$(cd "$(dirname "$2")" && pwd -P)/$(basename "$2")"
 TAP_WC="$(cd "$3" && pwd -P)"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)"
 SCRIPT="$REPO/docs/evaluations/hook-adapters/projected-keg.sh"
-TEMPLATE="$REPO/scripts/templates/grove.rb.tmpl"
+TEMPLATE="$REPO/testing/grove-22.15.0/grove.rb"
 PERSONAL_RB="$TAP_WC/Formula/personal.rb"
 TOP="$(basename "$ARCHIVE" .tar.xz)"
 OWNER_BREW="$(brew --repository)"

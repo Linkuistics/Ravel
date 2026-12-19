@@ -39,8 +39,8 @@
 # rather than knowing grove's name — and it is the only thing in this workspace
 # that spawns `jj`.
 #
-# Ravel is an independently installed CLI dependency, outside this workspace.
-# Grove ships its own caller assets and uses only the public session boundary.
+# The Ravel package includes this workspace’s programs and caller assets.
+# Grove still uses the launcher through its public CLI.
 #
 # `resolver = "2"` is stated rather than inherited. A workspace root that is not
 # a package has no package edition to take a resolver from, so this line is now
@@ -62,31 +62,14 @@ resolver = "2"
 # one can never be mistaken for a member of *this* workspace.
 exclude = [".grove-worktrees"]
 
-# **One workspace, one release version** (`docs/specs/module-decomposition.md`,
-# decision 1), and since `loop-crate-driver-k22` that is a fact about the
-# manifests rather than a convention: every crate an operator installs takes
-# `version.workspace = true`, so there is exactly one place their version can be
-# written and no way for two of them to disagree. `cargo release` cuts
-# `crates/grove` — the binary the tag names and an operator installs — and
-# bumping it rewrites the field below, which every one of them reads.
-#
-# The quantifier is *installed*, not *member*, and the two differ by one crate.
-# `crates/book-validation` carries a `version = "0.1.0"` of its own: it is the
-# authoring tool behind `docs/walkthroughs/`, not part of the grove system, its
-# home is with the walkthrough skill rather than this workspace, and nothing an
-# operator installs reads it. Tying it to the release would move a crate that is
-# on its way out, so it deliberately does not inherit.
-#
-# That is what makes `grove_loop::VERSION` answerable at all. The prompt
-# publishes grove's release version (decision 10) and the loop composes the
-# prompt, so the constant has to be readable from `crates/grove-loop`; with a
-# per-package version it would have answered `0.1.0`, which names nothing an
-# operator can install.
+# The two commands and the session prompt report one Looper version.
+# Ravel owns the product version and tag. The last separate Grove release
+# was 22.15.0. See docs/RELEASING.md.
 [workspace.package]
 version = "22.15.0"
 edition = "2021"
 license = "Apache-2.0"
-repository = "https://github.com/Linkuistics/grove"
+repository = "https://github.com/Linkuistics/Ravel"
 # Minimum supported Rust version — the floor the locked graph actually builds on.
 # Edition-2024 dependencies (`clap` 4.6, `clap_lex` 1.1, `assert_cmd` 2.2) set
 # it: cargo below 1.85 cannot parse their manifests, so a build dies during
@@ -100,10 +83,6 @@ repository = "https://github.com/Linkuistics/grove"
 #   rustup run 1.84 cargo check --locked --all-targets   # fails: edition 2024
 #
 # Re-run that pair after any `cargo update` that moves an edition-2024 pin.
-# Nothing holds a lower promise: `release.toml` sets `publish = false` (not a
-# crates.io crate) and the Homebrew formula installs prebuilt archives, so no
-# consumer compiles Grove. Pinning `clap` back to edition 2021 to preserve 1.74
-# would have bought nothing and needed re-litigating at every update.
 rust-version = "1.85"
 
 # Hold the clippy baseline at zero, for every member. `clippy-baseline-k4` cleared

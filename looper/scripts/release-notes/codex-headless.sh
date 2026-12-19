@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Headless Codex for a standalone `grove run`, staged beside SKILL.md.
+# Headless Codex for a standalone `grove run`, staged with `--input`.
 # The owner's Ravel policy selects it and keeps the model and
 # effort. Its `select` returns, for the `release-notes` kind:
 #   program "/bin/bash", args ["codex-headless.sh", model, effort, request.prompt]
@@ -20,7 +20,7 @@ fi
 if ! codex login status >/dev/null 2>&1; then
   cat >&2 <<'MESSAGE'
 codex-headless: Codex has no sign-in for this account.
-Run `codex login`, then run the release-notes task again.
+Run `codex login`, then retry `grove run release-notes` with the original inputs.
 MESSAGE
   exit 1
 fi

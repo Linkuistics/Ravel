@@ -70,17 +70,19 @@ In a grove, these are the places:
 
 ## When the grove's subject is grove itself
 
-This methodology and the `grove` binaries are **separate artifacts with separate
-lifetimes**. The binaries are Grove's programs, such as `grove-llm`. The
-skills that you are reading are installed files, and the binaries are
-installed separately. Editing a skill in a checkout reaches a session at its
-next launch only when the owner's Ravel settings name that checkout as a
-source. Otherwise it reaches sessions through a Grove release and
-`brew upgrade`. Editing the binary reaches no session until it is rebuilt *and
-installed*, because the running loop is the build already in memory.
+Ravel installs the Grove programs and skills together. An edit to a skill
+in a checkout reaches a new session when the owner's configuration selects
+that checkout as a source. With the default installation, the edit reaches
+new sessions after a Ravel release and an upgrade.
 
-Nothing checks that the two agree, and nothing reports a difference between
-what a skill instructs and what `grove-llm` exposes. You must notice such a
+Editing the binary reaches no session until it is rebuilt *and installed*.
+The running loop keeps the build already in memory. Preserve its original
+programs and resources until its readers finish. Each live session keeps
+the ending command from its launch prompt.
+
+Nothing checks that the loaded skills and programs agree, and nothing reports
+a difference between what a skill instructs and what `grove-llm` exposes.
+You must notice such a
 difference yourself. Check work on either by reading the files and the tests.
 Do not check it by expecting the next session in the same loop to behave
 differently.

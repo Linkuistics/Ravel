@@ -8,12 +8,12 @@
 
 | Root ID | Source path | Lines |
 |---|---|---|
-| `source-crate-manifest` | `crates/grove-llm/Cargo.toml` | 51 |
+| `source-crate-manifest` | `crates/grove-llm/Cargo.toml` | 49 |
 | `source-library-root` | `crates/grove-llm/src/lib.rs` | 16 |
 | `source-entry-point` | `crates/grove-llm/src/main.rs` | 3 |
 | `source-command-surface` | `crates/grove-llm/src/cli.rs` | 845 |
 
-<!-- source-root «source-crate-manifest» source="crates/grove-llm/Cargo.toml" lines="1-51" -->
+<!-- source-root «source-crate-manifest» source="crates/grove-llm/Cargo.toml" lines="1-49" -->
 <!-- insert «manifest-thin-by-crate» -->
 <!-- /source-root -->
 <!-- source-root «source-library-root» source="crates/grove-llm/src/lib.rs" lines="1-16" -->
@@ -51,7 +51,7 @@
 
 | Block ID | Root ID | Owner | Source lines | Count | State |
 |---|---|---|---|---|---|
-| `manifest-thin-by-crate` | `source-crate-manifest` | `one-call-plus-rendering` | `1-51` | 51 | `resolved` |
+| `manifest-thin-by-crate` | `source-crate-manifest` | `one-call-plus-rendering` | `1-49` | 49 | `resolved` |
 | `library-root` | `source-library-root` | `one-call-plus-rendering` | `1-16` | 16 | `resolved` |
 | `entry-point` | `source-entry-point` | `one-call-plus-rendering` | `1-3` | 3 | `resolved` |
 | `surface-thesis-and-imports` | `source-command-surface` | `one-call-plus-rendering` | `1-35` | 35 | `resolved` |
@@ -81,16 +81,16 @@
 
 | Fragment ID | Page ID | Root ID | Kind | Owner | Source lines | Parent ID | Child IDs |
 |---|---|---|---|---|---|---|---|
-| `source-crate-manifest` | `source-index` | `source-crate-manifest` | `root` | `—` | `1-51` | `—` | `manifest-thin-by-crate` |
-| `manifest-package-identity` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `1-8` | `manifest-thin-by-crate` | `—` |
-| `manifest-thin-by-crate` | `orientation` | `source-crate-manifest` | `composite` | `one-call-plus-rendering` | `1-51` | `source-crate-manifest` | `manifest-package-identity`, `manifest-crate-not-a-target`, `manifest-grove-dependency-removed`, `manifest-bin-target`, `manifest-dependencies`, `manifest-dev-dependencies`, `manifest-lints`, `manifest-release` |
-| `manifest-crate-not-a-target` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `9-15` | `manifest-thin-by-crate` | `—` |
-| `manifest-grove-dependency-removed` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `16-22` | `manifest-thin-by-crate` | `—` |
-| `manifest-bin-target` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `23-25` | `manifest-thin-by-crate` | `—` |
-| `manifest-dependencies` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `26-31` | `manifest-thin-by-crate` | `—` |
-| `manifest-dev-dependencies` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `32-41` | `manifest-thin-by-crate` | `—` |
-| `manifest-lints` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `42-44` | `manifest-thin-by-crate` | `—` |
-| `manifest-release` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `45-51` | `manifest-thin-by-crate` | `—` |
+| `source-crate-manifest` | `source-index` | `source-crate-manifest` | `root` | `—` | `1-49` | `—` | `manifest-thin-by-crate` |
+| `manifest-package-identity` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `1-9` | `manifest-thin-by-crate` | `—` |
+| `manifest-thin-by-crate` | `orientation` | `source-crate-manifest` | `composite` | `one-call-plus-rendering` | `1-49` | `source-crate-manifest` | `manifest-package-identity`, `manifest-crate-not-a-target`, `manifest-grove-dependency-removed`, `manifest-bin-target`, `manifest-dependencies`, `manifest-dev-dependencies`, `manifest-lints`, `manifest-release` |
+| `manifest-crate-not-a-target` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `10-16` | `manifest-thin-by-crate` | `—` |
+| `manifest-grove-dependency-removed` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `17-23` | `manifest-thin-by-crate` | `—` |
+| `manifest-bin-target` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `24-26` | `manifest-thin-by-crate` | `—` |
+| `manifest-dependencies` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `27-32` | `manifest-thin-by-crate` | `—` |
+| `manifest-dev-dependencies` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `33-42` | `manifest-thin-by-crate` | `—` |
+| `manifest-lints` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `43-45` | `manifest-thin-by-crate` | `—` |
+| `manifest-release` | `orientation` | `source-crate-manifest` | `literal` | `one-call-plus-rendering` | `46-49` | `manifest-thin-by-crate` | `—` |
 | `source-library-root` | `source-index` | `source-library-root` | `root` | `—` | `1-16` | `—` | `library-root` |
 | `library-root-thin` | `orientation` | `source-library-root` | `literal` | `one-call-plus-rendering` | `1-8` | `library-root` | `—` |
 | `library-root` | `orientation` | `source-library-root` | `composite` | `one-call-plus-rendering` | `1-16` | `source-library-root` | `library-root-thin`, `library-root-target-and-module` |
@@ -209,11 +209,11 @@ and its total is what a completed book must account for.
 
 | Slice | Page | Owned lines |
 |---|---|---:|
-| `one-call-plus-rendering` | `01-orientation.md` | 105 |
+| `one-call-plus-rendering` | `01-orientation.md` | 103 |
 | `admitted-before-dispatch` | `02-the-grammar.md` | 119 |
 | `information-not-error` | `03-reading-the-tree.md` | 215 |
 | `before-the-lock` | `04-growing-the-tree.md` | 309 |
 | `two-steps-remain` | `05-ending-work.md` | 101 |
 | `admit-before-signal` | `06-leaving-the-loop.md` | 66 |
 | `assembly` | `07-what-order-holds.md` | 0 |
-| **Total** | 4 source roots | **915** |
+| **Total** | 4 source roots | **913** |

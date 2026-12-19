@@ -211,8 +211,9 @@ this order, and each increment leaves the product working.
     instructions for the book and release.
 13. **Book and release.** `book-k13` follows its editorial pipeline. Then
     `configure-grove-rewrite-k180` brings the launch configuration skill
-    up to date. Complete its review before `release-k14` publishes 2.1.0
-    with the migration notes. Recheck the final package.
+    up to date. Repeat the common skill screen in
+    `looper-release-screen-k270`. Complete the review and screen before
+    `release-k14` publishes 2.1.0 with the migration notes. Recheck the final package.
 14. **Decomposition evaluation** (`decomposition-evaluation-k242`).
     Continue the review at the saved pause, report, revise and settle
     retirement. These sessions alone share the private evidence and

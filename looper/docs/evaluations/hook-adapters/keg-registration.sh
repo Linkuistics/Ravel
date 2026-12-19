@@ -7,7 +7,7 @@
 # A private Homebrew runs in SCRATCH: a --shared clone of the owner's Homebrew
 # repository at its HEAD, with its own prefix. A disposable formula `grove` in
 # a scratch tap installs ARCHIVE, a native Grove archive, with the install
-# block of scripts/templates/grove.rb.tmpl. Version 1 and version 2 differ
+# block of testing/grove-22.15.0/grove.rb. Version 1 and version 2 differ
 # only in one marker line at the end of always-on/instruction.md of the
 # writing source, so a hook's session-start text names the keg that it read.
 #
@@ -67,7 +67,8 @@ make_source() {
     >>"$S/src/$TOP/share/ravel/skills/writing/craft/technical-communication/always-on/instruction.md"
   COPYFILE_DISABLE=1 tar -C "$S/src" --no-xattrs -cJf "$S/grove-$1.tar.xz" "$TOP"
 }
-install_block="$(sed -n '/^  def install$/,/^  end$/p' "$REPO/scripts/templates/grove.rb.tmpl")"
+sources_constant="$(grep -E '^  SKILL_SOURCES = ' "$REPO/testing/grove-22.15.0/grove.rb")"
+install_block="$(sed -n '/^  def install$/,/^  end$/p' "$REPO/testing/grove-22.15.0/grove.rb")"
 write_formula() { # VERSION MARKER
   cat >"$TAP/Formula/grove.rb" <<EOF
 class Grove < Formula
@@ -77,6 +78,7 @@ class Grove < Formula
   version "$1"
   sha256 "$(shasum -a 256 "$S/grove-$2.tar.xz" | cut -d' ' -f1)"
 
+$sources_constant
 $install_block
 end
 EOF

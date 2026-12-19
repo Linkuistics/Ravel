@@ -625,7 +625,7 @@ once. It returns that path only after `check_version` accepts its public
 installation cannot silently replace it.
 
 Missing Ravel reports an install command. A malformed, unsuccessful or unsupported probe reports the admitted
-majors with their configuration files and the keg-only `ravel@2` directory. That
+majors, their configuration files and the two Homebrew channels. That
 remedy tells the owner to put the matching installation first on PATH, and it
 recommends no shared upgrade.
 
@@ -672,7 +672,7 @@ check that the copy holds no worker. Both inject inherited authority into a
 re-executed entry probe. Clean runs use the isolated copy without host Bun or Node
 and without a Grove sibling installation.
 
-<!-- fragment «ravel-resolution» owner="isolated-invocation" source="crates/grove/src/dispatch/ravel.rs" lines="1-434" parent="source-ravel-resolution" -->
+<!-- fragment «ravel-resolution» owner="isolated-invocation" source="crates/grove/src/dispatch/ravel.rs" lines="1-436" parent="source-ravel-resolution" -->
 ````rust
 //! PATH and CLI compatibility at Grove's independent Ravel boundary.
 use std::ffi::OsStr;
@@ -712,11 +712,11 @@ fn check_version(executable: &std::path::Path) -> Result<()> {
         format!(
             "{} must report an admitted stable Ravel CLI version. Grove admits \
              1.x from 1.1.0, which reads `~/.config/ravel/policy.ts`, and 2.x from \
-             2.0.0, which reads `~/.config/ravel/config.rhai`. Put the bin directory \
-             of the installation that matches your configuration first on the PATH \
-             of this invocation. Homebrew installs 2.x as the keg-only `ravel@2`, \
-             in `$(brew --prefix ravel@2)/bin`. Do not upgrade a shared installation \
-             that other sessions or configurations still use.",
+             2.0.0 with `~/.config/ravel/config.rhai`. From 2.1.0 use the unversioned \
+             `ravel` for `config.lua` or Rhai. The keg-only `ravel@2` stays at 2.0.0. \
+             Put the matching bin directory first on the PATH of this invocation. \
+             Do not upgrade a shared installation that other sessions or \
+             configurations still use.",
             executable.display()
         )
     };
@@ -891,6 +891,8 @@ mod tests {
             "policy.ts",
             "2.x from 2.0.0",
             "config.rhai",
+            "config.lua",
+            "unversioned `ravel`",
             "ravel@2",
             "first on the PATH",
         ] {

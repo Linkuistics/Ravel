@@ -2085,7 +2085,7 @@ stops at the same step until a Grove patch release.
 
 That release can launch a default session itself. When its notes are
 missing, `task release:patch` runs `grove run release-notes` through
-[`release-notes.sh`](../scripts/release-notes.sh). That launch then receives
+[`release-notes.sh`](https://github.com/Linkuistics/Ravel/blob/d6d071b69e5c08810b169b87a39bf5a42d017cdb/looper/scripts/release-notes.sh). That launch then receives
 every owner skill twice. An incomplete checklist item leaves the same state,
 because "the switch waits".
 

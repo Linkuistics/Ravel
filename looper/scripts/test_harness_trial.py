@@ -935,8 +935,8 @@ class Fixture:
         return head
 
     def keg(self, accepted: str | None = None) -> Path:
-        """A candidate keg of the prepared commit, as `task owner:candidate-keg`
-        writes it, which the prepared directory then names. Its source `grove`
+        """A retained standalone candidate keg of the prepared commit,
+        which the prepared directory then names. Its source `grove`
         is a copy of the checkout's plugins/grove, and its accepted digest is
         the fake front's digest of an unchanged first source. `accepted`
         replaces that digest. It returns the candidate directory."""

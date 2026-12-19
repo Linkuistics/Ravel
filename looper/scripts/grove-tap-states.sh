@@ -58,12 +58,12 @@ old_label="$old_version"
 new_label="$new_version"
 [[ "$new_label" != "$old_label" ]] || new_label="${new_version}_1"
 [[ "$("$ravel_1_1/bin/ravel" --version)" == 'ravel 1.1.0' ]] || fail 'the 1.1 prefix is not Ravel 1.1.0'
-readonly sources='communication
-design
+readonly sources='design
 engineering
 grove-core
 requirements
-research'
+research
+writing'
 
 scratch="$(mktemp -d)"
 # Ravel publishes each skill snapshot read-only.

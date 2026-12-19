@@ -83,7 +83,7 @@ with independent lifecycle colours and key-preserving summaries. Running without
 a current matching item remains unavailable until the exceptional-tree summary
 increment.
 
-One workspace, one release version, one changelog, one tag. A module is a crate
+The Looper crates share a workspace version. A module is a crate
 so that the compiler enforces *testable through its own interface without
 unrelated modules*. It is then a fact, not a discipline held by review. This
 holds because the two domain-free crates take no path dependency on the domain
@@ -708,7 +708,7 @@ record.
 The machinery states what it is, and the methodology decides whether that is good
 enough and what to do when it is not.
 
-The published value is the workspace's single release version, and it rides in
+The published value is the Looper workspace version, and it rides in
 the prompt's runtime facts beside the handle and the stated version control. A
 verb would need the CLI on `PATH` and would fire only if the session thought to
 run it, which is the deferred read the micro-test measured; a value in the prompt
@@ -871,10 +871,8 @@ updated in the same accepted change. No additional test service is introduced.
 - **Extracting the tree store to its own repository.** Deferred; its documents
   stay where four artifacts already link to them. What is **not** deferred is the
   question that exclusion was standing in for: `ordinal-fs-tree` is not published
-  on its own. One workspace, one release version, one changelog, one tag — the
-  crate ships inside grove's cut and wears grove's version, and no library member
-  has a release lane of its own ([`RELEASING.md`](../RELEASING.md) carries the
-  answer and what a second lane would cost).
+  on its own. The crate shares the Looper workspace version and ships with
+  the programs in [one Ravel release](../RELEASING.md).
 - **Serving the methodology over MCP.** Rejected: it would not remove delivery
   machinery, only change what is served, and it puts a running server between a
   session and prose it can read off disk.

@@ -4,24 +4,24 @@ require "shellwords"
 class Grove < Formula
   desc "Hierarchical, self-extending workstream tool for AI agents"
   homepage "https://github.com/Linkuistics/grove"
-  version "@VERSION@"
+  version "22.15.0"
   license "Apache-2.0"
 
   on_macos do
     on_arm do
-      url "https://github.com/Linkuistics/grove/releases/download/v@VERSION@/grove-v@VERSION@-aarch64-apple-darwin.tar.xz"
-      sha256 "@SHA_AARCH64_APPLE_DARWIN@"
+      url "https://github.com/Linkuistics/grove/releases/download/v22.15.0/grove-v22.15.0-aarch64-apple-darwin.tar.xz"
+      sha256 "fb06bc443f8f908a43a38f5013b0c0caf2b68e75a1bd294d98e08b52487700c6"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/Linkuistics/grove/releases/download/v@VERSION@/grove-v@VERSION@-aarch64-unknown-linux-gnu.tar.xz"
-      sha256 "@SHA_AARCH64_UNKNOWN_LINUX_GNU@"
+      url "https://github.com/Linkuistics/grove/releases/download/v22.15.0/grove-v22.15.0-aarch64-unknown-linux-gnu.tar.xz"
+      sha256 "752142adcdfdcd17ac421fcb9e1b45febd69b2824c2300044676a35c4c4c898c"
     end
     on_intel do
-      url "https://github.com/Linkuistics/grove/releases/download/v@VERSION@/grove-v@VERSION@-x86_64-unknown-linux-gnu.tar.xz"
-      sha256 "@SHA_X86_64_UNKNOWN_LINUX_GNU@"
+      url "https://github.com/Linkuistics/grove/releases/download/v22.15.0/grove-v22.15.0-x86_64-unknown-linux-gnu.tar.xz"
+      sha256 "aeb018616e2d0062419f903b94ee1ec5861aa2de8b082eb8ffa7296d69fe83ee"
     end
   end
 
@@ -32,7 +32,7 @@ class Grove < Formula
   # share/ravel/skills is its public alias. Homebrew links each alias into
   # $(brew --prefix)/share/ravel/skills, Ravel's default skill directory.
   # docs/specs/codex-skill-provisioning.md, "The keg layout".
-  SKILL_SOURCES = %w[communication design engineering grove-core requirements research].freeze
+  SKILL_SOURCES = %w[design engineering grove-core requirements research writing].freeze
 
   def install
     # The archive carries executables, caller assets, core and the five domain
@@ -60,7 +60,7 @@ class Grove < Formula
     end
     # The marketplace files of the hook adapters stay at the keg root, which
     # Homebrew links nowhere. Each names the hooks plugin inside the private
-    # communication source by a path relative to that root.
+    # writing source by a path relative to that root.
     prefix.install ".claude-plugin", ".agents"
   end
 
@@ -84,7 +84,7 @@ class Grove < Formula
       an earlier Grove wrote.
 
       Hook adapters: Ravel delivers skills and installs no hook. Register the
-      always-on writing-in-controlled-english hooks of this keg in each harness:
+      always-on technical-communication hooks of this keg in each harness:
 
         # Claude Code, once:
         claude plugin marketplace add "$(brew --prefix)/opt/grove"
@@ -96,7 +96,7 @@ class Grove < Formula
         codex plugin marketplace add "$(brew --prefix)/opt/grove"
         codex plugin add technical-communication@writing-hooks
         # Pi, once:
-        ln -s "$(brew --prefix)/share/ravel/skills/communication/craft/writing-in-controlled-english/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/
+        ln -s "$(brew --prefix)/share/ravel/skills/writing/craft/technical-communication/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/
 
       After the two Codex commands, run codex once and choose "Trust all
       and continue" at its hook review. Codex runs no hook until you trust
@@ -115,7 +115,7 @@ class Grove < Formula
 
       The samples launch codex with approvals off and full access. Copy only
       into an absent file. Preserve an existing configuration and its helpers.
-      Static route examples live in #{libexec}/ravel-policy/examples:
+      Creator-aware examples live in #{libexec}/ravel-policy/examples:
       the *.ts files for Ravel 1.x and the *.rhai files for Ravel 2.x.
       Keep the whole caller asset tree together when you import them.
 
@@ -171,11 +171,14 @@ class Grove < Formula
   end
 
   test do
-    assert_equal "grove @VERSION@\n", shell_output("#{bin}/grove --version")
-    assert_equal "grove-llm @VERSION@\n", shell_output("#{bin}/grove-llm --version")
+    assert_equal "grove 22.15.0\n", shell_output("#{bin}/grove --version")
+    assert_equal "grove-llm 22.15.0\n", shell_output("#{bin}/grove-llm --version")
     assets = libexec/"ravel-policy"
-    %w[README.md examples/grove-static.ts sample/policy.ts typecheck/static.ts
-       examples/grove-static.rhai examples/static.rhai sample/config.rhai].each do |asset|
+    %w[README.md grove.ts provenance.ts examples/grove-static.ts
+       examples/grove-review.ts examples/review.ts sample/policy.ts
+       typecheck/static.ts typecheck/review.ts grove.rhai provenance.rhai
+       examples/grove-static.rhai examples/grove-review.rhai
+       examples/review.rhai examples/static.rhai sample/config.rhai].each do |asset|
       assert_path_exists assets/asset
     end
     # Each source is a private directory, and its public alias is a relative
@@ -216,23 +219,30 @@ class Grove < Formula
         assert_match(/^ravel 1\./, shell_output("#{ravel} --version"))
         (home/".config/ravel/policy.ts").write <<~TS
           import { definePolicy } from "ravel/sdk";
-          import { selectRoute } from "ravel/examples/static";
+          import { withProvenance } from "#{assets}/provenance.ts";
+          import { groveReviewSelector } from "#{assets}/examples/grove-review.ts";
           const route = request => ({ program: "/bin/sh", args: [#{agent.to_s.to_json},
             #{ravel.to_s.to_json}], provider: "fixture", model: "none", effort: "none" });
-          export const policy = definePolicy({ schemaVersion: 2,
-            version: "brew-test", select: request => selectRoute({ impl: route }, request) });
+          export const policy = withProvenance(definePolicy({ schemaVersion: 2,
+            version: "brew-test", ...groveReviewSelector({ routes: { impl: route }, reviews: {} }) }));
         TS
       else
         # A Rhai route is a closure, so a function of the script makes it.
         (home/".config/ravel/config.rhai").write <<~RHAI
-          import #{(assets/"examples/grove-static").to_s.to_json} as grove;
+          import #{(assets/"examples/grove-review").to_s.to_json} as grove_review;
+          import #{(assets/"provenance").to_s.to_json} as provenance;
           export const SCHEMA_VERSION = 4;
           export const VERSION = "brew-test";
           fn route() {
               |request| \#{ program: "/bin/sh", args: [#{agent.to_s.to_json}, #{ravel.to_s.to_json}],
                   provider: "fixture", model: "none", effort: "none" }
           }
-          fn select(request, context) { grove::select_route(\#{ impl: route() }, request) }
+          const RULES = \#{ routes: \#{ impl: route() }, reviews: \#{} };
+          fn load_context(request) { grove_review::load_context_with(global::RULES, request) }
+          fn select(request, context) {
+              provenance::with_provenance(grove_review::select_with(global::RULES, request, context),
+                  global::VERSION, request)
+          }
         RHAI
       end
       FileUtils.rm_f testpath/"launched.txt"

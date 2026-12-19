@@ -13,7 +13,7 @@ fn the_frozen_seventeen_file_corpus_expands_byte_for_byte() {
     );
 
     assert_eq!(report.coverage.files, 17);
-    assert_eq!(report.coverage.resolved_lines, 8_905);
+    assert_eq!(report.coverage.resolved_lines, 8_895);
     assert_eq!(report.coverage.deferred_lines, 0);
     assert!(report.valid, "{:#?}", report.diagnostics);
 }
@@ -157,7 +157,7 @@ fn orientation_scope_reports_resolved_and_deferred_bytes_separately() {
         report.coverage,
         book_validation::Coverage {
             files: 17,
-            resolved_lines: 216,
+            resolved_lines: 206,
             deferred_lines: 8_689,
             final_: false,
         }

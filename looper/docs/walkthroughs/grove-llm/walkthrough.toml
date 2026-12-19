@@ -88,7 +88,7 @@ role  = "lookup"
 [[root]]
 id    = "source-crate-manifest"
 path  = "crates/grove-llm/Cargo.toml"
-lines = 51
+lines = 49
 
 [[root]]
 id    = "source-library-root"
@@ -109,7 +109,7 @@ lines = 845
 id    = "manifest-thin-by-crate"
 root  = "source-crate-manifest"
 owner = "one-call-plus-rendering"
-lines = "1-51"
+lines = "1-49"
 
 [[block]]
 id    = "library-root"

@@ -87,7 +87,7 @@ role  = "lookup"
 [[root]]
 id    = "source-crate-manifest"
 path  = "crates/jj-workspace/Cargo.toml"
-lines = 44
+lines = 34
 
 [[root]]
 id    = "source-library"
@@ -108,7 +108,7 @@ lines = 268
 id    = "manifest-no-dependencies"
 root  = "source-crate-manifest"
 owner = "no-dependencies"
-lines = "1-44"
+lines = "1-34"
 
 [[block]]
 id    = "library-crate-thesis"

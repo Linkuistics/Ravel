@@ -38,40 +38,29 @@ policy.
 ## Launch policy
 
 Grove resolves the first executable `ravel` in an absolute PATH directory. It canonicalises
-the path once and checks the CLI version of that Ravel. Grove admits stable Ravel 2.x from
-2.0.0. The PATH of the Grove invocation selects the installation. The owner’s
-`~/.config/ravel/config.rhai` selects the command, and the optional
-`~/.config/ravel/settings.json` sets bounds, environment grants and skill sources.
-
-On the [directory route](#usage-directory-route), Ravel supplies the skills that
-Homebrew installs with Grove. Each launch prompt names their captured directories,
-so no harness needs a native copy. Delivery can be disabled explicitly in settings.
-
-Grove's formula installs Homebrew's `ravel` as a dependency. Otherwise, install Ravel with
-`brew install linkuistics/taps/ravel`. Grove and Ravel can have different prefixes and
-different versions. A missing `ravel` names that install remedy.
+the path once and checks the CLI version of that Ravel. Grove admits stable 1.x from 1.1.0 for legacy callers and stable 2.x from
+2.0.0. Lua requires 2.1.0. The PATH of the Grove invocation selects the installation. The owner’s
+configuration selects the command. Use the [Ravel launcher](../../launcher/)
+for Lua policy and skill selection. Existing `~/.config/ravel/config.rhai`
+policies retain their 2.0 behaviour. The optional `settings.json` sets bounds,
+environment grants and skill sources.
 
 <a id="usage-tap-trust"></a>
-**Tap trust.** Homebrew does not trust a tap when `brew tap` adds it. A fully qualified
-name trusts only the formula that it names, and a dependency from a tap that is not
-trusted refuses to load. Grove's formula depends on `linkuistics/taps/ravel`, so run
-`brew trust linkuistics/taps` before the first install of Grove, as
-[Install Grove](../README.md#install-grove) shows. Homebrew's
-[Tap Trust](https://docs.brew.sh/Tap-Trust#installing-from-a-tap) page gives the rules.
-
-The fully qualified installs of `ravel` and `personal` on this page need no trust step.
-Neither formula loads another formula from the tap. Homebrew’s unversioned `ravel`
-is the supported runtime. No versioned prefix is required.
+The fully qualified [installation](../README.md#install-grove) provides all
+three commands. A different absolute PATH entry can still select an older
+runtime. Check `command -v ravel` and `ravel --version` before troubleshooting
+policy selection. The [directory route](#usage-directory-route) supplies the
+skills to the harness. Grove installs none itself.
 
 An unsupported or malformed version refuses. Empty and relative PATH entries, decoys
 in the working directory and Grove siblings cannot supply a fallback.
 
-Your `config.rhai` exports `SCHEMA_VERSION` 4 and defines `select(request, context)`.
+On the Rhai route, `config.rhai` exports `SCHEMA_VERSION` 4 and defines `select(request, context)`.
 The selection uses the kind, the prompt, an optional task file and handle, and the
 working directory of the caller. Write or copy the configuration yourself. Upgrades
 do not edit it.
 
-Ravel has `start-session`, `end-session RESULT` and `skills resolve`, with ordinary
+Ravel 2.0 has `start-session`, `end-session RESULT` and `skills resolve`, with ordinary
 help and version flags. It has no init, inspect or record command and no SDK. A Rhai
 script imports another by its path. Owner settings live in
 `~/.config/ravel/settings.json`.
@@ -112,27 +101,13 @@ launch. The leaf stays live, and Grove resumes it after you correct the owner's 
 <a id="usage-directory-route"></a>
 ### The directory route
 
-On the directory route, Ravel 2.0.0 adds the locations of your skill sources to each
-launch prompt. The agent finds and reads its skills there, so no harness needs a native
-copy. Grove sends the same mandate on every route, and it reads none of the settings.
-The bare `grove` lifecycle and `grove run` both support the route.
-
-**Homebrew installs the skills.** Grove's formula installs core and the five domain packs
-beside the executables, one Ravel source each:
-
-| Source | Content | Roots |
-| --- | --- | --- |
-| `grove-core` | Grove's methodology: the spine, the kinds of core and `configuring-grove-session-launches` | `skills` |
-| `requirements` | The requirements kinds, from RequirementsSkills | `skills` |
-| `design` | The design kinds and the design craft skills, from DesignSkills | `skills` and `craft` |
-| `engineering` | The impl and prototype kinds and the engineering craft skills, from EngineeringSkills | `skills` and `craft` |
-| `research` | The research kinds, from ResearchSkills | `skills` |
-| `communication` | The editorial kinds and the writing craft skills, from WritingSkills | `skills` and `craft` |
-
-Homebrew links each source into Ravel's default skill directory,
-`$(brew --prefix)/share/ravel/skills/`. Ravel 2.0.0 reads that directory when your settings
-name no `sources`, also when no settings file exists. `brew install` and `brew upgrade` are therefore the whole skill setup. Grove's release takes each
-pack at the commit that Grove's pack check accepted.
+On the directory route, Ravel captures the selected skills for each launch
+of the loop or `grove run`. It passes their locations to the agent. Grove
+does not read the settings. The [seven sources](../README.md#skills) share
+`$(brew --prefix)/share/ravel/skills` with separately installed sources.
+Ravel 2.1 replaces `grove-core` with `looper` and `writing` with
+`communication`, and adds the craft-only `process` source. Update explicit
+IDs and paths when you [switch](RELEASING.md#existing-installations).
 
 Other formulae of the `linkuistics/taps` tap install more sources in the same way. The
 `personal` formula installs the owner's personal craft skills. The `superpowers`,
@@ -144,34 +119,16 @@ Run `ravel skills resolve` with the Ravel of the Grove invocation. It prints the
 that a launch adds, which lists each source and its directories. Empty output means that
 delivery is off.
 
-The always-on hooks of `writing-in-controlled-english` and the `guardrail` hook are not skills,
-so Ravel does not deliver them. Register them in each harness, as
-[the hook adapters](#usage-hook-adapters) state.
-
 <a id="usage-hook-adapters"></a>
-**The hook adapters.** Ravel installs no hook, and Homebrew cannot write the configuration of
-a harness. Grove's keg therefore holds a marketplace file for the hooks of each harness, and
-one command registers it from the keg. No remote marketplace lists a hook adapter.
+**Hook adapters.** With Lua, apply `communication:writing-in-controlled-english`
+to get its hooks. Merely making it available does not activate them. Avoid
+running a second copy through a writing marketplace or a Pi extension.
+Preserve native adapters while older readers need them. The separate
+`personal` formula still owns the Claude Code `guardrail` plugin.
 
-| Harness | Command | When |
-| --- | --- | --- |
-| Claude Code | `claude plugin marketplace add "$(brew --prefix)/opt/grove"`, then `claude plugin install technical-communication-hooks@writing-hooks` | Once |
-| Claude Code, `guardrail` | `claude plugin marketplace add "$(brew --prefix)/opt/personal"`, then `claude plugin install guardrail@personal` | Once, after `brew install linkuistics/taps/personal` |
-| Codex | `codex plugin marketplace add "$(brew --prefix)/opt/grove"`, then `codex plugin add technical-communication@writing-hooks`. Then run `codex` once and choose "Trust all and continue" at its hook review | After each installation or upgrade of Grove |
-| Pi | `ln -s "$(brew --prefix)/share/ravel/skills/communication/craft/writing-in-controlled-english/harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/` | Once |
-
-Claude Code runs the plugin through the stable `opt` path, so an upgrade needs no new
-registration. Codex stores the path of the versioned keg and copies the plugin. After an
-upgrade and its cleanup, its registration names a removed keg, and its copy keeps the
-earlier hooks. Codex
-runs a hook only after you trust its bytes, so each new copy needs the review again.
-
-A Claude Code installation enables the plugin. To keep it installed and off, run
-`claude plugin disable technical-communication-hooks@writing-hooks` next. The caveats of
-`brew info grove` print the same commands.
-
-**The settings are optional.** The optional `skills` object of the settings changes the
-default:
+**Settings.** Lua's schema 2 adds sources to the defaults unless you set
+`defaults` to `false`. The following examples describe the Rhai route with
+schema 1 settings.
 
 - A `mandatory` entry names a file that the agent reads before your task. No Grove skill
   must be mandatory, because the mandate names the kind skill.
@@ -187,7 +144,7 @@ default:
   "skills": {
     "schemaVersion": 1,
     "sources": [
-      { "id": "grove-core", "type": "local", "path": "/opt/homebrew/share/ravel/skills/grove-core", "roots": ["skills"] },
+      { "id": "looper", "type": "local", "path": "/opt/homebrew/share/ravel/skills/looper", "roots": ["skills"] },
       { "id": "requirements", "type": "local", "path": "/opt/homebrew/share/ravel/skills/requirements", "roots": ["skills"] }
     ],
     "mandatory": []
@@ -239,13 +196,15 @@ design can name the variable in those instructions. This release does not.
 ```sh
 grove run --help
 grove run release-notes --prompt-file prompt.md \
+  --input scripts/release-notes/codex-headless.sh \
   --input changes.txt --output release-notes.md --ui auto
 grove run --prompt-file prompt.md --input input.txt --output summary.md
 ```
 
 Route the kind to a noninteractive command in your [launch policy](#usage-launch-policy).
-The `release-notes` kind must run the headless helper that the release task stages
-([Releasing](RELEASING.md#release-notes)). Grove runs `ravel start-session` in the staged
+Run this example from `looper/` with the sample policy. The caller supplies
+the headless helper as an input ([example](RELEASING.md#release-notes)).
+Grove runs `ravel start-session` in the staged
 directory. Ravel selects the command and supervises it.
 
 The invocation has no task identity and no persistent Ravel record. It receives only its own ephemeral ending context.
@@ -673,8 +632,7 @@ Error: Ravel is missing from absolute PATH directories. Install it with `brew in
 <!-- tc: on -->
 
 The first leaf of a fresh grove needs the `grove-requirements` skill. That skill ships in
-the RequirementsSkills pack, not in Grove's `grove` plugin. Grove's formula installs that
-pack, and Ravel delivers it on the [directory route](#usage-directory-route).
+the `requirements` source. Ravel installs the pack and delivers it on the [directory route](#usage-directory-route).
 
 <!-- tc: pending because the conversion has not reached this part of the document -->
 
@@ -945,18 +903,16 @@ exists** — adding one is authoring a skill and routing the kind in your policy
 never editing or rebuilding a binary.
 
 <a id="usage-skill-delivery"></a>
-**Homebrew installs the skills, and Ravel delivers them.** Grove names the skill, and the
-`grove` binary installs none
-([decision](adr/homebrew-installs-skills-and-ravel-delivers-them.md)). Grove's formula
-installs core and the five domain packs. Ravel 2.0 delivers them to every harness that your
-policy can select, as [the directory route](#usage-directory-route) states.
-`brew install` and `brew upgrade` are the whole skill setup.
+**Homebrew installs the skills, and Ravel delivers them.** The unversioned
+Ravel installation supplies the [product sources](../README.md#skills).
+Grove names its required skill in the prompt. The agent reads it from the
+[directories](#usage-directory-route) that Ravel supplies.
 
 On a native route, each harness reads a native installation that already exists. Grove's
 guidance sets up none, and Grove ships no installer.
 
 Grove checks no skill before launch. A session that cannot find its named skill reports
-that. Repair the route that you chose and rerun. A change to a pack reaches you through a Grove release, as
+that. Repair the route that you chose and rerun. A change to a pack reaches you through a Ravel release, as
 [Releasing](RELEASING.md#a-pack-change) states. Independently authored session-kind skills
 remain their author's responsibility.
 
@@ -1590,8 +1546,7 @@ owns them rather than held in the binary.
 
 <!-- tc: on -->
 
-The skills of these three kinds ship in the ResearchSkills pack, not in Grove's
-`grove` plugin. Grove's formula installs that pack, and Ravel delivers it on the
+Ravel installs these three kinds in `research` and delivers them on the
 [directory route](#usage-directory-route).
 
 ### Ending the session, and ending the grove

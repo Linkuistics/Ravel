@@ -1,59 +1,8 @@
-<!-- tc: pending because the conversion has not reached the header of this file -->
+# Standalone Grove releases
 
-# Changelog
-
-One file, one entry style, for everything this repo ships (*skills-monorepo*).
-
-**Versioned sections are grove's.** A `## v<N>.<m>.<p>` heading is a release of
-the `grove` binary — that is the only artifact this repo tags and ships by
-version. Entries under it are grouped `### Added` / `### Changed` / `### Fixed`
-where a release has enough of each to be worth grouping, and a flat list
-otherwise.
-
-**`## Unreleased` accumulates what the next cut will carry.** A session logs its
-change when it makes it, so the heading has to exist before the release that
-closes it does — the rule below already presupposes exactly that ("the section of
-the grove release it *lands before*"), and with no standing heading it can only be
-obeyed retroactively, by whoever cuts the release and no longer has the context.
-Appending to the top `## v<N>.<m>.<p>` section instead is not the alternative:
-that heading is tagged, and adding to it falsifies a release that shipped without
-the change. **The cut closes the heading for you** — `release.toml`'s
-`pre-release-replacements` renames `## Unreleased` to the version being released
-and puts a fresh empty one back, so the standing heading is structural rather than
-a step someone has to remember. Two consequences for anyone editing this file.
-Leave the heading exactly as `## Unreleased` on a line of its own: the replacement
-anchors on it, and a cut that cannot find it aborts before writing anything. And
-every *other* mention of the string in this file is safe **because** it is inline —
-never start a line with a bare `## Unreleased` in prose, or the release aborts on
-an ambiguous match.
-
-**A change to anything the grove binary does not carry is logged in the section
-of the grove release it lands before**, prefixed with the component it touched —
-e.g. *"`linkuistics` / `using-jujutsu`: …"*. It gets no `##` heading of its own:
-this file is not those components' release ledger, it is the record of what
-changed and when. A grove release that happens to contain only such changes
-still gets a version, because the binary is what was cut.
-
-**A decision earns its entry when its behaviour lands, not when it is recorded.**
-A `design` session that reworks the ADR set and changes nothing a reader runs has
-shipped nothing yet, so an ADR-only commit is deliberately absent from this file;
-the entry belongs to the change that enacts the decision, and names the ADR there.
-The reversal then reads as one entry rather than as a promise followed by a
-delivery.
-
-**A skills entry names no version, because the plugins carry none.** Neither
-`plugins/<name>/.claude-plugin/plugin.json` declares a `version`: both are
-versioned by commit SHA, so every push delivers and there is no bump to record
-(*skills-monorepo* has the trade, and adding a `version` would quietly undo it).
-Homebrew installs the skills in Grove's keg, so a skill change reaches users
-through a Grove release.
-
-The section at the foot of this file is the `Linkuistics/skills` changelog as it
-stood at the graft — a closed record, not part of the versioned sequence above.
-
-<!-- tc: on -->
-
-## Unreleased
+Grove 22.15.0 closed this series. Record subsequent Looper and pack changes
+in the [Ravel changelog](../launcher/CHANGELOG.md). The original skills
+changelog at the foot of this file is also historical.
 
 ## v22.15.0
 

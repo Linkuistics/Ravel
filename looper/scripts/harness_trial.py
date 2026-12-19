@@ -42,8 +42,8 @@ plain Git checkout of its commit under the trial's `sources/`, before any
 launch, and the record names the commit, the checkout, the Git tree ID of the
 source directory and Ravel's `resourceDigest`. `--working-copy ID=DIR` takes
 that source from a jj working copy instead, and the record names its change.
-A source with `"keg": "grove"` comes from the candidate keg that `task
-owner:candidate-keg` built from the prepared commit, and `prepare --keg`
+A source with `"keg": "grove"` comes from the retained standalone candidate keg
+built from the prepared commit, and `prepare --keg`
 names its directory. Its `plugin` is its private source in the keg,
 `libexec/skill-sources/<id>`, which Ravel names as the `originPath`. The
 record names the keg, each path that Ravel captured and Ravel's
@@ -329,7 +329,7 @@ def load_case(name: str, harness: str | None = None) -> tuple[dict[str, Any], Pa
 
 PLUGIN_ID = re.compile(r"^[A-Za-z0-9._-]+@[A-Za-z0-9._-]+$")
 # A source with "keg": "grove" comes from the candidate keg that `prepare
-# --keg` names, which `task owner:candidate-keg` builds from the prepared
+# --keg` names, retained from the prepared
 # commit. Its directory in the keg is the private source
 # libexec/skill-sources/<id>, as "The keg layout" of
 # docs/specs/codex-skill-provisioning.md states. Ravel canonicalises a
@@ -2508,16 +2508,16 @@ def check_ravel(front: Path) -> dict[str, Any]:
 
 
 def candidate_keg(candidate: Path, commit: str) -> dict[str, Any]:
-    """The candidate keg that `task owner:candidate-keg` wrote into the
+    """The standalone candidate keg retained in the
     directory `candidate`, for the prepared commit: its keg, its skill
     directory and the accepted `resourceDigest` of each source."""
     file = candidate.resolve() / "candidate.json"
     if not file.is_file():
-        raise TrialError(f"no {file}; build the candidate keg with `task owner:candidate-keg`")
+        raise TrialError(f"no {file}; supply the retained standalone trial directory with --keg")
     record = json.loads(file.read_text())
     if record.get("commit") != commit:
         raise TrialError(f"the candidate keg in {candidate} holds Grove commit {record.get('commit')}, "
-                         f"not the prepared commit {commit}; build the keg of the prepared commit")
+                         f"not the prepared commit {commit}; supply the matching retained keg")
     keg = Path(record["keg"])
     if not (keg / KEG_SOURCES).is_dir():
         raise TrialError(f"the candidate keg {keg} holds no {KEG_SOURCES}")
@@ -4593,7 +4593,7 @@ def main(argv: list[str] | None = None, environ: Mapping[str, str] | None = None
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--commit", required=True)
     p.add_argument("--ravel", required=True, type=Path, help="the absolute 2.0 front, PREFIX/bin/ravel")
-    p.add_argument("--keg", type=Path, help="the OUT of `task owner:candidate-keg` for the same commit, "
+    p.add_argument("--keg", type=Path, help="the retained standalone trial directory for the same commit, "
                    "which supplies each keg source")
     r = commands.add_parser("run", help="run one real trial case (spends subscription usage)")
     r.add_argument("--prepared", required=True, type=Path)
@@ -4608,7 +4608,7 @@ def main(argv: list[str] | None = None, environ: Mapping[str, str] | None = None
     c.add_argument("--commit", required=True, help="the Grove commit that the record of the case names")
     c.add_argument("--case", action="append", default=[], help="a case to check; every case when omitted")
     c.add_argument("--repository", type=Path, help="the repository that holds the commit; this one by default")
-    c.add_argument("--keg", type=Path, help="the OUT of `task owner:candidate-keg` for the same commit")
+    c.add_argument("--keg", type=Path, help="the retained standalone trial directory for the same commit")
     x = commands.add_parser("reextract", help="extract the events of an earlier run again, from its transcripts")
     x.add_argument("--trial", required=True, type=Path)
     t = commands.add_parser("turns", help="the feeder of a compaction case, which the trial configuration runs")

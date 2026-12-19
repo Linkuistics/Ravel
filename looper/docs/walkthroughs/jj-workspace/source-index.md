@@ -8,12 +8,12 @@
 
 | Root ID | Source path | Lines |
 |---|---|---|
-| `source-crate-manifest` | `crates/jj-workspace/Cargo.toml` | 44 |
+| `source-crate-manifest` | `crates/jj-workspace/Cargo.toml` | 34 |
 | `source-library` | `crates/jj-workspace/src/lib.rs` | 414 |
 | `source-subprocess` | `crates/jj-workspace/src/jj.rs` | 81 |
 | `source-refusal` | `crates/jj-workspace/src/refusal.rs` | 268 |
 
-<!-- source-root «source-crate-manifest» source="crates/jj-workspace/Cargo.toml" lines="1-44" -->
+<!-- source-root «source-crate-manifest» source="crates/jj-workspace/Cargo.toml" lines="1-34" -->
 <!-- insert «manifest-no-dependencies» -->
 <!-- /source-root -->
 <!-- source-root «source-library» source="crates/jj-workspace/src/lib.rs" lines="1-414" -->
@@ -41,7 +41,7 @@
 
 | Block ID | Root ID | Owner | Source lines | Count | State |
 |---|---|---|---|---|---|
-| `manifest-no-dependencies` | `source-crate-manifest` | `no-dependencies` | `1-44` | 44 | `resolved` |
+| `manifest-no-dependencies` | `source-crate-manifest` | `no-dependencies` | `1-34` | 34 | `resolved` |
 | `library-crate-thesis` | `source-library` | `no-dependencies` | `1-54` | 54 | `resolved` |
 | `namespace-reserved-names` | `source-library` | `no-consumer-vocabulary` | `55-61` | 7 | `resolved` |
 | `commit-identity` | `source-library` | `no-transactions` | `62-71` | 10 | `resolved` |
@@ -61,13 +61,13 @@
 
 | Fragment ID | Page ID | Root ID | Kind | Owner | Source lines | Parent ID | Child IDs |
 |---|---|---|---|---|---|---|---|
-| `source-crate-manifest` | `source-index` | `source-crate-manifest` | `root` | `—` | `1-44` | `—` | `manifest-no-dependencies` |
-| `manifest-package-identity` | `orientation` | `source-crate-manifest` | `literal` | `no-dependencies` | `1-12` | `manifest-no-dependencies` | `—` |
-| `manifest-no-dependencies` | `orientation` | `source-crate-manifest` | `composite` | `no-dependencies` | `1-44` | `source-crate-manifest` | `manifest-package-identity`, `manifest-empty-dependencies`, `manifest-dev-dependency`, `manifest-lints`, `manifest-release-lane` |
-| `manifest-empty-dependencies` | `orientation` | `source-crate-manifest` | `literal` | `no-dependencies` | `13-19` | `manifest-no-dependencies` | `—` |
-| `manifest-dev-dependency` | `orientation` | `source-crate-manifest` | `literal` | `no-dependencies` | `20-26` | `manifest-no-dependencies` | `—` |
-| `manifest-lints` | `orientation` | `source-crate-manifest` | `literal` | `no-dependencies` | `27-29` | `manifest-no-dependencies` | `—` |
-| `manifest-release-lane` | `orientation` | `source-crate-manifest` | `literal` | `no-dependencies` | `30-44` | `manifest-no-dependencies` | `—` |
+| `source-crate-manifest` | `source-index` | `source-crate-manifest` | `root` | `—` | `1-34` | `—` | `manifest-no-dependencies` |
+| `manifest-package-identity` | `orientation` | `source-crate-manifest` | `literal` | `no-dependencies` | `1-13` | `manifest-no-dependencies` | `—` |
+| `manifest-no-dependencies` | `orientation` | `source-crate-manifest` | `composite` | `no-dependencies` | `1-34` | `source-crate-manifest` | `manifest-package-identity`, `manifest-empty-dependencies`, `manifest-dev-dependency`, `manifest-lints`, `manifest-release-lane` |
+| `manifest-empty-dependencies` | `orientation` | `source-crate-manifest` | `literal` | `no-dependencies` | `14-20` | `manifest-no-dependencies` | `—` |
+| `manifest-dev-dependency` | `orientation` | `source-crate-manifest` | `literal` | `no-dependencies` | `21-27` | `manifest-no-dependencies` | `—` |
+| `manifest-lints` | `orientation` | `source-crate-manifest` | `literal` | `no-dependencies` | `28-30` | `manifest-no-dependencies` | `—` |
+| `manifest-release-lane` | `orientation` | `source-crate-manifest` | `literal` | `no-dependencies` | `31-34` | `manifest-no-dependencies` | `—` |
 | `source-library` | `source-index` | `source-library` | `root` | `—` | `1-414` | `—` | `library-crate-thesis`, `namespace-reserved-names`, `commit-identity`, `workspace-value-and-gate`, `namespace-control-dir`, `namespace-discovery`, `scope-tracking-and-commit`, `gate-main-repo-and-canonical`, `namespace-path`, `namespace-existing-directory`, `namespace-validation` |
 | `library-purpose-sentence` | `orientation` | `source-library` | `literal` | `no-dependencies` | `1-9` | `library-crate-thesis` | `—` |
 | `library-crate-thesis` | `orientation` | `source-library` | `composite` | `no-dependencies` | `1-54` | `source-library` | `library-purpose-sentence`, `library-thesis-no-consumer`, `library-thesis-no-transactions`, `library-thesis-reads-add-no-history`, `library-module-surface` |
@@ -181,16 +181,16 @@
 ## Owned source totals
 
 Every line of the four source roots is credited once, to the slice whose page
-owns it; the table shows how the 807 lines divide across the seven chapters, and
+owns it; the table shows how the 797 lines divide across the seven chapters, and
 its total is what a completed book must account for.
 
 | Slice | Page | Owned lines |
 |---|---|---:|
-| `no-dependencies` | `01-orientation.md` | 98 |
+| `no-dependencies` | `01-orientation.md` | 88 |
 | `one-lane` | `02-the-gate.md` | 102 |
 | `nothing-ambient` | `03-subprocess-seam.md` | 81 |
 | `no-consumer-vocabulary` | `04-namespace.md` | 103 |
 | `no-transactions` | `05-scope-and-commit.md` | 155 |
 | `no-remedy-of-its-own` | `06-refusal.md` | 268 |
 | `assembly` | `07-what-jj-owns.md` | 0 |
-| **Total** | 4 source roots | **807** |
+| **Total** | 4 source roots | **797** |

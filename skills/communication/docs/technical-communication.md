@@ -64,22 +64,11 @@ OpenCode uses an experimental callback to hold the end of a turn.
 
 ## Install
 
-**The skill.** Install Grove with Homebrew. Grove's formula carries this
-pack. The Lua examples below require a build of Ravel with Lua support.
-
-```sh
-brew tap linkuistics/taps
-brew trust linkuistics/taps
-brew install grove
-```
-
-Homebrew 6.0.0 and later do not trust a tap that `brew tap` adds. Grove's
-formula loads its dependency `ravel` from the same tap, so trust the tap
-before the first install. Ravel 2 delivers the skill, and Ravel 1.x delivers
-none.
-
-`brew upgrade` keeps the skill current. The [README](../README.md#install) of
-this repository states the details.
+**The skill.** From 2.1.0 the unversioned Ravel formula includes the
+`communication` source and supports Lua. For a new installation use
+`brew install linkuistics/taps/ravel`. If Grove is installed separately,
+follow the [switch procedure](../../../looper/docs/RELEASING.md#existing-installations)
+before upgrading. See [the source and hooks](../README.md#install).
 
 **The layers.** Apply the skill in your Lua configuration, and route each kind
 that applies it to OpenCode, Claude Code or Codex. You register nothing in a harness.
@@ -100,9 +89,10 @@ Claude Code runs the hooks of an interactive session only after you accept
 the workspace trust dialog. Codex needs no trust step, because Ravel declares
 the trust of its own hooks.
 
-**An earlier registration.** An earlier Grove asked you to register a hooks
-plugin in each harness. Uninstall it, or a session that Ravel starts runs each
-hook twice:
+**An earlier registration.** Older installations registered native hooks.
+After their readers finish, remove only registrations you own before
+activating the same hooks through Lua. Verify that the Pi entry is your
+old extension link before removing it. Keep unrelated files.
 
 ```sh
 claude plugin uninstall technical-communication-hooks@writing-hooks

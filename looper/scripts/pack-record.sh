@@ -16,9 +16,9 @@
 # The packs were separate repositories, and the record pinned a commit of
 # each. Since the second merge stage, each pack is a skill folder in the same
 # repository, so the record names a directory and no commit.
-# `scripts/check-packs.sh` checks each member's directory, and the release
-# build copies the same directory, so the keg holds the bytes that the check
-# accepted.
+# This record drives Looper conformance. The product release has a separate
+# inventory in launcher/scripts/release-payload.py that also includes process
+# and looper.
 
 if [[ -n "${GROVE_PACK_RECORD_SOURCED:-}" ]]; then
   return 0

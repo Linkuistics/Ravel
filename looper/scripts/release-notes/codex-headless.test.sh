@@ -39,6 +39,7 @@ for home in "" "$scratch/owner codex home"; do
     echo 'FAIL: the Codex helper accepted a missing sign-in' >&2
     exit 1
   fi
+  grep -Fq 'grove run release-notes' "$scratch/output"
   grep -Fq 'codex login' "$scratch/output"
   if grep -Eq 'runtime-read|RUNTIME_READ|grant' "$scratch/output"; then
     echo 'FAIL: the sign-in remedy names a grant' >&2

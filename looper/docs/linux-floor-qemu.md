@@ -7,11 +7,12 @@ its interpreters and the probes are test-only resources. They stay out of the
 production archives.
 
 ```sh
-# Build the archives of the working copy, then run every target:
-task release:smoke
-# One target only:
-task release:smoke TARGETS=x86_64-unknown-linux-gnu
+# Use the published Grove 22.15.0 archives for this compatibility check.
+task release:smoke ARCHIVES="$GROVE_ARCHIVES"
+task release:smoke ARCHIVES="$GROVE_ARCHIVES" -- x86_64-unknown-linux-gnu
 ```
+
+Use [the launcher smoke](RELEASING.md#prerequisites) for Ravel archives.
 
 On arm64 Docker, Linux arm64 first runs natively in a container of the floor
 image. Then it runs again under QEMU. Linux x86-64 runs under QEMU only, and

@@ -1,5 +1,8 @@
 # Paused-grove handoffs
 
+These historical handoffs describe the 2.0.0 transition. See [Ravel
+release and recovery](RELEASING.md) before using an older procedure.
+
 Three workstreams paused while this grove split the skill corpus and released
 Ravel 2.0.0. This document gives each of them the facts that it needs when it
 resumes, and a block of brief-update text. The human copies that block into the

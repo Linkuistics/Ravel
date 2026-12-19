@@ -135,7 +135,7 @@ random-collision limit is the same as the launch directory's, without tombstones
 
 The generic runner exposes launch events to its caller: **Started** after a
 successful spawn and **Reaped** when it confirms that child's reap, including
-escalated termination. The child is independently installed `ravel start-session`,
+escalated termination. The child is `ravel start-session`,
 which normally reaps its managed group before returning a result. The witness
 spans Grove's Ravel job, including selection; uncatchable supervisor death can
 leave an orphaned harness without a successful result. These notifications introduce no

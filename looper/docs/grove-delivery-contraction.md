@@ -1,5 +1,10 @@
 # Grove delivery after the Ravel extraction
 
+This record covers the earlier standalone Grove installation. Preserve
+its readers and original inputs. For the combined product follow [Ravel
+release and recovery](RELEASING.md).
+
+
 Grove archives contain `bin/grove`, `bin/grove-llm`, `LICENSE`, `README.md`
 and the complete readable `assets/ravel-policy` tree installed at
 `libexec/ravel-policy`. They also hold core and the five domain packs in

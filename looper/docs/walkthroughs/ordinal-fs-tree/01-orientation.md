@@ -64,7 +64,7 @@ unconditional runtime dependency because the filesystem layer needs platform
 for the demonstration binary; its feature activation is a CLI-owned range
 deferred in the source index. This fragment establishes the package and
 dependency inputs used by the library and by the insert tour.
-<!-- fragment «manifest-package-and-library-dependency» owner="orientation-k11" source="crates/ordinal-fs-tree/Cargo.toml" lines="1-42" parent="source-crate-manifest" -->
+<!-- fragment «manifest-package-and-library-dependency» owner="orientation-k11" source="crates/ordinal-fs-tree/Cargo.toml" lines="1-43" parent="source-crate-manifest" -->
 ````toml
 [package]
 name = "ordinal-fs-tree"
@@ -78,6 +78,7 @@ repository.workspace = true
 # no dependencies of its own and would build far lower, but a member that
 # promises more than the workspace can deliver promises nothing.
 rust-version.workspace = true
+publish = false
 
 # One dependency, and the bar it had to clear is that `std` cannot do the job at
 # all. The library is published for reuse, so every dependency it takes it
@@ -115,7 +116,7 @@ The demonstration source sits outside `src/`, making it a package-sharing
 consumer rather than a module inside the algebra. The exact feature declaration
 and binary target remain deferred to the CLI page; this fragment records why the
 boundary is structural and why the binary is named for the syllabus it drives.
-<!-- fragment «manifest-library-cli-boundary» owner="orientation-k11" source="crates/ordinal-fs-tree/Cargo.toml" lines="46-61" parent="source-crate-manifest" -->
+<!-- fragment «manifest-library-cli-boundary» owner="orientation-k11" source="crates/ordinal-fs-tree/Cargo.toml" lines="47-62" parent="source-crate-manifest" -->
 ````toml
 
 # The source is **outside `src/`**, and that was measured rather than assumed.
@@ -139,11 +140,11 @@ boundary is structural and why the binary is named for the syllabus it drives.
 Development dependencies support filesystem isolation, binary contract tests,
 and the lexer-based algebra boundary check without becoming consumer
 dependencies. Workspace lints apply. Release metadata keeps this library inside
-Grove's single workspace release: it takes the workspace version but has no
+the Ravel package. It takes the Looper workspace version and has no
 independent tag, changelog section, or publication lane.
 This fragment completes the orientation-owned manifest ranges without including
 the CLI feature or binary declaration.
-<!-- fragment «manifest-development-and-release» owner="orientation-k11" source="crates/ordinal-fs-tree/Cargo.toml" lines="66-112" parent="source-crate-manifest" -->
+<!-- fragment «manifest-development-and-release» owner="orientation-k11" source="crates/ordinal-fs-tree/Cargo.toml" lines="67-102" parent="source-crate-manifest" -->
 ````toml
 
 # `tempfile` is a *dev*-dependency, so no consumer inherits it. The filesystem
@@ -178,18 +179,7 @@ proc-macro2 = { version = "1.0", features = ["span-locations"] }
 [lints]
 workspace = true
 
-# `cargo release` cuts *grove* (`crates/grove`), and `release.toml` configures
-# that cut. `release = false` here means no tag, no changelog section and no
-# publish of its own. It does **not** mean a frozen version: this crate takes
-# `version.workspace = true`, so a cut moves it with every other crate the
-# release ships — one workspace, one release version
-# (`docs/specs/module-decomposition.md`, decision 1).
-#
-# **This crate is not published on its own, and that is settled**
-# (`docs/RELEASING.md`, *One release, eight packages, one tag*): it ships inside
-# grove's cut, wearing grove's version, and no library member has a release lane
-# of its own. Removing this line does not reopen the question — it corrupts the
-# cut, which was measured rather than assumed.
+# Ravel ships this component. Keep its workspace version out of separate cuts.
 [package.metadata.release]
 release = false
 ````

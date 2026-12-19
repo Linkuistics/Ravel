@@ -207,7 +207,7 @@ tasks:
   # that supplies the driver and the skill sources. RAVEL is the 2.0 front from
   # the stage record's recipe, which builds.json pins.
   trial:prepare:
-    desc: Build Grove at COMMIT into OUT and check the Ravel 2.0 front RAVEL, for real harness trials (KEG names the candidate keg of COMMIT, from task owner:candidate-keg, for keg sources)
+    desc: Build Grove at COMMIT into OUT and check the Ravel 2.0 front RAVEL, for real harness trials (KEG names the candidate keg of COMMIT, from a retained standalone trial, for keg sources)
     requires:
       vars: [OUT, COMMIT, RAVEL]
     cmds:
@@ -503,20 +503,7 @@ tasks:
     cmds:
       - python3 -I docs/evaluations/owner-skill-delivery/switch_plan_draft.py prepare
 
-  # The candidate keg of the staging trials ("Skill formulae" and "Cutover
-  # contract" of docs/specs/owner-skill-delivery.md). COMMIT names the
-  # candidate, OUT a new directory outside every working copy and
-  # RAVEL_2_0_PREFIX an installation prefix of the 2.0 build. ACCEPTED names an
-  # earlier OUT/digests.tsv, and a different digest fails. For example:
-  #   task owner:candidate-keg COMMIT=<grove commit> OUT="$SCRATCH/candidate" \
-  #     RAVEL_2_0_PREFIX="$SCRATCH/ravel-2.0"
-  owner:candidate-keg:
-    desc: Build the candidate keg of the Grove COMMIT into the new directory OUT and print the resourceDigest of each of its six sources
-    requires:
-      vars: [COMMIT, OUT, RAVEL_2_0_PREFIX]
-    cmds:
-      - bash scripts/candidate-keg.sh "{{.COMMIT}}" "{{.OUT}}" "{{.RAVEL_2_0_PREFIX}}" {{if .ACCEPTED}}"{{.ACCEPTED}}"{{end}}
-
+  # The legacy trial inputs below require a retained 2.0 staging record.
   # The retained staging HOME and its isolation trial ("Settings isolation
   # and the staging HOME" of docs/specs/owner-skill-delivery.md). STAGING
   # names a new directory outside every source, CANDIDATE the candidate keg
@@ -760,32 +747,12 @@ tasks:
     cmds:
       - python3 -I docs/evaluations/owner-skill-delivery/update_freeze.py controls
 
-  release:patch:
-    desc: Publish and install the next patch release
-    cmds:
-      - task: release
-        vars: {LEVEL: patch}
-
-  release:minor:
-    desc: Publish and install the next minor release
-    cmds:
-      - task: release
-        vars: {LEVEL: minor}
-
-  release:major:
-    desc: Publish and install the next major release
-    cmds:
-      - task: release
-        vars: {LEVEL: major}
-
-  # Unreleased archives of the working copy, in the release layout, for the
-  # installed-layout smoke tests. `task release:archives TARGETS=x86_64-unknown-linux-gnu`
-  # builds one target; the default is every target.
   release:test:
-    desc: Check the exact caller archive/formula contract and publication ordering
+    desc: Check that only the product can release the Looper
     cmds:
       - bash scripts/release.test.sh
 
+  # Compatibility fixtures for published archives, outside the product cut.
   release:registration:test:
     desc: Verify combined Grove/Ravel ELF registration and missing/escape controls
     requires:
@@ -793,20 +760,8 @@ tasks:
     cmds:
       - bash scripts/release-registration.test.sh "{{.ARCHIVES}}" "{{.RAVEL_ARCHIVES}}" {{if .RAVEL_ARCHIVES_2}}"{{.RAVEL_ARCHIVES_2}}"{{end}}
 
-  # RAVEL_1_1_PREFIX and RAVEL_2_0_PREFIX are installation prefixes, not
-  # fronts. The 1.1 build checks the TypeScript set and the 2.0 build the Rhai
-  # set and the keg's skill sources. OLD is the published Grove keg of tap
-  # states A and B. The archive's packs need their checkouts from
-  # `task check:packs`, and core's working files must equal HEAD. The shared
-  # directory seam (`task seam:shared-directory`) then links the keg beside
-  # Ravel's keg and the skill formulae of the tap working copy TAP.
-  # RAVEL_FORMULA is Ravel's formula or its template, and RAVEL_ARCHIVE the
-  # recorded Ravel archive that it installs. For example:
-  #   task release:formula:test ARCHIVE=target/archives/grove-v<ver>-aarch64-apple-darwin.tar.xz \
-  #     RAVEL_1_1_PREFIX=/opt/homebrew/Cellar/ravel/1.1.0 RAVEL_2_0_PREFIX=/opt/homebrew/opt/ravel@2 \
-  #     OLD=/opt/homebrew/Cellar/grove/22.8.0 TAP=~/Development/Delivery/homebrew-taps \
-  #     RAVEL_FORMULA=../Ravel/scripts/templates/ravel.rb.tmpl \
-  #     RAVEL_ARCHIVE=target/ravel-archives-2.0/ravel-v2.0.0-aarch64-apple-darwin.tar.xz
+  # Exercise the frozen Grove 22.15.0 formula and original Ravel builds.
+  # OLD is the unmodified pre-directory Grove keg of the historical upgrade.
   release:formula:test:
     desc: Exercise the real Homebrew install/test methods, the keg's skill digests, tap states A to D with both Ravel builds and the shared directory seam
     requires:
@@ -814,28 +769,12 @@ tasks:
     cmds:
       - bash scripts/release-formula.test.sh "{{.ARCHIVE}}" "{{.RAVEL_1_1_PREFIX}}" "{{.RAVEL_2_0_PREFIX}}" "{{.OLD}}" "{{.RAVEL_FORMULA}}" "{{.RAVEL_ARCHIVE}}" "{{.TAP}}"
 
-  # The promotion upgrade rehearsal with real Homebrew in a scratch
-  # environment. WORK must be an empty directory outside every working copy.
-  # TAP is the real tap working copy and RAVEL is Ravel's default workspace,
-  # which the rehearsal only reads. State D runs Ravel's release:promote in a
-  # clone of RAVEL against the scratch tap. The run builds candidate archives
-  # of the working result for every release target, downloads the published
-  # archives and spends several minutes, so scripts/check.sh does not run it.
-  # docs/promotion-upgrade-rehearsal-record.md records its readings. For example:
-  #   task promotion:rehearsal WORK="$(mktemp -d)" TAP=~/Development/Delivery/homebrew-taps RAVEL=~/Development/AgenticOrchestration/Ravel
-  promotion:rehearsal:
-    desc: Rehearse fresh installs and upgrades through the coordinated tap states with a private Homebrew, a scratch tap and a scratch HOME (needs Homebrew, the network and the release toolchain; not in check)
-    requires:
-      vars: [WORK]
-    cmds:
-      - bash scripts/promotion-rehearsal.sh "{{.WORK}}" "{{.TAP}}" "{{.RAVEL}}"
-
   # The shared default directory seam alone. Pass its arguments after --, as
   # `scripts/shared-directory-seam.sh --help` states. scripts/check.sh does not
   # run it, because it needs Homebrew and a recorded Ravel 2.0 archive. For
   # example, with the fixture formulae and the tap's formulae:
   #   task seam:shared-directory -- \
-  #     --ravel-formula ../Ravel/scripts/templates/ravel.rb.tmpl \
+  #     --ravel-formula /path/to/ravel-2.0.0/Formula/ravel.rb \
   #     --ravel-archive target/ravel-archives-2.0/ravel-v2.0.0-aarch64-apple-darwin.tar.xz \
   #     --tap ~/Development/Delivery/homebrew-taps --tap-subjects
   seam:shared-directory:
@@ -847,12 +786,12 @@ tasks:
 
   # The hook-adapter seam on revised formula output, with the guardrail
   # capability trial and its no-op control. ARCHIVE is a native Grove archive
-  # of the working copy, and TAP the tap working copy whose personal.rb the
+  # of Grove 22.15.0, and TAP the tap working copy whose personal.rb the
   # run installs. SCRATCH must be an empty directory. The run spends real
   # Claude Code and Codex sessions, so scripts/check.sh does not run it.
   # "The hook adapters on the projected keg" of
   # docs/homebrew-skill-delivery-evidence.md records its readings. For example:
-  #   task seam:hook-adapters ARCHIVE=target/archives/grove-v<ver>-aarch64-apple-darwin.tar.xz \
+  #   task seam:hook-adapters ARCHIVE=target/archives/grove-v22.15.0-aarch64-apple-darwin.tar.xz \
   #     TAP=~/Development/Delivery/homebrew-taps SCRATCH=$(mktemp -d)
   seam:hook-adapters:
     desc: Register the hook adapters of revised kegs in isolated Claude Code, Codex and Pi homes across an actual upgrade, and run the guardrail capability trial with its no-op control (spends real harness sessions; not in check)
@@ -874,7 +813,7 @@ tasks:
   #   task tap:formula:test FORMULA=~/Development/Delivery/homebrew-taps/Formula/personal.rb \
   #     RAVEL_2_0_PREFIX=/opt/homebrew/opt/ravel@2 REPO=https://github.com/Linkuistics/PersonalSkills.git \
   #     SHA=cddcfde901cdaf8069e2aac6f3b6bc5aba9fe925 SOURCES=personal=plugins/personal \
-  #     RAVEL_FORMULA=../Ravel/scripts/templates/ravel.rb.tmpl \
+  #     RAVEL_FORMULA=/path/to/ravel-2.0.0/Formula/ravel.rb \
   #     RAVEL_ARCHIVE=target/ravel-archives-2.0/ravel-v2.0.0-aarch64-apple-darwin.tar.xz
   tap:formula:test:
     desc: Install and test one tap skill formula in a private prefix, check its declared keg layout, compare its sources with their commit and its native-only payload with the published keg, register its marketplace and run the shared directory seam
@@ -883,15 +822,10 @@ tasks:
     cmds:
       - bash scripts/tap-formula.test.sh "{{.FORMULA}}" "{{.RAVEL_2_0_PREFIX}}" "{{.RAVEL_FORMULA}}" "{{.RAVEL_ARCHIVE}}" "{{.REPO}}" "{{.SHA}}" {{.SOURCES}}
 
-  release:archives:
-    desc: Build release archives of the working copy into target/archives, without a tag or publication
-    cmds:
-      - scripts/release-build.sh --unreleased {{.TARGETS}}
-
   # The installed callers of one native archive against both explicit Ravel
   # builds, each in its own HOME: the TypeScript set against RAVEL_1_1_PREFIX
   # and the Rhai set against RAVEL_2_0_PREFIX. For example:
-  #   task release:installed ARCHIVE=target/archives/grove-v<ver>-aarch64-apple-darwin.tar.xz \
+  #   task release:installed ARCHIVE=target/archives/grove-v22.15.0-aarch64-apple-darwin.tar.xz \
   #     RAVEL_1_1_PREFIX=/opt/homebrew/Cellar/ravel/1.1.0 RAVEL_2_0_PREFIX=/opt/homebrew/opt/ravel@2
   release:installed:
     desc: Run the installed caller smoke of one native archive against explicit Ravel 1.1 and 2.0 prefixes
@@ -901,16 +835,16 @@ tasks:
       - |
         scratch="$(mktemp -d)"
         trap 'rm -rf "$scratch"' EXIT
-        top="$(basename "{{.ARCHIVE}}" .tar.xz)"
-        version="${top#grove-v}"
-        version="${version%-aarch64-apple-darwin}"
-        tar -xJf "{{.ARCHIVE}}" -C "$scratch"
+        top=grove-v22.15.0-aarch64-apple-darwin
+        version=22.15.0
+        bash -euc 'source scripts/release-common.sh; assert_archive "$1" "$2"; extract_exactly "$1" "$3"' \
+          bash {{shellQuote .ARCHIVE}} "$top" "$scratch"
         bash scripts/grove-installed-smoke.sh "$scratch/$top" "$version" "{{.RAVEL_1_1_PREFIX}}" "{{.RAVEL_2_0_PREFIX}}"
 
   # An installed upgrade from a Grove 22.8 layout, such as its Homebrew keg,
   # which the check only copies. It runs natively with the 1.1 build. For example:
   #   task release:upgrade OLD=/opt/homebrew/Cellar/grove/22.8.0 \
-  #     ARCHIVE=target/archives/grove-v<ver>-aarch64-apple-darwin.tar.xz \
+  #     ARCHIVE=target/archives/grove-v22.15.0-aarch64-apple-darwin.tar.xz \
   #     RAVEL_1_1_PREFIX=/opt/homebrew/Cellar/ravel/1.1.0
   release:upgrade:
     desc: Upgrade a scratch copy of a Grove 22.8 installation; no native entry changes and an active 22.8 reader completes
@@ -920,100 +854,15 @@ tasks:
       - |
         scratch="$(mktemp -d)"
         trap 'rm -rf "$scratch"' EXIT
-        top="$(basename "{{.ARCHIVE}}" .tar.xz)"
-        version="${top#grove-v}"
-        version="${version%-aarch64-apple-darwin}"
-        tar -xJf "{{.ARCHIVE}}" -C "$scratch"
+        top=grove-v22.15.0-aarch64-apple-darwin
+        version=22.15.0
+        bash -euc 'source scripts/release-common.sh; assert_archive "$1" "$2"; extract_exactly "$1" "$3"' \
+          bash {{shellQuote .ARCHIVE}} "$top" "$scratch"
         bash scripts/grove-installed-upgrade.sh "{{.OLD}}" "$scratch/$top" "$version" "{{.RAVEL_1_1_PREFIX}}"
 
-  # The installed-layout smoke test, rebuilding the archives first so it never
-  # reads a stale one. `task release:smoke TARGETS=x86_64-unknown-linux-gnu`
-  # tests one target; the default is every target. macOS arm64 runs natively,
-  # and each Linux target in a glibc-2.17 userland under a pinned user-mode
-  # QEMU emulating its CPU floor, Nehalem or Cortex-A53, after a native
-  # container where Docker runs the architecture; that needs an arm64 Docker
-  # and Zig (scripts/release-smoke.sh). The release runs the same script over
-  # target/dist before publishing. Rerun it after any change to Grove's caller
-  # assets/layout, native dependencies or the admitted independent Ravel inputs.
   release:smoke:
-    desc: Build archives of the working copy and smoke-test each one's installed layout on its target
-    cmds:
-      - task: release:archives
-        vars: {TARGETS: '{{.TARGETS}}'}
-      - scripts/release-smoke.sh {{.TARGETS}}
-
-  release:notes:
-    desc: Refresh Unreleased notes from all changes since the last release, without publishing
-    preconditions:
-      - sh: test -d .jj
-        msg: Run release notes from a jj workspace.
-    cmds:
-      - bash scripts/release-notes.sh
-
-  release:
-    internal: true
+    desc: Check the final standalone Grove archives against recorded Ravel runtimes
     requires:
-      vars:
-        - name: LEVEL
-          enum: [patch, minor, major]
-    preconditions:
-      - sh: test -d .jj && test -d .git && test "$(pwd -P)" = "$(jj workspace root --name default)"
-        msg: Run releases from Grove's default colocated jj workspace.
-    # Commands are sequential. Never move these to deps, which run in parallel.
+      vars: [ARCHIVES]
     cmds:
-      - |
-        mkdir .jj/release-lock || {
-          echo 'Another release holds .jj/release-lock. If it was interrupted, confirm it has stopped before removing the lock.' >&2
-          exit 1
-        }
-      - defer: rmdir .jj/release-lock
-      - scripts/release-doctor.sh
-      - bash scripts/release-prepare.sh
-      - scripts/release-publish.sh --check-tap
-      - bash scripts/check.sh
-      - cargo release {{.LEVEL}}
-      - cargo release {{.LEVEL}} --execute --no-confirm
-      - jj bookmark set main -r "$(git rev-parse HEAD)"
-      - scripts/release-build.sh
-      # Nothing is published before this passes: each archive in target/dist
-      # matches the manifest and runs its installed layout on its target at
-      # the floors. A failure leaves the cut local; docs/RELEASING.md,
-      # "If the installed smoke test fails", gives the recovery.
-      - scripts/release-smoke.sh --archives target/dist
-      - jj git push -b main
-      - git push origin "$(git describe --tags --exact-match HEAD)"
-      - scripts/release-publish.sh
-      - brew update
-      - |
-        if brew list --versions grove >/dev/null 2>&1; then
-          brew upgrade grove
-        else
-          # Grove's dependency ravel loads only from a trusted tap. "Already
-          # trusted" also exits 0. https://docs.brew.sh/Tap-Trust#installing-from-a-tap
-          brew trust linkuistics/taps
-          brew install linkuistics/taps/grove
-        fi
-      - brew test grove
-      - |
-        tag="$(git describe --tags --exact-match HEAD)"
-        version="${tag#v}"
-        # The Homebrew prefix's commands, not whichever copy PATH finds first:
-        # Verify Grove from its keg and Ravel as an independent dependency.
-        brew_bin="$(brew --prefix)/bin"
-        test "$("$brew_bin/grove" --version)" = "grove $version"
-        test "$("$brew_bin/grove-llm" --version)" = "grove-llm $version"
-        "$brew_bin/ravel" --version
-        "$brew_bin/grove" view --help
-        # Homebrew tests the lifecycle inside its own sandbox. The installed
-        # smoke runs standalone publication outside it. The
-        # dependency's major names its lane. While it is 1.x, an installed
-        # keg-only ravel@2 adds the 2.0 lane through its explicit prefix.
-        dependency="$(brew --prefix ravel)"
-        ravel_two="$(brew --prefix --installed ravel@2 2>/dev/null || true)"
-        case "$("$dependency/bin/ravel" --version)" in
-          'ravel 2.'*) set -- - "$dependency" ;;
-          *) set -- "$dependency" ${ravel_two:+"$ravel_two"} ;;
-        esac
-        bash scripts/grove-installed-smoke.sh "$(brew --prefix grove)" "$version" "$@"
-        gh release view "$tag" --repo Linkuistics/grove --json url,assets
-        test "$(gh release view "$tag" --repo Linkuistics/grove --json assets --jq '.assets | length')" = 3
+      - bash scripts/release-smoke.sh --archives "{{.ARCHIVES}}" {{.CLI_ARGS}}

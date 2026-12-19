@@ -1,5 +1,9 @@
 # Finish promotes after the Grove release
 
+This decision applies only to the historical 2.0.0 transition. Follow the
+[product release decision](../../../docs/adr/the-programs-and-skills-ship-together.md)
+for the combined package.
+
 The transition from Ravel 1.1 to 2.0 requires a separately published
 compatible Grove. Its cutover runs inside the driver-created finish
 session. Finish runs it after Grove's minor release and

@@ -82,8 +82,9 @@ codex-design-claude-impl high-effort
 ```
 
 The samples grant the main repository to both harnesses when they run in a
-secondary jj workspace. Their `release-notes` route expects Grove's staged
-`codex-headless.sh` in the caller's cwd.
+secondary jj workspace. Their `release-notes` route expects the caller to
+supply `looper/scripts/release-notes/codex-headless.sh` from the repository
+as a `grove run` input. Grove stages it by basename.
 
 Every asset routes a review by its kind alone. Grove records nothing about
 which provider produced the reviewed artifact. To give a review another model,

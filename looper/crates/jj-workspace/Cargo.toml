@@ -10,6 +10,7 @@ repository.workspace = true
 # no dependencies of its own and would build far lower, but a member that
 # promises more than the workspace can deliver promises nothing.
 rust-version.workspace = true
+publish = false
 
 # **No dependencies, and that is the deliverable rather than an accident.** The
 # crate spawns `jj` and reads a directory; `std` does both. Errors are its own
@@ -28,17 +29,6 @@ tempfile = "3.10"
 [lints]
 workspace = true
 
-# `cargo release` cuts *grove* (`crates/grove`), and `release.toml` configures
-# that cut. `release = false` here means no tag, no changelog section and no
-# publish of its own. It does **not** mean a frozen version: this crate takes
-# `version.workspace = true`, so a cut moves it with every other crate the
-# release ships — one workspace, one release version
-# (`docs/specs/module-decomposition.md`, decision 1).
-#
-# **This crate is not published on its own, and that is settled**
-# (`docs/RELEASING.md`, *One release, eight packages, one tag*): it ships inside
-# grove's cut, wearing grove's version, and no library member has a release lane
-# of its own. Removing this line does not reopen the question — it corrupts the
-# cut, which was measured rather than assumed.
+# Ravel ships this component. Keep its workspace version out of separate cuts.
 [package.metadata.release]
 release = false

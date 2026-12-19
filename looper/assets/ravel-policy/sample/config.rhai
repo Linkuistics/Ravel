@@ -61,9 +61,8 @@ export const VERSION = "grove sample 3";
 const HARNESSES = #{
     codex: #{ provider: "openai", model: "gpt-6.1-sol", effort: "medium", program: "codex" },
     claude: #{ provider: "anthropic", model: "claude-opus-5-5", effort: "medium", program: "claude" },
-    // The headless one-shot writer for `grove run release-notes`. The release
-    // task stages codex-headless.sh beside its inputs, in the directory it
-    // runs. The helper runs Codex in `--sandbox workspace-write`, the only
+    // The headless one-shot writer for `grove run release-notes`. Supply
+    // codex-headless.sh with --input. The helper runs Codex in `--sandbox workspace-write`, the only
     // boundary of the writer, and the writer needs no grant beyond it.
     notes: #{ provider: "openai", model: "gpt-6.1-sol", effort: "medium", program: "/bin/bash" },
 };

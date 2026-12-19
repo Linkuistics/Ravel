@@ -1,4 +1,7 @@
-# Finish handoff
+# Historical finish handoff for gh-issue-25
+
+This record describes the separate releases. Do not run it for the combined
+product. Follow [Ravel release and recovery](RELEASING.md).
 
 <!-- tc: depart synonym-rotation because "check" names the repository check suites and the freeze check, which are task names, and "verify" is the only verb for that action -->
 

@@ -194,16 +194,10 @@ of that harness. It is outside the initial interface of this command.
 
 ## Release notes
 
-Release preparation supplies the changelog of the previous release, the commit
-descriptions and the source diff as explicit input artifacts. A `release-notes`
-kind that the owner's policy routes produces one Markdown body. The
-deterministic release task checks and inserts it, and commits the notes through
-jj. It then continues its existing checks, version cut, builds, publication and
-installation verification.
-
-Existing Unreleased notes remain authoritative. No LLM invocation is necessary
-when the notes are already present. Tests substitute a deterministic harness and
-must never depend on paid LLM calls.
+The [sample invocation](../USAGE.md#usage-standalone) stages the helper
+with `--input`. It exercises a standalone kind routed by the owner's policy.
+Tests substitute a deterministic harness. [Ravel's release](../RELEASING.md#release-notes)
+owns changelog preparation and publication.
 
 ## Verification obligations
 

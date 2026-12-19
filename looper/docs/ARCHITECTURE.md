@@ -9,7 +9,7 @@ ordinary repository files and VCS;
 Grove adds only enough coordination to own one working tree, select one task,
 launch one agent session, and continue until the tree is complete.
 
-Grove does not know which harness it launches. It runs independently installed
+Grove does not know which harness it launches. It runs
 `ravel start-session` for every session; the owner's policy returns the command,
 and Ravel supervises that process before returning its opaque completion result.
 Grove supplies the prompt, ending instructions and result meaning. Everything
@@ -33,7 +33,7 @@ them.
 | Human workflow and commands | [`USAGE.md`](USAGE.md) |
 | Cutting and publishing a release | [`RELEASING.md`](RELEASING.md) |
 | Launch policy and a refused launch as a Grove owner meets them | [`USAGE.md`](USAGE.md#usage-launch-policy) |
-| Ravel's process/router CLI and executable behavior | [Ravel CLI](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/session-cli.md), [executable specification](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/specs/session-execution.md) and [runtime evidence](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/runtime-evidence.md), maintained in its independent project |
+| Ravel's process/router CLI and executable behavior | [Ravel CLI](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/session-cli.md), [executable specification](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/specs/session-execution.md) and [runtime evidence](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/runtime-evidence.md), maintained by the launcher |
 | Grove's Ravel caller contract | [`specs/harness-selection-and-execution.md`](specs/harness-selection-and-execution.md), with its [visual views and evidence locators](design/harness-selection-and-execution/README.md) |
 | Runtime and repository design — the decisions, the constraints, and the measurement records | this document |
 | Grove vocabulary | [`CONTEXT.md`](../CONTEXT.md) |
@@ -104,14 +104,14 @@ title does not change the anchor.
 ## Repository products
 
 The Looper contains the CLI and its readable caller policies. Grove's core
-skills live beside it, in the Ravel repository's `skills/looper/`. Ravel is an independently delivered runtime dependency:
+skills live beside it, in the Ravel repository's `skills/looper/`. The product ships them together.
 
 | Product | Source | Delivery |
 |---|---|---|
 | Grove CLI | `crates/` | Homebrew and the release archives install `grove` and `grove-llm`. |
-| Grove caller assets | `assets/ravel-policy/` | Rhai configurations for Ravel 2, using schema 4 and path imports. Grove archives and the formula install `libexec/ravel-policy`. The formula depends on separately versioned Ravel. [Delivery boundary](grove-delivery-contraction.md). |
-| Agent skill plugins | `skills/looper/plugins/looper/` in the Ravel repository | Grove's formula stores it at `libexec/skill-sources/grove-core/` of the keg. A relative directory symlink at `share/ravel/skills/grove-core` exposes it to Homebrew. Ravel delivers the intact source. |
-| External packs | The skill folders of the Ravel repository, such as `skills/requirements/plugins/requirements/`, `skills/design/plugins/design/`, `skills/engineering/plugins/engineering/`, `skills/research/plugins/research/` and `skills/communication/plugins/communication/`. Other repositories hold `plugins/personal/` in PersonalSkills and `plugins/testanyware/` in TestAnyware. The writing folder also holds the hooks plugin `technical-communication-hooks`, and PersonalSkills holds the native plugin `guardrail` | Grove's record `plugins/packs.json` names each domain pack's directory in the Ravel repository, and Grove's formula installs it. The `personal` and `testanyware` formulae install the other two. [External pack contract](specs/external-pack-contract.md). |
+| Grove caller assets | `assets/ravel-policy/` | Ravel installs the examples together under `libexec/ravel-policy` to preserve imports. |
+| Product skills | `skills/ID/plugins/ID` in the product repository | The [seven sources](../README.md#skills) ship under `libexec/skill-sources/ID` with relative aliases at `share/ravel/skills/ID`. |
+| Domain record | `plugins/packs.json` | The five domain folders checked with core. See the [pack contract](specs/external-pack-contract.md). |
 
 Their documented interfaces evolve together. The Ravel repository's `skills/`
 is the authoritative skill source. Neither binary embeds or installs it
@@ -331,7 +331,7 @@ The renderer performs no I/O.
 ## Launching a session
 
 Grove reads no launch configuration file. Every selected harness comes from
-owner policy through independently installed Ravel ([below](#harness-dispatch)).
+owner policy through Ravel ([below](#harness-dispatch)).
 Grove chooses the first executable regular `ravel` in an absolute PATH
 directory. Grove canonicalises it once and checks that path's CLI version.
 Relative and empty PATH entries supply no cwd fallback.
@@ -476,10 +476,10 @@ leased working tree. So personal launch context cannot redirect a teardown
 commit.
 
 <a id="harness-dispatch"></a>
-## Independent Ravel and Grove's caller boundary
+## Grove's caller boundary
 
 The retained `harness-dispatch` anchor names the boundary now served by
-independently installed Ravel. Its [CLI contract](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/session-cli.md),
+the Ravel launcher. Its [CLI contract](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/session-cli.md),
 [executable specification](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/specs/session-execution.md)
 and [runtime evidence](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/runtime-evidence.md)
 remain in Ravel. Grove's [caller specification](specs/harness-selection-and-execution.md)
@@ -491,9 +491,9 @@ with the old executable.
 
 | Owner | Boundary |
 |---|---|
-| Ravel | Routes through owner policy, supervises the selected process, cleans up and returns the opaque published argument. Ravel 2 installs one executable and has no SDK. It ships independently, without host Bun/Node or Grove. |
+| Ravel | Routes through owner policy, supervises the selected process, cleans up and returns the opaque published argument. The launcher runs without host Bun or Node. |
 | Grove | Selects a task, composes prompt/ending instructions, holds epoch admission, captures the public stdout result and decides continuation/teardown. Launches `ravel` as an ordinary child process. |
-| Grove caller assets | Ordinary readable configurations and static route tables under Grove's `libexec/ravel-policy`: Rhai configurations and helpers imported by path. |
+| Grove caller assets | Ordinary readable configurations and static route tables under Ravel's `libexec/ravel-policy`: Rhai configurations and helpers imported by path. |
 | Owner | Chooses commands, labels, grants, bounds and any review-provider rule in personal policy. |
 
 Lifecycle launches carry `--kind`, unchanged `--prompt`, `--task-file`, stable
@@ -520,14 +520,11 @@ about how a producer ran, and the owner's routes for the review kinds decide
 whether a review uses another model
 ([policy ownership](adr/harness-selection-is-owned-by-policy.md#what-policy-owns)).
 
-Grove's formula depends on Ravel. Grove archives ship only Grove executables and
-caller assets, so archive users install Ravel separately. Grove assumes no
-neighbouring binary, equal version, shared Cellar path, private worker protocol
-or shared Rust library. Each project owns its build/release and runtime notices
-([delivery](grove-delivery-contraction.md)). The complete original 22.1.0
-installation remains available to this workstream's live driver through its
-last `harness-dispatch exit` ([transition](legacy-driver-transition.md)).
-Installing the new pair does not rewrite that launch contract.
+[One Ravel release](../../docs/adr/the-programs-and-skills-ship-together.md)
+provides all three commands. The Looper and launcher keep separate Rust
+workspaces and communicate over the public CLI. Grove assumes no neighbouring
+binary or matching version. An installation change cannot rewrite a live
+session's original [ending contract](legacy-driver-transition.md).
 
 ## Process ownership
 
@@ -1544,7 +1541,7 @@ every such entry before and after startup.
 
 A running driver is the binary already in memory. Changes to the loop, verbs or
 prompt require rebuilding and installing before a new driver can use them.
-Skills reach users through a Grove release, whose keg holds them. A rebuild
+Skills reach users through a Ravel release, whose keg holds them. A rebuild
 does not change them.
 
 Nothing pins skills and binaries together for the lifetime of a running
@@ -1782,11 +1779,10 @@ gateable.
 ### The boundary is a build, not a commit
 
 A running driver never re-execs, so a change to the loop, verbs or prompt
-requires a rebuild and install before the next driver can use it. In a
-[meta-grove](../CONTEXT.md), that is why a cutover leaf publishes a release and
-stops the loop rather than signalling another iteration.
+requires a rebuild and install before the next driver can use it. A [meta-grove](../CONTEXT.md) that needs a new driver must arrange
+a safe restart. Preserve existing readers through reap.
 
-Grove's formula installs the skills and the binaries of one release, so
+Ravel's formula installs the skills and the binaries of one release, so
 `brew upgrade` changes both together. A native skill installation has its own
 update boundary. A running driver, or a session's retained skill snapshot, can
 still meet a mismatched `grove-llm` on `PATH` after an upgrade.
@@ -1873,51 +1869,32 @@ The principal checks are one command:
 mise exec -- task check
 ```
 
-The script owns the check list: formatting, shell and Rust linting, plugin
-conformance, the external packs that Grove's pack record names,
-release tooling, workspace tests and source-exact
-book validation. It runs Grove's Rhai caller assets through independently
-installed Ravel's public `start-session`, including fake-agent caller and
-provenance fixtures. The gate resolves Ravel from PATH;
-`GROVE_TEST_RAVEL` selects another installed public executable.
-No bundled dispatch worker or probes are built. The script announces the
-resolved toolchain and reports each failed check.
-
-The project `mise.toml` selects Bun 1.4.3 and Zig 0.17.0 for these checks.
-The caller fixtures currently require an independently installed Ravel 1.1.0
-prefix with `libexec/ravel/sdk/index.d.ts` and
-`libexec/ravel/examples/static.d.ts`. Ravel 2.0.0 does not expose that layout.
-If the default Ravel has advanced, select the compatible public front explicitly:
+The check builds the launcher, then runs formatting, shell and Rust linting,
+conformance, caller fixtures, release checks, workspace tests and walkthrough
+validation. The Rhai fixtures exercise the public `start-session` interface.
+`GROVE_TEST_RAVEL` can select a staged executable. To check the historical
+TypeScript assets, point `RAVEL` at a complete 1.1.0 installation with
+its SDK and worker.
 
 ```sh
-GROVE_TEST_RAVEL=/path/to/ravel/1.1.0/bin/ravel mise exec -- task check
-mise exec -- task ravel:policy RAVEL=/path/to/ravel/1.1.0/bin/ravel
+mise exec -- task ravel:policy RAVEL=/path/to/ravel/1.1.0/bin/ravel RAVEL_RUNTIME=1.1
 ```
-
-These selections leave owner settings and the default installed Ravel unchanged.
 
 The two conformance scripts are the methodology's own, and they are shell rather
 than Rust because the thing they assert about — the composed loaded path of an
 installed skill set — is a property of plugin content rather than its delivery
 ([`behavioural-coverage-asserts-delivery`](adr/behavioural-coverage-asserts-delivery.md)).
 
-**Nothing gates these checks.** There is no CI in this repository, and the
-script does not add one: it is run by a person or a session, and a release runs
-it because it *is* [step 1 of the release](RELEASING.md#1-prepare-the-release).
-That is a weaker claim than a server that refuses a push, and it is stated
-rather than implied — while the list lived as prose in two documents, `cargo fmt
---all --check` was named in no leaf's `## Done when` and drifted red across four
-leaves of the crate split with nothing to report it. The script exists so the
-list is retyped by nobody; it does not make a green tree a guarded one. The
-script's own header carries why it pins no toolchain.
+The [release checks](RELEASING.md#prerequisites) include the Looper check
+through the root `task check`. Run them before delivery.
 
 Integration tests drive the real Grove callers in native/colocated jj trees,
 isolated homes and independent Ravel prefixes with fake agents. Runtime tests
 use nextest; doctests remain Cargo's responsibility. Caller boundary controls
 verify the removed/legacy authority exclusions before policy selection. Ravel's
-own generic runtime/hostile suite belongs to its independent project.
+own generic runtime/hostile suite belongs to the launcher.
 
-`task release:smoke` additionally runs each Grove archive with admitted separate
+The Looper's `task release:smoke` runs the final standalone Grove archives with admitted separate
 Ravel target inputs, at Linux glibc/CPU floors and natively on macOS. Every ELF
 from both projects is checked against the CPU registration. Readable caller
 imports, lifecycle completion and standalone publication run without host

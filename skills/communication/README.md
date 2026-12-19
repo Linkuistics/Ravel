@@ -316,7 +316,7 @@ checks of Grove's `scripts/check.sh`:
 
 The commit for Homebrew installation removed the root Codex marketplace file
 of this repository. That file came from Grove with the hooks plugins, with
-the name `writing-hooks`. Grove's keg now holds the Codex marketplace file of
+the name `writing-hooks`. Grove's standalone keg then held the Codex marketplace file of
 that name. The commit also made these changes:
 
 - This README, the user guide, the specification and its harness map state

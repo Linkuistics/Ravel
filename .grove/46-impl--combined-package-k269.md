@@ -10,12 +10,13 @@ the exact commands to reproduce them. Publish nothing here.
 
 - `pack-shipping-k12` sets the contract. Use the launcher's `release:`
   tasks, release channels, archive smoke and installation record. The
-  Looper's `RELEASING.md` and `codex-skill-provisioning` describe the
-  earlier package. Its release tools assume the wrong repository root.
-- `looper-skills-k58` moved the pack record to local paths.
-  `looper/plugins/packs.json` omits `process`. The product README still
-  calls it empty. Compare the root `check:pack-form`, the seven source
-  folders and the files a running session needs.
+  Looper's [release guide](../looper/docs/RELEASING.md) points to Ravel's
+  recovery procedure. The remaining Looper release checks target the
+  published standalone archives. Use the tested inputs in
+  `retire-grove-publication-k268` to reconstruct that starting state.
+- `looper/plugins/packs.json` checks the five domain folders. Use the
+  launcher's `scripts/release-payload.py` for the full seven-source
+  inventory. Compare `check:pack-form` and the runtime payload.
 - The delivery decision `homebrew-installs-skills-and-ravel-delivers-them`
   and the launcher's `skill-discovery` specify the source layout.
   `looper/assets/ravel-policy/` holds the caller examples.

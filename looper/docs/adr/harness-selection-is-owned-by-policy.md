@@ -128,7 +128,7 @@ private worker protocol or launch hook.
 ## Considered options
 
 - **Put selection rules in Grove.** That would couple model choices, provider
-  conventions and selection experiments to Grove releases, and make reuse by
+  conventions and selection experiments to Ravel releases, and make reuse by
   other callers harder. Reconsider only if independent use is abandoned.
 - **Keep Grove's command configuration as the integration point.** Either an
   owner-written command definition would reach the dispatcher, or the dispatcher
@@ -177,8 +177,3 @@ private worker protocol or launch hook.
   owner removed it, because the routes of the review kinds already let a user
   choose another model. Reopen only if a user needs Grove to prove which
   provider produced an artifact.
-- **Bundle the executable with Grove's repository and release.** A shared
-  route simplifies development and delivery but couples independent callers to
-  Grove's packaging and versions. Ravel has its own repository, release tasks,
-  archives and Homebrew formula. Grove checks the public CLI contract at runtime.
-  Reopen only if independent use and delivery cease to be requirements.

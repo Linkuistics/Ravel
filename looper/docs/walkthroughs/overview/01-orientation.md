@@ -37,10 +37,10 @@ names both products so that the phrase has a referent.
 | Product | Source | What installs it |
 |---|---|---|
 | The Grove command-line tool: `grove` and `grove-llm` | `crates/` | Homebrew, or `cargo install` from the workspace |
-| The agent skill plugins, `grove` among them | `plugins/` | Homebrew, with the Grove formula, and Ravel delivers them to each session |
+| The agent skill plugins, `grove` among them | `skills/` at the product root | Homebrew, with the Ravel formula, and Ravel delivers them to each session |
 
 The binary names the `grove-<kind>` skill a session must load. It installs no
-skill. Homebrew installs the skill sources in Grove's keg, and Ravel delivers
+skill. Homebrew installs the skill sources in Ravel's keg, and Ravel delivers
 them to each session. The plugin files stay the authoritative source, and no
 binary embeds them. This book does not reconstruct
 the plugin content.
@@ -54,7 +54,7 @@ reads the manifest first because the manifest declares the first mechanism, and
 no other place argues it. The mechanism is that the package is a crate, and the
 crate has no library.
 
-<!-- fragment «manifest-thin-by-construction» owner="compiler-held" source="crates/grove/Cargo.toml" lines="1-59" parent="source-crate-manifest" -->
+<!-- fragment «manifest-thin-by-construction» owner="compiler-held" source="crates/grove/Cargo.toml" lines="1-63" parent="source-crate-manifest" -->
 <!-- insert «manifest-package-identity» -->
 <!-- insert «manifest-human-binary» -->
 <!-- insert «manifest-crate-not-a-bin» -->
@@ -68,16 +68,15 @@ crate has no library.
 The first fragment is the package block. The block inherits five of its fields
 from the workspace root and does not state them. One of those five matters to a
 later page: `version`. Every crate on the path from this binary to the loop takes
-`version.workspace = true`, so there is one release version.
+`version.workspace = true`, so they share one Looper version.
 
 *The surface* reads that version as the constant that both binaries report. The
-input is a `cargo release` cut, and the output is one number in every crate that
-an operator installs. The invariant is that `grove --version` and
+input is the Looper workspace version. Ravel has its own product version. The invariant is that `grove --version` and
 `grove-llm --version` cannot disagree. In the invocation that this chapter
 carries, a reader sees that number first if they type `grove --version` before
 they type `grove`.
 
-<!-- fragment «manifest-package-identity» owner="compiler-held" source="crates/grove/Cargo.toml" lines="1-8" parent="manifest-thin-by-construction" -->
+<!-- fragment «manifest-package-identity» owner="compiler-held" source="crates/grove/Cargo.toml" lines="1-9" parent="manifest-thin-by-construction" -->
 ````toml
 [package]
 name = "grove"
@@ -87,6 +86,7 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
+publish = false
 ````
 <!-- /fragment -->
 
@@ -106,7 +106,7 @@ record that put the whole loop behind one function. That record is evidence for
 the author. The fact that the reader needs is on the page: one call, and nothing
 before it that chooses.
 
-<!-- fragment «manifest-human-binary» owner="compiler-held" source="crates/grove/Cargo.toml" lines="9-13" parent="manifest-thin-by-construction" -->
+<!-- fragment «manifest-human-binary» owner="compiler-held" source="crates/grove/Cargo.toml" lines="10-14" parent="manifest-thin-by-construction" -->
 ````toml
 
 # **The human's binary, and nothing else.** Bare `grove` parses no argument that
@@ -190,7 +190,7 @@ decision 1 of `docs/specs/module-decomposition.md` both name the shape that the
 clause holds for. This section spells out the shape that it excludes. The binary
 owns standalone artifact handling.
 
-<!-- fragment «manifest-crate-not-a-bin» owner="compiler-held" source="crates/grove/Cargo.toml" lines="14-20" parent="manifest-thin-by-construction" -->
+<!-- fragment «manifest-crate-not-a-bin» owner="compiler-held" source="crates/grove/Cargo.toml" lines="15-21" parent="manifest-thin-by-construction" -->
 ````toml
 #
 # **A crate, not a `[[bin]]` target, and that is the point** (decision 1). A
@@ -218,7 +218,7 @@ would give the binary a library to reach into, and the second comment made this 
 crate to prevent exactly that. The `[[bin]]` table that follows is the one
 target: `grove`, at `src/main.rs`.
 
-<!-- fragment «manifest-no-lib-one-target» owner="compiler-held" source="crates/grove/Cargo.toml" lines="21-27" parent="manifest-thin-by-construction" -->
+<!-- fragment «manifest-no-lib-one-target» owner="compiler-held" source="crates/grove/Cargo.toml" lines="22-28" parent="manifest-thin-by-construction" -->
 ````toml
 #
 # **There is no `[lib]`.** The package is one binary target, so `cli.rs` is a
@@ -251,7 +251,7 @@ The dependency comment names the two public entry points and places terminal
 dependencies behind the viewer. That keeps display concerns out of the loop and
 the agent binary. The exact manifest fragment below records those edges.
 
-<!-- fragment «manifest-dependencies» owner="compiler-held" source="crates/grove/Cargo.toml" lines="28-38" parent="manifest-thin-by-construction" -->
+<!-- fragment «manifest-dependencies» owner="compiler-held" source="crates/grove/Cargo.toml" lines="29-39" parent="manifest-thin-by-construction" -->
 ````toml
 
 [dependencies]
@@ -297,7 +297,7 @@ The comment names the original repository-surface tests. Later tests include
 viewer and standalone fixtures. All of them are evidence for this book, not
 corpus. The book cites `tests/` directories and never reproduces them.
 
-<!-- fragment «manifest-tests-live-here» owner="compiler-held" source="crates/grove/Cargo.toml" lines="39-50" parent="manifest-thin-by-construction" -->
+<!-- fragment «manifest-tests-live-here» owner="compiler-held" source="crates/grove/Cargo.toml" lines="40-51" parent="manifest-thin-by-construction" -->
 ````toml
 
 # **The repository-surface tests live here**, and that is deliberate rather than
@@ -326,7 +326,7 @@ that the driver cannot answer. That path, in which the driver dies of the signal
 that it received, is the second ending in *Lifecycle startup*. This line is the
 first trace of that path in the corpus. `tempfile` supplies the temporary trees.
 
-<!-- fragment «manifest-dev-dependencies» owner="compiler-held" source="crates/grove/Cargo.toml" lines="51-56" parent="manifest-thin-by-construction" -->
+<!-- fragment «manifest-dev-dependencies» owner="compiler-held" source="crates/grove/Cargo.toml" lines="52-57" parent="manifest-thin-by-construction" -->
 ````toml
 [dev-dependencies]
 book-validation = { path = "../book-validation" }
@@ -338,13 +338,17 @@ tempfile = "3.10"
 <!-- /fragment -->
 
 The package inherits the lint configuration for the same reason that it inherits
-`version`: one workspace, one standard, and nothing crate-specific to add.
+`version`: one workspace, one standard, and nothing crate-specific to add. The final block excludes this binary
+from separate cuts. The Ravel archives carry both commands.
 
-<!-- fragment «manifest-lints» owner="compiler-held" source="crates/grove/Cargo.toml" lines="57-59" parent="manifest-thin-by-construction" -->
+<!-- fragment «manifest-lints» owner="compiler-held" source="crates/grove/Cargo.toml" lines="58-63" parent="manifest-thin-by-construction" -->
 ````toml
 
 [lints]
 workspace = true
+
+[package.metadata.release]
+release = false
 ````
 <!-- /fragment -->
 

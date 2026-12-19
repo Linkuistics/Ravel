@@ -19,15 +19,13 @@ bun = "1.4.3"
 task = "3.54.0"
 # cargo-nextest runs the test suites.
 cargo-nextest = "0.9.152"
-# cargo-release cuts a Grove release, with release.toml.
-cargo-release = "1.1.2"
 # zig and cargo-zigbuild link the GNU/Linux release archives and build the
 # probes of the release smoke.
 zig = "0.17.1"
 "github:rust-cross/cargo-zigbuild" = "0.23.4"
 # shellcheck lints the scripts in `task check`.
 shellcheck = "0.11.0"
-# jj reads and drives version control in the release scripts and the tests.
+# jj reads and drives version control in the checks.
 jj = "0.47.1"
 # git builds the test fixtures and the checkouts of the external packs.
 "conda:git" = "2.56.1"
@@ -37,8 +35,6 @@ jj = "0.47.1"
 "conda:xz-tools" = "5.8.3"
 # jq reads Cargo metadata and release records.
 jq = "1.8.2"
-# gh publishes and reads the GitHub release.
-gh = "2.105.0"
 # python3 runs the owner, trial and release helpers and their tests.
 python = "3.15.2"
 # d2 renders the documentation-guidance figures that `task figures:check`
@@ -46,15 +42,13 @@ python = "3.15.2"
 d2 = "0.9.0"
 # docker runs the GNU/Linux release smoke. Docker Desktop supplies the engine.
 docker-cli = "29.9.3"
-# The harness trials call Claude Code and Codex. The release tests run
-# `claude plugin validate` on the plugin manifest, and the release notes use
-# Codex.
+# The harness trials call Claude Code and Codex.
 claude = "2.1.322"
 codex = "0.172.0"
 # Grove pinned no Rust toolchain, and its v22.15.0 checks ran on the machine
 # default, 1.100.0. clippy and rustfmt findings depend on that release.
 # This entry stays last. mise puts the tools on PATH in the order of this file,
 # and the Rust entry adds ~/.cargo/bin, which can hold global Cargo tools. Cargo
-# then takes each subcommand, such as `cargo release`, in PATH order.
+# then takes each subcommand, such as `cargo nextest`, in PATH order.
 # https://github.com/rust-lang/cargo/issues/11020
 rust = { version = "1.100.0", profile = "minimal", components = ["clippy", "rustfmt"], targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-unknown-linux-gnu"] }

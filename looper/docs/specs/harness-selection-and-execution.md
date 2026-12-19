@@ -1,6 +1,6 @@
 # Harness selection and execution — Grove caller contract
 
-Grove launches independently installed Ravel through its public session CLI.
+Grove launches Ravel through its public session CLI.
 Grove owns its task tree, prompts, ending instructions, result meanings and
 teardown. Ravel routes and supervises the selected process. Then it
 returns the opaque argument that `ravel end-session RESULT` published.
@@ -36,11 +36,12 @@ supplies the design input for caller adoption.
 
 The owner decides which command, model and effort performs a kind. Grove decides
 which leaf needs work. The selection stays in personal policy. This makes the
-router usable by independent callers and keeps model choices out of Grove
+router usable by independent callers and keeps model choices out of Ravel
 releases ([policy ownership](../adr/harness-selection-is-owned-by-policy.md)).
 
 <a id="package-boundary"></a>
-## Independent packages
+<a id="independent-packages"></a>
+## Separate processes in one package
 
 | Owner | Contract |
 |---|---|
@@ -58,10 +59,9 @@ Grove admits stable `ravel 1.x` from 1.1.0 and stable 2.x from 2.0.0. The
 native route on 2.0 passes the same caller acceptance as 1.1, with the Rhai
 assets. Grove refuses 1.0, prereleases, unknown majors such as 3.x, malformed
 output and unsuccessful probes without trying another installation. The remedy
-names both admitted majors with their configuration files, `policy.ts` and
-`config.rhai`. It names the keg-only `ravel@2` prefix until promotion. It tells
-the owner to put the matching `bin` directory first on the PATH of the
-invocation, and it recommends no shared upgrade.
+names both admitted majors, the policy files and the matching PATH entry.
+Lua needs unversioned Ravel from 2.1.0. The historical `ravel@2` remains
+at 2.0.0. Do not upgrade a shared installation under a live reader.
 
 The probe decides admission only, and it selects no route. A launch on a
 native route does not require Ravel 2.0.0. The
@@ -444,16 +444,10 @@ refusal recovery and interruption.
 <a id="delivery"></a>
 ## Delivery
 
-Homebrew's Grove formula depends on the independently versioned
-`linkuistics/taps/ravel`. Grove archives contain its binaries and readable
-caller assets. Archive users install Ravel separately. Keep the complete prefix
-of each project. Grove assumes no matching Cellar version, no neighbouring
-executable and no bundled worker.
-
-The [release instructions](../RELEASING.md)
-and the [delivery boundary](../grove-delivery-contraction.md) own Grove's
-packaging. Ravel owns its [runtime evidence](https://github.com/Linkuistics/Ravel/blob/v1.0.0/docs/runtime-evidence.md)
-and its [published installation evidence](https://github.com/Linkuistics/Ravel/blob/3916a4a1d17fef925db7e9c730bd4c23d6df3ac8/docs/publication-evidence.md).
+The [product release](../RELEASING.md) supplies the launcher, the Looper
+executables and the caller assets in each archive and the unversioned Ravel
+formula. Preserve every prefix in use through reap. Grove assumes no matching
+Cellar version, neighbouring executable or bundled worker.
 
 <a id="test-seams"></a>
 ## Caller acceptance

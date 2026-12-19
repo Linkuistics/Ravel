@@ -1,39 +1,17 @@
-# Skill plugins
+# Skill sources
 
-<!-- tc: pending because the conversion has not reached this part of the document -->
-
-<!-- tc: on -->
-
-This directory holds Grove's pack record and the vocabulary of skill
-packaging. Grove's core skills live in the Ravel repository's `skills/looper/`,
-beside the other skill folders and the Looper
-([architecture](../docs/ARCHITECTURE.md#skills-monorepo)). Homebrew installs
-them with Grove as the Ravel source `grove-core`, and Ravel delivers them to
-each session. The Grove binary embeds and installs no skill.
-
-The five domain packs `requirements`, `design`, `engineering`, `research` and
-`communication` are skill folders of the Ravel repository too. Grove's pack record,
-[`packs.json`](packs.json), names the directory of each pack, and Grove's
-`task check:packs` checks each one. Grove's formula installs each pack from
-the tree of a release, beside `grove-core`. The `personal`, `testanyware`, `superpowers` and
-`quint-llm-kit` formulae install the other sources. Each source is a
-directory in Ravel's default skill directory,
-`$(brew --prefix)/share/ravel/skills/<source-id>`.
-
-No remote marketplace lists a plugin. The Claude Code marketplace
-[`../.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json) is
-retired, and it lists none.
-
-<!-- tc: pending because the conversion has not reached this part of the document -->
-
-The vocabulary of authoring, packaging, triggering and installing a skill is in
-[`CONTEXT.md`](CONTEXT.md).
+Ravel ships [seven sources](../README.md#skills) from one revision. Its
+`looper` source provides the core skills. `process` provides shared craft
+skills, including `recording-decisions` and `writing-specs`. The five domain
+sources below also provide session kinds. [`packs.json`](packs.json) names
+their local directories so `task check:packs` can check them individually
+and with core. See [the vocabulary](CONTEXT.md) for packaging terms.
 
 ## `grove` — the methodology, as skills
 
 Grove's own methodology: one shared `grove` spine skill, with one
 `grove-<kind>` skill per session kind beside it. The skill folder
-`skills/looper/` is the authoritative copy, and Grove's release copies it into
+`skills/looper/plugins/looper/` is the source that Ravel copies into
 the keg. Its own
 [`skills/looper/README.md`](../../skills/looper/README.md) carries the fatness rule, the migration
 ledger, and the dependency-free conformance runner that asserts delivery over the
@@ -47,15 +25,14 @@ Ravel policy, which selects the harness, model and effort for each
 session kind, with its owner settings and per-checkout choice file. It is
 available without a task tree and is not a lifecycle kind.
 
-## `requirements` — the requirements kinds, from RequirementsSkills
+## `requirements` — the requirements kinds
 
 <!-- tc: on -->
 
 The requirements kinds `requirements`, `review-requirements` and
-`integrate-review-requirements` ship in their own repository,
-[RequirementsSkills](https://github.com/Linkuistics/RequirementsSkills). The
-skill `grove-requirements` holds its interview procedure, `grilling.md`. This
-repository holds no copy of those skills. A fresh grove starts with a
+`integrate-review-requirements` ship in
+[`skills/requirements`](../../skills/requirements/README.md). The
+skill `grove-requirements` holds its interview procedure, `grilling.md`. A fresh grove starts with a
 `requirements` leaf, so a user who starts a grove needs this plugin.
 
 The review and integration kinds are families across packs. Their procedures,
@@ -63,22 +40,13 @@ The review and integration kinds are families across packs. Their procedures,
 spine. The two family members of the pack load `grove` and read those files
 there.
 
-Grove's pack record names the source directory `plugins/requirements` and one
-RequirementsSkills commit. Grove's `task check:packs` checks that commit alone
-and with this tree's core. Grove's formula installs the source directory as
-`requirements`.
-
-<!-- tc: pending because the conversion has not reached this part of the document -->
-
-## `design` — the design kinds and craft skills, from DesignSkills
+## `design` — the design kinds and craft skills
 
 <!-- tc: on -->
 
-The design kinds `design`, `review-design` and `integrate-review-design` ship
-in their own repository,
-[DesignSkills](https://github.com/Linkuistics/DesignSkills). The skill
-`grove-design` holds its visual design procedure and its diagram viewer. This
-repository holds no copy of those skills.
+The design kinds `design`, `review-design` and `integrate-review-design` ship in
+[`skills/design`](../../skills/design/README.md). The skill
+`grove-design` holds its visual design procedure and its diagram viewer.
 
 The plugin `design` also holds four craft skills in its `craft/` root:
 
@@ -86,7 +54,7 @@ The plugin `design` also holds four craft skills in its `craft/` root:
 |-------|-----------|-------|
 | `designing-command-line-tools-for-ai-agents` | by description | checklist in `SKILL.md`, audit detail in `references/` |
 | `designing-code-structure-and-interfaces` | by description | deep modules, structural simplicity and testable seams by Ousterhout, Hickey and Feathers. Its worked examples are in `references/` |
-| `decomposition-design` | by description | runs a bounded redesign campaign that changes the decisions that keep a system's parts from being understood, changed or checked separately. No trial has tested it yet |
+| `decomposition-design` | by description | runs a bounded redesign campaign that changes the decisions that keep a system's parts from being understood, changed or checked separately. Experimental pending the issue 9 review |
 | `choosing-design-checks-and-implementing-from-checked-models` | by description | routes a specification question to the instrument that answers it, then lets the checked model lead the implementation. The routing table and the log format are in `references/` |
 
 The ADR and spec formats are in the process folder, as
@@ -99,24 +67,14 @@ The review and integration kinds are families across packs, as for
 `requirements`. The two family members of the pack load `grove` and read their
 family files in the spine.
 
-Grove's pack record names the source directory `plugins/design` and one
-DesignSkills commit. Grove's `task check:packs` checks that commit alone and
-with this tree's core. Conformance reads only `skills/`, and the pack's own
-`task check` checks the craft skills. Grove's formula installs the source
-directory as `design`.
-
-<!-- tc: pending because the conversion has not reached this part of the document -->
-
-## `engineering` — the engineering kinds and craft skills, from EngineeringSkills
+## `engineering` — the engineering kinds and craft skills
 
 <!-- tc: on -->
 
 The engineering kinds `impl`, `review-impl`, `integrate-review-impl`,
-`prototype`, `review-prototype` and `integrate-review-prototype` ship in their
-own repository,
-[EngineeringSkills](https://github.com/Linkuistics/EngineeringSkills). The
-skill `grove-impl` holds its licence file in `LICENSES/`. This repository holds
-no copy of those skills.
+`prototype`, `review-prototype` and `integrate-review-prototype` ship in
+[`skills/engineering`](../../skills/engineering/README.md). The
+skill `grove-impl` holds its licence file in `LICENSES/`.
 
 The plugin `engineering` also holds nine craft skills in its `craft/` root:
 
@@ -136,7 +94,7 @@ The six language skills are the whole of the coding-standard coverage. No
 language-neutral coding skill exists. A language without a skill here, such as
 Go, Java or C, therefore triggers no coding standard, and no test-first rule.
 A new language needs a new skill. The design rules in `designing-code-structure-and-interfaces` apply
-to every language, and the `design` plugin of DesignSkills ships that skill.
+to every language, and the `design` source ships that skill.
 
 In Claude Code, the `paths:` frontmatter loads each language skill by file
 type. Other harnesses ignore `paths:` and use the `description`.
@@ -145,30 +103,14 @@ The review and integration kinds are families across packs, as for
 `requirements`. The four family members of the pack load `grove` and read
 their family files in the spine.
 
-Grove's pack record names the source directory `plugins/engineering` and one
-EngineeringSkills commit. Grove's `task check:packs` checks that commit alone
-and with this tree's core. Conformance reads only `skills/`. The pack's own
-`task check` checks the craft skills, and its doubt check compares
-`challenging-decisions-during-development` with Grove's text. Grove's formula installs the
-source directory as `engineering`.
-
-<!-- tc: pending because the conversion has not reached this part of the document -->
-
-## `research` — the research kinds, from ResearchSkills
+## `research` — the research kinds
 
 <!-- tc: on -->
 
 The research kinds `research-a`, `research-b` and `combine-research` ship in
-their own repository,
-[ResearchSkills](https://github.com/Linkuistics/ResearchSkills). Its plugin
+[`skills/research`](../../skills/research/README.md). Its source
 `research` also holds the `surveying-literature-and-prior-art` skill, the procedure that the two
-survey halves share. This repository holds no copy of those skills.
-
-Grove's pack record names the source directory `plugins/research` and one
-ResearchSkills commit. Grove's `task check:packs` checks that commit alone and
-with this tree's core. Grove's formula installs the source directory as
-`research`. [`docs/specs/external-pack-contract.md`](../docs/specs/external-pack-contract.md)
-states the contract that the pack follows.
+survey halves share.
 
 ## `communication` — the editorial kinds and writing craft skills
 
@@ -180,46 +122,17 @@ merge stage it was the repository
 `communication` also holds the `coordinating-editorial-stages` skill, the procedure that
 the four stages share.
 
-The plugin `communication` also holds two craft skills in its `craft/` root:
-
-| Skill | Loads when | Notes |
-|-------|-----------|-------|
-| `writing-in-controlled-english` | always on, and by description | the model writes replies, documents and prompts in controlled English modelled on ASD-STE100. Hooks put it in front of every session on Claude Code, Codex and Pi, and one off file turns them off |
-| `writing-code-walkthroughs` | by description | concept-ordered, source-exact code walkthroughs for Markdown books and subsystem guides |
-
-One skill is **always on**: `writing-in-controlled-english`. A harness entry gives
-its instruction to every session, so it costs context on every turn. One off
-file therefore turns all of its layers off.
-
-Ravel delivers the skill, but it installs no hook. Grove's keg therefore holds
-the marketplace file `writing-hooks` for Claude Code and for Codex. Each file
-names the skill directory `craft/writing-in-controlled-english` of the keg's
-`communication` source as its plugin root. On Claude Code, the plugin is
-`technical-communication-hooks@writing-hooks`. On Codex, it is
-`technical-communication@writing-hooks`, and the human trusts its hooks after
-each installation or upgrade of Grove.
-
-Pi gets an extension by one link command, and Gemini CLI gets the skill only.
-[The hook adapters](../docs/USAGE.md#usage-hook-adapters) of the usage guide
-give each command. The
-[user guide](../../skills/communication/docs/technical-communication.md)
-gives the switch and the reply log.
-
-Grove's pack record names the source directory
-`skills/communication/plugins/communication`. Grove's `task check:packs`
-checks it alone and with this tree's core. Conformance reads only `skills/`. The pack's own
-`task check` checks the craft skills and counts the hook declarations of each
-installation. Grove's formula installs the source directory as `communication`.
-
-<!-- tc: pending because the conversion has not reached this part of the document -->
+The [communication catalogue](../../skills/communication/README.md) lists
+the editorial and craft skills. In Lua, apply `writing-in-controlled-english`
+to activate its hooks. See [hook adapters](../docs/USAGE.md#usage-hook-adapters)
+for migration from native hooks.
 
 ## `personal` and `guardrail` — personal skills, from PersonalSkills
 
 <!-- tc: on -->
 
 The owner's personal skills ship in their own repository,
-[PersonalSkills](https://github.com/Linkuistics/PersonalSkills). This
-repository holds no copy of those skills.
+[PersonalSkills](https://github.com/Linkuistics/PersonalSkills).
 
 The plugin `personal` holds three craft skills in its `craft/` root, and it has
 no `skills/` root:
@@ -263,30 +176,9 @@ checks.
 
 ## Install
 
-<!-- tc: on -->
-
-```sh
-brew tap linkuistics/taps
-brew trust linkuistics/taps
-brew install linkuistics/taps/grove
-```
-
-Trust the tap before the first install. A fully qualified name trusts only the
-formula that it names, and Homebrew refuses Grove's dependency `ravel` from a tap
-that is not trusted.
-[Homebrew's Tap Trust page](https://docs.brew.sh/Tap-Trust#installing-from-a-tap)
-gives the rules.
-
-Grove's formula installs `grove-core` and the five domain packs. Homebrew links
-each one into Ravel's default skill directory, and Ravel 2.0.0 reads that
-directory with no settings. `brew install` and `brew upgrade` are therefore the
-whole skill setup. The [root README](../README.md#skills) names the other
-formulae, and [the directory route](../docs/USAGE.md#usage-directory-route)
-states the details. Grove ships no manual installer.
-
-The hook adapters need one registration in each harness, because Homebrew cannot
-write the configuration of a harness.
-[The hook adapters](../docs/USAGE.md#usage-hook-adapters) give the commands.
+Follow [Install Grove](../README.md#install-grove). Homebrew places the
+sources in the unversioned Ravel installation. A separately installed
+source such as `personal` keeps its own formula.
 
 <a id="install--codex"></a>
 ### Codex skills that earlier Grove releases installed
@@ -317,34 +209,14 @@ Path shape alone does not show that Grove wrote an entry.
 Each `SKILL.md` carries a `harnesses:` frontmatter key. The value is `[any]`,
 or an allowlist such as `[claude-code]`. A skill can also declare
 `assumes-personal-setup: true`. Both keys stay as metadata. No installer reads
-them, and Ravel reads no frontmatter. [`CONTEXT.md`](CONTEXT.md) defines both
+them. [`CONTEXT.md`](CONTEXT.md) defines both
 keys.
 
 ## Versioning
 
-<!-- tc: on -->
-
-**No `plugin.json` declares a `version`, and that is deliberate. Do not add
-one.** A Homebrew formula carries the version of each source. Grove's version
-covers `grove-core` and the five domain packs. A version cut changes only
-`CHANGELOG.md`, so the `grove-core` bytes of a release equal those of its
-candidate keg. A `version` that followed Grove's version would change those
-bytes at each cut and break that equality.
-
-The one skill form has no plugin manifest, so no source directory of core or
-of a domain pack holds one. The hook adapters need theirs.
-
-Grove's pack record `plugins/packs.json` names the directory of each domain
-pack. A pack change reaches users only in a Grove release, as
-[Releasing](../docs/RELEASING.md#a-pack-change) states. The record names the
-five domain packs only. The `personal`, `testanyware`, `superpowers` and
-`quint-llm-kit` formulae each pin their own commit.
-
-<!-- tc: pending because the conversion has not reached this part of the document -->
-
-One trap: `claude plugin validate --strict` warns on the missing `version` and so
-fails on each manifest. That warning is expected — silencing it by adding a
-`version` is the change this section exists to prevent.
+The programs and sources [ship together](../docs/RELEASING.md#a-pack-change).
+Source IDs remain stable across releases. A change to an installed skill
+reaches new sessions after a Ravel upgrade. Existing snapshots stay intact.
 
 ## Editing a skill
 

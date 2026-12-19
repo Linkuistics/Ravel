@@ -8,15 +8,15 @@
 
 | Root ID | Source path | Lines |
 |---|---|---|
-| `source-crate-manifest` | `crates/grove/Cargo.toml` | 59 |
+| `source-crate-manifest` | `crates/grove/Cargo.toml` | 63 |
 | `source-entry-point` | `crates/grove/src/main.rs` | 16 |
 | `source-command-surface` | `crates/grove/src/cli.rs` | 208 |
 | `source-standalone` | `crates/grove/src/standalone.rs` | 382 |
 | `source-run-display` | `crates/grove/src/run_display.rs` | 119 |
 | `source-dispatch-lookup` | `crates/grove/src/dispatch.rs` | 5 |
-| `source-ravel-resolution` | `crates/grove/src/dispatch/ravel.rs` | 434 |
+| `source-ravel-resolution` | `crates/grove/src/dispatch/ravel.rs` | 436 |
 
-<!-- source-root «source-crate-manifest» source="crates/grove/Cargo.toml" lines="1-59" -->
+<!-- source-root «source-crate-manifest» source="crates/grove/Cargo.toml" lines="1-63" -->
 <!-- insert «manifest-thin-by-construction» -->
 <!-- /source-root -->
 
@@ -42,7 +42,7 @@
 <!-- insert «dispatch-lookup» -->
 <!-- /source-root -->
 
-<!-- source-root «source-ravel-resolution» source="crates/grove/src/dispatch/ravel.rs" lines="1-434" -->
+<!-- source-root «source-ravel-resolution» source="crates/grove/src/dispatch/ravel.rs" lines="1-436" -->
 <!-- insert «ravel-resolution» -->
 <!-- /source-root -->
 
@@ -51,7 +51,7 @@
 
 | Block ID | Root ID | Owner | Source lines | Count | State |
 |---|---|---|---|---|---|
-| `manifest-thin-by-construction` | `source-crate-manifest` | `compiler-held` | `1-59` | 59 | `resolved` |
+| `manifest-thin-by-construction` | `source-crate-manifest` | `compiler-held` | `1-63` | 63 | `resolved` |
 | `entry-point-three-steps` | `source-entry-point` | `one-call` | `1-16` | 16 | `resolved` |
 | `surface-grammar` | `source-command-surface` | `no-arguments` | `1-66` | 66 | `resolved` |
 | `surface-resolve-lease-run` | `source-command-surface` | `one-call` | `67-125` | 59 | `resolved` |
@@ -59,23 +59,23 @@
 | `standalone-invocation` | `source-standalone` | `isolated-invocation` | `1-382` | 382 | `resolved` |
 | `standalone-display` | `source-run-display` | `isolated-invocation` | `1-119` | 119 | `resolved` |
 | `dispatch-lookup` | `source-dispatch-lookup` | `isolated-invocation` | `1-5` | 5 | `resolved` |
-| `ravel-resolution` | `source-ravel-resolution` | `isolated-invocation` | `1-434` | 434 | `resolved` |
+| `ravel-resolution` | `source-ravel-resolution` | `isolated-invocation` | `1-436` | 436 | `resolved` |
 
 <a id="fragment-index"></a>
 ## Fragment index
 
 | Fragment ID | Page ID | Root ID | Kind | Owner | Source lines | Parent ID | Child IDs |
 |---|---|---|---|---|---|---|---|
-| `source-crate-manifest` | `source-index` | `source-crate-manifest` | `root` | `—` | `1-59` | `—` | `manifest-thin-by-construction` |
-| `manifest-package-identity` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `1-8` | `manifest-thin-by-construction` | `—` |
-| `manifest-thin-by-construction` | `orientation` | `source-crate-manifest` | `composite` | `compiler-held` | `1-59` | `source-crate-manifest` | `manifest-package-identity`, `manifest-human-binary`, `manifest-crate-not-a-bin`, `manifest-no-lib-one-target`, `manifest-dependencies`, `manifest-tests-live-here`, `manifest-dev-dependencies`, `manifest-lints` |
-| `manifest-human-binary` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `9-13` | `manifest-thin-by-construction` | `—` |
-| `manifest-crate-not-a-bin` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `14-20` | `manifest-thin-by-construction` | `—` |
-| `manifest-no-lib-one-target` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `21-27` | `manifest-thin-by-construction` | `—` |
-| `manifest-dependencies` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `28-38` | `manifest-thin-by-construction` | `—` |
-| `manifest-tests-live-here` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `39-50` | `manifest-thin-by-construction` | `—` |
-| `manifest-dev-dependencies` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `51-56` | `manifest-thin-by-construction` | `—` |
-| `manifest-lints` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `57-59` | `manifest-thin-by-construction` | `—` |
+| `source-crate-manifest` | `source-index` | `source-crate-manifest` | `root` | `—` | `1-63` | `—` | `manifest-thin-by-construction` |
+| `manifest-package-identity` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `1-9` | `manifest-thin-by-construction` | `—` |
+| `manifest-thin-by-construction` | `orientation` | `source-crate-manifest` | `composite` | `compiler-held` | `1-63` | `source-crate-manifest` | `manifest-package-identity`, `manifest-human-binary`, `manifest-crate-not-a-bin`, `manifest-no-lib-one-target`, `manifest-dependencies`, `manifest-tests-live-here`, `manifest-dev-dependencies`, `manifest-lints` |
+| `manifest-human-binary` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `10-14` | `manifest-thin-by-construction` | `—` |
+| `manifest-crate-not-a-bin` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `15-21` | `manifest-thin-by-construction` | `—` |
+| `manifest-no-lib-one-target` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `22-28` | `manifest-thin-by-construction` | `—` |
+| `manifest-dependencies` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `29-39` | `manifest-thin-by-construction` | `—` |
+| `manifest-tests-live-here` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `40-51` | `manifest-thin-by-construction` | `—` |
+| `manifest-dev-dependencies` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `52-57` | `manifest-thin-by-construction` | `—` |
+| `manifest-lints` | `orientation` | `source-crate-manifest` | `literal` | `compiler-held` | `58-63` | `manifest-thin-by-construction` | `—` |
 | `source-entry-point` | `source-index` | `source-entry-point` | `root` | `—` | `1-16` | `—` | `entry-point-three-steps` |
 | `entry-point-module-doc` | `three-steps` | `source-entry-point` | `literal` | `one-call` | `1-7` | `entry-point-three-steps` | `—` |
 | `entry-point-three-steps` | `three-steps` | `source-entry-point` | `composite` | `one-call` | `1-16` | `source-entry-point` | `entry-point-module-doc`, `entry-point-module-and-main` |
@@ -121,8 +121,8 @@
 | `display-control-test` | `standalone-invocations` | `source-run-display` | `literal` | `isolated-invocation` | `117-119` | `standalone-display` | `—` |
 | `source-dispatch-lookup` | `source-index` | `source-dispatch-lookup` | `root` | `—` | `1-5` | `—` | `dispatch-lookup` |
 | `dispatch-lookup` | `standalone-invocations` | `source-dispatch-lookup` | `literal` | `isolated-invocation` | `1-5` | `source-dispatch-lookup` | `—` |
-| `source-ravel-resolution` | `source-index` | `source-ravel-resolution` | `root` | `—` | `1-434` | `—` | `ravel-resolution` |
-| `ravel-resolution` | `standalone-invocations` | `source-ravel-resolution` | `literal` | `isolated-invocation` | `1-434` | `source-ravel-resolution` | `—` |
+| `source-ravel-resolution` | `source-index` | `source-ravel-resolution` | `root` | `—` | `1-436` | `—` | `ravel-resolution` |
+| `ravel-resolution` | `standalone-invocations` | `source-ravel-resolution` | `literal` | `isolated-invocation` | `1-436` | `source-ravel-resolution` | `—` |
 
 <a id="early-uses"></a>
 ## Early uses
@@ -141,10 +141,10 @@ Every source line is credited once to its owning chapter.
 
 | Slice | Page | Owned lines |
 |---|---|---:|
-| `compiler-held` | `01-orientation.md` | 59 |
+| `compiler-held` | `01-orientation.md` | 63 |
 | `no-arguments` | `02-the-surface.md` | 66 |
 | `one-call` | `03-three-steps.md` | 75 |
 | `closure-proved` | `04-proving-a-negative.md` | 83 |
 | `assembly` | `05-what-the-call-reaches.md` | 0 |
-| `isolated-invocation` | `06-standalone-invocations.md` | 940 |
-| **Total** | 7 source roots | **1,223** |
+| `isolated-invocation` | `06-standalone-invocations.md` | 942 |
+| **Total** | 7 source roots | **1,229** |

@@ -7,12 +7,8 @@
 #   scripts/release-smoke.sh [--archives DIR] [--ravel-archives DIR]
 #                            [--ravel-archives-2.0 DIR] [TARGET...]
 #
-# DIR holds one grove-v<version>-<target>.tar.xz per target; the default is
-# target/archives, which `task release:archives` fills. The default targets are
-# every release target. `task release:smoke` rebuilds the archives from the
-# working copy first, so it never reads a stale one; the release task runs this
-# over target/dist before it publishes anything. Each archive must first match
-# release-common.sh's archive manifest, as the build checked it.
+# Supply the final published Grove archives in DIR. The frozen formula pins
+# their SHA-256 checksums. Product archives use the launcher smoke instead.
 #
 #   aarch64-apple-darwin      natively. It needs a macOS arm64 host.
 #   *-unknown-linux-gnu       in a glibc-2.17 userland of the target's
@@ -94,7 +90,7 @@ RAVEL_2_INPUTS=""
 # archives had the same file names.
 SUBJECT_LANE=1.1
 
-# TARGETS, the release target list, and assert_archive, the manifest check.
+# TARGETS, the release target list, and assert_archive, the published digest check.
 # shellcheck source=scripts/release-common.sh
 source "$REPO_ROOT/scripts/release-common.sh"
 
@@ -139,7 +135,7 @@ find_archive() {
     return
   }
   ((${#matches[@]} == 0)) &&
-    die "no archive for $target in $dir; build one with 'task release:archives TARGETS=$target'"
+    die "no archive for $target in $dir; supply the Grove 22.15.0 archive"
   die "more than one archive for $target in $dir: ${matches[*]}"
 }
 
@@ -541,7 +537,7 @@ main() {
     archive="$(find_archive "$archives" "$target")"
     echo "release-smoke: $target: $archive"
     assert_archive "$archive" "$(basename "$archive" .tar.xz)" ||
-      die "$target: $archive does not match the archive manifest; see above"
+      die "$target: $archive differs from the final Grove release; see above"
     case "$target" in
       *-apple-darwin) smoke_native "$target" "$archive" ;;
       *-unknown-linux-gnu) smoke_linux "$target" "$archive" ;;

@@ -119,6 +119,13 @@ glossary, ADR and spec)". It gives DesignSkills design craft and states that
 
 ### The always-on hooks
 
+The `communication` source now carries `writing-in-controlled-english`
+and its hooks. [Ravel delivery](codex-skill-provisioning.md#hook-adapters)
+governs activation. The following records the earlier native distribution
+and its original rationale.
+
+#### Historical native delivery
+
 **Decision.** WritingSkills owns the always-on layer of
 `writing-in-controlled-english`, with these parts:
 

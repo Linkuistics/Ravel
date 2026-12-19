@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # The principal checks, as one runnable command. Run it before describing a
-# change and as step 1 of a release; docs/ARCHITECTURE.md and docs/RELEASING.md
+# change or a product release; docs/ARCHITECTURE.md and docs/RELEASING.md
 # both point here rather than restating the list.
 #
 # WHY THIS FILE EXISTS. The list used to be prose in two documents, and the two
@@ -12,17 +12,12 @@
 # One list, in one executable file, is the fix that fits this repo.
 #
 # WHAT IT DOES NOT DO. It does not gate. There is no CI in this repository and
-# this script does not add one — it is run by a person or a session, and a
-# release runs it because docs/RELEASING.md step 1 is now this command. That is
-# a weaker claim than a server that refuses a push, and it is stated here rather
-# than implied so nobody reads a green tree as a guarded one.
+# this script does not add one. The root check runs it through Task.
 #
 # The caller selects the development environment. On the personal machine,
 # `mise exec -- task check` supplies the configured tools and honours project
 # version files. These checks announce the resolved Cargo and rustfmt and use
-# that same environment throughout. They do not replace its toolchain with
-# release-common.sh's `pin_rust_toolchain`: that separate pin owns cross-compiled
-# release builds, which need rustup's target standard libraries.
+# that same environment throughout.
 
 set -euo pipefail
 IFS=$'\n\t'
@@ -103,18 +98,16 @@ echo "check: rustfmt  $(command -v rustfmt || echo '(not found)') — $(rustfmt 
 
 run_check "cargo fmt" cargo fmt --all --check
 run_check "shellcheck" shellcheck \
-  scripts/check.sh scripts/check-figures.sh scripts/check-packs.sh scripts/check-packs.test.sh scripts/pack-record.sh scripts/pinned-bun.sh scripts/ravel-policy-typecheck.sh scripts/ravel-policy-typecheck.test.sh scripts/release-publish.sh scripts/release.test.sh \
-  scripts/release-prepare.sh scripts/release-prepare.test.sh \
-  scripts/release-notes.sh \
+  scripts/check.sh scripts/check-figures.sh scripts/check-packs.sh scripts/check-packs.test.sh scripts/pack-record.sh scripts/pinned-bun.sh scripts/ravel-policy-typecheck.sh scripts/ravel-policy-typecheck.test.sh scripts/release.test.sh \
   scripts/release-notes/codex-headless.sh scripts/release-notes/codex-headless.test.sh \
-  scripts/release-doctor.sh scripts/release-common.sh scripts/release-build.sh scripts/release-formula.test.sh scripts/release-registration.test.sh \
+  scripts/release-common.sh scripts/release-formula.test.sh scripts/release-registration.test.sh \
   scripts/release-smoke.sh scripts/release-smoke-target.sh scripts/release-smoke-qemu.sh \
   scripts/release-smoke-environment.sh scripts/ravel-target-smoke.sh \
   scripts/floor-seccomp.test.sh scripts/grove-floor-directory-case.sh \
   scripts/ravel-target-smoke-target.sh scripts/ravel-installed-smoke.sh scripts/ravel-installed-smoke-rhai.sh \
   scripts/ravel-target-inputs.test.sh scripts/grove-installed-smoke.sh scripts/grove-tap-states.sh \
   scripts/grove-installed-upgrade.sh scripts/harness-trials/trial-launch.sh scripts/tap-formula.test.sh scripts/shared-directory-seam.sh \
-  scripts/candidate-keg.sh scripts/homebrew-cleanup-control.sh scripts/promotion-rehearsal.sh \
+  scripts/homebrew-cleanup-control.sh \
   docs/design/documentation-guidance/regenerate.sh scripts/check-blob-sizes.sh scripts/check-blob-sizes.test.sh
 run_check "cargo clippy" cargo clippy --workspace --all-targets
 # Grove's core skills and the conformance runner are in the Ravel repository's
@@ -126,12 +119,11 @@ run_check "cargo clippy" cargo clippy --workspace --all-targets
 # principal check.
 run_check "external packs" task check:packs
 run_check "external pack controls" bash scripts/check-packs.test.sh
-run_check "release preparation" bash scripts/release-prepare.test.sh
 run_check "Ravel archive admission" python3 scripts/test_ravel_target_inputs.py
 run_check "QEMU floor seccomp admission" task release:floor:seccomp:controls
 run_check "legacy driver preservation controls" task legacy:controls
 run_check "harness trial runner controls" task trial:controls
-run_check "release Codex helper" bash scripts/release-notes/codex-headless.test.sh
+run_check "standalone Codex helper" bash scripts/release-notes/codex-headless.test.sh
 # The ignored public caller fixtures exercise the independently installed SDK
 # and worker explicitly; the workspace runtime run does not include them.
 # The task guards read RAVEL_RUNTIME, so the gate forwards the runtime of
@@ -139,7 +131,7 @@ run_check "release Codex helper" bash scripts/release-notes/codex-headless.test.
 run_check "Ravel caller assets" task ravel:policy \
   "RAVEL=${GROVE_TEST_RAVEL:?Set GROVE_TEST_RAVEL to an installed Ravel front}" \
   "RAVEL_RUNTIME=$GROVE_TEST_RAVEL_RUNTIME"
-run_check "release tasks" task release:test
+run_check "product release ownership" task release:test
 # nextest runs runtime tests; doctests remain Cargo's responsibility.
 # https://nexte.st/docs/running/#options-and-arguments
 run_check "cargo nextest" cargo nextest run --locked --workspace --no-fail-fast

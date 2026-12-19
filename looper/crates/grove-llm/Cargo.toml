@@ -6,6 +6,7 @@ description = "The verbs the LLM driving a grove session invokes mid-session"
 license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
+publish = false
 
 # **A crate, not a `[[bin]]` target, and that is the whole point**
 # (`docs/specs/module-decomposition.md`, decision 1). A binary target inside
@@ -43,9 +44,6 @@ tempfile = "3.10"
 [lints]
 workspace = true
 
-# `cargo release` cuts *grove* (`crates/grove`) and nothing else. This binary
-# takes `version.workspace = true` and ships inside that cut; `release = false`
-# buys it no tag, no changelog section and no publish of its own, not a frozen
-# version (`docs/RELEASING.md`, *One release, eight packages, one tag*).
+# Ravel ships this component. Keep its workspace version out of separate cuts.
 [package.metadata.release]
 release = false

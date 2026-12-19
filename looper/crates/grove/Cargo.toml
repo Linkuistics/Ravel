@@ -6,6 +6,7 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
+publish = false
 
 # **The human's binary, and nothing else.** Bare `grove` parses no argument that
 # selects anything, acquires the driver lease and calls `grove_loop::run`; the
@@ -57,3 +58,6 @@ tempfile = "3.10"
 
 [lints]
 workspace = true
+
+[package.metadata.release]
+release = false

@@ -82,8 +82,8 @@ const HARNESSES = {
       prompt,
     ],
   },
-  // The headless one-shot writer for `grove run release-notes`. The release
-  // task stages codex-headless.sh beside its inputs, in the directory it runs.
+  // The headless one-shot writer for `grove run release-notes`. Supply
+  // codex-headless.sh with --input.
   // The helper runs Codex in `--sandbox workspace-write`, the only boundary of
   // the writer, and the writer needs no grant beyond it.
   notes: {

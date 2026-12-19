@@ -32,7 +32,13 @@ end
 expected = ([".agents", ".claude-plugin", "bin", "libexec", "share", "libexec/skill-sources"] +
             archived.map { |entry| entry.sub(%r{\Ashare/ravel/skills/(?=[^/])}, "libexec/skill-sources/") } +
             sources.map { |id| "share/ravel/skills/#{id}" }).sort
+modes = archived.to_h { |entry| [entry, File.lstat(File.join(source, entry)).mode] }
 Dir.chdir(source) { formula.install }
+modes.each do |entry, mode|
+  next unless entry.start_with?("share/ravel/skills/")
+  installed = entry.sub(%r{^share/ravel/skills/}, "libexec/skill-sources/")
+  raise "changed mode for #{entry}" unless File.lstat(prefix_path/installed).mode == mode
+end
 actual = entries("**/*", prefix_path)
 raise "formula installation differs from archive: #{(actual - expected) + (expected - actual)}" unless actual == expected
 # Each public alias is a relative directory symlink to its private source in
@@ -78,7 +84,7 @@ caveats = formula.caveats.to_s
   "the Codex hooks marketplace" => 'codex plugin marketplace add "$(brew --prefix)/opt/grove"',
   "the Codex hooks plugin" => "codex plugin add technical-communication@writing-hooks",
   "the Codex hook review" => 'choose "Trust all',
-  "the Pi extension" => 'ln -s "$(brew --prefix)/share/ravel/skills/communication/craft/writing-in-controlled-english/' \
+  "the Pi extension" => 'ln -s "$(brew --prefix)/share/ravel/skills/writing/craft/technical-communication/' \
                         'harnesses/pi/technical-communication.ts" ~/.pi/agent/extensions/',
 }.each do |subject, text|
   raise "the caveats do not show #{subject}: #{text}" unless caveats.include?(text)

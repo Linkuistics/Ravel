@@ -106,10 +106,7 @@ const ROLES: &[(&str, Role)] = &[
         "GROVE_DRIVER_LEASE_FORK_SENSITIVE_TEST",
         Role::InternalTestSeam,
     ),
-    ("GROVE_TAP_DIR", Role::ReleaseTooling),
-    ("GROVE_RELEASE_COMMON_SOURCED", Role::ReleaseTooling),
-    // The include guard of scripts/pack-record.sh, which check:packs and the
-    // release build source.
+    // Include guard shared by conformance and tap compatibility checks.
     ("GROVE_PACK_RECORD_SOURCED", Role::ReleaseTooling),
     // Retired pre-watcher handles: the driver used to publish its child's PID
     // instead of watching a path. Named only by the scrub list, because a
@@ -188,7 +185,6 @@ fn roots() -> Vec<PathBuf> {
         "testing",
         "scripts",
         "Cargo.toml",
-        "release.toml",
         ".gitignore",
         ".cargo/config.toml",
     ]

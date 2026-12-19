@@ -45,11 +45,11 @@ other sentence in this book is about the crate itself.
 ## The manifest, read as the first refusal
 
 The crate's manifest is production source and this chapter reconstructs all
-forty-four lines of it. It is read first because the first refusal is declared
+thirty-four lines of it. It is read first because the first refusal is declared
 there rather than argued anywhere else: the `[dependencies]` table is empty, and
 that emptiness is the deliverable.
 
-<!-- fragment «manifest-no-dependencies» owner="no-dependencies" source="crates/jj-workspace/Cargo.toml" lines="1-44" parent="source-crate-manifest" -->
+<!-- fragment «manifest-no-dependencies» owner="no-dependencies" source="crates/jj-workspace/Cargo.toml" lines="1-34" parent="source-crate-manifest" -->
 <!-- insert «manifest-package-identity» -->
 <!-- insert «manifest-empty-dependencies» -->
 <!-- insert «manifest-dev-dependency» -->
@@ -65,7 +65,7 @@ more than the workspace can deliver promises nothing. The input here is a
 `cargo` version and the output is a refusal to build; the invariant is that one
 workspace states one floor.
 
-<!-- fragment «manifest-package-identity» owner="no-dependencies" source="crates/jj-workspace/Cargo.toml" lines="1-12" parent="manifest-no-dependencies" -->
+<!-- fragment «manifest-package-identity» owner="no-dependencies" source="crates/jj-workspace/Cargo.toml" lines="1-13" parent="manifest-no-dependencies" -->
 ````toml
 [package]
 name = "jj-workspace"
@@ -79,6 +79,7 @@ repository.workspace = true
 # no dependencies of its own and would build far lower, but a member that
 # promises more than the workspace can deliver promises nothing.
 rust-version.workspace = true
+publish = false
 ````
 <!-- /fragment -->
 
@@ -92,7 +93,7 @@ consumer's error strategy partly this crate's decision, so `Refusal` is the
 crate's own type implementing `std::error::Error` and nothing more, which is the
 same rule `crates/ordinal-fs-tree` states for `EntryName::Err`.
 
-<!-- fragment «manifest-empty-dependencies» owner="no-dependencies" source="crates/jj-workspace/Cargo.toml" lines="13-19" parent="manifest-no-dependencies" -->
+<!-- fragment «manifest-empty-dependencies» owner="no-dependencies" source="crates/jj-workspace/Cargo.toml" lines="14-20" parent="manifest-no-dependencies" -->
 ````toml
 
 # **No dependencies, and that is the deliverable rather than an accident.** The
@@ -112,7 +113,7 @@ consumer, so the imposed set stays empty while the tests stay honest. The
 alternative was hand-rolling temporary-directory creation and cleanup, which is
 a worse version of a crate this workspace already locks.
 
-<!-- fragment «manifest-dev-dependency» owner="no-dependencies" source="crates/jj-workspace/Cargo.toml" lines="20-26" parent="manifest-no-dependencies" -->
+<!-- fragment «manifest-dev-dependency» owner="no-dependencies" source="crates/jj-workspace/Cargo.toml" lines="21-27" parent="manifest-no-dependencies" -->
 ````toml
 
 # `tempfile` is a *dev*-dependency, so no consumer inherits it. The interface
@@ -129,7 +130,7 @@ workspace, one standard. There is nothing crate-specific to say about it, and
 that is itself the point — a crate with no dependencies has no dependency-shaped
 lint exceptions to declare.
 
-<!-- fragment «manifest-lints» owner="no-dependencies" source="crates/jj-workspace/Cargo.toml" lines="27-29" parent="manifest-no-dependencies" -->
+<!-- fragment «manifest-lints» owner="no-dependencies" source="crates/jj-workspace/Cargo.toml" lines="28-30" parent="manifest-no-dependencies" -->
 ````toml
 
 [lints]
@@ -137,38 +138,21 @@ workspace = true
 ````
 <!-- /fragment -->
 
-The last block is an **answered** question rather than a deferred one, and it is
-worth reading closely because `release = false` looks like a placeholder and is
-not. `cargo release` cuts `crates/grove`, and this line means this crate takes no
-tag, no changelog section and no publish of its own. It does not freeze the
-version: `version.workspace = true` above means a cut moves this crate with every
-other crate the release ships. The comment states the consequence of deleting the
-line — it corrupts the cut rather than reopening the question — because that is
-the fact a future reader needs and the fact the code cannot show.
+The package inherits the Looper version. `publish = false` prevents
+registry publication and `release = false` excludes the crate from a
+separate cut. Ravel builds the commands that use the library.
 
-<!-- fragment «manifest-release-lane» owner="no-dependencies" source="crates/jj-workspace/Cargo.toml" lines="30-44" parent="manifest-no-dependencies" -->
+<!-- fragment «manifest-release-lane» owner="no-dependencies" source="crates/jj-workspace/Cargo.toml" lines="31-34" parent="manifest-no-dependencies" -->
 ````toml
 
-# `cargo release` cuts *grove* (`crates/grove`), and `release.toml` configures
-# that cut. `release = false` here means no tag, no changelog section and no
-# publish of its own. It does **not** mean a frozen version: this crate takes
-# `version.workspace = true`, so a cut moves it with every other crate the
-# release ships — one workspace, one release version
-# (`docs/specs/module-decomposition.md`, decision 1).
-#
-# **This crate is not published on its own, and that is settled**
-# (`docs/RELEASING.md`, *One release, eight packages, one tag*): it ships inside
-# grove's cut, wearing grove's version, and no library member has a release lane
-# of its own. Removing this line does not reopen the question — it corrupts the
-# cut, which was measured rather than assumed.
+# Ravel ships this component. Keep its workspace version out of separate cuts.
 [package.metadata.release]
 release = false
 ````
 <!-- /fragment -->
 
-> **The consumer's half.** What this means for a reader of grove's changelog is
-> that `jj-workspace` never appears in it. There is one release, six packages and
-> one tag, and this crate ships inside grove's cut wearing grove's version.
+> **The consumer's half.** Ravel's release includes this crate through the
+> Looper binaries. Consumers need no separate installation.
 
 <a id="crate-thesis"></a>
 ## The crate's own account of itself

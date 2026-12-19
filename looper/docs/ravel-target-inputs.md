@@ -1,5 +1,10 @@
 # Independent Ravel inputs for Grove delivery tests
 
+This record covers the earlier standalone Grove installation. Preserve
+its readers and original inputs. For the combined product follow [Ravel
+release and recovery](RELEASING.md).
+
+
 Grove's target tests consume two **lanes** of independent Ravel archives. The
 1.1 lane is the released **Ravel 1.1.0**, with `policy.ts`. The 2.0 lane is the
 released **Ravel 2.0.0**, with `config.rhai`. Each lane has a record in

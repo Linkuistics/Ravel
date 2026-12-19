@@ -283,7 +283,7 @@ shared refusal.
 ## One opaque value over a private case analysis
 
 The whole file is one ownership block. Three of the book's eleven blocks are an
-entire source root — the manifest's forty-four lines and the subprocess seam's
+entire source root — the manifest's thirty-four lines and the subprocess seam's
 eighty-one are the other two — and this is much the largest of them, because
 `lib.rs` is the only root the book has to split across owners. Its parts are
 declared here and read in the sections that follow, in the order the file writes

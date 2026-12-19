@@ -120,8 +120,8 @@ fn a_lookup_page_declaring_a_slice_is_refused() {
 #[test]
 fn a_block_owned_by_no_chapter_is_refused() {
     let text = edited(
-        "owner = \"orientation-k11\"\nlines = \"1-42\"",
-        "owner = \"nobody-k99\"\nlines = \"1-42\"",
+        "owner = \"orientation-k11\"\nlines = \"1-43\"",
+        "owner = \"nobody-k99\"\nlines = \"1-43\"",
     );
 
     assert!(
@@ -403,7 +403,7 @@ fn an_inline_test_module_exclusion_whose_file_is_not_tests_rs_is_refused() {
 #[test]
 fn a_block_range_outside_the_n_dash_m_grammar_is_refused() {
     for range in ["0-3", "5-4", "3", "1-", "one-two"] {
-        let text = edited("lines = \"1-42\"", &format!("lines = \"{range}\""));
+        let text = edited("lines = \"1-43\"", &format!("lines = \"{range}\""));
 
         let reason = reason(&text);
         assert!(
@@ -419,7 +419,7 @@ fn a_block_range_outside_the_n_dash_m_grammar_is_refused() {
 /// a fragment finding somewhere in the book.
 #[test]
 fn blocks_that_leave_a_gap_in_their_root_are_refused() {
-    let text = edited("lines = \"43-45\"", "lines = \"44-45\"");
+    let text = edited("lines = \"44-46\"", "lines = \"45-46\"");
 
     let reason = reason(&text);
     assert!(reason.contains("manifest-cli-feature"), "{reason}");
@@ -427,11 +427,11 @@ fn blocks_that_leave_a_gap_in_their_root_are_refused() {
 
 #[test]
 fn blocks_that_do_not_reach_their_roots_last_line_are_refused() {
-    let text = edited("lines = \"66-112\"", "lines = \"66-111\"");
+    let text = edited("lines = \"67-102\"", "lines = \"67-101\"");
 
     let reason = reason(&text);
     assert!(
-        reason.contains("source-crate-manifest") && reason.contains("112"),
+        reason.contains("source-crate-manifest") && reason.contains("102"),
         "{reason}"
     );
 }

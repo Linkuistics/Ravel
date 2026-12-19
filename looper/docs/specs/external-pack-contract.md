@@ -68,15 +68,12 @@ the edges between skills and the conformance runs.
 
 ## Terms
 
-- **Pack**: a repository whose plugin directories ship methodology skills or
-  craft skills.
-- **Core**: the pack in Grove's repository. Its plugin `grove` holds the spine,
-  `configuring-grove-session-launches`, the core kind skills and the family files of core's
-  families.
-- **External pack**: a pack in another repository. ResearchSkills is the first.
-- **Source directory**: the plugin directory `plugins/<plugin>/` inside a
-  checkout of a pack. Ravel captures it as a `local` source, and Grove's keg
-  holds a copy of it.
+- **Pack**: a collection of methodology or craft skills.
+- **Core**: the `looper` source with the spine, core kinds and family files.
+- **External pack**: a pack developed outside core. The five domain packs
+  now live alongside it in the product repository.
+- **Source directory**: `skills/ID/plugins/ID` for a product pack.
+  Ravel installs its contents as one source.
 - **Kind directory**: `skills/` in a source directory. It holds kind skills and
   any family skill of the pack.
 - **Craft directory**: `craft/` in a source directory. It holds standalone craft
@@ -646,7 +643,7 @@ one skill form of every pack, through a development build of Ravel. The form
 has no plugin manifest, so no pack has a `check:plugin` task.
 
 Grove checks the other direction. Grove's record `plugins/packs.json` names
-the domain packs that Grove's formula carries. Each member is keyed by the
+the five domains checked for kind conformance. Each member is keyed by the
 pack's source ID and holds `path`, the pack's source directory relative to
 the root of the Ravel repository. A Grove task `check:packs` reads each
 member. It runs the pack alone and the aggregate with core.
@@ -669,21 +666,9 @@ pack together. The root check reads both in that commit. The separate
 repositories needed expand and contract steps across two records, and one
 repository needs none.
 
-This workstream reaches `main` only in finish. Its Grove line therefore goes to
-Grove's public remote as the bookmark `gh-issue-25`. Order 2 of the
-[owner cutover contract](owner-skill-delivery.md#cutover-contract) publishes
-the same line for the `grove-core` candidate, and the research move publishes
-it earlier. The session that records a Grove commit in a pack pushes the line
-through jj first. Then it publishes the pack commit. Each push moves the
-bookmark forward to a descendant.
-
-Finish rebases the line onto `main`. When `main` has moved, the rebase gives the
-line new commit IDs. The remote bookmark then holds the recorded commits alone.
-Finish pushes only `main` and the release tag, so the remote bookmark stays
-where the last push put it. Nobody moves or removes the remote `gh-issue-25`
-while a published pack commit records a commit that only that bookmark holds. A
-pack moves its record to a released Grove commit with its next change, by the
-expand and contract steps above.
+The earlier cross-repository rollout used the public `gh-issue-25`
+bookmark to preserve recorded commits across rebases. Retain that history
+while earlier records depend on it.
 
 #### Controls that must fail
 
@@ -770,57 +755,12 @@ These rules bind every fixture of `conformance.test.sh`:
 
 ### Distribution
 
-`homebrew-delivery-design-k216` replaced native distribution with Homebrew
-installation and Ravel delivery. The
-[delivery decision](../adr/homebrew-installs-skills-and-ravel-delivers-them.md)
-states why. A pack reaches a session by this route:
-
-- **Grove's record.** `plugins/packs.json` names the pack's public URL, its
-  source directory and the commit that `check:packs` accepts. For research:
-
-  ```json
-  {
-    "research": {
-      "url": "https://github.com/Linkuistics/ResearchSkills.git",
-      "path": "plugins/research",
-      "sha": "<published ResearchSkills commit>"
-    }
-  }
-  ```
-
-- **Grove's formula.** Grove's archive holds a copy of the source directory at
-  that commit in `share/ravel/skills/research/`. The formula moves it into
-  `libexec/skill-sources/research/` and creates a relative directory symlink
-  at the archive's former path. Homebrew links that entry into
-  Ravel's default skill directory, `$(brew --prefix)/share/ravel/skills/`.
-  [The keg layout](codex-skill-provisioning.md#the-keg-layout) states the
-  layout.
-- **Ravel.** Ravel 2.0.0 reads the source from its default skill directory,
-  with no settings. An explicit record can name the same path:
-
-  ```json
-  { "id": "research", "type": "local", "path": "/opt/homebrew/share/ravel/skills/research", "roots": ["skills"] }
-  ```
-
-  The pack adds no mandatory file. Grove's mandate names the kind skill, and
-  the kind skill loads the rest.
-- **The dependency on core.** Grove's keg carries core beside each pack, so a
-  kind's directed load of `grove` resolves through the `grove-core` source
-  beside it. A pack manifest's `dependencies` no longer reaches any route.
-- **The manifest.** The research manifest keeps `name`, `description`,
-  `author`, `repository`, `license`, `dependencies` and `keywords`, with no
-  `version`. No route installs it. `claude plugin validate` still checks it,
-  and a later provider can read it.
-- **The hook adapters.** A pack with hooks ships them inside its source
-  directory. Grove's keg holds the marketplace files that name them, as
-  [Hook adapters](codex-skill-provisioning.md#hook-adapters) states. The
-  research pack has no hooks.
-
-No remote marketplace lists a pack, and no installer links a pack's skills.
-Grove's `.claude-plugin/marketplace.json` lists the packs until finish moves
-`main`, and then lists none, as
-[The retired marketplace](codex-skill-provisioning.md#the-retired-marketplace)
-states.
+The [product release](../RELEASING.md#a-pack-change) takes the seven
+sources from the same tree. Grove's local pack record drives conformance.
+For example, `research` supplies kind skills that load the spine from
+`looper`. Both sources follow the [keg layout](codex-skill-provisioning.md#the-keg-layout).
+The [hook contract](codex-skill-provisioning.md#hook-adapters) describes
+how Lua activates a skill's hooks.
 
 The research move used native distribution. The rest of this section records
 that route as the move proved it. No later work uses it.
@@ -923,23 +863,10 @@ therefore serves the checkout proof and the working-copy proof.
 
 ## Test seams
 
-- **The runner.** `conformance.test.sh` proves each
-  [control](#controls-that-must-fail) with a fixture pack, and the run of core
-  over the shipped skills keeps its result.
-- **The pack.** `task check` passes from a clean checkout of the published
-  ResearchSkills commit, with its committed public `GROVE_REPOSITORY`.
-- **Grove.** `bash scripts/check.sh` passes, with `task check:packs` over each
-  member of Grove's record. It checks each pack alone and in the aggregate
-  with core.
-- **Installation.** The archive manifest, `task release:smoke` and
-  `task release:formula:test` show each pack in the keg at its recorded
-  commit, with its executable bits. The
-  [delivery specification](codex-skill-provisioning.md#test-seams) owns these
-  seams.
-- **The kind table.** The renamed test passes, and a deliberate count of the
-  whole set fails it.
-- **Directory delivery.** research-directory-trials-k160 runs the research
-  cases in both harnesses, from a plain checkout and from the working copy.
+Check the changed skill folder, the Looper's `task check:packs` and the
+root `task check` together. Verify installation with the [product archive
+and Homebrew checks](codex-skill-provisioning.md#test-seams). Keep trial
+evidence tied to its original checkout, installed source and runtime.
 
 ## Proven facts
 

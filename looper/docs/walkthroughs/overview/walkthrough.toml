@@ -81,7 +81,7 @@ role  = "lookup"
 [[root]]
 id    = "source-crate-manifest"
 path  = "crates/grove/Cargo.toml"
-lines = 59
+lines = 63
 
 [[root]]
 id    = "source-entry-point"
@@ -97,7 +97,7 @@ lines = 208
 id    = "manifest-thin-by-construction"
 root  = "source-crate-manifest"
 owner = "compiler-held"
-lines = "1-59"
+lines = "1-63"
 
 [[block]]
 id    = "entry-point-three-steps"
@@ -191,11 +191,11 @@ lines = "1-5"
 [[root]]
 id = "source-ravel-resolution"
 path = "crates/grove/src/dispatch/ravel.rs"
-lines = 434
+lines = 436
 
 [[block]]
 id = "ravel-resolution"
 root = "source-ravel-resolution"
 owner = "isolated-invocation"
-lines = "1-434"
+lines = "1-436"
 

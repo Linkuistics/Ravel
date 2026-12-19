@@ -10,8 +10,7 @@
 # conformance runner `skills/scripts/conformance.sh` over the pack alone and
 # over the aggregate of core and the pack. Core is the skill folder
 # `skills/looper`. The check reads the working tree, so it needs no checkout
-# and no network. The release build copies each source directory from the same
-# tree.
+# and no network. Product packaging has its own seven-source inventory.
 #
 # The record names the five domain packs only. Each ships kind skills and a
 # rules manifest, so every member goes to the runner. A source with no kind

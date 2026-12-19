@@ -1,18 +1,9 @@
 # Context Map
 
-Three bounded contexts share this repo. **A context is a language boundary, not
-a delivery path.** The two are separate questions. The first two contexts happen
-to answer both together, since each also ships by its own path. They change in
-lockstep, which is why they live together (see
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#skills-monorepo)).
-
-This repo declares the third context, `ordinal-fs-tree`, on vocabulary alone. It
-has a glossary whose terms mean something else in grove's. Its crate ships by no
-path of its own. The crate rides inside grove's cut and wears grove's version.
-The release does not publish it separately ([release packages](docs/RELEASING.md#one-release-eight-packages-one-tag)).
-
-Ravel is an external project reached through its public CLI, with its own
-release, installed prefix and executable documentation.
+This map describes three contexts within the Looper. The `ordinal-fs-tree`
+crate shares the Looper workspace version. The launcher has its own
+workspace and communicates over the public CLI. [One Ravel release](docs/RELEASING.md)
+ships the programs and skills together.
 
 ## Contexts
 
@@ -78,7 +69,7 @@ That is the shape the table asks for. Its decisions are the grove context's, as 
 [decision 1](./docs/specs/module-decomposition.md) for the crate split and
 [decision 9](./docs/specs/module-decomposition.md) for the loop's own surface.
 
-**Ravel is an independent external language and command boundary.** Its
+**The launcher defines the public command boundary.** Its
 [CLI](https://github.com/Linkuistics/Ravel/blob/v1.0.0/docs/session-cli.md) and
 [executable specification](https://github.com/Linkuistics/Ravel/blob/v1.0.0/docs/specs/session-execution.md)
 define policy requests, selected commands, parameters, context, settings and
@@ -188,9 +179,9 @@ of scope.
   no incompatible-install fallback. Grove supports separate
   prefixes and versions. Ravel links no Grove crate. Grove links
   no Ravel crate. Ravel supervises its managed process, and Grove launches
-  `ravel` as an ordinary child process. Grove's Homebrew dependency and
-  readable `libexec/ravel-policy` assets, one set for each admitted major, describe
-  installation, not shared release identity ([caller boundary](docs/ARCHITECTURE.md#harness-dispatch)).
+  `ravel` as an ordinary child process. Ravel installs `libexec/ravel-policy` with
+  both programs. The caller boundary remains the public command line
+  ([caller boundary](docs/ARCHITECTURE.md#harness-dispatch)).
 
   | Ravel says | Grove says | class |
   |---|---|---|
@@ -312,7 +303,7 @@ The documentation-guidance records are **grove**'s too. They are the spec
 [`a-rendered-figure-ships-with-its-source`](docs/adr/a-rendered-figure-ships-with-its-source.md)
 and [`the-editorial-pipeline-is-four-kinds`](docs/adr/the-editorial-pipeline-is-four-kinds.md).
 They describe the spine's format files and the contract that the editorial,
-requirements and design kinds share. Those kinds ship in the writing,
+requirements and design kinds share. Those kinds ship in the communication,
 requirements and design packs, but the spine owns what they share. The skills
 glossary excludes the contents of a skill by its own scope boundary.
 
@@ -324,18 +315,9 @@ grove. The ADR
 governs the citations in the contents of the `grove` plugin. A grove test,
 `crates/grove/tests/plugin_fallback.rs`, enforces it.
 
-The records of the writing craft skills live in
-[WritingSkills](https://github.com/Linkuistics/WritingSkills), which ships
-those skills. They are
-[`behavioral-acceptance-is-closed-unmet`](https://github.com/Linkuistics/WritingSkills/blob/main/docs/adr/behavioral-acceptance-is-closed-unmet.md)
-for the `writing-code-walkthroughs` skill, and the spec
-[`writing-in-controlled-english`](https://github.com/Linkuistics/WritingSkills/blob/main/docs/specs/technical-communication.md) with the
-records
-[`technical-communication-carries-no-standard-text`](https://github.com/Linkuistics/WritingSkills/blob/main/docs/adr/technical-communication-carries-no-standard-text.md),
-[`documents-are-gated-replies-are-measured`](https://github.com/Linkuistics/WritingSkills/blob/main/docs/adr/documents-are-gated-replies-are-measured.md)
-and [`the-off-file-is-the-only-switch`](https://github.com/Linkuistics/WritingSkills/blob/main/docs/adr/the-off-file-is-the-only-switch.md)
-for the always-on `writing-in-controlled-english` skill. No context of this
-repository owns them.
+The [communication pack](../skills/communication/README.md) owns the
+writing skills, their [decisions](../skills/communication/docs/adr/) and
+the [hook specification](../skills/communication/docs/specs/technical-communication.md).
 
 The **ordinal-fs-tree** context owns
 [`entry-name-is-the-only-seam`](docs/adr/entry-name-is-the-only-seam.md),

@@ -47,12 +47,12 @@ which order would it be wrong to reverse.
 ## The package: a crate, not a target
 
 The manifest is production source and this chapter reconstructs all
-fifty-one lines of it, in eight fragments that follow the file's own blocks.
+forty-nine lines of it, in eight fragments that follow the file's own blocks.
 It is read first because the first half of the thesis is declared there rather
 than argued anywhere else: the package is a crate, the crate has one binary
 target, and what the binary can reach is what its dependencies publish.
 
-<!-- fragment «manifest-thin-by-crate» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="1-51" parent="source-crate-manifest" -->
+<!-- fragment «manifest-thin-by-crate» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="1-49" parent="source-crate-manifest" -->
 <!-- insert «manifest-package-identity» -->
 <!-- insert «manifest-crate-not-a-target» -->
 <!-- insert «manifest-grove-dependency-removed» -->
@@ -73,7 +73,7 @@ that argues for that constant against the inheritance this line supplies. The
 audience split in a sentence; it and `name` are the two fields stated rather
 than inherited.
 
-<!-- fragment «manifest-package-identity» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="1-8" parent="manifest-thin-by-crate" -->
+<!-- fragment «manifest-package-identity» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="1-9" parent="manifest-thin-by-crate" -->
 ````toml
 [package]
 name = "grove-llm"
@@ -83,6 +83,7 @@ description = "The verbs the LLM driving a grove session invokes mid-session"
 license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
+publish = false
 ````
 <!-- /fragment -->
 
@@ -128,7 +129,7 @@ true. That leaf rejected it: naming a type through another crate's re-export
 rather than through the crate that owns it is the weaker dependency edge, and
 *The imports* below reads the direct one.
 
-<!-- fragment «manifest-crate-not-a-target» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="9-15" parent="manifest-thin-by-crate" -->
+<!-- fragment «manifest-crate-not-a-target» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="10-16" parent="manifest-thin-by-crate" -->
 ````toml
 
 # **A crate, not a `[[bin]]` target, and that is the whole point**
@@ -153,7 +154,7 @@ of this book is that *admitted*, the word chapter 2 turns on, is answered by a
 call into the same crate every other verb calls, and nothing in this binary
 reaches the human binary at all.
 
-<!-- fragment «manifest-grove-dependency-removed» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="16-22" parent="manifest-thin-by-crate" -->
+<!-- fragment «manifest-grove-dependency-removed» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="17-23" parent="manifest-thin-by-crate" -->
 ````toml
 #
 # It once depended on `grove` as well, because two of its concerns were the
@@ -171,7 +172,7 @@ Cargo infers from `src/lib.rs` without a `[lib]` table — and *The library root
 says why. The binary is three lines over that library, so the table names the
 three-line file and the library carries everything else.
 
-<!-- fragment «manifest-bin-target» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="23-25" parent="manifest-thin-by-crate" -->
+<!-- fragment «manifest-bin-target» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="24-26" parent="manifest-thin-by-crate" -->
 ````toml
 [[bin]]
 name = "grove-llm"
@@ -194,7 +195,7 @@ binary nothing it could not already name — and it is why the comment above
 scopes its reachability claim to `grove-loop` rather than to everything this
 binary can reach.
 
-<!-- fragment «manifest-dependencies» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="26-31" parent="manifest-thin-by-crate" -->
+<!-- fragment «manifest-dependencies» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="27-32" parent="manifest-thin-by-crate" -->
 ````toml
 
 [dependencies]
@@ -237,7 +238,7 @@ crate's one default feature, `cli`, and with it the `clap` dependency behind
 its demonstration binary: the tests want one trait, not a second command-line
 tool.
 
-<!-- fragment «manifest-dev-dependencies» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="32-41" parent="manifest-thin-by-crate" -->
+<!-- fragment «manifest-dev-dependencies» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="33-42" parent="manifest-thin-by-crate" -->
 ````toml
 
 [dev-dependencies]
@@ -258,7 +259,7 @@ tempfile = "3.10"
 The lint configuration is inherited for the same reason `version` is: one
 workspace, one standard, and nothing crate-specific to add.
 
-<!-- fragment «manifest-lints» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="42-44" parent="manifest-thin-by-crate" -->
+<!-- fragment «manifest-lints» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="43-45" parent="manifest-thin-by-crate" -->
 ````toml
 
 [lints]
@@ -266,22 +267,14 @@ workspace = true
 ````
 <!-- /fragment -->
 
-The last block settles what the package block left open — what a release does
-to a package whose version is the workspace's. The comment's answer is that
-the release tool cuts the human binary's package and nothing else, and this
-package ships inside that cut. `release = false` therefore takes away a
-tag, a changelog section and a publish of its own; it does not freeze a
-version, because there is no version here to freeze. The document the comment
-cites, `docs/RELEASING.md`, is the author's evidence for that and is named
-rather than linked.
+The crate inherits the Looper version. The last block excludes it from
+separate releases. Ravel builds both commands from one revision and
+distributes them together.
 
-<!-- fragment «manifest-release» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="45-51" parent="manifest-thin-by-crate" -->
+<!-- fragment «manifest-release» owner="one-call-plus-rendering" source="crates/grove-llm/Cargo.toml" lines="46-49" parent="manifest-thin-by-crate" -->
 ````toml
 
-# `cargo release` cuts *grove* (`crates/grove`) and nothing else. This binary
-# takes `version.workspace = true` and ships inside that cut; `release = false`
-# buys it no tag, no changelog section and no publish of its own, not a frozen
-# version (`docs/RELEASING.md`, *One release, eight packages, one tag*).
+# Ravel ships this component. Keep its workspace version out of separate cuts.
 [package.metadata.release]
 release = false
 ````

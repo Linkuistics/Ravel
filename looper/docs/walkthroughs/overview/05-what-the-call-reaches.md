@@ -6,7 +6,7 @@
 ## Observation and lifecycle have separate lifetimes
 
 <!-- rollup «owned-lines-total» -->
-The book reconstructs 1,223 source lines. The preceding chapters explain parsing,
+The book reconstructs 1,229 source lines. The preceding chapters explain parsing,
 dispatch and their tests. This chapter
 connects the public library calls and owns no source of its own.
 
@@ -50,7 +50,7 @@ Ravel keeps job control of its managed process.
 | `grove_loop::VERSION` | Shared release metadata |
 | `grove_loop::Workspace` | Resolve the bare lifecycle's jj working tree |
 | `grove_loop::DriverLease` | Hold the one-driver claim |
-| `dispatch::ravel::locate` | Resolve/version-check independently installed Ravel on PATH |
+| `dispatch::ravel::locate` | Resolve Ravel on PATH and check its version |
 | `grove_loop::run` | Execute the lifecycle |
 | `grove_loop::LoopOutcome` | Distinguish clean stops and interruption |
 | `grove_loop::reraise` | Preserve an interrupted driver's signal exit |
@@ -124,7 +124,7 @@ types at first use.
 
 <!-- rollup «owned-lines-sequence» -->
 <!-- rollup «source-owning-chapters» -->
-Owned source is 59 + 66 + 75 + 83 + 940 = 1,223 lines across 5 source-owning chapters.
+Owned source is 63 + 66 + 75 + 83 + 942 = 1,229 lines across 5 source-owning chapters.
 Assembly owns none. The ledgers are maintained with source changes.
 Production files remain authoritative.
 
@@ -144,7 +144,7 @@ terminal smoke. The task's verification record states their observed results.
 <!-- rollup «source-roots» -->
 <!-- rollup «owned-lines-total» -->
 <!-- rollup «chapters» -->
-The corpus contains 7 roots and 1,223 lines, explained across 6 chapters and two
+The corpus contains 7 roots and 1,229 lines, explained across 6 chapters and two
 lookup pages. No deferred source range belongs in the final book.
 
 [Previous: Proving a negative](04-proving-a-negative.md) | [Contents](README.md) | [Next: One isolated invocation](06-standalone-invocations.md)

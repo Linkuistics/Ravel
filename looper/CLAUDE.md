@@ -3,50 +3,18 @@
 `AGENTS.md` is a symlink to this file, so Codex and Claude Code read the same
 rules from the same bytes.
 
-## Finish, integrate, and release
+## Finish and release
 
-The usual end of a grove in this project includes integration and a minor
-release. Unless the human requests a different scope or version increment,
-propose the whole sequence together and obtain the finish skill's explicit
-confirmation once. A request to carry out that sequence is authorization;
-do not ask again for its individual steps.
+Follow the finish skill and the owner's agreed scope. Preserve decisions,
+verify the integrated product and commit through jj. Finishing Looper work
+does not authorize a push, version bump, installation or publication.
+[Release through Ravel](docs/RELEASING.md) only when requested. Resume a
+partial release at the first incomplete step, preserving the original tag.
 
-1. Preserve durable decisions and documentation, verify the work, and commit
-   any remaining project changes through jj.
-2. Run `grove-llm finish-commit <finish-handle>` from the session workspace.
-   Let the helper remove and commit `.grove/`; never delete it by hand.
-3. Fetch current `main`, rebase the grove's changes onto it, resolve conflicts,
-   and run `bash scripts/check.sh` on the integrated result. Move `main` to
-   the finished change and push it through jj.
-4. From the default colocated workspace, run `task release:minor`, or
-   `task release:patch` / `task release:major` when the human requests that
-   increment. These tasks check, cut, build, publish the tag and three binary
-   archives, update the Homebrew tap, and verify the installed release.
-   The tasks inspect jj state, preserve unrelated Grove working-copy changes,
-   and generate missing release notes. Keep intended changes on `main` and
-   the tap clean; see `docs/RELEASING.md` for prerequisites and recovery.
-   Use jj for commits and bookmark pushes wherever enabled; the documented
-   cargo-release and release-tag operations are exceptions.
-5. Return to the original session workspace and run
-   the ending commands specified by this session's launch prompt and kind
-   skill, as the last action, only after the requested integration and release
-   have completed. Current Ravel launches first run `grove-llm record-teardown`,
-   then the exact canonical `end-session grove-continue` command in their prompt.
-   Legacy complete-channel launches use `grove-llm complete --done`; the
-   original supervised-dispatch launch first records teardown, then sends
-   `harness-dispatch exit`. The installed driver and launch prompt decide which
-   contract this session must use, even if the release has installed new binaries.
-
-This project extends the finish skill's normal teardown-only scope: when the
-whole sequence is authorized, integration and release happen before its final
-signal. A failed step leaves the remaining work explicit; never signal success
-for an incomplete release. Do not delete the workspace as part of this sequence.
-
-For a standalone release, use the same `task release:patch`,
-`task release:minor`, or `task release:major` command. A request for a point
-release means `task release:patch`. Do not rerun a release task after a partial
-cut or publication: resume the unfinished steps in `docs/RELEASING.md` so the
-version is not bumped again.
+Leave a running driver, its tools and its workspace available until reap.
+Use the kind skill and the exact ending command of the original launch.
+A current finish records teardown before its Ravel signal. Older dispatch
+and complete-channel sessions keep their own commands even after an upgrade.
 
 ## Invoke `grove-llm` directly, never through `cargo run`
 

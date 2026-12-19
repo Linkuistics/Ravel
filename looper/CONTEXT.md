@@ -27,16 +27,11 @@ silently.
 <a id="skill-delivery"></a>
 ### Skill delivery / the retired sweep
 
-Delivery is separate from the named skill. Homebrew installs the skill
-sources. Ravel 2.0 injects the paths of the installed sources, and it needs no
-settings. The agent discovers and reads the skill that Grove names. Neither
-executable resolves a requested skill. The [delivery specification](docs/specs/codex-skill-provisioning.md)
-owns the contract and its supported routes.
-
-How the **`grove` plugin** reaches a session: Grove's Homebrew formula carries
-core beside the five domain packs. Core holds the spine and the core kind
-skills. Ravel reads the keg sources from its default skill directory. No
-marketplace lists a pack, and no installer links a skill.
+Ravel installs `looper`, the five domain packs and `process` with the
+commands. The `looper` source holds the spine and core kind skills.
+Ravel captures sources for the launch and the agent reads the named skill.
+The [delivery specification](docs/specs/codex-skill-provisioning.md)
+owns the supported routes.
 
 Grove's binary installs no skills. Grove 22.8 and earlier also provisioned
 Codex snapshots at startup. Later releases leave that output unchanged.
@@ -64,7 +59,7 @@ or its build-pairing probes.
 skills. A source that Homebrew did not install reaches a Ravel launch only
 through explicit settings
 ([delivery decision](docs/adr/homebrew-installs-skills-and-ravel-delivers-them.md)).
-Core ships in Grove's keg beside `grove-llm`, so the spine and the helper come
+Core ships in Ravel's keg beside `grove-llm`, so the spine and the helper come
 from one release.
 
 Settings that name another core source can still pair a
@@ -164,14 +159,14 @@ the spine's `references/`.
 
 In the spine the files are `review.md` for the five `review-*` kinds and
 `integrate-review.md` for the five `integrate-review-*` kinds. Core ships one
-kind of each family, the steps of `planning`. RequirementsSkills ships
-`review-requirements` and `integrate-review-requirements`, and DesignSkills
-ships `review-design` and `integrate-review-design`. EngineeringSkills ships
+kind of each family, the steps of `planning`. `requirements` ships
+`review-requirements` and `integrate-review-requirements`, and `design`
+ships `review-design` and `integrate-review-design`. `engineering` ships
 the `review-` and `integrate-review-` kinds of `prototype` and `impl`. The
 spine's `SKILL.md` lists only the spine's own family files.
 
-In ResearchSkills the file is the family skill `surveying-literature-and-prior-art`, for
-`research-a` and `research-b`. In WritingSkills it is the family skill
+In `research` the file is the family skill `surveying-literature-and-prior-art`, for
+`research-a` and `research-b`. In `communication` it is the family skill
 `coordinating-editorial-stages`, for the four stages of the publishing pipeline.
 
 Each member's [[Kind skill]] directs a load of its family's file **by name**, in
@@ -670,13 +665,13 @@ reserved marker — and grove holds no enumeration of them. Which kinds *exist* 
 which `grove-<kind>` [[Kind skill]]s are installed. The methodology's kinds ship
 in several packs, so no count of the whole set is kept. Core ships the
 producer `planning` with its `review-` and `integrate-review-` kind, and the
-driver-reserved `finish`. RequirementsSkills
+driver-reserved `finish`. `requirements`
 ships `requirements`, `review-requirements` and `integrate-review-requirements`.
-DesignSkills ships `design`, `review-design` and `integrate-review-design`.
-EngineeringSkills ships the producers `prototype` and `impl`, each with its
+`design` ships `design`, `review-design` and `integrate-review-design`.
+`engineering` ships the producers `prototype` and `impl`, each with its
 `review-` and `integrate-review-` kind.
-ResearchSkills ships `research-a`, `research-b` and `combine-research`.
-WritingSkills ships the four editorial stages (`draft`, `copy-edit`, `art`,
+`research` ships `research-a`, `research-b` and `combine-research`.
+`communication` ships the four editorial stages (`draft`, `copy-edit`, `art`,
 `proof`). Grove spells
 two of those tokens and no others, at the two places it writes a leaf itself:
 `requirements` for root scaffolding and `finish` for the teardown sentinel.

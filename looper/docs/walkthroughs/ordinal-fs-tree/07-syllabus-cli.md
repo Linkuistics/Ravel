@@ -29,7 +29,7 @@ selection into the optional parser dependency, the boundary prevents command
 parsing from entering the reusable library, and the default makes the current
 chapter's consumer part of ordinary verification.
 
-<!-- fragment «manifest-cli-feature» owner="syllabus-cli-k17" source="crates/ordinal-fs-tree/Cargo.toml" lines="43-45" parent="source-crate-manifest" -->
+<!-- fragment «manifest-cli-feature» owner="syllabus-cli-k17" source="crates/ordinal-fs-tree/Cargo.toml" lines="44-46" parent="source-crate-manifest" -->
 ````toml
 [features]
 default = ["cli"]
@@ -46,7 +46,7 @@ consumer source, the required feature keeps an unavailable parser from being
 built, and the placement preserves the library/filesystem boundary used by the
 complete insert below.
 
-<!-- fragment «manifest-cli-binary» owner="syllabus-cli-k17" source="crates/ordinal-fs-tree/Cargo.toml" lines="62-65" parent="source-crate-manifest" -->
+<!-- fragment «manifest-cli-binary» owner="syllabus-cli-k17" source="crates/ordinal-fs-tree/Cargo.toml" lines="63-66" parent="source-crate-manifest" -->
 ````toml
 [[bin]]
 name = "syllabus"
