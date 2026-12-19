@@ -11,8 +11,8 @@
 #
 # Usage: release-publish.sh --check-tap
 #        release-publish.sh --channel CHANNEL [--book-only | --tap-only]
-# The channel (scripts/release-channel.sh) selects the one formula file that
-# step 3 writes; every other tap file stays unchanged. Every mode but
+# The channel selects the Ravel formula. The unversioned 2.1.0 cut also
+# disables Grove in that commit. Every mode but
 # --check-tap names it, so no resume has a default channel.
 #
 # Prerequisite: ./scripts/release-build.sh and `release-book.sh build` have
@@ -29,6 +29,7 @@ readonly DIST_DIR="$REPO_ROOT/target/dist"
 # shellcheck source=scripts/release-common.sh
 source "$REPO_ROOT/scripts/release-common.sh"
 readonly TAP_DIR="${RAVEL_TAP_DIR:-$HOME/Development/homebrew-taps}"
+handover=no
 
 die() {
   echo "release-publish: $*" >&2
@@ -74,6 +75,34 @@ preflight() {
 check_channel_admitted() {
   local version="$1" reason
   reason="$(channel_admits "$CHANNEL_ID" "$version" "$(tap_unversioned_version "$TAP_DIR")")" || die "$reason"
+  if [[ "$version" == 2.1.0 ]]; then
+    check_handover
+  fi
+}
+
+check_handover() {
+  local tip scratch
+  [[ "$CHANNEL_ID" == unversioned ]] || die 'Ravel 2.1.0 requires CHANNEL=unversioned'
+  tip="$(tap_remote_commit "$TAP_DIR")"
+  scratch="$(mktemp -d)"
+  if ! render_disabled_grove "$(git -C "$REPO_ROOT" rev-parse HEAD)" "$scratch/grove.rb" ||
+    ! cmp -s "$scratch/grove.rb" "$DIST_DIR/grove.rb"; then
+    rm -rf "$scratch"
+    die 'missing or changed grove.rb. Render the formulae again from the tagged archives'
+  fi
+  rm -rf "$scratch"
+  [[ "$(tap_formula_text "$TAP_DIR" ravel@2.rb | formula_version)" == 2.0.0 ]] ||
+    die 'expected ravel@2 at 2.0.0. Reconcile the tap before publication'
+  if cmp -s <(git -C "$TAP_DIR" show "$tip:Formula/ravel.rb") "$DIST_DIR/ravel.rb" &&
+    cmp -s <(git -C "$TAP_DIR" show "$tip:Formula/grove.rb") "$DIST_DIR/grove.rb"; then
+    handover=complete
+    return
+  fi
+  if [[ "$(tap_unversioned_version "$TAP_DIR")" != 2.0.0 ]] ||
+    ! cmp -s <(git -C "$TAP_DIR" show "$tip:Formula/grove.rb") "$REPO_ROOT/../looper/testing/grove-22.15.0/grove.rb"; then
+    die 'expected Ravel 2.0.0 and the final Grove 22.15.0 formula. Reconcile the tap before publication'
+  fi
+  handover=pending
 }
 
 read_version() {
@@ -118,25 +147,32 @@ create_github_release() {
 }
 
 push_formula_to_tap() {
-  local version="$1" changed
+  local version="$1" changed files=("Formula/$CHANNEL_FILE")
+  if [[ "$handover" == complete ]] || { [[ "$handover" == no ]] &&
+    cmp -s <(tap_formula_text "$TAP_DIR" "$CHANNEL_FILE") "$DIST_DIR/$CHANNEL_FILE"; }; then
+    echo "release-publish: tap already holds the requested formulae"
+    return 0
+  fi
   echo "release-publish: pushing Formula/$CHANNEL_FILE to $TAP_DIR"
   if [[ -d "$TAP_DIR/.jj" ]]; then
     jj -R "$TAP_DIR" new main
   fi
   mkdir -p "$TAP_DIR/Formula"
   cp "$DIST_DIR/$CHANNEL_FILE" "$TAP_DIR/Formula/$CHANNEL_FILE"
-  # The release writes one formula. Any other change in the tap, such as the
-  # other channel's formula, stops the publication before its commit.
+  if [[ "$handover" == pending ]]; then
+    cp "$DIST_DIR/grove.rb" "$TAP_DIR/Formula/grove.rb"
+    files=(Formula/grove.rb Formula/ravel.rb)
+  fi
   changed="$(git -C "$TAP_DIR" status --porcelain --untracked-files=all | cut -c4-)"
-  [[ -z "$changed" || "$changed" == "Formula/$CHANNEL_FILE" ]] ||
-    die "the tap holds changes beyond Formula/$CHANNEL_FILE: $changed"
+  [[ "$changed" == "$(printf '%s\n' "${files[@]}")" ]] ||
+    die "unexpected tap changes for $CHANNEL_FORMULA: $changed"
   if [[ -d "$TAP_DIR/.jj" ]]; then
     jj -R "$TAP_DIR" describe -m "$CHANNEL_FORMULA v${version}"
     jj -R "$TAP_DIR" bookmark set main -r @
     jj -R "$TAP_DIR" new main
     tap_push "$TAP_DIR"
   else
-    git -C "$TAP_DIR" add "Formula/$CHANNEL_FILE"
+    git -C "$TAP_DIR" add "${files[@]}"
     git -C "$TAP_DIR" commit -m "$CHANNEL_FORMULA v${version}"
     git -C "$TAP_DIR" push
   fi

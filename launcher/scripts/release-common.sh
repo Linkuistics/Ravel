@@ -256,6 +256,27 @@ archive_revision() {
   fi
 }
 
+# Keep the last standalone version and checksums for installed readers. Drop
+# the old dependency, installer and caveats. Date retries from the same commit.
+render_disabled_grove() {
+  local revision="$1" output="$2" date
+  date="$(promotion_deprecation_date "$RAVEL_RELEASE_ROOT" "$revision")" || return 1
+  [[ "$date" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || return 1
+  git -C "$RAVEL_RELEASE_ROOT" show "$revision:looper/testing/grove-22.15.0/grove.rb" |
+    sed '/^  depends_on /,$d' >"$output" || return 1
+  # https://github.com/Homebrew/brew/blob/7.0.21/docs/Deprecating-Disabling-and-Removing.md
+  cat >>"$output" <<EOF
+  disable! date: "$date",
+           because: "now ships in Ravel. Follow the migration instructions at https://github.com/Linkuistics/Ravel/releases/tag/v2.1.0",
+           replacement_formula: "linkuistics/taps/ravel"
+
+  def install
+    odie "Grove now ships in Ravel. See https://github.com/Linkuistics/Ravel/releases/tag/v2.1.0"
+  end
+end
+EOF
+}
+
 # Render exactly the current three archives as the formula of CHANNEL. Callers
 # supply a temporary output and expose it only after validation; publication
 # compares this to its formula. The channel has no default. Rendering maps the

@@ -29,6 +29,25 @@ mise exec -C launcher -- task release:formula
 mise exec -C launcher -- task release:lifecycle:test
 ```
 
+To rehearse 2.1.0 from the 2.0.0 workspace, run the following from the
+product root on Apple silicon with Docker running. Set `ARCHIVES` to the
+absolute directory printed by the first task.
+
+```sh
+mise exec -C launcher -- task release:candidate
+mise exec -C launcher -- task release:fresh ARCHIVES="$ARCHIVES"
+```
+
+The first task exports the tracked product sources into a private jj
+repository under `launcher/target/`. Only the launcher workspace version
+and its lock entries change. It builds and smokes all targets and renders
+`ravel.rb` and `grove.rb` beside the archives. Keep that repository with
+the archives. The second task uses a copy of Homebrew, the local macOS
+archive and a disposable tap. It verifies the disabled Grove entry and
+tests the installation, links, skill selection and policy imports. The
+Homebrew test runner may fetch its own Ruby dependencies. Neither task
+publishes or installs into the owner's prefix.
+
 Use a private Homebrew prefix for installation and upgrade trials. A private
 HOME alone still shares the installed commands and default skill directory.
 Keep the three archives under `launcher/target/archives` and the checksums

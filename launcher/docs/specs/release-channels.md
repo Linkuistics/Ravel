@@ -101,6 +101,37 @@ Keep the release lock and the clean-tap verification. The lock does not
 prevent a later cut by another operator. Grove's coordinated-release
 specification names the one release owner from the first cut through promotion.
 
+## Combined release at 2.1.0
+
+The [product release decision](../../../docs/adr/the-programs-and-skills-ship-together.md)
+defines the release contents. The 2.0.0 promotion below is complete.
+For 2.1.0 use `CHANNEL=unversioned`. The tap must still have both Ravel
+formulae at 2.0.0 and the final standalone Grove 22.15.0 formula.
+
+The renderer uses the tagged revision's frozen Grove formula to keep
+its version and archive identities. It replaces the dependency and
+installation instructions with a refusal, the Ravel replacement and
+the URL of the release notes. Those notes must include migration and
+recovery instructions. The disable date uses the same UTC−12 rule as
+the promotion date. Both formulae must match a fresh rendering before
+publication. A single tap commit changes `Formula/ravel.rb` and
+`Formula/grove.rb`. Keep `Formula/ravel@2.rb` unchanged.
+
+For a missing rendering, keep the original three verified archives and
+`archive-checksums` together. At the clean release tag in `launcher/`,
+run `bash scripts/release-formula.sh target/dist unversioned`.
+Resume publication with the original channel. A `--tap-only` retry checks
+the public archives and book and keeps an already matching pair. If the
+tap commit exists only locally, verify both files and push that commit.
+If the tap is dirty, compare each pending file with the corresponding
+rendering and complete the pair before committing. Stop on unrelated
+changes or a different owner. Never repeat the cut to repair the tap.
+
+Before the installation step follow the [Grove handover](../../../looper/docs/RELEASING.md#existing-installations).
+The install check verifies the shared commands, revision, payload and
+links. The [private rehearsal](../../../looper/docs/RELEASING.md#prerequisites)
+uses disposable settings and a separate Homebrew prefix.
+
 ## Promotion without another release
 
 Provide a separate repeatable task for an already complete release:

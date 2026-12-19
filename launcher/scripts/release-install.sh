@@ -172,6 +172,21 @@ main() {
   # The keg's installation record names the shared skill directory, not the
   # keg (docs/specs/skill-discovery.md, "The installation record").
   bash "$REPO_ROOT/scripts/installed-record.sh" "$keg" "$brew_prefix/share/ravel/skills"
+  if [[ "$version" == 2.1.0 ]]; then
+    local program revision alias
+    for program in grove grove-llm; do
+      [[ -x "$keg/bin/$program" && "$brew_prefix/bin/$program" -ef "$keg/bin/$program" ]] ||
+        die "$brew_prefix/bin/$program does not belong to $keg. Check the Grove migration before relinking"
+    done
+    revision="$(git -C "$REPO_ROOT" rev-parse "v$version^{commit}")"
+    [[ "$(cat "$keg/share/ravel/notices/REVISION")" == "$revision" ]] ||
+      die "installed Ravel does not match the v$version commit"
+    python3 -I "$REPO_ROOT/scripts/release-payload.py" verify "$revision" "$keg"
+    for alias in "$keg"/share/ravel/skills/*; do
+      [[ "$brew_prefix/share/ravel/skills/${alias##*/}" -ef "$alias" ]] ||
+        die "the shared skill directory does not expose $alias"
+    done
+  fi
   echo "release-install: $CHANNEL_FORMULA $version installed and verified at $keg (CHANNEL=$CHANNEL_ID)"
 }
 

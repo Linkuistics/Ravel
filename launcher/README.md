@@ -2,7 +2,7 @@
 
 Ravel runs LLM sessions in agent harnesses, such as Claude Code and Codex, as
 supervised parts of another program. A caller, such as an orchestrator, asks
-for work by kind. The Rhai configuration script of the owner chooses the command to
+for work by kind. The owner's Lua or Rhai configuration chooses the command to
 run, which is normally a harness. Ravel runs that command under supervision.
 After cleanup succeeds, Ravel returns the result that the session sent.
 
@@ -20,7 +20,7 @@ program in the session sends one value with `end-session`. Ravel needs nothing
 more. The book expects a harness, but any program that runs `end-session` can
 stand where a harness stands.
 
-The Ravel CLI embeds Rhai and starts a second copy of itself to evaluate the
+The Ravel CLI embeds Lua and Rhai and starts a second copy of itself to evaluate the
 configuration script. Its local runner supervises the selected process. These
 parts are built and versioned together as one tool.
 
@@ -37,7 +37,10 @@ program and replace their arguments too. Run `ravel inspect-config` before
 previewing a session. A preview can spend model usage. See the
 [migration steps](docs/specs/configuration-evaluation.md#replace-a-gemini-cli-entry).
 
-Homebrew installs Ravel with `brew install linkuistics/taps/ravel`.
+For a fresh installation use `brew install linkuistics/taps/ravel`. If you
+have standalone Grove, follow the [migration instructions](https://github.com/Linkuistics/Ravel/releases/tag/v2.1.0)
+before upgrading. Both formulae provide the same Grove commands. Preserve
+the old kegs until active sessions finish and you verify the replacement.
 [Chapter 3](docs/book/src/03-a-complete-session.md) gives the complete
 installation command and explains each part. The versioned formula `ravel@2`
 served the transition to 2.0.0, and Homebrew now marks it as deprecated.
@@ -63,16 +66,18 @@ These chapters explain Ravel from the inside, and how to change and release it:
 - [Chapter 10, Develop Ravel](docs/book/src/10-develop-ravel.md)
 - [Chapter 11, Deliver Ravel](docs/book/src/11-deliver-ravel.md)
 
-Ravel supports no separate component. Its runner, `keyed-launch`, is a private
+The launcher's runner, `keyed-launch`, is a private
 package of the Ravel CLI, which supervises one session and then exits. The
 runner can change process-wide signal state, and its return does not restore
 that state. A program that needs supervised harness sessions invokes the Ravel
 CLI as a child process.
 
-An installation contains `bin/ravel`, three Lua and three Rhai examples in
-`share/ravel/examples/`, and Rust dependency notices at
-`share/ravel/notices/THIRD-PARTY-NOTICES.md`. From a checkout, `task notices`
-generates those notices at `target/notices/THIRD-PARTY-NOTICES.md`.
+Ravel 2.1.0 installs `ravel`, `grove` and `grove-llm` in `bin/`. The keg
+holds three Lua and three Rhai examples in `share/ravel/examples/`, Grove
+policy examples in `libexec/ravel-policy/` and the licences and dependency
+notices in `share/ravel/notices/`. Each of the seven links in
+`share/ravel/skills/` points into the keg's `libexec/skill-sources/`.
+Homebrew links them into the installation's shared skill directory.
 The release carries no JavaScript runtime or SDK.
 
 ## Retired project

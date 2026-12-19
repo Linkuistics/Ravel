@@ -55,6 +55,7 @@ controls() {
   section_taskfile
   section_prepare
   section_publish
+  RELEASE_TEST_DIST="$fixtures/product/launcher/target/dist" RELEASE_TEST_LOG="$fixtures/combined-log" section_combined
   section_install
   section_evidence
   section_promote
@@ -354,6 +355,63 @@ record_fixture_archives() (
   record_archives "$1/target/dist" "$("$real_git" -C "$1" rev-parse HEAD)" "$1/target/dist/"*.tar.xz
 )
 
+# The first combined release must replace both owners together. Exercise the
+# real publisher against the promoted tap, including a failed book and retries.
+section_combined() (
+  local source="$fixtures/product/launcher" tap="$fixtures/tap" tip dist file expected
+  dist="$source/target/dist"
+  mkdir -p "$source/scripts/templates" "$dist" "$fixtures/product/looper/testing/grove-22.15.0"
+  cp "$fixtures/source/scripts/"*.sh "$source/scripts/"
+  cp "$subject/scripts/templates/ravel.rb.tmpl" "$source/scripts/templates/"
+  local original="$fixtures/product/looper/testing/grove-22.15.0/grove.rb"
+  cp "$repo_root/../looper/testing/grove-22.15.0/grove.rb" "$original"
+  printf '/target/\n' >"$source/.gitignore"
+  printf '## v2.1.0\n\nMigration.\n' >"$source/CHANGELOG.md"
+  "$real_git" init -q "$fixtures/product"
+  "$real_git" -C "$fixtures/product" add .
+  "$real_git" -C "$source" commit -qm fixture
+  "$real_git" -C "$source" tag -a v2.1.0 -m v2.1.0
+  make_archives 2.1.0 "$dist"
+  record_fixture_archives "$source"
+  # shellcheck source=scripts/release-common.sh
+  source "$source/scripts/release-common.sh"
+  local revision
+  revision="$("$real_git" -C "$source" rev-parse HEAD)"
+  render_archive_formula "$dist" 2.1.0 "$source/scripts/templates/ravel.rb.tmpl" "$dist/ravel.rb" unversioned "$revision"
+  tap_commit "$tap" grove.rb "$(cat "$original")" 'grove v22.15.0'
+  tip="$("$real_git" --git-dir="$RELEASE_TEST_REMOTE" rev-parse main)"
+  refuses 'missing Grove replacement' 'grove.rb' publish --channel unversioned
+  [[ ! -e "$RELEASE_TEST_LOG" ]] || fail 'missing Grove replacement reached GitHub'
+  render_disabled_grove "$revision" "$dist/grove.rb"
+  cp "$dist/grove.rb" "$fixtures/disabled.rb"
+  cp "$original" "$dist/grove.rb"
+  refuses 'active Grove' 'grove.rb' publish --channel unversioned --tap-only
+  cp "$fixtures/disabled.rb" "$dist/grove.rb"
+  tap_commit "$tap" grove.rb 'another Grove' 'changed owner'
+  refuses 'unexpected Grove owner' 'final Grove' publish --channel unversioned
+  [[ ! -e "$RELEASE_TEST_LOG" ]] || fail 'unexpected Grove reached GitHub'
+  tap_commit "$tap" grove.rb "$(cat "$original")" 'restore final Grove'
+  tip="$("$real_git" --git-dir="$RELEASE_TEST_REMOTE" rev-parse main)"
+  if RELEASE_TEST_BOOK_FAIL=1 publish --channel unversioned; then fail 'published ahead of book'; fi
+  remote_unchanged 'interrupted combined publication'
+  publish --channel unversioned --book-only
+  publish --channel unversioned --tap-only
+  local changed
+  changed="$("$real_git" --git-dir="$RELEASE_TEST_REMOTE" diff --name-only "$tip" main)"
+  [[ "$changed" == $'Formula/grove.rb\nFormula/ravel.rb' ]] || fail "combined release changed $changed"
+  for file in grove.rb ravel.rb ravel@2.rb; do
+    expected="$dist/$file"
+    if [[ "$file" == ravel@2.rb ]]; then expected="$fixtures/$file"; fi
+    "$real_git" --git-dir="$RELEASE_TEST_REMOTE" show "main:Formula/$file" | cmp -s - "$expected" ||
+      fail "wrong $file after combined publication"
+  done
+  tip="$("$real_git" --git-dir="$RELEASE_TEST_REMOTE" rev-parse main)"
+  publish --channel unversioned --tap-only
+  remote_unchanged 'retry of completed handover'
+  [[ "$(cat "$RELEASE_TEST_LOG")" == published ]] || fail 'retry created another release'
+  ok 'one combined tap commit across interruption and retries'
+)
+
 section_publish() {
   local source="$fixtures/source" tap="$fixtures/tap" before_unversioned
   export RELEASE_TEST_LOG="$fixtures/published" RELEASE_TEST_DIST="$source/target/dist"
@@ -588,6 +646,10 @@ section_install() {
   refuses 'install without a channel' 'usage' install
   refuses 'install with an unknown channel' 'unknown release channel' install --channel stable
   [[ ! -s "$p/.log" ]] || fail 'a refused channel ran Homebrew'
+
+  p="$fixtures/brew-combined" && make_brew_prefix "$p" fresh && export FAKE_BREW_PREFIX="$p"
+  refuses 'launcher without Looper' 'bin/grove' with_env FAKE_BREW_VERSION=2.1.0 install --channel unversioned --version 2.1.0
+  ok 'the combined install refuses a launcher without Grove'
 
   # Without either formula, Homebrew links a plain install of ravel@2.
   p="$fixtures/brew-fresh" && make_brew_prefix "$p" fresh && export FAKE_BREW_PREFIX="$p"

@@ -88,6 +88,11 @@ mkdir "$scratch/promoted"
 reason="$(deprecate_versioned_formula "$scratch/ravel@2.rb" "$scratch/promoted/ravel@2.rb" \
   "$(promotion_deprecation_date "$root" HEAD)")" || die "$reason"
 homebrew_test "$version" "$dir" "$scratch/ravel@2.rb" "$scratch/ravel.rb" "$scratch/promoted/ravel@2.rb"
+if [[ "$version" == 2.1.0 && "$selected" != versioned-2 ]]; then
+  render_disabled_grove "$revision" "$scratch/grove.rb"
+  HOMEBREW_NO_AUTO_UPDATE=1 brew ruby "$root/scripts/disabled-grove.test.rb" "$scratch/grove.rb"
+  mv "$scratch/grove.rb" "$dir/grove.rb"
+fi
 for channel in "${RELEASE_CHANNELS[@]}"; do
   [[ -z "$selected" || "$channel" == "$selected" ]] || continue
   channel_select "$channel"

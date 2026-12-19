@@ -62,23 +62,18 @@ def check_snapshot(root: Path) -> None:
     print("pass   snapshot preserves internal links and refuses another revision")
 
 
-def exercise(keg: Path, home: Path) -> None:
+def exercise(keg: Path, home: Path, prefix: Path) -> None:
     aliases = keg / "share/ravel/skills"
-    if {path.name for path in aliases.iterdir()} != SOURCES:
-        sys.exit("wrong source set")
+    shared = prefix / "share/ravel/skills"
+    for directory in (aliases, shared):
+        if {path.name for path in directory.iterdir()} != SOURCES:
+            sys.exit(f"wrong source set in {directory}")
     for name in SOURCES:
         if os.readlink(aliases / name) != f"../../../libexec/skill-sources/{name}":
             sys.exit(f"wrong alias for {name}")
-    shared = home.parent / "prefix/share/ravel/skills"
-    shared.mkdir(parents=True)
-    for name in SOURCES:
-        (shared / name).symlink_to(aliases / name)
-    (aliases.parent / "installation.json").write_text(
-        json.dumps({"schemaVersion": 1, "skillDirectory": str(shared)})
-    )
-    front = keg / "bin/ravel"
-    front.parent.mkdir()
-    shutil.copy2(LAUNCHER / "target/debug/ravel", front)
+        if (shared / name).resolve(strict=True) != keg / "libexec/skill-sources" / name:
+            sys.exit(f"wrong source owner for {name}")
+    front = prefix / "bin/ravel"
     config = home / ".config/ravel"
     config.mkdir(parents=True)
     home.chmod(0o700)
@@ -107,7 +102,8 @@ def exercise(keg: Path, home: Path) -> None:
     print(f"pass   default discovery of {len(skills)} skills and selection of {method}")
 
     script.unlink()
-    wrapper = front.parent / "my-codex-wrapper"
+    wrapper = home / "my-codex-wrapper"
+    env["PATH"] = os.pathsep.join((str(home), str(front.parent)))
     wrapper.write_text('#!/bin/sh\nexec ravel end-session imported\n')
     wrapper.chmod(0o755)
     policy = keg / "libexec/ravel-policy/examples/grove-static.rhai"
@@ -125,7 +121,18 @@ def check(keg: Path, revision: str) -> None:
     subprocess.run([*tool, "stage", revision, keg], check=True)
     verify = [*tool, "verify", revision, keg]
     subprocess.run(verify, check=True)
-    exercise(keg, keg.parent / "home")
+    prefix = keg.parent / "prefix"
+    shared = prefix / "share/ravel/skills"
+    shared.mkdir(parents=True)
+    for name in SOURCES:
+        (shared / name).symlink_to(keg / "share/ravel/skills" / name)
+    (keg / "share/ravel/installation.json").write_text(
+        json.dumps({"schemaVersion": 1, "skillDirectory": str(shared)})
+    )
+    (keg / "bin").mkdir()
+    shutil.copy2(LAUNCHER / "target/debug/ravel", keg / "bin/ravel")
+    (prefix / "bin").symlink_to(keg / "bin")
+    exercise(keg, keg.parent / "home", prefix)
 
     def refused(path: Path) -> None:
         result = subprocess.run(verify, capture_output=True, text=True, check=False)
@@ -165,5 +172,8 @@ def check(keg: Path, revision: str) -> None:
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="payload-") as scratch:
-        check_snapshot(Path(scratch) / "repo")
-        check(Path(scratch).resolve() / "keg", sys.argv[1])
+        if sys.argv[1] == "--installed":
+            exercise(Path(sys.argv[2]), Path(scratch).resolve() / "home", Path(sys.argv[3]))
+        else:
+            check_snapshot(Path(scratch) / "repo")
+            check(Path(scratch).resolve() / "keg", sys.argv[1])
