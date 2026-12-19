@@ -197,8 +197,8 @@ _Avoid_: skill name, for the identifier
 **Skill namespace**: The part of a **Skill identifier** before the colon. It
 is the source ID of an installed or configured **Skill source**, or the name of
 a directory in the **Owner skill directory**. For a project source it is
-`project-N`, counting skill directories from the working directory upwards
-starting at one.
+`project-N`. Ravel numbers the skill directories from one, from the working
+directory towards the filesystem root.
 _Avoid_: plugin, scope
 
 **Bare name**: The part of a **Skill identifier** after the colon. It is the
