@@ -1,10 +1,12 @@
 # Who does what in a Ravel session
 
-Remember the code review of chapter 1. An orchestrator asked for a review of
-two files. Its prompt permitted two results, `approved` and `changes-needed`.
-The owner's Lua configuration chose Claude Code for the kind `review`. Ravel
-launched Claude Code, and the LLM sent `changes-needed` with
-`ravel end-session`.
+Remember the code review of chapter 1. An orchestrator, a program that runs
+LLM work as steps of its own work, asked for a review of two files. Its prompt
+permitted two results, `approved` and `changes-needed`. The owner, the person
+who controls the configuration of Ravel, wrote a Lua configuration script.
+That script chose Claude Code for the kind `review`, the token that names the
+sort of work. Ravel launched Claude Code, and the LLM sent `changes-needed`
+with `ravel end-session`.
 
 Ravel stopped Claude Code, completed cleanup and returned
 `changes-needed`. Then the orchestrator read the notes and requested a `fix`
@@ -19,7 +21,7 @@ Three different participants made three different decisions in that review:
 | `changes-needed` is the result, after Claude Code stopped and cleanup completed | Ravel | Ravel decides whether the [session](#caller-and-owner), one run of `ravel start-session`, completed successfully |
 
 If you know who makes each decision, you can change a rule in the
-configuration script, and the caller does not change. You can also interpret
+configuration script without a change to the caller. You can also interpret
 the outcome of a session. You do not confuse a response from the
 configuration script with a completed session. This chapter names each
 participant and each term that the book uses for it.
@@ -68,8 +70,11 @@ has both roles.
 | Owner | The configuration script that selects a command or refuses a request, and the settings | The caller's task and next step |
 
 For example, the owner can direct reviews to Claude Code and tests
-to a fake agent. Lua is the language that Ravel includes for these
-rules. A Lua table holds named fields. A **route** describes how to
+to a fake agent. A fake agent is an ordinary program that takes the place of
+a harness.
+
+Lua is the language that Ravel includes for the rules of the
+configuration script. A Lua table holds named fields. A **route** describes how to
 run the program for one kind. The field `kinds.review` holds the rule
 for reviews. A function can choose a route when the request arrives.
 
@@ -79,11 +84,12 @@ describes the language. Ravel supplies the functions that let the
 script request work outside Lua.
 
 The owner also decides which projects can supply rules. By default,
-Ravel trusts no project. In a tree the owner trusts, the nearest
-`.ravel/config.lua` replaces the whole personal Lua script. An explicit
-`--config PATH` chooses the script for one invocation. Lua still
-checks each project directory `.ravel` up to the filesystem root
-because projects also supply skills. An untrusted one stops the launch.
+Ravel trusts no project. In a directory tree that the owner trusts, the
+nearest `.ravel/config.lua` replaces the whole personal Lua script. An
+explicit `--config PATH` chooses the script for one invocation. With a Lua
+script, Ravel still checks each project directory `.ravel` up to the
+filesystem root, because projects also supply skills. An untrusted `.ravel`
+directory stops the launch.
 
 The old personal script `config.rhai` keeps the rules of Ravel 2.0,
 without project discovery. If both personal scripts exist, default
@@ -91,9 +97,10 @@ discovery refuses. [Chapter 4](04-write-a-configuration-script.md#move-from-rhai
 shows how to change languages before a later major release removes Rhai.
 
 A skill gives the agent instructions for a task. Ravel prepares
-the prompt after the Lua script chooses the skills. With no skills,
-the prepared prompt is the caller's original text. With skills, Ravel
-puts instructions before that text.
+the prompt after the Lua script chooses the skills. This prepared prompt
+is the text that the harness receives. With no skills, the prepared prompt
+is the caller's original text. With skills, Ravel puts instructions before
+that text.
 
 What does the program receive? Compare two ways to express the choice.
 
@@ -103,8 +110,8 @@ What does the program receive? Compare two ways to express the choice.
 | Harness route to Claude Code | The script names an entry in the settings. Ravel's adapter builds the command for that harness. | The adapter uses them to request the model and effort. |
 
 The **provider** is the owner's label for the origin of the model.
-Ravel reports it unchanged. The harness connects to the model service
-with its own sign-in. Check which account it uses. A subscription
+Ravel reports it unchanged. The harness connects to the model service,
+the service that runs the model and bills its use, with its own sign-in. Check which account it uses. A subscription
 can cover a request, but a service can also charge for API use.
 The provider label establishes neither the account nor the cost.
 
@@ -114,7 +121,7 @@ notice on standard error before launch.
 Standard output carries only the result. In the test of the review,
 the script chose the fake agent with the labels `local`, `fake` and `low`.
 
-Fragment of the test with the fake agent. This notice omits the other
+Fragment of the test with the fake agent. This block omits the other
 lines on standard error.
 
 ```text
@@ -142,8 +149,9 @@ program. Its **runner** is the Rust library code that launches and supervises
 the managed process. The runner runs in the process of the Ravel CLI. It is
 not a separate service.
 
+<!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step -->
 The **configuration worker** is a separate process that evaluates the configuration
-script for the Ravel CLI. The Ravel CLI launches a second copy of its own
+script for the Ravel CLI. The Ravel CLI starts a second copy of its own
 executable, in an internal role, as a child process. Here, “worker” means a
 process, not a thread. You install no separate language runtime.
 
@@ -176,13 +184,13 @@ worker's response. Only the Ravel CLI supervises the
 its host calls end before Ravel launches that process.
 
 Do you want an LLM to help the configuration script choose the harness,
-model, effort or prompt additions? The script can ask one through a harness
-run.
+model, effort or prompt additions? The script can ask an LLM through a
+harness run.
 
 A **harness run** is one execution of a program from the `harnesses` entry of
 the settings. A Lua script can request it with `ravel.run_harness`
 during evaluation. With `ravel.decide`, Ravel asks a model to
-choose a route from the owner's menu. The default budget permits
+choose a route from the owner's menu. By default, the settings permit
 no harness run.
 
 An **LLM call** is a harness run that asks a model a
@@ -192,12 +200,14 @@ credential. The script reads the answer as data and decides what it means.
 An **evaluation budget** limits work during one evaluation of the
 configuration script. For example, the owner sets the number of harness runs
 in the settings. The script cannot raise that number or catch its
-exhaustion. One deadline covers evaluation. Compare purposes and completion
-rules:
+exhaustion. One deadline covers evaluation.
+
+A session can run three kinds of process. The table compares their purposes
+and how each one ends.
 
 | Execution | Purpose | How it ends |
 |---|---|---|
-| configuration worker | Evaluate the configuration script | Return a route or refusal, then exit |
+| Configuration worker | Evaluate the configuration script | Return a route or refusal, then exit |
 | Evaluation harness run | Return data to the configuration script, such as an LLM answer | Natural exit or its own `end-session` result, followed by cleanup |
 | Final managed process | Perform the work of the caller's session | Send the session result with `end-session`, followed by cleanup |
 
@@ -214,8 +224,8 @@ evaluation or supervision. Evaluation harness runs can occur before the script
 refuses.
 
 <!-- tc: depart synonym-rotation because confirmation establishes completed cleanup, while checks also cover input validation -->
-A valid route alone is not sufficient to start the launch. Ravel also
-confirms the cleanup conditions in this table before it launches the
+A valid route alone is not sufficient for the launch. Ravel also
+confirms the cleanup conditions in the table below before it launches the
 selected program.
 
 | Condition before launch | What the Ravel CLI confirms |
@@ -239,7 +249,7 @@ agent program, not a test harness. Ravel supervises it as any other selected
 program.
 
 On a command route, the configuration script decides whether to pass
-the prompt to that program. A harness route includes the prompt.
+the prompt to the selected program. A harness route includes the prompt.
 Ravel does not require an LLM or a program that understands prompts. An
 ordinary program can take the place of the harness and send a value with
 `end-session`, as the examples do.
@@ -321,18 +331,18 @@ the opaque result of the managed process. A harness that runs an LLM session
 has the managed-process role. An ordinary program can take its place.
 
 This C4 container view shows the processes and the temporary store of Ravel.
-These are not operating-system containers. The result channel holds
+Its containers are not operating-system containers. The result channel holds
 temporary files, not a database. The
 outline around them groups the software of Ravel, not a sandbox.
 
 Steps 1 and 2 show the order: Ravel completes every host call and worker cleanup
-before the final managed process starts. The participants do not all run at the same time.
+before it launches the final managed process. The participants do not all run at the same time.
 The figure omits evaluation harness runs and their result channels.
 Those runs return data to the configuration script through host replies, as the table above shows.
 
-![The Ravel CLI launches a second copy of its own executable as the configuration worker, with an empty environment and no session-result context. The worker evaluates the configuration script and sends host calls and its selection or refusal through a private socket. The CLI controls host calls and returns their replies. Every host call and worker cleanup ends before the final managed launch. This view omits evaluation harness runs and their separate channels. The final managed process sends its result through its own channel, and the CLI returns it to the caller only after successful cleanup.](figures/process-authority.svg)
+![The Ravel CLI starts a second copy of its own executable as the configuration worker, with an empty environment and no session-result context. The worker evaluates the configuration script and sends host calls and its selection or refusal through a private socket. The CLI controls host calls and returns their replies. Every host call and worker cleanup ends before the final managed launch. This view omits evaluation harness runs and their separate channels. The final managed process sends its result through its own channel, and the CLI returns it to the caller only after successful cleanup.](figures/process-authority.svg)
 
-[Open the process-and-authority figure at full size.](figures/process-authority.svg)
+[Open the process-and-authority figure at full size](figures/process-authority.svg).
 
 The table shows that the Ravel CLI supervises the session and decides its
 final outcome. The caller and the owner keep their separate decisions.
@@ -341,7 +351,7 @@ final outcome. The caller and the owner keep their separate decisions.
 |---|---|---|
 | Caller, such as an orchestrator | Supplies the task and the instructions to end the session. Interprets the result. | Start the session and decide the next step |
 | Owner | Writes the configuration script and the settings | Configure which commands the requests select |
-| configuration worker | Evaluates the configuration script and sends its response | Receive bounded request data and ask for host capabilities, with no environment or session-result context |
+| Configuration worker | Evaluates the configuration script and sends its response | Receive bounded request data and ask for host capabilities, with no environment or session-result context |
 | Ravel CLI, with its runner | Checks the request, launches and supervises the program, and decides the outcome | Supervise processes, control the terminal and write the final result |
 | Managed process, such as a harness | Runs the LLM session and the commands that it requests, which include `end-session`. Another selected program can take its place. | Use its own session-result context, which its children inherit |
 
@@ -460,7 +470,8 @@ same-user code. It also does not confirm that the work for the task of the
 caller is correct.
 
 [Chapter 3, “A complete session, end to end”](03-a-complete-session.md), uses
-these roles in one session with the Lua script `config.lua` and a fake agent.
+these roles in one session with the Lua configuration script `config.lua` and
+a fake agent.
 For the kind `demo`, `bin/fake-agent` prints the prompt and sends `finished`.
 The third file, `home/.config/ravel/settings.json`, excludes installed skills.
 [Chapter 3 gives the setup](03-a-complete-session.md#run-the-first-session)

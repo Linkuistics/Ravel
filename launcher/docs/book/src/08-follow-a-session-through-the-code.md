@@ -10,7 +10,7 @@ end, you can find where a change belongs.
 The session is the `ravel-parts` example from
 [chapter 7](07-the-parts-of-ravel.md#watch-the-parts-in-one-session). Its
 configuration script asks a fake harness, `fake-advisor`, for advice. The
-advisor prints `short` and sends the result `advice`. Then the script selects
+adviser prints `short` and sends the result `advice`. Then the script selects
 `fake-agent` with `short` and the caller's prompt. The agent sends
 `finished`, and the caller receives `finished` with status 0.
 
@@ -24,14 +24,14 @@ chapter's example:
 | [Ravel CLI](02-actors-and-words.md#evaluation-and-supervision) | The `ravel` command-line program. It checks the request, runs the programs and decides the outcome. | The process `ravel start-session --kind demo …` |
 | [Configuration script](02-actors-and-words.md#caller-and-owner) | The owner's Lua file that selects a program or refuses | `config.lua` |
 | [Lua worker](02-actors-and-words.md#evaluation-and-supervision) | A second copy of the `ravel` executable that evaluates the configuration script | It calls `demo` in `config.lua` |
-| Host bridge | The code on both sides of the worker's private socket. It carries each request of the script to the Ravel CLI and returns the answer. | It carries the call `ravel.run_harness` |
-| Reader thread | The thread of the Ravel CLI that does every file read and every harness run during evaluation | It reads `config.lua` and runs `fake-advisor` |
+| [Host bridge](07-the-parts-of-ravel.md#the-host-bridge-carries-each-request-to-the-ravel-cli) | The code on both sides of the worker's private socket. It carries each request of the script to the Ravel CLI and returns the answer. | It carries the call `ravel.run_harness` |
+| [Reader thread](07-the-parts-of-ravel.md#the-host-bridge-carries-each-request-to-the-ravel-cli) | The thread of the Ravel CLI that does every file read and every harness run during evaluation | It reads `config.lua` and runs `fake-advisor` |
 | [Harness run](02-actors-and-words.md#evaluation-and-supervision) | One run of a program from the `harnesses` settings, during evaluation. Its output returns to the script. | `fake-advisor` |
 | [Managed process](02-actors-and-words.md#the-managed-process-and-its-result) | The program that the script selects. It does the caller's work. | `fake-agent` |
 | [Result channel](02-actors-and-words.md#the-managed-process-and-its-result) | A private temporary directory with one path for a result file. The path goes to a program in `RAVEL_EXIT_FILE`. | One for `fake-advisor`, one for `fake-agent` |
 | [Runner](02-actors-and-words.md#evaluation-and-supervision) | The Rust library code in the Ravel CLI that launches and supervises a job | It runs both fakes |
 
-This chapter is an orientation to one path. It does not cover the complete
+This chapter follows one path. It does not cover the complete
 source. It omits the `load_context` exchange of the
 [selection context](02-actors-and-words.md#three-different-kinds-of-information),
 the other host calls, platform system calls and test instruments. [Chapter 7](07-the-parts-of-ravel.md) explains the parts and why each
@@ -40,7 +40,9 @@ the job-control details.
 
 This chapter writes INT, TERM, HUP and KILL without the SIG prefix. Other
 signal names keep that prefix. Code and diagnostic text keep their literal
-names. Paths are relative to `launcher/` in the Ravel checkout.
+names.
+
+Paths are relative to `launcher/` in the Ravel checkout.
 
 ## Trace the example
 
@@ -58,7 +60,7 @@ Use fresh directories for the examples in this chapter. Check that no
 trust even when you give it an explicit `--config` path.
 
 You saved four files in `~/ravel-parts` in chapter 7. The configuration script
-is the file that decides the path. It is the same file as in chapter 7.
+is the file that chooses the route. It is the same file as in chapter 7.
 
 Fragment of the example. This is `config.lua` of the `ravel-parts` example. This block omits
 `settings.json`, the two fakes and the command. Chapter 7 gives them.
@@ -122,7 +124,7 @@ The sequence shows the same order. It shows why the sent result reaches the
 caller only after worker cleanup, managed-job cleanup and the final outcome
 decision.
 
-![The CLI checks and reaps the Lua worker before it launches the managed process. A second CLI sends finished through the result channel. The runner stops the group before reap and checks the channel again after cleanup. Only successful cleanup and the final decision permit unchanged output.](figures/session-code-path.svg)
+![The Ravel CLI checks and reaps the Lua worker before it launches the managed process. A second ravel process, ravel end-session, sends finished through the result channel. The runner stops the group before reap and checks the channel again after cleanup. Only successful cleanup and the final decision permit unchanged output.](figures/session-code-path.svg)
 
 [Open the full session sequence at full size](figures/session-code-path.svg).
 The optional region applies when `watch` sees the result before the child
@@ -172,7 +174,7 @@ at fixed points.
 
 The script language determines which version of the skill settings to read.
 So `choice::prepare` first asks `authority::discover` to find the entry.
-It keeps the result of that search while it checks the settings and inputs.
+It holds the outcome of that search while it checks the settings and inputs.
 If both the inputs and the entry fail, the caller sees the input error first.
 
 Excerpt from `crates/ravel/src/choice.rs`: after the settings check,
@@ -193,6 +195,7 @@ its canonical path. The reader thread reads the source later.
 
 `Settings::read_lua` reads `home/.config/ravel/settings.json`. It finds
 `advisor`, one permitted run and `defaults` set to `false`.
+
 `authority::with_projects` checks the working directory and each parent
 for `.ravel`. An untrusted directory stops the request with `project_untrusted`.
 Even an explicit script can inherit project skills. Here the search
@@ -223,6 +226,7 @@ choice exists.
 
 ## Start the Lua worker
 
+After `prepare`, the Ravel CLI evaluates the script.
 `choice::choose_prepared` calls the function in `entry.engine.choose`.
 For `config.lua`, the registry selects `choice::evaluate_and_resolve_lua`.
 Its request gives the worker `kind` (`demo`), `cwd` and the caller's
@@ -262,12 +266,16 @@ prepares the worker in this way:
 - In the child, between fork and exec, it marks every descriptor above 3
   close-on-exec. Thus, the worker holds only descriptors 0 to 3.
 
-A failure of any of these steps, or of the spawn, refuses as `worker_missing`
+If any of these steps or the spawn fails, Ravel refuses with `worker_missing`
 or `worker_failed`, status 5.
 
 The worker therefore has no `RAVEL_EXIT_FILE`. It cannot send a result for
-any session. The selection deadline starts at the spawn, so a slow start uses
-the same time as a slow script. Two threads then read the worker's standard
+any session.
+
+The selection deadline starts at the spawn, so a slow start uses
+the same time as a slow script.
+
+Two threads then read the worker's standard
 output and standard error within one size limit.
 
 The worker side is `lua_worker::role::run` in
@@ -276,7 +284,7 @@ the first byte of script arrives. Then it sends `hello` with its protocol,
 package version, build identity, language and versions of Lua and `mlua`.
 The Rust library `mlua` connects the worker to Lua.
 
-On the CLI side, `converse` in `config_worker/front.rs` receives that frame.
+On the side of the Ravel CLI, `converse` in `config_worker/front.rs` receives that frame.
 `verify_hello` compares each value with the values of the Ravel CLI itself.
 
 Excerpt from `crates/ravel/src/config_worker/front.rs`: `verify_hello` refuses a
@@ -306,8 +314,8 @@ The runtime thread itself makes no file call.
 
 ## Answer the script's requests
 
-`serve` in `crates/ravel/src/config_worker/serve.rs` first gives the entry to
-the reader thread. The worker reads no file, also for its own script. The
+After the handshake, `serve` in `crates/ravel/src/config_worker/serve.rs` first gives the entry to
+the reader thread. The worker reads no file, not even its own script. The
 reader thread reads `config.lua`, measures it and returns its source.
 
 Excerpt from `crates/ravel/src/config_worker/serve.rs`: the deadline covers
@@ -354,7 +362,7 @@ Static inspection stops at the load phase. A session continues to
 
 | Value of `kinds.demo` | What `lua_worker/engine.rs` does |
 |---|---|
-| The table in chapter 3 | Checks the route and returns a selection. No advisor runs. |
+| The table in chapter 3 | Checks the route and returns it in a `selection` reply. No adviser runs. |
 | The function in `ravel-parts` | Calls `demo` with the request and the selection context. Examines the value it returns. |
 | No entry | Tries `otherwise`. If that too is absent, the worker reports `kind_not_routed`. |
 
@@ -374,9 +382,10 @@ the two arguments before it calls the route function.
 
 ## Follow the harness run through the host bridge
 
-[Chapter 7's host bridge sequence](07-the-parts-of-ravel.md#the-host-bridge-carries-each-request-to-the-ravel-cli) shows how the runtime and reader threads divide this call.
+The worker now calls `demo`, and the first statement of `demo` calls `ravel.run_harness`.
+[Chapter 7's host bridge sequence](07-the-parts-of-ravel.md#the-host-bridge-carries-each-request-to-the-ravel-cli) shows how the runtime thread and the reader thread divide this call.
 
-The first statement of `demo` calls `ravel.run_harness`. The table follows
+The table follows
 that call. Each row names the thread or process that acts.
 
 | Order | Who acts | Code location | What happens in the example |
@@ -397,7 +406,7 @@ harness run receives. No Lua skill record exists at this point.
     let mut granted = vec![(OsString::from(CONFIG_RUN), OsString::from("1"))];
 ```
 
-That marker is why chapter 7's advisor printed `RAVEL_CONFIG_RUN is 1`. The
+That marker is why chapter 7's adviser printed `RAVEL_CONFIG_RUN is 1`. The
 managed process does not receive it, so it can start a nested session.
 
 While the reader thread runs the harness, the runtime thread still watches
@@ -407,7 +416,7 @@ shorter. At that limit, it sets a `StopRequest`, and the runner stops the run.
 
 After the reply, `demo` checks the run and returns its command table.
 The worker sends a `selection` frame with `version` set to `parts`
-and the route in `result`. `serve` returns. `converse` then shuts down
+and the route in `result`. `serve` returns. `converse` then stops
 the runtime with `retire` and calls `reply_judge`.
 
 Excerpt from `crates/ravel/src/config_worker/front.rs`: the end of `converse`.
@@ -425,7 +434,7 @@ Why does `reply_judge` check the reply here, before the reap? A
 refusal is part of the conversation. If the later worker teardown fails, the
 script's refusal stays the primary failure, and the teardown reports join it.
 
-## Check the selection and find the program
+## Check the route and find the program
 
 `converse` returns to `worker::supervise`. The worker sent its last frame, so
 it exits by itself. `supervise` waits up to 1 second for the exit, then kills
@@ -450,7 +459,7 @@ Ravel CLI enforces it before the runner call.
 Back in `evaluate_and_resolve_lua`, `selection::judge` checks the route
 again. The earlier check could refuse the conversation. This call gives
 the Ravel CLI the command, the route form and any skill references.
-At this point the prompt marker still stands for the original text.
+At this point the prompt marker still stands for the original prompt.
 
 Excerpt from `crates/ravel/src/choice.rs`. After the worker cleanup,
 the Ravel CLI passes the references, route and original prompt to
@@ -484,8 +493,8 @@ Excerpt from `crates/ravel/src/skills/delivery.rs`. This return in
 
 Consider the [review in chapter 4](04-write-a-configuration-script.md#test-the-decision-and-the-review).
 A fake OpenCode answers a question about database rows. Its answer
-selects the route `data`. The Lua worker returns the names of a rule
-to apply and a guide to offer. The first OpenCode run gets neither.
+selects the route `data`. The Lua worker returns references to a rule
+to apply and to a guide to offer. The first OpenCode run gets neither.
 Only now can the Ravel CLI build the second command.
 
 | Function | Effect for the review |
@@ -496,7 +505,7 @@ Only now can the Ravel CLI build the second command.
 | `native::hooks` in `skills/native.rs` | Maps the applied rule's prompt event to the harness. The available guide activates no hook. |
 | `selection::judge` in `selection.rs` | Rebuilds the command with the prepared prompt and the adapter options. `adapters::interactive` gives OpenCode Mini the session agent. |
 
-On a command route, `selection::judge` places the text at each marker.
+On a command route, `selection::judge` places the prepared prompt at each marker.
 It builds a separate list for the JSON routing notice. For example,
 the notice shows `<prompt>` where the program gets the prepared prompt.
 For `demo` there was no delivery, so the Ravel CLI keeps the command
@@ -517,7 +526,7 @@ on standard error.
 
 ## Prepare the managed launch
 
-`run` first calls `ResultOutput::reserve`. This function checks that standard
+After `choose_prepared` returns, `run` first calls `ResultOutput::reserve`. This function checks that standard
 output is writable, saves its descriptor, then points standard output at
 standard error. The saved descriptor does not pass through exec to the managed
 process. Thus, a program that prints cannot write the result of the session.
@@ -575,7 +584,7 @@ the record of the skills that a Lua script chose.
 ```
 
 With Rhai, `skill_environment` can set `RAVEL_SKILL_DIRECTORIES`.
-With Lua, it can set `RAVEL_SKILL_DELIVERY`. In our example both paths
+With Lua, it can set `RAVEL_SKILL_DELIVERY`. In this example both paths
 are absent. The list from `scrubbed` removes both names from the inherited
 environment, so the agent cannot mistake an outer session's skills for its own.
 
@@ -585,7 +594,7 @@ It adds the settings for that job to the environment. On direct Claude
 Code and Codex routes, `skills/turn_state.rs` can prepare a directory
 for hooks that need to share state. A setup error here gives
 `session_setup_failed`, status 5, before the runner call. A preview
-does not perform this installation.
+does not install these files.
 
 The `Launch` holds the argument vector, the channel, these environment
 changes, the entry signal state and the escalation times. `run` calls
@@ -604,7 +613,7 @@ the Ravel CLI restores its entry signal mask before supervision continues.
 
 ## Send the result
 
-`fake-agent` calls `ravel end-session -- "finished"`. In this second Ravel
+While the runner supervises it, `fake-agent` calls `ravel end-session -- "finished"`. In this second Ravel
 process, `main` calls `end_session` in `crates/ravel/src/completion.rs`. That
 function reads `RAVEL_EXIT_FILE` and passes the path and the result to
 `publish_result`. The function name keeps the source's own word. Its action
@@ -647,7 +656,7 @@ actions.
 
 ## Finish the managed job
 
-`supervise_started` calls `supervise_reported`, which calls `watch`. These
+Meanwhile, in the original Ravel CLI, `supervise_started` calls `supervise_reported`, which calls `watch`. These
 functions are in `crates/keyed-launch/src/run.rs`.
 
 The runner calls its observer synchronously at successful spawn and at
@@ -699,7 +708,7 @@ alone does not prove that an arbitrary `Ended` belongs to this channel.
 `result_after` first checks the group and cancellation, then channel
 appearance. It reads the contents only after those checks.
 
-| Observation | Result of `result_after` |
+| Observation | What `result_after` returns |
 |---|---|
 | The group is still present | Error |
 | The runner reports cancellation | Error |
@@ -722,7 +731,7 @@ cleanup and the final cancellation decision still follow.
 
 After the runner returns, `run` writes the runner's operation reports.
 Without `--json`, each report has the form `ravel: <report>` on standard
-error. With `--json`, `operationReports` belongs to the selection notice,
+error. With `--json`, `operationReports` belongs to the JSON routing notice,
 which `run` writes now.
 
 `run` then attempts these operations in order:
@@ -781,7 +790,8 @@ the reap of `fake-agent` and the cleanup, `settle` permits the write of
 
 ## Follow a refusal or launch failure
 
-What changes when the configuration script refuses? Run the same example
+You have now followed the successful path. What changes when the
+configuration script refuses? Run the same example
 with one changed file, and see where the path stops. The example directory
 is `~/ravel-parts-refusal`. Make it and copy the three files that stay the
 same:
@@ -798,7 +808,7 @@ cp ~/ravel-parts/bin/fake-advisor ~/ravel-parts/bin/fake-agent bin/
 ```
 
 Then save the new `config.lua`. It prints the type of the second
-argument of `demo`. It runs the advisor as before. Then it refuses with the advisor's
+argument of `demo`. It runs the adviser as before. Then it refuses with the adviser's
 answer in its message. Type the commands of the complete example without
 their first `$ `.
 
@@ -920,8 +930,8 @@ line shows the absolute path of your `ravel-parts-refusal` directory. The
 first line confirms that `demo` received `nil` for the selection context.
 
 Follow the refusal through the code. The steps up to the reply are the steps
-of the successful path. The harness run happened, and its channel was
-removed. Then the path changes:
+of the successful path. The harness run happened, and the Ravel CLI removed its channel.
+Then the path changes:
 
 1. The worker sends the refusal map in its `selection` frame.
 2. `reply_judge` calls `selection::judge`. That function finds
@@ -952,7 +962,7 @@ gives their meaning to the caller.
 | `load_context` refuses or gives too much data | `choice::lua_context`, `context::deliver` or the worker's checks | 3, before the route function |
 | The route function returns `nil` | `lua_worker/engine.rs` reports `selection_abstained` | 3, before skill resolution |
 | The script refuses the kind | `selection::judge` | 3, before skill resolution |
-| A skill name is wrong or an applied hook has no support on this route | `skills::delivery::check` | 3, after Lua worker cleanup. The `typo` and `raw` routes in chapter 4 give `skill_not_found` and `skill_hook_unsupported`. |
+| A skill reference is wrong or an applied hook has no support on this route | `skills::delivery::check` | 3, after Lua worker cleanup. The `typo` and `raw` routes in chapter 4 give `skill_not_found` and `skill_hook_unsupported`. |
 | Skill resolution exceeds its own time limit | `Watch::check` in `skills/watch.rs` | 124, after evaluation and before the managed launch |
 | The script's output passes its limit | `worker::supervise`, with `output_limit` | 3, before the program lookup |
 | The selection deadline passes | Before the `hello`, `receive_for` in `converse` times out. After it, `watch.until` in `serve` stops the wait. `worker::supervise` then uses `expired` in `worker.rs`. | 124, before the program lookup |
@@ -1009,7 +1019,7 @@ without an `Ended` value has cleanup work to complete.
 
 ## Follow cancellation
 
-A cancellation is an INT, TERM or HUP signal that reaches the Ravel CLI. It
+The third path is cancellation. A cancellation is an INT, TERM or HUP signal that reaches the Ravel CLI. It
 can arrive during selection, during supervision or during the final cleanup.
 The handlers that `handlers.begin()` installed keep the signal in the latch.
 Ordinary code then attempts cleanup before the Ravel CLI propagates the
@@ -1221,7 +1231,7 @@ outcome.
 
 The sequence shows why a sent result does not override cancellation.
 
-![The managed process sends candidate, then sends INT to the Ravel CLI. The CLI attempts group cleanup, reap, terminal recovery and temporary cleanup. Cancellation returns no result to the caller, even when cleanup fails.](figures/supervision-cancellation.svg)
+![The managed process sends candidate, then sends INT to the Ravel CLI. The Ravel CLI attempts group cleanup, reap, terminal recovery and temporary cleanup. Cancellation returns no result to the caller, even when cleanup fails.](figures/supervision-cancellation.svg)
 
 [Open the supervision cancellation sequence at full size](figures/supervision-cancellation.svg).
 The figure shows chapter 5's `cancel-session` example, whose program sends
@@ -1237,6 +1247,7 @@ entry masks, terminal delivery and the limits of cleanup.
 
 ## Choose the final outcome
 
+Each path above ends in the same two functions.
 `Handlers::finalise` and `run::settle` make different decisions. The first
 selects the cancellation observation and completes the signal transitions.
 The second chooses whether cancellation, a failure or a result reaches the
@@ -1355,7 +1366,7 @@ neighbour that the change can affect.
 | Process groups, escalation or the terminal | `crates/keyed-launch/src/run.rs` | Chapter 9 |
 
 Suppose that you change how Ravel stores a sent result, and the behaviour of
-the CLI stays the same. Start with `crates/ravel/src/completion.rs`. It owns
+the Ravel CLI stays the same. Start with `crates/ravel/src/completion.rs`. It owns
 allocation, the first complete value, checked reads and explicit channel
 removal. A change there also needs checks at its three consumers: the runner,
 `run` and `harness::execute`.

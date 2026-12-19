@@ -2,13 +2,19 @@
 
 What does Ravel do when a program does not stop? Why can a result wait several
 seconds before it reaches you? And what happens to a slow LLM call when you
-press Ctrl-C? This chapter answers these questions. It explains how Ravel ends
+press Ctrl-C? An [LLM call](02-actors-and-words.md#evaluation-and-supervision)
+is a harness run in which the configuration script asks a model a question.
+
+This chapter answers these questions. It explains how Ravel ends
 each program that it starts, how it lends the terminal and which signal state
-each program receives. It also states where these guarantees stop.
+each program receives. It also states the limit of each guarantee.
 
 In [chapter 7](07-the-parts-of-ravel.md#watch-the-parts-in-one-session) you
-ran the example `ravel-parts`. The Ravel CLI started two jobs for the Lua
-script. `fake-advisor` was a harness run during selection, and `fake-agent`
+ran the example `ravel-parts`. Its Lua
+[configuration script](04-write-a-configuration-script.md) is the file that
+selects the program for a request. The Ravel CLI, the `ravel` command-line
+program, started two jobs in that session.
+`fake-advisor` was a harness run during selection, and `fake-agent`
 was the managed process. Both fakes ended by themselves, so the session showed
 no stop. This chapter changes one fake at a time to make each stop visible.
 
@@ -29,14 +35,16 @@ word has in `ravel-parts`.
 | [Result channel](07-the-parts-of-ravel.md#the-result-channel-carries-the-value) | A private temporary directory with one path for a result file. The path goes to a program in `RAVEL_EXIT_FILE`. | One for each fake |
 | Cancellation | An INT, TERM or HUP signal that reaches the Ravel CLI | None: nothing sent a signal |
 
-A [result](02-actors-and-words.md#the-managed-process-and-its-result) requests
-the end of a job. It does not prove that the job has ended. The Ravel CLI stays
+A [result](02-actors-and-words.md#the-managed-process-and-its-result) is the
+opaque value that a program sends with `end-session`. A result requests
+the end of a job. It does not prove that the job ended. The Ravel CLI stays
 alive to supervise that end before it returns the result to the
-[caller](02-actors-and-words.md#caller-and-owner).
+[caller](02-actors-and-words.md#caller-and-owner), the program or person that
+invoked Ravel.
 [Chapter 3](03-a-complete-session.md#send-the-result-and-finish-the-job)
 introduced a job and its reap through one session.
 [Chapter 8](08-follow-a-session-through-the-code.md#finish-the-managed-job)
-shows where these operations occur in the code.
+shows where the end and the reap of a job occur in the code.
 
 ## Each program runs as a job
 
@@ -48,11 +56,12 @@ another.
 
 A signal to a process group can reach its members together. A signal to the
 program's PID reaches only that program. If Ravel stopped only the program, a
-helper could keep a file lock or continue to change the caller's files. The
+helper process could keep a file lock or continue to change the caller's files. The
 group gives Ravel a scope for shutdown that includes ordinary descendants.
 
 A **POSIX session** can contain several process groups and can have a
-controlling terminal. The two kinds of job differ here. The managed process
+controlling terminal. The two kinds of job differ here. A harness is an agent
+program, such as OpenCode, in which an LLM works. The managed process
 can need the caller's terminal, because an interactive harness talks to a
 human there. A harness run gives its output to the configuration script, so it
 needs no terminal.
@@ -61,7 +70,7 @@ needs no terminal.
 |---|---|---|
 | A new process group in the caller's POSIX session | The managed process | Ravel can signal the job together and can lend the caller's terminal |
 | A new POSIX session through `setsid` | Each harness run | The run starts without a controlling terminal. The terminal's keyboard signals do not reach it, and `/dev/tty` names no terminal for it. |
-| Only the program's PID as the shutdown target | Nothing | Descendants can survive their parent. This does not meet Ravel's cleanup contract. |
+| Only the program's PID as the shutdown target | Nothing | Descendants can survive their parent. That target does not meet Ravel's cleanup contract. |
 
 A descendant can leave the job's group, for example through its own
 `setsid` call. Group cleanup does not cover that descendant. Ravel does not
@@ -70,11 +79,14 @@ harness run.
 
 A new process group also creates no new Ravel
 [session](02-actors-and-words.md#caller-and-owner): that term means one
-`start-session` invocation. The Lua worker evaluates the script in another
+`start-session` invocation.
+
+The Lua worker evaluates the script in another
 copy of `ravel`. It stays in the process group of the Ravel CLI.
 The Ravel CLI stops it by its PID.
 
-The examples use the same private home and settings as chapter 7.
+The examples use the same private home and settings file,
+`settings.json`, as chapter 7.
 Use fresh directories with no `.ravel` in them or above them.
 An untrusted project directory stops the session before either job starts.
 
@@ -98,8 +110,8 @@ cp ~/ravel-parts/bin/fake-advisor bin/
 
 The new `fake-agent` sends `finished` and then stays alive. Its `trap` line
 tells the shell to write a note when TERM arrives, and to continue. Thus,
-Ravel's escalation must reach KILL to end it. The shell runs the note after
-the current `sleep` ends. The TERM to the group also ends that `sleep`.
+Ravel's escalation, its sequence of stronger signals, must reach KILL to end
+it. The shell writes the note after the current `sleep` ends. The TERM to the group also ends that `sleep`.
 
 Complete example: the managed process sends `finished`, then stays alive after
 TERM. The caller still receives `finished`.
@@ -199,7 +211,7 @@ The session takes at least seven seconds. The note shows that TERM arrived
 after the result and that the agent stayed. KILL then ended it. The death of `fake-agent` from KILL does not
 invalidate its result. `finished` reaches the caller only after the job ends.
 
-The example check compares the result bytes, the note and the exit status. It
+The example check compares the result, the note and the exit status. It
 does not compare the duration or standard error. macOS can add `ravel: stop attempt`
 lines whose process-group IDs change from run to run. The automatic example check has no
 terminal and uses no real harness. The next section explains each stage of
@@ -212,7 +224,7 @@ Why did `ravel-parts-escalation` take at least seven seconds? An interactive
 can finish its work and then wait for another prompt.
 The caller therefore tells it to send an
 [opaque result](02-actors-and-words.md#the-managed-process-and-its-result)
-with `end-session`. The command creates the completion file in the result
+with `end-session`. `end-session` creates the completion file in the result
 channel. The runner observes that file's presence. Ravel checks its contents
 separately.
 
@@ -235,9 +247,10 @@ In `ravel-parts-escalation`, `fake-agent` passed through every stage. It sent
 through the kill grace. KILL ended it, and final cleanup followed.
 
 The figure separates the grace periods from final cleanup. Both exit paths
-reach the group stops before reap, then the terminal recovery and group query.
+reach the group stops before the reap, then the terminal recovery and the
+group query.
 
-![A child that outlasts both grace periods receives TERM and KILL attempts. Early exit skips later escalation. Final group stops precede reap.](figures/escalation-timing.svg)
+![A child that outlasts both grace periods receives TERM and KILL attempts. An early exit skips the later escalation. The final group stops precede the reap.](figures/escalation-timing.svg)
 
 [Open the escalation figure at full size.](figures/escalation-timing.svg)
 
@@ -247,8 +260,9 @@ period, Ravel proceeds to final cleanup without the later escalation stages.
 Descendants receive no separate grace period after the program exits.
 
 The 2-second and 5-second values belong to the Ravel CLI, as
-`run::ESCALATION`. It gives the same values to the managed process and to each
-harness run. The runner accepts its caller's durations. These values are not a
+`run::ESCALATION`. The Ravel CLI gives the same values to the managed process
+and to each harness run. The runner uses the durations that the Ravel CLI
+gives it. These values are not a
 seven-second deadline for `start-session`: selection, observation delays and
 final cleanup also take time. Without a result, a stop request or
 cancellation, this escalation places no time limit on the managed process.
@@ -262,12 +276,12 @@ scheduler or a kernel operation stalls.
 
 ## Stop the group before the reap
 
-A process can exit before its parent collects its status. Until that
-collection, it remains a **zombie**: the system retains its identity and exit
+A process can exit before its parent collects its status. Until the parent
+collects it, the process remains a **zombie**: the system retains its identity and exit
 status, although it executes no more code. To **reap** the child, the parent
 collects that status and releases the retained process identity.
 
-Ravel first observes exit without a reap. Its `waitid` call uses `WNOWAIT`
+Ravel first observes the exit without a reap. Its `waitid` call uses `WNOWAIT`
 for that purpose. The unreaped child reserves its PID, which is also the
 job's group ID. Ravel uses that reservation for the last group signals.
 
@@ -278,13 +292,13 @@ for each harness run:
 
 | Step | Operation | What it establishes |
 |---|---|---|
-| 1 | Observe the child's exit with `waitid` and `WNOWAIT` | The child has exited, but still reserves its identity. A stop is not an exit |
+| 1 | Observe the child's exit with `waitid` and `WNOWAIT` | The child exited, but it still reserves its identity. A job-control stop is not an exit |
 | 2 | Send KILL to its group twice. Pause for 20 milliseconds or the time left in the retry bound, whichever is shorter. | Attempt to stop the other members while the identity remains reserved |
 | 3 | Reap the direct child with `waitpid` | Confirm the child's status and release its identity |
 | 4 | Recover the terminal if Ravel lent it | Check foreground recovery and restore the saved modes. A harness run never receives the terminal, so this step does nothing for it |
 | 5 | Query the group without a signal, for up to one second | Confirm absence only when the system returns `ESRCH`, meaning no such process group |
 
-The second KILL addresses a macOS case where a fork overlaps the first group
+The second KILL covers a macOS case where a fork overlaps the first group
 signal and leaves a new member. Both attempts precede the reap.
 They do not change the direct child's status: it has already exited.
 Ravel reaps its direct child. Other descendants' parents, or the system,
@@ -298,19 +312,20 @@ number after the reap.
 
 On macOS, a group with only zombies can reject KILL with `EPERM`, or
 `Operation not permitted`. Ravel can retain this stop report without a
-session failure, but only after confirmed reap, successful terminal recovery
-and an `ESRCH` absence check. The report alone never confirms cleanup.
+session failure, but only after a confirmed reap, a successful terminal
+recovery and an `ESRCH` absence check. The report alone never confirms cleanup.
 Ravel writes retained reports as `ravel:` lines on standard error, or in
 `operationReports` with `--json`.
 
-The same refusal can occur before Ravel observes the exit. The result's TERM
-can reach the group while its leader is inside its exit teardown. The leader's
+The same `EPERM` answer can occur before Ravel observes the exit. The TERM
+that follows a result can reach the group while its leader is inside its exit
+teardown. The leader's
 own PID still accepts the signal, but `waitid` does not report the exit yet.
 Ravel therefore continues to watch after a group stop answers `EPERM`. The
-report then waits for the same three checks. A refused stop to the direct
+report then waits for the same three checks. A rejected signal to the direct
 child, or another error, ends the watch at once.
 
-These failures prevent success. Their outcome depends on the kind of job:
+The following failures prevent success. Their outcome depends on the kind of job:
 
 | Failure | For the managed process | For a harness run |
 |---|---|---|
@@ -324,14 +339,16 @@ signal attempts. After a timeout, it never reports a reap that did not occur.
 ## Stop a harness run
 
 In `ravel-parts`, `fake-advisor` printed `short`, sent `advice` and exited.
-What if it does not exit? A real LLM call can wait on a slow model service. You
+What if it does not exit? A real LLM call can wait on a slow model service,
+the service that runs the model. You
 may want such a call to stop at a deadline, so that your configuration script
-can choose a fallback route.
+can choose a fallback route. That route names another harness, model or
+program.
 
 The Ravel CLI does not send a signal to a harness run itself. It asks the
 runner instead. Each run has a `StopRequest`, a flag that the runtime thread
 of the Ravel CLI sets. The runner also keeps a second flag of its own, for the
-output limit. It reads both flags at its 20-millisecond checks.
+output limit. The runner reads both flags at its 20-millisecond checks.
 
 When one flag is set, the runner sends TERM to the run's group and to the run, without the 2-second
 grace. If the run still exists after the 5-second kill grace, the runner sends
@@ -358,12 +375,13 @@ worker.
 
 ## Stop the evaluation at its deadline
 
-The evaluation deadline covers the worker start, the reads, each
-harness run and the Lua route function. The owner sets `timeoutMs` in
-the settings. The caller can replace it with `--timeout-ms` for one
+The evaluation deadline covers the worker start, the file reads of the
+script, each harness run and the Lua route function. The owner, who writes
+the configuration script and the settings, sets `timeoutMs` in the settings. The caller can replace it with `--timeout-ms` for one
 session. The smallest permitted value is 1,000 milliseconds.
 
-Lua skill resolution has a separate deadline after worker cleanup.
+Lua skill resolution, in which Ravel captures, checks and stores the skill
+sources after Lua evaluation, has a separate deadline after worker cleanup.
 It cannot reduce the time available to `fake-advisor`. Neither
 deadline limits the duration of the managed job.
 
@@ -374,24 +392,26 @@ evaluation in this order:
 2. It abandons a file read in progress, and it does not wait for it.
 3. It asks the runner to stop a harness run in progress. The runner escalates
    from TERM to KILL, clears the group and reaps the run.
-4. It sends TERM to the worker. After one second it tries KILL if necessary. It checks the reap.
+4. It sends TERM to the worker. If the worker still runs after one second, it tries KILL. It checks the reap.
 5. It removes the private directories and reports every cleanup failure.
 6. It reads the cancellation latch again, and then it refuses.
 
-The sequence shows why harness cleanup precedes worker teardown, and why a later signal changes the final refusal.
+The **latch** is a variable of the Ravel CLI. Its signal handlers keep the
+first INT, TERM or HUP there.
+
+The sequence figure shows why harness cleanup precedes worker teardown, and why a later signal changes the final refusal.
 
 ![At the deadline Ravel stops the harness group and reaps the run before it stops and reaps the worker. After directory cleanup it reads the latch again. A later TERM changes the outcome from selection_timeout, status 124, to selection_cancelled, status 143.](figures/selection-deadline.svg)
 
 [Open the deadline sequence at full size](figures/selection-deadline.svg).
 
-The **latch** is a variable of the Ravel CLI. Its signal handlers keep the
-first INT, TERM or HUP there.
-
+A host call is a request from the worker to the Ravel CLI, such as a file
+read or a harness run.
 Only one host call runs at a time, so only one of steps 2 and 3 applies. A
 stop drops the host call that waits, which abandons a read at once. A run
 continues after that drop, until `Host::settle` asks the runner to stop it.
 
-The Lua worker waits for its reply. The Ravel CLI closes its end of
+The Lua worker waits for the reply to its host call. The Ravel CLI closes its end of
 the socket before it tries to stop the worker. In `worker.rs`,
 `bounded_stop` allows two seconds in all for the worker stop and reap.
 If it cannot confirm the reap, Ravel reports the failure and launches
@@ -409,7 +429,7 @@ give `harness_cleanup_failed`, status 5.
 | The run's group stays after its reap | No TERM. Ravel waits up to one second for the worker to exit, then kills it. |
 | The reap of the run fails | No TERM. Ravel waits up to one second for the worker to exit, then kills it. |
 
-Run this order with one change to `ravel-parts`. The example directory is
+You can see this order with one change to `ravel-parts`. The example directory is
 `~/ravel-parts-deadline`. Make it and copy the three files that stay the same:
 
 Fragment: make the example directory and copy three files of chapter 7. This
@@ -427,7 +447,7 @@ The new `fake-advisor` writes its PID to `advisor.pid`. It does not exit
 on its own. It writes a note when TERM arrives. The command adds `--timeout-ms 1000`.
 
 Complete example: the evaluation deadline expires during a harness run that
-stays after TERM. Ravel stops the run, then the worker, and starts nothing.
+stays after TERM. Ravel stops the run, then the worker, and launches nothing.
 
 **`settings.json`**
 
@@ -538,7 +558,7 @@ the 5-second kill grace of the run. Each line of the output shows one step of th
 | `selection_timeout`, status 124 | The deadline was the first cause. No signal reached the Ravel CLI before its final read. | 1 and 6 |
 | `advisor: received TERM and stayed` | The runner sent TERM to the run at the deadline. The run stayed, so the runner sent KILL after the kill grace. | 3 |
 | `The advisor process is gone.` | The shell could no longer query the PID. This test alone cannot prove a reap. Ravel checks the wait status. | 3 |
-| `The agent never started.` | Ravel started no managed process after the stop | 6 |
+| `The agent never started.` | Ravel launched no managed process after the stop | 6 |
 | `The directory tmp is empty again.` | Ravel removed the run's result channel and its other private directories | 5 |
 
 The call to `print` follows the check of the run. Here `ravel.run_harness` never
@@ -554,14 +574,14 @@ consumed before its final read wins over the deadline.
 
 During evaluation, the runner holds no signal handler. The Ravel CLI installs
 its own handlers for INT, TERM and HUP at the start of `start-session`. They
-keep the first signal in its latch. A signal that was ignored when the Ravel
-CLI started keeps that state and never reaches the latch.
+keep the first signal in its latch. A signal that the Ravel CLI inherits as
+ignored keeps that state and never reaches the latch.
 
 The runtime thread reads that latch every 50 milliseconds. A harness run is in a POSIX session of its own, so a signal to the caller's
 process group does not reach it. The Ravel CLI stops the run through its
 `StopRequest`.
 
-Change one line of `fake-advisor` in `~/ravel-parts-deadline` to see the rule.
+To see the rule, change one line of `fake-advisor` in `~/ravel-parts-deadline`.
 The new `trap` line also sends TERM to the fake's parent, the Ravel CLI. That
 TERM arrives after the deadline and before the kill grace of the run ends.
 
@@ -673,7 +693,7 @@ The directory tmp is empty again.
 
 Compare the two runs. The stop was the same: the run received TERM at the
 deadline, stayed, and ended by KILL after the kill grace. Then the worker
-stopped, and nothing started. Only the final decision changed:
+stopped, and Ravel launched nothing. Only the final decision changed:
 
 | | Deadline alone | Deadline, then TERM to the Ravel CLI |
 |---|---|---|
@@ -685,7 +705,9 @@ stopped, and nothing started. Only the final decision changed:
 
 The second TERM did not change the run's stop, and the kill grace did not
 restart. The runner never reads the latch of the Ravel CLI for a harness run.
-`Host::settle` only waits for the stop that it already asked for. Standard error also shows a
+`Host::settle` only waits for the stop that it already requested.
+
+Standard error also shows a
 `session_cancelled` report after these lines, and `/bin/sh` reports that TERM
 ended the command. The example does not claim those lines.
 
@@ -700,13 +722,13 @@ for a signal that arrives after the final decision.
 
 Cancellation differs from a sent result. INT, TERM or HUP received by the
 Ravel CLI suppresses the result, even if the managed process already sent it.
-What Ravel stops depends on where the signal arrives:
+What Ravel stops depends on when the signal arrives:
 
-| Where cancellation occurs | Who holds the signal | Process action | Result |
+| When cancellation occurs | Who holds the signal | Process action | Result |
 |---|---|---|---|
-| During worker evaluation, with a harness run in progress | The latch of the Ravel CLI | Stop the harness run through its `StopRequest`, then stop and reap the [Lua worker](02-actors-and-words.md#evaluation-and-supervision). Do not start the managed process. | `selection_cancelled`, then `session_cancelled`. Return no result to the caller. |
-| During worker evaluation, with no harness run | The latch of the Ravel CLI | Stop and reap the Lua worker. Do not start the managed process. | `selection_cancelled`, then `session_cancelled`. Return no result to the caller. |
-| During Lua skill resolution, when the check detects a signal | The latch of the Ravel CLI | The worker has exited. Stop the skill checks before the managed launch. | `skill_resolution_cancelled`. Return no result. |
+| During worker evaluation, with a harness run in progress | The latch of the Ravel CLI | Stop the harness run through its `StopRequest`, then stop and reap the [Lua worker](02-actors-and-words.md#evaluation-and-supervision). Do not launch the managed process. | `selection_cancelled`, then `session_cancelled`. Return no result to the caller. |
+| During worker evaluation, with no harness run | The latch of the Ravel CLI | Stop and reap the Lua worker. Do not launch the managed process. | `selection_cancelled`, then `session_cancelled`. Return no result to the caller. |
+| During Lua skill resolution, when the check detects a signal | The latch of the Ravel CLI | The worker already exited. Stop the skill checks before the managed launch. | `skill_resolution_cancelled`. Return no result. |
 | During supervision | The runner's handlers, which replace those of the Ravel CLI for the managed launch <!-- tc: depart synonym-rotation because launch is a noun that names the runner's launch modes, a technical name, while start is the verb for process creation --> | Forward the signal to the group and the direct child. If the child still runs after the kill grace, send KILL. | `session_cancelled`. Complete cleanup attempts and return no result. |
 
 During supervision, the runner checks for cancellation before it accepts an
@@ -714,10 +736,10 @@ observed child exit. The Ravel CLI also checks signals around supervision and
 final cleanup. Cancellation skips the result's initial grace. If the kill grace
 has already begun, cancellation does not restart it.
 
-The sequence shows why a sent result cannot survive cancellation during supervision.
+The sequence figure shows why cancellation during supervision suppresses a sent result.
 Ravel attempts cleanup before it raises the signal again.
 
-![The managed process sends candidate, then sends INT to the Ravel CLI. Cleanup attempts precede cancellation, and the caller receives no result.](figures/supervision-cancellation.svg)
+![The managed process sends the result candidate, then sends INT to the Ravel CLI. Cleanup attempts precede cancellation, and the caller receives no result.](figures/supervision-cancellation.svg)
 
 [Open the supervision cancellation sequence at full size](figures/supervision-cancellation.svg).
 
@@ -738,16 +760,18 @@ previously sent result to reach standard output.
 
 ## Separate the three launch modes
 
-The runner has three launch modes. The Ravel CLI uses two of them. The table
-compares the three modes:
+The sections above treat the managed process and a harness run differently.
+They receive different terminal access, input and signal handlers. These
+differences come from the runner's launch modes. The runner has three launch
+modes, and the Ravel CLI uses two of them. The table compares the three modes:
 
 | Mode | Runner interface | POSIX session and input | Output, completion and signals |
 |---|---|---|---|
 | Ordinary launch, for the managed process | `run_observed_with_start_check` | A new process group in the caller's POSIX session. Inherited input, with terminal access when available | Output goes to the caller's standard error. A result can request shutdown. The runner installs cancellation handlers. |
 | Captured launch, for each harness run | `run_captured`, with `CapturedLaunch` | A new POSIX session, no controlling terminal, no inherited descriptors above 2 after exec. Standard input is the run's `stdin` text, or end-of-file (EOF) without it | The runner's thread reads both streams into buffers of 1 MiB each. A result requests shutdown, and so does a `StopRequest`. The runner installs no signal handler. |
-| Noninteractive launch | `run_noninteractive` | A new POSIX session, no controlling terminal, EOF input, no inherited descriptors above 2 after exec | Both streams go to a regular file that the caller supplies. No completion channel. The runner installs cancellation handlers. |
+| Noninteractive launch | `run_noninteractive` | A new POSIX session, no controlling terminal, EOF input, no inherited descriptors above 2 after exec | Both streams go to a regular file that the code which calls the runner supplies. No completion channel. The runner installs cancellation handlers. |
 
-`run_noninteractive` has no production caller in Ravel. A test of
+No production code in Ravel calls `run_noninteractive`. A test of
 `crates/ravel/src/cancellation.rs` calls it.
 
 Why does a captured launch install no signal handler? The Ravel CLI owns its
@@ -757,22 +781,23 @@ replaced the handlers of the Ravel CLI, that thread could lose a signal.
 
 A new POSIX session removes the inherited controlling terminal relationship.
 It does not restrict file access, and a descendant can still move to another
-group. No mode of the runner restricts file access. These distinctions explain
-why the runner hides process mechanics behind separate launch interfaces,
-while the Ravel CLI owns the configuration script and result decisions.
+group. No mode of the runner restricts file access. The differences between
+the modes explain why the runner hides process mechanics behind separate
+launch interfaces. The Ravel CLI owns the configuration script and the result
+decisions.
 
 The runner tests check these process operations directly:
 
 | Test source under `crates/keyed-launch/tests/` | What it checks |
 |---|---|
 | `launch.rs` | Grace and KILL branches, ordinary descendants gone on return, and an unrelated process left untouched |
-| `captured.rs` | Separate streams, standard input and EOF, and the output bound. A stop request that ends descendants, KILL after the kill grace, a new group without a terminal, and the EPERM cases |
+| `captured.rs` | Separate streams, standard input and EOF, and the output bound. A stop request that ends descendants, KILL after the kill grace, a new group without a terminal, and the `EPERM` cases |
 | `internal/wait_events.rs` | Cleanup order, a reported survivor, and cancellation across wait failures through a private process substitute |
 | `noninteractive.rs` | EOF input, descriptor isolation, a new POSIX session, forwarded cancellation, and KILL after the kill grace |
 | `job.rs` | Terminal foreground and mode behaviour through pseudo-terminals |
 
 `task test:runner` passed these tests on aarch64 macOS 27.0.1 on
-12 November 2026. The tests check named operations and process shapes. They do
+2026-11-12. The tests check named operations and process shapes. They do
 not establish containment against every same-user attack or cleanup of a
 descendant that leaves the job's group. They also do not qualify a native
 x86-64 Linux host.
@@ -782,15 +807,15 @@ x86-64 Linux host.
 A **controlling terminal** belongs to a POSIX session. It has one
 **foreground process group** at a time. That group can read terminal input.
 With the default terminal modes, Ctrl-C sends INT to that group.
-A background group's attempt to read can instead stop it with SIGTTIN.
+A background group's attempt to read can instead suspend it with SIGTTIN.
 
-Start the Ravel CLI in the foreground of an interactive shell. During
+Suppose that you start the Ravel CLI in the foreground of an interactive shell. During
 selection, its group is then the foreground group, and the Lua worker is in
 that group too. A harness run is in another POSIX session, so Ctrl-C does not
 reach it. During supervision, the runner lends the foreground to the managed
 group, under the rules below.
 
-For the implementation, start in `crates/keyed-launch/src/run.rs`
+To read the implementation, start in `crates/keyed-launch/src/run.rs`
 under `launcher/`. `Lease::hold_before_spawn` checks who owns the
 terminal before the launch. `Lease::lend` handles later opportunities
 to give the job the terminal. `Lease::reclaim` checks who owns it
@@ -799,7 +824,7 @@ at recovery.
 The runner opens `/dev/tty`, which names its controlling terminal.
 Redirected standard input does not remove that relationship. If the open
 fails, the runner proceeds without terminal job control. Detached modes, such
-as a harness run, do not open the terminal at all.
+as the captured launch of a harness run, do not open the terminal at all.
 
 An open terminal alone permits no handoff. The runner queries its foreground
 group with `tcgetpgrp` and lends it only when the runner's own group holds it.
@@ -815,7 +840,7 @@ the program cannot restore the modes itself.
 
 The ordinary foreground launch follows these steps:
 
-| Step | Owner and operation | Purpose |
+| Step | Actor and operation | Purpose |
 |---|---|---|
 | Save | The runner retains a terminal descriptor, foreground ownership and the current modes in a terminal lease | Keep the recovery information alive through spawn and supervision |
 | Record | The child enters its new group and writes that group ID to a private pipe | Tell the parent which group can take the terminal, even if exec fails |
@@ -823,7 +848,7 @@ The ordinary foreground launch follows these steps:
 | Supervise | The runner observes the child and performs any required group stops before reap | Retain the group identity for those signals |
 | Recover | After reap, the runner applies the holder rules below and checks the terminal again | Restore saved modes only when the runner's group owns foreground |
 
-The sequence shows why the terminal lease survives the exec attempt.
+The sequence figure shows why the runner keeps the terminal lease across the exec attempt.
 Its recovery branches depend on the child outcome and the current foreground holder.
 
 ![The child records its group before the terminal handoff. After normal supervision or a failed exec, Ravel applies the conditional recovery rules.](figures/terminal-lending-recovery.svg)
@@ -833,11 +858,11 @@ Its recovery branches depend on the child outcome and the current foreground hol
 A background group can receive SIGTTOU when it changes terminal foreground.
 The runner therefore temporarily ignores SIGTTOU for the **handback** (the
 return of foreground to the runner's group) and for mode restoration. Then it
-restores its previous disposition. It checks both the
+restores its previous action for SIGTTOU. It checks both the
 terminal operation and that restoration. The child also suppresses SIGTTOU
 for its handoff before it restores its entry signal state.
 
-The lease remembers whether this launch ever held foreground. If it never
+The lease records whether this launch ever held foreground. If it never
 did, the runner takes no foreground and restores no modes.
 For a lease that did hold foreground, the child's outcome changes the rule:
 
@@ -850,7 +875,7 @@ For a lease that did hold foreground, the child's outcome changes the rule:
 | Failed spawn or unknown child status, with the recorded child's group foreground | Attempt the conditional handback described below, then restore modes after confirmed ownership |
 | Failed spawn or unknown child status, with an unrelated group foreground | Preserve it and report unconfirmed foreground and mode recovery |
 
-The wider signal-death rule covers a managed supervisor that gives foreground
+The wider signal-death rule covers a managed process that supervises other jobs, gives foreground
 to another group, then dies without cleanup. Otherwise, that delegated group
 could retain a raw terminal and continue to read input. The accepted cost is
 that a nested job-control shell can lose its foreground after such a death.
@@ -861,7 +886,7 @@ session.
 Exec can fail after the child takes foreground. The parent therefore retains
 the lease across a spawn error. The private pipe closes across exec and
 provides an attempted-group record, not proof of exec or a live group.
-If the record is missing or invalid, recovery is unconfirmed and Ravel reports it.
+If the record is missing or invalid, Ravel cannot confirm recovery, and it reports that.
 The runner never signals that recorded number after failed spawn.
 
 Failed-spawn handback requires two conditions through recovery: no other
@@ -960,7 +985,7 @@ state. The table gives the restoration responsibility at each boundary:
 | `EntrySignals` | Supply the child's ignore/default state and mask. It restores no host state |
 | Runner return | Report the child outcome and recovery failures. Retain installed cancellation handlers and any SIGCHLD repair |
 | Final cleanup of the Ravel CLI | Check temporary masks and restore the saved INT/TERM/HUP dispositions under the conditions below |
-| A host that resumes other work | Needs its own signal lifetime, late-cancellation policy and restoration contract. The current runner supplies no such guarantee |
+| A host that resumes other work | Needs its own signal lifetime, late-cancellation rule and restoration contract. The current runner supplies no such guarantee |
 
 The Ravel CLI blocks its handled signals across the spawn transition of the
 managed process. After spawn reports success, its checked `Started` transition restores the

@@ -7,16 +7,23 @@ test that choice without a model account?
 Start with the [first session](03-a-complete-session.md#run-the-first-session).
 For the kind `demo`, a fake agent printed your prompt and sent
 `finished`. This time, ask the fake to send its first argument back
-as the result. You can then see whether your script put the right
-instructions in the right place. Ask for a fix too. Until you give
-it a rule for fixes, the script refuses.
+as the result. The result is the one value that Ravel returns
+unchanged to the caller after cleanup. You can then see whether your
+script put the right instructions in the right place.
+
+Ask for a fix too. Until you give it a rule for fixes, the script
+refuses.
 
 As the [owner](02-actors-and-words.md#caller-and-owner), you control
-two files. Your **configuration script** gives each kind of work a
-route, the choice of program and how to run it. Your **settings** set
-limits and name the harnesses that the script can use. A harness is an
-agent program such as Claude Code. You also act as the caller when
-you test the script with `ravel start-session`.
+two files. Your **configuration script** gives each kind a route. A
+kind is the caller's name for a sort of work, such as `review`. A
+route is the choice of program and how to run it. Your **settings**
+set limits and name the harnesses that the script can use. A harness
+is an agent program such as Claude Code.
+
+The [caller](02-actors-and-words.md#caller-and-owner) is the person or
+program that invokes Ravel and interprets the result. You act as the
+caller when you test the script with `ravel start-session`.
 
 | Your task | Where to start |
 |---|---|
@@ -175,11 +182,11 @@ No program ran to fix the parser.
 | Part of the first test | Effect |
 |---|---|
 | `chmod +x bin/fake-agent` | Lets Ravel execute the file |
-| `env -i`, `HOME` and `TMPDIR` | Start with an empty environment and give this example its own home and temporary directory |
+| `env -i`, `HOME` and `TMPDIR` | Starts with an empty environment and gives this example its own home and temporary directory |
 | `PATH="$PWD/bin:$PATH"` | Puts the fake first. Keep the installed `ravel` on the rest of the path. |
 | `--config config.lua` | Chooses this script, with settings still in the private home |
 | `--kind review` | Asks for the route at `kinds.review` |
-| `--prompt "Check the parser."` | Supplies the caller's text. The fake knows how to finish without instructions in the prompt. |
+| `--prompt "Check the parser."` | Supplies the caller's text. The fake runs `ravel end-session` without instructions in the prompt. |
 
 A real prompt also tells the agent what result to send and when to run
 `ravel end-session`. The [review prompt](01-what-ravel-is-for.md#follow-one-code-review-from-request-to-result)
@@ -203,10 +210,11 @@ table. Each key in it is a nonempty kind.
 | Load | The Ravel CLI starts a second copy of itself, the [configuration worker](02-actors-and-words.md#evaluation-and-supervision). It runs the file once and checks the table. |
 | Collect facts | An optional function, `load_context`, can read data for this choice. The first example needs none. |
 | Choose | The worker finds `review` in `kinds`. The entry gives the route directly. A function there could choose one for this request. |
-| Prepare | The Ravel CLI checks the response and completes worker cleanup. It prepares the prompt for the chosen skills and replaces the marker. |
-| Launch | The Ravel CLI reports the choice on standard error and starts `fake-agent`. The fake alone receives the new result path. <!-- tc: depart synonym-rotation because the step name Launch labels the managed launch, while start describes the process that begins --> |
+| Prepare | The Ravel CLI checks the response and completes worker cleanup. It builds the prepared prompt for the chosen skills and puts it in place of the prompt marker. |
+| Launch | The Ravel CLI reports the choice on standard error and launches `fake-agent`. The fake alone receives the new result path. <!-- tc: depart synonym-rotation because the step name Launch labels the managed launch, while start describes the process that begins --> |
 
-The parent can enforce a deadline and handle requests while the worker
+The Ravel CLI is the parent process of the worker. The parent can
+enforce a deadline and handle the worker's requests while the worker
 runs. A failure in the worker leaves the parent able to report it.
 The parent collects the worker's exit status before the final launch.
 The worker has no `RAVEL_EXIT_FILE` with which to send the session result.
@@ -220,7 +228,8 @@ diagnostics with `print`. Keep private data out of those messages.
 To read a file, the script asks the parent to do it. The book calls
 such an operation a [host capability](02-actors-and-words.md#evaluation-and-supervision).
 The parent can read files that your account can read. The script
-can also select a program with your permissions. Only use code you trust.
+can also select a program that runs with your permissions. Use only
+code that you trust.
 
 ## Define a configuration script and read the request
 
@@ -232,7 +241,7 @@ personal path `$HOME/.config/ravel/config.lua` in a private home.
 | Personal files without `--config` | What Ravel does |
 |---|---|
 | Only `config.lua` | Uses Lua and checks for a nearer project script |
-| Only `config.rhai` | Uses the earlier language, Rhai, without project discovery |
+| Only `config.rhai` | Uses the earlier language, Rhai, which Ravel 2.x keeps for the transition. Ravel does no project discovery for Rhai. |
 | Both | Refuses with `config_conflict` before it opens either script |
 | Neither | A trusted project can supply the Lua script. With no entry, `config_missing` names the file to create. A lone retired `policy.ts` gives `config_format_retired`. |
 
@@ -268,10 +277,11 @@ parent at or below a trusted root.
 | Both project scripts, no other `.ravel` | The API script replaces the whole team or personal script. A missing kind has no rule from the parent. |
 | Only the team script | That script supplies the routes to the API project too. |
 | An empty `/work/.ravel` as well | `project_untrusted` names that path. Inspection, preview and launch stop before evaluation. |
-| An explicit Lua file | That file wins. Trust checks still apply because the session inherits project skills. |
+| An explicit Lua file | Ravel evaluates that file. Trust checks still apply because the session inherits project skills. |
 
 A project can supply skills individually through `.ravel/skills`.
-The nearest definition wins for each short name. A project
+For each [bare name](#write-the-two-skills), the name of a skill
+without its namespace, Ravel uses the nearest definition. A project
 `settings.json` has no authority.
 
 Use real directories for `.ravel`
@@ -406,7 +416,7 @@ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel preview-se
 | Check | What to look for | Limit |
 |---|---|---|
 | `inspect-config` | Find `review` under `Kinds`. Check the program and the prompt marker. The copy gives `config_invalid` at `kinds.review.efort`. | Inspection runs the top level, which can read files. It reports route functions and menus without a harness run. Status 0 can include warnings or a future refusal. |
-| `preview-session` | Compare the command, limitations and exact prompt with the request. Keep this output private. | Evaluation can run a harness, use tools and spend account usage. The final program does not run. |
+| `preview-session` | Compare the command, limitations and exact prepared prompt with the request. Keep this output private. | Evaluation can run a harness, use tools and spend account usage. The final program does not run. |
 | `start-session` | Compare the arguments that the fake received, the notice, the result and the status. | The fake gives no evidence about a real service or its charges. |
 
 For a syntax error, use the file and line in `config_parse_failed`.
@@ -543,9 +553,9 @@ for `review` uses it unchanged. The rule for `fix` lists `base`
 inside its own braces. Ravel takes the fields of the base, then
 replaces `effort` and the whole `args` list.
 
-That is why the fake
-receives no `--read-only` for `fix`. These are test options. They
-give the fake no access restrictions.
+Because Ravel replaces the whole list, the fake receives no
+`--read-only` for `fix`. The options `--read-only` and `--edit` are
+test options. They give the fake no access restrictions.
 
 For a kind with a dash, use a string key such as
 `["review-fix"] = base`. For several bases, list them before the
@@ -563,7 +573,7 @@ Ravel replaces each dot with a directory separator and adds `.lua`.
 
 | Question | Rule for a Lua module |
 |---|---|
-| Where does the search start? | Beside the real entry file, even for a request from another module. A link there can lead to another directory. |
+| Where does the search start? | Beside the real entry file, even for a request from another module. A symbolic link there can lead to another directory. |
 | Which names work? | Use 1–64 ASCII letters, digits, underscores or dashes per segment. Ravel reserves `ravel` as the first segment. |
 | What happens on a second request for the same name? | Ravel reuses the value in that evaluation. A file that returns nothing gives `true`. |
 | What can stop the load? | A missing module, a cycle or a 65th distinct module gives `config_import_failed`. Each file has the same 1 MiB limit as the entry. |
@@ -709,7 +719,7 @@ the record from the read or an error.
 
 Only `source_missing` selects
 the default. A file larger than 4,096 bytes stops evaluation with
-`source_too_large`. No `pcall` can catch that breach.
+`source_too_large`. No `pcall` can catch `source_too_large`.
 
 The Lua pattern in `match` accepts one word with optional whitespace
 on either side. The expression `routes[name]` looks for the key
@@ -879,7 +889,7 @@ A **schema** describes the values that you accept.
 
 In `report`, use the usual three paths. This time the caller gives
 the report as text in `--param`. The script checks the text and
-sends the checked data to the fake. No report file is necessary.
+passes the checked data to the fake. No report file is necessary.
 
 Complete example. Accept an integer and refuse a string.
 
@@ -971,7 +981,7 @@ config code: bad_report
 
 The function inside `pcall` groups two checks. The first failure
 stops that function. The script then returns its own refusal.
-On success, this route deliberately sends only the report to the fake.
+On success, this route deliberately passes only the report to the fake.
 
 | Helper | What you get |
 |---|---|
@@ -1104,7 +1114,7 @@ config code: env_not_granted
 ```
 
 The first command replaces the setting of 262,144 bytes with 8,192.
-The script prints the effective limit. Ravel sends that diagnostic
+The script prints the effective limit. Ravel writes that diagnostic
 to standard error. Only `full` reaches standard output.
 
 A permitted name with no value gives `nil`. The expression
@@ -1126,7 +1136,7 @@ a valid limit. It cannot make an invalid setting valid.
 |---|---|
 | Whole deadline | `timeoutMs` or `--timeout-ms`, 30,000 ms. Range 1,000–600,000. It covers worker startup, modules, the loader, route choice and host calls. |
 | Caller document and delivered selection context | Each fits `contextBytes` or `--context-bytes`, 262,144 bytes. Range 1–8,388,608. Allow space for measurements. |
-| One measured read | The smaller of 65,536 bytes and the context limit. An explicit positive byte limit can reach the context limit. |
+| One measured read | The smaller of 65,536 bytes and the `contextBytes` limit. An explicit positive byte limit can reach the `contextBytes` limit. |
 | Sources | 256 measured sources, with the caller document. Reads that yield bytes count even if conversion fails. The document can also list up to 256 sources. |
 | Worker messages and diagnostics | 1 MiB per worker message. The two diagnostic streams together have 262,144 bytes. |
 | Harness runs | `budgets.harnessRuns`, 0 by default. The owner can permit up to 16. |
@@ -1153,9 +1163,9 @@ before the final launch. A **deciding model** chooses one entry
 from your menu. Only the program for the review gets the review's
 result path.
 
-![The configuration worker requests a harness run from the Ravel CLI and waits. The CLI checks the budget and starts the run with its own result channel. The run reads standard input, writes its answer and exits. After cleanup the CLI returns a record to the worker. The configuration script selects, the CLI reaps the worker, writes the routing notice and starts the managed process.](figures/evaluation-harness.svg)
+![The configuration worker requests a harness run from the Ravel CLI and waits. The CLI checks the budget and starts the run with its own result channel. The run reads standard input, writes its answer and exits. After cleanup the CLI returns a record to the worker. The configuration script selects. The CLI reaps the worker, writes the routing notice and launches the managed process.](figures/evaluation-harness.svg)
 
-*Figure: The evaluation harness run and the managed process are two separate programs that Ravel starts.*
+*Figure: The evaluation harness run and the managed process are two separate programs. Ravel starts the run first and launches the managed process later.*
 
 [Open the evaluation harness sequence at full size](figures/evaluation-harness.svg).
 
@@ -1346,8 +1356,8 @@ A real decision can incur charges before the review starts.
 The menu limits the choice of route. The `sees` field limits the
 extra text in the question. Neither limits the tools of the harness.
 Ravel warns you about this risk with `decision_tools`, even during preview.
-Check its permissions for the caller's working directory before
-you preview a real decision.
+Check the permissions of the harness for the caller's working
+directory before you preview a real decision.
 
 ### Ask your own question
 
@@ -1410,7 +1420,7 @@ release removes Rhai. Translate a copy before you change the default.
 ### Know the Rhai language
 
 [Rhai](https://rhai.rs/book/) is the script language that Ravel 2.0
-embeds. To find the rules in an old script, look for `fn select`.
+embeds. Ravel 2.x keeps it only for the transition to Lua. To find the rules in an old script, look for `fn select`.
 It receives the request and selection context. It returns a map,
 a set of named fields between `#{` and `}`.
 
@@ -1447,7 +1457,8 @@ without a change of harness options.
 
 ### Import other Rhai files
 
-A relative Rhai import starts beside the file that imports the module.
+A Rhai script in 2.x can import other Rhai files. Translate each of
+them. A relative Rhai import starts beside the file that imports the module.
 Ravel adds `.rhai` if you omit the extension. An absolute import also
 works in Rhai. In Lua, give `require` a module name relative to the
 entry directory, even from a second module.
@@ -1461,7 +1472,7 @@ Translate each module and its return value too.
 ### Compare the two configurations
 
 A Rhai script receives a prepared prompt before it chooses a command.
-With Lua, Ravel prepares the prompt after the script chooses skills.
+With Lua, Ravel builds the prepared prompt after the script chooses skills.
 A match between commands without skills cannot establish that the
 same instructions reach the agent.
 
@@ -1476,12 +1487,14 @@ same instructions reach the agent.
 2. Make separate test directories for the two versions, each with its own `home/.config/ravel/settings.json` and fake programs.
 3. Use `--config` with each entry and the private environment from [the review test](#run-the-examples-of-this-chapter).
 4. Compare each kind, an unknown kind, missing inputs and failed decisions. Check arguments, notices, results and exit statuses.
-5. Inspect the Lua file and preview each route with the fake programs. Compare the prompt and the skills too.
-6. Between sessions, move the old entry out of the default location. Install the Lua file, its modules and its settings.
-7. Check the default route from the directory where you work. A project script can now replace your personal choice.
+5. Inspect the Lua file with the fake programs.
+6. Preview each route with the fake programs. Compare the prepared prompt and the skills too.
+7. Between sessions, move the old entry out of the default location.
+8. Install the Lua file, its modules and its settings.
+9. Check the default route from the directory where you work. A project script can now replace your personal choice.
 
-To return to Rhai in 2.x, move the Lua entry aside and restore
-the old files together. An explicit script selects one language.
+To return to Rhai in 2.x, move the Lua entry out of the default
+location and restore the old files together. An explicit script selects one language.
 It still reads the settings of its `HOME`. A version 1 `skills`
 object does not work with a Lua script.
 
@@ -1495,7 +1508,7 @@ when it needs one.
 | What you want | What the agent receives | What happens to the skill's hooks |
 |---|---|---|
 | Apply the recovery rule | The instructions of the **applied skill** for the whole session | The harness can run them at the specified events |
-| Offer the database guide | A catalogue entry for the **available skill** with its identifier, description and file | They stay off, even if the agent reads the guide |
+| Offer the database guide | A catalogue entry for the **available skill** with its identifier, description and file | They do not run, even if the agent reads the guide |
 
 A **hook** lets a skill act when an event occurs. For example, a
 hook can give the agent a reminder each time it receives a prompt.
@@ -1507,7 +1520,7 @@ cannot give you the reminder.
 Use the example directory `skill-review`. Under
 `home/.config/ravel/skills/`, make `team` and `team/recovery`.
 The directory `team` gives your skills a **namespace**, the part
-of an identifier before the colon. The file `team/database.md`
+of a skill identifier before the colon. The file `team/database.md`
 gives the skill its **bare name**, `database`. Its full identifier
 is `team:database`.
 
@@ -1522,7 +1535,7 @@ home/.config/ravel/skills/team/
     └── reminder.txt
 ```
 
-A file skill needs only Markdown. Put its use in the first paragraph.
+A file skill needs only Markdown. Describe its use in the first paragraph.
 Ravel skips initial blank lines, headings that start with `#` and
 HTML comments. A list or a code block in place of that paragraph
 gives no description.
@@ -1551,8 +1564,8 @@ takes the place of the first paragraph in the catalogue. Give it
 If you supply an empty description, Ravel refuses the skill.
 
 The optional `name` must match the bare name. Ravel uses only
-`name`, `description` and `hooks`. Check the keys that
-`inspect-config` ignores for spelling errors.
+`name`, `description` and `hooks`. Check for spelling errors in
+the keys that `inspect-config` ignores.
 
 ### Select skills by identifier
 
@@ -1600,7 +1613,7 @@ outside the source. Ravel saves a copy of the whole source when it
 captures a skill. The copy lets the agent read the same resources
 after the checkout changes.
 
-Use 1 to 64 lowercase ASCII letters, digits and single hyphens for
+Use 1 to 64 lowercase ASCII letters, digits and single dashes for
 each name. Start with a letter and end with a letter or digit.
 
 The pattern `team:*` selects all skills in `team`. Ravel expands it
@@ -1611,9 +1624,9 @@ Do not repeat an identical reference in one list.
 | Situation | What the agent can use |
 |---|---|
 | Both `/work/team` and `/work/team/api` supply `.ravel/skills/database.md` | From `api/src`, `database` means `project-1:database`. You can still select `project-2:database` explicitly from the parent. Numbers count skill directories from the nearest one. Check them from the launch directory. |
-| Your script also selects `team:database` | The project wins the bare name. The full identifier still reaches your own guide. |
+| Your script also selects `team:database` | The bare name means the project skill. The full identifier still reaches your own guide. |
 | No project supplies the name and two namespaces in `bare_names` supply it among the selected skills | Ravel refuses with `skill_bare_name_conflict`. Remove one namespace from `bare_names` and use full identifiers. List order gives no priority. |
-| Two sources supply the same namespace | A selection that names it gives `skill_namespace_conflict`. Give the sources distinct IDs. |
+| Two sources supply the same namespace | A skill selection that names it gives `skill_namespace_conflict`. Give the sources distinct IDs. |
 | A root holds both `database.md` and `database/SKILL.md` | The identifier is invalid. Remove the duplicate. Even a pattern that selects an invalid skill gives `skill_invalid`. |
 
 If both lists are empty, the script selects no skills. Ravel still
@@ -1664,9 +1677,9 @@ explain which choices the trials covered.
 ### Compare the two calls
 
 Use the same program for the [menu decision](#test-a-menu-with-a-fake-adviser)
-and the review. For the decision, Ravel sends the question, menu,
-answer format and caller task on standard input. The decision has no
-session skills. For the review, Ravel starts Mini, the interactive
+and the review. For the decision, Ravel writes the question, menu,
+answer format and caller task to standard input. The decision has no
+session skills. For the review, Ravel launches Mini, the interactive
 interface of OpenCode. Each call has its own server.
 
 | Call | Arguments for the ChatGPT example | How the call ends |
@@ -1907,12 +1920,14 @@ The fake also reads the **delivery record**, the file that
 `RAVEL_SKILL_DELIVERY` names.
 The record holds the recovery instructions and the description of
 the database guide. The fake never loads the plugin or runs a hook.
+Thus, this test shows that the record carries the hook. It does not
+show that the hook takes effect.
 
 | Kind | Why the outcome differs |
 |---|---|
 | `title` | The route replaces all three lists with empty lists. Mini gets the original prompt, no private agent and no delivery record. |
 | `typo` | Ravel cannot find `team:databse`. Change it to `team:database`. Even an optional guide must exist if you select it. |
-| `raw` | The command route inherits the recovery hook. Ravel refuses before the program starts. Use the `reviewer` route in place of the command to keep the hook. |
+| `raw` | The command route inherits the recovery hook. Ravel refuses before it launches the program. Use the `reviewer` route in place of the command to keep the hook. |
 
 ### Check the delivery before launch
 
@@ -1931,14 +1946,18 @@ env -i HOME="$PWD/home" TMPDIR="${TMPDIR:-/tmp}" PATH="$PWD/bin:$PATH" ravel pre
 1. Under `Harness entries`, check the path to the fake. Under `Kinds`, compare `data` and `other`.
 2. Compare the descriptions under `Skills`. The first paragraph supplies one. The metadata supplies the other.
 3. In the preview, find `chosen name data`. Check the model, effort and final prompt argument.
-4. Under `Delivery`, find `team:recovery` beside `prompt`. Check the bare name `database` and the path of its guide in the record.
+4. Under `Delivery`, find `team:recovery` beside `prompt`. This entry shows only that the adapter carries the hook. Check the bare name `database` and the path of its guide in the record.
 5. Read `Limitations`. Check the caller task under `Prompt`. Keep the report private.
 
 For `server_plugin_required`, the server must load the plugin for
-each agent. Even `full skill support: yes` depends on that condition.
+each agent. Even the report line `full skill support: yes` depends
+on that condition. Full skill support means that the adapter
+carries every hook of every applied skill and that the harness runs
+hooks. The line still does not show that a hook takes effect.
+
 If the plugin fails, stop work that needs it. Check the plugin
 policy and the connection. Start a new session through Ravel.
-A separate OpenCode launch lacks the plugin.
+An OpenCode that you start outside Ravel lacks the plugin.
 
 Preview creates the record but does not create the private plugin
 directory. For `session_setup_failed` at launch, check the temporary
@@ -1954,7 +1973,7 @@ part of `model` chooses the connection. A change of service keeps
 the adapter and the skill rules.
 
 The author checked the help of OpenCode 2.5.1, Claude Code 2.1.322
-and Codex CLI 0.172.0 on 19 December 2026. The account instructions
+and Codex CLI 0.172.0 on 2026-12-19. The account instructions
 below are for real use, outside the fake tests. See the
 [OpenCode documentation](https://opencode.ai/docs/) for installation
 and the [provider guide](https://opencode.ai/docs/providers/) for
@@ -1977,7 +1996,8 @@ your right to use the model or the price of a call.
 | [OpenRouter](https://openrouter.ai/docs/faq) | Connect `openrouter` with its own key. Use the full `openrouter/PROVIDER/MODEL` ID. Check charges on that account even with a subscription to the model vendor. | Neither planned paid model family has a live result. |
 
 With Claude Agent, local Claude Code calls the service. OpenCode
-still controls permissions, delegates and skills. Do not assume that
+still controls permissions, skills and delegates, the agents that
+OpenCode starts for part of the work. Do not assume that
 the hooks of a direct Claude Code session run there.
 
 ### Check costs and permissions
@@ -1993,11 +2013,11 @@ is an agent that the harness starts for part of the work.
 | `credential_override` | Check the variable names in the report. A key or cloud setting can change the account. Remove unintended overrides from the launch environment. |
 | `decision_tools` | Limit the tools of the adviser. The caller's text can direct those tools even in a preview. |
 
-Keep keys out of the script and the prompt. Use the harness's own
+Keep keys out of the script and the caller's prompt. Use the harness's own
 sign-in. Check its permissions in the actual project.
 
 OpenCode project plugins can run before the session plugin. If Ravel cannot
-rule them out, move trusted plugins to your own OpenCode configuration.
+exclude that possibility, move trusted plugins to your own OpenCode configuration.
 Use plain JSON for the project. Leave `OPENCODE_CONFIG_CONTENT`
 and the skill route's `--agent` option to Ravel.
 
@@ -2071,7 +2091,11 @@ to change a question or correct a reply. Choose the event that lets the check ac
 A **turn** starts when the model takes a new human prompt with
 no turn open. One turn can include several messages and tool calls.
 To save space, a harness can replace earlier messages with a
-summary. This is **compaction**.
+summary. This replacement is **compaction**.
+
+A check can stop a question dialog or the end of a turn and give
+the model a message. That outcome is a
+[block](06-reference.md#question-and-reply-blocks).
 
 | Event | When it acts | What the handler can do |
 |---|---|---|
@@ -2115,8 +2139,8 @@ blocks nothing.
 A new question can trigger a new check. A reply block leaves the
 first text visible. The model can add a correction in the same
 turn. If `afterBlock` is true, handlers still run but Ravel ignores each new block
-in that turn. This also applies if Ravel cannot tell whether a
-block already took effect.
+in that turn. Ravel also ignores each new block if it cannot tell
+whether a block already took effect.
 
 ### Check the effect on the agent
 
@@ -2136,23 +2160,23 @@ Keep the same record after compaction. Do not give delegates
 the caller's instructions to end the session. A delegate can
 inherit `RAVEL_EXIT_FILE`. Only the parent should send the result.
 
-The OpenCode trials on the three tested subscriptions exercised
+The OpenCode trials with ChatGPT, Claude Agent and Kimi Code exercised
 all seven events, both blocks, delegates and recovery after a
 summary. The Kimi and Claude Agent trials added a wait for the
 first delegate. Ordinary launches do not add that wait. Only
 offline tests cover resume and clear of the same history in Mini
 2.5.1.
 
-Direct Claude Code exercised all seven events and both blocks.
+The trials of direct Claude Code exercised all seven events and both blocks.
 Delegates read the record and resources. The result of a write
 reached the model after an automatic summary. Only offline checks
 cover two cases. In one, the harness cancels a delegate and
 does not notify the parent. In the other, new work starts before the
 first reply check returns.
 
-In direct Codex, the parent received fresh instructions after
+In the trials of direct Codex, the parent received fresh instructions after
 compaction. The trials saw completed delegate answers and a reason
-for a rejected question. The [open checks](https://github.com/Linkuistics/Ravel/issues/38)
+for a rejected question. The [open checks in Ravel issue 38](https://github.com/Linkuistics/Ravel/issues/38)
 matter if your work depends on these effects.
 
 For example, to check the `fix` route, run
@@ -2209,8 +2233,8 @@ The prompt goes to `stdin`, not into `args`, as in the recorded real call.
 Thus, the arguments stay the same for each prompt.
 The script checks the run status and exit code before it parses standard output.
 It then checks `structured_output` against the same schema.
-The fixed answer permits only `yes` or `no`.
-It never supplies a program name or arbitrary command argument.
+The schema permits only `yes` or `no`.
+Thus, the answer never supplies a program name or arbitrary command argument.
 
 The next example is `claude-question`, in `~/ravel-chapter-4/claude-question`
 with a `bin` subdirectory. It has four files:
@@ -2356,7 +2380,7 @@ Follow the first command block from the script to the result:
 | 2 | The fake `claude` | Writes its arguments to `call.args` and its standard input to `call.prompt`. Then it prints `{"structured_output":{"prime":"yes"}}`. |
 | 3 | The Ravel CLI | Gives the script a map with `status: "exited"`, `exitCode: 0` and that line in `stdout` |
 | 4 | The configuration script | Parses `stdout`, checks `structured_output` against the schema and selects `fake-agent` with the argument `prime` |
-| 5 | `fake-agent` | Sends `prime` with `end-session`, and `prime` becomes the result of `ravel start-session` |
+| 5 | `fake-agent` | Sends `prime` with `end-session`. After cleanup, `prime` becomes the result of `ravel start-session`. |
 
 The first command block then prints `call.args`, `call.prompt` and the result. Thus, the
 output shows each argument that a real Claude Code would receive. In the
@@ -2364,16 +2388,18 @@ second command, the fake answers `perhaps`. The schema permits only `yes` or
 `no`, so the script refuses.
 
 `type_of` reports the Rhai type name.
-The map check and `contains` test protect the read of `structured_output`.
+The map check and the `contains` test run before the read of `structured_output`.
+If either check fails, the script refuses.
 The schema rejects `perhaps`, and the script returns its own refusal.
+
 A different script could choose a fixed fallback after an unusable answer.
 It still cannot catch an exhausted
 [evaluation budget](02-actors-and-words.md#evaluation-and-supervision).
 An evaluation budget is a limit that you set in the settings for one
 evaluation, such as the number of harness runs in `budgets.harnessRuns`.
 
-The shipped `llm.rhai` asks Claude Code to classify the caller's prompt. It
-sends `request.originalPrompt` to the classifier.
+The shipped Rhai example `llm.rhai` asks Claude Code to classify the caller's prompt. It
+gives `request.originalPrompt` to the classifier.
 It limits the answer to keys from the route table of `static.rhai`.
 After an unusable answer, it uses the caller's kind instead.
 It imports `static.rhai`, so both files must be present.
@@ -2575,7 +2601,7 @@ one link to your real home: the sign-in store of the harness.
 |---|---|
 | Claude Code on macOS | `Library/Keychains` |
 | Claude Code on Linux | `.claude/.credentials.json` |
-| Codex | `.codex/auth.json`. The task sets `CODEX_HOME` to the temporary `.codex` |
+| Codex | `.codex/auth.json`. The task sets `CODEX_HOME` to the temporary `.codex`. |
 
 The tasks do not need edits to your own settings.
 
@@ -2584,12 +2610,12 @@ A Claude Code task stops before it runs Claude Code if your environment holds
 `CLAUDE_CODE_PLUGIN_*` location variables. A Codex task stops if `CODEX_HOME`
 is empty or names a path in your real home. Run the task again without that variable.
 
-The harness owns its authentication.
+The harness manages its own sign-in.
 See the [Claude Code setup documentation](https://code.claude.com/docs/en/setup)
 and [Codex authentication documentation](https://developers.openai.com/codex/auth/)
 for account setup. This chapter assumes an installed, signed-in harness for real calls.
 Ravel reports no token usage. Its notice lists run metadata, not the prompt or answer.
-A script that copies an answer into diagnostics or delivered context exposes it there.
+A script that copies an answer into diagnostics or delivered selection context exposes it there.
 
 ## Select Claude Code or Codex for the caller's work
 
@@ -2597,13 +2623,13 @@ This Rhai transition example tests the final launch.
 The harness runs above answer a question for the configuration script.
 Usually, you also want a harness to do the caller's work, such as the review
 of chapter 1. Then the harness is the managed process: the program that Ravel
-starts and supervises for the session. An interactive harness waits for more
+launches and supervises for the session. An interactive harness waits for more
 input when its LLM completes the task. Thus, the caller's prompt tells the LLM
 to run `ravel end-session RESULT`, and that command ends the session.
 
 A final interactive harness is the managed process, not a harness run.
 Select its `program` and `args` directly.
-This selection needs no `harnesses` entry or harness-run budget.
+This Rhai selection needs no `harnesses` entry or harness-run budget.
 
 The caller's prompt gives the complete task. In the review of chapter 1, the
 prompt named the two files to review. It gave two permitted results,
@@ -2628,22 +2654,22 @@ environment.
 [Chapter 1, “How `end-session` finds its session”](01-what-ravel-is-for.md#how-end-session-finds-its-session),
 shows the paths of a real nested run.
 
-Follow the review with a real Claude Code, from the selection to the result:
+Follow the review with a real Claude Code, from the script's choice to the result:
 
 | Order | Who acts | What happens in the review |
 |---|---|---|
 | 1 | The configuration script | Selects `claude` with the caller's prompt as its last argument |
-| 2 | The Ravel CLI | Writes the routing notice, puts the path of the result file in `RAVEL_EXIT_FILE` and starts `claude` |
+| 2 | The Ravel CLI | Writes the routing notice, puts the path of the result file in `RAVEL_EXIT_FILE` and launches `claude` |
 | 3 | The LLM in Claude Code | Reviews the two files, finds a problem and writes `review-notes.md`. Then it asks Claude Code to run `ravel end-session changes-needed`. |
 | 4 | `ravel end-session` | Finds the path in `RAVEL_EXIT_FILE`, writes `changes-needed` there and asks Ravel to end the session |
 | 5 | The Ravel CLI | Stops Claude Code and the rest of its process group, then completes cleanup |
-| 6 | The Ravel CLI | Writes `changes-needed` on standard output. It is the result of `ravel start-session`. |
+| 6 | The Ravel CLI | Writes `changes-needed` unchanged on standard output. It is the result of `ravel start-session`. |
 | 7 | The orchestrator | Reads `review-notes.md`, then requests a session of the kind `fix` |
 
 | Intended use | Action of the configuration script | How it completes |
 |---|---|---|
-| Ask a question before selection | Call `ravel::run_harness` with noninteractive arguments. | Read its output, status or run result. |
-| Run an interactive LLM session | Return a selected map for the harness. | A program in the session calls `end-session`. |
+| Ask a question before the script selects a program | Call `ravel::run_harness` with noninteractive arguments. | Read its output, status or run result. |
+| Run an interactive LLM session | Return a selected map for the harness. | A program in the session runs `end-session`. |
 
 The noninteractive recipes above are for the first row.
 The author checked the interactive flags against the help of
@@ -2660,7 +2686,7 @@ The next example is `interactive-routes`, in
 `~/ravel-chapter-4/interactive-routes` with a `bin` subdirectory. It has four
 files: `settings.json`, `config.rhai`, a fake Claude Code at `bin/claude` and a fake Codex at
 `bin/codex`. The script names each fake by its relative path.
-If a fake is absent, Ravel cannot select a real harness from `PATH`. Each fake sends all its arguments as the result, one per line, each in
+If a fake is absent, Ravel does not look for a real harness on `PATH`. Each fake sends all its arguments as the result, one per line, each in
 `<` and `>`.
 
 The first command block is a `for` loop over two kinds, `claude-demo` and
@@ -2790,7 +2816,7 @@ Real interactive harnesses need a foreground terminal.
 Ravel can lend that terminal to the managed process and recover it afterwards.
 
 The harness needs permission to run `ravel` and write its inherited result path.
-Keep `ravel` on its `PATH`, or name the installed absolute path in the prompt.
+Keep `ravel` on its `PATH`, or name the installed absolute path in the caller's prompt.
 The harness's sandbox and approvals must permit these actions, and the
 operating system's file permissions must allow the result write.
 A natural exit without `end-session`, even exit status 0, returns no result to the caller.
@@ -2852,7 +2878,7 @@ In `llm.lua`, a failed choice can take the `feature` route.
 With the default budget of zero, even a successful launch can
 therefore have no model decision run. Check the JSON notice.
 The Rhai files `static.rhai`, `sample.rhai` and `llm.rhai` serve
-the earlier interface. The two latter files need `static.rhai`.
+the earlier interface, which Ravel 2.x keeps for the transition. The two latter files need `static.rhai`.
 Their choices can differ from the Lua examples.
 
 Copy modules with their entry. Preserve the paths for `require`.
@@ -2872,8 +2898,8 @@ home and fake programs until you can explain each outcome.
 | The skill selection | Check each applied rule, each available guide and each bare name. Test missing skills too. |
 | A harness route | Check the executable, service and effort. Then check the risks to each hook, delegate and later turn. |
 | A model decision | The adviser gets the intended data. A failed choice takes only the fallback you chose or refuses. |
-| The final session | The caller supplies instructions to end the session. It reads the result only after a successful exit. |
+| The final session | The caller supplies instructions to end the session. The caller reads the result only after a successful exit. |
 
 For a real harness, check the account, tool permissions and any
-limitations before you spend usage. [Chapter 5](05-running-sessions.md)
+limitations before you spend usage. [Chapter 5, “Run sessions”](05-running-sessions.md),
 shows how to run a session and interpret the outcome.

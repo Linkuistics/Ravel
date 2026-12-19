@@ -32,9 +32,9 @@ Claude Code. The fake agent wrote `review-notes.md` and sent
 status 0. The orchestrator gives the two
 values their meaning. Ravel does not.
 
-First, the words that this chapter uses on every page. The owner's
-configuration has two parts, the configuration script and the settings. The
-last column connects each word to the review:
+The table below gives the words that this chapter uses on every page. The
+owner's configuration has two parts, the configuration script and the
+settings. The last column connects each word to the review:
 
 | Word | What it names | In the review |
 |---|---|---|
@@ -43,8 +43,8 @@ last column connects each word to the review:
 | [Kind](02-actors-and-words.md#caller-and-owner) | A short token that names the sort of work | `review` |
 | [Owner](02-actors-and-words.md#caller-and-owner) | The person who controls the configuration of Ravel for the account. The owner can be you. | The person who chose a harness for `review` |
 | [Configuration script](02-actors-and-words.md#caller-and-owner) | A file of Lua or Rhai code that the owner writes. Ravel gives the request to the script. The script selects a program and its arguments, or it refuses the request. | The script that selected the harness for `review` |
-| Settings | The values in the JSON file `settings.json`, such as limits and the harnesses that the script can run | The default values |
-| [configuration worker](02-actors-and-words.md#evaluation-and-supervision) | The second copy of the `ravel` executable that evaluates the configuration script. Each session has a new worker, and it ends before Ravel launches the selected program. | The process that ran the script for `review` |
+| [Settings](#settingsjson) | The values in the JSON file `settings.json`, such as limits and the harnesses that the script can run | The default values |
+| [Configuration worker](02-actors-and-words.md#evaluation-and-supervision) | The second copy of the `ravel` executable that evaluates the configuration script. Each session has a new worker, and it ends before Ravel launches the selected program. | The process that ran the script for `review` |
 | [Managed process](02-actors-and-words.md#the-managed-process-and-its-result) | The program that the configuration script selected. It is usually a [harness](02-actors-and-words.md#the-managed-process-and-its-result), such as Claude Code or Codex, the program in which an LLM works on the prompt. | Claude Code, or a fake agent in the book's run |
 | [Result](02-actors-and-words.md#the-managed-process-and-its-result) | The text that a program in the session sends with `ravel end-session`. Ravel does not interpret it. Thus, the book calls it an opaque result. | `changes-needed` |
 | [Ravel CLI](02-actors-and-words.md#evaluation-and-supervision) | The `ravel` command-line program. It evaluates the configuration script in the configuration worker, launches the selected program and returns the result. | The program that ran the review and returned `changes-needed` |
@@ -75,7 +75,8 @@ launch the program that the script selected.
 Ravel includes Lua 5.5 and Rhai. Write new scripts in
 [Lua](#configlua). For example, a Lua function can call
 `ravel.env("HOME")`. The Rhai equivalent is `ravel::env("HOME")`.
-Both [host calls](#host-capabilities) ask the parent for a value.
+Each call uses a [host capability](#host-capabilities), an operation that
+the parent performs for the script. Thus, each call asks the parent for a value.
 
 Ravel still runs Rhai scripts during 2.x. A later major version
 will remove Rhai. See [how to move from Rhai to Lua](04-write-a-configuration-script.md#move-from-rhai-to-lua)
@@ -171,7 +172,7 @@ session from your command to your result:
 | Order | Who acts | What happens |
 |---|---|---|
 | 1 | The caller | Runs `ravel start-session` with a kind, a prompt and optional caller data |
-| 2 | The Ravel CLI | Reads the settings and checks the entry. For Rhai it prepares skills now. Then it starts the worker. <!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step --> |
+| 2 | The Ravel CLI | Reads the settings and checks the [entry](#--config-path), the configuration script file that it loads first. For Rhai it prepares skills now. Then it starts the worker. <!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step --> |
 | 3 | The configuration script | Supplies a route or refuses the request. |
 | 4 | The Ravel CLI | Reaps the worker. For Lua it now prepares skills. It writes the text routing notice on standard error and launches the program. With `--json` the notice follows the supervision attempt. |
 | 5 | The managed process | Does the work, then runs `ravel end-session RESULT` |
@@ -271,9 +272,11 @@ The prompt can be empty. It contains no NUL, is valid UTF-8 and has a maximum
 of 1,048,576 bytes (1 MiB). Ravel puts its bytes unchanged in
 `request.originalPrompt`, with trailing newlines.
 
-A Lua harness route passes the [prepared prompt](#skill-delivery-at-launch).
-A Lua command route inserts it at `ravel.prompt` in the arguments.
-See [Lua routes](#lua-routes) for the other markers.
+A Lua harness route passes the [prepared prompt](#skill-delivery-at-launch),
+the text that the harness receives. It holds the original prompt intact.
+A Lua command route inserts the prepared prompt at `ravel.prompt` in the
+arguments. See [Lua routes](#lua-routes) for the other markers.
+
 In Rhai, `request.prompt` holds the prepared prompt. With no skills
 it holds the original bytes. The script chooses how to pass them.
 
@@ -315,7 +318,8 @@ script for one project. `--config` selects that script file, which the book
 calls the **entry**. A relative path starts in the caller's working directory.
 
 For example, `--config review.lua` selects `review.lua` even when both
-personal scripts exist. Ravel skips the project script search. It still
+personal scripts, `config.lua` and `config.rhai` in `$HOME/.config/ravel/`,
+exist. Ravel skips the project script search. It still
 checks project directories for Lua skills. Without the option, the
 [entry rules](#configlua) start with the files in `$HOME/.config/ravel/`.
 
@@ -379,7 +383,9 @@ Ravel validates it and records its canonical name, byte count and SHA-256.
 The [selection-context entry](#context-and-deliveredcontext) shows a real
 document as a Rhai script receives it.
 
-Without `load_context`, the delivered document is this data with the measured
+A configuration script can define `load_context`, a function that assembles
+the selection context. This function is the loader. Without
+`load_context`, the delivered document is this data with the measured
 sources attached. With a loader, the data is input to the loader, and the
 loader assembles the document for the route. With neither document
 nor loader, the second argument is `nil` in Lua or `()` in Rhai.
@@ -429,7 +435,7 @@ Invalid syntax or range gives status 2. Ravel validates the settings first.
 Thus, an invalid setting fails even with a valid flag.
 
 The budget limits the caller document and the encoded selection context that
-selection receives, with the measured source records. It is also the maximum
+the selection step receives, with the measured source records. It is also the maximum
 for a host source read. Ravel refuses data above a bound, and it does not
 truncate that data. `context_too_large` uses status 3. See [selection context](04-write-a-configuration-script.md#supply-selection-context)
 and [bounds](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings).
@@ -455,7 +461,7 @@ for the base names.
 |---|---|
 | Settings | The flags add to the `configEnv` array of the settings. |
 | Duplicate names | Ravel merges them into one grant, in the order of their first occurrence. |
-| Value | A grant lets the script read the variable through the helper. |
+| Value | A grant lets the script read the variable through `ravel.env` or `ravel::env`. |
 | Recipient | The grant changes no managed process or evaluation harness environment. |
 
 A name is nonempty UTF-8 and contains no `=`. It cannot match a
@@ -501,7 +507,7 @@ document also records what happened during the session.
 
 > **Fragment.** The `selection` field of the Lua review in
 > [chapter 5](05-running-sessions.md#read-notices-separately-from-results).
-> This omits the other fields of the notice.
+> This block omits the other fields of the notice.
 
 ```json
 {"selection":{"args":["<prompt>"],"effort":"low","form":"command","model":"fake","provider":"local","reason":"Reviews go to the fake agent."}}
@@ -542,7 +548,7 @@ the parent changes it. The table shows the path when each parent leaves it uncha
 | `ravel end-session changes-needed` | That shell | The same path, inherited from the shell. The command writes the result there. |
 
 Each child inherits its parent's path unless its parent changes it.
-Ravel sets a new path for the inner harness.
+In a nested session, Ravel sets a new path for the inner harness.
 
 ![A caller starts outer start-session without a result path, and its configuration worker has no path. Ravel gives the outer harness an outer path, which its shell and end-session inherit. The shell starts inner start-session with the outer path. The inner harness receives a new inner path, which its end-session inherits. Each end-session writes to its own path. An evaluation harness run gets a separate path and returns its result to the configuration script.](figures/inherited-result-path.svg)
 
@@ -616,7 +622,7 @@ Use `ravel inspect-config --kind review` before you spend any account
 usage. It loads the Lua configuration script, measures its file reads
 and checks the programs and skills in place. It calls no route function
 or context loader. It runs no harness and writes no skill cache or result
-channel. A function can still choose a different route later.
+channel. A route function can still choose a different route when a session runs.
 
 Even on success, script output and worker reports can reach
 standard error. This also applies with `--json`.
@@ -634,7 +640,7 @@ Read the text sections in order, or use these fields of the JSON report.
 | Configuration · `configuration` | The `entry` path, `language`, owner `version`, `modules` and load `reads`. Compare the [file measurements](#json-routing-notice) with the files you expect. |
 | Harness entries · `harnesses` | Each [entry](#discovery-and-available-budgets) gives its name, program, adapter, capabilities and the result of the executable search. Availability proves no sign-in. |
 | Budgets · `budgets` | `deadline.ms` and `harnessRuns.runs`, each with `from` in its parent object. |
-| Kinds · `kinds` | The full list has each `kind` in name order, then `null` for `otherwise` if present. With `--kind` a match through `otherwise` keeps the requested name and gives `"from":"otherwise"`. Check `from` for the rule and `form` for the kind of choice. See below. |
+| Kinds · `kinds` | The full list has each `kind` in name order, then `null` for `otherwise` if present. With `--kind` a match through `otherwise` keeps the requested name and gives `"from":"otherwise"`. Check `from` for the rule and `form` for how the rule chooses. See below. |
 | Namespaces · `namespaces` | For each source check `name`, `place`, `path`, `origin`, `roots`, `conflict` and any `location` or `refusal`. |
 | Skills · `skills` | Check `identifier`, `bareName`, `namespace`, `place`, `file`, `form`, `description`, `descriptionFrom` and `ignoredKeys`. Each hook in `hooks` gives its `event` and `inject` or `run`. A program also has `timeoutMs` and `blocks`. |
 | Invalid entries · `invalid` | Check `kind`, `path`, `code` and `reasons`. A namespace adds `name` and `place`. A skill adds `identifier`. An unrelated invalid skill need not prevent your launch. |
@@ -659,7 +665,7 @@ Check `warnings` for tool access. With `decision_no_budget` or
 and any `refusal` before you spend usage.
 
 > **Fragment.** In [the review check](05-running-sessions.md#check-a-route-before-launch),
-> `otherwise` shows `refuses as config_refused`. This omits the
+> `otherwise` shows `refuses as config_refused`. This fragment omits the
 > successful `review` route and the other sections.
 
 Status 0 means the report exists, even with refusals. A cache error
@@ -674,10 +680,10 @@ to check the request before launch. Use the same working directory,
 environment and [options as for `start-session`](#start-session).
 The command requires a kind and exactly one prompt source.
 
-Inspect first. Preview evaluates Lua, runs any evaluation harnesses and
-saves the selected sources and delivery record. Those runs can use tools
+Inspect first. Preview evaluates Lua, performs any evaluation harness runs
+and saves the selected sources and delivery record. Those runs can use tools
 and incur charges. Preview creates no final result channel or private
-session plugin. It starts no final program and writes no routing notice.
+session plugin. It launches no final program and writes no routing notice.
 The script's own output goes to standard error.
 
 The report goes to standard output. With `--json` it is one object with
@@ -700,7 +706,7 @@ block identifier and evaluates the script again. Use the
 agent must read. Check access separately.
 
 > **Fragment.** The review preview shows `argument 6: "<prompt>"`.
-> This omits the prompt. The [complete example](05-running-sessions.md#check-a-route-before-launch)
+> This fragment omits the prompt. The [complete example](05-running-sessions.md#check-a-route-before-launch)
 > checks the actual argument.
 
 Status 0 means evaluation and preparation succeeded. It cannot confirm
@@ -711,9 +717,10 @@ With `--json` a failure goes to standard error as a failure document.
 
 ### `skills hook`
 
-A harness calls `ravel skills hook --delivery PATH --adapter ADAPTER --event EVENT`.
-The owner declares [handlers](#hook-handlers) in the skill.
-All three options are required.
+A harness calls `ravel skills hook --delivery PATH --adapter ADAPTER --event EVENT`
+when one of the [hook events](#hook-events) occurs. Ravel then runs the
+[handlers](#hook-handlers) of the applied skills for that event. The owner
+declares the handlers in the skill. All three options are required.
 
 | Option | Value |
 |---|---|
@@ -723,9 +730,9 @@ All three options are required.
 
 Ravel reads up to 8 MiB of native data on standard input. It converts
 that data to the handler's JSON input. It writes the harness's form
-of the joined context or block on standard output, or writes nothing.
+of the joined added context or block on standard output, or writes nothing.
 For `delegate-start` the instructions for the delegate precede any
-extra context. For `delegate-reply` no output goes back.
+added context. For `delegate-reply` no output goes back.
 
 Ravel discards the handler's standard error. If Ravel cannot keep
 or recover the private turn state, it can warn on standard error.
@@ -736,6 +743,9 @@ exit alone says nothing about the effect. See
 [how to check a block](04-write-a-configuration-script.md#check-the-effect-on-the-agent).
 
 ### `skills resolve`
+
+`ravel skills resolve` prepares the skill sources of a Rhai configuration.
+Which check fits your configuration? Find it in this table:
 
 | Your configuration | How to check the skills |
 |---|---|
@@ -827,7 +837,7 @@ Each run captures current bytes. A run reuses a stored snapshot only when the
 new copy has the same content digest. An edit of a local source therefore
 gives a new snapshot, and an earlier snapshot keeps its bytes.
 
-Keep a local source quiet while Ravel copies it. Ravel examines each entry
+Do not change a local source while Ravel copies it. Ravel examines each entry
 two times: when it lists the entry, and after it copies the entry and its
 directory. When the entry, its type, its identity, its size or a change time
 is different, the run refuses as `skill_source_changed`. Then try again.
@@ -853,13 +863,13 @@ Ravel examines each directory on the path to the cache:
 | The cache root and its directories | Other accounts have no access. |
 
 Ravel keeps the cache directories open while it writes. Before it adds an object, it
-makes sure that the path still reaches the same directory.
+checks that the path still reaches the same directory.
 
+<!-- tc: depart synonym-rotation because fixed describes an unchanging route or bound, while repair restores a damaged resource -->
 Two runs can add the same object at the same time. A reader sees no object or
 a complete object. A run that finds an object with the same name reads all of
 it again.
 When the object holds other content, the run refuses as `skill_cache_corrupt`.
-<!-- tc: depart synonym-rotation because fixed describes an unchanging route or bound, while repair restores a damaged resource -->
 Ravel does not repair the object, because other readers can use it.
 
 These skill refusals have stage `skills` and status 3:
@@ -868,12 +878,12 @@ These skill refusals have stage `skills` and status 3:
 |---|---|---|
 | `skill_source_missing` | A source directory or a configured search directory does not exist. Or a mandatory file names a source that the default skill directory does not hold. | Restore or install the source, or change the settings deliberately. |
 | `skill_directory_invalid` | The installation record is invalid, or an entry of the default skill directory is not a source. | Remove or repair the entry, or reinstall the package that installed it. |
-| `skill_source_changed` | A local source changed while Ravel copied it. | Keep the source quiet, then try again. |
+| `skill_source_changed` | A local source changed while Ravel copied it. | Stop all changes to the source, then try again. |
 | `skill_mandatory_invalid` | A mandatory file is missing, unreadable, not a regular file or not UTF-8. Two references can also lead to the same saved file. | Restore the file as UTF-8 text, or change the reference. |
-| `skill_resource_invalid` | An entry that a snapshot cannot keep exactly. Examples are an absolute link, a link to a missing target, a link in a cycle and a link out of the source. A special file, an unreadable file and a name that is not exact UTF-8 or holds a control character also refuse. So do two names that the filesystem of the cache cannot keep apart, and a name whose spelling it changes. | Repair, rename or remove the named entry. |
+| `skill_resource_invalid` | An entry that a snapshot cannot keep exactly. Examples are an absolute link, a link to a missing target, a link in a cycle and a link out of the source. A special file, an unreadable file and a name that is not exact UTF-8 or holds a control character also give this refusal. So do two names that the filesystem of the cache cannot keep apart, and a name whose spelling it changes. | Repair, rename or remove the named entry. |
 | `skill_access_unavailable` | A source overlaps `$HOME/.config/ravel`, the settings file or the skill cache, also through a symbolic link. A launch also refuses a source that overlaps the directory of its configuration entry. | Move the source. |
 | `skill_limit_exceeded` | A count or a size passes a [bound of a resolution](#bounds-deadline-and-cancellation). At launch, the prepared prompt is more than 1,048,576 bytes. | Configure fewer or smaller sources, files or directories, or give a smaller task that refers to other files. |
-| `skill_cache_unavailable` | Ravel cannot use the cache. Examples are a permission and full storage. A directory on the path that another account can write, and a link on the path that changed during the run, also refuse. | Make the cache a private writable directory of your account, or free storage. |
+| `skill_cache_unavailable` | Ravel cannot use the cache. Examples are a permission and full storage. A directory on the path that another account can write, and a link on the path that changed during the run, also give this refusal. | Make the cache a private writable directory of your account, or free storage. |
 | `skill_cache_corrupt` | A stored object does not hold the content that its name identifies. | Stop its readers, then move it out of the cache or remove it, and resolve again. |
 
 A failed resolution leaves no partial descriptor. Complete snapshots and
@@ -888,13 +898,13 @@ directory. Remove it only when no Ravel run is active.
 
 #### Default skill directory
 
-See [how to choose a source](04-write-a-configuration-script.md#select-skills-by-identifier).
-
 Do you install skill sources with a package manager? Then Ravel can read
 them with no settings. A package, such as a Homebrew formula, exposes its
-source in the default skill directory. Lua includes that directory
-unless `skills.defaults` is `false`. Rhai uses it only when the
-settings omit `skills.sources`. In Rhai, `"sources": []` turns it off.
+source in the default skill directory.
+
+Lua includes that directory unless `skills.defaults` is `false`. Rhai uses it only when the
+settings omit `skills.sources`. In Rhai, `"sources": []` disables it.
+See [how to choose a source](04-write-a-configuration-script.md#select-skills-by-identifier).
 
 Ravel finds the directory through its installation record, the file
 `share/ravel/installation.json` below `PREFIX`. `PREFIX` is the parent of the
@@ -932,13 +942,13 @@ of each entry:
 | A name that starts with `.`, such as `.DS_Store` | Ravel ignores it. |
 | A directory that has a valid source ID as its name and holds `skills`, `craft` or both | A source. The entry name is its ID. |
 | A symbolic link whose chain ends at such a directory | A source, as above. |
-| A directory that holds neither `skills` nor `craft` | Refuses. |
-| A name that is not a valid source ID | Refuses. |
-| A regular file, or another object that is not a directory | Refuses. |
-| A link to a missing target, or a link in a cycle | Refuses. |
+| A directory that holds neither `skills` nor `craft` | Ravel refuses it. |
+| A name that is not a valid source ID | Ravel refuses it. |
+| A regular file, or another object that is not a directory | Ravel refuses it. |
+| A link to a missing target, or a link in a cycle | Ravel refuses it. |
 
 A bad entry gives `skill_directory_invalid`, status 3.
-In Lua it stops a session only if the selection names that namespace.
+In Lua it stops a session only if the skill selection names that namespace.
 Inspection still lists the problem.
 Remove the entry, or reinstall the package that installed it.
 `brew cleanup --prune-prefix` removes a Homebrew link to a missing target.
@@ -976,13 +986,13 @@ gives `skill_resource_invalid`. In Rhai this stops the whole resolution.
 
 #### Bounds, deadline and cancellation
 
-See [the directory example](05-running-sessions.md#give-the-agent-the-owners-skill-directories).
-
 Each resolution has fixed count and byte bounds. A value equal to a bound
-passes. A larger value refuses as `skill_limit_exceeded`, status 3. The
-refusal gives the value, the bound and the subject. Its `bound` member holds
+passes. A larger value refuses as `skill_limit_exceeded`, status 3.
+
+The refusal gives the value, the bound and the subject. Its `bound` member holds
 the name and the value of the bound. Ravel never truncates a file, omits a
 directory or a mandatory file, or disables delivery to meet a bound.
+See [the directory example](05-running-sessions.md#give-the-agent-the-owners-skill-directories).
 
 | Subject | Bound | `bound.name` |
 |---|---|---|
@@ -1039,17 +1049,20 @@ again, so the caller sees that signal.
 | TERM | 143 |
 | HUP | 129 |
 
-A signal that arrives before another refusal wins over that refusal. The
+A signal that arrives before another refusal takes precedence over that refusal. The
 report keeps the other refusal as the original failure. At launch
 the resolution deadline applies before evaluation for Rhai and
 after evaluation for Lua.
 
 ### Lua skill names and sources
 
+A skill identifier, such as `team:review`, has a namespace before the
+colon and a bare name after it. The namespace `team` names the source.
+The bare name `review` names one skill there.
+
 If `team:review` is missing, run `ravel inspect-config` in the launch
 directory. Look for `team` under Namespaces and `team:review` under
-Skills. The namespace names the source. The bare name `review` names
-one skill there. Use the [entry rules](#configlua) to check project trust.
+Skills. Use the [entry rules](#configlua) to check project trust.
 See [how to select skills](04-write-a-configuration-script.md#select-skills-by-identifier).
 
 | Source | Namespace and roots |
@@ -1062,14 +1075,14 @@ See [how to select skills](04-write-a-configuration-script.md#select-skills-by-i
 A source ID and a bare name each start with a lowercase ASCII letter.
 Use 1–64 characters, in groups of lowercase ASCII letters and digits
 with single hyphens between groups. Two sources for one namespace
-cause `skill_namespace_conflict` if the selection names it.
+cause `skill_namespace_conflict` if the skill selection names it.
 
 Ravel reads the immediate entries of a root. It ignores dot names.
 A regular `NAME.md` is a file skill. A directory `NAME` with a regular
-`SKILL.md` is a directory skill. Only the latter can have hooks or
+`SKILL.md` is a directory skill. Only a directory skill can have hooks or
 resources.
 
-Resolve resource paths from that directory. Even `../` can work
+A resource path is relative to the directory of its skill. Even `../` can work
 if the path stays in the source. A permitted link counts as its target.
 [Hook paths](#hook-handlers) have stricter rules.
 
@@ -1081,7 +1094,7 @@ inspection with a reason. Two entries for one identifier make it invalid.
 For `team:review`, save the guide as UTF-8 in `team/review/SKILL.md`.
 A hook can then name an adjacent file.
 
-> **Fragment of `SKILL.md`.** This omits the guide and `reminder.txt`.
+> **Fragment of `SKILL.md`.** This fragment omits the guide and `reminder.txt`.
 
 ```yaml
 ---
@@ -1114,8 +1127,13 @@ A missing or invalid description makes the skill invalid. See
 
 ### Lua skill selection
 
-For a review, apply a rule you need every time and offer guides for
-specific tasks. These fields work on both the configuration table
+A Lua configuration script gives each session a skill selection in three
+lists. An applied skill is one that the agent follows for the whole
+session. An available skill is one that the agent reads when the task
+needs it. For a review, apply a rule that you need every time, and offer
+guides for specific tasks.
+
+These fields work on both the configuration table
 and a [route](#lua-routes). The route replaces each list it supplies
 in full. An absent list uses the configuration default, otherwise
 an empty list. An explicit `{}` clears that default.
@@ -1123,7 +1141,7 @@ an empty list. An explicit `{}` clears that default.
 | List | Values and order |
 |---|---|
 | `applied` | Identifiers or `NAMESPACE:*`. Ravel expands each pattern in place in byte order of bare names. Overlap keeps the first place. The agent follows the whole skill and its hooks run. |
-| `available` | Same references. Ravel offers the skills once each in identifier byte order and omits any already applied. The agent reads them as needed. Their hooks stay off. |
+| `available` | Same references. Ravel offers the skills once each in identifier byte order and omits any already applied. The agent reads them as needed. Their hooks do not run. |
 | `bare_names` | Namespaces whose delivered skills answer bare names. Their order gives no priority. This field selects no skill by itself. |
 
 A repeated literal reference within a list gives `config_invalid`
@@ -1139,8 +1157,8 @@ An invalid nearer definition stops the launch.
 That project definition answers the bare name first. Explicit qualified
 choices keep their identity and applied hooks.
 
-For other names two
-answers give `skill_bare_name_conflict`. The agent reads the map.
+For other bare names, two
+answers give `skill_bare_name_conflict`. The agent reads the bare-name map.
 Ravel does not search the task for names. See
 [how to select by identifier](04-write-a-configuration-script.md#select-skills-by-identifier).
 
@@ -1164,7 +1182,7 @@ See [how to choose an event](04-write-a-configuration-script.md#choose-a-hook-fo
 
 The table gives the intended effects. Check [adapter limits](#adapter-limits)
 before you rely on one. A shell write can bypass the file tool.
-An offered skill has no active hook until the configuration applies it.
+An available skill has no active hook until the configuration script applies it.
 
 ### Hook handlers
 
@@ -1199,7 +1217,7 @@ timeout, nonzero exit or bad output adds nothing and blocks nothing.
 | `texts`, `afterBlock` | Visible texts and the prior block check for `reply` only. Both are `null` for all other events, even `delegate-reply`. |
 
 For a Claude Code reply, Ravel looks for the model in the last
-1 MiB of the transcript. Allow for a missing value.
+1 MiB of the transcript. Make your handler accept a missing value.
 
 Write nothing for no effect. Otherwise write one JSON object with
 exactly the key for the event on standard output. Keep output within
@@ -1211,18 +1229,18 @@ exactly the key for the event on standard output. Keep output within
 | `question`, `reply` | `{"block":"Explain the choice."}` requests a block. The message has 1–10,000 characters. |
 | `delegate-reply` | Ravel ignores output. |
 
-[`skills hook`](#skills-hook) translates the result for the harness.
+[`skills hook`](#skills-hook) translates the handler output for the harness.
 All handlers run in applied order. The native timeout adds five
 seconds to the sum of the `run` timeouts. For direct Claude Code
-and Codex, round the total up to whole seconds. When the joined
-context exceeds 10,000 characters, Claude Code gives the model
+and Codex, round the total to the next whole second. When the joined
+added context exceeds 10,000 characters, Claude Code gives the model
 a file path and a preview.
 
 Native delivery includes `delegate-start` even without a handler
 for that event. For a `reply` check, the direct adapters also
 use `prompt` and `delegate-reply` to track the turn.
 The hooks name the real path of `ravel`. If you remove that
-executable during the session, the hooks stop.
+executable during the session, the hooks cannot run.
 See [how to choose an event](04-write-a-configuration-script.md#choose-a-hook-for-an-event).
 
 ### Question and reply blocks
@@ -1248,13 +1266,18 @@ or kept the turn open. Check [the effect on the agent](04-write-a-configuration-
 
 ### Adapter limits
 
+A harness adapter is Ravel's code for one supported harness. It builds the
+launch of a harness route and delivers its skills and hooks through the
+channels of that harness. Each adapter has limits, and this entry lists them.
+See [what each harness can do](04-write-a-configuration-script.md#check-what-each-harness-can-do).
+
 Use `ravel inspect-config` for a fixed route. Use `ravel preview-session`
 for the selected route. For an applied hook, read `fullSkillSupport`.
 Check `given`, `condition` and `message` together. A true value means
 the adapter can carry the handlers under those conditions. Without
 an applied hook the field is `null`.
 
-Read `limitations` even with that assurance. A delivery can succeed
+Read `limitations` even when the value is true. A delivery can succeed
 while a check has no effect. See [the trials and their limits](04-write-a-configuration-script.md#check-the-effect-on-the-agent).
 
 | Route | Code and action |
@@ -1287,14 +1310,14 @@ If you need a particular effect, test it on the installed version.
 #### Lua delivery
 
 A review can apply a rule and offer a guide. After evaluation Ravel
-resolves the [selection](#lua-skill-selection). Only sources that
+resolves the [skill selection](#lua-skill-selection). Only sources that
 supply selected skills need a copy. Each copy includes the whole
 source. The [snapshot checks](#skills-resolve) apply to resources too.
-Keep secrets out of those directories.
+Do not put secrets in those directories.
 
 Installed and configured sources must stay separate from the
 configuration directory, settings file, cache and known result channels.
-Owner namespaces and project skill directories can sit beside their
+Owner namespaces and project skill directories can be next to their
 respective scripts. Keep them separate from the cache and result channel.
 Check [project trust](#configlua) even with an explicit script.
 
@@ -1325,7 +1348,7 @@ block. The adapter supplies the rest.
 Check that the harness and its delegates can read the record's
 directory and the saved source trees, with their resources.
 OpenCode handles this access separately from the route's extra
-directories. An empty selection, a command route or a decision
+directories. An empty skill selection, a command route or a decision
 gets no such OpenCode grant. Check the sandbox and its denials.
 See [how to check delivery](04-write-a-configuration-script.md#check-the-delivery-before-launch).
 
@@ -1335,8 +1358,8 @@ separate the parts. The block has the same delimiters as for Rhai below.
 
 Give each delegate the record, the same obligations and read access
 to the copies. Keep the parent's result instructions private.
-Forbid delegates to send that result. After compaction or in a fresh
-context read the same record again. Report an ambiguous name or a
+Forbid delegates to send that result. After compaction or in a new
+model context, read the same record again. Report an ambiguous name or a
 missing resource before work that needs it.
 
 Each prompt has a 1 MiB limit. On Linux allow 131,072 bytes per
@@ -1348,8 +1371,8 @@ share `ARG_MAX`. Also check [skill bounds](#bounds-deadline-and-cancellation).
 When the settings enable skill delivery, `start-session` reads them,
 the caller inputs and the script entry first. Then it captures and
 checks the sources as [`skills resolve`](#skills-resolve) does.
-A skill refusal here prevents worker launch, script evaluation,
-result channel allocation and managed launch.
+A skill refusal here prevents the start of the worker, script evaluation,
+result channel allocation and the managed launch.
 
 Check that the sandbox lets the agent and its delegates read
 the descriptor directory and each `snapshotRoot`, with its resources.
@@ -1373,7 +1396,7 @@ operating system. The nonce occurs only in the two delimiter lines. When it
 occurs elsewhere in the prompt, Ravel chooses a new nonce. After
 16 unsuccessful attempts it gives `random_unavailable`, status 5.
 The newline before
-the last delimiter line belongs to the wrapper, also when the caller's prompt ends
+the last delimiter line belongs to the delimiter, also when the caller's prompt ends
 with a newline. An empty caller prompt gives an empty block, and the discovery
 instructions stay.
 
@@ -1439,7 +1462,7 @@ reports stay as diagnostics. See
 | `2` | Malformed command-line input or settings, an unusable `--exit-dir`, or a withdrawn confinement flag. Without a verb, `ravel` prints help with this status. Correct the named input or setting before you try again. <!-- tc: depart synonym-rotation because fixed describes an unchanging route or bound, while correct changes an input --> | [Caller inputs](05-running-sessions.md#supply-the-prompt-and-caller-data), [what the managed process receives](05-running-sessions.md#know-what-the-managed-process-receives) |
 | `3` | The configuration script refused, or Ravel could not accept its entry, behaviour, shape or selection result, or the selection context. Evaluation bounds and a `start-session` inside an evaluation harness run also use 3. No fallback route runs. Read the code, the stage and the remedy. For `config_refused`, also read `configCode`. Skill-source, resource and cache refusals also use 3. Read their `skills` stage and remedy. | [Select or refuse](04-write-a-configuration-script.md#select-a-command-or-refuse) |
 | `5` | A worker or supervision failed, or the result was invalid. Required cleanup or terminal recovery failed, a group survived, or the result output failed. A failed worker re-execution, identity mismatch or evaluation harness cleanup also gives 5. Retain the diagnostics, repair the installation or the named resource, and discard any partial result bytes. | [Operational diagnostics](05-running-sessions.md#read-notices-separately-from-results) <!-- tc: depart synonym-rotation because repair restores a resource, while correct also describes a valid value --> |
-| `124` | The evaluation of the configuration script timed out, and Ravel launched no managed process. Examine the work of the script before you increase `timeoutMs` or `--timeout-ms`. Failed harness cleanup or cancellation can replace this outcome. The deadline does not limit the managed process. Skill resolution has a separate deadline, `skills.resolutionTimeoutMs`, and reports `skill_resolution_timeout` with 124 before Rhai evaluation or after Lua evaluation. | [Bounds](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
+| `124` | The evaluation of the configuration script passed its deadline, and Ravel launched no managed process. Examine the work of the script before you increase `timeoutMs` or `--timeout-ms`. Failed harness cleanup or cancellation can replace this outcome. The deadline does not limit the managed process. Skill resolution has a separate deadline, `skills.resolutionTimeoutMs`, and reports `skill_resolution_timeout` with 124 before Rhai evaluation or after Lua evaluation. | [Bounds](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
 | `126` | The selected program is not executable, or the launch failed before the runner reported the start, for a reason other than ENOENT. Check the permissions, the format, the interpreter and the execution environment. Retain any recovery reports. | [Program resolution](05-running-sessions.md#supply-the-prompt-and-caller-data) <!-- tc: depart synonym-rotation because the start is the runner's named report, while launch names process creation --> |
 | `127` | Ravel did not find the selected program, or the launch failed with ENOENT before the start. A script that exists can have a missing interpreter. Check `PATH`, the selected path and the interpreter. | [Program resolution](05-running-sessions.md#supply-the-prompt-and-caller-data) <!-- tc: depart synonym-rotation because the start is the runner's named report, while launch names process creation --> |
 | `129` | Cancellation by HUP (signal 1), during skill resolution, selection or supervision. Ravel returns no result to the caller, even if it already received one. Retain the cleanup reports, and try again only if the caller still wants the work. | [Cancellation](05-running-sessions.md#cancel-during-selection-or-supervision) |
@@ -1483,8 +1506,9 @@ standard stream of `ravel start-session`.
 | Evaluation harness output | Captured standard output, standard error and optional result return to the configuration script as data. They reach a caller stream only if the script copies them into visible output. | [Harness runs](04-write-a-configuration-script.md#run-a-harness-during-evaluation) |
 | Standard input | Ravel does not implicitly read a prompt from standard input. The worker receives a null standard input. A harness run receives its requested text or EOF. The managed process can use the caller's standard input. | [Caller inputs](05-running-sessions.md#supply-the-prompt-and-caller-data), [what the managed process receives](05-running-sessions.md#know-what-the-managed-process-receives) |
 
-The script can refuse or return a **selection**, the choice of
-program and arguments. On a command route, `provider`, `model`,
+The script can refuse, or it can return its choice of program and
+arguments. The routing notice calls that choice the selection, for Lua
+and for Rhai. On a command route, `provider`, `model`,
 `effort` and `reason` describe the choice. On a Lua harness route,
 the adapter also uses the model and any effort to construct arguments.
 
@@ -1525,8 +1549,8 @@ These first lines help you recognise a message on standard error.
 | First part of the line | Who writes it, and what it means |
 |---|---|
 | `ravel: starting provider` | The Ravel CLI. The text routing notice. |
-| `ravel: selection:` or `ravel: decision on` | Check [account warnings](#account-warnings) for the final choice or a decision run. |
-| `ravel: warning decision_tools` | The model that chose a route can have tool access. Check harness permissions. |
+| `ravel: selection:` or `ravel: decision on` | The Ravel CLI. A notice about the final choice or a decision run. Check [account warnings](#account-warnings). |
+| `ravel: warning decision_tools` | The Ravel CLI. The model that chose a route can have tool access. Check harness permissions. |
 | `config stdout:` or `config stderr:` | Ravel with one line from the script. `print` writes to its standard output. Rhai `debug` writes to its standard error. |
 | `ravel: refused (CODE, stage STAGE):` | The Ravel CLI. A failure. The word “refused” also covers operational failures, and the code and the status show which failure it is. The [diagnostic codes](#diagnostic-codes) entry shows a real example. |
 | `ravel: end-session:` | `ravel end-session`. It could not send the result. |
@@ -1549,14 +1573,14 @@ Ravel prepares the `--json` routing notice after three steps succeed: the
 selection, the reservation of the result output and the allocation of the
 result channel. It prints the notice before the final cleanup decision,
 even if setup fails and the runner never starts the program.
-Without a runner account of the end, `operationReports` is absent.
+Without the runner's report of how the job ended, `operationReports` is absent.
 The notice proves neither launch nor success.
 Standard error stays a mixed stream, and the managed process can print
 text that looks like a Ravel document. See
 [read notices](05-running-sessions.md#read-notices-separately-from-results).
 
 > **Fragment.** Fields from the [Lua review](05-running-sessions.md#read-notices-separately-from-results).
-> This omits the other fields and the earlier line from the fake agent.
+> This fragment omits the other fields and the earlier line from the fake agent.
 
 ```json
 {"schemaVersion":3,"selection":{"args":["<prompt>"],"effort":"low","form":"command","model":"fake","provider":"local","reason":"Reviews go to the fake agent."}}
@@ -1572,18 +1596,18 @@ task can appear in full. Keep the document private.
 | `selection` | `provider`, `model`, `effort` and `reason`. Lua adds `form` (`command` or `harness`) and `args`. A harness choice adds `harness`, `adapter` and [`accountWarnings`](#account-warnings). An absent effort gives `null`. |
 | `decision` | Lua only. `null` or `kind`, [`outcome`](#model-decisions), `choice` and `warnings` with the `decision_tools` code and message. |
 | `config` | Canonical entry `path`, owner's `version` and `modules`. Lua adds `language`. |
-| `worker` | Executable `path`, package `version` and `buildId`. Lua gives `language`, `luaVersion` and `mluaVersion`. Rhai gives `rhaiVersion`. Ravel checks identity before evaluation. |
+| `worker` | Executable `path`, package `version` and `buildId`. Lua gives `language`, `luaVersion` and `mluaVersion`. Rhai gives `rhaiVersion`. Ravel checks the identity of the worker before evaluation. |
 | `selectionMs` | Time for evaluation in milliseconds |
 | `skills` | `null` without delivery. Otherwise both languages give `resolutionMs` and `sources`. Each source has `resourceDigest` and `disposition` (`captured`). Both `originalPrompt` and `prompt` give `bytes` and `sha256`. |
 | Lua `skills` | Each source adds `namespace` and `place`. Check `deliveryPath`, `applied` and `available` identifiers and `bareNames` with `name` and `id`. Check `channel` and [`limitations`](#adapter-limits). Each item in `hooks` gives `event`, `native` and `skills`. See [preview](#preview-session) for `blocks`. |
-| Rhai `skills` | Each source adds `id` and `type`. Check `descriptorPath` and `defaultDirectory`. The latter gives the default directory if used, otherwise `null`. |
+| Rhai `skills` | Each source adds `id` and `type`. Check `descriptorPath` and `defaultDirectory`. `defaultDirectory` gives the default directory if used, otherwise `null`. |
 | `context` | `null` when there is no delivered selection context. Otherwise, the report in the next table. It is never the session-result context. |
 | `bounds` | Objects named `selection`, `context`, `source`, `sources`, `message`, `diagnostics` and `harnessRuns`. Each has its field for the value with a unit (`ms`, `bytes`, `sources` or `runs`) and `from`. `from` gives `default`, `fixed`, `settings.json` or the flag that set the value. |
-| `configEnvironment` | An array of `{name, set}` grants. `set` is a boolean that shows whether the caller has the variable, never its value. Ravel does not add the [base variables](#variables-that-ravel-and-the-configuration-script-read) that `ravel::env` permits to this list. |
+| `configEnvironment` | An array of `{name, set}` grants. `set` is a boolean that shows whether the caller has the variable, never its value. Ravel does not add the [base variables](#variables-that-ravel-and-the-configuration-script-read) that `ravel.env` and `ravel::env` permit to this list. |
 | `resolution` | A string that gives the resolved executable path and the base of the resolution: an absolute path, the caller's working directory or a `PATH` entry. |
 | `promptSource` | `argument` for `--prompt`. For `--prompt-file`, the file path joined to the caller's working directory. |
 | `diagnostics` | An object with `stdout` and `stderr`, the captured streams of the configuration script as strings. Invalid UTF-8 bytes show as replacement characters. |
-| `operationReports` | An array of the report strings that the [runner](02-actors-and-words.md#evaluation-and-supervision) retained. It is present only when the runner returned its account of how the job ended. It is empty when there are no reports. A failed stop attempt in this list does not alone decide the final status. |
+| `operationReports` | An array of the report strings that the [runner](02-actors-and-words.md#evaluation-and-supervision) retained. It is present only when the runner returned its report of how the job ended. It is empty when there are no reports. A failed stop attempt in this list does not alone decide the final status. |
 
 The following arrays describe evaluation activity. They can be empty.
 Each record has all the fields in its row.
@@ -1605,7 +1629,7 @@ An unavailable call has null exit code and signal, zero elapsed time and `sentRe
 See [harness-run outcomes](#harness-run-result) for the meaning of each status.
 
 The non-null `context` report has six fields. They describe the data that
-selection receives. [Chapter 4's selection-context section](04-write-a-configuration-script.md#supply-selection-context)
+the selection step receives. [Chapter 4's selection-context section](04-write-a-configuration-script.md#supply-selection-context)
 teaches where they come from.
 
 | Selection-context report field | Meaning |
@@ -1632,7 +1656,7 @@ result on standard output. Discard those bytes and use the failure status.
 > in chapter 5, “Read notices separately from results”. The configuration
 > script has no rule for the kind `deploy`. This block omits the command and
 > its status, 3. Here `<scratch>/work` stands for the example's directory. In
-> your shell, the document shows the absolute path of that directory, for
+> your shell, the document shows absolute paths in that directory, for
 > example `/Users/you/ravel-chapter-5/notices/config.lua`.
 
 ```text
@@ -1690,7 +1714,7 @@ and Rhai calls `ravel::env(name)` for a caller value. The worker sends
 that request to the Ravel CLI over a private socket. The Ravel CLI checks the
 name and answers from the caller's environment.
 
-The helper permits the base names below and explicit grants.
+The helper, `ravel.env` or `ravel::env`, permits the base names below and explicit grants.
 A permitted but unset name gives `nil` in Lua or `()` in Rhai.
 
 An ungranted name throws `env_not_granted`, even when unset.
@@ -1704,7 +1728,7 @@ See [environment grants](04-write-a-configuration-script.md#set-bounds-and-envir
 | `TMPDIR` | Chooses the system temporary directory for the private worker directories and for result channels without `--exit-dir`. The helper permits it. |
 | `LANG`, `LC_*` | Caller locale values that the helper permits. `LC_*` means every name with that case-sensitive prefix. |
 | Explicit grants | `configEnv` and `--config-env` add names that the helper permits. Duplicates count once. The caller supplies each value. |
-| `XDG_CONFIG_HOME` | Does not move the configuration script or the settings from `$HOME/.config/ravel`. It needs an explicit grant for `ravel::env`. |
+| `XDG_CONFIG_HOME` | Does not move the configuration script or the settings from `$HOME/.config/ravel`. It needs an explicit grant for `ravel.env` and `ravel::env`. |
 | `RAVEL_CONFIG_RUN` | Marks an evaluation harness run. Its presence, even empty, stops launch or preview before evaluation with `config_reentry_refused`. |
 
 A grant controls the helper, not file access or the environment of a
@@ -1734,29 +1758,33 @@ The next section lists the changes to the managed process environment. See
 
 ### Managed-process environment
 
-A managed program or evaluation harness normally inherits the
-caller's environment, credentials included. Grants affect only
-the script helper. For example, a nested session gets its own
+A managed program or evaluation harness inherits the caller's
+environment, credentials included, with the changes in the table below.
+Grants affect only the script helper. For example, a nested session gets its own
 result path. It can still use the same login as its parent.
 See [nested sessions](05-running-sessions.md#keep-nested-sessions-separate).
 
 | Variable | Change before the program starts |
 |---|---|
-| `RAVEL_EXIT_FILE` | Replace with the new result path for this job. |
-| `RAVEL_RUN_ID`, `RAVEL_STATE_DIR` | Remove both. |
-| `HARNESS_DISPATCH_EXIT_FILE`, `HARNESS_DISPATCH_RUN_ID`, `HARNESS_DISPATCH_STATE_DIR` | Remove all three. |
-| `RAVEL_CONFIG_RUN` | Set only for an evaluation harness run. |
-| `RAVEL_SKILL_DELIVERY` | Remove the inherited path. Set the [record path](#skill-delivery-at-launch) only for the final Lua program with skills. |
-| `RAVEL_SKILL_DIRECTORIES` | Remove the inherited path. Set the descriptor path for Rhai delivery, also for evaluation harnesses. |
-| `RAVEL_TURN_STATE` | Remove inherited state. Direct Codex and Claude Code use a private path for `reply`, `after-write` or `delegate-reply` checks. |
-| `OPENCODE_CONFIG_CONTENT` with `RAVEL_OPENCODE_JOB=1` | Supply together for an OpenCode job that needs generated settings. A decision gets no skill plugin or grant to read skills. |
+| `RAVEL_EXIT_FILE` | Ravel replaces it with the new result path for this job. |
+| `RAVEL_RUN_ID`, `RAVEL_STATE_DIR` | Ravel removes both. |
+| `HARNESS_DISPATCH_EXIT_FILE`, `HARNESS_DISPATCH_RUN_ID`, `HARNESS_DISPATCH_STATE_DIR` | Ravel removes all three. |
+| `RAVEL_CONFIG_RUN` | Ravel sets it only for an evaluation harness run. |
+| `RAVEL_SKILL_DELIVERY` | Ravel removes the inherited path. It sets the [record path](#skill-delivery-at-launch) only for the final Lua program with skills. |
+| `RAVEL_SKILL_DIRECTORIES` | Ravel removes the inherited path. It sets the descriptor path for Rhai delivery, also for evaluation harnesses. |
+| `RAVEL_TURN_STATE` | Ravel removes inherited state. Direct Codex and Claude Code use a private path for `reply`, `after-write` or `delegate-reply` checks. |
+| `OPENCODE_CONFIG_CONTENT` with `RAVEL_OPENCODE_JOB=1` | Ravel supplies the two together for an OpenCode job that needs generated settings. A decision gets no skill plugin or grant to read skills. |
 
 Ordinary children can inherit the OpenCode pair. Ravel removes the
 marked pair even for granted reads and nested jobs. It preserves
-unmarked `OPENCODE_CONFIG_CONTENT`. If a job needs that slot,
+unmarked `OPENCODE_CONFIG_CONTENT`. If a job needs that variable,
 `route_unsupported` tells you to move your settings into OpenCode.
 
 ### Account warnings
+
+The harness signs in with its own sign-in, and Ravel holds no model
+credential. A key or cloud setting in the environment can change the
+account that the harness uses. Ravel names such a setting in `accountWarnings`.
 
 For example, even an empty `OPENAI_API_KEY` can trigger
 `credential_override` for a Codex harness route. Check your login
@@ -1774,7 +1802,7 @@ For known Lua harness routes and adapted decisions read
 in byte order, without values. OpenCode always adds `service_selection`
 with an empty list. Titles, summaries and delegates can still use a
 different service and incur charges. Check service limits separately.
-Even an empty list cannot confirm a login or rule out charges.
+Even an empty list cannot confirm a login or exclude charges.
 
 ### `RAVEL_EXIT_FILE`
 
@@ -1812,7 +1840,7 @@ outer-agent: RAVEL_EXIT_FILE=/private/tmp/ravel-session-mlcN86/signal-c7d5f2eed4
 ```
 
 Each child inherits its parent's path unless its parent changes it.
-Ravel sets a new path for the inner harness.
+In a nested session, Ravel sets a new path for the inner harness.
 
 ![A caller starts outer start-session without a result path, and its configuration worker has no path. Ravel gives the outer harness an outer path, which its shell and end-session inherit. The shell starts inner start-session with the outer path. The inner harness receives a new inner path, which its end-session inherits. Each end-session writes to its own path. An evaluation harness run gets a separate path and returns its result to the configuration script.](figures/inherited-result-path.svg)
 
@@ -1836,9 +1864,13 @@ the row for code of the same user in
 
 ### `config.lua`
 
-To check the script for this directory run `ravel inspect-config`.
-Compare `configuration.entry` in the JSON report with the canonical
-path you expect. Add `--json` for that report. With no explicit
+`config.lua` is the file name of a Lua configuration script. The
+personal script is in `$HOME/.config/ravel/`, and a project script is in
+a `.ravel` directory of the project.
+
+To check the script for this directory, run `ravel inspect-config`.
+Add `--json` for the JSON report. Compare `configuration.entry` in that
+report with the canonical path you expect. With no explicit
 entry, check the personal files first. Then check for a nearer
 project script. Use [the choice table below](#configrhai) for both
 languages, even when you have only a project file.
@@ -1857,7 +1889,7 @@ different name. Use `--config trial.lua` to test it. A launch without
 that option still uses Rhai. If you name the new file `config.lua`
 beside `config.rhai`, the same launch refuses.
 
-Personal entries live in `$HOME/.config/ravel/` and need an absolute
+Personal entries are in `$HOME/.config/ravel/` and need an absolute
 `HOME`. An explicit path starts in the caller's working directory.
 For a personal or explicit file, these checks apply.
 
@@ -1869,14 +1901,14 @@ See [define a configuration script](04-write-a-configuration-script.md#define-a-
 
 | Entry choice | Effect before project discovery |
 |---|---|
-| Only `config.rhai` of the two personal scripts exists | Use Rhai. Skip project discovery. |
-| Only `config.lua` of the two exists | Use Lua. A nearer project script can replace this file. |
-| Both exist | Refuse with `config_conflict`, status 3. Ravel opens neither. |
-| Neither exists, but `policy.ts` exists | Refuse with `config_format_retired`, status 3. The remedy names Lua and chapter 4. |
-| None exists | Look for a project script. Without one, report `config_missing`, status 3. |
-| Explicit `.rhai` or `.lua` entry | Use that file after the checks. |
-| Explicit `.ts`, `.mts`, `.cts`, `.js`, `.mjs` or `.cjs` entry | Refuse with `config_format_retired`, status 3. |
-| Other explicit extension | Refuse with `config_unreadable`, status 3. Supply a `.lua` or `.rhai` file. |
+| Only `config.rhai` of the two personal scripts exists | Ravel uses Rhai. It skips project discovery. |
+| Only `config.lua` of the two exists | Ravel uses Lua. A nearer project script can replace this file. |
+| Both exist | Ravel refuses with `config_conflict`, status 3. Ravel opens neither. |
+| Neither exists, but `policy.ts` exists | Ravel refuses with `config_format_retired`, status 3. The remedy names Lua and chapter 4. |
+| None exists | Ravel looks for a project script. Without one, it reports `config_missing`, status 3. |
+| Explicit `.rhai` or `.lua` entry | Ravel uses that file after the checks. |
+| Explicit `.ts`, `.mts`, `.cts`, `.js`, `.mjs` or `.cjs` entry | Ravel refuses with `config_format_retired`, status 3. |
+| Other explicit extension | Ravel refuses with `config_unreadable`, status 3. Supply a `.lua` or `.rhai` file. |
 
 For Lua, Ravel checks each `.ravel` directory from the physical working
 directory to the filesystem root. The nearest `.ravel/config.lua` replaces
@@ -2010,7 +2042,7 @@ See [set bounds](04-write-a-configuration-script.md#set-bounds-and-environment-g
 
 | Request field / notice name | Default or fixed value | Adjustment and consequence | Taught in <!-- tc: depart synonym-rotation because fixed describes an immutable bound, not an action to correct an error --> |
 |---|---:|---|---|
-| `selectionMs` / `selection` | 30,000 ms | `timeoutMs`, then `--timeout-ms`, within 1,000–600,000. Ravel measures it from the worker spawn through the startup, the import, the loader and the selection. Expiry is `selection_timeout`, status 124, unless cancellation or failed harness cleanup takes precedence. The teardown time is additional. | [Selection deadline](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
+| `selectionMs` / `selection` | 30,000 ms | `timeoutMs`, then `--timeout-ms`, within 1,000–600,000. Ravel measures it from the worker spawn through the startup, the import, the loader and the selection. Expiry is `selection_timeout`, status 124, unless cancellation or failed harness cleanup takes precedence. The cleanup time is additional. | [Selection deadline](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
 | `contextBytes` / `context` | 262,144 bytes | `contextBytes`, then `--context-bytes`, within 1–8,388,608. The caller file and the compact delivered JSON with `measured` must both fit. If one does not fit, the code is `context_too_large`, status 3. | [Selection-context budget](04-write-a-configuration-script.md#supply-selection-context) |
 | `sourceBytes` / `source` | The smaller of 65,536 bytes and `contextBytes` | A positive whole-number `max_bytes` of a host read can replace the default, up to `contextBytes`. Too many bytes, or a requested limit that is too large, cause `source_too_large`, status 3. No script `try` can prevent this refusal. | [Host reads](04-write-a-configuration-script.md#supply-selection-context) |
 | `sources` / `sources` | Fixed 256 | It applies separately to the measured reads, with the caller document and reads in every phase, and to the attributed `sources` array of the document. If either has more, the code is `too_many_sources`, status 3. A caught exception for a read bound still causes the refusal. | [Measured and attributed sources](04-write-a-configuration-script.md#supply-selection-context) |
@@ -2035,7 +2067,7 @@ use [inspection](#inspect-config). Ravel checks fixed routes,
 decisions and refusals for every kind at load. It checks a function's
 result when it calls that function.
 
-> **Fragment of `config.lua`.** This omits the local definition of
+> **Fragment of `config.lua`.** This fragment omits the local definition of
 > the `review` route and the program it selects.
 
 ```lua
@@ -2059,7 +2091,7 @@ An extra field, missing required field or wrong shape gives
 
 A Rhai entry exports two constants and defines `select`.
 
-> **Fragment.** The Rhai version of a review. This omits the fake agent
+> **Fragment.** The Rhai version of a review. This fragment omits the fake agent
 > `review-agent` and the command that runs the script.
 
 ```rhai
@@ -2116,7 +2148,7 @@ Both streams count towards the diagnostics bound and reach the caller's standard
 
 Ravel builds a **selection request** from caller inputs and effective
 bounds. A Lua loader receives one argument, the request. A Lua route
-function receives a request and the delivered context. Use the
+function receives a request and the delivered selection context. Use the
 loader's result to pass data to the route. Changes to the loader's
 copy of the request do not change the next copy.
 
@@ -2175,7 +2207,12 @@ were `()` in the script. See [read the request](04-write-a-configuration-script.
 
 ### Lua routes
 
-A review can choose a named harness or construct the entire command.
+A route is what a Lua configuration script gives one kind. A harness route
+names a harness entry of the settings, and the harness adapter builds its
+command line. A command route names a program and its arguments. See
+[put each kind and its route in one table](04-write-a-configuration-script.md#put-each-kind-and-its-route-in-one-table).
+
+For example, a review can choose a named harness or construct the entire command.
 A [configuration table](#contents-of-a-configuration-script) can also
 give a function, a [model decision](#model-decisions) or a refusal
 in place of either table. A function returns another route value.
@@ -2247,7 +2284,7 @@ Use one plain JSON object even in a `.jsonc` file. Omit `{env:`
 and `{file:`. Omit `plugin` and `plugins` or give them empty arrays.
 See [the review setup](04-write-a-configuration-script.md#replace-a-gemini-cli-entry-with-opencode).
 
-To decline a request return `ravel.refuse` with exactly `code`,
+To decline a request, return `ravel.refuse` with exactly `code`,
 `message` and `remedy`, all nonblank strings. The caller gets
 `config_refused` and your code in `configCode`. See
 [the complete example](04-write-a-configuration-script.md#select-a-command-or-refuse).
@@ -2255,20 +2292,22 @@ To decline a request return `ravel.refuse` with exactly `code`,
 ### Model decisions
 
 Use `ravel.decide` to let a model choose by name from a fixed menu.
-For example, a small change can take a short review. A larger
+That model is the deciding model. It runs in a
+[harness run](#harness-run-request), and it never chooses a route outside
+the menu. For example, a small change can take a short review. A larger
 change can take a full review. See [the fake adviser](04-write-a-configuration-script.md#test-a-menu-with-a-fake-adviser).
 
 | Field | Rule |
 |---|---|
-| `ask` | Required harness route for the adviser |
+| `ask` | Required harness route for the deciding model |
 | `choose` | Required table of 1–16 entries. Each gives a route table in `route` and a nonblank description in `when`. Names start with a lowercase ASCII letter. Use 1–64 lowercase ASCII letters, digits, underscores or hyphens. |
 | `question` | Optional nonblank text before the menu. The default asks which route best fits the task. |
 | `sees` | Optional array of distinct extra fields from `kind`, `cwd`, `params`, `taskId` and `context`. Default is none. |
 | `fallback` | Optional name of a menu entry for a failed decision |
-| `timeoutMs` | Optional integer of at least 1,000 ms. Ravel reserves six seconds of the time left for cleanup and the answer. A smaller `timeoutMs` shortens the adviser run further. |
+| `timeoutMs` | Optional integer of at least 1,000 ms. Ravel reserves six seconds of the time left for cleanup and the answer. A smaller `timeoutMs` shortens the run of the deciding model further. |
 
 Ravel checks the table at the call. A bad field gives
-`host_request_invalid`. The adviser gets the question, names and
+`host_request_invalid`. The deciding model gets the question, names and
 descriptions in name order, any extra fields, the answer format
 and the original prompt on standard input. No selected skills or
 terminal reach it. Check `decision_tools` and [account warnings](#account-warnings).
@@ -2276,7 +2315,7 @@ The harness can have tools even with an empty `sees`.
 
 | `outcome` | Cause |
 |---|---|
-| `chosen` | One JSON object with exactly `choice` (a menu name) and `reason` (a string). Outer white space and one outer Markdown fence are permitted. |
+| `chosen` | One JSON object with exactly `choice` (a menu name) and `reason` (a string). Ravel permits outer white space and one outer Markdown fence. |
 | `no_budget` | No harness run left |
 | `no_time` | Less than 1,000 ms after a six-second reserve for cleanup and the answer |
 | `unavailable` | No program started. The budget stays unchanged. |
@@ -2391,35 +2430,35 @@ stream. See [interpret notices](05-running-sessions.md#read-notices-separately-f
 
 | Code | Stage | Status | Meaning and remedy | Taught in |
 |---|---|---|---|---|
-| `command_language_unsupported` | `cli` | 2 | Use inspection and preview with Lua. Use `skills resolve` without a Lua entry. | [Inspect](#inspect-config) |
-| `malformed_input` | `cli` | 2 | Invalid CLI input, numeric setting or grant name. Also check the [encoded request size](#bounds). Correct the named input and range. An invalid setting fails even with a valid flag. | [Inputs](05-running-sessions.md#supply-the-prompt-and-caller-data), [settings](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
+| `command_language_unsupported` | `cli` | 2 | The command does not support the language of the entry. Use inspection and preview with Lua. Use `skills resolve` without a Lua entry. | [Inspect](#inspect-config) |
+| `malformed_input` | `cli` | 2 | Invalid command-line input, numeric setting or grant name. Also check the [encoded request size](#bounds). Correct the named input and range. An invalid setting fails even with a valid flag. | [Inputs](05-running-sessions.md#supply-the-prompt-and-caller-data), [settings](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
 | `prompt_unreadable` | `cli` | 2 | Ravel cannot open or read the prompt file, or the file is a terminal. Supply a readable file that is not a terminal, or use `--prompt`. | [Prompt inputs](05-running-sessions.md#supply-the-prompt-and-caller-data) |
 | `prompt_invalid` | `cli` | 2 | The prompt is invalid UTF-8, contains NUL or is larger than 1 MiB. Correct the encoding or the content, or make the prompt shorter. | [Prompt inputs](05-running-sessions.md#supply-the-prompt-and-caller-data) |
 | `settings_invalid` | `cli` | 2 | The settings file, a key or a nested entry is invalid, or an object repeats a member name. Check the named location against the seven optional Lua settings or the six Rhai settings. | [Settings and bounds](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
 | `excluded_grant` | `cli` | 2 | A grant in the settings or in a flag names a reserved variable or prefix: a dynamic-loader control or one of Ravel's own names. Remove the grant. | [Grants](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
 | `confinement_withdrawn` | `cli` | 2 | The command line holds `--confine` or `--runtime-read`, which Ravel 2.x refuses. Remove both flags, and select the sandbox of the harness in the configuration script. Ravel 1.1 keeps `--confine`. | [What the managed process receives](05-running-sessions.md#know-what-the-managed-process-receives) |
 | `exit_dir_unusable` | `cli` | 2 | The parent of the result channel is unusable. Name a writable directory that exists, or omit `--exit-dir`. | [Channel placement](05-running-sessions.md#know-what-the-managed-process-receives) |
-| `cwd_unavailable` | `authority` or `cli` | 3 or 2 | Inspection gives `cli` and 2. Ravel cannot get the caller's directory. Run from a readable directory that exists. | [Caller directory](05-running-sessions.md#supply-the-prompt-and-caller-data) |
+| `cwd_unavailable` | `authority` or `cli` | 3 or 2 | Ravel cannot get the caller's directory. Inspection gives `cli` and 2. Run from a readable directory that exists. | [Caller directory](05-running-sessions.md#supply-the-prompt-and-caller-data) |
 | `home_unset` | `authority` | 3 | The default entry has no absolute `HOME`. Set an absolute `HOME` or use `--config`. | [Define a configuration script](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request) |
 | `config_conflict` | `authority` | 3 | Both personal scripts exist. Keep one or name the script with `--config`. | [Entry rules](#configrhai) |
 | `project_untrusted` | `authority` | 3 | A project directory lies outside the trusted trees. Leave the tree or review it before you grant trust. | [Entry rules](#configrhai) |
 | `config_missing` | `authority` | 3 | No default entry exists. Create `config.lua` or name a file with `--config`. | [Define a configuration script](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request) |
 | `config_unreadable` | `authority` | 3 | The entry is not a readable regular UTF-8 file within 1 MiB, or its path or extension is unusable. Supply a valid `.lua` or `.rhai` entry. | [Define a configuration script](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request) |
-| `worker_missing` | `worker` | 5 | Ravel cannot locate its executable, or the system cannot find the file at worker launch. Repair the installation. For other launch failures see `worker_failed`. | [Validate with fake agents](04-write-a-configuration-script.md#validate-a-configuration-script-with-fake-agents) |
+| `worker_missing` | `worker` | 5 | Ravel cannot locate its executable, or the system cannot find the file at the start of the worker. Repair the installation. For other failures to start the worker, see `worker_failed`. | [Validate with fake agents](04-write-a-configuration-script.md#validate-a-configuration-script-with-fake-agents) |
 | `worker_identity_mismatch` | `worker` | 5 | The re-executed worker reports a different protocol, package, build or engine identity. Reinstall Ravel and start a new invocation. | [Validate with fake agents](04-write-a-configuration-script.md#validate-a-configuration-script-with-fake-agents) |
 | `worker_failed` | `worker` | 5 | The preparation, execution or required teardown of the worker failed. Examine the retained operation details, and repair the installation or the named resource. | [Operational failures](05-running-sessions.md#read-notices-separately-from-results) |
 | `protocol_error` | `worker` | 5 | The private worker conversation is malformed or closed unexpectedly. Retain the diagnostics and reinstall or rebuild Ravel. | [Validate with fake agents](04-write-a-configuration-script.md#validate-a-configuration-script-with-fake-agents) |
 | `selection_timeout` | `evaluation` | 124 | The whole deadline expired during worker startup, imports, loader, selection or host calls. Reduce the work or increase the permitted deadline. Failed harness cleanup can replace this outcome. | [Settings and bounds](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
-| `selection_cancelled` | `evaluation` | 129/130/143 | HUP, INT or TERM ended the selection. Retain the teardown reports, and try again only if the caller still wants the work. Termination by the signal is the usual outcome at the process level. | [Selection cancellation](05-running-sessions.md#cancel-during-selection-or-supervision) |
+| `selection_cancelled` | `evaluation` | 129/130/143 | HUP, INT or TERM ended the selection. Retain the cleanup reports, and try again only if the caller still wants the work. Termination by the signal is the usual outcome at the process level. | [Selection cancellation](05-running-sessions.md#cancel-during-selection-or-supervision) |
 | `output_limit` | `evaluation` | 3 | The standard output and standard error of the worker together are larger than 262,144 bytes (256 KiB). Print less. The retained prefix is diagnostic evidence, not an accepted selection. | [Output bound](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
 | `config_import_failed` | `load`, `context` or `selection` | 3 | A Lua `require` can fail in any of these phases. A module read, import cycle, module-count breach or top-level execution failed. Correct the file, import chain or top-level code. | [Lua modules](#lua-modules), [import other Rhai files](04-write-a-configuration-script.md#import-other-rhai-files) |
-| `config_load_failed` | `load` | 3 | Check the file and line of an uncaught error in the Lua entry. | [Lua entry](#configlua) |
-| `config_invalid` | `load` or `validation` | 3 | Check the named Lua field or fixed route. For Rhai check exports, visibility and parameter counts. | [Contents](#contents-of-a-configuration-script) |
-| `unsupported_version` | `load`, `validation` or `context` | 3 | Supply the whole supported shape. Use Lua `contract` 1, Rhai `SCHEMA_VERSION` 4 or context `schemaVersion` 1. | [Contents](#contents-of-a-configuration-script) |
-| `kind_not_routed` | `selection` | 3 | Add the kind or `otherwise`. | [Contents](#contents-of-a-configuration-script) |
-| `route_conflict` | `load` or `selection` | 3 | Remove a duplicate field between bases, a cycle or excess depth. | [Lua routes](#lua-routes) |
-| `route_unsupported` | `selection` | 3 | Check the adapter, model, options, permissions and inherited OpenCode settings. | [Lua routes](#lua-routes) |
-| `decision_failed` | `selection` | 3 | Check the outcome and budget. No fallback applies. | [Model decisions](#model-decisions) |
+| `config_load_failed` | `load` | 3 | An uncaught error in the Lua entry stopped its load. Check the file and line of the error. | [Lua entry](#configlua) |
+| `config_invalid` | `load` or `validation` | 3 | The configuration table or a fixed route has an extra field, a missing required field or a wrong shape. Check the named Lua field or fixed route. For Rhai check exports, visibility and parameter counts. | [Contents](#contents-of-a-configuration-script) |
+| `unsupported_version` | `load`, `validation` or `context` | 3 | The script or the selection context gives a version that Ravel does not support. Supply the whole supported shape. Use Lua `contract` 1, Rhai `SCHEMA_VERSION` 4 or context `schemaVersion` 1. | [Contents](#contents-of-a-configuration-script) |
+| `kind_not_routed` | `selection` | 3 | The kind has no rule, and the table has no `otherwise`. Add the kind or `otherwise`. | [Contents](#contents-of-a-configuration-script) |
+| `route_conflict` | `load` or `selection` | 3 | Two bases of a route give the same field, or the bases form a cycle or go too deep. Remove a duplicate field between bases, a cycle or excess depth. | [Lua routes](#lua-routes) |
+| `route_unsupported` | `selection` | 3 | The adapter does not accept the route. Check the adapter, model, options, permissions and inherited OpenCode settings. | [Lua routes](#lua-routes) |
+| `decision_failed` | `selection` | 3 | The model decision gave an outcome other than `chosen`. Check the outcome and budget. No fallback applies. | [Model decisions](#model-decisions) |
 | `message_too_large` | `selection` | 3 | A host request, selection result or failure frame exceeds the 1 MiB worker-message bound. Reduce the data. The delivered selection context has its separate budget. | [Settings and bounds](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
 | `context_unreadable` | `context` | 3 | Ravel cannot read the caller document as a regular file with a canonical UTF-8 path. Correct `--context` or omit it. | [Selection context](04-write-a-configuration-script.md#supply-selection-context) |
 | `context_invalid` | `context` | 3 | The caller or loader document is invalid JSON, or it has invalid fields or data. Or the loader returned nothing, unserialisable data or a malformed refusal. Correct the named location to valid selection context or a valid refusal. | [Selection context](04-write-a-configuration-script.md#supply-selection-context) |
@@ -2427,9 +2466,9 @@ stream. See [interpret notices](05-running-sessions.md#read-notices-separately-f
 | `context_loader_failed` | `context` | 3 | An ordinary error escaped `load_context`. Correct the source or handle the data error. No selection follows without the required selection context. | [Selection context](04-write-a-configuration-script.md#supply-selection-context) |
 | `source_too_large` | `context` | 3 | A source exceeds its read limit, or `max_bytes` exceeds the context budget. Read less or use an allowed limit. No `try` can prevent refusal. | [Selection context](04-write-a-configuration-script.md#supply-selection-context) |
 | `too_many_sources` | `context` | 3 | Measured reads, with the caller document and failed UTF-8 or JSON conversion, exhausted 256 sources. Or attributed sources exceed 256. Read or attribute fewer sources. | [Selection context](04-write-a-configuration-script.md#supply-selection-context) |
-| `config_refused` | `selection` or `context` | 3 | The configuration refused. Follow the owner's `configCode`, message and remedy. | [Refusal](#lua-routes) |
+| `config_refused` | `selection` or `context` | 3 | The configuration script refused. Follow the owner's `configCode`, message and remedy. | [Refusal](#lua-routes) |
 | `selection_abstained` | `selection` | 3 | A Lua route function returned `nil` or Rhai `select` returned `()`. Supply a route or refusal. | [Lua routes](#lua-routes) |
-| `selection_malformed` | `selection` | 3 | Correct the shape, types, NUL or excess function depth at the named location. | [Lua routes](#lua-routes) |
+| `selection_malformed` | `selection` | 3 | The route or the selection map that the script returned is malformed. Correct the shape, types, NUL or excess function depth at the named location. | [Lua routes](#lua-routes) |
 | `selection_threw` | `selection` | 3 | An error escaped a route function or `select`. Handle the error or return a refusal. | [Host errors](#host-data-errors) |
 | `config_parse_failed` | `load` | 3 | The entry or an imported module does not compile. Correct the syntax or undefined variable at the source location. | [Validate with fake agents](04-write-a-configuration-script.md#validate-a-configuration-script-with-fake-agents) |
 | `config_format_retired` | `authority` | 3 | The selected entry uses a retired format. Write `config.lua` or keep a Rhai script during the 2.x transition. | [Define a configuration script](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request) |
@@ -2459,14 +2498,14 @@ stream. See [interpret notices](05-running-sessions.md#read-notices-separately-f
 
 | Code | Stage | Status | Meaning and remedy | Taught in |
 |---|---|---|---|---|
-| `skill_not_found` | `skills` | 3 | Check the namespace and identifier in this directory. | [Names](#lua-skill-names-and-sources) |
-| `skill_invalid` | `skills` | 3 | Correct the file, description, metadata or handler. Check for duplicates. | [Metadata](#skill-metadata) |
-| `skill_namespace_conflict` | `skills` | 3 | Give each source its own namespace. | [Names](#lua-skill-names-and-sources) |
-| `skill_bare_name_conflict` | `skills` | 3 | Remove one namespace from `bare_names`. | [Selection](#lua-skill-selection) |
-| `skill_hook_unsupported` | `skills` | 3 | Choose a harness route that can carry the applied hook. | [Limits](#adapter-limits) |
+| `skill_not_found` | `skills` | 3 | Ravel cannot find a skill that the skill selection names. Check the namespace and identifier in this directory. | [Names](#lua-skill-names-and-sources) |
+| `skill_invalid` | `skills` | 3 | A skill is invalid. Correct the file, description, metadata or handler. Check for duplicates. | [Metadata](#skill-metadata) |
+| `skill_namespace_conflict` | `skills` | 3 | Two sources supply one namespace, and the skill selection names it. Give each source its own namespace. | [Names](#lua-skill-names-and-sources) |
+| `skill_bare_name_conflict` | `skills` | 3 | Two skills answer one bare name. Remove one namespace from `bare_names`. | [Selection](#lua-skill-selection) |
+| `skill_hook_unsupported` | `skills` | 3 | The route cannot carry a handler of an applied skill. Choose a harness route that can carry the applied hook. | [Limits](#adapter-limits) |
 | `skill_delivery_unavailable` | `skills` | 3 or 5 | For OpenCode remove wildcards and backslashes from the cache path. For status 5 check Ravel's own executable path and UTF-8. | [Delivery](#skill-delivery-at-launch) |
 | `skill_source_missing` | `skills` | 3 | A local source directory or a configured search directory does not exist. Or a mandatory file names a source that the default skill directory does not hold. Restore or install the source, or change the settings deliberately. | [`skills resolve`](#skills-resolve) |
-| `skill_source_changed` | `skills` | 3 | A local source changed while Ravel copied it. Keep the source quiet, then try again. | [`skills resolve`](#skills-resolve) |
+| `skill_source_changed` | `skills` | 3 | A local source changed while Ravel copied it. Stop all changes to the source, then try again. | [`skills resolve`](#skills-resolve) |
 | `skill_directory_invalid` | `skills` | 3 | The installation record is invalid, or an entry of the default skill directory is not a source. Remove or repair the entry, or reinstall the package that installed it. | [Default skill directory](#default-skill-directory) |
 | `skill_mandatory_invalid` | `skills` | 3 | A mandatory file is missing, unreadable, not a regular file or not UTF-8. Two different references can also lead to one saved file. Restore the file or change the references. | [`skills resolve`](#skills-resolve) |
 | `skill_resource_invalid` | `skills` | 3 | A link, an entry or a path that the snapshot cannot keep exactly. Repair or remove the named entry. | [`skills resolve`](#skills-resolve) |
@@ -2529,7 +2568,7 @@ facts stay data. See [supply selection context](04-write-a-configuration-script.
 | `sources` | Optional array of 256 or fewer attributed source records. These records are separate from measured reads. A record does not cause the read of a file. | [Source attribution](04-write-a-configuration-script.md#supply-selection-context) |
 
 The delivered selection-context map adds `measured` to the accepted document. Neither the caller nor the loader supplies that field.
-Without a loader, selection receives the caller document with the
+Without a loader, the selection step receives the caller document with the
 measurements. With no document it receives `nil` in Lua or `()` in Rhai.
 
 A loader replaces the document that the route receives, but `request.context`
@@ -2585,7 +2624,7 @@ a JSON file. Rhai spells that call `ravel::read_json`.
 How does a host call work? The configuration worker sends the request to the Ravel
 CLI over a private socket and waits. The Ravel CLI checks the request, does
 the work and sends the answer back. Then the script continues with the
-returned value. The two reads, `env`, `harnesses`, `remaining` and
+returned value. The reads `read_text` and `read_json`, and `env`, `harnesses`, `remaining` and
 `run_harness` work in this way. The data helpers, `json_parse`, `json_encode`,
 `json_check`, `uuid_v4`, `path_resolve` and `path_parent`, compute inside the
 worker and send no request.
@@ -2598,7 +2637,7 @@ See [host capabilities](04-write-a-configuration-script.md#check-json-with-the-d
 
 | Function | Arguments, return value and failure |
 |---|---|
-| `ravel.read_text(path)` | Read a nonempty string path to a regular UTF-8 file. A relative path uses `request.cwd`. Return `{ text, source }`, with the source record described above. |
+| `ravel.read_text(path)` | Read a nonempty string path to a regular UTF-8 file. A relative path uses `request.cwd`. Return `{ text, source }`, with the [`ReadSource` record](#nested-data-and-measured-records). |
 | `ravel.read_text(path, max_bytes)` | The same read with an explicit positive integer byte limit, at most `contextBytes`. The default is the smaller of 65,536 and `contextBytes`. |
 | `ravel.read_json(path)` | The same read and measurement, then a strict JSON parse. Return `{ value, source }`. JSON depth is at most 100 levels. |
 | `ravel.read_json(path, max_bytes)` | The same JSON read with the explicit limit described for `read_text`. |
@@ -2699,7 +2738,7 @@ but its message omits property values.
 | `title`, `description` | Strings that the check ignores. |
 
 Object keywords impose no requirement on an array, and `items` imposes none on an object.
-Use `type` when the value must have a particular kind.
+Use `type` when the value must have a particular type.
 A schema checks data shape and permitted values. The configuration script still decides their meaning.
 
 ### Discovery and available budgets
@@ -2735,7 +2774,7 @@ See [discover harnesses](04-write-a-configuration-script.md#run-a-harness-during
 
 You may want the configuration script to decide whether it has time and budget for one more
 harness run. Lua `ravel.remaining()` and Rhai `ravel::remaining()` give these fields.
-It changes no budget. Each nested session in the final managed process has its own budgets.
+The call changes no budget. Each nested session in the final managed process has its own budgets.
 See [evaluation bounds](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings).
 
 | Field | Value |
@@ -2795,7 +2834,7 @@ unchanged and returns the output to the script.
 Lua `ravel.headless_args(route)` gives the arguments for a harness
 route without the question. With OpenCode the script gets the raw
 event stream. Extra OpenCode directories need permission settings.
-The helper then gives `host_request_invalid`. Use a
+For a route with such directories, the helper gives `host_request_invalid`. Use a
 [model decision](#model-decisions) to request permissions and
 extract the answer.
 
@@ -2865,7 +2904,7 @@ The script cannot catch that failure.
 Your configuration script can handle some failures of a host call itself. For example, a
 missing file can mean “use the default route”.
 
-These codes reach the script as data. They have no independent CLI exit status.
+These codes reach the script as data. They have no exit status of their own.
 Lua `pcall` can catch a table with `code`, `message` and sometimes
 `name`. Rhai uses `catch`. An uncaught error at load can give
 `config_load_failed` or `config_import_failed`. Later it can give
@@ -2886,7 +2925,7 @@ See [catchable errors](04-write-a-configuration-script.md#let-a-repository-choos
 | `schema_invalid` | `json_check` received an unsupported schema. Use the listed keywords and depth bound. |
 | `json_mismatch` | A value fails `json_check`. Inspect its named location and handle the unusable value. |
 | `path_not_absolute` | A path helper needs an absolute base or argument. Supply the caller's absolute directory or another absolute path. |
-| `env_not_granted` | `ravel::env` cannot read that name. Grant it explicitly if permitted, or remove the read. |
+| `env_not_granted` | `ravel.env` or `ravel::env` cannot read that name. Grant it explicitly if permitted, or remove the read. |
 | `env_not_utf8` | The permitted caller variable contains non-UTF-8 bytes. Correct the caller value. |
 | `random_unavailable` | `uuid_v4` received no random bytes from the operating system. Handle the failure or correct the OS resource problem. |
 | `unknown_harness` | `run_harness` names no settings entry. Correct the entry name or add the intended entry. |
@@ -2939,13 +2978,13 @@ The importer cannot catch a failed host import and continue selection.
 
 #### Lua bounds
 
-See [how to set bounds](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings)
-and the [message size for both engines](#bounds).
-
 Lua loads text only. A binary chunk or syntax error gives
 `config_parse_failed`. A read of an undefined global raises an
 error. A global assignment is valid. Use `local` or an explicit
 Lua 5.5 `global` declaration to help detect mistakes.
+
+See [how to set bounds](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings)
+and the [message size for both engines](#bounds).
 
 | Lua feature | Limit or effect |
 |---|---|
@@ -3000,7 +3039,7 @@ At the whole evaluation deadline, Ravel ends evaluation and stops the worker, ev
 At cancellation or the whole deadline, Ravel abandons a read and does not wait for its reply.
 It stops an active harness run before it stops and reaps the worker.
 Ravel waits at most 8 seconds for harness cleanup: the 5-second kill grace, 2 seconds for a failed reap and 1 second for group confirmation.
-If the runner has not completed cleanup by that limit, Ravel reports `harness_cleanup_failed`.
+If the runner does not complete cleanup within that limit, Ravel reports `harness_cleanup_failed`.
 Worker teardown follows and has its own 1-second grace before KILL.
 
 Kernel stalls can still delay process exit. These bounds are not a real-time guarantee.
@@ -3024,10 +3063,10 @@ See [copy a configuration script and its files](04-write-a-configuration-script.
 
 Both static examples select `my-agent-wrapper`, provider `your-provider` and model `your-model`.
 Its arguments are `--model`, the model, `--effort`, the effort, and the prepared prompt.
-The table maps `question` to `low`, `bugfix` to `medium`, and `feature` to `high`.
+The effort table maps `question` to `low`, `bugfix` to `medium`, and `feature` to `high`.
 It maps `migration` and `architecture` to `xhigh`.
 In Rhai a missing kind returns the owner refusal `incomplete_mapping`.
-These names belong to the sample, not Ravel's vocabulary.
+These names belong to the sample, not to Ravel's vocabulary.
 
 Each choice sample reads at most 4,096 bytes and splits names at whitespace.
 It preserves their order and duplicates, and searches no parent directory.
@@ -3066,12 +3105,12 @@ For the Homebrew formula `ravel`, `brew --prefix ravel` gives this path.
 [Chapter 3](03-a-complete-session.md#install-ravel-and-check-its-version)
 shows the combined installation. Ravel includes both language engines
 and needs no separate runtime for them.
-The seven source IDs are `communication`, `design`, `engineering`,
+The seven skill source IDs of the installation are `communication`, `design`, `engineering`,
 `looper`, `process`, `requirements` and `research`.
 
 | Path below `PREFIX` | Purpose |
 |---|---|
-| `bin/ravel` | CLI with both engines and the linked runner. It starts another copy of itself as the worker. |
+| `bin/ravel` | The Ravel CLI with both engines and the linked runner. It starts another copy of itself as the worker. |
 | `bin/grove` and `bin/grove-llm` | [Grove](https://github.com/Linkuistics/grove) drives a tree of tasks and calls Ravel for each session. Its helper works with the tree. Keep the checkout's `.grove/` when you upgrade. |
 | `libexec/ravel-policy/` | Grove policy files for imports |
 | `libexec/skill-sources/ID/` | The source behind `share/ravel/skills/ID` in the keg |
@@ -3084,7 +3123,7 @@ The archive carries the project `README.md` and `LICENSE` at its root.
 The [delivery chapter](11-deliver-ravel.md) gives release archive details.
 
 The following figures show source responsibilities and installed files.
-Ravel's runner is library code in the CLI, not a service or another executable.
+Ravel's runner is library code in the Ravel CLI, not a service or another executable.
 The configuration worker is a separate process of the same binary.
 Ravel completes host calls, reaps the worker and removes its directory before the final managed launch.
 
@@ -3092,19 +3131,19 @@ Ravel completes host calls, reaps the worker and removes its directory before th
 > The same linked runner supervises evaluation harness runs and the final managed process at different times.
 > It does not define a sandbox or a supported library interface.
 
-![Source responsibilities: crates/ravel prepares skills and checks requests. Its reader thread and runtime control host calls and decide the final outcome. crates/keyed-launch supplies the runner inside that CLI process. A separate configuration worker uses the same binary to evaluate the configuration script and request host capabilities. The runner supervises each evaluation harness run, whose data returns to the configuration script. Every host call and worker cleanup ends before the runner launches the final managed process.](figures/source-components.svg)
+![Source responsibilities: crates/ravel prepares skills and checks requests. Its reader thread and runtime control host calls and decide the final outcome. crates/keyed-launch supplies the runner inside the process of the Ravel CLI. A separate configuration worker uses the same binary to evaluate the configuration script and request host capabilities. The runner supervises each evaluation harness run, whose data returns to the configuration script. Every host call and worker cleanup ends before the runner launches the final managed process.](figures/source-components.svg)
 
 > **Figure link:** [Open the source-responsibility view at full size](figures/source-components.svg).
 
 > **Figure — Installed files:** This deployment view groups installed files by directory.
-> One Ravel executable supplies the CLI and its worker. The Lua and Rhai examples stay editable.
+> One Ravel executable supplies the Ravel CLI and its worker. The Lua and Rhai examples stay editable.
 > Directory outlines do not show concurrent process lifetimes.
 
-![Installed files. The CLI and worker use bin/ravel. Grove commands sit beside it. The examples and notices live under share/ravel. The skill links point to the private sources under libexec. Homebrew adds installation.json.](figures/installed-files.svg)
+![Installed files. The Ravel CLI and its worker use bin/ravel. The Grove commands are in the same directory. The examples and notices are under share/ravel. The skill links point to the private sources under libexec. Homebrew adds installation.json.](figures/installed-files.svg)
 
 > **Figure link:** [Open the installed-file view at full size](figures/installed-files.svg).
 
-> **Note:** Ravel supports no separate component. Another program invokes the CLI as a child process.
+> **Note:** Ravel supports no separate component. Another program invokes the Ravel CLI as a child process.
 > The private runner can change process-wide signal state and does not restore that state on return.
 > [Chapter 1](01-what-ravel-is-for.md#choose-a-route-through-the-book) explains the supported integration route.
 

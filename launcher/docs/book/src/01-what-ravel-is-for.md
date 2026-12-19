@@ -25,7 +25,8 @@ what it will do after the review.
 
 First, the orchestrator writes a prompt. The prompt is the text that tells the
 LLM what to do. This prompt also tells the LLM how to report the outcome of
-the review.
+the review and how to end the session. The review runs in one Ravel session,
+the work of Ravel from the request to the result.
 
 Fragment: the whole prompt file `review-prompt.txt` of the review example.
 This block omits the code of the orchestrator that writes the file. Ravel
@@ -51,8 +52,9 @@ The prompt has four parts. Each part has a different purpose:
 | The condition for each result | Tells the LLM which value to send |
 | The command `ravel end-session RESULT` | Tells the LLM how to end the session and send the value |
 
-Then the orchestrator runs Ravel as a child process. `--kind review` names the
-sort of work. The prompt file is the prompt.
+Then the orchestrator runs Ravel as a child process. The option `--kind review`
+gives the kind, a short token that names the sort of work. The prompt file is
+the prompt.
 
 Fragment: the request of the review example. This block omits the code of the
 orchestrator that runs the command.
@@ -63,12 +65,14 @@ ravel start-session --kind review --prompt-file review-prompt.txt
 
 Do not type this command now. It needs an installed Ravel, the file
 `review-prompt.txt` in the current directory and a configuration script with
-a rule for the kind `review`. Chapter 3 installs Ravel. Then it gives you the
-files and the command of a simpler first session.
+a rule for the kind `review`. A configuration script is a Lua file that
+chooses a program for each kind. Chapter 3 installs Ravel. Then it gives you
+the files and the command of a simpler first session.
 
 Ravel gives the kind and the prompt to the owner's configuration. The
 **owner** is the person who controls Ravel's configuration for an account. The
-configuration chooses a harness for each kind. A **harness** is the program in
+configuration is the configuration script, with the settings that it cannot
+change. It chooses a harness for each kind. A **harness** is the program in
 which an LLM works on a prompt, such as Claude Code. In this example, the
 configuration chooses Claude Code for the kind `review`.
 
@@ -90,7 +94,8 @@ LLM finds a problem.
 | 6 | Ravel | Stops Claude Code and the other processes that remain in its process group, the set of processes that Ravel can signal together. Then Ravel completes cleanup. |
 | 7 | Ravel | Writes `changes-needed` on standard output. `ravel start-session` exits with status 0. |
 
-The sequence connects the review request to the orchestrator’s next action.
+The figure shows the same sequence, from the review request to the
+orchestrator's next action.
 
 ![The orchestrator sends the review kind and prompt to Ravel. The configuration selects Claude Code. Ravel launches it, and the review writes notes and sends changes-needed. After successful cleanup, Ravel returns status 0 and changes-needed. The orchestrator reads the notes and requests a fix.](figures/review-flow.svg)
 
@@ -101,8 +106,10 @@ The sequence connects the review request to the orchestrator’s next action.
 We tested the request on macOS with the checkout build.
 In a private home directory, we used the [short script below](#the-configuration-script-chooses-a-program)
 at the default path. It selects a fake agent, a shell script that
-stands in for Claude Code. The routing notice tells the caller what
-the script chose. Here it names the provider `local` and model `fake`.
+takes the place of Claude Code. The routing notice is one line that Ravel
+writes on standard error. It tells the caller, here the orchestrator that
+ran Ravel, what the script chose. Here it names the provider `local`, the owner's label for
+the origin of the model, and the model `fake`.
 
 The fake wrote `review-notes.md` and sent `changes-needed`.
 It performed no review. The table omits the environment of the run and two cleanup
@@ -148,11 +155,14 @@ responsibilities stay separate. One run of `ravel start-session`, from the
 request to the result, is a
 [session](02-actors-and-words.md#caller-and-owner).
 
-Who pays for the review? The harness connects to the model service.
-With a subscription sign-in, your plan can cover the work. A service
-such as OpenRouter can charge for API use. A model name in a notice
-cannot tell you which account paid. Check the sign-in, the service terms
-and the usage report, also for extra requests that the harness makes.
+Who pays for the review? The harness connects to the model service, the
+service that runs the model and bills its use. With a subscription sign-in,
+your plan can cover the work. A service such as OpenRouter can charge for API
+use.
+
+A model name in a notice cannot tell you which account paid. Check the
+sign-in, the service terms and the usage report. Check them also for extra
+requests that the harness makes.
 
 The [Claude Code documentation](https://code.claude.com/docs/en/authentication)
 and [Codex documentation](https://developers.openai.com/codex/auth/)
@@ -171,8 +181,8 @@ Ravel stops the harness and, after cleanup, returns the value to the caller.
 ## From a request to a result
 
 This section follows the same review through Ravel in more detail. It names
-each actor in the order in which that actor acts. Each subsection below
-explains one row of this table, with a real example.
+each actor in the order in which that actor acts. The subsections below
+follow the rows of the table in order, with real examples.
 
 <!-- tc: depart synonym-rotation because launch names process creation, while start also names the beginning of output -->
 | Order | Who acts | What happens |
@@ -205,10 +215,10 @@ set of instructions for a particular task. This use of the kind is a caller
 convention.
 
 Ravel keeps the caller's text unchanged as the **original prompt**.
-The script can choose skills to apply on every task of this kind.
-It can also offer other skills for the agent to use when necessary.
 
-Ravel then prepares the text for the harness. With no skills, this
+The configuration script can choose skills to apply to every task of this
+kind. It can also offer other skills for the agent to use when the task needs
+them. Ravel then prepares the text for the harness. With no skills, this
 **prepared prompt** equals the original prompt. With skills, it
 includes instructions before the caller's intact text. The caller still
 supplies the instructions to end the session.
@@ -218,7 +228,7 @@ supplies the instructions to end the session.
 How can the owner change the review program without a change to the
 orchestrator? The owner writes a **configuration script**. The script
 gives the kind `review` a **route**, the choice of program and how to
-run it. The **settings** supply values the script cannot change.
+run it. The **settings** supply values that the script cannot change.
 
 | Part | Personal file | What it holds |
 |---|---|---|
@@ -234,7 +244,7 @@ declaration.
 
 For this test of the review, the owner uses a **command route**.
 It names the program and gives all its arguments. The program
-`fake-agent` stands in for Claude Code. The test uses no skills.
+`fake-agent` takes the place of Claude Code. The test uses no skills.
 
 Fragment of the review example. This is the whole `config.lua` file.
 It omits the fake agent, settings and command. Save nothing here.
@@ -276,14 +286,15 @@ program receives. Then look at the other fields of the script.
 | `version` | Names the owner's revision of the script |
 | `return { ... }` | Gives the whole configuration table to Ravel |
 
-The review uses a personal script. With project trust, a nearer
-script can replace it. Ravel also accepts the earlier language,
+The review uses a personal script. If the owner trusts a project, the
+nearest script in that project can replace it. Ravel also accepts the earlier language,
 Rhai, with its 2.0 behaviour until a later major release.
 [Chapter 4](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request)
 explains how Ravel finds the file.
 
+<!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step -->
 How does Ravel run the script? The Ravel CLI, the `ravel` command-line
-program, does not run it in its own process. It launches a second copy of
+program, does not run it in its own process. It starts a second copy of
 its own executable as a child process. That child is the
 [configuration worker](02-actors-and-words.md#evaluation-and-supervision). The worker
 evaluates the configuration script and sends the route or the refusal to
@@ -309,15 +320,16 @@ launch the program that the script selected.
 you need for a configuration script. The
 [Lua manual](https://www.lua.org/manual/5.5/manual.html#3.4.9)
 shows more ways to write tables. Ravel supplies its own `ravel`
-functions and limits the libraries a script can use.
+functions and limits the libraries that a script can use.
 
 ### The selection and the routing notice
 
 The choice of a route is the selection step.
 For `review`, the worker sends the command
 route to the Ravel CLI. For `fix`, the same script sends a
-[refusal](02-actors-and-words.md#evaluation-and-supervision).
-The orchestrator would need another rule for its next task.
+[refusal](02-actors-and-words.md#evaluation-and-supervision), a decision not
+to launch a program. The owner would need another rule for the next task of
+the orchestrator.
 A refusal prevents the final launch. A script can still ask a model
 for advice before it refuses.
 
@@ -400,10 +412,12 @@ the model to choose a name. The menu holds the only commands. The answer
 cannot add a command.
 
 This [harness run](02-actors-and-words.md#evaluation-and-supervision)
-is a separate request during evaluation. It can use the owner's
-account even if no final launch follows. Its answer helps to choose
-the route. Only the program that does the review, or one of its
-children, can send the review result through its own result channel.
+is a run of a harness that the configuration script requests during
+evaluation. It can use the owner's account even if no final launch follows.
+Its answer helps to choose the route. Only the program that does the review,
+or one of its children, can send the review result through its own result
+channel. A result channel is the private temporary directory in which Ravel
+receives one result.
 [Chapter 4](04-write-a-configuration-script.md#run-a-harness-during-evaluation)
 tests both roles with fake programs.
 
@@ -439,14 +453,14 @@ A **process group** is a set of processes that the operating system can
 signal together. Ravel puts the selected program in a new group. Its children
 stay in that group unless they leave it.
 
-In the review, the LLM found a problem. It ran
-`ravel end-session changes-needed`, as the prompt told it. The program that
+In the review, the LLM found a problem. As the prompt told it, the LLM asked
+Claude Code to run `ravel end-session changes-needed`. Thus, the program that
 Ravel launched, usually a harness that runs an LLM, runs that command. Ravel
 then stops that program and the rest of its process group. After cleanup,
 `changes-needed` becomes the result of `ravel start-session`.
 
-Ravel writes `changes-needed` unchanged on the caller's standard output. The
 <!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step -->
+Ravel writes `changes-needed` unchanged on the caller's standard output. The
 orchestrator interprets `changes-needed` as a request to read the notes and to
 request a `fix` session. Ravel gives `changes-needed` no meaning and starts no
 next task. The book calls this text an
@@ -481,12 +495,13 @@ and writes the result to that file.
 | A shell for a command of the LLM | The harness | The same path, inherited from the harness |
 | `ravel end-session changes-needed` | That shell | The same path, inherited from the shell. The command writes the result there. |
 
-Each child inherits its parent's path unless its parent changes it.
-Ravel sets a new path for the inner harness.
+Each child inherits its parent's path unless its parent changes it. A
+harness can also run `ravel start-session` itself, as the caller of a nested,
+inner session. Ravel then sets a new path for the inner harness.
 
 ![A caller starts outer start-session without a result path, and its configuration worker has no path. Ravel gives the outer harness an outer path, which its shell and end-session inherit. The shell starts inner start-session with the outer path. The inner harness receives a new inner path, which its end-session inherits. Each end-session writes to its own path. An evaluation harness run gets a separate path and returns its result to the configuration script.](figures/inherited-result-path.svg)
 
-*Figure: The nested run gives each session's children its own result path.*
+*Figure: The nested run gives the children of each session their own result path.*
 
 [Open the inherited result paths at full size](figures/inherited-result-path.svg).
 
@@ -513,12 +528,13 @@ a new path, but only the inner fake agent received it. The outer fake agent
 kept its own path. Thus, each `end-session` goes to the session that encloses
 it. A nested session gives only its own child a new path.
 
-The [configuration worker](02-actors-and-words.md#evaluation-and-supervision)
-never receives `RAVEL_EXIT_FILE`. The configuration worker is the second copy of the
-`ravel` executable that evaluates the configuration script. A harness run that
-the script starts gets a path of its own, so its result goes back to the
-script. What if `end-session` finds no path? Then it stops with status 1 and
-writes a line on standard error.
+The [configuration worker](02-actors-and-words.md#evaluation-and-supervision),
+the second copy of the `ravel` executable that evaluates the configuration
+script, never receives `RAVEL_EXIT_FILE`. A harness run that the script starts
+gets a path of its own, so its result goes back to the script.
+
+What if `end-session` finds no path? Then it stops with status 1 and writes a
+line on standard error.
 
 Fragment: standard error of `ravel end-session changes-needed` in a shell
 outside any session. This block omits the command and its status.
@@ -530,9 +546,9 @@ ravel: end-session: no enclosing Ravel session (RAVEL_EXIT_FILE is unset or empt
 ### Ravel stops the program and returns the result
 
 When the program sends the result, it requests the end of the session. This
-request does not prove that cleanup succeeded. A process group is an
-operating-system unit that contains the managed process and the descendants
-that remain in its group.
+request does not prove that cleanup succeeded. The process group of the
+managed process holds that process and the descendants that remain in the
+group.
 Ravel stops the harness and each other process that remains in that group.
 Then it completes the cleanup of the group.
 
@@ -557,15 +573,15 @@ managed process and its process group and completes the cleanup.
 
 The figure shows Ravel between an orchestrator that requests work and a
 harness that runs an LLM session. The owner chooses the harness. Ravel
-supervises the harness until cleanup lets the result return. Other callers
-and selected programs use the same boundary.
+supervises the harness and returns the result only after cleanup. Other
+callers and selected programs use the same boundary.
 
-The C4 system-context view shows Ravel as one system. These shapes show
-responsibilities, not security boundaries.
+The C4 system-context view shows Ravel as one system. The shapes in the figure
+show responsibilities, not security boundaries.
 
 ![The owner configures which harness runs the caller's request. An orchestrator or a person sends a kind and a prompt with start-session. Ravel launches and supervises the harness, or another selected program, as the managed process. The LLM tells the harness to run end-session, which sends an opaque result and asks Ravel to stop. Ravel stops the group members that remain. Ravel returns the result to the caller on standard output only after successful cleanup.](figures/system-context.svg)
 
-[Open the system-context figure at full size.](figures/system-context.svg)
+[Open the system-context figure at full size](figures/system-context.svg).
 
 After a successful session, Ravel writes the result unchanged to standard
 output. Ravel does not interpret the result and adds no newline. Ravel
@@ -727,7 +743,7 @@ kernel, C library and compiler that it records.
 The project built the x86_64 GNU/Linux target, linted it at Rust 1.85.0 and
 ran it only under QEMU user-mode emulation. This emulation translates x86-64
 programs to run on the kernel of the host. Thus, no x86-64 kernel takes part.
-No x86-64 kernel is qualified.
+The project qualified no x86-64 kernel.
 
 These facts are limits of the evidence. The three targets do not have the
 same evidence. [Chapter 11](11-deliver-ravel.md#read-the-platform-checks-correctly) explains the limits of delivery and of the platforms
@@ -740,7 +756,7 @@ evidence as a measured native target.
 |---|---|---|---|
 | aarch64 macOS | Native measurements | Rust 1.99 | Only the recorded platform and compiler |
 | aarch64 GNU/Linux | Native measurements | Rust 1.85.0, the earlier declared minimum | Only the recorded kernel, C library and compiler |
-| x86_64 GNU/Linux | Built, linted and run under QEMU user-mode emulation | Rust 1.85.0 | Uses the kernel of the host. No x86-64 kernel is qualified. |
+| x86_64 GNU/Linux | Built, linted and run under QEMU user-mode emulation | Rust 1.85.0 | Uses the kernel of the host. The project qualified no x86-64 kernel. |
 
 The reader checkpoints of the book use the owner as a labelled stand-in for a
 developer new to Ravel. These reads can show the owner's findings, for

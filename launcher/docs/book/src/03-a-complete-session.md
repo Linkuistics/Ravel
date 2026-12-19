@@ -64,7 +64,7 @@ ravel --version
 ```
 
 The full name tells Homebrew to add the tap `linkuistics/taps` if
-necessary. A tap supplies formulae, the instructions Homebrew runs to
+necessary. A tap supplies formulae, the instructions that Homebrew runs to
 install packages. With the full name, you trust only the named formula.
 Homebrew records that choice for later upgrades. See Homebrew's
 [Tap Trust](https://docs.brew.sh/Tap-Trust#installing-from-a-tap) rules.
@@ -75,14 +75,15 @@ personal configuration for the first session.
 ### Prepare the upgrade
 
 Pause automatic upgrades and new launches. Let all drivers and sessions
-finish and wait for their supervisors to reap them. Each session needs
+finish. Wait for their supervisors to reap them. Each session needs
 its original executable to end. Use a separate terminal for the upgrade.
 Keep all old versions, snapshots and caches until the checks pass.
 
-Save your settings, scripts, imports and plugin registrations. Record
-the package list and where the links point. Use the same shell for the
-rest of the upgrade. The first command stops automatic cleanup for
-Homebrew commands in that shell.
+Save your settings, the values in `settings.json`, and your scripts,
+imports and plugin registrations. Record the package list and where the
+links point. Use the same shell for the rest of the upgrade. The first
+command of the fragment below stops automatic cleanup for Homebrew commands
+in that shell.
 [Chapter 11](11-deliver-ravel.md#keep-each-old-keg-for-its-active-readers)
 explains how to protect old versions from later cleanup.
 
@@ -98,12 +99,12 @@ ls -l "$prefix/opt/ravel" "$prefix/opt/grove"
 ls -la "$prefix/share/ravel/skills"
 ```
 
-Some paths can be absent. Stop if another package owns a required
-name. Never overwrite its links.
+Some paths can be absent. If another package owns a required name,
+stop. Never overwrite its links.
 
 Use the unversioned `ravel` formula. The old `ravel@2` stays at 2.0.0.
-If you used that formula, remove its directory from `PATH`. Install
-unversioned Ravel if you lack it and have no separate Grove.
+If you used that formula, remove its directory from `PATH`. If you lack
+unversioned Ravel and have no separate Grove, install unversioned Ravel.
 
 | Installed packages | Next action |
 |---|---|
@@ -114,13 +115,14 @@ unversioned Ravel if you lack it and have no separate Grove.
 
 Keep the separate package for recovery. Remove the request for Grove
 from your Brewfile or mise package list and keep Ravel there.
-If Grove brought in Ravel as a dependency, run
+If Grove installed Ravel as a dependency, run
 `brew tab --installed-on-request ravel`. Check that
 `brew list --installed-on-request` now includes Ravel.
 
-Remove only the old `writing` plugins you registered. Do this while their
-files still exist. For each harness, remove the plugin before its
-marketplace. Check each scope in which you installed it.
+Remove only the old `writing` plugins that you registered. Do this while
+their files still exist. A harness is an agent program, such as Claude Code
+or Codex, in which an LLM works on a prompt. For each harness, remove the
+plugin before its marketplace. Check each scope in which you installed it.
 
 Fragment for the old registrations. This block omits checks for other
 scopes. Run only the commands for your registrations.
@@ -138,13 +140,13 @@ Pi has no replacement extension. Keep your logs and off switch.
 
 Run `brew unlink grove`. Check that both Grove command names and its six
 skill links are free. Then run `brew upgrade ravel`. On any error, stop
-and [recover the links](#recover-the-links). Keep launches on hold until
+and [recover the links](#recover-the-links). Keep launches paused until
 you check the complete set of skills.
 
 ### Move your configuration
 
 Homebrew leaves your scripts and settings to you. Keep one default
-script in `~/.config/ravel`. With both `config.lua` and `config.rhai`
+script in `~/.config/ravel`. If both `config.lua` and `config.rhai` are
 there, Ravel refuses with `config_conflict`. Save the other script and
 its helpers outside that directory. Keep relative imports together.
 
@@ -165,9 +167,10 @@ examples and provenance wrapper are gone. An import from
 `examples/grove-static`, replace its example wrappers and models and
 choose each review route by kind.
 
-A skill supplies instructions to a harness. Its full name includes
-the source, for example `process:recording-decisions`. Check mandatory
-files in Rhai, and selections and lists of short names in Lua.
+A skill supplies instructions to a harness. Its skill identifier names its
+source, a colon and its bare name, for example `process:recording-decisions`.
+Check mandatory files in Rhai. In Lua, check skill selections and lists of
+bare names, the names without the source.
 
 | Earlier reference | Replacement |
 |---|---|
@@ -220,7 +223,7 @@ even broken ones. Other packages must keep their original sources.
 
 If you moved a configuration, test it with stand-ins for the real
 harnesses. Use a static route, one that chooses a command without
-a model call. Replace `impl` with a kind in your script.
+an LLM call. Replace `impl` with a kind in your script.
 
 | Configuration | Check before you resume |
 |---|---|
@@ -236,7 +239,7 @@ Continue with [Check the book version](#check-the-book-version).
 ### Recover the links
 
 Pause launches and follow the [upgrade precautions](#prepare-the-upgrade).
-Check which versions remain and who owns each link. The project tested
+Check which versions remain and which package owns each link. The project tested
 these cases between Homebrew commands on a private macOS candidate.
 The tests did not interrupt Homebrew inside a command.
 
@@ -284,7 +287,7 @@ version line and the address of each release's book.
 
 The directory that `brew --prefix ravel` prints contains the
 [Ravel CLI](02-actors-and-words.md#evaluation-and-supervision), `bin/ravel`.
-That executable contains the Lua and Rhai engines. Ravel launches
+That executable contains the Lua and Rhai engines. Ravel starts
 a second copy of the executable as a separate
 [configuration worker](02-actors-and-words.md#evaluation-and-supervision).
 It evaluates your script. You install no separate worker or language runtime.
@@ -319,7 +322,7 @@ Each path has one purpose in the session:
 | Path | Who makes it | Purpose |
 |---|---|---|
 | `config.lua` | You | The configuration script. The option `--config config.lua` selects it. |
-| `bin/fake-agent` | You | The fake agent, a shell script that the configuration script selects. It stands where a harness stands. |
+| `bin/fake-agent` | You | The fake agent, a shell script that the configuration script selects. It takes the place of a harness. |
 | `home/.config/ravel/settings.json` | You | Settings for this example. The example excludes installed skill sources and selects no skills. The fake receives only your prompt. |
 | `tmp/` | The command | A private temporary directory. Ravel makes the result channel of the session here. |
 
@@ -465,7 +468,9 @@ The fake's `printf` writes to its own standard output, but the line appears
 on the caller's standard error. Ravel uses the caller's standard output only
 for the [opaque result](02-actors-and-words.md#the-managed-process-and-its-result).
 Before the launch, Ravel redirects the standard output of the managed process
-to the caller's standard error. The fake does not interpret the prompt. Its
+to the caller's standard error.
+
+The fake does not interpret the prompt. Its
 author wrote the script to run `end-session`, which is the action that the
 prompt requests. Ravel does not understand that instruction and does not add it.
 
@@ -495,7 +500,7 @@ On this command route, `provider`, `model` and `effort` only report
 the choice. Put any program options in `args`. On a harness route,
 Ravel builds the arguments for the model and effort.
 
-Lua is the script language that Ravel embeds. The braces in
+Lua is the script language that Ravel includes. The braces in
 `return { ... }` enclose a table, a set of fields. The field
 `contract = 1` identifies the interface that Ravel must use.
 The field `version` names this revision of your script.
@@ -503,7 +508,7 @@ The table `kinds` holds a table for each kind that you define.
 
 In `args`, the braces give a list with one item. The marker
 `ravel.prompt` tells Ravel where to put the prompt after it prepares
-any skill instructions. Here the fake gets the exact text you typed.
+any skill instructions. Here the fake gets the exact text that you typed.
 [Chapter 4](04-write-a-configuration-script.md) teaches the other fields.
 
 ## Check the request and evaluate the configuration script
@@ -517,13 +522,15 @@ when `--config` is present.
 
 The other settings use their defaults. Ravel still checks project trust.
 
-The Ravel CLI launches a second copy of its own binary, the Lua worker, in
-the worker's empty private directory. At the deadline, the Ravel CLI ends
-evaluation and can signal the separate worker. A kernel stall can delay the
-worker's exit. A memory or stack failure in the script ends only the worker.
+The Ravel CLI starts a second copy of its own binary, the Lua worker, in
+the worker's empty private directory. The Lua worker is the configuration
+worker that evaluates a Lua configuration script. At the deadline, the Ravel
+CLI ends evaluation and can signal the separate worker. A kernel stall can
+delay the worker's exit. A memory or stack failure in the script ends only
+the worker.
+
 The Ravel CLI checks the identity of the worker before it sends the evaluation
-request.
-The worker receives an empty environment and no
+request. The worker receives an empty environment and no
 [session-result context](02-actors-and-words.md#three-different-kinds-of-information),
 the `RAVEL_EXIT_FILE` path with which a program sends the session result.
 
@@ -622,7 +629,7 @@ If Ravel lent the terminal, it attempts recovery under the holder rules of
 chapter 9. It restores the saved modes only after its own group holds the
 foreground.
 
-The modes include settings such
+The modes include options, such
 as whether the terminal shows typed characters. This recovery is important
 when a program changes the modes. The fake does not read input or change
 terminal modes. The automatic example check runs without a terminal. Thus,
@@ -734,11 +741,10 @@ outcomes. Each one is different from the successful example and from the
 others. A caller needs to recognise each one.
 
 - A [refusal](02-actors-and-words.md#evaluation-and-supervision) occurs
-  before the final managed launch. Evaluation harness runs can occur before
-  the refusal. It occurs when the configuration script declines the
-  request, or when Ravel cannot accept the file, behaviour or data of the
-  script. Ravel
-  does not try a different route and returns no result to the caller.
+  before the final managed launch. It occurs when the configuration script
+  declines the request, or when Ravel cannot accept the file, behaviour or
+  data of the script. Evaluation harness runs can occur before the refusal.
+  Ravel does not try a different route and returns no result to the caller.
 - Cancellation by an INT, TERM or HUP signal can occur during selection or
   supervision. The session then returns no result to the caller, even if a
   program already sent a value.

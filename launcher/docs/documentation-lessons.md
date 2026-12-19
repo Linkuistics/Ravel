@@ -3169,6 +3169,42 @@ evidence of the corpus review".
 **Check:** The document states how many claims the lead checked. Each claim
 in it names a record that holds it.
 
+### L156. Decide a word pair for the whole file when the checker compares the whole file
+
+The checker of the writing rules compares each group of verbs, such as
+"start" and "launch", across the whole file. It reports only the first use
+of the second word. A writer who rewords that one use exposes the next use,
+and the finding moves instead of closing. So read every use of both words in
+the file first. Then reword the real alternation, or mark one departure whose
+reason names the distinction that the whole file keeps.
+
+**Source:** Session evidence, `book-k279`, on 2026-12-20. Two rounds of edits
+moved 14 of 26 findings to later lines before the edits decided each pair
+for the whole chapter.
+
+**Ravel application:** The `synonym-rotation` markers in the chapters of
+`launcher/docs/book/src/`. "Launch" names the creation of the managed
+process, and "start" names another process or step.
+
+**Check:** Each `synonym-rotation` marker gives a reason for the whole file,
+not only for the flagged line.
+
+### L157. Put a marker before the first line of its paragraph
+
+A departure marker is an HTML comment on its own line. In Markdown, such a
+line inside a paragraph ends the paragraph, so the rendered page shows two
+paragraphs. Put the marker before the first line of the paragraph that it
+covers, or inside a table row. A script finds a misplaced marker: the line
+before the marker is text of a paragraph.
+
+**Source:** Session evidence, `book-k279`, on 2026-12-20. A helper reported
+one marker in the middle of a paragraph of chapter 1. The script then found
+two more, in chapters 6 and 11. All three came from the same conversion.
+
+**Ravel application:** The chapters of `launcher/docs/book/src/`.
+
+**Check:** No `<!-- tc:` line follows a line of paragraph text.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

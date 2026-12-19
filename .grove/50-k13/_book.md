@@ -84,10 +84,23 @@ copy-edit. Each later stage reads the entire book.
   routing notice, authority and code path figures. Check the source and
   installation diagrams against the new package. A match between SVG
   and source alone cannot establish that the labels are current.
-- Copy-edit — The wider `docs:ste` run also reports “previewing” and
-  “upgrading” in `launcher/README.md` and “counting” and “starting” in
-  `launcher/CONTEXT.md`. These predate the book changes and fall outside
-  the published chapters. Keep that distinction in the validation report.
+- Art — Copy-edit `book-k279` made the chapters say “Ravel CLI” in
+  place of a bare “CLI”. It also reserved “launch” for the managed
+  process. In `host-bridge.typ`, the participants are “CLI reader
+  thread” and “CLI runtime thread”. In `session-code-path.typ`, the
+  key says “Second CLI exit/reap omitted”, but the chapter 8 text says
+  “a second ravel process, ravel end-session”. In
+  `evaluation-harness.typ`, the label of a harness run is “Launch in a new
+  POSIX session”. Make the other figure text use the same words.
+- Art — In `source-components.typ`, the key says “Skill preparation
+  precedes the worker”. That is the Rhai order, but chapter 7 follows
+  the Lua path, where skill preparation comes after the worker. The key
+  also says “The CLI and Rhai worker are separate processes” beside a
+  Lua example.
+- Art — In `release-delivery.typ`, “Retain local tap work” differs
+  from the chapter 11 words “Keep the local tap work”. “Write the
+  receipt again” calls the evidence file a receipt, but chapter 11
+  uses “receipt” for the promotion records.
 - Art — For chapters 1 and 2, change the worker in `routing-notice.typ`,
   `inherited-result-path.typ` and `process-authority.typ`. The review
   now uses a Lua command route with a joined prompt argument. In
@@ -131,3 +144,19 @@ copy-edit. Each later stage reads the entire book.
   Chapter 11 names the local rehearsal record, `launcher/docs/package-upgrade.md`.
   Its GitHub main URL returned 404 during draft. Check the remote path
   after publication before you rely on it.
+- Proof — Copy-edit `book-k279` reworded these facts and could not
+  check them against the source or the records:
+  - Chapter 5, about line 367: “The setup copies the example's
+    settings here and disables skill delivery.” The copy disables
+    nothing. The settings exclude the installed sources.
+  - Chapter 11, about line 791: the installation script refuses any
+    entry at the retired `grove-core` and `writing` paths, not only a
+    broken link.
+  - Chapter 4, about line 2163: the OpenCode hook trials now name
+    ChatGPT, Claude Agent and Kimi Code. Check them against the trial
+    records.
+  - Chapter 8, about line 1250: “Each path above ends in the same two
+    functions.” `run.rs` has one production call to each of
+    `Handlers::finalise` and `settle`.
+  - Chapter 6, about line 2476: one stage cell is the single code span
+    `load, context or selection`. The other rows use separate spans.
