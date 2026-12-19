@@ -318,7 +318,10 @@ def grade(run: Path, project: Path, version: str, model: str, effort: str) -> di
     steps = rows(run / "steps.jsonl")
     turns = [s["turnId"] for s in steps[1:]]
     root = steps[0]["threadId"]
-    (start,) = [m["result"] for m in stream if "thread" in (m.get("result") or {})]
+    (start,) = [
+        m["result"] for m in stream
+        if "thread" in (m.get("result") or {}) and "modelProvider" in m["result"]
+    ]
     (bundle,) = (run / "trace").glob("trace-*")
     state = json.loads((bundle / "state.json").read_bytes())
     calls = sorted(state["inference_calls"].values(), key=lambda c: c["execution"]["started_seq"])

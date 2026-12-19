@@ -410,6 +410,10 @@ jq -n --arg program "$bin/codex-trial" \
 
 # The wrapper. It records Ravel's command line, turns it into the arguments of
 # `codex app-server`, and runs the client on the plan of the run.
+# Keep native setup and probe trust identical in the local ACP comparison.
+if [[ -n "${CODEX_TRIAL_PROGRAM:-}" && "${CODEX_TRIAL_ACP:-}" == 1 ]]; then
+  client="$root/scripts/codex_acp_client.py"
+fi
 cat >"$bin/codex-trial" <<EOF
 #!$bash_bin
 set -uo pipefail
@@ -439,7 +443,7 @@ while ((i < n - 2)); do
   i=\$((i + 2))
 done
 printf '%s\0' "\${server[@]}" >"\$dir/server-argv"
-'$python_bin' -I '$client' "\$dir" '$program' "\${server[@]}"
+'$python_bin' -IB '$client' "\$dir" '$program' "\${server[@]}"
 status=\$?
 exec '$ravel' end-session "codex-exit-\$status"
 EOF

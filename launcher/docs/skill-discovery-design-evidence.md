@@ -3154,6 +3154,214 @@ lets a client detect an idle turn without starting a replacement.
 The control leaves delivery during a running turn, checks after a
 late child and history after compaction untested.
 
+## Codex ACP comparison
+
+**ACP can show the client that a child is still working. It cannot
+guarantee the [final parent check](specs/skill-discovery.md#one-correction-per-turn)
+on the original Codex turn.** On 19 December 2026 the parent finished
+before either late answer. With a native hook holding the parent
+open, steering with text did get a response to both answers. It
+also submitted two extra user inputs. A client that hides those
+inputs still changes what the model and prompt handlers receive.
+The [direct verdict](#direct-codex-verdict) and release criteria stand.
+
+### Repeating the comparison
+
+From `launcher/` on macOS, with Codex CLI 0.172.0 and Node 26.15.0, run
+
+```sh
+mise exec -- task harness:trial:codex:children:local
+mise exec -- task harness:trial:codex:children:held
+mise exec -- task harness:trial:codex:acp
+mise exec -- task harness:trial:codex:test
+```
+
+The third task runs eight disposable sessions. Success means each
+case reproduced the observations below, **including the failures**.
+It fetches the [2.13.0 package](https://registry.npmjs.org/@agentclientprotocol/codex-acp/-/codex-acp-2.13.0.tgz)
+once and verifies SHA-256
+`e5a78d89c049708e8d38aa121e4dbdaf30f12e8caa0ab85c65cc31c1adab6d98`
+before extracting the single entry point. The [build bundles the
+SDK](https://github.com/agentclientprotocol/codex-acp/blob/71ac83e8f1cef0ebf2d9d4187c534c8005ac2dd2/build.mjs).
+The [source lock](https://github.com/agentclientprotocol/codex-acp/blob/71ac83e8f1cef0ebf2d9d4187c534c8005ac2dd2/package-lock.json)
+lists 2.12.0. The bundled patch version was not independently
+identified. No adapter or SDK is installed with Ravel.
+
+Across the ACP run and both direct child controls, SHA-256 digests
+matched before and after for the launcher crates, scripts (excluding
+bytecode), Cargo configuration, manifest and lock, Taskfile, mise
+and Rust pins, communication plugin files, debug launcher, Codex,
+Node and Python. Each session checked its adapter copy against the
+verified bundle. The other direct controls also matched case by
+case. Repeat those with the `harness:trial:codex:pending:local`,
+`harness:trial:codex:delegates:local` and
+`harness:trial:codex:turns:local` tasks.
+
+The [trial client](../scripts/codex_acp_client.py) replaces the direct
+app-server driver with an ACP client on standard input and output.
+The adapter still drives that same app-server. A relay selected by
+`CODEX_PATH` passes through the prepared Ravel options, including
+instructions, trusted native hooks and the writing rules. It records
+native requests and events alongside the [ACP exchange](../scripts/acp_client.py)
+on one monotonic clock. Each native turn ID, hook, sender trace and
+loopback request can then be checked independently of the ACP result.
+Ordinary sender bodies matched the receiver. The receiver supplied
+the separate evidence for summary bodies.
+
+Each [local fixture](../scripts/codex_write_local.py) uses a temporary
+home, empty credentials and the scripted `local-test` provider on
+127.0.0.1. Ordinary requests matched the preview for `gpt-6.2-sol`
+at medium effort. This tests delivery and ordering. It establishes
+no model judgement, ChatGPT access, billing or service permissions.
+The adapter's [built-in modes](https://github.com/agentclientprotocol/codex-acp/blob/71ac83e8f1cef0ebf2d9d4187c534c8005ac2dd2/src/AgentMode.ts#L49-L77)
+changed approval from `never` at thread start to `on-request` on
+every parent turn. The trial selected read-only except for workspace
+write in the two patch runs. Network access was off in the turn
+policy. No permission request reached the client. A [custom permission
+profile](https://github.com/agentclientprotocol/codex-acp/blob/71ac83e8f1cef0ebf2d9d4187c534c8005ac2dd2/docs/permission-profiles.md)
+would need its own check.
+
+### What the client can control
+
+Both ends negotiated ACP v1. The client used session creation,
+prompts, streamed updates and cancellation. It offered no MCP
+servers. The adapter advertised load, resume, list, close, delete,
+fork, options, title, additional directories, system prompt, embedded
+context and images. Advertising these capabilities does not establish
+what reaches a model. The client set a [title](https://github.com/agentclientprotocol/codex-acp/blob/71ac83e8f1cef0ebf2d9d4187c534c8005ac2dd2/docs/session-title.md)
+before the first prompt to avoid a separate title request.
+
+The client opted into [child sessions](https://github.com/agentclientprotocol/codex-acp/blob/71ac83e8f1cef0ebf2d9d4187c534c8005ac2dd2/docs/subagent-sessions.md)
+with `subagents: {}` and into form elicitation. Child state arrived
+in `subagent_update`, addressed messages in `session_message`. An
+idle child and a delivered message are separate observations. The
+[adapter waits for native completion](https://github.com/agentclientprotocol/codex-acp/blob/71ac83e8f1cef0ebf2d9d4187c534c8005ac2dd2/src/CodexAcpServer.ts#L6123-L6144)
+before asking the child router to wait. This [router returns
+immediately](https://github.com/agentclientprotocol/codex-acp/blob/71ac83e8f1cef0ebf2d9d4187c534c8005ac2dd2/src/subagents/StandardSubagentEventRouter.ts#L996).
+Delaying the ACP response there would already be too late.
+
+The adapter advertised two extensions in `_meta`. For
+[`_session/steering`](https://github.com/agentclientprotocol/codex-acp/blob/71ac83e8f1cef0ebf2d9d4187c534c8005ac2dd2/docs/steering.md)
+the client always requested `idleBehavior: promptRequired`. The default
+can start a replacement turn. The documented v2 prompt fallback can
+also start one. This trial exercised neither fallback. For
+[`_session/read`](https://github.com/agentclientprotocol/codex-acp/blob/71ac83e8f1cef0ebf2d9d4187c534c8005ac2dd2/docs/session-read.md)
+the client closed the patch and delegate sessions before reading
+their stored histories. Reading the same open session on this adapter
+had returned `session_already_open` (−32600).
+
+### Where the parent ends
+
+Each run used the [same seven inputs and six fresh children](#direct-codex-child-trial).
+Each pair ran first with the block available and then after the
+block on Copper had spent it. Silver was the early answer, Indigo
+the child's answer and Amber the scripted response to Indigo.
+The client matched the parent's model message IDs and text against
+native items. Some hook notices also arrived as assistant text
+chunks without a model message ID. Concatenating every chunk would
+mix those notices into the reply.
+
+| Late answer, both attempts | Order and observed result |
+| --- | --- |
+| Direct, then ACP `idle` | Both runs matched 27 requests. Codex ended on Silver. ACP returned `end_turn` before the child went idle. Steering then returned `promptRequired` with `noRunningTurn`. No native steer, Amber or final check followed. |
+| [Direct held Stop](#direct-codex-settlement-checks), then ACP `empty` | A second native Stop hook waited seven seconds on Silver. The child finished and the parent received the activity inside that interval. ACP steering on child idle with an empty list returned `failed`. Native `turn/steer` rejected empty input before the hook returned. Both runs still ended on Silver with 27 requests and no final check. |
+| ACP `text` with the same hold | The client sent an explicit instruction to continue after the child update. ACP returned `injected` before the hook returned. The sender carried the instruction as user input with Indigo on the original turn. The parent answered Amber. The check included Silver and Amber. It blocked once and Gold followed. After Copper the check reported `afterBlock` and could no longer block. |
+
+The text intervention increased parent requests from 19 to 22,
+for 30 total. Codex ran `UserPromptSubmit` twice more and Ravel ran
+nine prompt handlers for seven original inputs. On the correction
+after Copper, `stop_hook_active` was true at Silver and false at
+Amber. Ravel still retained the spent allowance. No new native turn
+started. This fails prompt transparency even though it preserves
+the turn ID.
+
+All three ACP runs had two completed children with one reply each
+and four interrupted children with none. When the parent called
+`interrupt_agent`, Silver was checked, followed by Gold only when a
+block remained. For the silent cancellation the client targeted
+the child with `session/cancel` after the native Ravel Stop hook
+returned on Silver. That timing signal came from the app-server.
+The native parent ended before the child's interruption in both
+cases in each run. The grader also allows the opposite order.
+The client saw cancellation but the parent received no wake and
+neither attempt got its final check. Cancelling the parent during
+its last command gave native interruption, ACP `cancelled` and no
+reply check.
+
+### Comparison with the Lua trials
+
+The other five sessions used the direct patch, delegate and turn
+plans. The table separates effects measured with native probes from
+what a client could infer from ACP alone.
+
+| [Case](specs/skill-discovery.md#lua-harness-trials) | Measured alongside ACP | Limit on replacement |
+| --- | --- | --- |
+| Launch and decision | The prepared first prompt and later inputs reached the local sender. The trial retained Ravel's launch and preview checks. | A custom client takes over interactive input and display. It did not exercise the terminal interface, subscription route or separate `codex exec` decision. |
+| Decision tools | Turn policies differed from the initial approval setting. The child read and write controls below ran in interactive sessions. | The direct [restricted decision and trust controls](#direct-codex-decision-trial) do not transfer. No ACP decision profile or failure propagation was proved. |
+| Session and prompt | The patch parent received startup and fresh post-summary context. Ordinary human inputs ran their hooks once. The two synthetic steers also did so. Neither compacted child got fresh context. | The marker checks required native hooks and sender records. Read-only replay leaves resume, clear and fork untested. |
+| Context history | `pending-control` kept the tool result and joined feedback through four ordinary requests. In `pending` both reached the single summary and disappeared from the following ordinary requests. Old markers stayed out. | Live and replayed ACP updates showed the edit and compaction but none of the hook markers. They cannot prove the contents of the next request. |
+| Delegation | `delegates` matched 45 ordinary requests and two summaries. The default child and auditor began separately with the selection. Each handled three assignments and returned three answers. The parent retained its own context. | Live and replay showed the participants and six answers. The assignment messages omitted their bodies. Some updates only linked message IDs. The [adapter also reads rollouts](https://github.com/agentclientprotocol/codex-acp/blob/71ac83e8f1cef0ebf2d9d4187c534c8005ac2dd2/docs/subagent-sessions.md#messages-between-sessions). Replaying a message does not deliver another hook. |
+| Skill selection | Both children reread the record after compaction. Reads of the record, available skill and resource succeeded before and after. The neighbour with no file permissions and the write failed. The auditor lost the selection. | As in the [direct repeat](#what-survived-compaction), scripted reads show access only. Unaided recovery, a change of applied rules during the session and denial of other readable neighbours remain unproved here. |
+| File change | Native hooks reported the added and moved destinations. ACP showed a completed edit with diffs for `enabled.md` and `moved.md` in both live and stored history. | This is evidence for display. Only the native checks showed feedback before the next request. The failed-patch control remains on the direct route. |
+| Question | In `turns`, the adapter's Plan setting enabled the question tool. Native `PreToolUse` denied the question about `paint-k42`. The sender received the reason. Only the revised wall question reached `elicitation/create` on `call_1`. The scripted Blue answer reached the next request. | A client could withhold a form from display. The native denial supplied the reason before that stage. This run establishes neither a client-only denial nor a [visible human choice](#visible-question-control). |
+| Reply | Steering during a command worked before and during correction. The correction kept its texts and spent block. The client held queued input for a new turn. In `turns-compact`, four ordinary requests and one summary reproduced the local loss of the full correction instruction. | The [subscription summary](#turn-settlement-on-chatgpt) had retained that instruction. The local result cannot settle service behaviour. The silent cancellations above still fail. |
+| Isolation | Each run used its own project, home and delivery. The local checks verified cleanup. The final child scenario interrupted a real command. | No concurrent normal session, forced adapter shutdown, setup failure or comparison with normal account permissions was run through ACP. |
+
+**Acceptance during a check.** The `turns` run matched 19 ordinary
+requests. In the last turn the reply handler paused on Dawn.
+The client saw the probe's waiting signal,
+sent Echo and received `injected` while the handler waited. Native
+`turn/steer` acknowledged the expected turn. The rollout and sender
+placed the input after the block. Echo was already a correction.
+This reproduces the direct failure to demonstrate admission during
+the check and discard of the pending verdict. A client relying only
+on the acknowledgement would give the wrong answer.
+
+**Controls.** The [offline ACP checks](../scripts/codex_acp_test.py)
+reject another turn, a missing or wrong-role sender input, mismatched
+parent text, duplicate or fabricated child answers, a wrong assignment
+recipient, an unexpected assignment body and the original or duplicate
+question. The last task above also runs the shared checks for misplaced
+notifications, interruption, block order, lost or repeated markers,
+recovery reads, question results and admission order. In separate
+copies of live and replay data the history grader rejected an added
+hook marker, a missing summary and a missing edit or delegate answer.
+The unheld, empty-input and uncompressed runs isolate the effects of waiting,
+adding text and summarising. The [comparison](../scripts/codex_acp.py)
+requires the specific failed checks in each run. A different failure
+cannot satisfy it merely by returning a nonzero status.
+
+### What a replacement client would own
+
+An ACP client could replace the Codex prompt handoff in
+[`interactive`](../crates/ravel/src/adapters.rs) for a new interactive
+interface. It could render messages, tools, diffs and child progress,
+collect form answers and request cancellation. It would also replace
+the direct app-server **test driver** for those interactions. The
+installed launcher would gain an adapter runtime, version and capability
+checks, a user interface, permission handling and recovery after a
+disconnect. The separate `headless` decision path remains unproved.
+
+A client could group several native turns into one visible exchange.
+It could withhold its own completion signal, wait for known children,
+check the displayed text, queue the next human input and limit its
+own retries. It would have to correlate session, thread, turn, child,
+message and tool IDs, merge partial updates, suppress replay duplicates,
+separate notices from answers, remember pending writes and cancellations
+and carry correction text and the spent allowance across reconnects.
+That could enforce ordering in its own interface. It could neither
+undo native completion nor turn a follow-up prompt into a transparent
+continuation. It also could not restore missing context before a
+request already sent.
+
+Keep the native setup in [`codex_options`](../crates/ravel/src/skills/native.rs),
+the [hook handlers](../crates/ravel/src/skills/hook.rs), the rollout
+checks in [`codex_texts` and `codex_activity`](../crates/ravel/src/skills/turn.rs)
+and the child and allowance state in [`turn_state.rs`](../crates/ravel/src/skills/turn_state.rs).
+ACP child updates can supply a display, but these trials still needed
+native evidence for the turn boundary, input admission, pre-tool
+denial and the final reply check. No installed route changed.
+
 ## Subscription access through one harness
 
 Checked on 13 December 2026. A [harness](../CONTEXT.md) runs the session,

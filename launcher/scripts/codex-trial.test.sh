@@ -34,6 +34,7 @@ unset CODEX_HOME CODEX_TRIAL_REPORT CODEX_TRIAL_MODEL CODEX_TRIAL_EFFORT CODEX_T
 "$python_bin" -IB "$root/scripts/codex_pending_test.py"
 "$python_bin" -IB "$root/scripts/codex_turns_test.py"
 "$python_bin" -IB "$root/scripts/codex_children_test.py"
+"$python_bin" -IB "$root/scripts/codex_acp_test.py"
 "$python_bin" -IB "$root/scripts/codex_continuations_test.py"
 "$python_bin" -IB "$root/scripts/codex_delegates_test.py"
 "$python_bin" -IB "$root/scripts/codex_decision_test.py"

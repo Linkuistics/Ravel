@@ -298,7 +298,7 @@ def check_pending(report: Path, received: list[dict], status: int, compact: bool
     print("Reproduced the loss of both pending results." if compact else "Matched the control.")
 
 
-def rehearse(root: Path, mode: str = "write", *, hold: bool = False) -> None:
+def rehearse(root: Path, mode: str = "write", *, hold: bool = False, acp: str = "") -> None:
     report = root / "report"
     turns = mode.startswith("turns")
     pending = mode.startswith("pending")
@@ -400,6 +400,8 @@ def rehearse(root: Path, mode: str = "write", *, hold: bool = False) -> None:
     (home / ".codex").mkdir(parents=True)
     (home / ".codex/auth.json").write_text("{}")
     program = root / "local-codex"
+    if acp:
+        program.with_name("scenario").write_text(acp)
     with ThreadingHTTPServer(("127.0.0.1", 0), Responder) as server:
         program.write_text(
             f"""#!/bin/sh
@@ -424,6 +426,7 @@ exec codex "$@" -c 'model_provider="local-test"' \\
                     "CODEX_TRIAL_RAVEL": str(Path.cwd() / "target/debug/ravel"),
                     "CODEX_TRIAL_ONLY": mode,
                     "CODEX_TRIAL_HOLD": "1" if hold else "0",
+                    "CODEX_TRIAL_ACP": "1" if acp else "0",
                     "CODEX_TRIAL_TRACE": "1",
                     "CODEX_TRIAL_REPORT": str(report),
                     "CODEX_TRIAL_MODEL": "gpt-6.2-sol",
@@ -433,6 +436,11 @@ exec codex "$@" -c 'model_provider="local-test"' \\
         finally:
             server.shutdown()
 
+    if acp:
+        from codex_acp import compare
+
+        compare(report, received, trial.returncode, acp)
+        return
     if mode == "children":
         from codex_children_local import check_children
 

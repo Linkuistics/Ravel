@@ -436,6 +436,12 @@ tasks:
       - cargo build --locked --quiet -p ravel
       - python3 -IB scripts/codex_write_local.py --children-held
 
+  harness:trial:codex:acp:
+    desc: Compare the pinned ACP adapter with direct Codex via loopback (downloads a verified trial bundle, no account)
+    cmds:
+      - cargo build --locked --quiet -p ravel
+      - python3 -IB scripts/codex_acp.py
+
   harness:trial:codex:pending:local:
     desc: Compare a normal patch and a mid-turn Codex summary without an account
     cmds:

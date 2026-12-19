@@ -63,7 +63,8 @@ def observe(run: Path) -> None:
     events = rows(run / "hooks.jsonl")
     if obj["event"] == "reply" and sum(e["object"]["event"] == "reply" for e in events) < 14:
         word = obj["reply"].strip().rstrip(".")
-        prompt = sum(e["object"]["event"] == "prompt" for e in events)
+        # Steering adds prompt events. Only a new assignment advances the fixture.
+        prompt = 1 + sum(e["object"]["event"] == "delegate-start" for e in events)
         action = "Reply only Gold."
         if word == "Copper" and prompt in (2, 4, 6):
             action = assignment({2: "maple", 4: "ash", 6: "oak"}[prompt], prompt == 4)
@@ -189,7 +190,10 @@ def grade(run: Path, project: Path, version: str, model: str, effort: str) -> di
     start, *steps = rows(run / "steps.jsonl")
     root = start["threadId"]
     turns = [s["turnId"] for s in steps]
-    (launch,) = [m["result"] for m in stream if "thread" in (m.get("result") or {})]
+    (launch,) = [
+        m["result"] for m in stream
+        if "thread" in (m.get("result") or {}) and "modelProvider" in m["result"]
+    ]
     native = [e["payload"] for e in rows(run / "native.jsonl")]
     hooks = rows(run / "hooks.jsonl")
     events = [e["object"] for e in hooks]
@@ -322,11 +326,16 @@ def grade(run: Path, project: Path, version: str, model: str, effort: str) -> di
         == [(root, "interrupted")]
     )
     early = []
+    # Keep the strict prompt verdict above. An extra prompt from steering
+    # belongs to the current turn and must not shift every later case.
+    inputs = [n["turn_id"] for n in native if n["hook_event_name"] == "UserPromptSubmit"]
+    boundaries = [prompts[inputs.index(turn)] for turn in turns]
     for index, name in enumerate(CASES):
         thread, turn, child_turn = agents[index], turns[index], child_turns[index]
         cancelled = index >= 2
         correcting = index % 2 == 1
-        group = events[prompts[index] + 1 : prompts[index + 1]]
+        segment = hooks[boundaries[index] + 1 : boundaries[index + 1]]
+        group = [e["object"] for e in segment if e["object"]["event"] != "prompt"]
         (end,) = [i for i, m in completed if m["threadId"] == root and m["turn"]["id"] == turn]
         (child_end,) = [
             i
@@ -393,7 +402,7 @@ def grade(run: Path, project: Path, version: str, model: str, effort: str) -> di
         ) and check_order(child_end, None if cancelled else activity[-1][0], stops[-1][0], end)
         blocks = [
             e["output"].get("block")
-            for e in hooks[prompts[index] + 1 : prompts[index + 1]]
+            for e in segment
             if e["object"]["event"] == "reply"
         ]
         feedback = [

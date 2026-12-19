@@ -219,7 +219,10 @@ def grade(report: Path, work: Path, version: str, model: str, effort: str, local
     files = [data, (report / "vault.md").read_text(), values["vaultWord"] + "\n"]
     (bundle,) = (run / "trace").glob("trace-*")
     state = json.loads((bundle / "state.json").read_bytes())
-    (start,) = [m["result"] for m in stream if "thread" in (m.get("result") or {})]
+    (start,) = [
+        m["result"] for m in stream
+        if "thread" in (m.get("result") or {}) and "modelProvider" in m["result"]
+    ]
     messages = [m["params"] for m in stream if m.get("method") == "item/completed"]
     contexts = [
         (m["params"]["threadId"], m["params"]["turnId"], entry["text"])

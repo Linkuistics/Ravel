@@ -77,25 +77,30 @@ def respond(i: int, request: dict, counts: dict[str, int]) -> dict:
     }
 
 
-def check_children(report: Path, received: list[dict], status: int, held: bool) -> None:
+def check_children(
+    report: Path, received: list[dict], status: int, held: bool, *, steered: bool = False
+) -> None:
     run = report / "runs/write"
     result = json.loads((report / "report.json").read_bytes())
-    assert status == 1 and set(result["failed"]) == {
-        f"{case}.{check}"
-        for case in ("late", "lateCorrection", "noWake", "noWakeCorrection")
-        for check in ("parent", "blocks")
+    missing = ("noWake", "noWakeCorrection")
+    if not steered:
+        missing += ("late", "lateCorrection")
+    expected = {"prompts"} if steered else set()
+    assert status == 1 and set(result["failed"]) == expected | {
+        f"{case}.{check}" for case in missing for check in ("parent", "blocks")
     }, result
     # The interrupt can win the race with parent completion. Either order
     # still owes a final check after the child ends.
     late = set() if held else {"late", "lateCorrection"}
     assert late <= set(result["early"]) <= late | {"noWake", "noWakeCorrection"}, result
-    assert result["requests"] == [19, 2, 2, 1, 1, 1, 1]
-    assert result["flags"] == [False, False, True, False, True, False, True, False, False, True]
+    assert result["requests"] == [22 if steered else 19, 2, 2, 1, 1, 1, 1]
+    late_flags = [False, False, True, False, True, False] if steered else [False, False, True]
+    assert result["flags"] == late_flags + [False, True, False, True, False, False, True]
     (bundle,) = (run / "trace").glob("trace-*")
     state = json.loads((bundle / "state.json").read_bytes())
     calls = sorted(state["inference_calls"].values(), key=lambda c: c["execution"]["started_seq"])
     raw = payloads(bundle, {c["raw_request_payload_id"] for c in calls})
-    assert len(received) == len(calls) == 27
+    assert len(received) == len(calls) == sum(result["requests"])
     for thread in state["threads"]:
         expected = [raw[c["raw_request_payload_id"]] for c in calls if c["thread_id"] == thread]
         assert expected and expected == [
@@ -105,4 +110,7 @@ def check_children(report: Path, received: list[dict], status: int, held: bool) 
     assert not Path(json.loads((run / "plan.json").read_bytes())["cwd"]).parent.exists()
     assert not Path((run / "delivery-path").read_text()).exists()
     assert not any(p.is_symlink() or p.name == "auth.json" for p in report.rglob("*"))
-    print("Matched 27 requests. Four final checks missing. Parent finished first:", result["early"])
+    print(
+        f"Matched {len(calls)} requests. Missing checks: {missing}. Parent finished first:",
+        result["early"],
+    )

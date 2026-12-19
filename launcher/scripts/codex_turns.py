@@ -352,7 +352,10 @@ def check_timing(
         return (
             rid is not None
             and [
-                m["params"] for m in sent if m.get("id") == rid and m.get("method") == "turn/steer"
+                # ACP adds a client correlation ID to the same native input.
+                {k: v for k, v in m["params"].items() if k != "clientUserMessageId"}
+                for m in sent
+                if m.get("id") == rid and m.get("method") == "turn/steer"
             ]
             == [
                 {
