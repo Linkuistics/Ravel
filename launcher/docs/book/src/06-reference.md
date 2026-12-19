@@ -183,7 +183,7 @@ After the reap, the operating system can use the process ID again. Ravel
 launches the managed process in a **process group** of its own. Each child of
 the managed process is in that group too, unless the child leaves it. The
 [routing notice](#standard-streams) is the line that tells the caller which
-harness, model and effort the configuration script chose.
+provider, model and effort the configuration script chose.
 
 At row 3, the configuration script can also refuse. After a
 [refusal](02-actors-and-words.md#evaluation-and-supervision), Ravel
@@ -229,12 +229,14 @@ All thirteen options below belong after `start-session`. Only `--param` and
 or switch is a command-line error. `-h` and `--help` are also available on
 this verb.
 
-Ravel 2.x refuses `--confine` and `--runtime-read`, which Ravel 1.1
-accepts. Either flag, in any position, gives `confinement_withdrawn` with
-status 2. Ravel refuses before it reads the settings or starts the worker.
+Ravel 2.x does not accept `--confine` or `--runtime-read`, which Ravel 1.1
+accepts. When the rest of the command line parses, either flag, in any
+position, gives `confinement_withdrawn` with status 2. With both flags, the
+failure names the first. Ravel stops before it reads the settings or starts the worker.
+
 Remove both flags, and select the sandbox of the harness in the configuration
 script. A word that is the value of another option, such as the text of
-`--prompt --confine`, is caller data and gives no refusal. See
+`--prompt --confine`, is caller data and gives no `confinement_withdrawn`. See
 [know what the managed process receives](05-running-sessions.md#know-what-the-managed-process-receives).
 
 ### `--kind TEXT`
@@ -469,8 +471,9 @@ A name is nonempty UTF-8 and contains no `=`. It cannot match a
 `malformed_input`, and a reserved name reports `excluded_grant`. Both give
 status 2.
 
-For each grant, Ravel reports the name and whether the caller set it.
-Ravel omits the value from this report.
+The `configEnvironment` field of the [JSON routing notice](#json-routing-notice)
+lists each grant. It gives the name and whether the caller's environment has the variable.
+It never gives the value.
 See [set bounds and environment grants](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings).
 
 ### `--exit-dir DIR`
@@ -494,7 +497,7 @@ status 5. See
 ### `--json`
 
 Your program may want to read the routing notice and the failures as data, not
-as text. The routing notice tells the caller which harness, model and effort
+as text. The routing notice tells the caller which provider, model and effort
 the configuration script chose. A failure document tells the caller why a session failed.
 
 For `start-session`, `--json` replaces Ravel's text notice and failure
@@ -520,11 +523,11 @@ and [read notices](05-running-sessions.md#read-notices-separately-from-results)
 for their use.
 
 <!-- tc: depart synonym-rotation because display format names presentation, not an action to show data -->
-> **Note:** After a successful parse of the command line, a value such as
-> `--prompt '--json'` is caller data, not a switch. If the parse fails, Ravel
-> searches the argument words for an exact `--json` to choose the error
-> format. Help, version and the help for a missing verb keep their usual
-> display format.
+After a successful parse of the command line, a value such as
+`--prompt '--json'` is caller data, not a switch. If the parse fails, Ravel
+searches the argument words for an exact `--json` to choose the error
+format. Help, version and the help for a missing verb keep their usual
+display format.
 
 ### `end-session RESULT`
 
@@ -554,7 +557,7 @@ In a nested session, Ravel sets a new path for the inner harness.
 
 ![A caller starts outer start-session without a result path, and its configuration worker has no path. Ravel gives the outer harness an outer path, which its shell and end-session inherit. The shell starts inner start-session with the outer path. The inner harness receives a new inner path, which its end-session inherits. Each end-session writes to its own path. An evaluation harness run gets a separate path and returns its result to the configuration script.](figures/inherited-result-path.svg)
 
-*Figure: The nested run gives each session's children its own result path.*
+*Figure: Each end-session writes to the path that it inherits from its harness. The inner launch does not change the path of the outer harness.*
 
 [Open the inherited result paths at full size](figures/inherited-result-path.svg).
 
@@ -612,11 +615,11 @@ ravel: end-session: no enclosing Ravel session (RAVEL_EXIT_FILE is unset or empt
 
 See [accept a result only after success](05-running-sessions.md#accept-a-result-only-after-success).
 
-> **Note:** After Ravel detects the sent result, it gives a job that still
-> runs 2 seconds. Then it sends TERM, waits up to 5 more seconds and uses KILL
-> if necessary. If the direct child exits, Ravel stops the other group members
-> before the reap, with no new grace period. Ravel can stop code that
-> runs after `end-session`.
+After Ravel detects the sent result, it gives a job that still
+runs 2 seconds. Then it sends TERM, waits up to 5 more seconds and uses KILL
+if necessary. If the direct child exits, Ravel stops the other group members
+before the reap, with no new grace period. Ravel can stop code that
+runs after `end-session`.
 
 ### `inspect-config`
 
@@ -798,16 +801,16 @@ in the copy. Then it stores an immutable snapshot of the copy in the cache. It
 also stores an immutable descriptor of the directory set. The skill discovery specification
 in the repository, `docs/specs/skill-discovery.md`, owns the complete contract.
 
-> **Note:** Each run writes to the cache `$HOME/.cache/ravel/skills/v1`.
-> Ravel keeps the snapshots and the descriptors after the command, the session
-> and an upgrade. They also stay after a change or removal of the source and
-> after a change of the settings. Ravel has no automatic collector and no prune
-> command.
+Each run writes to the cache `$HOME/.cache/ravel/skills/v1`.
+Ravel keeps the snapshots and the descriptors after the command, the session
+and an upgrade. They also stay after a change or removal of the source and
+after a change of the settings. Ravel has no automatic collector and no prune
+command.
 
-> **Note:** A snapshot has no write permission. Remove an object manually only
-> when no reader of it runs. After the removal, the next resolution copies the
-> source again. When the source is gone, the resolution refuses as
-> `skill_source_missing`. It does not use another snapshot of that source.
+A snapshot has no write permission. Remove an object manually only
+when no reader of it runs. After the removal, the next resolution copies the
+source again. When the source is gone, the resolution refuses as
+`skill_source_missing`. It does not use another snapshot of that source.
 
 The table gives the inputs and the outputs.
 
@@ -904,7 +907,7 @@ These skill refusals have stage `skills` and status 3:
 | `skill_source_changed` | A local source changed while Ravel copied it. | Stop all changes to the source, then try again. |
 | `skill_mandatory_invalid` | A mandatory file is missing, unreadable, not a regular file or not UTF-8. Two references can also lead to the same saved file. | Restore the file as UTF-8 text, or change the reference. |
 | `skill_resource_invalid` | An entry that a snapshot cannot keep exactly. Examples are an absolute link, a link to a missing target, a link in a cycle and a link out of the source. A special file, an unreadable file and a name that is not exact UTF-8 or holds a control character also give this refusal. So do two names that the filesystem of the cache cannot keep apart, and a name whose spelling it changes. | Repair, rename or remove the named entry. |
-| `skill_access_unavailable` | A source overlaps `$HOME/.config/ravel`, the settings file or the skill cache, also through a symbolic link. A launch also refuses a source that overlaps the directory of its configuration entry. | Move the source. |
+| `skill_access_unavailable` | A source overlaps `$HOME/.config/ravel`, the settings file, the skill cache or the result channel of an enclosing session, also through a symbolic link. A launch also refuses a source that overlaps the directory of its configuration entry. | Move the source. |
 | `skill_limit_exceeded` | A count or a size passes a [bound of a resolution](#bounds-deadline-and-cancellation). At launch, the prepared prompt is more than 1,048,576 bytes. | Configure fewer or smaller sources, files or directories, or give a smaller task that refers to other files. |
 | `skill_cache_unavailable` | Ravel cannot use the cache. Examples are a permission and full storage. A directory on the path that another account can write, and a link on the path that changed during the run, also give this refusal. | Make the cache a private writable directory of your account, or free storage. |
 | `skill_cache_corrupt` | A stored object does not hold the content that its name identifies. | Stop its readers, then move it out of the cache or remove it, and resolve again. |
@@ -1216,7 +1219,7 @@ For example, `reply: {run: [bin/check, reply]}` asks the program
 | Action | File and arguments | Result |
 |---|---|---|
 | `inject: PATH` | Regular UTF-8 file relative to the skill directory, at most 10,000 characters | Adds the file text. Only the four context events accept it. |
-| `run: [PROGRAM, ARGUMENT, …]` | Regular executable file relative to the skill directory. Ravel passes the arguments unchanged without a shell. | Receives one JSON object on standard input. It runs in the event's working directory with the hook environment. |
+| `run: [PROGRAM, ARGUMENT, …]` | Regular executable file relative to the skill directory. Ravel passes the arguments unchanged without a shell. | Receives one JSON object on standard input. It runs in the event's working directory, in a process group of its own. It inherits the environment that the harness gives `ravel skills hook`. |
 
 For either action use a nonempty relative path without control
 characters. Each segment must have a name. Neither `.` nor `..`
@@ -1253,8 +1256,8 @@ exactly the key for the event on standard output. Keep output within
 | `delegate-reply` | Ravel ignores output. |
 
 [`skills hook`](#skills-hook) translates the handler output for the harness.
-All handlers run in applied order. For each event, Ravel adds five seconds to the sum of the
-`run` timeouts. The direct Claude Code and Codex adapters round
+All handlers run in applied order. For each event, Ravel declares one native hook to the harness.
+The timeout of that hook is the sum of the `run` timeouts, plus five seconds. The direct Claude Code and Codex adapters round
 a fractional total up to a whole second. For example, 7,500 ms
 becomes 8 seconds and 5,000 ms stays 5 seconds.
 
@@ -1275,6 +1278,9 @@ the reason and can ask again. Every new tool call gets a new check.
 A reply block leaves the visible text in place. The model receives
 the reason and can add a correction before the turn ends. Ravel joins
 the reasons into one message with each skill identifier in applied order.
+
+The message starts with Ravel's own line: `Ravel: an applied skill blocked
+this question.` or `Ravel: an applied skill held the end of this turn.`
 
 A **turn** starts when the model takes human input with no turn open.
 Tools, extra input during that work, delegate answers and a correction
@@ -1317,7 +1323,7 @@ while a check has no effect. See [the trials and their limits](04-write-a-config
 | Codex | `hook_trust_hash`. Check hook effects after upgrades. For `login_shell_output` keep the login shell silent on standard output. |
 | Codex | `developer_message_argument`. Check the argument size. For `native_skills_only` use the delivered catalogue. For `delegate_developer_message` check for a role that replaces the message. |
 | Codex | `block_message_spill`. Keep the reason short. Above about 2,500 tokens Codex can give the model a file path. |
-| OpenCode Mini | `server_plugin_required`. Check that the standalone server loads Ravel's plugin and gives each agent its skill instructions. For `idle_callback_required` check that the experimental callback can delay completion. Only offline checks cover resume and clear in Mini 2.5.1. |
+| OpenCode Mini | Mini is the interactive interface of OpenCode. `server_plugin_required`. Check that the standalone server loads Ravel's plugin and gives each agent its skill instructions. For `idle_callback_required` check that the experimental callback can delay completion. Only offline checks cover resume and clear in Mini 2.5.1. |
 
 For direct Codex check these gaps before you choose the route.
 If you need a particular effect, test it on the installed version.
@@ -1328,7 +1334,7 @@ If you need a particular effect, test it on the installed version.
 | `reply_compaction` | A summary can lose part of a block message. Check the correction. |
 | `delegate_compaction` | A delegate can lose instructions or its skill selection. Ask it to read the record again. Check file access separately. |
 | `pending_write_compaction` | A summary can lose both the tool result and the feedback. Check the edit again. |
-| `revised_question` | Only Plan mode offers the tool. The trial did not confirm that only the revision appeared. Check the actual dialog. |
+| `revised_question` | Only Plan mode offers the tool. The trials did not establish that the dialog shows only the revised question. Check the actual dialog. |
 
 ### Skill delivery at launch
 
@@ -1478,7 +1484,7 @@ can replace an evaluation deadline with `harness_cleanup_failed`, status 5.
 After evaluation, an original failure keeps its status if later cleanup also fails.
 Required cleanup failures prevent success. All applicable cleanup
 reports stay as diagnostics. See
-[outcome priority](05-running-sessions.md#read-notices-separately-from-results).
+[outcome priority](05-running-sessions.md#interpret-the-exit-status).
 
 | Status | Meaning and next action | Taught in |
 |---|---|---|
@@ -1530,7 +1536,7 @@ standard stream of `ravel start-session`.
 | Stream | Session behaviour | Taught in |
 |---|---|---|
 | Standard output | `start-session` writes only the result of a successful session, unchanged and with no added newline. Ravel does not interpret it. An empty sent result is zero bytes. A failed final write can leave a prefix, so check the status. `end-session` writes nothing to standard output. | [Accept a result](05-running-sessions.md#accept-a-result-only-after-success) |
-| Standard error | The standard output and standard error of the managed process, Ravel notices and failures, captured diagnostics of the configuration script and operational reports. Without `--json`, each runner operation report has the form `ravel: <report>`. `--json` changes only Ravel's routing notice and failure document. | [Read notices](05-running-sessions.md#read-notices-separately-from-results) and [runner operation reports](08-follow-a-session-through-the-code.md#complete-cleanup-and-write-the-result) |
+| Standard error | The standard output and standard error of the managed process, Ravel notices and failures, captured diagnostics of the configuration script and operational reports. Without `--json`, each runner operation report has the form `ravel: <report>`. Without `--json`, the lines `config stdout:`, `config stderr:`, `ravel: decision on`, `ravel: selection:` and `ravel: warning decision_tools` also appear. With `--json`, the JSON routing notice carries their content instead. | [Read notices](05-running-sessions.md#read-notices-separately-from-results) and [runner operation reports](08-follow-a-session-through-the-code.md#complete-cleanup-and-write-the-result) |
 | Evaluation harness output | Captured standard output, standard error and optional result return to the configuration script as data. They reach a caller stream only if the script copies them into visible output. | [Harness runs](04-write-a-configuration-script.md#run-a-harness-during-evaluation) |
 | Standard input | Ravel does not implicitly read a prompt from standard input. The worker receives a null standard input. A harness run receives its requested text or EOF. The managed process can use the caller's standard input. | [Caller inputs](05-running-sessions.md#supply-the-prompt-and-caller-data), [what the managed process receives](05-running-sessions.md#know-what-the-managed-process-receives) |
 
@@ -1545,12 +1551,12 @@ the caller what the script chose in the **routing notice**:
 
 - **Who writes it:** the Ravel CLI.
 - **When:** in text form, after the configuration script selects a program
-  and before Ravel launches it. In JSON form, after the supervision attempt.
+  and before Ravel launches it. In JSON form, after the supervision attempt and before the final cleanup.
 - **Where:** the caller's standard error. Standard output carries only the
   result.
 - **Who reads it:** the caller, or the person who watches the terminal.
 - **Why:** this notice is the way in which Ravel tells the caller which
-  harness, model and effort the configuration script chose.
+  provider, model and effort the configuration script chose.
 
 > **Fragment.** The text routing notice of chapter 1's real run of the review, as
 > Ravel writes it on standard error. The script of that run selects a fake
@@ -1753,7 +1759,7 @@ See [environment grants](04-write-a-configuration-script.md#set-bounds-and-envir
 |---|---|
 | `HOME` | Locates the default configuration script and settings. The default entry needs an absolute value. With `--config`, an absent or relative value supplies no settings. The helper permits it. |
 | `PATH` | Resolves a bare program for the managed process or a harness run. If unset, Ravel cannot search. An empty or relative entry resolves from the caller's working directory. The helper permits it. |
-| `TMPDIR` | Chooses the system temporary directory for the private worker directories and for result channels without `--exit-dir`. The helper permits it. |
+| `TMPDIR` | Chooses the system temporary directory for the private worker and job directories and for result channels without `--exit-dir`. A temporary directory inside the working directory, `$HOME/.config/ravel` or the skill cache gives `session_setup_failed`. The helper permits it. |
 | `LANG`, `LC_*` | Caller locale values that the helper permits. `LC_*` means every name with that case-sensitive prefix. |
 | Explicit grants | `configEnv` and `--config-env` add names that the helper permits. Duplicates count once. The caller supplies each value. |
 | `XDG_CONFIG_HOME` | Does not move the configuration script or the settings from `$HOME/.config/ravel`. It needs an explicit grant for `ravel.env` and `ravel::env`. |
@@ -1876,7 +1882,7 @@ In a nested session, Ravel sets a new path for the inner harness.
 
 ![A caller starts outer start-session without a result path, and its configuration worker has no path. Ravel gives the outer harness an outer path, which its shell and end-session inherit. The shell starts inner start-session with the outer path. The inner harness receives a new inner path, which its end-session inherits. Each end-session writes to its own path. An evaluation harness run gets a separate path and returns its result to the configuration script.](figures/inherited-result-path.svg)
 
-*Figure: The nested run gives each session's children its own result path.*
+*Figure: Each end-session writes to the path that it inherits from its harness. The inner launch does not change the path of the outer harness.*
 
 [Open the inherited result paths at full size](figures/inherited-result-path.svg).
 
@@ -1933,7 +1939,7 @@ Imports resolve from the directory of that real file.
 An unacceptable entry gives status 3 before the script runs.
 See [define a configuration script](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request).
 
-| Entry choice | Effect before project discovery |
+| Personal scripts, without `--config` | Effect before project discovery |
 |---|---|
 | Only `config.rhai` of the two personal scripts exists | Ravel uses Rhai. It skips project discovery. |
 | Only `config.lua` of the two exists | Ravel uses Lua. A nearer project script can replace this file. |
@@ -2034,6 +2040,7 @@ These problems report `settings_invalid`, status 2:
 - a malformed `harnesses` entry or `budgets` object, also an invalid `harnessRuns` value
 - a malformed `skills` object or an unknown field in it
 - with `sources`, a mandatory record that names a source outside `sources`
+- a `trustedProjectRoots` value that is not an array of absolute paths without `..`
 - a source `type` other than `local`, such as `git`. The remedy tells you to make any checkout of a repository with a tool outside Ravel, and to name its directory in a `local` record
 - a repeated member name in any object of the file, for every key
 
@@ -2482,7 +2489,7 @@ stream. See [interpret notices](05-running-sessions.md#read-notices-separately-f
 | `prompt_invalid` | `cli` | 2 | The prompt is invalid UTF-8, contains NUL or is larger than 1 MiB. Correct the encoding or the content, or make the prompt shorter. | [Prompt inputs](05-running-sessions.md#supply-the-prompt-and-caller-data) |
 | `settings_invalid` | `cli` | 2 | The settings file, a key or a nested entry is invalid, or an object repeats a member name. Check the named location against the seven optional Lua settings or the six Rhai settings. | [Settings and bounds](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
 | `excluded_grant` | `cli` | 2 | A grant in the settings or in a flag names a reserved variable or prefix: a dynamic-loader control or one of Ravel's own names. Remove the grant. | [Grants](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
-| `confinement_withdrawn` | `cli` | 2 | The command line holds `--confine` or `--runtime-read`, which Ravel 2.x refuses. Remove both flags, and select the sandbox of the harness in the configuration script. Ravel 1.1 keeps `--confine`. | [What the managed process receives](05-running-sessions.md#know-what-the-managed-process-receives) |
+| `confinement_withdrawn` | `cli` | 2 | The command line holds `--confine` or `--runtime-read`, which Ravel 2.x does not accept. Remove both flags, and select the sandbox of the harness in the configuration script. Ravel 1.1 keeps `--confine`. | [What the managed process receives](05-running-sessions.md#know-what-the-managed-process-receives) |
 | `exit_dir_unusable` | `cli` | 2 | The parent of the result channel is unusable. Name a writable directory that exists, or omit `--exit-dir`. | [Channel placement](05-running-sessions.md#know-what-the-managed-process-receives) |
 | `cwd_unavailable` | `authority` or `cli` | 3 or 2 | Ravel cannot get the caller's directory. Inspection gives `cli` and 2. Run from a readable directory that exists. | [Caller directory](05-running-sessions.md#supply-the-prompt-and-caller-data) |
 | `home_unset` | `authority` | 3 | The default entry has no absolute `HOME`. Set an absolute `HOME` or use `--config`. | [Define a configuration script](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request) |
@@ -3184,7 +3191,7 @@ Ravel completes host calls, reaps the worker and removes its directory before th
 The C4 view groups internal code by process responsibility.
 It does not define a sandbox or a supported library interface.
 
-![Source responsibilities: crates/ravel prepares skills and checks requests. Its reader thread and runtime control host calls and decide the final outcome. crates/keyed-launch supplies the runner inside the process of the Ravel CLI. A separate Lua worker, or a Rhai worker for a Rhai entry, uses the same binary to evaluate the configuration script and request host capabilities. Ravel captures skills after Lua worker cleanup, or before the Rhai worker starts. The runner supervises each evaluation harness run, whose data returns to the configuration script. Every host call and worker cleanup ends before the runner launches the final managed process.](figures/source-components.svg)
+![Source responsibilities: crates/ravel checks the request, serves host calls through its reader thread and runtime, captures skills and decides the final outcome. The runner from crates/keyed-launch runs inside the process of the Ravel CLI and supervises each evaluation harness run. A separate Lua worker of the same binary evaluates the configuration script and requests host capabilities, and Ravel captures skills after its cleanup. A Rhai entry uses a Rhai worker instead, and Ravel captures skills before that worker starts. Harness-run data returns to the configuration script. Every host call and worker cleanup ends before the runner launches the final managed process.](figures/source-components.svg)
 
 *Figure: The same linked runner supervises evaluation harness runs and the final managed process at different times.*
 
@@ -3199,7 +3206,7 @@ Directory outlines do not show concurrent process lifetimes.
 
 [Open the installed-file view at full size](figures/installed-files.svg).
 
-> **Note:** Ravel supports no separate component. Another program invokes the Ravel CLI as a child process.
+> **Note:** Ravel supports no use of its runner outside the Ravel CLI. Another program invokes the Ravel CLI as a child process.
 > The private runner can change process-wide signal state and does not restore that state on return.
 > [Chapter 1](01-what-ravel-is-for.md#choose-a-route-through-the-book) explains the supported integration route.
 

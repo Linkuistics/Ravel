@@ -3205,6 +3205,42 @@ two more, in chapters 6 and 11. All three came from the same conversion.
 
 **Check:** No `<!-- tc:` line follows a line of paragraph text.
 
+### L158. Search for a stale phrase across line breaks
+
+A Markdown source wraps its prose at a set width, so a phrase can span
+two lines. A search line by line then misses it, and the clean result
+looks like a corrected document. Search with a pattern that allows a line
+break between the words. Then run the same search for the new phrase as a
+positive control.
+
+**Source:** Session evidence, `book-k283`, on 2026-12-20. A search for
+"harness, model and effort" found six routing-notice sentences. A helper
+then found a seventh in chapter 1, where the phrase wrapped after "which".
+
+**Ravel application:** The chapters of `launcher/docs/book/src/`.
+
+**Check:** The multi-line search finds the stale phrase nowhere, and the
+same search finds the new phrase.
+
+### L159. Run the length checks again after a correction that adds words
+
+A correction often adds a condition, a referent or an explanation. The
+added words can push a paragraph past six sentences or a run of prose past
+the break limit. The correction for one class then breaks another class that
+an earlier stage had passed. Run the sentence, paragraph and break checks
+after the last correction, not only before the first.
+
+**Source:** Session evidence, `book-k283`, on 2026-12-20. Art's longer
+alternative text made two paragraphs of seven sentences. This proof's own corrections in
+chapters 2, 5, 6 and 10 pushed a run of prose over 450 words three times.
+They also made four paragraphs of seven sentences. The final checks found each one.
+
+**Ravel application:** Every stage of the book's pipeline, and `proof` most
+of all, because no stage follows it.
+
+**Check:** Strict `docs:ste`, strict `docs:breaks` and the session checker
+pass on the final text of each stage.
+
 ## On the horizon
 
 On 2026-10-28, the owner proposed notebook-like tutorials and runnable examples.

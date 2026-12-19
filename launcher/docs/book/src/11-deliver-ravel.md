@@ -43,7 +43,7 @@ Relative paths start there unless the text names another directory.
 Before you build or deliver anything, you need to know which build a
 command comes from. For the combined package, `ravel --version` identifies the product
 version. Both `grove --version` and `grove-llm --version` report the
-Looper build. For the first combined release both say `22.15.0`,
+looper build. For the first combined release both say `22.15.0`,
 just as the last separate Grove commands do. A version check alone
 cannot tell you which package owns the command.
 
@@ -123,7 +123,7 @@ For an unreleased build, `scripts/release-build.sh` reads the commit
 that the version-control tool Jujutsu (`jj`) calls `@`. That commit
 includes your tracked edits. The build for a tagged release uses the clean
 tagged commit. Both builds export source into a fresh directory, then
-build the launcher and the two Looper programs there.
+build the launcher and the two looper programs there.
 
 The local task clears `target/archives` before the build. It puts
 `ravel-v<VERSION>-<TARGET>.tar.xz` for each selected target there
@@ -160,18 +160,21 @@ directory. If you move the directory, copy all of it.
 | `libexec/ravel-policy/` | The files from `looper/assets/ravel-policy/` at the repository root |
 | `libexec/skill-sources/ID/` | The complete tracked tree of `skills/ID/plugins/ID/` at the repository root, with resources, links and executable permissions |
 | `share/ravel/skills/ID` | A relative [link to that source](#package-a-skill-source-for-the-default-directory) |
-| `share/ravel/notices/` | `REVISION`, the launcher and Looper licences, the skill licences and the dependency notices |
+| `share/ravel/notices/` | `REVISION`, the launcher and looper licences, the skill licences and the dependency notices |
 | `README.md` and `LICENSE` | The launcher's introduction and licence |
 
 The seven values of `ID` are `communication`, `design`, `engineering`,
 `looper`, `process`, `requirements` and `research`.
 The build takes this list from `scripts/release-payload.py`.
-The Looper's own checks use `plugins/packs.json` in `looper/` to choose
+The looper's own checks use `plugins/packs.json` in `looper/` to choose
 the groups of skills that they check. That file does not control the archive contents.
 
 The build generates `THIRD-PARTY-NOTICES.md` for the launcher and
-`grove.md` and `grove-llm.md` for the two Looper commands. Separate scans
-keep dependencies of tools for book authors out of the Looper notices.
+`grove.md` and `grove-llm.md` for the two looper commands. Separate scans
+keep dependencies of tools for book authors out of the looper notices.
+
+The deployment view below shows this tree after a Homebrew installation,
+with the links of the shared prefix.
 
 ![The three commands share one prefix. Each skill link leads to a private source. Homebrew adds the installation record and links the commands and sources into the shared prefix.](figures/installed-files.svg)
 
@@ -625,6 +628,9 @@ For the 2.1.0 switch, run the commands of the internal `release` task
 in `Taskfile.yml` yourself. Stop at the first failure. Do not start a
 second cut.
 
+The internal task uses a lock, the `.jj/release-lock` directory. While
+the lock exists, a second release task or a promotion stops.
+
 1. In the default colocated jj workspace, run `cd launcher` from the repository root.
 2. Create the lock with the task's `mkdir` command. If the command fails, stop.
 3. In the task commands, replace `{{.LEVEL}}` with `minor` and `{{.CHANNEL}}` with `unversioned`.
@@ -636,8 +642,8 @@ second cut.
 8. Run the commands from installation through the final `live` check.
 9. When you finish or stop, use the `defer` entry's `rmdir` command to remove only the lock you created.
 
-Fragment of the automatic interface. It omits preparation and the manual
-upgrade check. This command can change the public release and your installation.
+Fragment of the automatic interface. The task omits the manual upgrade
+check and the link preparation of step 7. This command can change the public release and your installation.
 Do not run it for the switch that needs the manual upgrade check.
 
 ```sh
@@ -697,7 +703,7 @@ book on GitHub Pages comes last.
 
 ![The local cut, tagged-book checks, book and archive builds, formula test and every-target smoke test precede the push of main. The GitHub release precedes the Pages branch push and check, then the tap update, installation and release evidence. For the 2.1.0 switch, a manual upgrade check outside the task comes between the smoke test and the push. Recovery branches cover failures through the final Pages check. At the combined switch, one tap commit changes ravel.rb and the disabled grove.rb. After a version write, none starts another version cut.](figures/release-delivery.svg)
 
-*Figure: Every local check precedes the first push, and a failure stops at its own step.*
+*Figure: Each check of the tagged build precedes the first push, and a failure stops at its own step.*
 
 [Open the release activity at full size.](figures/release-delivery.svg)
 
@@ -771,7 +777,7 @@ Homebrew can change its content, and Ravel does not read it.
 
 `HOMEBREW_NO_INSTALL_CLEANUP` protects only the commands that set it. Any other install,
 upgrade or reinstall on the machine can run Homebrew's periodic cleanup.
-After the upgrade of unversioned `ravel` to 2.0.0, the 1.1.0 keg is such an
+After the upgrade of unversioned `ravel` to 2.1.0, the 2.0.0 keg is such an
 old version.
 
 From that upgrade until its last reader ends, add `ravel` to `HOMEBREW_NO_CLEANUP_FORMULAE` and keep its current entries. Set it where
@@ -1093,7 +1099,7 @@ after a rebuild.
 If a formula file alone is missing, keep the original
 three archives and `archive-checksums`. At the clean tag, run
 `bash scripts/release-formula.sh target/dist unversioned`.
-Check both files against the release before a retry.
+Check each rendered formula file against the release before a retry.
 
 Fragment: finish a release from the installation step. Replace `CHANNEL` with
 the cut's channel and `vX.Y.Z` with its tag. This recipe omits the correction

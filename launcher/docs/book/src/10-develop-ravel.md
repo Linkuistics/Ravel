@@ -22,7 +22,7 @@ part exists.
 [Chapter 8](08-follow-a-session-through-the-code.md#find-where-a-change-belongs)
 follows a session through the code that a change can affect.
 
-Ravel supports no separate component. Its runner is private Rust library code
+Ravel supports no use of its runner outside the Ravel CLI. The runner is private Rust library code
 that launches and supervises each job. The runner serves the Ravel
 CLI, which supervises one session and then exits. The runner's return does
 not restore process-wide signal state. A program that needs supervised
@@ -58,7 +58,7 @@ The table gives the main tools for a launcher change.
 | Task | Run the recipes in `Taskfile.yml` |
 | cargo-nextest | List and run the Rust tests |
 | ShellCheck | Check the shell scripts during `task check` |
-| Bash, curl, and tar with gzip and xz | Run the scripts and unpack the downloaded book tools |
+| Bash, curl, and tar with gzip, bzip2 and xz | Run the scripts and unpack the downloaded book tools |
 | `shasum` or `sha256sum` | Compare each download with its committed SHA-256 pin |
 | Git and Jujutsu (`jj`) | Obtain the checkout and let tests and scripts read revisions |
 | Python and Node | Run the local harness checks that need them |
@@ -339,7 +339,7 @@ task check
 For a product change, return to the repository root. Install the tools
 and prerequisites of each component first. Run `mise exec -- task check`.
 
-The root task checks the launcher, the skills and the Looper, the
+The root task checks the launcher, the skills and the looper, the
 component that holds Grove's programs. It also checks the core and
 visualiser in `universal-grammar/`, the skill format, shared hooks and
 release files.
@@ -348,6 +348,9 @@ The regression screen compares agent behaviour after a skill change.
 The root task tests the screen with fake harnesses. The separate
 `task regression-screen` uses the owner's Claude Code and Codex accounts.
 Before a live trial, ask the account owner to approve the subscription use.
+`task regression-screen:judge` runs one blind judge on the packets of a
+screen, and it also uses subscription usage. `task regression-screen:report`
+writes the summary of a screen again after the judges fill their verdicts.
 
 The [checkout trial record](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/evidence/develop-ravel-k308/README.md)
 gives the source revision, tool versions, commands and results. It describes
@@ -789,8 +792,11 @@ show that it still passes.
 
 The native-entry checks examine the signal state that Ravel inherits at
 startup and how Ravel reaps each child. For example, if Ravel inherits
-an instruction to ignore `SIGCHLD`, it changes that state to keep
-the child's exit status.
+an instruction to ignore `SIGCHLD`, it sets `SIGCHLD` to the default action
+in its own process. The system then keeps each child's exit status until
+Ravel reaps the child. The managed process still receives the inherited
+ignore, as [chapter 9](09-jobs-signals-and-the-terminal.md#preserve-the-entry-signal-state)
+shows.
 
 The archived campaign compared two versions of Ravel.
 The **incumbent** was the version before the changes to signal state
@@ -858,7 +864,9 @@ with a responder on the same machine.
 
 These checks need no account. The tasks with only `claude`,
 `codex` or `opencode` after the prefix use a real connection.
+
 Before one of these live trials, ask the account owner to approve the model, effort and usage.
+OpenRouter is a model service that charges for API use, not a subscription plan.
 For OpenRouter, ask for separate approval for charges. Keep reports outside the
 repository. See [chapter 4](04-write-a-configuration-script.md)
 for the sign-in precautions and the limits of each trial.

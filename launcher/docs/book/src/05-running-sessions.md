@@ -24,7 +24,8 @@ exit status mean, and what does your program do next? This chapter answers
 these questions with the review and with other real examples.
 
 The chapter also shows how to read the routing notice. That notice tells the
-caller which harness, model and effort the configuration script chose. The
+caller which provider, model and effort the configuration script chose. The
+provider is the owner's label for the origin of the model. The
 chapter also shows how to run a session inside another session. Then it states what the managed process receives from Ravel.
 
 First, learn the words that this chapter uses on every page. The owner's
@@ -123,17 +124,23 @@ Do these steps for each example, in a shell where `ravel --version` succeeds:
    see its exit status.
 6. Compare the output and the status with the example before you continue to the next block.
 
+Some lines in the command blocks end in `|| exit "$?"`. The example check
+runs each block as one script, and this part stops the script at a failed
+line. When you type such a line in an interactive shell, omit this part.
+Otherwise a failed line closes your shell before `echo "$?"` can run.
+
 The first example, `prompt-and-data`, shows each step in full. A tree shows
 its paths, and a table says who makes each path and why. After its complete
 command, a second table explains each part of that command. Each later example
 has a paragraph that names its directory and says how it is different from
 `prompt-and-data`.
 
-Each example labels its output. A label “Standard error includes” means that
-standard error contains those lines. It can also contain other lines, such as
-reports of cleanup operations. A label “without a final newline” means that
-Ravel added no newline after the result. Thus, the next prompt of your shell
-can appear on the same line as the result.
+Each example labels its output:
+
+| Label | What it means |
+|---|---|
+| “Standard error includes” | Standard error contains those lines. It can also contain other lines, such as reports of cleanup operations. |
+| “without a final newline” | Ravel added no newline after the result. Thus, the next prompt of your shell can appear on the same line as the result. |
 
 The book checker runs the same files and commands with the built Ravel CLI.
 For each example, it makes a new directory, saves the labelled files and makes
@@ -327,7 +334,7 @@ these changes to that copy before the launch:
   program end the session.
 - It clears the inherited turn state, `RAVEL_TURN_STATE`. It also clears the
   inherited OpenCode settings that carry Ravel's marker `RAVEL_OPENCODE_JOB=1`.
-  An adapter can also set variables for its
+  An adapter, Ravel's code for one supported harness, can also set variables for its
   [private files](06-reference.md#managed-process-environment).
 
 Thus, `end-session` in the program and its children finds only the path of
@@ -515,7 +522,8 @@ action that a skill declares for an event, such as a question to the user.
 Ravel checks the skills after the Lua worker exits. It offers the nearest
 project skill for each bare name, the skill name without its namespace,
 unless the script already applies that skill. It keeps copies of
-the selected sources and a delivery record in the skill cache.
+the selected sources and a delivery record in the skill cache. The
+delivery record is the record of the skill selection of one session.
 If a selected skill is missing, Ravel stops the launch with `skill_not_found`, status 3.
 
 The table names two types of Lua
@@ -1327,10 +1335,10 @@ through the arguments of the harness, such as `--sandbox workspace-write` for
 Codex. Evaluation harness runs have the same rule. [Chapter 2](02-actors-and-words.md#trust-limits)
 states this trust limit.
 
-Ravel 2.x refuses `--confine` and `--runtime-read` with
-`confinement_withdrawn` and status 2. It refuses before it reads the settings
-or starts the worker. Remove both flags, and select the sandbox of the harness
-in the configuration script. Ravel 1.1 keeps `--confine`.
+Ravel 2.x does not accept `--confine` or `--runtime-read`. When the rest of
+the command line parses, either flag gives `confinement_withdrawn` and status 2. Ravel stops before it reads the settings
+or starts the worker. Remove both flags, and select the harness sandbox
+in the configuration script.
 
 The managed process inherits the caller's environment, with the changes that
 [Supply the prompt and caller data](#supply-the-prompt-and-caller-data) lists.
@@ -1358,11 +1366,10 @@ session, Ravel attempts recovery if it lent the terminal. Recovery also
 depends on which group holds the terminal then, as chapter 9 explains.
 
 The managed process
-can also read the caller's standard input. [Chapter 9, “Jobs, signals and the
-terminal”](09-jobs-signals-and-the-terminal.md#lend-and-recover-the-terminal),
+can also read the caller's standard input. [Chapter 9](09-jobs-signals-and-the-terminal.md#lend-and-recover-the-terminal)
 teaches the mechanism.
 
-Use this table to see what the managed process receives:
+The table lists what the managed process receives:
 
 | Property | Managed process |
 |---|---|
@@ -1378,7 +1385,7 @@ Use this table to see what the managed process receives:
 
 Your program needs the result. It can also want to know what the
 configuration script chose. For example, the orchestrator of the review can
-record which harness, model and effort did each review. Ravel gives these two
+record which provider, model and effort did each review. Ravel gives these two
 types of information on two different streams. This section shows what each
 stream carries and when Ravel writes to it.
 
@@ -1405,12 +1412,12 @@ the caller what the script chose in the routing notice:
 
 - **Who writes it:** the Ravel CLI.
 - **When:** in text form, after the configuration script selects a program
-  and before Ravel launches it. In JSON form, before the final cleanup, even if setup prevented a launch after Ravel prepared the notice.
+  and before Ravel launches it. In JSON form, after the supervision attempt and before the final cleanup, even if setup prevented a launch after Ravel prepared the notice.
 - **Where:** the caller's standard error. Standard output carries only the
   result.
 - **Who reads it:** the caller, or the person who watches the terminal.
 - **Why:** this notice is the way in which Ravel tells the caller which
-  harness, model and effort the configuration script chose.
+  provider, model and effort the configuration script chose.
 
 The text form starts with `ravel: starting provider`. It
 gives the selected provider, model, effort and kind. A label can contain a newline.
@@ -1431,8 +1438,9 @@ Only the first block makes `home` and `tmp`. The second block adds `--json`.
 The third block uses the kind `deploy`, which the script refuses.
 
 Complete example: run the review in text form, the same review with
-`--json`, and a request that the configuration script refuses. The script
-and the prompt are those of chapter 1.
+`--json`, and a request that the configuration script refuses. The prompt
+is that of chapter 1. The script gives the same provider, model, effort and
+reason as chapter 1's script.
 
 **`settings.json`**
 
@@ -1663,10 +1671,10 @@ the final result or failure to report.
 
 The [runner](02-actors-and-words.md#evaluation-and-supervision) is the part
 of the Ravel CLI that launches and supervises the managed process. If the
-runner completed supervision and returned its record of how the job ended,
+runner completes supervision and returns its record of how the job ended,
 `operationReports` holds the operational reports that the runner kept. The
 array is empty if there are no reports. If the runner returns no such
-record, the Ravel CLI omits the field. It also omits the field if
+record, the Ravel CLI omits the field. For example, Ravel omits it when
 supervision never starts.
 
 Some reports, such as a failed stop attempt, stay visible even when later
@@ -1790,7 +1798,7 @@ help and version invocations.
 
 ![Ravel checks cancellation first and keeps any original failure with its status. Then it requires confirmed cleanup before it writes the result unchanged. Cancellation gives 129, 130 or 143 and returns no result to the caller. Original failures, which include skill refusals and the skill deadline, keep 1, 2, 3, 5, 124, 126 or 127. A cleanup or final-write failure gives 5. Only a successful write and flush gives 0.](figures/settled-exit-status.svg)
 
-*Figure: Cancellation has priority. Only a valid result with confirmed cleanup reaches the final write.*
+*Figure: A cleanup, recovery or write failure gives status 5. Only a write and flush that succeed give status 0.*
 
 [Open the final-outcome view at full size](figures/settled-exit-status.svg).
 

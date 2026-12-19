@@ -76,84 +76,25 @@ copy-edit. Each later stage reads the entire book.
   checks in `docs:ste` and `docs:breaks`. Keep the release-managed version
   line in chapter 3. Check it with `bash scripts/release-book-version.sh ready`.
 
-## Handed forward
+## Outside the book
 
-- Proof — Art `book-k282` changed 18 of the 21 figures and saw them
-  only as PNG exports of the SVG. Inspect the changed figures at
-  chapter width in the available browsers. Art also added a caption
-  line `*Figure: …*` to each figure that had none, in chapters 2 and
-  5–11. Check each caption against the role sentence before the image
-  for repetition. In chapter 6 the caption form replaced the
-  blockquote figure labels.
-- Proof — Derive the five inventories again and check direct entries,
-  links and figure explanations after art. Use the chapter 3 version
-  check. Distinguish the private package from the release. Check the
-  rendered book in each available environment. Retain the two owner
-  checkpoints under part 4 of the contract outside the editorial chain.
-  Record what the stand-in reader actually did separately from tests
-  and earlier reads. A local build cannot check a future Pages release.
-  Chapter 11 names the local rehearsal record, `launcher/docs/package-upgrade.md`.
-  Its GitHub main URL returned 404 during draft. Check the remote path
-  after publication before you rely on it.
-- Proof — The text routing notice names the provider, model, effort and
-  kind, not the harness. See `crates/ravel/src/run.rs` and chapter 6
-  at about line 1571. Five sentences say “which harness, model and
-  effort the configuration script chose”. They are in chapter 5 at
-  about lines 27 and 1408, and in chapter 6 at about lines 186, 497
-  and 1553. Check
-  chapter 5 at about line 1376 too. The JSON notice adds `harness`
-  only for a harness route. The contract's example under “Say who does
-  what” has the same words, outside the book.
-- Proof — Chapter 6 at about line 1256 says “For each event, Ravel
-  adds five seconds to the sum of the `run` timeouts”. It no longer
-  says which value the sum gives. In `skills/native.rs` it is the timeout of the
-  native hook that Ravel declares to the harness.
-- Proof — In chapter 6 at about line 472, “For each grant, Ravel
-  reports the name and whether the caller set it” names no report. In
-  the chapter, the `configEnvironment` field of the JSON routing notice
-  is the only such report.
-- Proof — In chapter 5 at about lines 1660–1666, the rule for
-  `operationReports` mixes tenses: “completed … returned”, then
-  “returns”. “It also omits the field if supervision never starts”
-  seems to be a case of the sentence before it. Check the force
-  against the source.
-- Proof — Some command lines end in `|| exit "$?"`: 13 lines in
-  chapter 4 and 5 lines in chapter 5. The steps tell the reader to type each
-  line in an interactive shell. A failed line then closes that shell
-  before `echo "$?"` can run. Draft `book-k276` added this form.
-  Reconcile the steps with what the example check needs.
-- Proof — Five chapters say “Ravel supports no separate component”.
-  Find it in chapters 1, 6, 7, 9 and 10 at about lines 711, 3200,
-  629, 1070 and 25. The glossary uses “component” for the launcher and the Looper,
-  and chapter 7 now calls both components. The sentence means a
-  persistent runner or another program that embeds the runner.
-- Proof — In chapter 3 at about line 157, “If both `config.lua` and
-  `config.rhai` are there, Ravel refuses with `config_conflict`” omits
-  the condition that the command has no `--config`. Chapter 2 at about
-  line 96 and chapter 6 at about line 2489 give it.
-- Proof — In chapter 2 at about line 459, “Ravel refuses `--confine`
-  and `--runtime-read`” uses “refuses” outside the glossary sense. The
-  flag gives `confinement_withdrawn`, category `cli` and status 2,
-  before Ravel reads the settings (chapter 5, about line 1327).
-- Proof — In chapter 3 at about line 643, the table row “Any other
-  group” says “Ravel leaves the group and its modes alone”. This is an
-  idiom, and “its modes” reads as the group's modes. The saved modes
-  are the terminal's.
-- Proof — In chapter 11 at about lines 627–635, the steps create and
-  remove “the lock”. The text explains `.jj/release-lock` only later,
-  at about lines 646–648.
-- Proof — In chapter 11 at about line 637, the label says “Fragment of
-  the automatic interface. It omits preparation and the manual upgrade
-  check.” `task release:minor` runs preparation (`release-prepare.sh`),
-  and the chapter uses “preparation” for that step at about lines 516
-  and 555. Say what the fragment omits.
-- Proof — In chapter 10 at about line 861, “For OpenRouter, ask for
-  separate approval for charges” does not say what OpenRouter is.
-  Chapter 1 at about line 160 and chapter 4 at about line 2013 say it.
-- Proof — Chapter 10 at about lines 789–796 says “if Ravel inherits
-  an instruction to ignore `SIGCHLD`, it changes that state”. It does
-  not say what the state becomes. Check it against the source and against the
-  ignored disposition in chapter 9 at about line 926.
-- Proof — The book writes “the launcher” in lower case and “the
-  Looper” with a capital. The glossary capitalises both terms. Decide
-  one form for the two component names.
+Proof `book-k283` found these defects outside the book's text. Each
+belongs to its file's owner. The book follows the code in each case.
+
+- The contract keeps "Ravel supports no separate component" at about
+  lines 74, 215 and 418. The book now says "Ravel supports no use of
+  its runner outside the Ravel CLI". Two passages of
+  the contract say "which harness, model and effort". They are under
+  "Say who does what" and in the figure needs. The notice names the provider. A contract change needs
+  the owner.
+- The CLI help in `crates/ravel/src/cli.rs` names a `run` verb in the
+  `--prompt` help at line 133. The help of `skills resolve` (line 86)
+  and `inspect-config` (line 57) omits statuses 124, 5 and the
+  cancellation statuses, which the book gives.
+- `docs/specs/release-channels.md:303` keeps the 2.0.0 sentence about
+  the 1.1.0 keg. `docs/specs/session-execution.md:130` says that
+  `task check` checks the book-tool integrity, but it runs only the
+  Bun check.
+- Three rows of `docs/specs/configuration-evaluation.md` differ from
+  the code: the stages of `config_import_failed` and
+  `route_unsupported`, and the failure of `uuid_v4`.

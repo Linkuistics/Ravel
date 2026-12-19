@@ -41,8 +41,10 @@ the end of a job. It does not prove that the job ended. The Ravel CLI stays
 alive to supervise that end before it returns the result to the
 [caller](02-actors-and-words.md#caller-and-owner), the program or person that
 invoked Ravel.
+
 [Chapter 3](03-a-complete-session.md#send-the-result-and-finish-the-job)
-introduced a job and its reap through one session.
+introduced a job and its reap through one session. To reap a child, the parent
+collects the exit status of that child.
 [Chapter 8](08-follow-a-session-through-the-code.md#finish-the-managed-job)
 shows where the end and the reap of a job occur in the code.
 
@@ -252,7 +254,7 @@ group query.
 
 ![A child that outlasts both grace periods receives TERM and KILL attempts. An early exit skips the later escalation. The final group stops precede the reap.](figures/escalation-timing.svg)
 
-*Figure: Full escalation and an early exit both stop the group before the reap.*
+*Figure: TERM comes 2 seconds after the runner observes the file, and KILL comes 5 seconds after TERM. Only `ESRCH` from the group query confirms absence.*
 
 [Open the escalation figure at full size.](figures/escalation-timing.svg)
 
@@ -407,7 +409,7 @@ The sequence figure shows why harness cleanup precedes worker teardown, and why 
 
 ![At the deadline Ravel stops the harness group and reaps the run before it stops and reaps the worker. After directory cleanup it reads the latch again. A later TERM changes the outcome from selection_timeout, status 124, to selection_cancelled, status 143.](figures/selection-deadline.svg)
 
-*Figure: Harness cleanup precedes worker teardown, and a later signal changes the refusal.*
+*Figure: The run receives TERM at the 1-second deadline and KILL 5 seconds later. Ravel reads the latch again only after it removes the private directories.*
 
 [Open the deadline sequence at full size](figures/selection-deadline.svg).
 
@@ -862,9 +864,9 @@ The ordinary foreground launch follows these steps:
 The sequence figure shows why the runner keeps the terminal lease across the exec attempt.
 Its recovery branches depend on the child outcome and the current foreground holder.
 
-![The child records its group before the terminal handoff. After normal supervision or a failed exec, Ravel applies the conditional recovery rules.](figures/terminal-lending-recovery.svg)
+![The child records its group before the terminal handoff. After normal supervision, a failed spawn or an unknown child status, Ravel applies the conditional recovery rules.](figures/terminal-lending-recovery.svg)
 
-*Figure: Ravel recovers the terminal only under the conditions of its lease.*
+*Figure: The child takes the foreground before exec. Ravel restores the saved modes only after it confirms that its own group holds the foreground.*
 
 [Open the terminal sequence at full size.](figures/terminal-lending-recovery.svg)
 
@@ -883,7 +885,7 @@ For a lease that did hold foreground, the child's outcome changes the rule:
 |---|---|
 | The runner's group already holds foreground | Restore the saved modes |
 | Normal child exit, with the child's group still foreground | Take foreground back, confirm it, then restore the modes |
-| Normal child exit, with another group foreground | Preserve that holder and its modes |
+| Normal child exit, with another group foreground | Leave that group in the foreground. Do not restore the terminal's saved modes |
 | Known child death by signal | Reclaim from a positive foreground group other than the runner's group or the POSIX session leader's group. Restore modes only after confirmed ownership |
 | Failed spawn or unknown child status, with the recorded child's group foreground | Attempt the conditional handback described below, then restore modes after confirmed ownership |
 | Failed spawn or unknown child status, with an unrelated group foreground | Preserve it and report unconfirmed foreground and mode recovery |
@@ -1075,9 +1077,10 @@ user-mode execution do not qualify an x86-64 kernel.
 The current runner is a private package within Ravel. Neither that package
 boundary nor these checks deliver a
 [persistent runner](01-what-ravel-is-for.md#decide-whether-ravel-fits) for an
-arbitrary host.
+arbitrary host. A persistent runner is a component that stays alive in its host
+after a managed launch ends.
 
-Ravel supports no separate component. The runner serves the Ravel CLI, which
+Ravel supports no use of its runner outside the Ravel CLI. The runner serves the Ravel CLI, which
 supervises one session and then exits. The runner's return does not
 restore process-wide signal state. Another program invokes the Ravel CLI as
 a child process. Thus, the signal state that the runner changes stays in that

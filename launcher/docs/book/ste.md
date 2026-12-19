@@ -84,6 +84,11 @@ The technical names of the book are the terms in `CONTEXT.md`, code
 identifiers, commands, file names, paths and product names. Rule 3.5 lets a
 word in “-ing” be part of a technical name, for example “working directory”.
 
+Running text writes a term of `CONTEXT.md` in lower case, as in “the
+runner”. The two component names follow that form: “the launcher” and “the
+looper”. Code font marks the directories `launcher/` and `looper/` and the
+skill source `looper`.
+
 The titles below use commands where they name tasks. Rule 3.5 permits
 “-ing” forms only in technical names. Chapter 7 uses a noun phrase.
 These titles replace the earlier titles:

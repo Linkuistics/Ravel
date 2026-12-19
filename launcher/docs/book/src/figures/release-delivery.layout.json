@@ -1031,24 +1031,24 @@
       "id": "verify",
       "shape": "box",
       "role": "phase",
-      "x0": 160.046875,
+      "x0": 163.26171875,
       "y0": 2139.190625,
-      "x1": 444.046875,
-      "y1": 2222.8375
+      "x1": 440.83203125,
+      "y1": 2204.5007812500003
     },
     {
       "id": "verify-text",
       "shape": "text",
       "role": "phase",
       "face": "body",
-      "text": "Test the selected formula. Check its keg,\ninstallation record and three assets.",
+      "text": "Test the selected formula.\nCheck its keg, installation record,\nrevision and skill links.",
       "x": 302.046875,
-      "y": 2181.0140625000004,
+      "y": 2171.8457031250005,
       "anchor": "center",
       "align": "center",
-      "wrapped": true,
-      "w": 240.0,
-      "h": 65.64687500000001
+      "wrapped": false,
+      "w": 233.5703125,
+      "h": 47.31015625
     },
     {
       "id": "installed",
@@ -1057,19 +1057,19 @@
       "pts": [
         [
           302.046875,
-          2269.4925781250004
+          2251.155859375
         ],
         [
           324.046875,
-          2285.4925781250004
+          2267.155859375
         ],
         [
           302.046875,
-          2301.4925781250004
+          2283.155859375
         ],
         [
           280.046875,
-          2285.4925781250004
+          2267.155859375
         ]
       ]
     },
@@ -1080,7 +1080,7 @@
       "face": "body",
       "text": "All passed?",
       "x": 272.046875,
-      "y": 2285.4925781250004,
+      "y": 2267.155859375,
       "anchor": "east",
       "align": "center",
       "wrapped": false,
@@ -1092,9 +1092,9 @@
       "shape": "box",
       "role": "outcome",
       "x0": 478.046875,
-      "y0": 2252.8375000000005,
+      "y0": 2234.5007812500003,
       "x1": 686.8203125,
-      "y1": 2318.14765625
+      "y1": 2299.8109375000004
     },
     {
       "id": "install-failure-text",
@@ -1103,7 +1103,7 @@
       "face": "body",
       "text": "Correct the installation.\nRepeat its checks.\nKeep the same version.",
       "x": 582.43359375,
-      "y": 2285.4925781250004,
+      "y": 2267.155859375,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
@@ -1114,24 +1114,24 @@
       "id": "evidence",
       "shape": "box",
       "role": "phase",
-      "x0": 192.875,
-      "y0": 2348.14765625,
-      "x1": 411.21875,
-      "y1": 2395.1210937500005
+      "x0": 184.5625,
+      "y0": 2329.8109375000004,
+      "x1": 419.53125,
+      "y1": 2395.12109375
     },
     {
       "id": "evidence-text",
       "shape": "text",
       "role": "phase",
       "face": "body",
-      "text": "Record release evidence\nwith release-evidence.sh",
+      "text": "Compare the public assets.\nRecord release evidence\nwith release-evidence.sh",
       "x": 302.046875,
-      "y": 2371.6343750000005,
+      "y": 2362.466015625,
       "anchor": "center",
       "align": "center",
       "wrapped": false,
-      "w": 174.34375,
-      "h": 28.9734375
+      "w": 190.96875,
+      "h": 47.31015625
     },
     {
       "id": "evidence-complete",
@@ -1175,7 +1175,7 @@
       "shape": "box",
       "role": "outcome",
       "x0": 478.046875,
-      "y0": 2425.1210937500005,
+      "y0": 2425.12109375,
       "x1": 727.8359375,
       "y1": 2472.0945312500003
     },
@@ -2158,11 +2158,11 @@
       "pts": [
         [
           302.046875,
-          2222.8375
+          2204.5007812500003
         ],
         [
           302.046875,
-          2269.4925781250004
+          2251.155859375
         ]
       ],
       "dashed": false,
@@ -2175,11 +2175,11 @@
       "pts": [
         [
           324.046875,
-          2285.4925781250004
+          2267.155859375
         ],
         [
           478.046875,
-          2285.4925781250004
+          2267.155859375
         ]
       ],
       "dashed": false,
@@ -2192,7 +2192,7 @@
       "face": "body",
       "text": "[no]",
       "x": 401.046875,
-      "y": 2281.4925781250004,
+      "y": 2263.155859375,
       "anchor": "south",
       "align": "center",
       "wrapped": false,
@@ -2206,11 +2206,11 @@
       "pts": [
         [
           302.046875,
-          2301.4925781250004
+          2283.155859375
         ],
         [
           302.046875,
-          2348.14765625
+          2329.8109375000004
         ]
       ],
       "dashed": false,
@@ -2223,7 +2223,7 @@
       "face": "body",
       "text": "[yes]",
       "x": 310.046875,
-      "y": 2324.8201171875003,
+      "y": 2306.4833984375,
       "anchor": "west",
       "align": "center",
       "wrapped": false,
@@ -2237,7 +2237,7 @@
       "pts": [
         [
           302.046875,
-          2395.1210937500005
+          2395.12109375
         ],
         [
           302.046875,
@@ -2302,7 +2302,7 @@
       "face": "body",
       "text": "[yes]",
       "x": 310.046875,
-      "y": 2483.3511718750005,
+      "y": 2483.351171875,
       "anchor": "west",
       "align": "center",
       "wrapped": false,

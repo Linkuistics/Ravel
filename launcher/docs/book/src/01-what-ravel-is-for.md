@@ -362,11 +362,11 @@ script. Ravel tells the caller in the **routing notice**:
   [Ravel CLI](02-actors-and-words.md#evaluation-and-supervision), the
   `ravel` command-line program.
 - **When:** in text form, after selection and before the launch. In JSON form,
-  after the supervision attempt.
+  after the supervision attempt and before the final cleanup.
 - **Where:** one line on the caller's standard error. Standard output carries
   only the result.
 - **Who reads it:** the caller, or the person who watches the terminal.
-- **Why:** this line is the way in which Ravel tells the caller which harness,
+- **Why:** this line is the way in which Ravel tells the caller which provider,
   model and effort the configuration script chose.
 
 Fragment: the routing notice of the review example, as Ravel writes it on
@@ -380,7 +380,7 @@ The command route separates the command that Ravel launches from the labels that
 
 ![The configuration worker returns the fake-agent command and the local, fake and low labels. The Ravel CLI reaps the worker, writes the routing notice on the caller's standard error and launches fake-agent. Its one argument joins the instruction and the prompt. Labels do not go to the program. With JSON, the notice follows the supervision attempt.](figures/routing-notice.svg)
 
-*Figure: The review route reaches the program and the caller by separate paths.*
+*Figure: Ravel writes the text notice after it reaps the worker and before it launches the program.*
 
 [Open the command route and routing notice at full size](figures/routing-notice.svg).
 
@@ -499,6 +499,8 @@ and writes the result to that file.
 Each child inherits its parent's path unless its parent changes it. A
 harness can also run `ravel start-session` itself, as the caller of a nested,
 inner session. Ravel then sets a new path for the inner harness.
+
+The figure shows which path each process of a nested run holds.
 
 ![A caller starts outer start-session without a result path, and its configuration worker has no path. Ravel gives the outer harness an outer path, which its shell and end-session inherit. The shell starts inner start-session with the outer path. The inner harness receives a new inner path, which its end-session inherits. Each end-session writes to its own path. An evaluation harness run gets a separate path and returns its result to the configuration script.](figures/inherited-result-path.svg)
 
@@ -708,7 +710,7 @@ and the chapters for further detail.
 | Call Ravel from your own tool | Chapters 1–3, then [chapter 5, “Run sessions”](05-running-sessions.md) | [Chapter 6, “Reference”](06-reference.md), for lookup |
 | Write a configuration script | Chapters 1–3, then [chapter 4, “Write a configuration script”](04-write-a-configuration-script.md) | [Chapter 6, “Reference”](06-reference.md), for lookup |
 | Change Ravel | Chapters 1–3, then [chapter 7, “The parts of Ravel”](07-the-parts-of-ravel.md), [8, “Follow a session through the code”](08-follow-a-session-through-the-code.md), and [10, “Develop Ravel”](10-develop-ravel.md) | [Chapter 9, “Jobs, signals and the terminal”](09-jobs-signals-and-the-terminal.md), and [chapter 11, “Deliver Ravel”](11-deliver-ravel.md) |
-| Reuse Ravel from another program | Ravel supports no separate component. Invoke the Ravel CLI as a child process. Chapters 2, 3 and [5](05-running-sessions.md) teach that interface. | [Chapters 7](07-the-parts-of-ravel.md) and [9](09-jobs-signals-and-the-terminal.md) explain the private runner and its limits |
+| Reuse Ravel from another program | Ravel supports no use of its runner, the code that supervises a launch, outside the Ravel CLI. Invoke the Ravel CLI as a child process. Chapters 2, 3 and [5](05-running-sessions.md) teach that interface. | [Chapters 7](07-the-parts-of-ravel.md) and [9](09-jobs-signals-and-the-terminal.md) explain the private runner and its limits |
 
 Why can another program not use Ravel's parts as a library? Ravel's
 [runner](02-actors-and-words.md#evaluation-and-supervision),

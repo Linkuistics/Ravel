@@ -143,7 +143,8 @@ codex plugin marketplace remove writing-hooks
 
 If you linked `~/.pi/agent/extensions/technical-communication.ts`,
 remove that link only if it points to the old `writing` skill source.
-Pi has no replacement extension. Keep your logs and off switch.
+A skill source is a directory of skills, which supply instructions to a
+harness. Pi has no replacement extension. Keep your logs and off switch.
 
 Run `brew unlink grove`. Check that both Grove command names and its six
 skill links are free. Then run `brew upgrade ravel`. On any error, stop
@@ -154,7 +155,8 @@ you check the complete set of skills.
 
 Homebrew leaves your scripts and settings to you. Keep one default
 script in `~/.config/ravel`. If both `config.lua` and `config.rhai` are
-there, Ravel refuses with `config_conflict`. Save the other script and
+there and the command has no `--config`, Ravel refuses with
+`config_conflict`. Save the other script and
 its helpers outside that directory. Keep relative imports together.
 
 Rhai is the script language of Ravel 2.0. You can keep a Rhai script
@@ -172,7 +174,7 @@ in your shell and use the absolute path in the script. The old review
 examples and provenance wrapper are gone. An import from
 `examples/grove-review` gives `config_import_failed`. Use
 `examples/grove-static`, replace its example wrappers and models and
-choose each review route by kind.
+select the review command for each kind.
 
 A skill supplies instructions to a harness. Its skill identifier names its
 source, a colon and its bare name, for example `process:recording-decisions`.
@@ -188,7 +190,8 @@ bare names, the names without the source.
 
 A hook runs a check at an event such as a question. To request the
 checks, apply `communication:writing-in-controlled-english` in Lua.
-The route determines whether Ravel can deliver those hooks.
+The route, the choice of program and how to run it, determines whether
+Ravel can deliver those hooks.
 
 | Route | What happens when you apply the skill |
 |---|---|
@@ -242,7 +245,7 @@ even broken ones. Other packages must keep their original sources.
 
 If you moved a configuration, test it with stand-ins for the real
 harnesses. Use a static route, one that chooses a command without
-an LLM call. Replace `impl` with a kind in your script.
+an LLM call, a question to a model. Replace `impl` with a kind in your script.
 
 | Configuration | Check before you resume |
 |---|---|
@@ -641,7 +644,7 @@ fake exits normally.
 |---|---|
 | The fake's group | Ravel takes the terminal back. |
 | Ravel's group | Ravel already has the terminal. |
-| Any other group | Ravel leaves the group and its modes alone. |
+| Any other group | Ravel leaves that group in the foreground. It does not restore the terminal's saved modes. |
 
 Ravel restores the saved modes only after it confirms that its own
 group has the foreground.

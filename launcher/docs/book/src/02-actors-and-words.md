@@ -108,7 +108,7 @@ What does the program receive? Compare two ways to express the choice.
 | Lua route | Who supplies the arguments | What the model and effort mean |
 |---|---|---|
 | Command route to `fake-agent` | The script supplies all arguments. Ravel replaces `ravel.prompt` with the prepared prompt. | Labels for the caller. They add no arguments. |
-| Harness route to Claude Code | The script names an entry in the settings. Ravel's adapter builds the command for that harness. | The adapter uses them to request the model and effort. |
+| Harness route to Claude Code | The script names an entry in the settings. Ravel's adapter, its code for that harness, builds the command. | The adapter uses them to request the model and effort. |
 
 The **provider** is the owner's label for the origin of the model.
 Ravel reports it unchanged. The harness uses its own sign-in to connect to
@@ -134,7 +134,7 @@ after the supervision attempt.
 [Chapter 5](05-running-sessions.md#read-notices-separately-from-results)
 teaches both forms.
 
-The [system-context figure in chapter 1](01-what-ravel-is-for.md#from-a-request-to-a-result)
+The [system-context figure in chapter 1](01-what-ravel-is-for.md#ravel-stops-the-program-and-returns-the-result)
 shows these roles around Ravel. An orchestrator can choose the work, and the
 owner chooses the harness. Ravel supervises that harness as the
 [managed process](#the-managed-process-and-its-result), the program that the
@@ -345,7 +345,7 @@ Those runs return data to the configuration script through host replies, as the 
 
 ![The Ravel CLI starts a second copy of its own executable as the configuration worker, with an empty environment and no session-result context. The worker evaluates the configuration script and sends host calls and its route or refusal through a private socket. The Ravel CLI controls host calls and returns their replies. Every host call and worker cleanup ends before the final managed launch. This view omits evaluation harness runs and their separate channels. The final managed process sends its result through its own channel, and the Ravel CLI returns it to the caller only after successful cleanup.](figures/process-authority.svg)
 
-*Figure: The route of the configuration script and the result of the managed process reach the Ravel CLI on separate paths.*
+*Figure: The worker ends before the final launch, and only the managed process receives a session-result context.*
 
 [Open the process-and-authority figure at full size](figures/process-authority.svg).
 
@@ -458,7 +458,11 @@ launch controls of an enclosing session. The **harness sandbox** is the only
 boundary of either process. The configuration script selects that sandbox
 through the arguments of the harness, such as `codex --sandbox
 workspace-write`. With that sandbox off, the harness still has the permissions of
-the account. Ravel refuses `--confine` and `--runtime-read`.
+the account.
+
+Ravel does not accept `--confine` or `--runtime-read`.
+Either flag stops the command with `confinement_withdrawn` and status 2,
+before Ravel reads the settings.
 
 The inherited session-result context keeps nested sessions separate while
 each process uses the path that it inherited. It is not a security check

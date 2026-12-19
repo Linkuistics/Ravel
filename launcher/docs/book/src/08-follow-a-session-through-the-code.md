@@ -2,17 +2,20 @@
 
 Do you want to change what Ravel does, or find the code that made a session
 fail? Then you need to know which function does each step of a session, and
-in which order. This chapter follows one session through the code, from
+in which order. This chapter follows one session, one run of
+`ravel start-session`, through the code, from
 `main` to the last byte on standard output. Then it follows the same session
 when the configuration script refuses and when a signal cancels it. At the
 end, you can find where a change belongs.
 
 The session is the `ravel-parts` example from
 [chapter 7](07-the-parts-of-ravel.md#watch-the-parts-in-one-session). Its
-configuration script asks a fake harness, `fake-advisor`, for advice. The
+configuration script asks a fake harness, `fake-advisor`, for advice. A
+harness is an agent program, such as OpenCode, in which an LLM works. The
 adviser prints `short` and sends the result `advice`. Then the script selects
-`fake-agent` with `short` and the caller's prompt. The agent sends
-`finished`, and the caller receives `finished` with status 0.
+`fake-agent` with `short` and the prompt of the caller, the program or person
+that ran Ravel. The agent sends `finished`, and the caller receives `finished`
+with status 0.
 
 These are the words of chapter 7, with the value that each word has in this
 chapter's example:
@@ -22,7 +25,7 @@ chapter's example:
 | Word | What it names | In the example |
 |---|---|---|
 | [Ravel CLI](02-actors-and-words.md#evaluation-and-supervision) | The `ravel` command-line program. It checks the request, runs the programs and decides the outcome. | The process `ravel start-session --kind demo …` |
-| [Configuration script](02-actors-and-words.md#caller-and-owner) | The owner's Lua file that selects a program or refuses | `config.lua` |
+| [Configuration script](02-actors-and-words.md#caller-and-owner) | The Lua file of the owner, the person who controls the configuration. It selects a program or refuses. | `config.lua` |
 | [Lua worker](02-actors-and-words.md#evaluation-and-supervision) | A second copy of the `ravel` executable that evaluates the configuration script | It calls `demo` in `config.lua` |
 | [Host bridge](07-the-parts-of-ravel.md#the-host-bridge-carries-each-request-to-the-ravel-cli) | The code on both sides of the worker's private socket. It carries each request of the script to the Ravel CLI and returns the answer. | It carries the call `ravel.run_harness` |
 | [Reader thread](07-the-parts-of-ravel.md#the-host-bridge-carries-each-request-to-the-ravel-cli) | The thread of the Ravel CLI that does every file read and every harness run during evaluation | It reads `config.lua` and runs `fake-advisor` |
@@ -34,7 +37,9 @@ chapter's example:
 This chapter follows one path. It does not cover the complete
 source. It omits the `load_context` exchange of the
 [selection context](02-actors-and-words.md#three-different-types-of-information),
-the other host calls, platform system calls and test instruments. [Chapter 7](07-the-parts-of-ravel.md) explains the parts and why each
+the other host calls, platform system calls and test instruments. A host
+call is a request from the worker that the Ravel CLI answers, such as a file
+read or a harness run. [Chapter 7](07-the-parts-of-ravel.md) explains the parts and why each
 one is separate. [Chapter 9](09-jobs-signals-and-the-terminal.md) explains
 the job-control details.
 
@@ -47,7 +52,8 @@ Paths are relative to `launcher/` in the Ravel checkout.
 ## Trace the example
 
 In [chapter 3](03-a-complete-session.md#run-the-first-session), the caller
-asked for `demo`. The script gave the worker a command table.
+asked for the kind `demo`, its name for the sort of session. The script gave
+the worker a command table.
 The marker `ravel.prompt` put the caller's prompt in the first argument.
 The fake printed that argument and sent `finished`.
 
@@ -60,7 +66,8 @@ Use fresh directories for the examples in this chapter. Check that no
 trust even when you give it an explicit `--config` path.
 
 You saved four files in `~/ravel-parts` in chapter 7. The configuration script
-is the file that chooses the route. It is the same file as in chapter 7.
+is the file that chooses the route: the program and arguments for the kind. It
+is the same file as in chapter 7.
 
 Fragment of the example. This is `config.lua` of the `ravel-parts` example. This block omits
 `settings.json`, the two fakes and the command. Chapter 7 gives them.
@@ -126,7 +133,7 @@ decision.
 
 ![The Ravel CLI checks and reaps the Lua worker before it launches the managed process. A second ravel process, ravel end-session, sends finished through the result channel. The runner stops the group before reap and checks the channel again after cleanup. Only successful cleanup and the final decision permit unchanged output.](figures/session-code-path.svg)
 
-*Figure: The result reaches the caller only after worker cleanup, managed-job cleanup and the final decision.*
+*Figure: `end-session` sends the result without a wait for job cleanup. The Ravel CLI reads it only after the reap and the group check.*
 
 [Open the full session sequence at full size](figures/session-code-path.svg).
 The optional region applies when `watch` sees the result before the child
@@ -168,7 +175,8 @@ uses the clap definitions in `crates/ravel/src/cli.rs`. For `end-session`,
 its environment. A harness run has that variable, and a `start-session` inside
 it cannot select. The example's caller has no such variable.
 
-Next, `signal_state::recorded` checks that Ravel saved its entry signal state.
+Next, `signal_state::recorded` checks that Ravel saved its entry signal state:
+which signals the process ignored and blocked when it started.
 An initialiser function saves that state before `main` runs. Then
 `handlers.begin()` installs the cancellation handlers. From here, a signal
 does not stop the process at once. A handler keeps it, and the code checks it
@@ -309,7 +317,8 @@ A difference gives `worker_identity_mismatch`, status 5. In the example, the
 worker is the same file as the Ravel CLI, so each value is equal.
 
 Next, `converse` starts the reader thread with `Reader::start`. The thread
-inherits a signal mask that blocks INT, TERM and HUP for its whole life.
+inherits a signal mask that blocks INT, TERM and HUP for its whole life. A
+signal mask is the set of signals whose delivery a thread blocks.
 Then `converse` builds a Tokio runtime on the current thread and runs
 `serve` on it. Tokio is the Rust library for asynchronous input and output.
 The runtime thread itself makes no file call.
@@ -388,7 +397,10 @@ The worker now calls `demo`, and the first statement of `demo` calls `ravel.run_
 [Chapter 7's host bridge sequence](07-the-parts-of-ravel.md#the-host-bridge-carries-each-request-to-the-ravel-cli) shows how the runtime thread and the reader thread divide this call.
 
 The table follows
-that call. Each row names the thread or process that acts.
+that call. Each row names the thread or process that acts. Row 5 uses two
+job-control words. A **process group** is a set of processes that one signal
+can reach together. A **POSIX session** is a set of process groups that can
+share one controlling terminal. A new POSIX session has no terminal.
 
 | Order | Who acts | Code location | What happens in the example |
 |---|---|---|---|
@@ -440,8 +452,9 @@ script's refusal stays the primary failure, and the teardown reports join it.
 
 `converse` returns to `worker::supervise`. The worker sent its last frame, so
 it exits by itself. `supervise` waits up to 1 second for the exit, then kills
-the worker if it still runs. It collects the script's output and removes the
-private directory.
+the worker if it still runs. This wait also reaps the worker: the Ravel CLI
+collects its exit status, so that the system can release the process. Then
+`supervise` collects the script's output and removes the private directory.
 
 Excerpt from `crates/ravel/src/worker.rs`: `supervise` accepts a teardown only
 when the reap, the removal and the stop each succeeded.
@@ -607,9 +620,11 @@ session gives its own child a fresh destination. The child otherwise inherits
 the caller's environment and working directory.
 
 In `crates/keyed-launch/src/run.rs`, `run_with_output` makes the process
-group and spawns the command. If Ravel owns the foreground of a terminal, the
-child takes the terminal during spawn, before exec. After spawn,
-`run_with_output` calls `supervise_started`. The `Started` event records that
+group and spawns the command. The foreground group of a terminal is the one
+process group that can read its input and receive its Ctrl-C. If Ravel's group
+is in the foreground, the child takes the terminal during spawn, before exec.
+
+After spawn, `run_with_output` calls `supervise_started`. The `Started` event records that
 the spawn succeeded. It does not prove that exec succeeded. The start check of
 the Ravel CLI restores its entry signal mask before supervision continues.
 
@@ -697,7 +712,8 @@ recovery, prevents success. Descendants that leave the group stay outside
 this cleanup guarantee.
 
 On macOS, standard error can show `ravel: stop attempt` lines here. The group
-stop can find only zombie members, and the system then refuses the signal.
+stop can find only zombie members, and the system then refuses the signal. A
+zombie is a process that exited but that its parent has not yet reaped.
 [Chapter 3](03-a-complete-session.md#run-the-first-session) explains why these
 operation reports alone do not decide success.
 
@@ -1055,7 +1071,7 @@ The sequence shows why cancellation stops the harness run before worker teardown
 
 ![During selection, the Lua worker requests a harness run and waits for data. The Ravel CLI starts the fake evaluation harness with its own result channel. The harness sends INT to the Ravel CLI. Ravel attempts harness group shutdown, reap and directory cleanup within the stop bound, then worker teardown and private-directory cleanup. It retains cleanup problems and reports cancellation. It launches no final managed process and returns no result to the caller.](figures/selection-cancellation.svg)
 
-*Figure: Cancellation stops the harness run before worker teardown.*
+*Figure: After its cleanup attempts, Ravel launches no managed process and raises INT again. The caller receives no result.*
 
 [Open the selection cancellation sequence at full size](figures/selection-cancellation.svg).
 The figure is the direct-signal example of
@@ -1395,7 +1411,7 @@ removal. A change there also needs checks at its three consumers: the runner,
 | `publish_result` and `SessionChannel` in `completion.rs` | Ravel keeps the first complete value, empty differs from absent, and UTF-8 text stays unchanged |
 | `Channel::appeared` in `crates/keyed-launch/src/channel.rs` | Appearance alone tells the runner when to start completion, without a read of the contents |
 | `Launch.channel`, `CapturedLaunch.channel` and `Ended` in the runner | Each launch uses its own channel and reports job state separately from appearance |
-| `run` in `crates/ravel/src/run.rs` | A fresh session-result context for each launch, a channel and an `Ended` from the same launch, explicit cleanup and the final priority |
+| `run` in `crates/ravel/src/run.rs` | A fresh session-result context, the inherited `RAVEL_EXIT_FILE` path, for each launch. Also a channel and an `Ended` from the same launch, explicit cleanup and the final priority |
 | `harness::execute` in `crates/ravel/src/config_worker/harness.rs` | A harness run's result goes to the script as `run.result`, and a group that stays gives no result |
 
 The completion name now appears only after the complete write. A new

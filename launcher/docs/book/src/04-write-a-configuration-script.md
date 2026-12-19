@@ -74,6 +74,11 @@ The first example is `fixed-route`. Here are its paths.
 7. Compare both streams and the status with the example.
 8. For each later command block, repeat steps 5 to 7 with that block.
 
+Some lines in the command blocks end in `|| exit "$?"`. The example check
+runs each block as one script, and this part stops the script at a failed
+line. When you type such a line in an interactive shell, omit this part.
+Otherwise a failed line closes your shell before `echo "$?"` can run.
+
 Fragment for setup. It omits the three files and the tests.
 For each later example, replace `fixed-route` in both commands with
 the example name. Make any extra directories that the example names.
@@ -389,7 +394,9 @@ What happens if you cannot serve a request? Compare these cases.
 | A route function returns `nil` | `selection_abstained` |
 | A route function raises an error that it does not catch | `selection_threw` with the location |
 
-All four cases return status 3 without a final launch. For a deliberate
+All four cases return status 3 without a final launch. In
+`ravel.refuse { ... }`, the braces make one table argument. Lua lets a
+call omit the parentheses when its only argument is a table. For a deliberate
 refusal, give `ravel.refuse` exactly three nonblank strings. Use
 `code` for a stable name, `message` for the problem and `remedy` for
 the action the caller can take.
@@ -418,7 +425,7 @@ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel preview-se
 
 | Check | What to look for | Limit |
 |---|---|---|
-| `inspect-config` | Find `review` under `Kinds`. Check the program and the prompt marker. The copy gives `config_invalid` at `kinds.review.efort`. | Inspection runs the top level, which can read files. It reports route functions and menus without a harness run. Status 0 can include warnings or a future refusal. |
+| `inspect-config` | Find `review` under `Kinds`. Check the program and the prompt marker. The copy gives `config_invalid` at `kinds.review.efort`. | Inspection runs the top level, which can read files. It reports route functions and menus without a [harness run](#run-a-harness-during-evaluation). Status 0 can include warnings or a future refusal. |
 | `preview-session` | Compare the command, limitations and exact prepared prompt with the request. Keep this output private. | Evaluation can run a harness, use tools and spend account usage. The final program does not run. |
 | `start-session` | Compare the arguments that the fake received, the notice, the result and the status. | The fake gives no evidence about a real service or its charges. |
 
@@ -729,6 +736,10 @@ on either side. The expression `routes[name]` looks for the key
 whose value is in `name`. An unknown key gives `nil`. The text from
 the file never supplies a command.
 
+In `read.text:match(...)`, the colon calls the string function
+`match` on `read.text`. The test `not ok` passes when `ok` is `false`.
+The test `name and routes[name]` passes only when both values pass.
+
 | Operation | What it gives you |
 |---|---|
 | `ravel.path_resolve(request.cwd, ".ravel-choice")` | An absolute path. An absolute second argument replaces the base. |
@@ -865,6 +876,9 @@ The two arguments to `review` give you different views of the task.
 | `request.context` | The original task document. It has no test report. |
 | `context` | The document from `collect`. It has the summary and the report in `facts`. |
 | `context.measured` | Ravel's record of the reads. The caller's document comes first, then the report. |
+
+In `review`, `context.summary or "all files"` gives the summary, or
+`"all files"` when the summary is `nil`.
 
 The loader gets its own copy of the request. Return the facts you
 need instead of a change to that copy. Without a loader, the function
@@ -1148,7 +1162,8 @@ a valid limit. It cannot make an invalid setting valid.
 Read `request.limits` for the effective bounds. Use `ravel.remaining()`
 for the time in `ms`, the `harnessRuns` and the `sources` left.
 The whole deadline gives `selection_timeout` and status 124.
-It does not limit the final managed process. A malformed host call
+It does not limit the final managed process, the program that Ravel
+launches for the session. A malformed host call
 gives `host_request_invalid`. Neither this error nor a breach of an
 evaluation bound gives the script a chance to recover with `pcall`.
 
@@ -1168,7 +1183,7 @@ result path.
 
 ![For ravel.decide, the Lua worker asks the Ravel CLI for a run of the advisor entry and waits. The Ravel CLI checks the budget and starts the fake adviser with its own result channel. The adviser reads the question and menu on standard input, writes the choice short and exits. After cleanup the Ravel CLI returns the run to the worker. The script takes the route short. The Ravel CLI reaps the worker and launches fake-agent, which sends short as the session result.](figures/evaluation-harness.svg)
 
-*Figure: The evaluation harness run and the managed process are two separate programs. Ravel starts the run first and launches the managed process later.*
+*Figure: The answer of the harness run returns to the script as data, not to the caller. Ravel reaps the worker before it launches the managed process.*
 
 [Open the evaluation harness sequence at full size](figures/evaluation-harness.svg).
 
@@ -1408,8 +1423,9 @@ if you want a specific remedy.
 
 The run starts in the caller's working directory without a controlling
 terminal. It gets no Lua skill delivery. Ravel sets `RAVEL_CONFIG_RUN`
-to prevent a new `start-session` during evaluation. The runner can
-stop descendants only while they stay in the process group of the run.
+to prevent a new `start-session` during evaluation. The runner,
+Ravel's supervision code, can stop descendants only while they stay
+in the process group of the run.
 
 A direct `ravel.run_harness` call at load time gives `host_request_invalid`.
 A call with no budget gives `harness_budget_exhausted`. In contrast,
@@ -1924,7 +1940,7 @@ $ env -i HOME="$PWD/home" TMPDIR="${TMPDIR:-/tmp}" PATH="$PWD/bin:$PATH" ravel s
 
 For `review`, the decision chose `data`. The same model name
 appears in each call. Only Mini gets `--agent` with a private name
-that the plugin supplies. The fake checks that name against the
+that Ravel also gives the plugin. The fake checks that name against the
 configuration in `OPENCODE_CONFIG_CONTENT`.
 
 The fake also reads the **delivery record**, the file that
@@ -2214,7 +2230,7 @@ to a `reply` handler. Preview gives a remedy for each gap.
 |---|---|
 | `delegate_compaction` | A delegate can lose fresh instructions or its skill selection. Ask it to read the record again and state the rules. Check file permissions separately. Other readable files can remain accessible. |
 | `pending_write_compaction` | A summary can lose both a write result and the feedback on that edit. Check the edit again. |
-| `revised_question` | Only Plan mode offers the question tool. The live trial did not show that only the revision appeared. Check the question before you answer. |
+| `revised_question` | Only Plan mode offers the question tool. The trials did not establish that the dialog shows only the revised question. Check the question before you answer. |
 | `parent_reply` | The final check can miss a late answer or cancellation. New input can take effect after a verdict. Wait for delegates and checks, then review the final reply. |
 | `reply_compaction` | A summary can lose part of the correction instruction. Check the correction. |
 
