@@ -49,6 +49,9 @@ harnesses, trusted project roots and environment grants. The **Configuration scr
 them.
 _Avoid_: owner settings
 
+**Selection**: The stage in which the **Configuration script** chooses
+what to run for a **Kind** or refuses the request.
+
 **Selection context**: The JSON data that the selection step of the
 **Configuration script** receives. It is the **Caller**'s context document, or the context that
 the script's own loader assembled. Ravel measures each source that the loader
@@ -96,8 +99,8 @@ question and reads the answer as data. The **Harness** signs in with the
 **Owner**'s own sign-in, and Ravel holds no model credential.
 _Avoid_: API call, completion request, LLM endpoint
 
-**Provider**: The owner's label for the origin of the model that a selection
-runs, such as `anthropic`. Ravel reports it unchanged and never connects to it.
+**Provider**: The owner's label for the origin of the model that the script
+chooses, such as `anthropic`. Ravel reports it unchanged and never connects to it.
 _Avoid_: vendor
 
 **Model service**: The service that runs the model of a **Session** and bills
@@ -336,7 +339,7 @@ context. A nested **Session** is not a delegate.
 - **"Worker"** means the **Configuration worker** process, never a thread.
 - **"Decision"** in the Lua specification is the value that `ravel.decide`
   returns. Say decision record for an architecture decision record.
-- **"Provider"** means only the owner's model-origin label in a selection.
+- **"Provider"** means only the owner's label for the origin of the model.
 - **"LLM call"** means a **Harness run** that asks a model a question. Ravel
   sends no request to a model service itself.
 - **`config_*` diagnostic codes** name the **Configuration script**.
@@ -347,9 +350,11 @@ context. A nested **Session** is not a delegate.
 - **"Skill name"** alone is ambiguous. Say **Skill identifier** for the
   namespaced name, and **Bare name** for the part without its namespace.
   Grove's prompts name skills by their bare names.
-- **"Selection"** alone is ambiguous. A Lua **Configuration script** gives a
-  **Kind** a **Route**, and it gives a **Session** a **Skill selection**. A Rhai selection is the map that
-  `select` returns.
+- **"Selection"** alone names the stage, as in “during selection”.
+  Name the value that the script returns. Lua gives a **Kind** a **Route**.
+  A Rhai selection is the map with `status: "selected"` that `select`
+  returns. A **Skill selection** specifies which skills the **Session**
+  receives.
 - **"Block"** alone is ambiguous. A **Block** is the outcome of a **Skill
   hook**. Say caller block for the delimited part of the **Prepared prompt**
   that holds the **Original prompt**.
@@ -373,4 +378,4 @@ task?”
 Ravel maintainer: “Yes. The script makes an LLM call: a harness run of Claude
 Code or Codex, which your settings name. The harness signs in with your own
 sign-in, and the script reads the answer as data. Ravel never holds the
-credential. The provider in the selection stays your own label.”
+credential. The provider stays your own label.”

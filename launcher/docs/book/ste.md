@@ -136,6 +136,14 @@ quotations and arbitrary owner-supplied values remain exact.
 
 The word “policy” alone never names a security or sandbox rule.
 
+## Selection
+
+Use “selection” alone for the stage in which the script chooses what
+to run or refuses the request. For example, a caller can cancel during
+selection. Name the value by its kind. Use “route” for Lua, “Rhai
+selection” for the map and “skill selection” for the skills. Keep
+literal fields such as `selection` and diagnostic text unchanged.
+
 ## JSON documents
 
 Name a JSON document by its purpose, for example “the JSON routing notice”,

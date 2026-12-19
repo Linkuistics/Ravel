@@ -92,8 +92,9 @@ filesystem root, because projects also supply skills. An untrusted `.ravel`
 directory stops the launch.
 
 The old personal script `config.rhai` keeps the rules of Ravel 2.0,
-without project discovery. If both personal scripts exist, default
-discovery refuses. [Chapter 4](04-write-a-configuration-script.md#move-from-rhai-to-lua)
+without project discovery. If both personal scripts exist and you omit
+`--config`, Ravel refuses with `config_conflict` and opens neither file.
+[Chapter 4](04-write-a-configuration-script.md#move-from-rhai-to-lua)
 shows how to change languages before a later major release removes Rhai.
 
 A skill gives the agent instructions for a task. Ravel prepares
@@ -340,7 +341,7 @@ before it launches the final managed process. The participants do not all run at
 The figure omits evaluation harness runs and their result channels.
 Those runs return data to the configuration script through host replies, as the table above shows.
 
-![The Ravel CLI starts a second copy of its own executable as the configuration worker, with an empty environment and no session-result context. The worker evaluates the configuration script and sends host calls and its selection or refusal through a private socket. The CLI controls host calls and returns their replies. Every host call and worker cleanup ends before the final managed launch. This view omits evaluation harness runs and their separate channels. The final managed process sends its result through its own channel, and the CLI returns it to the caller only after successful cleanup.](figures/process-authority.svg)
+![The Ravel CLI starts a second copy of its own executable as the configuration worker, with an empty environment and no session-result context. The worker evaluates the configuration script and sends host calls and its route or refusal through a private socket. The CLI controls host calls and returns their replies. Every host call and worker cleanup ends before the final managed launch. This view omits evaluation harness runs and their separate channels. The final managed process sends its result through its own channel, and the CLI returns it to the caller only after successful cleanup.](figures/process-authority.svg)
 
 [Open the process-and-authority figure at full size](figures/process-authority.svg).
 
@@ -436,7 +437,7 @@ the inherited path for the result.
 | Information | Form | Purpose |
 |---|---|---|
 | Session-result context | Inherited `RAVEL_EXIT_FILE` path | Directs `end-session` to the result channel of the enclosing session |
-| Selection context | JSON data | Informs the selection of the configuration script. Gives no permission to send a result. |
+| Selection context | JSON data | Helps the configuration script choose a route. Gives no permission to send a result. |
 | Caller's working directory | `cwd` of the request | Names where the caller works. The selected program starts there. |
 
 ## Trust limits

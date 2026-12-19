@@ -324,7 +324,8 @@ functions and limits the libraries that a script can use.
 
 ### The selection and the routing notice
 
-The choice of a route is the selection step.
+During **selection**, the configuration script chooses a route for
+the requested kind or refuses the request.
 For `review`, the worker sends the command
 route to the Ravel CLI. For `fix`, the same script sends a
 [refusal](02-actors-and-words.md#evaluation-and-supervision), a decision not
@@ -580,6 +581,8 @@ The C4 system-context view shows Ravel as one system. The shapes in the figure
 show responsibilities, not security boundaries.
 
 ![The owner configures which harness runs the caller's request. An orchestrator or a person sends a kind and a prompt with start-session. Ravel launches and supervises the harness, or another selected program, as the managed process. The LLM tells the harness to run end-session, which sends an opaque result and asks Ravel to stop. Ravel stops the group members that remain. Ravel returns the result to the caller on standard output only after successful cleanup.](figures/system-context.svg)
+
+*Figure: The owner chooses the program. Ravel supervises it, and the caller decides what the result means.*
 
 [Open the system-context figure at full size](figures/system-context.svg).
 

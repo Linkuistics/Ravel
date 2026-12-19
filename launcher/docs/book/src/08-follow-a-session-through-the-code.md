@@ -1031,11 +1031,17 @@ While the worker runs, `Watch::stopped` in
 `serve` looks at the latch every 50 milliseconds. When it finds a signal, it
 stops the current wait with `Stop::Signal`.
 
-If a harness run is in progress, `Host::settle` stops it first. It sets the
-run's `StopRequest` and waits up to 8 seconds for the runner to stop the
-run's group and reap it. Then `serve` returns, and `converse` retires the
-runtime. `worker::supervise` sends TERM to the worker, reaps it, collects its
-output and removes its directory.
+If a harness run is in progress, `Host::settle` sets the run's
+`StopRequest`. It waits up to 8 seconds for a report from the reader
+thread. The runner tries to stop the group, reap the direct child and
+confirm that the group is gone. If no report arrives in time, the Ravel
+CLI cannot confirm the reap. It reports `harness_cleanup_failed`, but
+cancellation still takes priority. [Chapter 9](09-jobs-signals-and-the-terminal.md#stop-the-evaluation-at-its-deadline)
+explains the same wait when the evaluation deadline expires.
+
+In this example the run ends and cleanup succeeds. Then `serve` returns,
+and `converse` retires the runtime. `worker::supervise` sends TERM to the
+worker, reaps it, collects its output and removes its directory.
 
 The conversation ended without a reply, so `supervise` first makes a
 `worker_failed` refusal. Then it sees the latch, and `cancelled_by` replaces
@@ -1247,7 +1253,12 @@ entry masks, terminal delivery and the limits of cleanup.
 
 ## Choose the final outcome
 
-Each path above ends in the same two functions.
+The successful session, the script refusal and the cancellation examples
+all reach the same two functions. Every return from the main closure
+in `run` reaches them, even if `handlers.begin()` fails.
+Two checks precede that closure. If `reentry` or `signal_state::recorded`
+fails, `run` returns the failure directly.
+
 `Handlers::finalise` and `run::settle` make different decisions. The first
 selects the cancellation observation and completes the signal transitions.
 The second chooses whether cancellation, a failure or a result reaches the

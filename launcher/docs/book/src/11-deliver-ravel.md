@@ -132,7 +132,7 @@ source revision. Each later line pairs an archive digest with its file
 name. Keep the files together. A change to the revision or the archive
 bytes can make a later check of these files fail.
 
-For a local macOS check, select only the native target. This selection
+For a local macOS check, select only the native target. The task then
 replaces the contents of the archive directory and does not check Linux.
 
 Fragment: build only the macOS archive. This recipe omits setup and output.
@@ -166,8 +166,8 @@ directory. If you move the directory, copy all of it.
 The seven values of `ID` are `communication`, `design`, `engineering`,
 `looper`, `process`, `requirements` and `research`.
 The build takes this list from `scripts/release-payload.py`.
-The Looper's own checks use a separate list of packs for a different
-purpose. That list cannot select which files the archive holds.
+The Looper uses `plugins/packs.json` in `looper/` to choose which
+groups of skills to check. That list does not control the archive contents.
 
 The build generates `THIRD-PARTY-NOTICES.md` for the launcher and
 `grove.md` and `grove-llm.md` for the two Looper commands. Separate scans
@@ -202,7 +202,7 @@ that.
 ## Test the installed archive
 
 `task release:smoke` builds the selected archives again, then tests them. With
-no selection, every target runs. A missing tool, a failed target or a selected
+no `TARGETS` argument, the task tests every target. A missing tool, a failed target or a selected
 target that did not run fails the task. A skipped target never lets the
 task pass.
 
@@ -556,19 +556,21 @@ Preparation makes those separate checks. It fetches origin and
 refuses conflicts, divergence from origin, undescribed new changes on `main`,
 and version work outside `main`.
 
-The current version is the baseline of the cut. For it, preparation
-requires local and remote tags that agree and a complete non-draft GitHub
-release. It also requires the version line of the baseline formula on the
-remote tap. It also requires new commits after the baseline tag.
+The current version is the baseline for the cut. Preparation requires
+local and remote tags that agree, a complete non-draft GitHub release
+and the baseline formula's version line on the remote tap. It also
+requires new commits after the baseline tag.
 
 Thus, a prior release without its tags, its GitHub release or its formula
 leads to recovery, not another version cut. Preparation does not check the
 prior release's installation, evidence or `live` check. Finish those steps
 before the next cut.
 
-The special absent-tag case applies only to version 0.0.0 with no
-local or remote version tags. The historical `structured-plan-migration` tag
-is not a release baseline.
+Only the first release can proceed without a baseline. The workspace
+version must be `0.0.0`, and neither the local repository nor `origin`
+can have a tag that matches `v[0-9]*`. In that case, preparation checks
+the channel but skips the checks for a prior release. The historical
+`structured-plan-migration` tag does not match that pattern.
 
 Write the release notes for users under the single `## Unreleased` heading in
 `CHANGELOG.md`. For the combined package, include the
@@ -616,16 +618,21 @@ package.
 The version-cut task runs from the local cut through the push and
 installation without a pause. It runs only the launcher's `task check`.
 It does not run `release:upgrade` between the smoke test and the push.
-For the 2.1.0 switch, follow the commands of the internal `release` task
-in `Taskfile.yml` in order under its lock. Stop after the local smoke
-test, before the first push, for the extra check below. Do not start a
+
+For the 2.1.0 switch, run the commands of the internal `release` task
+in `Taskfile.yml` yourself. Stop at the first failure. Do not start a
 second cut.
 
-Use the default colocated jj workspace. For the commands in that
-task, replace `{{.LEVEL}}` with `minor` and `{{.CHANNEL}}` with
-`unversioned`. Run `task check` in place of the nested `task: check`
-entry. Stop on the first failure. When you run the steps yourself, keep the lock
-until you finish or stop. Remove only the lock you created.
+1. In the default colocated jj workspace, run `cd launcher` from the repository root.
+2. Create the lock with the task's `mkdir` command. If it fails, stop.
+3. When you read the task commands, use `minor` for `{{.LEVEL}}` and `unversioned` for `{{.CHANNEL}}`.
+4. Run the commands after `defer` in order from `scripts/release-doctor.sh` through `scripts/release-smoke.sh --archives target/dist`.
+   At the nested `task: check` entry, run `task check`.
+5. Before the first push, run the extra upgrade check below on the tagged archives.
+6. If the check passes, continue from the push of `main` through the tap update.
+7. Before installation, [prepare the links](#keep-each-old-keg-for-its-active-readers).
+8. Run the commands from installation through the final `live` check.
+9. When you finish or stop, use the `defer` entry's `rmdir` command to remove only the lock you created.
 
 Fragment of the automatic interface. It omits preparation and the extra
 check. This command can change the public release and your installation.
@@ -719,10 +726,15 @@ only `Formula/ravel.rb`.
 
 ### Keep each old keg for its active readers
 
+An agent can still need the old keg's `ravel` command to send its
+result with `end-session`. Any process that still needs the keg is
+an active reader. The Ravel CLI supervises
+and reaps the managed process. The Grove driver waits for the Ravel CLI
+to exit. The driver can still need files in the old keg after that exit.
+
 <!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step -->
-A Grove driver can still need the original command that ends its
-session. Such a process is an active reader of the old keg. Keep the complete old installations, imported files, settings,
-caches and snapshots until the supervisor reaps the last process.
+Keep the complete old installations, imported files, settings,
+caches and snapshots until all readers finish.
 Stop new launches. Wait for each driver to finish with its original
 commands before you change its links. Use a separate terminal.
 
@@ -788,7 +800,8 @@ and its prefix, version and installation record.
 For the combined release, the installation script checks all three
 shared commands against the new keg. It compares `REVISION` with
 the tag commit and checks the `ravel-policy` files, sources and links.
-It refuses even a broken `grove-core` or `writing` link.
+It refuses any entry named `grove-core` or `writing` in the shared
+skill directory, even a broken link.
 
 Then [move the configuration](03-a-complete-session.md#move-your-configuration)
 and [check the new routes](03-a-complete-session.md#check-the-installation).
@@ -823,7 +836,7 @@ already agrees before it continues. See the
 [release channel contract](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/specs/release-channels.md)
 for the fields of the `EVIDENCE` and `READINESS` receipts. This procedure has no part in the combined switch.
 
-### Recognise a retired configuration script
+## Recognise a retired configuration script
 
 An owner who still has only the old TypeScript file cannot start a session.
 Ravel 1.x read `~/.config/ravel/policy.ts`. Ravel 2.0.0 replaced it with
@@ -1061,7 +1074,12 @@ parent and the release's changes show as uncommitted. Run `jj new RELEASE_COMMIT
 | A promotion stopped before its tap write | Correct the reported cause, such as an incomplete cut. Then run `task release:promote VERSION=X.Y.Z` again. Nothing in the tap changed |
 | A promotion stopped after its tap write | Run `task release:promote VERSION=X.Y.Z` again. It keeps the formulae on the remote, pushes a local promotion commit and finishes the installation |
 
-Each row ends a part of the task. After the row's action, finish the later
+The last two rows cover only the [promotion of 2.0.0](#promote-a-versioned-release).
+A retry uses the original release evidence and a current receipt for
+the compatible caller. A change to the caller's version requires
+a new receipt. A failed installation or push needs no new release.
+
+For a version cut, finish the later
 steps of the task in their order. After the tap update, those steps are the
 installation, the release evidence and the `live` check.
 
@@ -1211,11 +1229,6 @@ scripts/release-book.sh live vX.Y.Z
 If Pages is disabled, complete
 [the Pages setup](#set-up-pages-for-the-first-release). After the setting
 is correct, repeat only the `live` check.
-
-The two promotion rows apply only to the earlier transition.
-A retry uses the original release evidence and a current receipt for
-the compatible caller. A change to the caller's version requires
-a new receipt. A failed installation or push needs no new release.
 
 ## Understand what the release checks establish
 

@@ -117,11 +117,10 @@ Do these steps for each example, in a shell where `ravel --version` succeeds:
    the commands for steps 1 and 2.
 3. Save the files of the complete example at their labelled paths. Each label
    is a path in the example directory.
-4. Type each command line of the example without its first `$ `, which
-   stands for the prompt of your shell.
+4. Run one command block at a time without the shell prompts `$ `.
 5. Run `echo "$?"` immediately after the last line of each command block to
    see its exit status.
-6. Compare the output and the status with the example.
+6. Compare the output and the status with the example before you continue to the next block.
 
 The first example, `prompt-and-data`, shows each step in full. A tree shows
 its paths, and a table says who makes each path and why. After its complete
@@ -359,12 +358,12 @@ Each path has one purpose in the example:
 
 | Path in `prompt-and-data` | Who makes it | Purpose |
 |---|---|---|
-| `settings.json` | You | Excludes the installed skills. The setup copies it into the private home. |
+| `settings.json` | You | Excludes installed skill sources. The script selects no skills and this example has no project skills. |
 | `config.lua` | You | The configuration script. The option `--config config.lua` selects it. It gives the prompt and the value of `profile` to `echo-prompt`. |
 | `prompt.txt` | You | The prompt, with a final newline. The option `--prompt-file prompt.txt` gives it to Ravel. |
 | `caller-context.json` | You | The selection context. The option `--context caller-context.json` gives it to the configuration script, which does not use it here. |
 | `bin/echo-prompt` | You | The fake agent that the configuration script selects. It writes `profile=careful`, then sends its first argument as the result. |
-| `home/` | The first command line | A private home directory. The setup copies the example's settings here and disables skill delivery. |
+| `home/` | The first command line | A private home directory. The second command line copies the settings to `home/.config/ravel/settings.json`. |
 | `tmp/` | The first command line | A private temporary directory. Ravel makes the result channel of the session here. |
 
 The command also names `tasks/check.md` with `--task-file`. You do not make
@@ -503,7 +502,7 @@ The final newline came from `prompt.txt`. Ravel added no newline. The
 Ravel uses standard output only for the result. This example does not need a
 `tasks/check.md` file.
 
-### Give the agent the owner's skill directories
+### Give the agent skills
 
 For a review, you may want every agent to ask how to undo the change.
 You may also want a database guide only when the change affects data.
@@ -524,7 +523,7 @@ choice that a configuration script gives one kind. A harness route names a
 harness entry of the settings, and its adapter makes the command line. A
 command route names a program and its arguments.
 
-| Route | How the agent gets the guidance |
+| Choice of program | How the agent gets the guidance |
 |---|---|
 | Lua harness route | The adapter supplies the applied skills and a catalogue of the available skills through the harness. A short prompt points to the delivery record. |
 | Lua command route | The script puts `ravel.prompt` in the arguments. It carries the applied skills, the catalogue and the caller's task together. If an applied skill has a hook, Ravel refuses this route. |
@@ -726,7 +725,8 @@ and `preview-session` reports that refusal with status 3.
 <!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step -->
 The review preview runs in a clean environment and omits the key.
 Check `Evaluation` for account warnings even if `Limitations` says
-`none`. An empty list proves nothing about the account or the charge.
+`none`. Even if `Evaluation` shows no account warnings, check
+which account the harness uses and what the service charges.
 For OpenCode, also check the service that titles, summaries and delegates use.
 It can be a different service, with its own charges.
 See [account checks](04-write-a-configuration-script.md#check-costs-and-permissions).
@@ -1138,13 +1138,12 @@ environment. `end-session` takes
 no session ID and no target argument. An inner `start-session` gives a new path
 only to its own managed process:
 
-| Process | Which process starts it | Its `RAVEL_EXIT_FILE` | What its `end-session` call sends |
+| Process | Parent process | Its `RAVEL_EXIT_FILE` | What its `end-session` call sends |
 |---|---|---|---|
 | Outer `ravel start-session` | The caller | None, unless the caller itself runs in a session | It does not call `end-session` |
 | Outer managed process | The outer Ravel CLI | The outer path | The result of the outer session |
 | Inner `ravel start-session` | The outer managed process | The outer path, inherited | It does not call `end-session` |
 | Inner managed process | The inner Ravel CLI | A new inner path | The result of the inner session. Ravel returns it to the outer process after the inner cleanup. |
-| Outer managed process, after the inner session | The outer Ravel CLI | The outer path, unchanged | The result of the outer session |
 
 The figure uses the paths of the separate run in chapter 1.
 
@@ -1182,10 +1181,11 @@ the outer session. Ravel does not change the inner result into an outer
 result. The outer process does this itself. When the inner process sends its
 result, the outer session does not finish.
 
-An inner session makes its own
-[skill selection](#give-the-agent-the-owners-skill-directories).
-It can see a change to a skill source. Its own managed process gets the
-path of the delivery record for that selection. The outer process keeps its original paths and copies.
+An inner session with Lua makes its own
+[skill selection](#give-the-agent-skills).
+It can see a change to a skill source. If the inner session has skills,
+its managed process gets the path of its own delivery record.
+The outer process keeps its original paths and copies.
 
 An evaluation
 [harness run](02-actors-and-words.md#evaluation-and-supervision) is
@@ -1193,7 +1193,7 @@ different. A harness run is a program that the configuration script requests
 with `ravel.run_harness` during evaluation, to ask a question before it
 chooses. Ravel gives that run a result path of its own, so its result goes
 back to the script, not to a caller. The harness entry in the settings names
-its program, so the script makes no selection for it.
+its program. The script requests that entry by name.
 
 Ravel also gives a harness run the
 `RAVEL_CONFIG_RUN` marker, an environment variable. If a program in that run
@@ -1620,8 +1620,12 @@ when the owner enables delivery. For the two shapes, see the
 The member `config` describes the configuration script. The member `context` is the selection context, not the
 result channel.
 
-Grant diagnostics show the name of each environment variable
-and whether it is set. They never show its value.
+A grant lets the configuration script read a variable from the caller's
+environment. For each name in `configEnv` or `--config-env`, Ravel
+lists `name` and `set` in `configEnvironment`. If the caller has that
+variable, `set` is `true`, even for an empty value.
+Ravel omits the value from this list.
+
 The configuration script can still write values itself. Thus, keep its
 diagnostics with the care that those values need.
 
@@ -1654,7 +1658,9 @@ The [runner](02-actors-and-words.md#evaluation-and-supervision) is the part
 of the Ravel CLI that launches and supervises the managed process. If the
 runner completed supervision and returned its record of how the job ended,
 `operationReports` holds the operational reports that the runner kept. The
-array is empty if there are no reports. Without that record the field is absent, even if supervision never started.
+array is empty if there are no reports. If the runner returns no such
+record, the Ravel CLI omits the field. It also omits the field if
+supervision never starts.
 
 Some reports, such as a failed stop attempt, stay visible even when later
 checks confirm successful cleanup. A report alone does not decide success,
@@ -1921,8 +1927,9 @@ The table follows this example to what the caller receives:
 | 6 | The Ravel CLI | Writes `selection_cancelled` on standard error. The caller receives no result and status 130. |
 
 The whole deadline uses the same stop order as cancellation.
-Cleanup takes additional time. A signal consumed before the final outcome decision
-has priority over a deadline, and the report keeps the earlier failure.
+Cleanup takes additional time. If the Ravel CLI consumes a cancellation
+signal before its final decision, cancellation takes priority over the deadline.
+The Ravel CLI still reports the earlier failure.
 
 When Ravel stops an LLM call, it ends only the local work. A model service can still complete
 a request that it already accepted.

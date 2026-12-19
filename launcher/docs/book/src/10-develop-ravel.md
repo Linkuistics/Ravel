@@ -72,9 +72,9 @@ toolchain when rustup does not have it.
 1. Obtain the checkout.
 2. Inspect the tool pins before you trust them.
 3. From the repository root, run `cd launcher`.
-3. Run `mise install` for the tools of this component.
-4. Run `mise exec -- task setup` for the book tools.
-5. Run `mise exec -- task build`.
+4. Run `mise install` for the tools of this component.
+5. Run `mise exec -- task setup` for the book tools.
+6. Run `mise exec -- task build`.
 
 Fragment of the launcher setup. It omits the checkout, mise installation
 and command output.
@@ -338,11 +338,15 @@ task check
 For a product change, return to the repository root. Install the tools
 and prerequisites of each component first. Run `mise exec -- task check`.
 
-This task checks the launcher, the skills and the grammar tools. It also
-checks the Looper, the component that holds Grove's programs.
-It also checks the skill format, shared hooks, release files and tests of
-the regression screen. That screen compares behaviour after a skill change.
-Its live trials need separate approval.
+The root task checks the launcher, the skills and the Looper, the
+component that holds Grove's programs. It also checks the core and
+visualiser in `universal-grammar/`, the skill format, shared hooks and
+release files.
+
+The regression screen compares agent behaviour after a skill change.
+The root check tests the screen with fake harnesses. The separate
+`task regression-screen` uses the owner's Claude Code and Codex accounts.
+Before a live trial, ask the account owner to approve the subscription use.
 
 The [checkout trial record](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/evidence/develop-ravel-k308/README.md)
 gives the source revision, tool versions, commands and results. It describes
@@ -689,7 +693,7 @@ controls to run after a change to a checker.
 | `docs:examples:test` | Good pages, and wrong output, status, labels, build identity, environment and other example rules |
 | `docs:examples:mutants` | Copies of the example checker with one safeguard removed each |
 | `docs:excerpts:test` | Changed source or quotation, invalid paths and labels, then checker mutants |
-| `docs:ste:test` | Planted text violations and the default file selection, then rule mutants |
+| `docs:ste:test` | Planted text violations and the files that the check reads by default, then rule mutants |
 | `docs:breaks:test` | Prose at and above the limit, each kind of break, and rule mutants |
 | `book:integrity` | Offline mdBook download fixtures, cache reuse, recovery from a corrupt cache and refusal of a bad download |
 | `book:bun:integrity` | Offline book Bun download fixtures, cache recovery and refusal of a corrupt download |
@@ -782,10 +786,16 @@ sections complete. A design proposal is not an observed run. An old failure
 does not show that the current source still fails, and an old pass does not
 show that it still passes.
 
-The current native-entry instruments examine the state of the executable at
-entry and its cleanup. The archived campaign compared a frozen product from
-before the repair, the **incumbent**, with the repaired product. The change to
-Rhai retired its drivers and the protected-test comparison, R01.
+The native-entry checks examine the signal state that Ravel inherits at
+startup and how Ravel reaps each child. For example, if Ravel inherits
+an instruction to ignore `SIGCHLD`, it changes that state to keep
+the child's exit status.
+
+The archived campaign compared two versions of Ravel.
+The **incumbent** was the version before the changes to signal state
+and child cleanup. The other version included those changes.
+
+The change to Rhai retired the campaign drivers and the protected-test comparison, R01.
 The historical
 [campaign records](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/native-entry-development-evidence.md#frozen-campaign-and-r01-k43)
 keep their measured source revisions, plans and receipts. Those observations
@@ -828,6 +838,9 @@ Use `task harness:tools` for paths, versions and help checks.
 It checks Node, Antigravity CLI, Kimi Code CLI and OpenCode without
 sign-in. A tool in this list need not have a Ravel adapter.
 
+Mini is OpenCode's interactive terminal interface. The local OpenCode
+trials use Mini with a responder on the same machine.
+
 The tasks below start with `harness:trial:`. For example,
 `task harness:trial:codex:write:local` uses the pinned Codex
 with a responder on the same machine.
@@ -844,7 +857,8 @@ with a responder on the same machine.
 
 These checks need no account. The tasks with only `claude`,
 `codex` or `opencode` after the prefix use a real connection.
-Obtain permission for that use first. Keep reports outside the
+Before a live trial, ask the account owner to approve the model, effort and usage.
+For OpenRouter, ask for separate approval for charges. Keep reports outside the
 repository. See [chapter 4](04-write-a-configuration-script.md)
 for the sign-in precautions and the limits of each trial.
 

@@ -5,7 +5,8 @@ In this chapter, you run one
 `ravel start-session`, on your own computer. The session uses a small
 [configuration script](02-actors-and-words.md#caller-and-owner), the Lua file
 that chooses the program, and a fake agent. Then you follow the request
-through selection, launch, the sent result and cleanup.
+through selection, launch, the sent result and cleanup. During
+**selection**, the script chooses what to run or refuses the request.
 
 You act as both [owner and caller](02-actors-and-words.md#caller-and-owner).
 The owner controls the configuration of Ravel, and the caller requests the
@@ -46,6 +47,12 @@ Homebrew puts links to the programs in a shared directory on your
 `PATH`, for example `/opt/homebrew/bin` on aarch64 macOS. Only one
 package can own each link. If the old Grove still owns `bin/grove`,
 an upgrade can leave you without a shared `ravel` command.
+
+The [platform evidence in chapter 1](01-what-ravel-is-for.md#see-what-we-tested-and-what-remains-unchecked)
+separates the measured aarch64 macOS and aarch64 GNU/Linux targets from
+x86_64 GNU/Linux. For x86_64 GNU/Linux, the only execution evidence comes from
+emulation. [Chapter 11, “Deliver Ravel”](11-deliver-ravel.md), gives the installation and target
+details.
 
 | What you have | Section to read |
 |---|---|
@@ -135,7 +142,7 @@ codex plugin marketplace remove writing-hooks
 ```
 
 If you linked `~/.pi/agent/extensions/technical-communication.ts`,
-remove that link only if it points to the old `writing` pack.
+remove that link only if it points to the old `writing` skill source.
 Pi has no replacement extension. Keep your logs and off switch.
 
 Run `brew unlink grove`. Check that both Grove command names and its six
@@ -180,11 +187,16 @@ bare names, the names without the source.
 | `design:*` | This selects the experimental skill `design:decomposition-design` too. Its evaluation is incomplete. Name individual skills to omit it. |
 
 A hook runs a check at an event such as a question. To request the
-checks, apply `communication:writing-in-controlled-english` in Lua on a
-harness route that supports its hooks. A plain command such as Pi
-gives `skill_hook_unsupported` for that request. To offer the text
-alone, make the skill available. Rhai directory delivery alone activates
-no hooks.
+checks, apply `communication:writing-in-controlled-english` in Lua.
+The route determines whether Ravel can deliver those hooks.
+
+| Route | What happens when you apply the skill |
+|---|---|
+| Harness route to Claude Code | Ravel builds the command and supplies the hooks. Check that the harness runs them. |
+| Command route to Pi | Your script supplies the command and arguments. Ravel cannot supply hooks on a command route. It refuses with `skill_hook_unsupported`. |
+
+To offer the text alone, make the skill available. Rhai directory
+delivery alone activates no hooks.
 
 For `config_invalid`, check for a repeated reference in one field.
 For `skill_not_found`, correct the name or restore its source.
@@ -194,6 +206,13 @@ For `skill_not_found`, correct the name or restore its source.
 Check that all three commands come from the same installed version,
 which Homebrew calls a keg. A version number alone cannot prove this.
 Both the separate and bundled Grove commands report 22.15.0.
+
+The directory that `brew --prefix ravel` prints contains the
+[Ravel CLI](02-actors-and-words.md#evaluation-and-supervision), `bin/ravel`.
+That executable contains the Lua and Rhai engines. Ravel runs
+a second copy as a separate
+[configuration worker](02-actors-and-words.md#evaluation-and-supervision).
+It evaluates your script. You install no separate worker or language runtime.
 
 Fragment for the package checks. This block omits the comparison with
 the release and the tests of your routes.
@@ -231,8 +250,10 @@ an LLM call. Replace `impl` with a kind in your script.
 | Lua | Run `ravel inspect-config --json` and `ravel preview-session --kind impl --prompt probe --json`. Check the command, skills, limitations and hook handlers. Preview cannot prove that a hook stops a question. |
 | Grove | Use stand-ins in a disposable task tree. Check that the driver starts a session and the stand-in can resolve its task. <!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step --> |
 
-Only after all checks pass and all old readers finish, run
-`brew uninstall grove` if you still have the separate package.
+A driver or session can still need files from the old Grove keg.
+Wait until each such process exits and its supervisor reaps it.
+After all checks pass, run `brew uninstall grove` if you still have
+the separate package.
 Repeat the checks. Keep your source checkouts and `.grove/` intact.
 Continue with [Check the book version](#check-the-book-version).
 
@@ -246,7 +267,7 @@ The tests did not interrupt Homebrew inside a command.
 | What you find | How to recover |
 |---|---|
 | Grove has no links and Ravel is still at 2.0.0 | Run `brew link grove` and check the old route. Unlink Grove again before another attempt. |
-| Homebrew installed 2.1.0 but `bin/ravel` is absent and Grove still has links | Check the package requests and plugin registrations. Run `brew unlink grove`, then `brew link ravel`. An upgrade alone can report the latest version. |
+| Homebrew installed 2.1.0 but `bin/ravel` is absent and Grove still has links | Check the package requests and plugin registrations. Run `brew unlink grove`, then `brew link ravel`. A second `brew upgrade ravel` can report that 2.1.0 is current and leave the link absent. |
 | Another package owns a required path | Leave its link intact. Resolve the conflict with its owner before you retry `brew link ravel`. |
 | Ravel 2.1.0 has links but verification stopped | If you kept both old packages, use the temporary return procedure below. Otherwise complete the switch to 2.1.0. |
 
@@ -284,19 +305,6 @@ from a checkout between releases has the placeholder or the version of the
 last release. Its text can describe changes that no release has yet.
 [Chapter 11](11-deliver-ravel.md#keep-the-book-with-its-release) explains the
 version line and the address of each release's book.
-
-The directory that `brew --prefix ravel` prints contains the
-[Ravel CLI](02-actors-and-words.md#evaluation-and-supervision), `bin/ravel`.
-That executable contains the Lua and Rhai engines. Ravel starts
-a second copy of the executable as a separate
-[configuration worker](02-actors-and-words.md#evaluation-and-supervision).
-It evaluates your script. You install no separate worker or language runtime.
-
-The [platform evidence in chapter 1](01-what-ravel-is-for.md#see-what-we-tested-and-what-remains-unchecked)
-separates the measured aarch64 macOS and aarch64 GNU/Linux targets from
-x86_64 GNU/Linux. For x86_64 GNU/Linux, the only execution evidence comes from
-emulation. [Chapter 11, “Deliver Ravel”](11-deliver-ravel.md), gives the installation and target
-details.
 
 ## Run the first session
 
@@ -552,7 +560,7 @@ The worker and the managed process have different roles in this example:
 | Purpose | Evaluate the configuration script | Execute the selected command |
 | Working directory | Starts in a private directory. The script cannot read files directly or change that directory. | Starts in the caller's working directory |
 | Session-result context | None | Receives its own `RAVEL_EXIT_FILE` path |
-| Response to Ravel | Selection or refusal through a private socket | Opaque result through the [result channel](02-actors-and-words.md#the-managed-process-and-its-result) |
+| Response to Ravel | Route or refusal through a private socket | Opaque result through the [result channel](02-actors-and-words.md#the-managed-process-and-its-result) |
 
 After the response, the Ravel CLI confirms that the worker ended and that the
 Ravel CLI reaped it. It also removes the private directory of the worker.
@@ -625,9 +633,17 @@ program can then read from the terminal as a foreground job. If a different
 job has the foreground, Ravel launches the program and does not lend the
 terminal.
 
-If Ravel lent the terminal, it attempts recovery under the holder rules of
-chapter 9. It restores the saved modes only after its own group holds the
-foreground.
+If Ravel lent the terminal, it checks the foreground group after the
+fake exits normally.
+
+| Group in the foreground | What Ravel does |
+|---|---|
+| The fake's group | Ravel takes the terminal back. |
+| Ravel's group | Ravel already has the terminal. |
+| Any other group | Ravel leaves the group and its modes alone. |
+
+Ravel restores the saved modes only after it confirms that its own
+group has the foreground.
 
 The modes include options, such
 as whether the terminal shows typed characters. This recovery is important

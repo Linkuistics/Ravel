@@ -269,8 +269,10 @@ cancellation, this escalation places no time limit on the managed process.
 
 After the escalation's first KILL attempt, the runner uses a two-second bound
 for its exit checks and reap attempts. It does not restart that bound after
-an error. If the bound expires, the runner reports unresolved ownership, and
-Ravel returns no result to the caller.
+an error. If the bound expires before the runner can confirm the reap,
+it reports the failure. It sends no more signals to the child or its group.
+A process can still be alive. Ravel returns no result to the caller.
+
 This bound limits retries. It cannot guarantee a wall-clock deadline when the
 scheduler or a kernel operation stalls.
 
@@ -417,7 +419,8 @@ the socket before it tries to stop the worker. In `worker.rs`,
 If it cannot confirm the reap, Ravel reports the failure and launches
 no managed process. <!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step -->
 
-`Host::settle` waits at most 8 seconds for the runner. That is the 5-second
+`Host::settle` requests a stop and waits up to 8 seconds for the reader
+thread to report the outcome of the run. That is the 5-second
 kill grace, plus the runner's bounds for a failed reap and for the group
 query. A process that survives is a worse outcome than the deadline. Thus,
 without cancellation or excess script output, the following failures
@@ -425,9 +428,9 @@ give `harness_cleanup_failed`, status 5.
 
 | Failure of the run | How Ravel then stops the worker |
 |---|---|
-| The runner does not settle the run in 8 seconds | No TERM. Ravel waits up to one second for the worker to exit, then kills it. The reap of the run is unconfirmed. |
-| The run's group stays after its reap | No TERM. Ravel waits up to one second for the worker to exit, then kills it. |
-| The reap of the run fails | No TERM. Ravel waits up to one second for the worker to exit, then kills it. |
+| The Ravel CLI receives no report within 8 seconds of the stop request | No TERM. Ravel waits up to one second for the worker to exit, then tries KILL. Ravel cannot confirm the reap of the harness process. |
+| The run's group stays after the runner reaps the harness process | No TERM. Ravel waits up to one second for the worker to exit, then tries KILL. |
+| The runner cannot reap the harness process | No TERM. Ravel waits up to one second for the worker to exit, then tries KILL. |
 
 You can see this order with one change to `ravel-parts`. The example directory is
 `~/ravel-parts-deadline`. Make it and copy the three files that stay the same:
@@ -1043,7 +1046,7 @@ every descendant or hostile same-user process is absent.
 | Ravel returns a result only after that launch's child reap, confirmed group absence and successful required cleanup | Group membership defines the cleanup scope. A descendant that leaves the group lies outside it |
 | Ravel supervises shutdown while the Ravel CLI remains alive | Abrupt death of the Ravel CLI, for example from KILL, can orphan the managed job or a harness run. Such death is not successful completion |
 | Ravel keeps the first complete result through a private inherited channel and rejects invalid result files | The channel does not authenticate against hostile same-user code. Directory identity checks do not make concurrent pathname changes atomic |
-| Ravel asks the runner to stop each harness run before it stops the worker, and launches nothing after a stop | A process that leaves the run's group lies outside this stop. A run that the runner does not settle in 8 seconds gives `harness_cleanup_failed`, without a confirmed reap. A stop of an LLM call ends only local work: the model service can still finish a request that it accepted |
+| Ravel asks the runner to stop each harness run before it stops the worker, and launches nothing after a stop | A process that leaves the run's group lies outside this stop. If no report arrives within 8 seconds of the stop request, Ravel cannot confirm the reap and reports `harness_cleanup_failed`. The model service can still finish a request that it accepted. |
 | Ravel verifies and reaps the Lua worker before the managed launch | The configuration script remains trusted executable code. The worker starts no process. Its harness runs have the group limit above |
 | A signal that the Ravel CLI consumes before its final read wins over the deadline, a breached limit and a cleanup failure | Each latch keeps its own observation. The final decision compares sources in a fixed order, without timestamps. <!-- tc: depart synonym-rotation because fixed is an adjective for the order, while repair restores a resource --> |
 | Ravel checks terminal recovery under the holder rules above | Failed-spawn and unknown-status handback require exclusive foreground authority and no unrelated group-ID reuse. Terminal tests cannot establish these conditions for a caller |

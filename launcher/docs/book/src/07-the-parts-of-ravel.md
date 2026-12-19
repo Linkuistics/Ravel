@@ -93,8 +93,15 @@ mkdir -p ~/ravel-parts/bin
 cd ~/ravel-parts
 ```
 
-In `config.lua`, the function `demo` asks for advice. The call needs an
-empty argument list, so `ravel.array()` marks the value as an array.
+In `config.lua`, the function `demo` asks for advice. The adviser needs
+no arguments. Why does the call use `args = ravel.array()`?
+An empty Lua table `{}` has no keys to tell an array from an object.
+The worker converts the whole `ravel.run_harness` request to JSON before
+it checks `args`. At that point it needs the array mark to produce `[]`.
+
+For a command route, the worker converts `args` separately. It already
+knows that the field holds an array, so it accepts `args = {}` there.
+
 The function checks the exit status and the result before it uses
 the output. The marker `ravel.prompt` reserves the next argument for
 the prompt that the agent receives.
@@ -246,8 +253,14 @@ this chapter explains each part and why it is separate.
 
 ## Find each part in the source
 
-The launcher is the component of Ravel that holds the Ravel CLI. Its source is in
-`launcher/`. Its Cargo workspace contains two Rust
+In the example, both `ravel start-session` and `ravel end-session` use
+the same executable. The **Launcher** is the part of the Ravel product
+that supplies that executable. Its directory, `launcher/`, holds the
+Rust code in `crates/`, this book in `docs/` and release tools in `scripts/`.
+The **Looper** is a separate part of the same product. It supplies
+`grove` and `grove-llm` from `looper/`.
+
+The Cargo workspace in `launcher/` contains two Rust
 packages, `ravel` and `keyed-launch`. The runner is library code
 inside the Ravel CLI. The Lua worker runs in a separate process even
 though it belongs to the same package as the Ravel CLI.
@@ -716,8 +729,9 @@ outcome and writes the only result. The Lua worker only computes, and it asks
 the Ravel CLI for each effect through the host bridge. The runner supervises
 each job inside the Ravel CLI. Each job receives its own result channel.
 
-These source boundaries do not give compatibility with every owner helper or a
-contract for another program that embeds the parts. The
+The example shows how the owner's two programs work with the Ravel CLI.
+It gives no guarantee that another program you supply works with Ravel.
+The packages also give no contract to a program that embeds them. The
 [test record in chapter 1](01-what-ravel-is-for.md#see-what-we-tested-and-what-remains-unchecked)
 separates measured platforms from the others. Chapter 9 gives the process and
 terminal guarantees within those limits.
