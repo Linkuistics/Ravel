@@ -1,7 +1,7 @@
-"""Stage or verify the skill sources, aliases and policy examples of a Ravel revision.
+"""Stage and verify the skill payload and complete Ravel release archives.
 
-The caller supplies a full commit ID and a private staging directory. The
-archive builder owns everything outside the three payload directories.
+Stage and verify own three payload directories. Pack and check-archive also
+read the programs and notices from the private build of the same revision.
 """
 
 import argparse
@@ -11,6 +11,8 @@ import re
 import stat
 import subprocess
 import sys
+import tarfile
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,13 +30,13 @@ def git(*args: str, data: bytes = b"") -> bytes:
     return subprocess.check_output(["git", "--no-replace-objects", *args], cwd=ROOT, input=data)
 
 
-def payload(revision: str) -> Files:
+def tracked_files(revision: str, trees: dict[Path, Path]) -> Files:
     if not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", revision) or (
         git("cat-file", "-t", revision).strip() != b"commit"
     ):
         raise ValueError("expected a full commit ID")
     entries: list[tuple[Path, int, bytes]] = []
-    for source, dest in TREES.items():
+    for source, dest in trees.items():
         # https://git-scm.com/docs/git-ls-tree
         records = git("ls-tree", "-rz", revision, "--", str(source))
         if not records:
@@ -60,6 +62,11 @@ def payload(revision: str) -> Files:
         if actual != oid or kind != b"blob" or blobs.read(1) != b"\n":
             raise ValueError(f"cannot read {path} at {revision}")
         files[path] = (mode, body)
+    return files
+
+
+def payload(revision: str) -> Files:
+    files = tracked_files(revision, TREES)
     for name in PACKS:
         files[ALIASES / name] = (stat.S_IFLNK, f"../../../{SOURCES}/{name}".encode())
     return files
@@ -108,13 +115,116 @@ def verify(prefix: Path, files: Files) -> None:
             raise ValueError(f"wrong mode, type or content at {relative}")
 
 
+def product(revision: str, build: Path, target: str) -> Files:
+    """Only compiled programs and generated notices come from the fresh build."""
+    files = payload(revision)
+    # Check the actual link graph, including internal resource links. Merely
+    # comparing archived link text with Git would accept a broken source link.
+    with tempfile.TemporaryDirectory() as scratch:
+        prefix = Path(scratch).resolve()
+        stage(prefix, files)
+        verify(prefix, files)
+    examples = Path("share/ravel/examples")
+    notices = Path("share/ravel/notices")
+    assets = tracked_files(revision, {Path("launcher/crates/ravel/examples"): examples})
+    for path, (mode, _) in assets.items():
+        if path.parent != examples or mode != 0o100644:
+            raise ValueError(f"unexpected example {path}")
+    files.update(assets)
+    for name in ("LICENSE", "README.md"):
+        files[Path(name)] = (0o100644, git("show", f"{revision}:launcher/{name}"))
+    for source in ("launcher", "looper", *(f"skills/{pack}" for pack in PACKS)):
+        name = source.replace("/", "-")
+        files[notices / f"{name}-LICENSE"] = (0o100644, git("show", f"{revision}:{source}/LICENSE"))
+    files[notices / "REVISION"] = (0o100644, (revision + "\n").encode())
+    for command in ("ravel", "grove", "grove-llm"):
+        root = build / ("launcher" if command == "ravel" else "looper") / "target"
+        binary = root / target / "release" / command
+        name = "THIRD-PARTY-NOTICES.md" if command == "ravel" else f"{command}.md"
+        report = root / "notices" / name
+        for path in (binary, report):
+            if not stat.S_ISREG(path.lstat().st_mode) or not path.stat().st_size:
+                raise ValueError(f"missing build output {path}")
+        if not os.access(binary, os.X_OK):
+            raise ValueError(f"wrong permissions on {binary}")
+        files[Path("bin") / command] = (0o100755, binary.read_bytes())
+        files[notices / name] = (0o100644, report.read_bytes())
+    return files
+
+
+def write_archive(archive: Path, top: str, files: Files, revision: str) -> None:
+    # Fixed order and metadata keep local paths, timestamps and xattrs out.
+    # https://docs.python.org/3/library/tarfile.html#tarfile.TarFile.addfile
+    # GNU tar on the Linux floor warns for every member dated at the epoch.
+    timestamp = int(git("show", "-s", "--format=%ct", revision))
+    with tarfile.open(archive, "x:xz") as output:
+        for path, (mode, data) in sorted(files.items()):
+            member = tarfile.TarInfo(f"{top}/{path}")
+            member.mtime = timestamp
+            if stat.S_ISLNK(mode):
+                member.type = tarfile.SYMTYPE
+                member.mode = 0o777
+                member.linkname = data.decode()
+                output.addfile(member)
+            else:
+                member.mode = stat.S_IMODE(mode)
+                member.size = len(data)
+                output.addfile(member, io.BytesIO(data))
+
+
+def check_archive(archive: Path, top: str, files: Files) -> None:
+    # Check members before extraction so duplicates cannot hide a wrong file.
+    expected = {f"{top}/{path}": value for path, value in files.items()}
+    directories = {
+        str(parent) for name in expected for parent in Path(name).parents if parent.parts
+    }
+    with tarfile.open(archive, "r:xz") as source:
+        for member in source:
+            if member.isdir() and member.name in directories and member.mode == 0o755:
+                directories.remove(member.name)
+                continue
+            if member.name not in expected:
+                raise ValueError(f"unexpected member {member.name}")
+            mode, data = expected.pop(member.name)
+            if stat.S_ISLNK(mode):
+                if not member.issym() or member.linkname.encode() != data:
+                    raise ValueError(f"wrong link {member.name}")
+            elif not member.isfile() or member.mode != stat.S_IMODE(mode):
+                raise ValueError(f"wrong type or mode at {member.name}")
+            else:
+                body = source.extractfile(member)
+                if body is None or member.size != len(data) or body.read() != data:
+                    raise ValueError(f"wrong content at {member.name}")
+    if expected:
+        raise ValueError(f"missing {next(iter(expected))}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("stage", "verify"))
+    parser.add_argument("action", choices=("stage", "verify", "pack", "check-archive"))
     parser.add_argument("revision", help="full product commit ID")
     parser.add_argument("prefix", type=Path, help="staging directory or extracted archive root")
+    parser.add_argument("--target")
+    parser.add_argument("--archive", type=Path)
     args = parser.parse_args()
     prefix = args.prefix.resolve()
+    if args.action in ("pack", "check-archive"):
+        if not args.target or not args.archive:
+            parser.error("product archives require --target and --archive")
+        archive = args.archive
+        top = archive.name.removesuffix(".tar.xz")
+        if not re.fullmatch(r"ravel-v[0-9]+\.[0-9]+\.[0-9]+-" + re.escape(args.target), top):
+            parser.error("archive name does not match the release target")
+        files = product(args.revision, prefix, args.target)
+        if args.action == "pack":
+            partial = archive.with_suffix(".partial")
+            write_archive(partial, top, files, args.revision)
+            check_archive(partial, top, files)
+            partial.replace(archive)
+        else:
+            check_archive(archive, top, files)
+        print(f"verified {len(files)} entries in {top} at {args.revision}")
+        return
     files = payload(args.revision)
     if args.action == "stage":
         stage(prefix, files)
@@ -125,5 +235,5 @@ def main() -> None:
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, tarfile.TarError, subprocess.CalledProcessError) as error:
         sys.exit(f"release-payload: {error}")

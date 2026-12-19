@@ -88,7 +88,7 @@ verify_tag_matches_artifacts() {
   count="$(find "$DIST_DIR" -maxdepth 1 -name '*.tar.xz' | wc -l | tr -d ' ')"
   [[ "$count" == 3 ]] || die 'expected exactly three archives; rebuild and smoke before publishing'
   scratch="$(mktemp -d)"
-  if ! render_archive_formula "$DIST_DIR" "$version" "$REPO_ROOT/scripts/templates/ravel.rb.tmpl" "$scratch/$CHANNEL_FILE" "$CHANNEL_ID" ||
+  if ! render_archive_formula "$DIST_DIR" "$version" "$REPO_ROOT/scripts/templates/ravel.rb.tmpl" "$scratch/$CHANNEL_FILE" "$CHANNEL_ID" "$(git -C "$REPO_ROOT" rev-parse HEAD)" ||
     ! cmp -s "$scratch/$CHANNEL_FILE" "$DIST_DIR/$CHANNEL_FILE"; then
     rm -rf "$scratch"
     die 'current-tag archives or formula mismatch; rebuild and smoke before publishing'

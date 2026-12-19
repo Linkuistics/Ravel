@@ -76,9 +76,10 @@ if [[ -n "$selected" ]]; then
   [[ -z "$CHANNEL_MAJOR" || "$(version_major "$version")" == "$CHANNEL_MAJOR" ]] ||
     die "CHANNEL=$selected publishes only major $CHANNEL_MAJOR, not $version"
 fi
+revision="$(archive_revision "$dir")"
 for channel in "${RELEASE_CHANNELS[@]}"; do
   channel_select "$channel"
-  render_archive_formula "$dir" "$version" "$root/scripts/templates/ravel.rb.tmpl" "$scratch/$CHANNEL_FILE" "$channel" ||
+  render_archive_formula "$dir" "$version" "$root/scripts/templates/ravel.rb.tmpl" "$scratch/$CHANNEL_FILE" "$channel" "$revision" ||
     die "archive/formula validation failed for CHANNEL=$channel"
 done
 # A date that is not in the future deprecates at once. HEAD's promotion date

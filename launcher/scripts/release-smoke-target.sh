@@ -81,15 +81,15 @@ loaded_libraries() {
 # liblua-5.1, and its list must name that library. So the same listing is seen
 # to find a Lua library that a binary loads.
 assert_no_lua_library() {
-  local front="$1" libraries libc control
-  libraries="$(loaded_libraries "$front")" || fail "the loader could not list the libraries of bin/ravel"
+  local front="$1" libraries libc control program="${1##*/}"
+  libraries="$(loaded_libraries "$front")" || fail "the loader could not list the libraries of bin/$program"
   case "$TARGET" in
     *-linux-gnu) libc='libc.so.6' ;;
     *-apple-darwin) libc='/usr/lib/libSystem.B.dylib' ;;
   esac
   grep -Fq "$libc" <<<"$libraries" ||
-    fail "positive control: the libraries of bin/ravel do not name $libc: $libraries"
-  ! grep -iq 'lua' <<<"$libraries" || fail "bin/ravel loads a Lua library: $(grep -i 'lua' <<<"$libraries")"
+    fail "positive control: the libraries of bin/$program do not name $libc: $libraries"
+  ! grep -iq 'lua' <<<"$libraries" || fail "bin/$program loads a Lua library: $(grep -i 'lua' <<<"$libraries")"
   case "$TARGET" in
     *-linux-gnu)
       control="$(loaded_libraries /usr/bin/rpm)" || fail "the loader could not list the libraries of /usr/bin/rpm"
@@ -97,7 +97,7 @@ assert_no_lua_library() {
         fail "positive control: the libraries of /usr/bin/rpm do not name liblua: $control"
       ;;
   esac
-  note "bin/ravel loads $(wc -l <<<"$libraries" | tr -d ' ') libraries, $libc among them, and no Lua library$([[ -z "${control:-}" ]] || printf '; control: /usr/bin/rpm loads %s' "$(grep -o 'liblua[^ ]*' <<<"$control" | head -n 1)")"
+  note "bin/$program loads $(wc -l <<<"$libraries" | tr -d ' ') libraries, $libc among them, and no Lua library$([[ -z "${control:-}" ]] || printf '; control: /usr/bin/rpm loads %s' "$(grep -o 'liblua[^ ]*' <<<"$control" | head -n 1)")"
 }
 
 main() {
@@ -141,7 +141,14 @@ main() {
   reported="$("$scratch/prefix/$top/bin/ravel" --version)" || fail "bin/ravel --version exited $?"
   [[ "$reported" == "ravel $version" ]] || fail "bin/ravel reports '$reported', not 'ravel $version'"
   note "extracted with $(tar --version | head -n 1); ravel report $version"
-  assert_no_lua_library "$scratch/prefix/$top/bin/ravel"
+  local command
+  for command in grove grove-llm; do
+    reported="$("$scratch/prefix/$top/bin/$command" --version)" || fail "cannot run $command"
+    [[ "$reported" == "$command 22.15.0" ]] || fail "unexpected version $reported"
+  done
+  for command in ravel grove grove-llm; do
+    assert_no_lua_library "$scratch/prefix/$top/bin/$command"
+  done
   "$BASH" "$cases" "$scratch/prefix/$top" "$version"
 }
 

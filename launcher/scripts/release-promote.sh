@@ -295,11 +295,16 @@ main() {
 
   # Both classes from the downloaded assets and the template at the tag.
   local date reason
-  git -C "$REPO_ROOT" show "$tag_commit:./scripts/templates/ravel.rb.tmpl" >"$scratch/template" ||
-    die "cannot read the formula template at $tag_commit"
-  render_archive_formula "$scratch/assets" "$version" "$scratch/template" "$scratch/versioned/ravel@2.rb" versioned-2 ||
+  # The versioned 2.0 tag predates the move into launcher/. Its example
+  # inventory also differs from the product's. Read both from the tag.
+  mkdir "$scratch/tag"
+  git -C "$(git -C "$REPO_ROOT" rev-parse --show-toplevel)" archive "$tag_commit" scripts/templates/ravel.rb.tmpl crates/ravel/examples |
+    tar -xf - -C "$scratch/tag" || die "cannot read the launcher at $tag_commit"
+  local RAVEL_RELEASE_ROOT="$scratch/tag"
+  local template="$RAVEL_RELEASE_ROOT/scripts/templates/ravel.rb.tmpl"
+  render_archive_formula "$scratch/assets" "$version" "$template" "$scratch/versioned/ravel@2.rb" versioned-2 legacy ||
     die "cannot render ravel@2.rb from the public assets"
-  render_archive_formula "$scratch/assets" "$version" "$scratch/template" "$scratch/promoted/ravel.rb" unversioned ||
+  render_archive_formula "$scratch/assets" "$version" "$template" "$scratch/promoted/ravel.rb" unversioned legacy ||
     die "cannot render ravel.rb from the public assets"
   # The tag's date at UTC-12 is never in the future in Homebrew's local time
   # zone, and it keeps a retry's rendering byte for byte the same.

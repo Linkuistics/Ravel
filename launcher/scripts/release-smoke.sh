@@ -77,7 +77,7 @@ readonly TARGET_SCRIPT="$REPO_ROOT/scripts/release-smoke-target.sh"
 readonly QEMU_SCRIPT="$REPO_ROOT/scripts/release-smoke-qemu.sh"
 readonly CASES="$REPO_ROOT/scripts/installed-smoke.sh"
 
-# TARGETS, the release target list, and assert_archive, the manifest check.
+# TARGETS, the release target list, and the verified build hashes.
 # shellcheck source=scripts/release-common.sh
 source "$REPO_ROOT/scripts/release-common.sh"
 
@@ -357,16 +357,20 @@ smoke_in_floor_container() {
 # registration, so that no executable escapes the CPU model; its helper
 # container has no xz to read the archive itself.
 archive_elf_headers() {
-  local archive="$1" out="$2" dir file header
-  dir="$(mktemp -d "$SCRATCH/elf.XXXXXX")" || return 1
-  tar -xJf "$archive" -C "$dir" || return 1
-  while IFS= read -r file; do
-    header="$(od -An -tx1 -N20 "$file" | tr -d ' \n')"
-    if [[ "$header" == 7f454c46* ]]; then
-      printf '%s\t%s\n' "$header" "${file#"$dir"/}"
-    fi
-  done < <(find "$dir" -type f) >"$out"
-  rm -rf "$dir"
+  # Read every regular member in one pass. Spawning od for each catalogue
+  # resource would cost thousands of processes per architecture.
+  python3 -I - "$1" >"$2" <<'PYTHON'
+import sys
+import tarfile
+
+with tarfile.open(sys.argv[1], "r:xz") as archive:
+    for member in archive:
+        if member.isfile():
+            with archive.extractfile(member) as source:
+                header = source.read(20)
+            if header.startswith(b"\x7fELF"):
+                print(header.hex(), member.name, sep="\t")
+PYTHON
 }
 
 # The floor image's userland for PLATFORM under the pinned QEMU emulating the
@@ -440,11 +444,12 @@ main() {
   SCRATCH="$(mktemp -d)"
   # shellcheck disable=SC2064 # expand now: the trap must remove this directory
   trap "rm -rf '$SCRATCH'" EXIT
-  local archive
+  local archive revision
+  revision="$(archive_revision "$archives")"
   for target in "${targets[@]}"; do
     archive="$(find_archive "$archives" "$target")"
     echo "release-smoke: $target: $archive"
-    assert_archive "$archive" "$(basename "$archive" .tar.xz)" ||
+    assert_product_archive "$archive" "$revision" ||
       die "$target: $archive does not match the archive manifest; see above"
     case "$target" in
       *-apple-darwin) smoke_native "$target" "$archive" ;;

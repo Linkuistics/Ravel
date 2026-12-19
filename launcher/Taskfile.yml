@@ -521,6 +521,7 @@ tasks:
     silent: true
     cmds:
       - bash scripts/release-check.sh archives
+      - bash scripts/product-archives.test.sh
       # rhai-module: begin
       - bash scripts/rhai-release-archives.test.sh
       # rhai-module: end

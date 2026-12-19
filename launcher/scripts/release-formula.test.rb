@@ -11,17 +11,17 @@ groups = rest.each_slice(4).to_h { |channel, file, prefix, testpath| [channel, [
 raise "expected the channels versioned-2 and unversioned, got #{groups.keys.inspect}" unless groups.keys.sort == %w[unversioned versioned-2]
 RECORD = "share/ravel/installation.json".freeze
 # The archive holds no record; only the formula's installation writes one.
-expected = (["bin", "share", RECORD] + Dir.glob("{bin,share}/**/*", base: source)).sort
+def contents(root)
+  Dir.glob("**/*", File::FNM_DOTMATCH, base: root) - ["."]
+end
+
+expected = (contents(source) - %w[LICENSE README.md] + [RECORD]).sort
 raise "the archive holds an installation record" if File.exist?(Pathname(source)/RECORD)
-# Every example that the archive ships, whatever its language, and the notice.
-assets = Dir.glob("examples/*", base: Pathname(source)/"share/ravel").sort + %w[notices/THIRD-PARTY-NOTICES.md]
-raise "the archive ships no example" if assets.length == 1
-expected_assets = assets.to_h { |asset| [asset, File.binread(Pathname(source)/"share/ravel"/asset)] }
 expected_record = { "schemaVersion" => 1, "skillDirectory" => "#{HOMEBREW_PREFIX}/share/ravel/skills" }
 
 # Install CLASS from FILE into PREFIX and run its test in TESTPATH. Return the
 # record bytes. Construction: https://docs.brew.sh/rubydoc/Formula.html#initialize-instance_method
-def install_and_test(klass, name, file, source, prefix, testpath, expected, expected_assets)
+def install_and_test(klass, name, file, source, prefix, testpath, expected)
   prefix = Pathname(prefix)
   formula = klass.new(name, Pathname(file), :stable)
   # Same assertion extension as Homebrew's test runner; no substitute helpers.
@@ -33,19 +33,24 @@ def install_and_test(klass, name, file, source, prefix, testpath, expected, expe
     FileUtils.cp_r("#{source}/.", staged, preserve: true)
     Dir.chdir(staged) { formula.install }
   end
-  actual = Dir.glob("**/*", base: prefix).sort
-  raise "#{name} installation differs from archive: #{actual.inspect}" unless actual == expected
+  actual = contents(prefix).sort
+  raise "#{name} missing #{(expected - actual).first} or added #{(actual - expected).first}" unless actual == expected
   formula.instance_variable_set(:@testpath, Pathname(testpath))
   Dir.chdir(testpath) { formula.test }
   raise "#{name} did not test the front through a symlink" unless File.symlink?(Pathname(testpath)/"ravel")
   raise "#{name} did not test a private installation" unless File.file?(Pathname(testpath)/"relocated/bin/ravel")
-  # Installation must preserve the notice and examples exactly, with one executable.
-  expected_assets.each do |asset, bytes|
-    raise "#{name} changed installed #{asset}" unless bytes == File.binread(prefix/"share/ravel"/asset)
+  # Compare links themselves, including aliases that only resolve in the keg.
+  (expected - [RECORD]).each do |path|
+    from = Pathname(source)/path
+    to = prefix/path
+    if from.symlink?
+      raise "#{name} changed link #{path}" unless to.symlink? && from.readlink == to.readlink && to.exist?
+    elsif from.file?
+      raise "#{name} changed file #{path}" unless !to.symlink? && to.file? && from.stat.mode == to.stat.mode && FileUtils.compare_file(from, to)
+    else
+      raise "#{name} changed directory #{path}" unless !to.symlink? && to.directory?
+    end
   end
-  raise "#{name} installed the retired libexec" if (prefix/"libexec").exist?
-  executables = Dir.glob("**/*", base: prefix).select { |p| File.file?(prefix/p) && File.executable?(prefix/p) }
-  raise "#{name} installed unexpected executables: #{executables.inspect}" unless executables == ["bin/ravel"]
   File.binread(prefix/RECORD)
 end
 
@@ -74,7 +79,7 @@ records = groups.to_h do |channel, (file, prefix, testpath)|
   load file
   klass = Object.const_get(identity[:class_name])
   raise "#{identity[:name]} keg_only? is not #{identity[:keg_only]}" unless klass.new(identity[:name], Pathname(file), :stable).keg_only? == identity[:keg_only]
-  record = install_and_test(klass, identity[:name], file, source, prefix, testpath, expected, expected_assets)
+  record = install_and_test(klass, identity[:name], file, source, prefix, testpath, expected)
   raise "#{identity[:name]} wrote an unexpected installation record #{record.inspect}" unless JSON.parse(record) == expected_record
   puts "release-formula: actual Homebrew install/test methods passed for #{identity[:name]} from a private prefix"
   [channel, record]

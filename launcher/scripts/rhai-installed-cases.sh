@@ -72,3 +72,56 @@ RHAI
 printf 'relative|caller' | cmp -s - "$dir/result" || fail "$label installed Rhai result changed"
 [[ -z "$(ls -A "$dir/tmp")" ]] || fail "$label left temporary Rhai evaluation resources"
 printf 'installed-smoke: %s Rhai examples, default entry, imports, context and params passed\n' "$label"
+
+# Only product archives ship Grove. Exercise both callers with the installed
+# static policy and its sibling import. The fake agent records teardown only
+# inside the disposable driver. It never acts on the enclosing session.
+if [[ -x "$prefix/bin/grove" ]]; then
+  project="$dir/project"
+  mkdir -p "$project/.jj/repo" "$project/.grove"
+  printf '# fixture\n' >"$project/.grove/_BRIEF.md"
+  printf '# work\n' >"$project/.grove/01-impl--work-k1.md"
+  for command in grove grove-llm; do
+    ln -s "$prefix/bin/$command" "$dir/bin/$command"
+  done
+  ln -s "$front" "$dir/bin/ravel"
+  cat >"$dir/agent.sh" <<'AGENT'
+#!/bin/sh
+set -eu
+printf 'managed-noise\n'
+case "$1" in
+  impl) : >"${GROVE_LAUNCH_DIR:?}/teardown" ;;
+  check) printf published >published.txt ;;
+  *) exit 91 ;;
+esac
+exec ravel end-session grove-continue
+AGENT
+  cat >"$home/.config/ravel/config.rhai" <<POLICY
+import "$prefix/libexec/ravel-policy/examples/grove-static" as grove;
+export const SCHEMA_VERSION = 4;
+export const VERSION = "archive";
+fn route() {
+    |request| #{ program: "/bin/sh", args: [if request.kind == "check" { "agent.sh" } else { "$dir/agent.sh" }, request.kind],
+        provider: "fixture", model: "none", effort: "none" }
+}
+fn select(request, context) { grove::select_route(#{ impl: route(), check: route() }, request) }
+POLICY
+  driver="$prefix/bin/grove"
+  [[ "$label" == direct ]] || driver="$dir/bin/grove"
+  for caller in lifecycle standalone; do
+    args=()
+    [[ "$caller" == lifecycle ]] || args=(run check Write --ui=inline --input "$dir/agent.sh" --output "$project/published.txt")
+    (cd "$project" && env -i HOME="$home" TMPDIR="$dir/tmp" PATH="$dir/bin:$tools" \
+      "$driver" ${args[@]+"${args[@]}"}) >"$dir/result" 2>"$dir/diagnostics" ||
+      fail "$label $caller failed: $(cat "$dir/diagnostics")"
+    grep -Fq managed-noise "$dir/diagnostics" || fail "$label $caller lost child diagnostics"
+    ! grep -Fq grove-continue "$dir/result" || fail "$label $caller leaked the session result"
+    if [[ "$caller" == standalone ]]; then
+      [[ "$(cat "$project/published.txt")" == published ]] || fail "missing standalone output"
+    else
+      grep -Fq 'loop complete' "$dir/diagnostics" || fail 'driver did not consume teardown'
+      [[ -f "$project/.grove/01-impl--work-k1.md" ]] || fail 'fixture was retired'
+    fi
+  done
+  printf 'installed-smoke: %s Grove lifecycle, standalone and policy imports passed\n' "$label"
+fi

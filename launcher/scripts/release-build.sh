@@ -6,7 +6,7 @@
 # (scripts/release-channel.sh); the unreleased path renders no formula.
 # A target override still clears target/archives, so stale archives cannot pass.
 # The working-copy workspace version determines the archive/executable version.
-# The examples and the generated Rust notices are staged by release-common.sh.
+# Product inputs are read from one commit. Cargo outputs live only in its export.
 
 set -euo pipefail
 IFS=$'\n\t'
@@ -15,7 +15,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly REPO_ROOT
 readonly ARCHIVES_DIR="$REPO_ROOT/target/archives"
 
-# TARGETS, pin_rust_toolchain, archive_manifest and assert_archive — shared
+# TARGETS, pin_rust_toolchain and archive checksums — shared
 # with the release tests, so the tests check this build's layout.
 # shellcheck source=scripts/release-common.sh
 source "$REPO_ROOT/scripts/release-common.sh"
@@ -37,55 +37,63 @@ workspace_version() {
   echo "${id##*[#@]}"
 }
 
-build_target() {
-  local target="$1" version="$2" out_dir="$3"
-  # NOTE: the explicit `|| return 1`s are load-bearing. build_target runs inside
-  # a command substitution (`archive="$(build_target ...)"`), and `set -e` does
-  # NOT reliably abort a function in that context (notably under macOS's bash
-  # 3.2). A bare failing cargo would otherwise fall through to the `cp` below
-  # and tarball a STALE binary from a previous build. The caller also tests the
-  # exit status. For the same reason everything but the archive path goes to
-  # stderr: stdout is the caller's value.
-  case "$target" in
-    *-apple-darwin)
-      cargo build --release --locked --target "$target" \
-        -p ravel || return 1
-      ;;
-    *-unknown-linux-gnu)
-      # The front has no system-library dependency beyond libc.
-      cargo zigbuild --release --locked --target "${target}.${LINUX_GLIBC}" \
-        -p ravel || return 1
-      ;;
-    *)
-      die "unknown target: $target"
-      ;;
-  esac
-
-  local top="ravel-v${version}-${target}"
-  local stage="$out_dir/staging/$top"
-  stage_installation "$REPO_ROOT" "$REPO_ROOT/target/$target/release/ravel" "$stage" || return 1
-  install -m 0644 "$REPO_ROOT/LICENSE" "$REPO_ROOT/README.md" "$stage/" || return 1
-
-  local archive="$out_dir/$top.tar.xz"
-  if ! pack_archive "$out_dir/staging" "$top" "$archive.partial" ||
-    ! assert_archive "$archive.partial" "$top" >&2; then
-    rm -f "$archive.partial"
-    return 1
+# Run each tool with its workspace's pins, in the private source export.
+# In particular, neither a cached release binary nor an untracked source file
+# can supply a missing output. The Looper has a different Rust toolchain.
+in_workspace() {
+  local component="$1"
+  shift
+  if [[ "$component" == launcher ]]; then
+    (cd "$build/launcher" && CARGO_TARGET_DIR="$build/launcher/target" "$@")
+  else
+    # shellcheck disable=SC2016 # the nested shell changes to the exported workspace
+    mise exec -C "$REPO_ROOT/../looper" -- bash -c '
+      cd "$1" || exit 1
+      shift
+      export CARGO_TARGET_DIR="$PWD/target"
+      exec "$@"
+    ' bash "$build/looper" "$@"
   fi
-  mv "$archive.partial" "$archive" || return 1
-  echo "$archive"
+}
+
+generate_notices() {
+  local command target args=()
+  task --dir "$REPO_ROOT" notices:setup
+  mkdir -p "$build/launcher/target/tools" "$build/looper/target/notices"
+  ln -s "$REPO_ROOT/target/tools/cargo-about" "$build/launcher/target/tools/cargo-about"
+  in_workspace launcher bash scripts/notices.sh generate
+  in_workspace looper cargo fetch --locked
+  for target in "${TARGETS[@]}"; do args+=(--target "$target"); done
+  # Scan each shipped root. --workspace would include the book authoring tool.
+  # https://github.com/EmbarkStudios/cargo-about/blob/0.8.4/docs/src/cli/generate/README.md
+  for command in grove grove-llm; do
+    in_workspace looper "$REPO_ROOT/target/tools/cargo-about/bin/cargo-about" generate \
+      --manifest-path "crates/$command/Cargo.toml" --frozen --fail "${args[@]}" \
+      --config ../launcher/about.toml ../launcher/scripts/templates/notices.md.hbs \
+      >"$build/looper/target/notices/$command.md"
+    grep -Fq -- "- $command " "$build/looper/target/notices/$command.md" ||
+      die "missing notices for $command"
+  done
+}
+
+build_target() {
+  local target="$1" args
+  case "$target" in
+    *-apple-darwin) args=(build --target "$target") ;;
+    *-unknown-linux-gnu) args=(zigbuild --target "$target.$LINUX_GLIBC") ;;
+    *) die "unknown target: $target" ;;
+  esac
+  in_workspace launcher cargo "${args[@]}" --release --locked -p ravel
+  in_workspace looper cargo "${args[@]}" --release --locked -p grove -p grove-llm
 }
 
 main() {
   ((BASH_VERSINFO[0] >= 4)) || die "bash 4 or later is required; found $BASH_VERSION"
   cd "$REPO_ROOT"
-  # Build with one coherent Rust toolchain, including cross-target std.
+  # Pin the launcher. in_workspace selects the Looper toolchain separately.
   pin_rust_toolchain
   echo "release-build: cargo $(command -v cargo || echo '(not found)')"
-  # build_target copies from this directory, so cargo must build into it
-  # whatever CARGO_TARGET_DIR or a `build.target-dir` setting would say.
-  export CARGO_TARGET_DIR="$REPO_ROOT/target"
-
+  local revision build archives=() archive
   local release=1 out_dir="$REPO_ROOT/target/dist" version targets=() target known tag channel='' reason
   if [[ "${1:-}" == --unreleased ]]; then
     release=0
@@ -97,6 +105,7 @@ main() {
       for known in "${TARGETS[@]}"; do [[ "$target" == "$known" ]] && continue 2; done
       die "unknown target '$target'"
     done
+    revision="$(jj log --no-pager --no-graph -r @ -T commit_id)"
     version="$(workspace_version)"
     echo "release-build: unreleased archives of the working copy at v$version"
   else
@@ -105,6 +114,7 @@ main() {
     channel="$2"
     [[ -z "$(git status --porcelain)" ]] || die 'working tree is dirty; return to the exact release revision'
     tag="$(git describe --tags --exact-match HEAD)" || die 'HEAD is not tagged; resume the cut before building'
+    revision="$(git rev-parse HEAD)"
     version="${tag#v}"
     [[ "$tag" == "v$version" && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$version" != 0.0.0 ]] || die "not a release tag: $tag"
     [[ "$(workspace_version)" == "$version" ]] || die 'tag and workspace version differ'
@@ -117,24 +127,24 @@ main() {
   fi
   rm -rf "$out_dir"
 
-  # Generate once for the locked three-target release graph, then copy unchanged.
-  task --dir "$REPO_ROOT" notices
-
-  mkdir -p "$out_dir/staging"
-
+  build="$out_dir/build"
+  mkdir -p "$build"
+  echo "release-build: product revision $revision"
+  git -C "$REPO_ROOT/.." --no-replace-objects archive "$revision" -- \
+    launcher/{Cargo.toml,Cargo.lock,.cargo,crates,LICENSE,about.toml,scripts} \
+    looper/{Cargo.toml,Cargo.lock,.cargo,crates,LICENSE} | tar -xf - -C "$build"
+  generate_notices
   for target in "${targets[@]}"; do
     echo "release-build: target $target"
-    local archive
-    # Test the substitution explicitly — do not rely on `set -e` propagating out
-    # of a command substitution (it does not, reliably). A failed build_target
-    # must abort the release, never silently ship a stale tarball.
-    if ! archive="$(build_target "$target" "$version" "$out_dir")"; then
-      die "build failed for $target — see the output above"
-    fi
-    shasum -a 256 "$archive"
+    build_target "$target"
+    archive="$build/ravel-v$version-$target.tar.xz"
+    python3 -I scripts/release-payload.py pack "$revision" "$build" --target "$target" --archive "$archive"
+    archives+=("$archive")
   done
-
-  rm -rf "$out_dir/staging"
+  [[ "$(archive_revision "$out_dir")" == "$revision" ]] || die 'source revision changed during build'
+  record_archives "$build" "$revision" "${archives[@]}"
+  mv "${archives[@]}" "$build/archive-checksums" "$out_dir/"
+  rm -rf "$build"
 
   if ((release)); then
     bash "$REPO_ROOT/scripts/release-formula.sh" "$out_dir" "$channel"

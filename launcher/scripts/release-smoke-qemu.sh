@@ -124,9 +124,9 @@ outside() {
 
 # Every ELF file in the archive must match MAGIC under MASK, or it would run
 # on the helper's own CPU, out of the model's reach, and pass untested. HEADERS
-# lists each file's first 20 bytes; it must include the sole executable.
+# lists each file's first 20 bytes; it must include all three programs.
 assert_archive_matches() {
-  local headers="$1" magic mask header path i count=0 front=0
+  local headers="$1" magic mask header path i count=0 front=0 driver=0 helper=0
   # A registration's escapes as hex; a pipe carries their NUL bytes.
   magic="$(printf '%b' "$2" | od -An -tx1 | tr -d ' \n')"
   mask="$(printf '%b' "$3" | od -An -tx1 | tr -d ' \n')"
@@ -140,9 +140,11 @@ assert_archive_matches() {
     count=$((count + 1))
     case "$path" in
       */bin/ravel) front=1 ;;
+      */bin/grove) driver=1 ;;
+      */bin/grove-llm) helper=1 ;;
     esac
   done <"$headers"
-  ((front && count == 1)) || die "$headers must list only bin/ravel: $(cat "$headers")"
+  ((front && driver && helper && count == 3)) || die "$headers must list ravel, grove and grove-llm: $(cat "$headers")"
   note "all $count ELF files in the archive match the registration, so they run under the model"
 }
 

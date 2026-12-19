@@ -32,8 +32,9 @@ class @CLASS@ < Formula
     # Homebrew prefix/test helpers: https://docs.brew.sh/Formula-Cookbook
     # The configuration languages are embedded in the executable; examples and
     # Rust notices are data.
-    bin.install "bin/ravel"
-    (share/"ravel").install "share/ravel/examples", "share/ravel/notices"
+    bin.install "bin/ravel", "bin/grove", "bin/grove-llm"
+    libexec.install "libexec/ravel-policy", "libexec/skill-sources"
+    (share/"ravel").install "share/ravel/examples", "share/ravel/notices", "share/ravel/skills"
     # docs/specs/skill-discovery.md, "The installation record". The shared
     # prefix, not the keg, so the keg-only ravel@2 names the same directory.
     # HOMEBREW_PREFIX: https://docs.brew.sh/Formula-Cookbook#variables-for-directory-locations
@@ -56,7 +57,7 @@ class @CLASS@ < Formula
     # so these launches keep their prompts exact.
     # docs/specs/skill-discovery.md, "Default skill directory".
     (testpath/"home/.config/ravel").mkpath
-    (testpath/"home/.config/ravel/settings.json").write "{\"skills\":{\"schemaVersion\":1,\"sources\":[]}}\n"
+    (testpath/"home/.config/ravel/settings.json").write "{\"skills\":{\"schemaVersion\":2,\"defaults\":false,\"sources\":[]}}\n"
     ln_s bin/"ravel", testpath/"ravel"
     (testpath/"fake-agent").write <<~SH
       #!/bin/sh
@@ -118,7 +119,10 @@ class @CLASS@ < Formula
     # A launch protects the directory of its configuration script, which
     # must not hold the source.
     (testpath/"launch").mkpath
-    cp testpath/"config.lua", testpath/"launch/config.lua"
+    # Select the fixture explicitly. A launch without a skill selection
+    # has no delivery notice to check.
+    private_config = (testpath/"config.lua").read.sub("contract = 1,", 'contract = 1, available = {"fixture:check"},')
+    (testpath/"launch/config.lua").write(private_config)
     ln_s share/"ravel/examples/static.lua", testpath/"launch/static.lua"
     launch = no_settings + ["start-session", "--kind", "check", "--config", (testpath/"launch/config.lua").to_s,
                             "--prompt", "task", "--json"]
@@ -127,7 +131,7 @@ class @CLASS@ < Formula
       document = JSON.parse(line) if line.start_with?("{")
       document if document&.key?("selection")
     end
-    assert_equal [skills.to_s], notice.map { |document| document["skills"]["defaultDirectory"] }
+    assert_equal [["fixture:check"]], notice.map { |document| document.fetch("skills").fetch("available") }
   ensure
     # Snapshots are read-only by design. Let Homebrew remove the test path.
     %w[home home-default].each { |home| chmod_R "u+w", testpath/home if (testpath/home).exist? }

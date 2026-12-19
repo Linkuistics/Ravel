@@ -48,7 +48,7 @@ example_names() {
   printf '%s\n' "${names[@]}" | LC_ALL=C sort
 }
 
-# Exact release payload plus archive-only licence and orientation files. The
+# Pre-product layout, retained for promotion of the original launcher. The
 # configuration languages are embedded in bin/ravel; all other payload files
 # are data. The examples are the files of the examples directory.
 archive_manifest() {
@@ -246,6 +246,16 @@ target_std_installed() {
   [[ -n "$libdir" && -d "$libdir" ]]
 }
 
+# A tagged build runs at Git HEAD in a clean working copy. Local archives
+# include pending jj edits, so a changed working copy requires a new build.
+archive_revision() {
+  if [[ "$(cd "$1" && pwd -P)" == "$(cd "$RAVEL_RELEASE_ROOT" && pwd -P)/target/dist" ]]; then
+    git -C "$RAVEL_RELEASE_ROOT" rev-parse HEAD
+  else
+    (cd "$RAVEL_RELEASE_ROOT" && jj log --no-pager --no-graph -r @ -T commit_id)
+  fi
+}
+
 # Render exactly the current three archives as the formula of CHANNEL. Callers
 # supply a temporary output and expose it only after validation; publication
 # compares this to its formula. The channel has no default. Rendering maps the
@@ -270,7 +280,11 @@ render_archive_formula() {
       echo "missing $archive" >&2
       return 1
     }
-    assert_archive "$archive" "ravel-v$version-$target" || return 1
+    if [[ "${6:?supply the build revision or legacy for pre-product promotion}" == legacy ]]; then
+      assert_archive "$archive" "ravel-v$version-$target" || return 1
+    else
+      assert_product_archive "$archive" "$6" || return 1
+    fi
     sha="$(shasum -a 256 "$archive" | cut -d' ' -f1)" || return 1
     placeholder="$(printf '%s' "$target" | tr '[:lower:]-' '[:upper:]_')"
     sed -i.bak "s|@SHA_${placeholder}@|$sha|g" "$output" || return 1
@@ -288,4 +302,33 @@ published_release_complete() {
   expected="$(printf 'ravel-v%s-%s.tar.xz\n' "$version" aarch64-apple-darwin "$version" aarch64-unknown-linux-gnu "$version" x86_64-unknown-linux-gnu | jq -Rsc 'split("\n")[:-1] | sort')" || return 1
   publication="$(gh release view "v$version" --repo Linkuistics/Ravel --json isDraft,assets)" || return 1
   jq -e --argjson expected "$expected" '.isDraft == false and ([.assets[].name] | sort) == $expected and all(.assets[]; .size > 0)' <<<"$publication" >/dev/null
+}
+
+# Keep the verified set together locally. These hashes cover the programs and
+# generated notices too. A retry must use the original set or rebuild it all.
+record_archives() {
+  local dir="$1" revision="$2" archive digest
+  shift 2
+  {
+    printf '%s\n' "$revision"
+    for archive in "$@"; do
+      digest="$(shasum -a 256 <"$archive")" || return 1
+      printf '%s %s\n' "${digest%% *}" "${archive##*/}"
+    done
+  } >"$dir/archive-checksums.partial" || return 1
+  mv "$dir/archive-checksums.partial" "$dir/archive-checksums"
+}
+
+assert_product_archive() {
+  local archive="$1" revision="$2" record="${1%/*}/archive-checksums" digest
+  digest="$(shasum -a 256 <"$archive")" || return 1
+  if [[ -L "$archive" || ! -f "$record" || -L "$record" || -z "$revision" ]] ||
+    ! awk -v rev="$revision" -v name="${archive##*/}" -v sha="${digest%% *}" '
+      NR == 1 { valid = ($0 == rev); next }
+      $2 == name { count++; matches = ($1 == sha) }
+      END { exit !(valid && count == 1 && matches) }
+    ' "$record"; then
+    echo "archive or source revision mismatch for $archive. Rebuild the set from $revision." >&2
+    return 1
+  fi
 }

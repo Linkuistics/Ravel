@@ -90,7 +90,9 @@ for target in "${TARGETS[@]}"; do
   while IFS= read -r entry; do chmod +x "$scratch/stage/$top/$entry"; done < <(archive_executables)
   pack_archive "$scratch/stage" "$top" "$scratch/source/target/dist/$top.tar.xz"
 done
-render_archive_formula "$scratch/source/target/dist" 1.2.3 "$repo_root/scripts/templates/ravel.rb.tmpl" "$scratch/source/target/dist/ravel.rb" unversioned
+revision="$("$real_git" -C "$scratch/source" rev-parse HEAD)"
+record_archives "$scratch/source/target/dist" "$revision" "$scratch/source/target/dist/"*.tar.xz
+render_archive_formula "$scratch/source/target/dist" 1.2.3 "$repo_root/scripts/templates/ravel.rb.tmpl" "$scratch/source/target/dist/ravel.rb" unversioned "$revision"
 cp "$scratch/source/target/dist/ravel.rb" "$scratch/expected-formula"
 
 "$real_git" init -q --bare "$scratch/remote.git"
@@ -194,7 +196,13 @@ grep -Fq 'tap is on detached HEAD' "$scratch/output"
 
 # Failed prerequisites stop the real Task pipeline before cutting a version.
 mkdir -p "$scratch/task/scripts"
-cp "$repo_root/Taskfile.yml" "$scratch/task/"
+# Replace the complete component check, including its module subtasks.
+# Keep the release tasks and their call to check intact.
+awk '
+  /^  check:$/ { skip=1; print; print "    cmds: [bash scripts/check.sh]"; next }
+  /^  [^ ]/ { skip=0 }
+  !skip
+' "$repo_root/Taskfile.yml" >"$scratch/task/Taskfile.yml"
 printf '## Unreleased\n\n- Fixture change.\n' >"$scratch/task/CHANGELOG.md"
 cat >"$scratch/task/scripts/release-doctor.sh" <<'SH'
 #!/usr/bin/env bash

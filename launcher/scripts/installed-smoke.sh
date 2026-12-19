@@ -38,7 +38,7 @@ for utility in cat chmod cmp cp dirname env grep ln ls mkdir rm; do
   ln -s "$resolved" "$tools/$utility"
 done
 export PATH="$tools"
-for runtime in bun node grove grove-llm harness-dispatch; do
+for runtime in lua bun node grove grove-llm harness-dispatch; do
   ! command -v "$runtime" >/dev/null 2>&1 || fail "isolated PATH contains $runtime"
 done
 [[ ! -e "$prefix/libexec/ravel" ]] || fail 'retired libexec/ravel is installed'

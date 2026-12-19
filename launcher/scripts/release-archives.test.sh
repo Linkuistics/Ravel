@@ -5,11 +5,8 @@ IFS=$'\n\t'
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT
-# Release archive contents. release-build.sh packs every archive with
-# release-common.sh's pack_archive and checks it against the manifest there;
-# these cases show that check fires on each way an archive can be wrong, and
-# that the manifest agrees with what ravel's build emits and with the
-# formula, here, before any version is cut.
+# Exercise launcher-only installation and the legacy archive check used by
+# promotion. product-archives.test.sh owns the combined release contract.
 # shellcheck source=scripts/release-common.sh
 source "$repo_root/scripts/release-common.sh"
 fail() {
@@ -64,8 +61,7 @@ while IFS= read -r entry; do
 done < <(LC_ALL=C comm -13 <(printf '%s\n' "$expected_manifest") <(printf '%s\n' "$manifest"))
 [[ "$(archive_executables)" == bin/ravel ]] || fail 'bin/ravel must be the only executable'
 
-# Stage actual built assets through the same entry point as installation and
-# release-build; compare contents as well as the independent path contract.
+# Compare the launcher-only installation with the independent path contract.
 task --dir "$repo_root" build notices
 stage_installation "$repo_root" "$repo_root/target/debug/ravel" "$scratch/installed"
 (cd "$scratch/installed" && find . ! -type d | sed 's|^\./||' | LC_ALL=C sort) >"$scratch/staged"
@@ -92,8 +88,8 @@ cmp "$repo_root/target/notices/THIRD-PARTY-NOTICES.md" "$scratch/installed/share
 
 # Homebrew's real install/test is also exercised by task release:formula.
 template="$repo_root/scripts/templates/ravel.rb.tmpl"
-grep -Fxq '    bin.install "bin/ravel"' "$template" || fail 'formula does not install bin/ravel'
-grep -Fxq '    (share/"ravel").install "share/ravel/examples", "share/ravel/notices"' "$template" || fail 'formula does not install the data directories'
+grep -Fxq '    bin.install "bin/ravel", "bin/grove", "bin/grove-llm"' "$template" || fail 'formula does not install bin/ravel'
+grep -Fxq '    (share/"ravel").install "share/ravel/examples", "share/ravel/notices", "share/ravel/skills"' "$template" || fail 'formula does not install the data directories'
 
 for target in "${TARGETS[@]}"; do
   top="ravel-v1.2.3-$target"
@@ -113,7 +109,7 @@ while IFS= read -r entry; do
   refused_archive "$top" "missing $top/$entry"
 done < <(archive_manifest)
 
-# Caller binaries, adapters, configuration script and choice files never belong in the archive.
+# A pre-product launcher archive does not include Grove or personal settings.
 for extra in bin/grove bin/grove-llm bin/harness-dispatch \
   libexec/ravel/grove/index.ts libexec/ravel/policy.ts .ravel-choice; do
   stage_archive "$top"

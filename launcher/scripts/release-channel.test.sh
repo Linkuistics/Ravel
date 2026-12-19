@@ -141,7 +141,7 @@ render() {
   (
     # shellcheck source=scripts/release-common.sh
     source "$subject/scripts/release-common.sh"
-    render_archive_formula "$fixtures/archives" "$1" "$subject/scripts/templates/ravel.rb.tmpl" "$3" "$2"
+    render_archive_formula "$fixtures/archives" "$1" "$subject/scripts/templates/ravel.rb.tmpl" "$3" "$2" legacy
   )
 }
 
@@ -348,6 +348,12 @@ section_prepare() {
   unset RAVEL_TAP_DIR
 }
 
+record_fixture_archives() (
+  # shellcheck source=scripts/release-common.sh
+  source "$subject/scripts/release-common.sh"
+  record_archives "$1/target/dist" "$("$real_git" -C "$1" rev-parse HEAD)" "$1/target/dist/"*.tar.xz
+)
+
 section_publish() {
   local source="$fixtures/source" tap="$fixtures/tap" before_unversioned
   export RELEASE_TEST_LOG="$fixtures/published" RELEASE_TEST_DIST="$source/target/dist"
@@ -367,6 +373,8 @@ SH
   cp "$subject/scripts/release-publish.sh" "$subject/scripts/release-common.sh" "$subject/scripts/release-channel.sh" \
     "$subject/scripts/release-install.sh" "$subject/scripts/release-evidence.sh" "$subject/scripts/installed-record.sh" "$source/scripts/"
   cp "$subject/scripts/templates/ravel.rb.tmpl" "$source/scripts/templates/"
+  mkdir -p "$source/crates/ravel"
+  cp -R "$subject/crates/ravel/examples" "$source/crates/ravel/"
   # The book step has its own suite. The stub records each call and the tap's
   # remote ravel@2.rb at that moment.
   cat >"$source/scripts/release-book.sh" <<'SH'
@@ -385,6 +393,7 @@ SH
   GIT_COMMITTER_DATE=2026-11-12T00:15:00Z "$real_git" -C "$source" commit -qm fixture
   "$real_git" -C "$source" tag -a v2.0.0 -m v2.0.0
   cp "$fixtures/archives/"*.tar.xz "$source/target/dist/"
+  record_fixture_archives "$source"
   cp "$fixtures/ravel@2.rb" "$source/target/dist/ravel@2.rb"
 
   "$real_git" init -q --bare "$fixtures/tap-remote.git"
@@ -887,6 +896,8 @@ mutants() {
     copy="$work/$name"
     mkdir -p "$copy"
     cp -R "$repo_root/scripts" "$copy/scripts"
+    mkdir -p "$copy/crates/ravel"
+    cp -R "$repo_root/crates/ravel/examples" "$copy/crates/ravel/"
     cp "$repo_root/Taskfile.yml" "$copy/Taskfile.yml"
     python3 -I -c '
 import sys
