@@ -399,6 +399,12 @@ tasks:
       - task: build
       - python3 -IB scripts/opencode_timing.py --delegates
 
+  harness:trial:claude:acp:
+    desc: Compare Claude Agent ACP on loopback with the direct pin and bundled CLI (downloads a verified macOS arm64 archive, no account)
+    cmds:
+      - cargo build --locked --quiet -p ravel
+      - python3 -IB scripts/claude_acp.py
+
   harness:trial:claude:
     desc: "Opt-in, spends subscription usage: run the trial set of the Claude Code adapter on the real Claude Code with the owner's sign-in, and write its report outside the repository (CLAUDE_TRIAL_MODEL, CLAUDE_TRIAL_REPORT)"
     cmds:

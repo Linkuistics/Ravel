@@ -63,6 +63,7 @@ python3 -IB "$root/scripts/claude_pending_test.py" "$work"
 python3 -IB "$root/scripts/claude_terminal_test.py"
 python3 -IB "$root/scripts/claude_timing_test.py"
 python3 -IB "$root/scripts/claude_children_test.py"
+python3 -IB "$root/scripts/claude_acp_test.py"
 
 # The fake Claude Code.
 fake="$work/claude"

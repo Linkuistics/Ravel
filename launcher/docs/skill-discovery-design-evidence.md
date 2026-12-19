@@ -3495,6 +3495,196 @@ nor a local title, summary or child request establishes sign-in,
 effective service effort, secondary service selection or billing.
 No subscription evidence transfers to ACP from this comparison.
 
+## Claude Agent ACP comparison
+
+**Keep the direct Claude Code route.** On 19 December 2026 the ACP
+client received `end_turn` while a child was still working. After
+the result the parent answered a notification and could still
+receive a correction from a native hook. When ACP ran the executable
+pinned for the direct route, one cancellation order lost that check
+altogether. A client that stops at the result misses the later work
+in both cases. This comparison leaves the
+[direct verdict](#direct-claude-code-verdict) and
+[trial requirements](specs/skill-discovery.md#lua-harness-trials)
+unchanged.
+
+### Repeat the Claude comparison
+
+Run these commands from `launcher/` on an Apple silicon Mac.
+
+```sh
+mise exec -- task harness:trial:claude:test
+mise exec -- task harness:trial:claude:acp
+```
+
+The second task runs 31 cases. It checks an incompatible startup
+and runs the same 15 cases on each executable. It can exit successfully
+while reporting a missing check or incomplete text. The
+[checks](../scripts/claude_acp_checks.py) compare protocol messages,
+the local receiver and event journals. They repeat the comparison
+with damaged evidence, including a lost form, a wrong answer, a
+missing child update, a missing correction, a changed allowance,
+lost steering input, missing write feedback and an unexpected
+permission request. The [offline tests](../scripts/claude_acp_test.py)
+also distinguish parent text from child or late text, reject a
+quoted answer and flag missing or stale reply history.
+
+The [trial](../scripts/claude_acp.py) downloads the
+[0.118.1 release](https://github.com/agentclientprotocol/claude-agent-acp/releases/tag/v0.118.1)
+and checks its archive digest. The [release manifest](https://github.com/agentclientprotocol/claude-agent-acp/blob/v0.118.1/package.json)
+pins Claude Agent SDK 0.3.347 and ACP SDK 2.15.0. The adjacent
+`claude` reported 2.1.347 through `claude-agent-acp --cli --version`.
+Its SHA-256 matched the executable in the SDK's macOS arm64
+package. The local receiver checked the version in each request.
+
+The first case sets `CLAUDE_CODE_EXECUTABLE` to the direct pin,
+2.1.322. Setup failed before any model request. Claude rejected
+`--initialize-fields=settings`. The adapter's
+[default transport](https://github.com/agentclientprotocol/claude-agent-acp/blob/v0.118.1/src/claude-cli.ts)
+needs 2.1.327 or later for settings over standard input. The
+unprefixed cases use the bundled executable. The `flags-` cases
+run the same adapter with 2.1.322 and the SDK options
+`settingsDelivery` and `mcpServersDelivery` set to `argv`.
+The [release instructions](https://github.com/agentclientprotocol/claude-agent-acp/blob/v0.118.1/README.md#standalone-executables)
+require at least 2.1.327 for an override. The argument transport
+is an SDK compatibility experiment outside that supported range.
+
+The [client](../scripts/acp_client.py) negotiated
+[ACP v1](https://agentclientprotocol.com/protocol/v1/prompt-turn)
+over standard input and output. It offered forms, child sessions
+and compaction updates. The adapter advertised load, resume,
+close, list, delete, fork, additional directories, options,
+system prompts, titles, status, images and embedded context.
+It also advertised prompt queuing and the steering extension.
+The [v2 preview](https://github.com/agentclientprotocol/claude-agent-acp/blob/v0.118.1/README.md#acp-v2-preview)
+in this release lacks steering.
+The client selected the default permission mode explicitly.
+The [adapter](https://github.com/agentclientprotocol/claude-agent-acp/blob/v0.118.1/src/v1/acp-agent.ts)
+controls the SDK tool callback. No client file or terminal
+service or MCP server participated.
+
+Each case used a disposable home, project, Claude configuration
+and temporary directory. The trial directed Messages requests to
+loopback and checked the synthetic key and absence of an
+authorization header. The client offered no login terminal. The
+adapter returned an empty authentication menu and reported API
+key authentication. Primary, child, summary and title requests
+used `claude-sonnet-5-5` at medium effort. The trial forced the
+child model. Title requests also carried task text. Scripted
+replies establish no account access, model judgement or billing.
+
+To repeat the [login menu check](https://github.com/agentclientprotocol/claude-agent-acp/blob/v0.118.1/src/auth-methods.ts),
+send only `initialize` with protocol version 1 to a fresh adapter
+in an empty home. Close its input without choosing a method.
+With empty client capabilities, `authMethods` was empty. Setting
+`clientCapabilities.auth.terminal` to true offered `claude-ai-login`
+and `console-login`. Adding [`--hide-claude-auth`](https://github.com/agentclientprotocol/claude-agent-acp/blob/v0.118.1/src/hide-claude-auth.ts)
+left only Console. Both passes agreed. SHA-256 checks covered the
+adapter, CLI, Python and test script before and after. A login
+menu cannot establish which account an integration may use.
+
+### Completion and input
+
+The provider held the child's first response until the parent
+prompt returned. The client then either released it or sent
+`session/cancel` to the announced child ID. It kept the connection
+open. These observations precede session close and use no replay.
+
+| Case | ACP client | Native checks and local receiver |
+| --- | --- | --- |
+| Late answer | Waiting preceded the result. The child became idle with `end_turn`. Returned and Corrected followed the result. | The child had one reply. The parent received its completion notice. The first check covered Waiting and Returned together. The correction had the allowance spent. |
+| Cancel child | Waiting preceded the result. The child became idle with `cancelled`. Returned followed the result. | Neither version invented a child reply. Both sent a killed notification to the parent. The native stops saw Waiting with a running task and Returned with an empty task list. The portable check differed as described below. |
+| Interrupt parent | Cancelling the parent while the provider held the correction returned `cancelled`. | Only First reached a reply check. The provider saw no subsequent primary request before close. |
+| Steer during correction | `_session/steering` returned `injected`. The client sent Next only after the result. | After a real read, the next request included the steering text and fresh prompt context. Checking and Steered shared the spent allowance. Queued could block again. |
+| Steer during the first check | The handler held First until the extension acknowledged the input. All four texts arrived under one ACP prompt. | The next request carried the correction. Only after Second did the receiver see the input. Third received a fresh correction and Fourth finished it. This order does not test discarding a verdict after early admission. |
+
+The fast cancellation on 2.1.322 produced no portable parent reply
+after either native stop. Adding 600 ms before each parent response
+restored the combined check and correction. On 2.1.347 both cases
+ran the combined check. Timing affected the observation. The
+comparison does not identify a fix. The adapter's prompt boundary,
+the CLI's `Stop` callback and the [Ravel decision to run a check](../crates/ravel/src/skills/turn_state.rs)
+are three different observations. After the second stop the client
+allowed at least 1.5 seconds for a missing check before closing.
+The absence claim ends at close.
+
+### What reached the reply handler
+
+The trial prints the ordered text from each parent check.
+`TEXT GAP` marks an unexpected list. A `null` means that the
+handler received no ordered list even though it received the
+last answer. `NO PARENT CHECK` means no handler call at all.
+The trial checks the last answer and the spent allowance
+independently. The table above describes those checks and the
+live stream. The ordered lists give a stricter result.
+
+Two complete runs agreed on 29 of the 31 reported cases. Every
+list on 2.1.347 matched the expected order. Both differences
+concerned the list for Corrected on 2.1.322.
+
+| Case on 2.1.322 | First run | Second run |
+| --- | --- | --- |
+| Late child | Waiting and Returned together, then `null` | Waiting and Returned together, then Corrected |
+| Two foreground children | Returned, then Corrected | Returned, then `null` |
+| Fast cancellation | No parent check | No parent check |
+| Paced cancellation | Waiting and Returned together, then Corrected | Same |
+| Interrupt | `null` for First | Same |
+| Write with and without a summary | `null` for Compact, then Checking and Finished together | Same |
+| Resume | `null` for Original and Two. One and Resumed each arrived alone. | Same |
+
+On 2.1.322 the steered correction delivered Checking and Steered
+together in both runs. Its next check included both again before
+Queued. First and Final had no list. In the held verdict case the
+fresh check included Second before Third. The other three checks
+had no list. A consumer using only the last answer would miss
+these errors. The [direct settlement](#direct-claude-code-settlement)
+checked ordered texts on the terminal route. The observations
+here apply to the adapter, SDK options and timing tested here.
+
+The same 370 SHA-256 entries matched before, between and after
+the runs. They covered the launcher crates, scripts excluding
+bytecode, Cargo configuration, manifest and lock, Taskfile,
+mise and Rust pins, communication plugin files, debug launcher,
+Python, jq, Task and Claude Code 2.1.322. Each run separately
+verified the release archive before extraction.
+
+### Claude against the Lua trials
+
+| Case | Measured effect | Limit |
+| --- | --- | --- |
+| Launch | The wrapper compared the launcher arguments and prepared prompt with preview, allowing the caller nonce. It appended the whole system file, forwarded the plugin directory and passed the generated settings through SDK options. Each parent request carried the preamble. | The client sent the prompt in place of the terminal's positional argument. The fixture cannot prove what a person sees. |
+| Decision | The [direct driver](../scripts/claude_decision.py) supplied the question, permitted directory, project startup hook and denied paths. With inherited settings the project hook ran. With empty setting sources, strict MCP, restricted and safe modes and permission prompts disabled, it stayed silent. Read returned the random word. Write and the sibling read failed without a permission request or file. | The client still got the scripted JSON choice after both denials. It must reject the failed tools independently. These sessions compared SDK restrictions with the direct profile. They did not use the direct wrapper's `dontAsk` mode or feed an ACP answer back into Ravel's menu. |
+| Prompt and selection | The probe and the writing rules ran. Startup and the opening prompt supplied independent markers. Steering added a prompt marker. The correction and automatic continuation added none. The inactive guide marker stayed absent. | The probe switched writing off at the second prompt and on at the third. The comparison checks startup and ordered reply delivery. It does not certify every writing rule during that switch. |
+| Startup, resume and clear | Closing then resuming the same ID produced fresh resume and prompt markers alongside the earlier markers. | Both versions refused `/clear` with error −32600 and advised starting another session. That leaves in-place clear open. |
+| Delegates | Cedar and Maple each received their own start marker, the instruction to read the record, the prohibition on sending a result and the writing rules. Each read the record, guide and resource and returned one distinct reply. The parent kept its own markers. | The provider supplied the paths. The trial allowed Read and granted Agent permission to the named children. Unaided recovery, both guides, neighbouring denials and writes beside the record in each child remain open. |
+| Write and automatic summary | The correction wrote pine. At 50 input tokens the result and feedback followed normally. At 199,000 with a 200,000 token window the provider answered one summary request. The continuation retained the creation result and one pending write marker, then a fresh start marker. The earlier event markers were absent. Both cases read the record, guide and resource after the write. The denied write produced no file or second write event. | The continuation retained the applied system file and spent allowance. It lacked the full correction instruction that preceded the summary. A compaction update alone cannot prove retention. |
+| Question | With the native hook only Which shade? produced a form. The receiver got the first tool's denial reason and Blue on the revision. With the Ravel settings omitted both forms arrived. | The rejected wording still reached a tool update. A client must filter that surface before display. The client answered the form programmatically. Human display and input remain unproved. |
+| Reply | The native hook held Blue for Checking, a real read and Corrected. The second block did not act. Without the hook Blue ended the prompt. Steering after the result returned `promptRequired` with idle fallback disabled. | Starting another prompt cannot establish a veto before completion. |
+| Isolation | The trial closed sessions, closed standard input, waited for adapter exit and checked removal of the launcher's private turn state after normal and interrupted prompts. | Concurrent ordinary use, crash recovery, system-wide process cleanup and account isolation remain unproved. |
+
+### What adopting Claude ACP would change
+
+An ACP client could replace the terminal handoff and Claude-specific
+launch arguments in [the route builder](../crates/ravel/src/adapters.rs).
+It could take over prompt entry, display, forms, permission choices,
+cancellation and resume. It would have to provide that interface,
+handle login, correlate live child work after a prompt, distinguish
+replay, restore state on reconnect and validate decisions. A new
+adapter and SDK version would join the CLI upgrade checks.
+
+Keep [skill and plugin preparation](../crates/ravel/src/skills/delivery.rs),
+[hook settings](../crates/ravel/src/skills/native.rs), the
+[portable handlers](../crates/ravel/src/skills/hook.rs) and the
+[transcript reader](../crates/ravel/src/skills/turn.rs) with turn
+state unless another implementation demonstrates their effects.
+An ACP decision also needs an equivalent to the direct wrapper's
+argument check before project code can run. The
+[direct exceptions](#direct-claude-code-verdict) for silent
+cancellation and admission before a verdict do not extend to ACP.
+Both orders remain unproved here. The [Codex results](#codex-acp-comparison)
+and the [OpenCode results](#opencode-acp-comparison) must be judged
+against the same requirements before any switch.
+
 ## Subscription access through one harness
 
 Checked on 13 December 2026. A [harness](../CONTEXT.md) runs the session,
