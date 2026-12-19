@@ -199,6 +199,10 @@ def history(
                 "reply",
             )
 
+    check_writing(events, logs)
+
+
+def check_writing(events: list[Row], logs: list[Row]) -> None:
     # The writing program logs starts and each visible text, except during Quiet.
     expected_log: list[tuple[object, ...]] = []
     prompts = 0

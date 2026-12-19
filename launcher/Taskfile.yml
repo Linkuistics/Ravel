@@ -377,6 +377,13 @@ tasks:
     cmds:
       - task: build
       - python3 -IB scripts/opencode_trial_test.py
+      - python3 -IB scripts/opencode_acp_test.py
+
+  harness:trial:opencode:acp:
+    desc: Compare the pinned OpenCode ACP server with Mini on loopback without an account
+    cmds:
+      - task: build
+      - python3 -IB scripts/opencode_acp.py
 
   harness:trial:opencode:timing:
     desc: Check automatic compaction in the pinned Mini with a local provider and no account

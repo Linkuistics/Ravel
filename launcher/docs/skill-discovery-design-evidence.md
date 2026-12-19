@@ -3362,6 +3362,139 @@ ACP child updates can supply a display, but these trials still needed
 native evidence for the turn boundary, input admission, pre-tool
 denial and the final reply check. No installed route changed.
 
+## OpenCode ACP comparison
+
+**Keep the OpenCode plugin if Ravel adopts an ACP client.** On
+19 December 2026, OpenCode 2.5.1 returned `end_turn` while a child
+was still working. The parent answered again and corrected its reply
+after that result. A client that exited on the result missed both
+texts. The plugin could still check them because the client kept
+OpenCode running. The [turn rule](specs/skill-discovery.md#one-correction-per-turn)
+and the three existing routes remain in force.
+
+### Repeat the OpenCode comparison
+
+Run these commands from `launcher/` on macOS. The middle two tasks
+need a terminal. Follow the [Mini instructions](../scripts/opencode-trial.md#check-automatic-compaction-locally)
+to exit each run and approve Cedar and Maple once each.
+
+```sh
+mise exec -- task harness:trial:opencode:test
+mise exec -- task harness:trial:opencode:timing
+mise exec -- task harness:trial:opencode:ordering
+mise exec -- task harness:trial:opencode:acp
+```
+
+The last task checks 13 cases, including the observed gaps. A pass
+means the observations matched and each case rejected a damaged copy
+of its evidence. Both runs matched case by case. The SHA-256 digest
+of the inputs matched before, between and after the runs, including
+the Mini checks. It covered the launcher crates, scripts excluding
+bytecode, Cargo configuration, manifest and lock, Taskfile, mise and
+Rust pins, communication plugin files, debug launcher, Python and
+OpenCode. Mini's nested launcher reported macOS group stop warnings.
+It returned its result and the affected groups were absent afterwards.
+
+The [trial](../scripts/opencode_acp.py) uses the [same local provider](../scripts/opencode_timing.py),
+writing rules, probe, permission settings and trial-only first-child
+wait as Mini. Each case has a disposable home and working directory.
+The wrapper takes the launcher's prepared prompt and starts
+`opencode acp` in place of Mini. It selects `local/probe` without
+an effort variant before prompting. The loopback receiver checks
+model and message contents separately from the hook journals and
+the [client transcript](../scripts/acp_client.py). The model replies
+are scripted. There is no account, sign-in or private service trace.
+
+Both ends used [ACP v1](https://agentclientprotocol.com/protocol/v1/prompt-turn)
+over standard input and output. The client offered forms and
+compaction updates and supplied no MCP servers. OpenCode advertised
+load, additional directories, close, delete, fork, list, resume,
+images, embedded context and HTTP MCP. It also advertised child
+updates and steering through metadata. The [OpenCode reference](https://github.com/anomalyco/opencode/blob/v2.5.1/services/site/src/docs/content/cli/acp.mdx)
+describes the private server, configuration options, forms, preview
+compaction updates and child metadata. Only the operations exercised
+below have trial evidence.
+
+### When the parent finishes
+
+The [Mini ordering check](../scripts/opencode-trial.md#check-delegate-ordering-locally)
+waited for Cedar, launched Maple in the background and checked
+Waiting and Returned together. The next check received Corrected
+with the allowance spent. The ACP trial delayed Maple's response
+until the first prompt result. That let the client distinguish what
+arrived before completion from live work afterwards and from replay.
+
+| Case | Up to the ACP result | Later live updates and independent evidence |
+| --- | --- | --- |
+| Late answer | Cedar carried OpenCode's child ID. Waiting was the only parent text before `end_turn`. | The provider received Maple's completion notice. The client saw Returned and Corrected. The plugin checked Waiting with Returned and then Corrected alone. Both children had one reply each. |
+| Cancel child | The same order through `end_turn`. The client found Maple by parent ID and title in `session/list` and sent `session/close` to that child. | The provider received a cancellation notice. Only Cedar had a reply. The plugin checked Waiting with Cancelled and then Corrected alone. |
+| Interrupt parent | The client sent `session/cancel` while the provider held the correction. It received `cancelled` after First. | The journal contained only startup, prompt and the first check. No corrected text reached the client in that prompt. |
+
+The two child cases received no live Maple text. Loading the parent
+replayed all three parent texts. The check discards that replay as
+evidence of live delivery. Removing the live updates while retaining
+the replay failed both controls. The [background follower](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/cli-rs/crates/acp/src/turn.rs#L518-L550)
+can track work after a prompt ends. The observed cancellation woke
+the parent. A silent cancellation remains untested here.
+
+**Can the client hold completion?** With the Ravel plugin removed,
+the client tried [OpenCode's steering extension](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/cli-rs/crates/acp/src/turn.rs#L373-L397)
+as soon as First arrived and again after the result. Both attempts
+returned `promptRequired`. The provider received one primary request.
+This is a counterexample to relying on streamed text for a final
+check. The client can delay its own display or start another prompt.
+Neither action holds the original prompt open.
+
+With the plugin active, the client sent the same extension while
+the provider held a correction. OpenCode returned `injected`. The
+next request contained the steering text and its new prompt marker.
+The plugin checked Checking and Steered together with the allowance
+spent. During that check OpenCode rejected a second `session/prompt`
+with an active-prompt error. The rejected text never reached the
+provider. The client sent a distinct queued input after the result.
+It got a fresh prompt marker and one new correction. Dropping the
+steer from the provider input failed even with the acknowledgement.
+
+### OpenCode against the Lua trials
+
+| Check | Measured with ACP | Boundary |
+| --- | --- | --- |
+| Launch and selection | The prepared prompt matched preview apart from the caller nonce. The first primary request preserved the launch text. With the plugin, the full instructions, record path and both guide entries reached each primary request. The inactive marker stayed absent. | The short prompt alone omitted the applied probe. The trial bypassed Mini's unknown-agent startup guard. An ACP route needs a verified readiness check before sending work. Dash and slash handling and effort selection need their own trials. |
+| Restricted decision | The native run and ACP used the same decision bytes and reader profile. Both read amber. ACP returned one JSON answer. For the write, native headless mode rejected the ask and Ravel refused the stream. ACP asked the client, which rejected it. The tool failed, the prompt was cancelled and no file appeared. | The trial retained Ravel's project trust refusal before launch. An ACP client must reject asks without showing a dialog and reject failed or ambiguous streams before menu selection. The trial fed only the native stream into Ravel. |
+| Startup, prompts and history | The journal and receiver agreed on startup, prompt and write markers. Steering added a prompt. Correction and automatic continuation added none. The writing log followed the probe's off and on switch. | The two delegates each received only their own start marker. The parent retained its own markers. Child IDs in updates identify the speaker but do not establish delivery. |
+| Files and access | The parent read the selected resource, failed to read its denied neighbour and failed to write beside the resource. A write under a regular file failed without a write event. A real successful write produced the marker below. | The fixture supplied the resource path. Unaided recovery and reads in both children and after compaction remain unproved. Additional directory grants alone do not establish the edit denials. |
+| Automatic compaction | Both [Mini cases](#automatic-compaction-with-a-simulated-provider) passed again. ACP at 50 tokens retained the initial markers, write marker and tool result. At 999,990 it reported compaction in progress and completed. The continuation carried the pending write marker then a fresh start marker. Its system text held the full correction instruction. | The compacted request lacked the original creation message. The marker proves hook feedback. It does not prove preservation of the raw tool output. A compaction notification cannot supply that feedback to a request already in progress. |
+| Question | The plugin rejected Which colour? before form creation. The provider received the reason. The only form asked Which shade? and the provider received Blue. Without the plugin the first form reached the client. Declining it cancelled the prompt. | A client can hide the form. It must also filter raw tool input, which included the rejected question even with the plugin. A scripted answer establishes no human display or response. |
+| Reply | With the plugin, Blue, Checking, a real read and Corrected completed within one ACP prompt. The second check could not block again. | The [experimental idle callback](../crates/ravel/src/adapters/events.mjs) and synthetic input still enforced the correction. Neither the tool update nor the prompt result supplied a veto. |
+| Resume and clear | Closing then resuming the same ID in the same server retained the startup and first prompt markers. The new prompt added its own marker. No fresh resume event ran. | No in-place clear appeared among the offered commands. Creating a different session cannot prove clear. Keep the [Mini limits](#resume-and-clear-in-mini-251) separate. |
+| Isolation | The trials verified disposable paths and plugin package cleanup. The client closed stdin and waited for the ACP process. | Concurrent ordinary account use, reconnect after a crash and service permissions remain unproved. |
+
+### What adopting OpenCode ACP would change
+
+The client could replace the Mini arguments and terminal handoff in
+[`interactive`](../crates/ravel/src/adapters.rs). OpenCode already
+ships the server. A common client could own model and mode selection,
+display, permission requests, forms, queued input and interruption.
+It would also have to track outstanding children beyond the prompt
+result, correlate replay with live messages and recover on disconnect.
+The `run --format json` arguments and [decision parser](../crates/ravel/src/adapters/opencode.rs)
+could go only after an ACP equivalent enforced the same refusals.
+
+Keep project trust checks, the private package, [directory restrictions
+and context injection](../crates/ravel/src/adapters/directories.mjs),
+the [seven event translations](../crates/ravel/src/adapters/events.mjs),
+the hook command and the state for pending writes, child work and
+one correction per turn. A new interface adds upgrade checks for the
+extension, child metadata, replay and forms alongside the existing
+experimental callback checks. It does not remove the service trials.
+
+The [subscription results](#subscription-results-through-17-december-2026)
+belong to Mini. The first-child wait was trial-only, and the Claude
+trial also set a matching effort default. Neither ACP usage updates
+nor a local title, summary or child request establishes sign-in,
+effective service effort, secondary service selection or billing.
+No subscription evidence transfers to ACP from this comparison.
+
 ## Subscription access through one harness
 
 Checked on 13 December 2026. A [harness](../CONTEXT.md) runs the session,

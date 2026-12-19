@@ -565,7 +565,7 @@ return {{contract=1,version="trial",kinds={{
         profile["providers"] = {"claude-agent": {"settings": {"effort": effort}}}
         config.write_text(json.dumps(profile))
 
-    def skill_session(self, selector: str) -> Path:
+    def skill_session(self, selector: str, *, interactive: bool = True) -> Path:
         # https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/core/src/config/plugin/agent.ts#L63-L104
         config = self.paths["XDG_CONFIG_HOME"] / "opencode/opencode.json"
         owner = json.loads(config.read_text())
@@ -594,13 +594,14 @@ return {{contract=1,version="trial",kinds={{
         record = Path(info["recordPath"])
         prompt = preview["prompt"][0]["text"]
         require(str(record) in prompt and delivery.PROMPT in prompt, "preview")
-        print(
-            "Follow the delivery turns in scripts/opencode-trial.md. Private home root:",
-            self.root,
-            flush=True,
-        )
+        if interactive:
+            print(
+                "Follow the delivery turns in scripts/opencode-trial.md. Private home root:",
+                self.root,
+                flush=True,
+            )
         (self.root / "exited").unlink(missing_ok=True)
-        self.invoke(self.ravel, "start-session", *args, failure="mini", interactive=True)
+        self.invoke(self.ravel, "start-session", *args, failure="mini", interactive=interactive)
         require((self.root / "exited").exists(), "mini")
         argv = json.loads((self.root / "argv").read_text())
         require(

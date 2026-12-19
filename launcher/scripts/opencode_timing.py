@@ -164,7 +164,11 @@ class Delegates:
 
 
 def provider(
-    root: Path, samples: list[Sample], compact: bool, delegates: Delegates | None
+    root: Path,
+    samples: list[Sample],
+    compact: bool,
+    delegates: Delegates | None,
+    requests: list[dict[str, Any]] | None = None,
 ) -> type[BaseHTTPRequestHandler]:
     """Only the usage field on the write request changes between runs."""
 
@@ -176,6 +180,8 @@ def provider(
 
         def do_POST(self) -> None:
             request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            if requests is not None:
+                requests.append(request)
             messages = request["messages"]
             tools = {t["function"]["name"]: t["function"] for t in request.get("tools", [])}
             delta: dict[str, Any] = {"role": "assistant"}
@@ -237,6 +243,23 @@ def provider(
     return Local
 
 
+def configure_provider(box: Sandbox, port: int) -> None:
+    path = box.paths["XDG_CONFIG_HOME"] / "opencode/opencode.json"
+    config = json.loads(path.read_text())
+    # https://github.com/anomalyco/opencode/blob/v2.5.1/services/site/src/docs/content/providers.mdx#custom
+    config["providers"] = {
+        "local": {
+            "package": "@opencode/ai/providers/openai-compatible",
+            "settings": {
+                "baseURL": f"http://127.0.0.1:{port}/v1",
+                "apiKey": "local",
+            },
+            "models": {"probe": {"modelID": "probe"}},
+        }
+    }
+    path.write_text(json.dumps(config))
+
+
 def exercise(oc: Path, compact: bool, delegates: Delegates | None = None) -> None:
     with tempfile.TemporaryDirectory(dir="/tmp") as directory:
         box = Sandbox(Path(directory).resolve(), ROOT / "target/debug/ravel", oc, None)
@@ -251,20 +274,7 @@ def exercise(oc: Path, compact: bool, delegates: Delegates | None = None) -> Non
         samples: list[Sample] = []
         handler = provider(box.root, samples, compact, delegates)
         with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-            path = box.paths["XDG_CONFIG_HOME"] / "opencode/opencode.json"
-            config = json.loads(path.read_text())
-            # https://github.com/anomalyco/opencode/blob/v2.5.1/services/site/src/docs/content/providers.mdx#custom
-            config["providers"] = {
-                "local": {
-                    "package": "@opencode/ai/providers/openai-compatible",
-                    "settings": {
-                        "baseURL": f"http://127.0.0.1:{server.server_port}/v1",
-                        "apiKey": "local",
-                    },
-                    "models": {"probe": {"modelID": "probe"}},
-                }
-            }
-            path.write_text(json.dumps(config))
+            configure_provider(box, server.server_port)
             worker = threading.Thread(target=server.serve_forever)
             worker.start()
             try:
