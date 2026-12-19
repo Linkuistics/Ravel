@@ -950,7 +950,7 @@ each helper thread for its whole life:
 | Thread | What it does | How it gets the block |
 |---|---|---|
 | `config-stdout` and `config-stderr` | Read the worker's standard output and standard error | The Ravel CLI blocks the signals before it creates them, then restores its own mask |
-| `ravel-reader` | Does every file read and every harness run of the evaluation | The same, through `Shield::block` in `rhai_worker/reader.rs` |
+| `ravel-reader` | Does every file read and every harness run of the evaluation | The same, through `Shield::block` in `config_worker/reader.rs` |
 | `keyed-launch-pipes` | Reads the pipes of a harness run | The reader thread creates it, and a new thread inherits the mask of its creator |
 
 A block on only the main thread would leave another thread able to consume a

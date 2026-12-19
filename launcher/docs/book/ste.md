@@ -120,11 +120,11 @@ keep the executable script apart from the settings.
 
 | Earlier words | Words to use | What the words name |
 |---|---|---|
-| owner policy, policy (the owner's code) | configuration script | The Rhai file that selects a program or refuses |
+| owner policy, policy (the owner's code) | configuration script | The Lua or Rhai file that selects a program or refuses |
 | owner settings | settings | The values in `settings.json` |
 | the policy and the settings together | configuration | The configuration script and the settings |
-| policy worker | Rhai worker | The second copy of the `ravel` executable that evaluates the configuration script |
-| policy context | selection context | The JSON data that `select` receives as `context` |
+| policy worker | configuration worker, Lua worker or Rhai worker | The second copy of the `ravel` executable that evaluates the configuration script |
+| policy context | selection context | The JSON data from the caller or the context loader that can inform the choice of a route |
 | policy author | owner, or you | The person who writes the configuration script |
 
 A prose-only correction keeps literal names exact against the implemented

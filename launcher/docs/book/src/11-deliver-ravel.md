@@ -736,18 +736,17 @@ so this rule applies to each cut after 2.0.0.
 
 ### See what promotion changes for an owner
 
-After promotion, a new or upgraded default installation uses Rhai
-configuration scripts.
-Ravel 1.x read a TypeScript configuration script, `~/.config/ravel/policy.ts`.
-Ravel 2.0.0 reads only `config.rhai`. It refuses a `HOME` that holds only
-`policy.ts`, and it starts nothing. Thus, an owner who upgrades unversioned
-`ravel` without a Rhai script receives a refusal, not a session.
+An owner who still has only the old TypeScript file cannot start a session.
+Ravel 1.x read `~/.config/ravel/policy.ts`. Ravel 2.0.0 replaced it with
+`config.rhai`. From 2.1, write new scripts in Lua and save the personal
+script as `~/.config/ravel/config.lua`. You can keep a Rhai script during
+the 2.x transition. Keep only one of the two default files.
 
 The example below shows that refusal. Its directory holds one file,
 `home/.config/ravel/policy.ts`. The command gives Ravel that `home` as its
 `HOME` and no `--config` option. Thus, Ravel looks for the default entry,
-finds no `config.rhai` and finds the old file. The content of the file does
-not matter, because Ravel does not read a retired format.
+finds neither `config.lua` nor `config.rhai` and detects `policy.ts`.
+Ravel refuses before it reads the contents of the old file.
 
 Complete example: a `HOME` that holds only the retired TypeScript entry. Ravel
 refuses with `config_format_retired` and exit status 3.
@@ -775,7 +774,7 @@ $ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PATH" ravel start-session --k
 ```text
 ravel: refused (config_format_retired, stage authority): the selected configuration entry <scratch>/work/home/.config/ravel/policy.ts is TypeScript or JavaScript, which this release no longer evaluates
   source: <scratch>/work/home/.config/ravel/policy.ts
-  remedy: write config.rhai using chapter 4 of the book, "Write a configuration script", and name a .rhai file with --config PATH if it is elsewhere
+  remedy: write config.lua (or keep a config.rhai) using chapter 4 of the book, "Write a configuration script", and name a .lua or a .rhai file with --config PATH if it is elsewhere
 ```
 
 **Exit status**
@@ -785,7 +784,7 @@ ravel: refused (config_format_retired, stage authority): the selected configurat
 ```
 
 Ravel checks the configuration entry before it prepares skills or starts the
-Rhai worker. Thus, the refusal is the same for an installation with a
+configuration worker. Thus, the refusal is the same for an installation with a
 default skill directory. The remedy names
 [chapter 4, “Write a configuration script”](04-write-a-configuration-script.md).
 The decision record `docs/adr/the-configuration-script-uses-lua.md` gives the

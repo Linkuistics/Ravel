@@ -3,7 +3,7 @@
 In this chapter, you run one
 [session](02-actors-and-words.md#caller-and-owner), one run of
 `ravel start-session`, on your own computer. The session uses a small
-[configuration script](02-actors-and-words.md#caller-and-owner), the Rhai file
+[configuration script](02-actors-and-words.md#caller-and-owner), the Lua file
 that chooses the program, and a fake agent. Then you follow the request
 through selection, launch, the sent result and cleanup.
 
@@ -30,57 +30,241 @@ with status 0 only if its final write to standard output also succeeds.
 
 ## Install Ravel and check its version
 
-Use a macOS or GNU/Linux host with Homebrew. The Homebrew formula
-`linkuistics/taps/ravel` installs release archives for aarch64 macOS,
-aarch64 GNU/Linux and x86_64 GNU/Linux. Homebrew links the `ravel`
-executable into its shared command directory, for example
-`/opt/homebrew/bin` on aarch64 macOS. Homebrew setup puts that directory on
-your `PATH`.
+These instructions cover the combined package from Ravel 2.1.
+If you read a checkout before release, check that Homebrew offers
+that version before you change any links.
 
-Fragment: installation and version check. This block omits Homebrew setup
-and the installation output.
+Ravel 2.1 supplies three commands. Use `ravel` to run a session.
+Grove is a caller that manages a tree of tasks. Its driver, `grove`,
+and its task tool, `grove-llm`, come with Ravel.
+
+Keep your `.grove/` task directory. The disabled Homebrew entry for `grove` directs you
+to Ravel. It prevents a new installation of the separate package.
+
+Use Homebrew on aarch64 macOS, aarch64 GNU/Linux or x86_64 GNU/Linux.
+Homebrew puts links to the programs in a shared directory on your
+`PATH`, for example `/opt/homebrew/bin` on aarch64 macOS. Only one
+package can own each link. If the old Grove still owns `bin/grove`,
+an upgrade can leave you without a shared `ravel` command.
+
+| What you have | Where to start |
+|---|---|
+| Neither package | [Install the three commands](#install-the-three-commands) |
+| Ravel 2.0 alone or with separate Grove | [Prepare the upgrade](#prepare-the-upgrade) |
+| An incomplete upgrade | [Recover the links](#recover-the-links) |
+
+### Install the three commands
+
+Fragment for a fresh installation. This block omits Homebrew setup and
+the installation output.
 
 ```sh
 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install linkuistics/taps/ravel
 ravel --version
 ```
 
-The command gives the full name of the formula: the tap `linkuistics/taps`,
-then the formula `ravel`. With a full name, `brew install` adds the tap if
-your Homebrew does not have it.
+The full name tells Homebrew to add the tap `linkuistics/taps` if
+necessary. A tap supplies formulae, the instructions Homebrew runs to
+install packages. With the full name, you trust only the named formula.
+Homebrew records that choice for later upgrades. See Homebrew's
+[Tap Trust](https://docs.brew.sh/Tap-Trust#installing-from-a-tap) rules.
 
-Why is there no `brew trust` step? Homebrew runs the Ruby code of a formula
-when it loads it. Thus, Homebrew loads a formula from a tap outside Homebrew
-only after you trust it.
+Go to [Check the installation](#check-the-installation). You need no
+personal configuration for the first session.
 
-A full name in `brew install` trusts only the formula that it names.
-Homebrew records that trust, so later commands such as `brew upgrade` can
-load the formula. The `ravel` formula needs no other formula, so you need
-not trust the whole tap. Homebrew's
-[Tap Trust](https://docs.brew.sh/Tap-Trust#installing-from-a-tap) page
-states the rules.
+### Prepare the upgrade
 
-Why does the command set `HOMEBREW_NO_INSTALL_CLEANUP=1`? The variable
-turns off Homebrew's cleanup for this one command. That cleanup removes old
-versions of the installed formula. If an older `ravel` is already installed,
-`brew install` upgrades it, and the cleanup then removes the old version.
+Pause automatic upgrades and new launches. Let all drivers and sessions
+finish and wait for their supervisors to reap them. Each session needs
+its original executable to end. Use a separate terminal for the upgrade.
+Keep all old versions, snapshots and caches until the checks pass.
 
-A session that runs under the old version still needs that executable to
-end. Thus, the old version must stay until that session ends.
-[Chapter 11, “Keep each old keg for its active readers”](11-deliver-ravel.md#keep-each-old-keg-for-its-active-readers),
-explains the rule and the setting that also protects the old version from
-later cleanup.
+Save your settings, scripts, imports and plugin registrations. Record
+the package list and where the links point. Use the same shell for the
+rest of the upgrade. The first command stops automatic cleanup for
+Homebrew commands in that shell.
+[Chapter 11](11-deliver-ravel.md#keep-each-old-keg-for-its-active-readers)
+explains how to protect old versions from later cleanup.
 
-An earlier copy of this book installed the versioned formula
-`linkuistics/taps/ravel@2` and put its directory on `PATH`. The book of the
-2.0.0 release on GitHub Pages is such a copy. Homebrew now marks `ravel@2`
-as deprecated, with `ravel` as its replacement. If your `PATH` still has
-the directory of `ravel@2`, remove that directory from `PATH`. Then
-`command -v ravel` prints a path in Homebrew's shared command directory,
-and later upgrades of `ravel` reach your shell.
+Fragment for the inventory. This block omits the backup of your files.
 
-Before you use the examples of this book, compare the version output with
-this version line:
+```sh
+export HOMEBREW_NO_INSTALL_CLEANUP=1
+prefix="$(brew --prefix)"
+brew list --versions
+brew list --installed-on-request
+ls -l "$prefix/bin/ravel" "$prefix/bin/grove" "$prefix/bin/grove-llm"
+ls -l "$prefix/opt/ravel" "$prefix/opt/grove"
+ls -la "$prefix/share/ravel/skills"
+```
+
+Some paths can be absent. Stop if another package owns a required
+name. Never overwrite its links.
+
+Use the unversioned `ravel` formula. The old `ravel@2` stays at 2.0.0.
+If you used that formula, remove its directory from `PATH`. Install
+unversioned Ravel if you lack it and have no separate Grove.
+
+| Installed packages | Next action |
+|---|---|
+| Unversioned Ravel alone | Run `brew upgrade ravel`. On success, [move your configuration](#move-your-configuration). |
+| Ravel and separate Grove | [Release Grove's links](#release-groves-links) first. |
+
+### Release Grove's links
+
+Keep the separate package for recovery. Remove the request for Grove
+from your Brewfile or mise package list and keep Ravel there.
+If Grove brought in Ravel as a dependency, run
+`brew tab --installed-on-request ravel`. Check that
+`brew list --installed-on-request` now includes Ravel.
+
+Remove only the old `writing` plugins you registered. Do this while their
+files still exist. For each harness, remove the plugin before its
+marketplace. Check each scope in which you installed it.
+
+Fragment for the old registrations. This block omits checks for other
+scopes. Run only the commands for your registrations.
+
+```sh
+claude plugin uninstall technical-communication-hooks@writing-hooks
+codex plugin remove technical-communication@writing-hooks
+claude plugin marketplace remove writing-hooks
+codex plugin marketplace remove writing-hooks
+```
+
+If you linked `~/.pi/agent/extensions/technical-communication.ts`,
+remove that link only if it points to the old `writing` pack.
+Pi has no replacement extension. Keep your logs and off switch.
+
+Run `brew unlink grove`. Check that both Grove command names and its six
+skill links are free. Then run `brew upgrade ravel`. On any error, stop
+and [recover the links](#recover-the-links). Keep launches on hold until
+you verify the complete set of skills.
+
+### Move your configuration
+
+Homebrew leaves your scripts and settings to you. Keep one default
+script in `~/.config/ravel`. With both `config.lua` and `config.rhai`
+there, Ravel refuses with `config_conflict`. Save the other script and
+its helpers outside that directory. Keep relative imports together.
+
+Rhai is the script language of Ravel 2.0. You can keep a Rhai script
+in 2.x and move to Lua before a later major release removes Rhai.
+[Chapter 4](04-write-a-configuration-script.md) covers the change of
+language. Check the `skills` object in `settings.json` for your script.
+
+| Script | What to change |
+|---|---|
+| `config.rhai` | Keep script schema 4 and `skills.schemaVersion` 1. Omit `sources` for installed sources. An explicit array replaces them all. An empty array disables them. Update source IDs and absolute paths together. |
+| `config.lua` | Use `skills.schemaVersion` 2. Configured sources add to installed defaults. Set `defaults` to `false` to exclude the installed defaults. |
+
+For a Rhai import, expand `$(brew --prefix ravel)/libexec/ravel-policy`
+in your shell and use the absolute path in the script. The old review
+examples and provenance wrapper are gone. An import from
+`examples/grove-review` gives `config_import_failed`. Use
+`examples/grove-static`, replace its example wrappers and models and
+choose each review route by kind.
+
+A skill supplies instructions to a harness. Its full name includes
+the source, for example `process:recording-decisions`. Check mandatory
+files in Rhai, and selections and lists of short names in Lua.
+
+| Earlier reference | Replacement |
+|---|---|
+| `grove-core` and `writing` | Use `looper` and `communication` respectively. Include `process` for skills such as `process:recording-decisions`. |
+| Mandatory file for controlled English under `writing` | Use source `communication` and path `craft/writing-in-controlled-english/SKILL.md`. |
+| `configure-grove` | Use `looper:configuring-grove-session-launches`. |
+| `design:*` | This selects the experimental skill `design:decomposition-design` too. Its evaluation is incomplete. Name individual skills to omit it. |
+
+A hook runs a check at an event such as a question. To request the
+checks, apply `communication:writing-in-controlled-english` in Lua on a
+harness route that supports its hooks. A plain command such as Pi
+gives `skill_hook_unsupported` for that request. To offer the text
+alone, make the skill available. Rhai directory delivery alone activates
+no hooks.
+
+For `config_invalid`, check for a repeated reference in one field.
+For `skill_not_found`, correct the name or restore its source.
+
+### Check the installation
+
+Check that all three commands come from the same installed version,
+which Homebrew calls a keg. A version number alone cannot prove this.
+Both the separate and bundled Grove commands report 22.15.0.
+
+Fragment for the package checks. This block omits the comparison with
+the release and the tests of your routes.
+
+```sh
+brew test linkuistics/taps/ravel
+prefix="$(brew --prefix)"
+keg="$(realpath "$(brew --prefix ravel)")"
+cat "$keg/share/ravel/notices/REVISION"
+for command in ravel grove grove-llm; do
+  command -v "$command"
+  realpath "$prefix/bin/$command"
+  "$prefix/bin/$command" --version
+done
+shared="$prefix/share/ravel/skills"
+ls -la "$shared"
+for source in communication design engineering looper process requirements research; do
+  realpath "$shared/$source"
+done
+```
+
+Compare `REVISION` with the revision of the release. Each shell command
+must use the shared link to its program in `$keg/bin`. Each of the seven
+source links must point to `$keg/libexec/skill-sources/ID`, where `ID`
+is the source name. Check for obsolete `grove-core` and `writing` links,
+even broken ones. Other packages must keep their original sources.
+
+If you moved a configuration, test it with stand-ins for the real
+harnesses. Use a static route, one that chooses a command without
+a model call. Replace `impl` with a kind in your script.
+
+| Configuration | Check before you resume |
+|---|---|
+| Rhai | Run `ravel skills resolve --json`. Test the route that uses the import. |
+| Lua | Run `ravel inspect-config --json` and `ravel preview-session --kind impl --prompt probe --json`. Check the command, skills, limitations and hook handlers. Preview cannot prove that a hook stops a question. |
+| Grove | Use stand-ins in a disposable task tree. Check that the driver starts a session and the stand-in can resolve its task. |
+
+Only after all checks pass and all old readers finish, run
+`brew uninstall grove` if you still have the separate package.
+Repeat the checks. Keep your source checkouts and `.grove/` intact.
+Continue with [Check the book version](#check-the-book-version).
+
+### Recover the links
+
+Pause launches and follow the [upgrade precautions](#prepare-the-upgrade).
+Check which versions remain and who owns each link. The project tested
+these cases between Homebrew commands on a private macOS candidate.
+The tests did not interrupt Homebrew inside a command.
+
+| What you find | How to recover |
+|---|---|
+| Grove has no links and Ravel is still at 2.0.0 | Run `brew link grove` and verify the old route. Unlink Grove again before another attempt. |
+| Homebrew installed 2.1.0 but `bin/ravel` is absent and Grove still has links | Check the package requests and plugin registrations. Run `brew unlink grove`, then `brew link ravel`. An upgrade alone can report the latest version. |
+| Another package owns a required path | Leave its link intact. Resolve the conflict with its owner before you retry `brew link ravel`. |
+| Ravel 2.1.0 has links but verification stopped | If you kept both old packages, use the temporary return procedure below. Otherwise complete the switch to 2.1.0. |
+
+For a temporary return, run `brew unlink ravel`, then `brew link grove`.
+Restore the saved configuration. Put `$(brew --cellar)/ravel/2.0.0/bin`
+first on `PATH` in this shell only. Check absolute paths separately.
+The link `opt/ravel` still names 2.1.0. If necessary, restore the saved
+plugin registrations against the old Grove keg.
+
+To resume, remove those registrations again and restore `PATH`.
+Unlink Grove and link Ravel. If 2.0.0 is gone, use the installed 2.1.0
+keg. You need no new installation of Grove. After you restore the new
+links, [move your configuration](#move-your-configuration) and repeat
+the checks.
+
+### Check the book version
+
+Before you use the examples in a release, compare the output of
+`ravel --version` with the version line below. In a checkout between
+releases, this line can still name the last release. The combined
+package and Lua examples require Ravel 2.1 or later.
 
 ```text
 ravel 2.0.0
@@ -100,11 +284,10 @@ version line and the address of each release's book.
 
 The directory that `brew --prefix ravel` prints contains the
 [Ravel CLI](02-actors-and-words.md#evaluation-and-supervision), `bin/ravel`.
-That executable also contains the Rhai engine, which runs the configuration
-script. Ravel launches a second copy of its own binary as the separate
-[Rhai worker](02-actors-and-words.md#evaluation-and-supervision), the process
-that evaluates the configuration script. You install no separate worker or
-language runtime.
+That executable contains the Lua and Rhai engines. Ravel launches
+a second copy of the executable as a separate
+[configuration worker](02-actors-and-words.md#evaluation-and-supervision).
+It evaluates your script. You install no separate worker or language runtime.
 
 The [platform evidence in chapter 1](01-what-ravel-is-for.md#see-what-we-tested-and-what-remains-unchecked)
 separates the measured aarch64 macOS and aarch64 GNU/Linux targets from
@@ -116,14 +299,14 @@ details.
 
 The example of this chapter is the first session. Its directory is
 `~/ravel-first-session`, in your home directory. It holds a configuration script that selects one fake
-agent for every request. The fake prints the prompt that it receives and
+agent for the kind `demo`. The fake prints the prompt that it receives and
 sends the result `finished`.
 
 When you finish the steps, the directory holds these paths:
 
 ```text
 ~/ravel-first-session/
-├── config.rhai        you save it
+├── config.lua         you save it
 ├── bin/               you make it
 │   └── fake-agent     you save it
 ├── home/              you make it
@@ -135,10 +318,17 @@ Each path has one purpose in the session:
 
 | Path | Who makes it | Purpose |
 |---|---|---|
-| `config.rhai` | You | The configuration script. The option `--config config.rhai` selects it. |
+| `config.lua` | You | The configuration script. The option `--config config.lua` selects it. |
 | `bin/fake-agent` | You | The fake agent, a shell script that the configuration script selects. It stands where a harness stands. |
-| `home/.config/ravel/settings.json` | You | Settings for this example. An empty source array disables skill delivery, so the fake receives only your prompt. |
+| `home/.config/ravel/settings.json` | You | Settings for this example. The example excludes installed skill sources and selects no skills. The fake receives only your prompt. |
 | `tmp/` | The command | A private temporary directory. Ravel makes the result channel of the session here. |
+
+Choose a new directory for this example. Check for a `.ravel` directory
+there and in each parent up to the filesystem root. Ravel looks for
+project skills even when you name the script with `--config`. The
+example trusts no projects. Even an empty `.ravel` causes
+`project_untrusted` in this case. If you find one, choose another
+location and change both paths below.
 
 Do these steps in the shell where `ravel --version` succeeded:
 
@@ -169,25 +359,25 @@ fake agent. The fake prints the prompt and sends `finished`.
 **`home/.config/ravel/settings.json`**
 
 ```json
-{"skills":{"schemaVersion":1,"sources":[]}}
+{"skills":{"schemaVersion":2,"defaults":false}}
 ```
 
-**`config.rhai`**
+**`config.lua`**
 
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "first-session";
-
-fn select(request, context) {
-    #{
-        status: "selected",
-        program: "fake-agent",
-        args: [request.prompt],
-        provider: "local",
-        model: "fake",
-        effort: "none",
-        reason: "Learn the session protocol without a model service.",
-    }
+```lua
+return {
+    contract = 1,
+    version = "first-session",
+    kinds = {
+        demo = {
+            program = "fake-agent",
+            args = { ravel.prompt },
+            provider = "local",
+            model = "fake",
+            effort = "none",
+            reason = "Learn the session protocol without a model service.",
+        },
+    },
 }
 ```
 
@@ -203,7 +393,7 @@ ravel end-session -- "finished"
 **Command**
 
 ```console
-$ mkdir -p home tmp && chmod +x bin/fake-agent && env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --kind demo --config config.rhai --prompt 'Print this prompt, then call ravel end-session -- "finished".'
+$ mkdir -p home tmp && chmod +x bin/fake-agent && env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --kind demo --config config.lua --prompt 'Print this prompt, then call ravel end-session -- "finished".'
 ```
 
 **Standard output, without a final newline**
@@ -241,20 +431,18 @@ parts:
 | `HOME="$PWD/home"` and `TMPDIR="$PWD/tmp"` | Give Ravel the private directories. Your shell expands `$PWD` before `env` runs, so each value is an absolute path. |
 | `PATH="$PWD/bin:$PATH"` | Puts `bin` first on the search path. Your shell expands `$PATH` before `env -i` clears the environment, so your installed `ravel` stays on the path. |
 | `ravel start-session` | Asks Ravel for one session |
-| `--kind demo` | Gives the caller's kind. This configuration script does not examine it. |
-| `--config config.rhai` | Selects the configuration script of the example, relative to the current directory |
+| `--kind demo` | Selects the `demo` entry in `kinds` |
+| `--config config.lua` | Selects the configuration script of the example, relative to the current directory |
 | `--prompt '…'` | Gives the caller's prompt. The script passes it unchanged to the fake. |
 
-The private home and the explicit `--config` keep your usual settings and
-configuration script out of this session. The settings also disable the
-installation's default skill directory. An empty home alone does not do that.
-With skill delivery enabled, Ravel adds discovery instructions before the
-caller's prompt. [Chapter 6](06-reference.md#skill-delivery-at-launch)
-explains that prepared prompt.
+The private home keeps your usual settings out of this session. The
+`skills` object uses version 2 for Lua. Its `defaults` field excludes
+the installed sources here. The private home contains no owner skills.
+The script selects no skills, so Ravel adds no instructions to the prompt.
 
-Without `--config`, Ravel looks
-for the default script `home/.config/ravel/config.rhai`. That file does not
-exist, so Ravel refuses with `config_missing` and exit status 3.
+The option `--config` tells Ravel to use the file in the example directory.
+Without it, Ravel finds no script in this private home or in a project.
+It reports `config_missing` and exits with status 3.
 
 <!-- tc: depart synonym-rotation because the start of a shell prompt is a text position, not a process launch -->
 Ravel writes the result unchanged to standard output. Here, the output is
@@ -281,9 +469,9 @@ to the caller's standard error. The fake does not interpret the prompt. Its
 author wrote the script to run `end-session`, which is the action that the
 prompt requests. Ravel does not understand that instruction and does not add it.
 
-The configuration script selects the fake for every request. `demo` is the
-caller's [kind](02-actors-and-words.md#caller-and-owner), the token that names
-the sort of work. This script does not need to examine it.
+The caller's [kind](02-actors-and-words.md#caller-and-owner) names the
+sort of work. Here it is `demo`. The entry for `demo` tells Ravel to run
+the fake. This script has only one entry.
 
 What did the configuration script choose? Look at the first line on standard
 error. This line is the **routing notice**. The Ravel CLI writes it on your
@@ -291,14 +479,13 @@ standard error after the script selects a program and before the launch. It
 tells you, the caller, which provider, model and effort the script chose, and
 for which kind. The values come from the labels of the selection.
 
-The configuration script returns a **selection**, the map with
-`status: "selected"`. Ravel reads these fields from it:
+The program, its arguments and the labels together form the
+**selection**. Ravel gets them from the entry for `demo`.
 
 | Field | Value in this example | Effect |
 |---|---|---|
-| `status` | `"selected"` | Tells Ravel that the map is a selection, not a refusal |
 | `program` | `fake-agent` | Names the program to execute |
-| `args` | `[request.prompt]` | Passes the unchanged prompt as one argument |
+| `args` | `{ ravel.prompt }` | Passes the unchanged prompt as one argument |
 | `provider` | `local` | Describes the provider in the routing notice |
 | `model` | `fake` | Describes the model in the routing notice |
 | `effort` | `none` | Describes the effort in the routing notice |
@@ -308,29 +495,29 @@ The `provider`, `model` and `effort` labels do not select a model service.
 A real configuration script puts the options of its harness in `args`. The labels only
 report the choice.
 
-This file is Rhai, the small language that Ravel contains.
-`SCHEMA_VERSION` identifies the interface between Ravel and the script, and
-`VERSION` names this revision of the owner's script. `fn` defines a function, and `#{ ... }` constructs a map.
-The final expression returns that map. Ravel checks its fields during evaluation.
+Lua is the script language that Ravel embeds. The braces in
+`return { ... }` enclose a table, a set of fields. The field
+`contract = 1` identifies the interface that Ravel must use.
+The field `version` names this revision of your script.
+The table `kinds` holds a table for each kind that you define.
 
-The function accepts a request and selection context. This example needs only
-`request.prompt`, so it leaves the second argument unused.
-[Chapter 4](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request)
-teaches the syntax and the other fields.
+In `args`, the braces give a list with one item. The marker
+`ravel.prompt` tells Ravel where to put the prompt after it prepares
+any skill instructions. Here the fake gets the exact text you typed.
+[Chapter 4](04-write-a-configuration-script.md) teaches the other fields.
 
 ## Check the request and evaluate the configuration script
 
 The Ravel CLI first reads the settings and the command-line inputs and checks
-the configuration script. `--config config.rhai` names a file relative to the
+the configuration script. `--config config.lua` names a file relative to the
 caller's working directory. Ravel resolves its real path and requires a
 readable regular file. It does not search the caller's repository for a
 different configuration script. Settings still come from `$HOME/.config/ravel/settings.json`, even
 when `--config` is present.
 
-The example's settings disable skill delivery.
-The other settings use their defaults.
+The other settings use their defaults. Ravel still checks project trust.
 
-The Ravel CLI launches a second copy of its own binary, the Rhai worker, in
+The Ravel CLI launches a second copy of its own binary, the Lua worker, in
 the worker's empty private directory. At the deadline, the Ravel CLI ends
 evaluation and can signal the separate worker. A kernel stall can delay the
 worker's exit. A memory or stack failure in the script ends only the worker.
@@ -340,30 +527,20 @@ The worker receives an empty environment and no
 [session-result context](02-actors-and-words.md#three-different-kinds-of-information),
 the `RAVEL_EXIT_FILE` path with which a program sends the session result.
 
-The `cwd` of the request keeps the caller's working directory.
-The configuration script has no direct filesystem access. Ravel reads `config.rhai` and
-sends its source to the worker, which evaluates it and calls `select`.
-
-The configuration script has no `load_context` function, and the caller
-supplied no
+The Ravel CLI reads `config.lua` and sends the source to the worker.
+The worker evaluates the script and finds the entry for `demo`.
+The caller supplies no
 [selection context](02-actors-and-words.md#three-different-kinds-of-information),
-the optional JSON data that informs the choice.
-In this example, the selection therefore depends only on the request.
-The second argument to `select` is `()`, Rhai's value for no value.
+the optional JSON data that can inform the choice.
+This script needs no files or advice from a model.
 
-A configuration script that needs files or model advice asks Ravel through
-[host capabilities](02-actors-and-words.md#evaluation-and-supervision),
-the `ravel::` functions that the Ravel CLI performs for the script.
-Ravel measures each successful file read and supervises each evaluation
-[harness run](02-actors-and-words.md#evaluation-and-supervision). This script needs neither operation.
-
-The worker sends its response through a private socket. The Ravel CLI checks
-the metadata of the script and the selected command. Anything that the worker prints
-is diagnostic text, not a selection.
+The worker sends its response through a private socket. The Ravel CLI
+checks the metadata of the script and the selected command. It prepares
+the arguments for the fake.
 
 The worker and the managed process have different roles in this example:
 
-| Property | Rhai worker | Managed process |
+| Property | Lua worker | Managed process |
 |---|---|---|
 | Purpose | Evaluate the configuration script | Execute the selected command |
 | Working directory | Starts in a private directory. The script cannot read files directly or change that directory. | Starts in the caller's working directory |
@@ -527,7 +704,7 @@ In this UML sequence, an X ends the pictured lifetime after confirmed reap or
 removal, not at the instant a process exits. The runner shares the Ravel
 CLI's lifeline because it runs inside that process.
 
-![The caller requests a session. The Ravel CLI checks the request, evaluates the configuration script in its Rhai worker and confirms the cleanup of the worker. Then it launches the managed process, which sends the result to the temporary result channel. The Ravel CLI stops the group before it reaps the direct child, and recovers the terminal if it lent it. It confirms that the group is gone, reads the result, removes the temporary files and decides the final outcome. Then it returns the result unchanged to the caller.](figures/successful-session.svg)
+![The caller requests a session. The Ravel CLI checks the request, evaluates the configuration script in its Lua worker and confirms the cleanup of the worker. Then it launches the managed process, which sends the result to the temporary result channel. The Ravel CLI stops the group before it reaps the direct child, and recovers the terminal if it lent it. It confirms that the group is gone, reads the result, removes the temporary files and decides the final outcome. Then it returns the result unchanged to the caller.](figures/successful-session.svg)
 
 *Figure 3.1 — The sent result requests completion. The final write of the
 result requires successful cleanup and no cancellation.*

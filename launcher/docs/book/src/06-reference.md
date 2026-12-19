@@ -117,17 +117,16 @@ Other signal names keep that prefix. Code and diagnostic text keep their literal
 ### `ravel`, help and version
 
 Do you want to know which verbs Ravel has, or which version you installed?
-Ask the Ravel CLI. `ravel` takes one of three commands: `start-session`,
-`end-session` or `skills resolve`. It has no `help` subcommand. The table gives
-the help and version requests.
+Use `ravel --help` for the commands and `ravel skills --help` for
+the two skill commands, `resolve` and `hook`. Ravel has no `help` subcommand.
 
 | Request | Output | Status |
 |---|---|---|
-| `ravel` without a verb, or `ravel skills` without `resolve` | Help on standard error. | `2` |
-| `ravel --help`, `ravel start-session --help`, `ravel end-session --help`, `ravel skills --help`, `ravel skills resolve --help` | Help on standard output. `-h` is the short option on each of these command lines. | `0` |
+| `ravel` without a verb, or `ravel skills` without a subcommand | Help on standard error. | `2` |
+| `ravel --help` or `--help` after a command or subcommand | Help on standard output. `-h` is the short option on each of these command lines. | `0` |
 | `ravel --version`, `ravel -V` | The package version of the [Ravel CLI](02-actors-and-words.md#evaluation-and-supervision) on standard output. The version option belongs only to the top-level command. | `0` |
 
-Fragment: the output of `ravel --help` from the checkout build on 2026-11-14.
+Fragment: the output of `ravel --help` from the checkout build on 2026-12-19.
 This block omits the command and its status, 0.
 
 ```text
@@ -136,9 +135,11 @@ Route and supervise a session, returning its opaque result
 Usage: ravel <COMMAND>
 
 Commands:
-  start-session  Route the prompt, with any skill directories, through an owner Rhai configuration script and supervise its selected process
-  end-session    Send exactly one opaque result to Ravel and ask Ravel to end the enclosing session
-  skills         Resolve the skill sources of the owner settings or of the default skill directory, without a configuration script or a harness
+  start-session    Route the prompt, with any skill directories, through the owner's configuration script and supervise its selected process
+  end-session      Send exactly one opaque result to Ravel and ask Ravel to end the enclosing session
+  preview-session  Evaluate a Lua launch as start-session would, and show its route, command line, skill delivery, limitations and exact prompt, without launching it
+  inspect-config   Show the routes and the skills of a Lua configuration from its load phase, without a function call, a harness run or a cache object
+  skills           Resolve the skill sources of the owner settings or of the default skill directory, without a configuration script or a harness
 
 Options:
   -h, --help     Print help
@@ -313,10 +314,12 @@ both fields.
 
 You may want to try a configuration script before you install it, or use one
 script for one project. `--config` selects that script file, which the book
-calls the **entry**. The path is relative to the caller's working directory.
-Without the option, Ravel uses `$HOME/.config/ravel/config.rhai`, which needs
-an absolute `HOME`. There is no repository search and no environment variable
-that selects a different configuration script.
+calls the **entry**. A relative path starts in the caller's working directory.
+
+For example, `--config review.lua` selects `review.lua` even when both
+personal scripts exist. Ravel skips the project script search. It still
+checks project directories for Lua skills. Without the option, the
+[entry rules](#configrhai) start with the files in `$HOME/.config/ravel/`.
 
 The entry resolves to a readable regular UTF-8 file of at most 1 MiB. Its canonical path is UTF-8. A symlink selects its
 real file, and the directory of that file is the base for relative imports.
@@ -1410,17 +1413,15 @@ the row for code of the same user in
 
 ### `config.rhai`
 
-Where does Ravel find the configuration script? The configuration script is a
-file of Rhai code that chooses the program for each session. The book calls
-the file that Ravel loads first the **entry**. The entry can import other
-Rhai files.
+The **entry** is the script that Ravel loads first. For example, if you
+keep `config.rhai` while you try a Lua version, give the trial file a
+different name. Use `--config trial.lua` to test it. A launch without
+that option still uses Rhai. If you name the new file `config.lua`
+beside `config.rhai`, the same launch refuses.
 
-`$HOME/.config/ravel/config.rhai` is the default entry.
-This default needs an absolute `HOME`.
-`--config PATH` chooses a different entry, relative to the caller's working directory.
-There is no repository search, environment override or fallback script.
-An explicit entry can have any file name that ends in `.rhai`, such as
-`review.rhai`.
+Personal entries live in `$HOME/.config/ravel/` and need an absolute
+`HOME`. An explicit path starts in the caller's working directory.
+For a personal or explicit file, these checks apply.
 
 The entry must canonicalise to a readable regular UTF-8 file of at most 1 MiB.
 Its canonical path must also be UTF-8. A symlink selects its real file.
@@ -1428,16 +1429,28 @@ Imports resolve from the directory of that real file.
 An unacceptable entry gives status 3 before the script runs.
 See [define a configuration script](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request).
 
-| Entry choice | Ravel 2.0.0 behaviour |
+| Entry choice | Effect before project discovery |
 |---|---|
-| Default Rhai entry exists | Evaluate it. Other formats of configuration script do not participate. |
-| Default Rhai entry absent, but `policy.ts` exists | Refuse with `config_format_retired`, status 3. The remedy names `config.rhai` and chapter 4, “Write a configuration script”. |
-| Neither default file exists | Refuse with `config_missing`, status 3. |
-| Explicit `.rhai` entry | Evaluate it after file checks. |
+| Only `config.rhai` of the two personal scripts exists | Use Rhai. Skip project discovery. |
+| Only `config.lua` of the two exists | Use Lua. A nearer project script can replace this file. |
+| Both exist | Refuse with `config_conflict`, status 3. Ravel opens neither. |
+| Neither exists, but `policy.ts` exists | Refuse with `config_format_retired`, status 3. The remedy names Lua and chapter 4. |
+| None exists | Look for a project script. Without one, report `config_missing`, status 3. |
+| Explicit `.rhai` or `.lua` entry | Use that file after the checks. |
 | Explicit `.ts`, `.mts`, `.cts`, `.js`, `.mjs` or `.cjs` entry | Refuse with `config_format_retired`, status 3. |
-| Other explicit extension | Refuse with `config_unreadable`, status 3. Supply a `.rhai` file. |
+| Other explicit extension | Refuse with `config_unreadable`, status 3. Supply a `.lua` or `.rhai` file. |
 
-Ravel evaluates the entry in the Rhai worker, a second copy of its own executable.
+For Lua, Ravel checks each `.ravel` directory from the physical working
+directory to the filesystem root. The nearest `.ravel/config.lua` replaces
+the whole personal script unless you specify `--config`. A project can
+also supply the only script. Project settings never replace personal settings.
+
+Each `.ravel` directory must have a parent at or below a directory in
+`trustedProjectRoots`. The search continues above a trusted directory.
+An untrusted `.ravel` stops the search even if it is empty.
+Ravel refuses links in place of the project directories or project script.
+
+Ravel evaluates a Rhai entry in the Rhai worker, a second copy of its own executable.
 At the deadline, the Ravel CLI ends evaluation and can signal the worker.
 A kernel stall can delay its exit. A memory or stack failure of the script stops only the worker.
 The configuration script has no direct filesystem, network, process or environment access.
@@ -1480,7 +1493,8 @@ a JSON object. `end-session` reads neither the settings nor the configuration sc
 | `configEnv` | Optional array of environment-variable names. The default is no extra grants. Each name is nonempty UTF-8 without `=` and cannot match a reserved grant class. Flags add names. Ravel merges duplicates, and unset values stay absent. Grants permit `ravel::env` reads. They change no managed-process or harness-run environment. | [Set bounds and environment grants](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
 | `harnesses` | Optional object of named programs for harness runs. Default: no entries. Each entry has the fields below. Final selections need no entry. | [Harness entries](04-write-a-configuration-script.md#run-a-harness-during-evaluation) |
 | `budgets` | Optional object with only `harnessRuns`. An empty object uses the default budget. | [Evaluation budgets](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |
-| `skills` | Optional object with exactly `schemaVersion` and the optional `sources`, `mandatory` and `resolutionTimeoutMs`. Without it, or without `sources`, the [default skill directory](#default-skill-directory) supplies the sources. The fields are below. | [`skills resolve`](#skills-resolve) |
+| `trustedProjectRoots` | Lua only. An array of physical absolute directory paths without `..`. The default is empty. Trust lets anyone who can change a descendant checkout select commands there. | [Entry rules](#configrhai) |
+| `skills` | For Rhai, an optional object with exactly `schemaVersion` and the optional `sources`, `mandatory` and `resolutionTimeoutMs`. Without it, or without `sources`, the [default skill directory](#default-skill-directory) supplies the sources. The fields are below. | [`skills resolve`](#skills-resolve) |
 
 A harness name contains 1–64 lowercase ASCII letters, digits or dashes.
 The first character is a letter or digit. Ravel refuses unknown nested fields.
@@ -1775,8 +1789,10 @@ stream. See [interpret notices](05-running-sessions.md#read-notices-separately-f
 | `exit_dir_unusable` | `cli` | 2 | The parent of the result channel is unusable. Name a writable directory that exists, or omit `--exit-dir`. | [Channel placement](05-running-sessions.md#know-what-the-managed-process-receives) |
 | `cwd_unavailable` | `authority` | 3 | Ravel cannot get the caller's directory. Run from a readable directory that exists. | [Caller directory](05-running-sessions.md#supply-the-prompt-and-caller-data) |
 | `home_unset` | `authority` | 3 | The default entry has no absolute `HOME`. Set an absolute `HOME` or use `--config`. | [Define a configuration script](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request) |
-| `config_missing` | `authority` | 3 | The chosen entry does not exist. Create it or correct `--config`. Ravel does no search. | [Define a configuration script](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request) |
-| `config_unreadable` | `authority` | 3 | The entry is not a readable regular UTF-8 file within 1 MiB, or its path or extension is unusable. Supply a valid `.rhai` entry. | [Define a configuration script](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request) |
+| `config_conflict` | `authority` | 3 | Both personal scripts exist. Keep one or name the script with `--config`. | [Entry rules](#configrhai) |
+| `project_untrusted` | `authority` | 3 | A project directory lies outside the trusted trees. Leave the tree or review it before you grant trust. | [Entry rules](#configrhai) |
+| `config_missing` | `authority` | 3 | No default entry exists. Create `config.lua` or name a file with `--config`. | [Define a configuration script](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request) |
+| `config_unreadable` | `authority` | 3 | The entry is not a readable regular UTF-8 file within 1 MiB, or its path or extension is unusable. Supply a valid `.lua` or `.rhai` entry. | [Define a configuration script](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request) |
 | `worker_missing` | `worker` | 5 | Ravel cannot locate or re-execute its own binary as the Rhai worker. Repair the installation or execute permissions. | [Validate with fake agents](04-write-a-configuration-script.md#validate-a-configuration-script-with-fake-agents) |
 | `worker_identity_mismatch` | `worker` | 5 | The re-executed worker reports a different protocol, package, build or Rhai identity. Reinstall Ravel and start a new invocation. | [Validate with fake agents](04-write-a-configuration-script.md#validate-a-configuration-script-with-fake-agents) |
 | `worker_failed` | `worker` | 5 | The preparation, execution or required teardown of the worker failed. Examine the retained operation details, and repair the installation or the named resource. | [Operational failures](05-running-sessions.md#read-notices-separately-from-results) |
@@ -1799,7 +1815,7 @@ stream. See [interpret notices](05-running-sessions.md#read-notices-separately-f
 | `selection_malformed` | `selection` | 3 | The result has the wrong shape, fields or types, or contains NUL, or Ravel cannot serialise it. Correct the named location to `Selected` or `Refused`. | [Selection shape](04-write-a-configuration-script.md#select-a-command-or-refuse) |
 | `selection_threw` | `selection` | 3 | An ordinary error escaped `select`. Correct the reported source location or handle the data error. To decline intentionally, return a refusal map. | [Select or refuse](04-write-a-configuration-script.md#select-a-command-or-refuse) |
 | `config_parse_failed` | `load` | 3 | The entry or an imported module does not compile. Correct the syntax or undefined variable at the source location. | [Validate with fake agents](04-write-a-configuration-script.md#validate-a-configuration-script-with-fake-agents) |
-| `config_format_retired` | `authority` | 3 | The selected entry uses a retired format. Supply a Rhai configuration script, as chapter 4 teaches. No compatibility path runs. | [Define a configuration script](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request) |
+| `config_format_retired` | `authority` | 3 | The selected entry uses a retired format. Write `config.lua` or keep a Rhai script during the 2.x transition. | [Define a configuration script](04-write-a-configuration-script.md#define-a-configuration-script-and-read-the-request) |
 | `config_reentry_refused` | `authority` | 3 | `start-session` inherited `RAVEL_CONFIG_RUN` from an evaluation harness run. Call the function of the route in the configuration script directly, not another session. | [Harness runs](04-write-a-configuration-script.md#run-a-harness-during-evaluation) |
 | `host_request_invalid` | `load, context or selection` | 3 | A host call has an invalid argument type, field or value. Correct the function and field at the reported location. This failure is not catchable. | [Data helpers](04-write-a-configuration-script.md#check-json-with-the-data-helpers) |
 | `script_limit` | `evaluation` | 3 | The configuration script exceeded an engine bound. Reduce its operations, recursion or data size. A `try` block cannot suppress this failure. | [Settings and bounds](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |

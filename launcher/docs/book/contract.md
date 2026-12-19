@@ -48,10 +48,11 @@ stated prerequisites.
     controlling terminal and its foreground process group, saved terminal
     modes, reaping and why PID reuse makes it matter, signal dispositions and
     masks across exec, and PTYs as the tests use them.
-  - The Rhai syntax that configuration scripts need: constants, variables, maps, arrays,
-    functions, conditions, loops, imports and error handling.
-    Chapter 4 teaches these through configuration scripts and fake agents.
-  - The restrictions of Ravel's Rhai engine and its host capabilities.
+  - Lua tables, fields, functions and control flow as a configuration script
+    needs them. Chapter 4 teaches them through scripts and fake agents.
+  - The limits of embedded Lua, the operations Ravel supplies and the
+    differences that matter when a reader moves a Rhai script to Lua.
+  - How Ravel finds skills and how a harness receives them.
   - The `libc` job-control calls the runner makes.
 - **Never taught:** TypeScript, Rust language features, shell, Git, JSON,
   general programming, diagram notation, or the general OS concepts above.
@@ -60,10 +61,12 @@ stated prerequisites.
 
 ### What the reader can do afterwards
 
-- Configure and run a session. Write and validate a Rhai configuration script
-  with fake agents. Route kinds to real agent programs. Interpret every
-  outcome and exit code.
-- Explain why Ravel has a separate Rhai worker and two Rust packages,
+- Install or upgrade Ravel. Verify all three commands and recover after a
+  link conflict. Move a Rhai configuration to Lua.
+- Write and validate a Lua configuration script with fake agents. Choose
+  skills, preview a route, interpret warnings and run a session. Interpret
+  every outcome and exit code.
+- Explain why Ravel has a separate configuration worker and two Rust packages,
   and what each part owns.
 - Follow successful, refused and cancelled sessions through the code.
   Find where a change belongs.
@@ -101,11 +104,13 @@ is much cheaper."
 A harness such as Claude Code or Codex can run under the
 subscription of its user. Thus, a caller that runs LLM work through Ravel can
 use that subscription instead of paid API access. The book says so where it
-first describes Ravel. It names no price or plan. Each harness's own
-documentation covers its plans and terms.
+first describes Ravel. Name no price and promise no plan coverage.
+Distinguish subscription access from charges for a service such as OpenRouter.
+Use the tested routes and refer readers to the service for current terms.
 
 A **caller**, such as an orchestrator, asks for a session of some kind.
-The **owner's** executable Rhai configuration script chooses the harness command.
+The **owner's** executable configuration script chooses the harness command
+and, in Lua, the skills.
 Ravel launches that command as a supervised job. An interactive harness
 waits for more input when its LLM finishes the task.
 
@@ -151,7 +156,7 @@ The book keeps these roles apart:
   instructions, and interprets the result.
 - the **owner**, who writes the configuration script and settings for their
   account.
-- **Ravel** itself: the Ravel CLI, the Rhai worker, the runner and the
+- **Ravel** itself: the Ravel CLI, the configuration worker, the runner and the
   result channel.
 - the **managed process**, the selected program and its descendants: a
   harness running an LLM session, or a program standing in for one.
@@ -166,20 +171,20 @@ every other page. Each chapter's purpose is what the reader can do after it.
 | # | Chapter | After it, the reader can… |
 |---|---|---|
 | **Part I** | **Ravel and its session** | |
-| 1 | What Ravel is for | Say what Ravel solves and whether it fits their need. Explain harness subscriptions, `end-session`, and caller responsibilities. Ravel supplies no store, task meaning or model integration. Say what Rhai is, read a short Rhai configuration script and find Rhai's own documentation. Explain how the routing notice tells the caller what the configuration script chose. Explain how `end-session` finds its session. |
-| 2 | Who does what in a Ravel session | name the caller, owner, configuration script, settings, Rhai worker, managed process and opaque result, and say who holds which authority |
-| 3 | A complete session, end to end | <!-- tc: depart synonym-rotation because version checks and configuration script validation concern different inputs --> Install Ravel with Homebrew and check its version. Run a session with a tiny configuration script and a fake agent. Describe its stages, with the process and terminal ideas each stage needs. |
+| 1 | What Ravel is for | Say what Ravel solves and whether it fits their need. Explain harness subscriptions, `end-session`, and caller responsibilities. Ravel supplies no store, task meaning or model integration. Say what Lua is, read a short Lua configuration script and find Lua's own documentation. Explain how the routing notice tells the caller what the configuration script chose. Explain how `end-session` finds its session. |
+| 2 | Who does what in a Ravel session | name the caller, owner, configuration script, settings, configuration worker, managed process and opaque result, and say who holds which authority |
+| 3 | A complete session, end to end | <!-- tc: depart synonym-rotation because version checks and configuration script validation concern different inputs --> Install Ravel with Homebrew and check its version. Upgrade from Ravel alone or with Grove, move configuration files, verify the installation and recover after a link conflict. Run a session with a tiny Lua configuration script and a fake agent. Describe its stages, with the process and terminal ideas each stage needs. |
 | **Part II** | **Use Ravel** | |
-| 4 | Write a configuration script | Write and validate a Rhai configuration script with fake agents. Use refusals, selection context, host capabilities, settings and environment grants. Route to harnesses and ask a model through a harness run. |
-| 5 | Run sessions | run sessions under real conditions (prompts, kinds, caller data, nesting, what the managed process receives, notices) and interpret every outcome and exit code |
-| 6 | Reference | look up any CLI input, setting, bound, request, selection or context shape, environment variable or installed path |
+| 4 | Write a configuration script | Write and validate a Lua configuration script with fake agents. Use refusals, selection context, host capabilities, settings and environment grants. Move from Rhai to Lua. Choose skill sources, apply skills, offer others and explain how hooks reach each harness. Replace a Gemini CLI entry with a tested OpenCode route. Explain sign-in, arguments, charges and limits. Route to harnesses and ask a model through a harness run. |
+| 5 | Run sessions | Preview a session and interpret warnings before launch. Run sessions under real conditions (prompts, kinds, caller data, nesting, what the managed process receives, notices) and interpret every outcome and exit code |
+| 6 | Reference | Look up inspection and preview output, skill names, hooks and adapter limits. Look up any CLI input, setting, bound, request, selection or context shape, environment variable or installed path |
 | **Part III** | **Inside Ravel** | |
-| 7 | The parts of Ravel | Explain the Ravel CLI and its separate Rhai worker. Explain why Ravel reaps the worker before the managed launch. Explain the separate runner package and how the parts compose. |
+| 7 | The parts of Ravel | Explain the Ravel CLI and its separate configuration worker. Locate the Lua and Rhai paths. Explain why Ravel reaps the worker before the managed launch. Explain the separate runner package and how the parts compose. |
 | 8 | Follow a session through the code | Follow a successful session from `main` to the result write, then the refusal and cancellation paths. Explain error and signal precedence. Find where a change belongs. |
 | 9 | Jobs, signals and the terminal | reason about process groups, escalation, reaping, terminal lending and recovery, entry signal state, and the failure guarantees with their limits |
 | **Part IV** | **Develop and deliver Ravel** | |
 | 10 | Develop Ravel | Prepare a checkout and build Ravel. Use the test seams and `task check`. Add a test and explain the evidence documents. |
-| 11 | Deliver Ravel | handle versions and identity, install and smoke tests, archives and platform floors, the formula and release tasks, and the supported targets with their limits |
+| 11 | Deliver Ravel | Deliver the three commands and product skills in one Ravel release. Handle versions and identity, install and smoke tests, archives and platform floors, the formula and release tasks, and the supported targets with their limits |
 
 The owner's STE decision of 2026-10-17 changed six chapter titles and two part
 titles to commands. STE Rule 3.5 permits “-ing” forms only in technical names. That title change kept the chapter file names unchanged. The planning for Parts III and IV changed chapter 7's title to
@@ -190,21 +195,22 @@ The owner removed the planned component chapter on 2026-10-21.
 “Develop Ravel” and “Deliver Ravel” now form Part IV, as chapters 10 and 11.
 Their files are `10-develop-ravel.md` and `11-deliver-ravel.md`.
 
-The owner agreed the Rhai revision on 2026-10-26. The book assumes no
-TypeScript knowledge and has no migration chapter. Chapter numbers stay unchanged.
-The owner's configuration conversion is a separate, one-off manual task.
-Chapter 4 teaches the Rhai that its configuration scripts need, without a separate language
-tutorial. Both reader checkpoints remain obligations.
+The 2026-10-26 revision taught Rhai. Read 1 on 2026-10-27 moved the
+first example of the script language to chapter 1. For Ravel 2.1 the
+owner answered “I agree” to this proposal in `book-k13`:
 
-The owner's Read 1 findings of 2026-10-27 moved the first presentation of
-Rhai to chapter 1. Chapter 1 says what Rhai is and which of its
-characteristics matter to a configuration script. It shows a short configuration script and links to
-Rhai's own documentation. That documentation is the Rhai Book,
-<https://rhai.rs/book/>, with its language reference,
-<https://rhai.rs/book/ref/>, and an online playground,
-<https://rhai.rs/playground/stable/>. On 2026-10-27, the Rhai Book documented
-Rhai 1.27.0, the version that Ravel embeds. The playground does not have
-Ravel's host capabilities or limits.
+<!-- tc: off because this is the proposal as accepted -->
+
+> May I update the book’s structure brief for Ravel 2.1 while keeping all 11 chapters in order? The current brief requires Rhai and excludes migration and account setup. The book task requires Lua, migration and OpenCode sign-in, and says the owner must agree to structure changes first. I recommend introducing Lua in chapter 1, covering installation and recovery in 3, teaching Lua, skills, migration and sign-in in 4, covering preview and warnings in 5–6, and updating internals and release in 7–11. The reader and fake-agent checks would stay the same.
+
+<!-- tc: on -->
+
+Chapter 1 introduces Lua through a short script and links to the Lua
+manual. Chapter 4 teaches the Lua the reader needs through real tasks.
+Ravel embeds Lua. Readers need no separate runtime or language course.
+Rhai retains its 2.0 behaviour in 2.x until removal in a later major
+release. Label examples that illustrate that transition. Both reader
+checkpoints remain obligations.
 
 Ravel supports no separate component. Its runner, `keyed-launch`, stays a
 private package of the Ravel CLI, which supervises one session and then exits.
@@ -212,9 +218,9 @@ The runner can change process-wide signal state, and its return does not
 restore that state. A program that needs supervised harness sessions invokes
 the Ravel CLI as a child process. The book teaches that caller interface.
 
-Chapters 1–11 describe the current code. Chapters 1–6 describe the CLI,
-configuration and session behaviour that Ravel's compatibility promise keeps
-unchanged. Chapters 7–11 describe structure, packages and delivery.
+Chapters 1–11 describe the current code. Chapters 1–6 distinguish the
+Lua interface from the behaviour that 2.x preserves for Rhai.
+Chapters 7–11 describe structure, packages and delivery.
 A later change updates each chapter it affects.
 
 Extraction can be reconsidered
@@ -256,8 +262,11 @@ quotes source excerpts but does not cover the complete source.
   session-result context, and its worker is reaped before anything launches.
   Only the Ravel CLI supervises. Each managed process holds only its own
   result context.
-- **Validating with fake agents.** Every runnable example uses fake programs,
-  and a configuration script author learns to check every route and refusal that way.
+- **Skills on each route.** Separate availability from application. Show
+  what preview establishes, which warnings matter and what the trials
+  show. A hook in the launch data alone proves no effect.
+- **Validation with fake agents.** Every runnable session example uses fake
+  programs. Teach the author to check each route and refusal that way.
 - **The stated limits, said plainly:** same-user tampering, abrupt death of
   the Ravel CLI, descendants that leave the managed process's group,
   descendants that leave an evaluation harness run's group, and the support
@@ -271,18 +280,18 @@ quotes source excerpts but does not cover the complete source.
 - **Evidence campaigns.** Campaign plans, cases, receipts and check logs stay
   as evidence documents outside the book. The book states only the limits a
   reader needs, such as the support statement.
-- **Installing and configuring agents.** Chapter 4 shows routes to the agent
-  programs the owner's configuration script uses today, Claude Code (`claude`) and Codex
-  (`codex`), with their actual command-line flags and the ending instructions a
-  caller's prompt gives them. Installing those agents, their accounts and
-  credentials are out of scope, with a pointer to each agent's own
-  documentation.
+- **Agent installation and private credentials.** Chapter 4 explains how
+  to sign in for a tested OpenCode route. Cover the subscription routes,
+  Kimi K3 or later and OpenRouter separately. Show the flags, prompt
+  instructions and checks for OpenCode, Claude Code and Codex. Refer to
+  the agent's own documentation for installation and account creation.
+  Never include credentials.
 - **The owner's personal configuration.** The dated handoff record of the
   owner's routing table, `docs/configuration-handoff-2026-10-12.md`, is not
   teaching material. It stays outside the book; it was kept, not deleted, when
   the owner configuration guide was folded in and removed.
-- **Configuration script migration.** The book teaches Rhai configuration scripts directly. The owner's
-  one-off manual conversion and comparisons with TypeScript stay outside it.
+- **Personal conversions.** Teach the move from Rhai to Lua. Omit the
+  owner's one-off conversion and comparisons with TypeScript.
 - **Grove's conventions.** Grove may appear as one illustrative caller,
   labelled as such. Its task kinds and result values are never presented as
   Ravel's.
@@ -310,12 +319,13 @@ matters:
 - **Channel**: the result channel is Ravel's private directory and completion
   file, through which `end-session` sends the result. It is built on the runner's
   completion `Channel`, which only signals that a file appeared.
-- **Worker**: the Rhai worker is a separate process, not a thread.
+- **Worker**: the configuration worker is a separate process. A Lua worker
+  evaluates Lua. A Rhai worker evaluates a legacy Rhai script.
   The Ravel CLI starts its own binary in an internal role to evaluate the
   configuration script.
 - **Result**: the opaque bytes that `end-session` sends. It is never the
   managed process's exit status or the agent's work.
-- **Configuration names**: `config.rhai`, `--config-env`, `configEnv` and
+- **Configuration names**: `config.lua`, `config.rhai`, `--config-env`, `configEnv` and
   `config_*` diagnostic codes name the configuration script.
 - **Harness**: the agent program, such as Claude Code or Codex, in which an
   LLM session works on the prompt; configuration script selects it. It is not a test
@@ -335,21 +345,26 @@ source inventory. The book teaches each item where a task needs it. The first
 two inventories also have entries in chapter 6.
 
 **CLI inputs and outputs.** Sources are the CLI argument definitions and the
-help for `ravel`, `ravel start-session` and `ravel end-session`. Coverage includes:
+help for `ravel` and each command and subcommand. Coverage includes:
 
 - Every verb, option and argument.
 - Every exit status, including the signal statuses of INT, TERM and HUP.
-- The stdout and stderr contract and the `--json` notices.
+- The stdout and stderr contract, `--json` notices, inspection and preview
+  output, warnings and limitations.
 - Every environment variable that Ravel reads, sets, passes on or refuses to grant.
 
-**Configuration inputs.** Sources are the configuration script evaluation specification,
-the Rhai engine, its host capabilities and the settings reader. Coverage includes:
+**Configuration inputs.** Sources are the configuration evaluation and
+skill discovery specifications, both engines, the settings reader and
+the adapters. Coverage includes:
 
 - The configuration script entry, its discovery and its checks.
 - Every settings key, the refusal of unknown keys and every bound.
 - The configuration script object's fields and the request, selection and refusal fields.
 - The selection context document's fields and the host operations.
 - The module exports, file imports, module-resolution rules and shipped examples.
+- Project trust, source defaults, names, precedence, descriptions, metadata,
+  resources, mandatory files, skill selection and delivery.
+- Hook events, handler inputs and effects, blocks and adapter limits.
 
 **Lifecycle and failure outcomes.** Sources are the session specification
 and the result/job completion specification. At this agreement, coverage includes:
@@ -378,7 +393,7 @@ and the result/job completion specification. At this agreement, coverage include
 **Component obligations.** The session specification authorises these ten
 obligations. The component guide tabulated them before its removal:
 
-- Caller commands retain their meaning. The owner supplies a Rhai configuration script.
+- Caller commands retain their meaning. The owner supplies a configuration script.
 - Configuration script execution has no session-result authority. Ravel reaps its worker
   before the managed launch.
 - Ravel judges configuration script output without fallback.
@@ -388,7 +403,7 @@ obligations. The component guide tabulated them before its removal:
 - Cancellation suppresses results.
 - Ravel recovers the terminal's foreground and modes.
 - Only result bytes reach stdout.
-- Installed execution uses one binary for the Ravel CLI and its Rhai worker.
+- Installed execution uses one binary for the Ravel CLI and its configuration worker.
 
 **Contributor workflows.** The source is `task --list`. Coverage includes
 setup, build, tests, checks, install, smoke, release tasks and the book's tasks.
@@ -406,9 +421,9 @@ The book also states them wherever they matter:
   another project.
 - Native x86-64 Linux is unqualified. The project built it, linted it at
   Rust 1.85.0 and ran it only under emulation.
-- Real agents' flags are known only as of their recorded check. The final
-  check on 2026-10-16 recorded Claude Code 2.1.301 and codex-cli 0.163.0.
-  Drafting rechecks and records the versions it uses.
+- The recorded check of each real agent establishes the flags for that
+  version and date. Recheck the flags and record the versions. Keep the
+  limits from the trials with each route.
 - GitHub's rendering is unchecked until the branch is pushed.
   Ravel 1.1.0 carried the first book on GitHub Pages. A later release's copy
   stays unchecked there until that release carries it.
@@ -419,7 +434,7 @@ The book also states them wherever they matter:
 ### Examples policy
 
 - **Every complete example runs**, through the seam Ravel's CLI tests
-  already use: the built `ravel`, real Rhai configuration script evaluation, fake
+  already use: the built `ravel`, real Lua or Rhai evaluation, fake
   agent programs on a private PATH, a cleared environment and a temporary
   HOME and TMPDIR. A Taskfile task runs every complete example and compares
   its output exactly.
@@ -471,7 +486,7 @@ This checks visual consistency, not the reader's knowledge of notation.
 | Which states does a session pass through to each outcome? | UML state machine | chapters 3 and 5 |
 | What is the timing after `end-session` sends the result (2-second grace, TERM, up to 5 seconds, KILL)? | UML timing | chapter 9 |
 | How is the terminal lent to the managed process and recovered? | UML sequence | chapter 9 |
-| How do the packages, the Rhai worker and the examples fit together in the source and in an installation? | C4 component and UML deployment | chapters 6, 7 and 11 |
+| How do the packages, the configuration worker and the examples fit together in the source and in an installation? | C4 component and UML deployment | chapters 6, 7 and 11 |
 | How is the outcome chosen when failures and signals combine? | UML activity | chapter 8 |
 | How is a release built and checked? | UML activity | chapter 11 |
 
@@ -652,7 +667,7 @@ That read also adds these requirements for the next correction of the book:
   then shows what the orchestrator does after each result. These values are
   the caller's convention. Ravel assigns them no meaning.
 - **Prefer familiar configuration terms.** Replace “owner policy” in
-  reader-facing prose with “configuration”. Distinguish the executable Rhai
+  reader-facing prose with “configuration”. Distinguish the executable configuration
   script from the JSON settings wherever the distinction matters. Reconcile
   the glossary, related terms, headings and figures with that choice. The
   correction keeps literals exact against the implemented interface. Owner
@@ -660,7 +675,8 @@ That read also adds these requirements for the next correction of the book:
   owns that change before the next book correction. The draft then updates
   filenames, options, fields, diagnostics and their explanations together. Draft
   `rhai-book-use-k88` chose “configuration script”, “settings”, “Rhai worker”
-  and “selection context”. The table is in `ste.md`, “Configuration words”.
+  and “selection context”. Use “configuration worker” for both languages.
+  The table is in `ste.md`, “Configuration words”.
 - **Make example setup concrete.** Before a procedure asks the reader to create files,
   name the example and show its workspace, directories and file paths. Explain each file's purpose and give its contents.
   Distinguish files that the reader saves from directories or files that a command creates.
@@ -846,7 +862,7 @@ The house style's points, as this book takes them:
   or error message, without the preceding text. Corrections land before the
   draft of Parts III and IV.
 - **Read 2** follows proof of Parts III and IV. The reader explains why Ravel
-  has a separate Rhai worker and two Rust packages. The reader follows a session
+  has a separate configuration worker and two Rust packages. The reader follows a session
   through the code to its final cancellation decision, then builds and tests
   Ravel from a checkout.
 - **Every read** opens at chapter 1 or its stated entry in the locally built

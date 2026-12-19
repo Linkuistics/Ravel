@@ -41,7 +41,7 @@ the job-control details.
 
 This chapter writes INT, TERM, HUP and KILL without the SIG prefix. Other
 signal names keep that prefix. Code and diagnostic text keep their literal
-names. Paths are relative to the root of a checkout.
+names. Paths start in `launcher/` in the Ravel checkout.
 
 ## Trace the example
 
@@ -95,10 +95,10 @@ receives.
 |---|---|---|---|
 | 1 | Parse the command | `crates/ravel/src/main.rs`, `main` | `RunArgs` for `run::run` |
 | 2 | Refuse inside a harness run, check the entry signal state, install the cancellation handlers | `crates/ravel/src/run.rs`, `run` | Handlers that keep a signal for later |
-| 3 | Read the settings and inputs, find the script, prepare the skills | `crates/ravel/src/choice.rs`, `prepare` | `Prepared` |
+| 3 | Find the script, check the settings and inputs, prepare the Rhai skill directories | `crates/ravel/src/choice.rs`, `prepare` | `Prepared` |
 | 4 | Spawn the Rhai worker and check its identity | `choice::choose_prepared`, `rhai_worker::front::evaluate`, `worker::supervise` | A worker that is the same build |
-| 5 | Send the script to the worker and answer its host calls | `crates/ravel/src/rhai_worker/serve.rs`, `serve`, with `host.rs` and `harness.rs` | The run of `fake-advisor`, as a map for the script |
-| 6 | Check the reply, reap the worker, find the program | `worker::supervise`, `config::judge_result`, `program::resolve` | A `Choice` with the checked command and the executable path |
+| 5 | Send the script to the worker and answer its host calls | `crates/ravel/src/config_worker/serve.rs`, `serve`, with `host.rs` and `harness.rs` | The run of `fake-advisor`, as a map for the script |
+| 6 | Check the reply, reap the worker, find the program | `worker::supervise`, `rhai_worker::judge::judge_result`, `program::resolve` | A `Choice` with the checked command and the executable path |
 | 7 | Reserve standard output, make the result channel, write the routing notice | `run` | A `Launch` |
 | 8 | Launch and supervise the managed process | `crates/keyed-launch/src/run.rs` | `Ended`, after reap and terminal recovery |
 | 9 | Read the result | `crates/ravel/src/completion.rs`, `result_after` | `Some("finished")` |
@@ -125,18 +125,20 @@ processes returns a result to the caller. Only the original Ravel CLI does that.
 
 `main` in `crates/ravel/src/main.rs` first decides which role this process
 has. The Ravel CLI starts the worker with `argv[0]` set to
-`ravel-rhai-config-worker`. Thus, `main` compares `argv[0]` with that name
-before it reads any argument.
+`ravel-rhai-config-worker` for this script. The table in
+`crates/ravel/src/languages.rs` pairs each worker name with its function.
+A match on the whole name sends the process directly to that function.
 
 Excerpt from `crates/ravel/src/main.rs`: the role check comes first in `main`,
 after a test-only branch.
 
 ```rust
-    if std::env::args_os()
+    if let Some(engine) = std::env::args_os()
         .next()
-        .is_some_and(|arg0| arg0 == rhai_worker::ARG0)
+        .and_then(|arg0| languages::role(&arg0))
     {
-        return rhai_worker::role::run();
+        return (engine.role)();
+    }
 ```
 
 In the example, the name is `ravel`, so `main` reads the command line. It
@@ -155,18 +157,21 @@ An initialiser function saves that state before `main` runs. Then
 does not stop the process at once. A handler keeps it, and the code checks it
 at fixed points.
 
-`choice::prepare` then reads the settings, reads the inputs and resolves the
-configuration script path. The order matters: the settings supply defaults
-that the input checks need, and both come before the worker exists.
+The script language determines which version of the skill settings to read.
+So `choice::prepare` first asks `authority::discover` to find the entry.
+It keeps the result of that search while it checks the settings and inputs.
+If both the inputs and the entry fail, the caller sees the input error first.
 
-Excerpt from `crates/ravel/src/choice.rs`: these first statements of
-`prepare` establish the inputs and the configuration script entry.
+Excerpt from `crates/ravel/src/choice.rs`: after the settings check,
+`prepare` checks the inputs before it uses the search result. If the first
+attempt to get the working directory failed, it uses the one in `inputs`.
 
 ```rust
-    let home = std::env::var_os("HOME");
-    let settings = Settings::read(home.as_deref())?;
     let inputs = Inputs::read(args, &settings)?;
-    let entry = authority::resolve(args.config.as_deref(), &inputs.cwd, home.as_deref())?;
+    let entry = match found {
+        Some(found) => found?,
+        None => authority::resolve(args.config.as_deref(), &inputs.cwd, home.as_deref())?,
+    };
 ```
 
 In the example, `Settings::read` reads `home/.config/ravel/settings.json`. It
@@ -178,11 +183,12 @@ not open the file. The reader thread reads it later, inside the selection
 deadline. `authority::resolve` does not search for another configuration
 script when this path fails.
 
-Then `prepare` resolves the skill sources and prepares the prompt. This step
-comes before the worker. Thus, a skill refusal starts no worker and makes no
-result channel.
+For this Rhai entry, `prepare` resolves the skill sources and prepares the
+prompt before the worker starts. A skill refusal here prevents both the
+worker and the result channel. A Lua script chooses skills itself, so the
+Ravel CLI waits for its reply before it prepares them.
 
-Excerpt from `crates/ravel/src/choice.rs`: the call that follows the entry in
+Excerpt from `crates/ravel/src/choice.rs`: the call for a Rhai entry in
 `prepare`. `config_dir` is the directory of the canonical entry.
 
 ```rust
@@ -194,34 +200,35 @@ Excerpt from `crates/ravel/src/choice.rs`: the call that follows the entry in
     )?;
 ```
 
-The example's `skills` settings have an empty source array, so delivery is
-disabled, also in a Homebrew installation. Thus, this call returns `None`. `Prepared` holds the
-checked inputs, the entry and that `None`. It holds no decision of the
-configuration script yet.
+In this example, `"sources": []` disables Rhai directory delivery even
+with Homebrew. The call returns `None`. So `Prepared` holds the inputs
+and the entry without a skill descriptor.
 
 Back in `run`, a `RunSetup` collects three values for each program that Ravel
 runs later. They are the entry signal state, the `--exit-dir` directory and
 the skill descriptor path. A harness run and the managed process both use
-them. In this trace, the descriptor path is absent.
+them. Here the descriptor path is absent.
 
 ## Start the Rhai worker
 
-`choice::choose_prepared` calls `evaluate_and_resolve_rhai`. That function
-builds the request for the script. In this checkout-build trace, the request holds these
-fields:
+The language table also selects the function that directs evaluation.
+In `choice::choose_prepared`, `(entry.engine.choose)` calls
+`rhai_worker::choose::evaluate_and_resolve` for `config.rhai`.
+`choice::caller_request` builds this request.
 
 - `kind` is `demo`.
 - `originalPrompt` and `prompt` both hold `Show the parts of Ravel.`.
 - `cwd` is the caller's working directory.
 - `params` is empty, and `skills` is null.
 
-It also makes two checks for later, as closures. The `judge` closure checks a
+`evaluate_and_resolve` defines two closures. The `judge` closure checks a
 context that `load_context` returns. The example has no `load_context`, so
-`judge` never runs. The `reply_judge` closure calls `config::judge_result` on
-the final reply of the worker. Then `evaluate_and_resolve_rhai` calls
+`judge` never runs. For a selection, `reply_judge` calls
+`rhai_worker::judge::judge_result`. Then `evaluate_and_resolve` calls
 `rhai_worker::front::evaluate`.
 
-`evaluate` gives the worker to `worker::supervise` in `crates/ravel/src/worker.rs`.
+The Rhai function passes the language details to `config_worker::front::evaluate`.
+This shared function uses `worker::supervise` in `crates/ravel/src/worker.rs`.
 That function owns the worker process from its start to its reap. It
 prepares the worker in this way:
 
@@ -247,35 +254,40 @@ The worker side is `rhai_worker::role::run` in
 the first byte of script arrives. Then it sends `hello` with its protocol,
 package version, build identity and Rhai version.
 
-On the CLI side, `converse` in `rhai_worker/front.rs` receives that frame.
+On the CLI side, `converse` in `config_worker/front.rs` receives that frame.
 `verify_hello` compares each value with the values of the Ravel CLI itself.
 
-Excerpt from `crates/ravel/src/rhai_worker/front.rs`: `verify_hello` refuses a
-worker when one of these four values differs.
+Excerpt from `crates/ravel/src/config_worker/front.rs`: `verify_hello` refuses a
+worker if any value differs. For this worker, `language.runtime` names
+`rhaiVersion`. For Lua it names `language`, `luaVersion` and `mluaVersion`.
 
 ```rust
+    let runtime_matches = language
+        .runtime
+        .iter()
+        .all(|(field, _, value)| text(field) == *value);
     if protocol != Some(PROTOCOL)
         || text("packageVersion") != PACKAGE_VERSION
         || text("buildId") != BUILD_ID
-        || text("rhaiVersion") != RHAI_VERSION
+        || !runtime_matches
 ```
 
 A difference gives `worker_identity_mismatch`, status 5. In the example, the
 worker is the same file as the Ravel CLI, so each value is equal.
 
 Next, `converse` starts the reader thread with `Reader::start`. The thread
-blocks INT, TERM and HUP for its whole life, so a signal never runs a handler
-on it. Then `converse` builds a Tokio runtime on the current thread and runs
+inherits a signal mask that blocks INT, TERM and HUP for its whole life.
+Then `converse` builds a Tokio runtime on the current thread and runs
 `serve` on it. Tokio is the Rust library for asynchronous input and output.
 The runtime thread itself makes no file call.
 
 ## Answer the script's requests
 
-`serve` in `crates/ravel/src/rhai_worker/serve.rs` first gives the entry to
+`serve` in `crates/ravel/src/config_worker/serve.rs` first gives the entry to
 the reader thread. The worker reads no file, also for its own script. The
 reader thread reads `config.rhai`, measures it and returns its source.
 
-Excerpt from `crates/ravel/src/rhai_worker/serve.rs`: the deadline covers
+Excerpt from `crates/ravel/src/config_worker/serve.rs`: the deadline covers
 the read of the entry, because the read waits inside `watch.until`.
 
 ```rust
@@ -296,7 +308,7 @@ protocol.
 Then `serve` sends the `evaluate` frame. It holds the entry path, the source
 exactly as the reader thread read it, the request and the limits.
 
-Excerpt from `crates/ravel/src/rhai_worker/serve.rs`: the `evaluate` frame.
+Excerpt from `crates/ravel/src/config_worker/serve.rs`: the `evaluate` frame.
 A `selectContext` member follows only when the caller supplied a context.
 
 ```rust
@@ -311,15 +323,15 @@ A `selectContext` member follows only when the caller supplied a context.
     });
 ```
 
-The worker evaluates the source on its own thread with `engine::evaluate_with`
+The worker evaluates the source with `engine::evaluate_with`
 in `rhai_worker/engine.rs`. It compiles the script and runs its top level.
 Then it checks the exports `SCHEMA_VERSION`, `VERSION` and `select`. Last, it
 calls `select(request, context)`.
 
 What does `select` receive as `context` in the example? The caller gave no
 context document, and the script has no `load_context`. Then `select`
-receives `request.context`, which is null in the request. Rhai shows null as
-the unit value `()`.
+has no `request.context` to use. The worker supplies the Rhai unit value
+`()` as the second argument.
 
 Excerpt from `crates/ravel/src/rhai_worker/engine.rs`: the second argument of
 `select`, in `evaluate_with`.
@@ -344,20 +356,19 @@ that call. Each row names the thread or process that acts.
 | Order | Who acts | Code location | What happens in the example |
 |---|---|---|---|
 | 1 | The worker | `rhai_worker/bridge.rs` | Sends a `host` frame with the call `run_harness` and the harness `advisor`, then waits for the answer |
-| 2 | The runtime thread | `serve` | Receives the frame and passes it to `Host::call` in `rhai_worker/host.rs` |
-| 3 | The runtime thread | `Host::run_harness` | Finds the entry `advisor` in the settings. The reader thread finds `fake-advisor` on the caller's `PATH`. It checks that the budget allows one more run. |
-| 4 | The reader thread | `harness::execute` in `rhai_worker/harness.rs` | Makes a result channel for the run. Adds `RAVEL_CONFIG_RUN=1` to the run's environment. Calls the runner. |
+| 2 | The runtime thread | `serve` | Receives the frame and passes it to `Host::call` in `config_worker/host.rs` |
+| 3 | The runtime thread | `Host::run_harness` | Finds the entry `advisor` in the settings. The reader thread finds `fake-advisor` on the caller's `PATH`. `Host::run_harness` checks that the budget allows one more run. |
+| 4 | The reader thread | `harness::execute` in `config_worker/harness.rs` | Makes a result channel for the run. Adds `RAVEL_CONFIG_RUN=1` to the run's environment. Calls the runner. |
 | 5 | The reader thread, in the runner | `keyed_launch::run_captured` | Runs `fake-advisor` in a new POSIX session. Captures `short` from its standard output. Stops its process group after it exits. |
 | 6 | The reader thread | `harness::execute` | Reads `advice` from the run's channel, then removes the channel |
 | 7 | The runtime thread | `Host::run_harness`, then `serve` | Sends a `reply` frame with the run's map |
 | 8 | The worker | `rhai_worker/bridge.rs` | Gives the map to the script. `run.stdout` is `short`, and `run.result` is `advice`. |
 
-Excerpt from `crates/ravel/src/rhai_worker/harness.rs`: the marker that each
+Excerpt from `crates/ravel/src/config_worker/harness.rs`: the marker that each
 harness run receives. The skill descriptor path joins it when delivery is on.
 
 ```rust
-    let mut granted: Vec<(OsString, OsString)> =
-        vec![(OsString::from(CONFIG_RUN), OsString::from("1"))];
+    let mut granted = vec![(OsString::from(CONFIG_RUN), OsString::from("1"))];
 ```
 
 That marker is why chapter 7's advisor printed `RAVEL_CONFIG_RUN is 1`. The
@@ -372,7 +383,7 @@ After the reply, `select` returns its map, and the worker sends a `selection`
 frame with `VERSION` and that map. `serve` returns. `converse` then shuts down
 the runtime with `retire` and calls `reply_judge`.
 
-Excerpt from `crates/ravel/src/rhai_worker/front.rs`: the end of `converse`.
+Excerpt from `crates/ravel/src/config_worker/front.rs`: the end of `converse`.
 No runtime task remains when `reply_judge` checks the reply.
 
 ```rust
@@ -407,15 +418,15 @@ removal of the directory. A valid command alone does not permit a launch. The
 runner cannot enforce this order, because it has no worker to inspect. The
 Ravel CLI enforces it before the runner call.
 
-Back in `evaluate_and_resolve_rhai`, the reply is a `Selection`. The function
-checks the result again with `config::judge_result`. This check gives the
+Back in `evaluate_and_resolve`, the reply is a `Selection`. The function
+checks the result again with `rhai_worker::judge::judge_result`. This check gives the
 `Command` with the program, the arguments and the three labels.
 
-Excerpt from `crates/ravel/src/choice.rs`: the selected command, then a
+Excerpt from `crates/ravel/src/rhai_worker/choose.rs`: the selected command, then a
 cancellation check before the program lookup.
 
 ```rust
-    let command = config::judge_result(result, &inputs.kind, &source).map_err(refuse)?;
+    let command = judge::judge_result(result, &inputs.kind, &source).map_err(refuse)?;
     cancellation::check(&source).map_err(refuse)?;
 ```
 
@@ -449,10 +460,7 @@ session keeps a notice document instead and writes it after supervision.
 ```rust
             eprintln!(
                 "ravel: starting provider {}, model {}, effort {} for kind {:?}",
-                choice.command.provider,
-                choice.command.model,
-                choice.command.effort,
-                choice.inputs.kind
+                choice.command.provider, choice.command.model, effort, choice.inputs.kind
             );
 ```
 
@@ -479,13 +487,22 @@ expansion or word splitting. The fake's shebang selects its shell interpreter,
 as chapter 3 explains.
 
 Excerpt from `crates/ravel/src/run.rs`: the environment of the managed
-process. The descriptor path replaces an inherited `RAVEL_SKILL_DIRECTORIES`,
-and `scrubbed` removes that name when delivery is off.
+process. The first path names the Rhai skill directories. The second names
+the record of the skills that a Lua script chose.
 
 ```rust
         let directories = setup.skill_directories.as_ref();
-        let environment = skill_environment(directories);
+        let delivery = choice
+            .delivery
+            .as_ref()
+            .map(|delivered| OsString::from(&delivered.record_path));
+        let mut environment = skill_environment(directories, delivery.as_ref());
 ```
+
+With Rhai, `skill_environment` can set `RAVEL_SKILL_DIRECTORIES`.
+With Lua, it can set `RAVEL_SKILL_DELIVERY`. In our example both paths
+are absent. The list from `scrubbed` removes both names from the inherited
+environment, so the agent cannot mistake an outer session's skills for its own.
 
 The `Launch` holds the argument vector, the channel, these environment
 changes, the entry signal state and the escalation times. `run` calls
@@ -813,7 +830,7 @@ of the successful path. The harness run happened, and its channel was
 removed. Then the path changes:
 
 1. The worker sends the refusal map in its `selection` frame.
-2. `reply_judge` calls `config::judge_result`. That function finds
+2. `reply_judge` calls `rhai_worker::judge::judge_result`. That function finds
    `status: "refused"`, checks the three fields and returns `config_refused`
    with the script's own code `advice_too_short`.
 3. `converse` returns that refusal as `Conversation::Refused`.
@@ -838,10 +855,10 @@ gives their meaning to the caller.
 | The configuration script file is missing, is not a regular file, or is the retired `policy.ts` | `authority::resolve` | 3, before the worker starts |
 | The entry cannot be read, is not UTF-8 or passes the entry limit | `Host::read_entry` on the reader thread, then `serve` | 3, after the worker starts |
 | A skill source, the skill cache or a skill limit refuses | `skills::launch::prepare` | 3, or 124 at the skill deadline, or 5 when the random source or a cache cleanup fails. All before the worker starts. |
-| The script does not parse, an import fails, or an export is wrong | The worker's engine reports it. `choice::script_refusal` gives the code. | 3, before the program lookup |
-| `load_context` refuses, throws, or returns an invalid or oversized context | The `judge` closure, with `config::loader_refused` and `context::deliver`. Or the worker and `serve` report it, and `choice::script_refusal` gives the code. | 3, before the program lookup |
-| `select` refuses, abstains or returns a malformed result | `config::judge_result` | 3, before the program lookup |
-| `select` throws, or the script passes an engine limit, the heap limit or the harness budget | The worker reports it. `choice::script_refusal` gives the code. | 3, before the program lookup |
+| The script does not parse, an import fails, or an export is wrong | The worker's engine reports it. `rhai_worker::choose::script_refusal` gives the code. | 3, before the program lookup |
+| `load_context` refuses, throws, or returns an invalid or oversized context | The `judge` closure, with `rhai_worker::judge::loader_refused` and `context::deliver`. Or the worker and `serve` report it, and `rhai_worker::choose::script_refusal` gives the code. | 3, before the program lookup |
+| `select` refuses, abstains or returns a malformed result | `rhai_worker::judge::judge_result` | 3, before the program lookup |
+| `select` throws, or the script passes an engine limit, the heap limit or the harness budget | The worker reports it. `rhai_worker::choose::script_refusal` gives the code. | 3, before the program lookup |
 | The script's output passes its limit | `worker::supervise`, with `output_limit` | 3, before the program lookup |
 | The selection deadline passes | Before the `hello`, `receive_for` in `converse` times out. After it, `watch.until` in `serve` stops the wait. `worker::supervise` then uses `expired` in `worker.rs`. | 124, before the program lookup |
 | The worker cannot start, has another identity or breaks the protocol | `worker::supervise`, as `worker_missing` or `worker_failed`, then `verify_hello` and `worker::broken_for` | 5, before the managed launch |
@@ -1218,11 +1235,11 @@ neighbour that the change can affect.
 | Change | Start in | Check also |
 |---|---|---|
 | A new route or a new refusal of the owner | The configuration script | Nothing in Ravel |
-| A new host capability | `rhai_worker/bridge.rs` and `rhai_worker/host.rs` | `rhai_worker/convert.rs`, the limits and the specification `configuration-evaluation.md` |
-| The shape that `select` can return | `config::judge_result` in `config.rs` | `choice::script_refusal` and the reference in chapter 6 |
-| The code or status of a failure of the script | `choice::script_refusal` in `choice.rs` | The exit-status table in chapter 6 |
-| The deadline, the output limit or worker teardown | `worker::supervise` in `worker.rs` | `Watch` in `rhai_worker/serve.rs` |
-| A harness run | `harness::execute` in `rhai_worker/harness.rs` | `Host::run_harness` and `Host::settle` in `rhai_worker/host.rs` |
+| A Lua host capability | `lua_worker/ravel.rs` and `config_worker/host.rs` | The limits and `configuration-evaluation.md`. Check the Rhai bridge if you change a shared call. |
+| The shape that `select` can return | `judge_result` in `rhai_worker/judge.rs` | `rhai_worker::choose::script_refusal` and the reference in chapter 6 |
+| The code or status of a failure of the script | `script_refusal` in `rhai_worker/choose.rs` | The exit-status table in chapter 6 |
+| The deadline, the output limit or worker teardown | `worker::supervise` in `worker.rs` | `Watch` in `config_worker/serve.rs` |
+| A harness run | `harness::execute` in `config_worker/harness.rs` | `Host::run_harness` and `Host::settle` in `config_worker/host.rs` |
 | The order of failures and cancellation | `settle` in `run.rs` | `Handlers::finalise` in `cancellation.rs` |
 | Process groups, escalation or the terminal | `crates/keyed-launch/src/run.rs` | Chapter 9 |
 
@@ -1238,7 +1255,7 @@ removal. A change there also needs checks at its three consumers: the runner,
 | `Channel::appeared` in `crates/keyed-launch/src/channel.rs` | Appearance alone tells the runner when to start completion, without a read of the contents |
 | `Launch.channel`, `CapturedLaunch.channel` and `Ended` in the runner | Each launch uses its own channel and reports job state separately from appearance |
 | `run` in `crates/ravel/src/run.rs` | A fresh session-result context for each launch, a channel and an `Ended` from the same launch, explicit cleanup and the final priority |
-| `harness::execute` in `crates/ravel/src/rhai_worker/harness.rs` | A harness run's result goes to the script as `run.result`, and a group that stays gives no result |
+| `harness::execute` in `crates/ravel/src/config_worker/harness.rs` | A harness run's result goes to the script as `run.result`, and a group that stays gives no result |
 
 The completion name now appears only after the complete write. A new
 mechanism that shows a partly written value would break that agreement with
