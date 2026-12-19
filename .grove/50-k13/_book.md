@@ -104,3 +104,15 @@ copy-edit. Each later stage reads the entire book.
   the Grove commands and policy, bundled skill sources, links and notices
   from the installed layout in chapter 6. The shared result-path and
   routing figures need the same changes noted above for chapters 1 and 2.
+- Art — In chapters 7–9, show the Lua worker in `session-authority.typ`,
+  `host-bridge.typ`, `session-code-path.typ` and `selection-deadline.typ`.
+  In `config.lua`, `demo` calls `ravel.run_harness`. After worker reap,
+  show the skill check before program lookup. This example has no
+  skills. The final program gets `short` and the prompt. In
+  `outcome-precedence.typ`, place job directory cleanup after the signal
+  check. Show the separate report of an original failure only when
+  cancellation overrides it. Skill cancellation keeps its own refusal.
+- Final draft — Check the chapter 4 `counter` fragment against the
+  chapter 7 host call. The empty argument list needs `ravel.array()`.
+  The plain `{}` gave `host_request_invalid` in the chapter 5 trial.
+  The complete-example check skips this fragment.

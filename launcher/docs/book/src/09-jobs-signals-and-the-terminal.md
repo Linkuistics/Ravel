@@ -7,10 +7,14 @@ each program that it starts, how it lends the terminal and which signal state
 each program receives. It also states where these guarantees stop.
 
 In [chapter 7](07-the-parts-of-ravel.md#watch-the-parts-in-one-session) you
-ran the example `ravel-parts`. In that session the Ravel CLI started two
-programs. `fake-advisor` was a harness run during selection, and `fake-agent`
+ran the example `ravel-parts`. The Ravel CLI started two jobs for the Lua
+script. `fake-advisor` was a harness run during selection, and `fake-agent`
 was the managed process. Both fakes ended by themselves, so the session showed
 no stop. This chapter changes one fake at a time to make each stop visible.
+
+A signal name such as SIGTERM has the prefix SIG. This chapter writes INT, TERM,
+HUP and KILL without that prefix, as the shell `trap` command does. Other signals
+keep their full names.
 
 These are the words that this chapter uses. Each row gives the value that the
 word has in `ravel-parts`.
@@ -24,10 +28,6 @@ word has in `ravel-parts`.
 | Job | A program that the runner starts, and the other processes in its process group | One job for each fake |
 | [Result channel](07-the-parts-of-ravel.md#the-result-channel-carries-the-value) | A private temporary directory with one path for a result file. The path goes to a program in `RAVEL_EXIT_FILE`. | One for each fake |
 | Cancellation | An INT, TERM or HUP signal that reaches the Ravel CLI | None: nothing sent a signal |
-
-A signal name such as SIGTERM has the prefix SIG. This chapter writes INT, TERM,
-HUP and KILL without that prefix, as the shell `trap` command does. Other signals
-keep their full names.
 
 A [result](02-actors-and-words.md#the-managed-process-and-its-result) requests
 the end of a job. It does not prove that the job has ended. The Ravel CLI stays
@@ -66,10 +66,17 @@ needs no terminal.
 A descendant can leave the job's group, for example through its own
 `setsid` call. Group cleanup does not cover that descendant. Ravel does not
 promise to track every process descended from the managed process or from a
-harness run. A new process group also creates no new Ravel
+harness run.
+
+A new process group also creates no new Ravel
 [session](02-actors-and-words.md#caller-and-owner): that term means one
-`start-session` invocation. The Rhai worker is no job. It stays in the process
-group of the Ravel CLI, and the Ravel CLI stops it by its PID.
+`start-session` invocation. The Lua worker evaluates the script in another
+copy of `ravel`. It stays in the process group of the Ravel CLI.
+The Ravel CLI stops it by its PID.
+
+The examples use the same private home and settings as chapter 7.
+Use fresh directories with no `.ravel` in them or above them.
+An untrusted project directory stops the session before either job starts.
 
 ## Run a managed process that stays after its result
 
@@ -85,7 +92,7 @@ directory and does not run this block.
 ```sh
 mkdir -p ~/ravel-parts-escalation/bin
 cd ~/ravel-parts-escalation
-cp ~/ravel-parts/settings.json ~/ravel-parts/config.rhai .
+cp ~/ravel-parts/settings.json ~/ravel-parts/config.lua .
 cp ~/ravel-parts/bin/fake-advisor bin/
 ```
 
@@ -100,28 +107,29 @@ TERM. The caller still receives `finished`.
 **`settings.json`**
 
 ```json
-{"harnesses":{"advisor":{"program":"fake-advisor"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":1,"sources":[]}}
+{"harnesses":{"advisor":{"program":"fake-advisor"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":2,"defaults":false}}
 ```
 
-**`config.rhai`**
+**`config.lua`**
 
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "parts";
-
-fn select(request, context) {
-    let run = ravel::run_harness(#{ harness: "advisor", args: [] });
-    print(`The advisor run ended: ${run.status}, result ${run.result}.`);
-    #{
-        status: "selected",
-        program: "fake-agent",
-        args: [run.stdout],
-        provider: "local",
-        model: "fake",
-        effort: "none",
-        reason: "Show each part of Ravel.",
+```lua
+local function demo(request, context)
+    local run = ravel.run_harness { harness = "advisor", args = ravel.array() }
+    if run.status ~= "exited" or run.exitCode ~= 0 or run.result ~= "advice" then
+        return ravel.refuse {
+            code = "no_advice", message = "The advisor failed.",
+            remedy = "Check bin/fake-advisor.",
+        }
+    end
+    print("The advisor run ended: " .. run.status .. ", result " .. run.result .. ".")
+    return {
+        program = "fake-agent", args = { run.stdout, ravel.prompt },
+        provider = "local", model = "fake", effort = "none",
+        reason = "Show each part of Ravel.",
     }
-}
+end
+
+return { contract = 1, version = "parts", kinds = { demo = demo } }
 ```
 
 **`bin/fake-advisor`**
@@ -151,7 +159,7 @@ while :; do sleep 0.05; done
 
 ```console
 $ mkdir -p home/.config/ravel tmp && chmod +x bin/* && cp settings.json home/.config/ravel/settings.json
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --kind demo --config config.rhai --prompt 'Show the parts of Ravel.' > result
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --kind demo --config config.lua --prompt 'Show the parts of Ravel.' > result
 ```
 
 **Standard output**
@@ -271,7 +279,7 @@ for each harness run:
 | Step | Operation | What it establishes |
 |---|---|---|
 | 1 | Observe the child's exit with `waitid` and `WNOWAIT` | The child has exited, but still reserves its identity. A stop is not an exit |
-| 2 | Send KILL to its group twice, with a 20-millisecond pause | Attempt to stop the other members while the identity remains reserved |
+| 2 | Send KILL to its group twice. Pause for 20 milliseconds or the time left in the retry bound, whichever is shorter. | Attempt to stop the other members while the identity remains reserved |
 | 3 | Reap the direct child with `waitpid` | Confirm the child's status and release its identity |
 | 4 | Recover the terminal if Ravel lent it | Check foreground recovery and restore the saved modes. A harness run never receives the terminal, so this step does nothing for it |
 | 5 | Query the group without a signal, for up to one second | Confirm absence only when the system returns `ESRCH`, meaning no such process group |
@@ -306,7 +314,7 @@ These failures prevent success. Their outcome depends on the kind of job:
 
 | Failure | For the managed process | For a harness run |
 |---|---|---|
-| The group still answers the query with success or `EPERM` after the confirmation wait, or the query fails | Ravel reports the problem and returns no result to the caller | The evaluation ends as `harness_cleanup_failed`, status 5. The configuration script receives no map. |
+| The group still answers the query with success or `EPERM` after the confirmation wait, or the query fails | Ravel reports the problem and returns no result to the caller | The evaluation ends as `harness_cleanup_failed`, status 5. The configuration script receives no reply. |
 | An observation or reap error | Ravel attempts bounded cleanup, reports what it cannot confirm and returns no result | The same refusal, `harness_cleanup_failed`, status 5 |
 | Ravel cannot remove the result channel | `session_cleanup_failed`, and no result | The same refusal, `harness_cleanup_failed`, status 5 |
 
@@ -330,12 +338,13 @@ grace. If the run still exists after the 5-second kill grace, the runner sends
 KILL. Then it stops the group before the reap, reaps the run and confirms
 that the group is gone.
 
-Three causes stop a run. Only the third ends the evaluation:
+Compare three reasons for a stop. The script can use a report of
+the first two if cleanup succeeds and the evaluation still has time.
 
 | Cause | Who asks for the stop | What the configuration script sees |
 |---|---|---|
-| The deadline of the run: a `timeoutMs` in the `ravel::run_harness` call that is less than the time that remains | The Ravel CLI, at that deadline | The map with `status` `timed_out`. The script continues. |
-| More than 1 MiB on standard output or standard error | The runner's own thread that reads the run's pipes, through the runner's second flag | The map with `status` `output_limit`. The script continues. |
+| The deadline of the run: a `timeoutMs` in the `ravel.run_harness` call that is less than the time that remains | The Ravel CLI, at that deadline | A table with `status` set to `timed_out` |
+| More than 1 MiB on standard output or standard error | The runner's own thread that reads the run's pipes, through the runner's second flag | A table with `status` set to `output_limit` |
 | A stop of the whole evaluation: its deadline, a cancellation, the output limit of the script, or a worker that dies or breaks the protocol | The Ravel CLI, in `Host::settle` | Nothing. The worker receives no more replies, and Ravel refuses. |
 
 Without a `timeoutMs`, or with one that is not less than the time that
@@ -349,20 +358,23 @@ worker.
 
 ## Stop the evaluation at its deadline
 
-The evaluation has one deadline for all of its work: the worker start, the
-reads, each harness run and `select`. The owner sets it as `timeoutMs` in the
-settings, and `--timeout-ms` replaces it for one session. The smallest
-permitted value is 1,000 milliseconds.
+The evaluation deadline covers the worker start, the reads, each
+harness run and the Lua route function. The owner sets `timeoutMs` in
+the settings. The caller can replace it with `--timeout-ms` for one
+session. The smallest permitted value is 1,000 milliseconds.
 
-When that deadline expires during a harness run, the Ravel CLI stops the
+Lua skill resolution has a separate deadline after worker cleanup.
+It cannot reduce the time available to `fake-advisor`. Neither
+deadline limits the duration of the managed job.
+
+When the evaluation deadline expires during a harness run, the Ravel CLI stops the
 evaluation in this order:
 
 1. It records the first cause. A later cause does not repeat the stop.
 2. It abandons a file read in progress, and it does not wait for it.
 3. It asks the runner to stop a harness run in progress. The runner escalates
    from TERM to KILL, clears the group and reaps the run.
-4. It stops the worker with TERM, kills it if it is still there after one
-   second, and reaps it.
+4. It sends TERM to the worker. After one second it tries KILL if necessary. It checks the reap.
 5. It removes the private directories and reports every cleanup failure.
 6. It reads the cancellation latch again, and then it refuses.
 
@@ -378,14 +390,18 @@ first INT, TERM or HUP there.
 Only one host call runs at a time, so only one of steps 2 and 3 applies. A
 stop drops the host call that waits, which abandons a read at once. A run
 continues after that drop, until `Host::settle` asks the runner to stop it.
-The worker only waits for its reply and holds nothing that needs a graceful
-stop.
+
+The Lua worker waits for its reply. The Ravel CLI closes its end of
+the socket before it tries to stop the worker. In `worker.rs`,
+`bounded_stop` allows two seconds in all for the worker stop and reap.
+If it cannot confirm the reap, Ravel reports the failure and launches
+no managed process.
 
 `Host::settle` waits at most 8 seconds for the runner. That is the 5-second
 kill grace, plus the runner's bounds for a failed reap and for the group
 query. A process that survives is a worse outcome than the deadline. Thus,
-each failure of the run below replaces the deadline with
-`harness_cleanup_failed`, status 5:
+without cancellation or excess script output, the following failures
+give `harness_cleanup_failed`, status 5.
 
 | Failure of the run | How Ravel then stops the worker |
 |---|---|
@@ -403,12 +419,12 @@ directory and does not run this block.
 ```sh
 mkdir -p ~/ravel-parts-deadline/bin
 cd ~/ravel-parts-deadline
-cp ~/ravel-parts/settings.json ~/ravel-parts/config.rhai .
+cp ~/ravel-parts/settings.json ~/ravel-parts/config.lua .
 cp ~/ravel-parts/bin/fake-agent bin/
 ```
 
-The new `fake-advisor` writes its PID to `advisor.pid`. It never exits, and it
-writes a note when TERM arrives. The command adds `--timeout-ms 1000`.
+The new `fake-advisor` writes its PID to `advisor.pid`. It does not exit
+on its own. It writes a note when TERM arrives. The command adds `--timeout-ms 1000`.
 
 Complete example: the evaluation deadline expires during a harness run that
 stays after TERM. Ravel stops the run, then the worker, and starts nothing.
@@ -416,28 +432,29 @@ stays after TERM. Ravel stops the run, then the worker, and starts nothing.
 **`settings.json`**
 
 ```json
-{"harnesses":{"advisor":{"program":"fake-advisor"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":1,"sources":[]}}
+{"harnesses":{"advisor":{"program":"fake-advisor"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":2,"defaults":false}}
 ```
 
-**`config.rhai`**
+**`config.lua`**
 
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "parts";
-
-fn select(request, context) {
-    let run = ravel::run_harness(#{ harness: "advisor", args: [] });
-    print(`The advisor run ended: ${run.status}, result ${run.result}.`);
-    #{
-        status: "selected",
-        program: "fake-agent",
-        args: [run.stdout],
-        provider: "local",
-        model: "fake",
-        effort: "none",
-        reason: "Show each part of Ravel.",
+```lua
+local function demo(request, context)
+    local run = ravel.run_harness { harness = "advisor", args = ravel.array() }
+    if run.status ~= "exited" or run.exitCode ~= 0 or run.result ~= "advice" then
+        return ravel.refuse {
+            code = "no_advice", message = "The advisor failed.",
+            remedy = "Check bin/fake-advisor.",
+        }
+    end
+    print("The advisor run ended: " .. run.status .. ", result " .. run.result .. ".")
+    return {
+        program = "fake-agent", args = { run.stdout, ravel.prompt },
+        provider = "local", model = "fake", effort = "none",
+        reason = "Show each part of Ravel.",
     }
-}
+end
+
+return { contract = 1, version = "parts", kinds = { demo = demo } }
 ```
 
 **`bin/fake-advisor`**
@@ -458,6 +475,7 @@ while :; do sleep 0.05; done
   echo "agent: parent is $(ps -o args= -p "$PPID" | cut -d ' ' -f 1-2)"
   echo "agent: RAVEL_CONFIG_RUN is ${RAVEL_CONFIG_RUN-absent}"
   echo "agent: argument is $1"
+  echo "agent: prompt is $2"
 } > agent.txt
 printf '%s\n' "$RAVEL_EXIT_FILE" > agent.path
 ravel end-session -- "finished"
@@ -467,7 +485,7 @@ ravel end-session -- "finished"
 
 ```console
 $ mkdir -p home/.config/ravel tmp && chmod +x bin/* && cp settings.json home/.config/ravel/settings.json
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --kind demo --config config.rhai --timeout-ms 1000 --prompt 'Show the parts of Ravel.' > result
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --kind demo --config config.lua --timeout-ms 1000 --prompt 'Show the parts of Ravel.' > result
 ```
 
 **Standard output**
@@ -478,7 +496,7 @@ $ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-se
 **Standard error includes**
 
 ```text
-ravel: refused (selection_timeout, stage evaluation): the configuration entry <scratch>/work/config.rhai did not return a result within the selection bound of 1000 ms (--timeout-ms), so worker teardown was attempted and nothing was launched
+ravel: refused (selection_timeout, stage evaluation): the configuration entry <scratch>/work/config.lua did not return a result within the selection bound of 1000 ms (--timeout-ms), so worker teardown was attempted and nothing was launched
 ```
 
 **Exit status**
@@ -519,11 +537,11 @@ the 5-second kill grace of the run. Each line of the output shows one step of th
 |---|---|---|
 | `selection_timeout`, status 124 | The deadline was the first cause. No signal reached the Ravel CLI before its final read. | 1 and 6 |
 | `advisor: received TERM and stayed` | The runner sent TERM to the run at the deadline. The run stayed, so the runner sent KILL after the kill grace. | 3 |
-| `The advisor process is gone.` | `kill -0` sends no signal. It fails because the run's PID no longer exists: Ravel reaped it. | 3 |
+| `The advisor process is gone.` | The shell could no longer query the PID. This test alone cannot prove a reap. Ravel checks the wait status. | 3 |
 | `The agent never started.` | Ravel started no managed process after the stop | 6 |
 | `The directory tmp is empty again.` | Ravel removed the run's result channel and its other private directories | 5 |
 
-The `print` line of the script never ran, because `ravel::run_harness` never
+The call to `print` follows the check of the run. Here `ravel.run_harness` never
 returned. `fake-agent` is the file of chapter 7, and it never runs here.
 
 ## Let a signal win over the deadline
@@ -553,28 +571,29 @@ handler then sends TERM to the Ravel CLI, and the signal wins.
 **`settings.json`**
 
 ```json
-{"harnesses":{"advisor":{"program":"fake-advisor"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":1,"sources":[]}}
+{"harnesses":{"advisor":{"program":"fake-advisor"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":2,"defaults":false}}
 ```
 
-**`config.rhai`**
+**`config.lua`**
 
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "parts";
-
-fn select(request, context) {
-    let run = ravel::run_harness(#{ harness: "advisor", args: [] });
-    print(`The advisor run ended: ${run.status}, result ${run.result}.`);
-    #{
-        status: "selected",
-        program: "fake-agent",
-        args: [run.stdout],
-        provider: "local",
-        model: "fake",
-        effort: "none",
-        reason: "Show each part of Ravel.",
+```lua
+local function demo(request, context)
+    local run = ravel.run_harness { harness = "advisor", args = ravel.array() }
+    if run.status ~= "exited" or run.exitCode ~= 0 or run.result ~= "advice" then
+        return ravel.refuse {
+            code = "no_advice", message = "The advisor failed.",
+            remedy = "Check bin/fake-advisor.",
+        }
+    end
+    print("The advisor run ended: " .. run.status .. ", result " .. run.result .. ".")
+    return {
+        program = "fake-agent", args = { run.stdout, ravel.prompt },
+        provider = "local", model = "fake", effort = "none",
+        reason = "Show each part of Ravel.",
     }
-}
+end
+
+return { contract = 1, version = "parts", kinds = { demo = demo } }
 ```
 
 **`bin/fake-advisor`**
@@ -595,6 +614,7 @@ while :; do sleep 0.05; done
   echo "agent: parent is $(ps -o args= -p "$PPID" | cut -d ' ' -f 1-2)"
   echo "agent: RAVEL_CONFIG_RUN is ${RAVEL_CONFIG_RUN-absent}"
   echo "agent: argument is $1"
+  echo "agent: prompt is $2"
 } > agent.txt
 printf '%s\n' "$RAVEL_EXIT_FILE" > agent.path
 ravel end-session -- "finished"
@@ -604,7 +624,7 @@ ravel end-session -- "finished"
 
 ```console
 $ mkdir -p home/.config/ravel tmp && chmod +x bin/* && cp settings.json home/.config/ravel/settings.json
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --kind demo --config config.rhai --timeout-ms 1000 --prompt 'Show the parts of Ravel.' > result
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --kind demo --config config.lua --timeout-ms 1000 --prompt 'Show the parts of Ravel.' > result
 ```
 
 **Standard output**
@@ -615,9 +635,9 @@ $ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-se
 **Standard error includes**
 
 ```text
-ravel: refused (selection_cancelled, stage evaluation): selection with the configuration script <scratch>/work/config.rhai was cancelled by SIGTERM: worker teardown was attempted and nothing was launched
+ravel: refused (selection_cancelled, stage evaluation): selection with the configuration script <scratch>/work/config.lua was cancelled by SIGTERM: worker teardown was attempted and nothing was launched
 original failure:
-ravel: refused (selection_timeout, stage evaluation): the configuration entry <scratch>/work/config.rhai did not return a result within the selection bound of 1000 ms (--timeout-ms), so worker teardown was attempted and nothing was launched
+ravel: refused (selection_timeout, stage evaluation): the configuration entry <scratch>/work/config.lua did not return a result within the selection bound of 1000 ms (--timeout-ms), so worker teardown was attempted and nothing was launched
 ```
 
 **Exit status**
@@ -671,8 +691,9 @@ ended the command. The example does not claim those lines.
 
 The same final read follows every other refusal of the evaluation. A signal
 therefore also wins over a breach of a limit and over `harness_cleanup_failed`.
-Among signals, the first that the Ravel CLI consumed stays the cause. A later
-signal does not replace it. The last section of this chapter states the limit
+The latch keeps the first signal that the Ravel CLI handler receives.
+Across different sources, the final decision uses the priority in
+[chapter 8](08-follow-a-session-through-the-code.md#choose-the-final-outcome). The last section of this chapter states the limit
 for a signal that arrives after the final decision.
 
 ## Handle cancellation
@@ -683,8 +704,9 @@ What Ravel stops depends on where the signal arrives:
 
 | Where cancellation occurs | Who holds the signal | Process action | Result |
 |---|---|---|---|
-| During selection, with a harness run in progress | The latch of the Ravel CLI | Stop the harness run through its `StopRequest`, then stop and reap the [Rhai worker](02-actors-and-words.md#evaluation-and-supervision). Do not start the managed process. | `selection_cancelled`, then `session_cancelled`. Return no result to the caller. |
-| During selection, with no harness run | The latch of the Ravel CLI | Stop and reap the Rhai worker. Do not start the managed process. | `selection_cancelled`, then `session_cancelled`. Return no result to the caller. |
+| During worker evaluation, with a harness run in progress | The latch of the Ravel CLI | Stop the harness run through its `StopRequest`, then stop and reap the [Lua worker](02-actors-and-words.md#evaluation-and-supervision). Do not start the managed process. | `selection_cancelled`, then `session_cancelled`. Return no result to the caller. |
+| During worker evaluation, with no harness run | The latch of the Ravel CLI | Stop and reap the Lua worker. Do not start the managed process. | `selection_cancelled`, then `session_cancelled`. Return no result to the caller. |
+| During Lua skill resolution, when the check detects a signal | The latch of the Ravel CLI | The worker has exited. Stop the skill checks before the managed launch. | `skill_resolution_cancelled`. Return no result. |
 | During supervision | The runner's handlers, which replace those of the Ravel CLI for the managed launch <!-- tc: depart synonym-rotation because launch is a noun that names the runner's launch modes, a technical name, while start is the verb for process creation --> | Forward the signal to the group and the direct child. If the child still runs after the kill grace, send KILL. | `session_cancelled`. Complete cleanup attempts and return no result. |
 
 During supervision, the runner checks for cancellation before it accepts an
@@ -763,10 +785,16 @@ With the default terminal modes, Ctrl-C sends INT to that group.
 A background group's attempt to read can instead stop it with SIGTTIN.
 
 Start the Ravel CLI in the foreground of an interactive shell. During
-selection, its group is then the foreground group, and the Rhai worker is in
+selection, its group is then the foreground group, and the Lua worker is in
 that group too. A harness run is in another POSIX session, so Ctrl-C does not
 reach it. During supervision, the runner lends the foreground to the managed
 group, under the rules below.
+
+For the implementation, start in `crates/keyed-launch/src/run.rs`
+under `launcher/`. `Lease::hold_before_spawn` checks who owns the
+terminal before the launch. `Lease::lend` handles later opportunities
+to give the job the terminal. `Lease::reclaim` checks who owns it
+at recovery.
 
 The runner opens `/dev/tty`, which names its controlling terminal.
 Redirected standard input does not remove that relationship. If the open
@@ -906,7 +934,7 @@ The Ravel CLI and the runner also need signal state of their own. An ignored SIG
 `SA_NOCLDWAIT` flag can let the system discard child status without a parent
 reap. That would remove both the wait result and the identity reservation
 needed for group cleanup. The Ravel CLI checks and repairs this state before the
-Rhai worker starts. The runner checks it before each job starts: each harness
+Lua worker starts. The runner checks it before each job starts: each harness
 run and the managed process.
 These repairs do not change the immutable child entry values.
 
@@ -945,7 +973,7 @@ before exec and still produce that event. Only an actual wait produces
 
 Which thread receives a signal? The system can deliver a process signal to
 any thread that does not block it. Ravel therefore blocks INT, TERM and HUP in
-each helper thread for its whole life:
+each of these helper threads of the Ravel CLI for its whole life.
 
 | Thread | What it does | How it gets the block |
 |---|---|---|
@@ -991,8 +1019,8 @@ every descendant or hostile same-user process is absent.
 | Ravel supervises shutdown while the Ravel CLI remains alive | Abrupt death of the Ravel CLI, for example from KILL, can orphan the managed job or a harness run. Such death is not successful completion |
 | Ravel keeps the first complete result through a private inherited channel and rejects invalid result files | The channel does not authenticate against hostile same-user code. Directory identity checks do not make concurrent pathname changes atomic |
 | Ravel asks the runner to stop each harness run before it stops the worker, and launches nothing after a stop | A process that leaves the run's group lies outside this stop. A run that the runner does not settle in 8 seconds gives `harness_cleanup_failed`, without a confirmed reap. A stop of an LLM call ends only local work: the model service can still finish a request that it accepted |
-| Ravel verifies and reaps the Rhai worker before the managed launch | The configuration script remains trusted executable code. The worker starts no process. Its harness runs have the group limit above |
-| A signal that the Ravel CLI consumes before its final read wins over the deadline, a breached limit and a cleanup failure | The first consumed signal stays the cause. A later signal does not replace it |
+| Ravel verifies and reaps the Lua worker before the managed launch | The configuration script remains trusted executable code. The worker starts no process. Its harness runs have the group limit above |
+| A signal that the Ravel CLI consumes before its final read wins over the deadline, a breached limit and a cleanup failure | Each latch keeps its own observation. The final decision compares sources in a fixed order, without timestamps. |
 | Ravel checks terminal recovery under the holder rules above | Failed-spawn and unknown-status handback require exclusive foreground authority and no unrelated group-ID reuse. Terminal tests cannot establish these conditions for a caller |
 | Ravel retains failure reports and attempts required cleanup | A failed operation or expired retry bound can leave cleanup unconfirmed and processes alive. Ravel reports failure and returns no result |
 | Cancellation observed by the final decision suppresses the result | A new signal can arrive after that decision. There is no atomic operation across signal delivery and the final output write |
@@ -1001,7 +1029,8 @@ every descendant or hostile same-user process is absent.
 
 Native-entry behaviour has measured support on aarch64 macOS and aarch64
 GNU/Linux. Each measurement covers its named kernel, libc and compiler,
-not every combination. The GNU/Linux measurement used Rust 1.85.0.
+not every combination. The recorded GNU/Linux measurement used Rust 1.85.0.
+It covers that build. It does not test the Lua worker in this release.
 Native x86-64 Linux remains unqualified: builds, lint checks and QEMU
 user-mode execution do not qualify an x86-64 kernel.
 

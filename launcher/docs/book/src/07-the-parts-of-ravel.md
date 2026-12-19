@@ -9,9 +9,11 @@ locations and explains how they work together.
 In [chapter 3](03-a-complete-session.md#run-the-first-session) you ran the
 first session in `~/ravel-first-session`. Its configuration script selected
 `fake-agent`, and the caller received `finished`. You saw the routing notice and the result.
-This chapter follows a Rhai script that still works in Ravel 2.x.
-Its example adds one harness run. Its fake programs then write down
-who started them and what they received.
+
+Now suppose that the script needs advice before it can choose the arguments.
+We will keep the Lua entry for `demo` and add a second fake program.
+One fake gives advice to the script. The other sends the result to the caller.
+Both record their parent and the path where they send a result.
 
 These are the words that this chapter uses. Each row gives the value that the
 word has in the example of this chapter.
@@ -21,9 +23,9 @@ word has in the example of this chapter.
 | Word | What it names | In the example |
 |---|---|---|
 | [Ravel CLI](02-actors-and-words.md#evaluation-and-supervision) | The `ravel` command-line program. It checks the request, runs the programs and decides the outcome. | The process `ravel start-session --kind demo …` |
-| [Configuration script](02-actors-and-words.md#caller-and-owner) | The owner's Rhai file that selects a program or refuses | `config.rhai` |
-| [Rhai worker](02-actors-and-words.md#evaluation-and-supervision) | A second copy of the `ravel` executable that evaluates the configuration script | It runs `select` in `config.rhai` |
-| [Host capability](02-actors-and-words.md#evaluation-and-supervision) | An operation that the script asks the Ravel CLI to do, because the worker cannot do it | `ravel::run_harness` |
+| [Configuration script](02-actors-and-words.md#caller-and-owner) | The owner's Lua file that selects a program or refuses | `config.lua` |
+| [Lua worker](02-actors-and-words.md#evaluation-and-supervision) | A second copy of the `ravel` executable that evaluates the configuration script | It calls `demo` in `config.lua` |
+| [Host capability](02-actors-and-words.md#evaluation-and-supervision) | An operation that the script asks the Ravel CLI to do, because the worker cannot do it | `ravel.run_harness` |
 | [Harness run](02-actors-and-words.md#evaluation-and-supervision) | One run of a program from the `harnesses` settings, during evaluation. Its output returns to the script. | `fake-advisor`, which prints `short` |
 | [Managed process](02-actors-and-words.md#the-managed-process-and-its-result) | The program that the script selects. It does the caller's work. | `fake-agent` |
 | [Result channel](02-actors-and-words.md#the-managed-process-and-its-result) | A private temporary directory with one path for a result file. The path goes to a program in `RAVEL_EXIT_FILE`. | One for `fake-advisor`, one for `fake-agent` |
@@ -40,7 +42,7 @@ When you finish the steps, the directory holds these paths:
 ```text
 ~/ravel-parts/
 ├── settings.json       you save it
-├── config.rhai         you save it
+├── config.lua         you save it
 ├── bin/                you make it
 │   ├── fake-advisor    you save it
 │   └── fake-agent      you save it
@@ -49,9 +51,13 @@ When you finish the steps, the directory holds these paths:
 └── …                   the fakes and the command write five files
 ```
 
+Use a directory with no `.ravel` in it or above it. Even with `--config`,
+Ravel checks each such directory against the private home's trusted roots.
+This example trusts none.
+
 The process view separates the harness run from the managed process. Each uses its own result channel.
 
-![The Ravel CLI starts and reaps the Rhai worker, supervises fake-advisor during selection, then launches fake-agent after worker cleanup. The harness run and managed process use separate result channels.](figures/session-authority.svg)
+![The Ravel CLI starts and reaps the Lua worker, supervises fake-advisor during selection, then launches fake-agent after worker cleanup. The harness run and managed process use separate result channels.](figures/session-authority.svg)
 
 [Open the process authority view at full size](figures/session-authority.svg).
 
@@ -59,8 +65,8 @@ Each path has one purpose:
 
 | Path | Who makes it | Purpose |
 |---|---|---|
-| `settings.json` | You | Names the harness entry `advisor`, permits one harness run and disables skill delivery. The first command copies it into the private home. |
-| `config.rhai` | You | Asks the harness run for advice. Then it selects `fake-agent` and gives it the advice as its argument. |
+| `settings.json` | You | Names the harness entry `advisor`, permits one harness run and excludes installed skill sources. The first command copies it into the private home. |
+| `config.lua` | You | Asks the harness run for advice. Then it selects `fake-agent` and passes the advice and the prompt as separate arguments. |
 | `bin/fake-advisor` | You | The fake harness. It writes `advisor.txt` and `advisor.path`, prints `short` and sends the result `advice`. |
 | `bin/fake-agent` | You | The fake agent. It writes `agent.txt` and `agent.path`, then sends the result `finished`. |
 | `home/` | The first command | An empty home directory. The first command puts the settings file at `home/.config/ravel/settings.json`. |
@@ -84,34 +90,41 @@ mkdir -p ~/ravel-parts/bin
 cd ~/ravel-parts
 ```
 
-Complete example: a configuration script asks a fake harness for advice, then
-selects a fake agent. Both fakes write down who started them.
+In `config.lua`, the function `demo` asks for advice. The call needs an
+empty argument list, so `ravel.array()` marks the value as an array.
+The function checks the exit status and the result before it uses
+the output. The marker `ravel.prompt` reserves the next argument for
+the prompt.
+
+Complete example. Ask a fake harness for advice, then select a fake agent.
+Both fakes record which process started them.
 
 **`settings.json`**
 
 ```json
-{"harnesses":{"advisor":{"program":"fake-advisor"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":1,"sources":[]}}
+{"harnesses":{"advisor":{"program":"fake-advisor"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":2,"defaults":false}}
 ```
 
-**`config.rhai`**
+**`config.lua`**
 
-```rhai
-export const SCHEMA_VERSION = 4;
-export const VERSION = "parts";
-
-fn select(request, context) {
-    let run = ravel::run_harness(#{ harness: "advisor", args: [] });
-    print(`The advisor run ended: ${run.status}, result ${run.result}.`);
-    #{
-        status: "selected",
-        program: "fake-agent",
-        args: [run.stdout],
-        provider: "local",
-        model: "fake",
-        effort: "none",
-        reason: "Show each part of Ravel.",
+```lua
+local function demo(request, context)
+    local run = ravel.run_harness { harness = "advisor", args = ravel.array() }
+    if run.status ~= "exited" or run.exitCode ~= 0 or run.result ~= "advice" then
+        return ravel.refuse {
+            code = "no_advice", message = "The advisor failed.",
+            remedy = "Check bin/fake-advisor.",
+        }
+    end
+    print("The advisor run ended: " .. run.status .. ", result " .. run.result .. ".")
+    return {
+        program = "fake-agent", args = { run.stdout, ravel.prompt },
+        provider = "local", model = "fake", effort = "none",
+        reason = "Show each part of Ravel.",
     }
-}
+end
+
+return { contract = 1, version = "parts", kinds = { demo = demo } }
 ```
 
 **`bin/fake-advisor`**
@@ -135,6 +148,7 @@ ravel end-session -- "advice"
   echo "agent: parent is $(ps -o args= -p "$PPID" | cut -d ' ' -f 1-2)"
   echo "agent: RAVEL_CONFIG_RUN is ${RAVEL_CONFIG_RUN-absent}"
   echo "agent: argument is $1"
+  echo "agent: prompt is $2"
 } > agent.txt
 printf '%s\n' "$RAVEL_EXIT_FILE" > agent.path
 ravel end-session -- "finished"
@@ -144,7 +158,7 @@ ravel end-session -- "finished"
 
 ```console
 $ mkdir -p home/.config/ravel tmp && chmod +x bin/* && cp settings.json home/.config/ravel/settings.json
-$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --kind demo --config config.rhai --prompt 'Show the parts of Ravel.' > result
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --kind demo --config config.lua --prompt 'Show the parts of Ravel.' > result
 ```
 
 **Standard output**
@@ -181,6 +195,7 @@ advisor: RAVEL_CONFIG_RUN is 1
 agent: parent is ravel start-session
 agent: RAVEL_CONFIG_RUN is absent
 agent: argument is short
+agent: prompt is Show the parts of Ravel.
 finished
 The two result paths differ.
 The directory tmp is empty again.
@@ -199,7 +214,7 @@ the other files. On macOS, standard error can also show `ravel: stop attempt`
 lines. [Chapter 3](03-a-complete-session.md#run-the-first-session) explains
 these operation reports.
 
-The second command block only reads what the session left. `ps -o args=`
+The second command block checks what the session left. `ps -o args=`
 prints the arguments of a process, and `$PPID` is the process ID of the fake's
 parent. `cut` keeps the first two words. `rmdir` removes a directory only when
 it is empty, so its success shows that Ravel removed both result channels.
@@ -208,26 +223,27 @@ Each line of the output comes from one part of Ravel:
 
 | Output | What it shows | Part of Ravel |
 |---|---|---|
-| `config stdout: The advisor run ended: exited, result advice.` | The script ran, called a host capability and received the run as data. Ravel shows the script's `print` output on its own standard error. | The Rhai worker and the host bridge |
+| `config stdout: The advisor run ended: exited, result advice.` | The script ran, called a host capability and received the run as data. Ravel shows the script's `print` output on its own standard error. | The Lua worker and the host bridge |
 | `advisor: parent is ravel start-session` | The Ravel CLI started the harness run. The worker asked for the run but did not start it. | The host bridge and the runner |
 | `advisor: RAVEL_CONFIG_RUN is 1` | A harness run receives a marker. A `start-session` inside the run would refuse. | The harness-run code of the Ravel CLI |
 | `ravel: starting provider local, …` | The Ravel CLI checked the selection and wrote the routing notice, after the worker ended | The Ravel CLI |
 | `agent: parent is ravel start-session` | The Ravel CLI launched the managed process too | The runner |
 | `agent: RAVEL_CONFIG_RUN is absent` | The managed process receives no marker, so it can start a nested session | The Ravel CLI |
 | `agent: argument is short` | The advice went from the harness run, through the script, into the arguments of the managed process | The host bridge and the Ravel CLI |
+| `agent: prompt is Show the parts of Ravel.` | The prompt reached the fake as one argument after `short`. | The Ravel CLI |
 | `finished` | The result of the managed process reached the caller after cleanup | The result channel |
 | `The two result paths differ.` | Each program received its own result channel | The result channel |
 | `The directory tmp is empty again.` | Ravel removed both result channels | The result channel and the Ravel CLI |
 
-Thus, the Ravel CLI starts every program in a session. The Rhai worker starts
-none. It computes, and it asks the Ravel CLI for anything else. The rest of
+The Ravel CLI started both fakes. The Lua worker started neither.
+It asked the Ravel CLI to run the advisor. The rest of
 this chapter explains each part and why it is separate.
 
 ## Find each part in the source
 
 The launcher lives in `launcher/`. Its Cargo workspace contains two Rust
 packages, `ravel` and `keyed-launch`. The runner is library code
-inside the Ravel CLI. The Rhai worker runs in a separate process even
+inside the Ravel CLI. The Lua worker runs in a separate process even
 though it belongs to the same package as the Ravel CLI.
 
 The table shows where each part runs. Paths in this chapter start in `launcher/`.
@@ -235,16 +251,19 @@ The table shows where each part runs. Paths in this chapter start in `launcher/`
 | Part | Source location | Where it runs | In the example |
 |---|---|---|---|
 | Ravel CLI | `crates/ravel/src/main.rs`, `run.rs`, `choice.rs` and the other modules of the executable | The `ravel start-session` process | Checks the request, writes the routing notice and returns `finished` |
-| Rhai worker | `crates/ravel/src/rhai_worker/`, mainly `role.rs`, `engine.rs` and `bridge.rs` | A second `ravel` process, during evaluation only | Runs `select` and calls `ravel::run_harness` |
+| Language registry | `crates/ravel/src/languages.rs` | In both copies of `ravel` | Pairs the Lua entry with its evaluator and worker role |
+| Lua worker | `crates/ravel/src/lua_worker/`, especially `role.rs`, `engine.rs`, `routes.rs` and `ravel.rs` | A second `ravel` process, during evaluation only | Calls `demo`, which requests the `advisor` run |
+| Rhai worker for the 2.x transition | `crates/ravel/src/rhai_worker/`, especially `choose.rs`, `role.rs`, `engine.rs` and `bridge.rs` | The alternative worker for a Rhai entry | No Rhai code evaluates this script |
 | Host bridge, CLI side | `crates/ravel/src/config_worker/front.rs`, `serve.rs`, `host.rs`, `reader.rs` and `harness.rs` | Inside the Ravel CLI, during evaluation only | Receives the request for the `advisor` run and starts it |
-| Skill preparation | `crates/ravel/src/skills/` | Inside the Ravel CLI, before the Rhai worker starts | The example's settings disable delivery and the default skill directory of a Homebrew installation. |
+| Skill selection and delivery | `crates/ravel/src/skills/catalog.rs`, `delivery.rs` and `native.rs` | In the Ravel CLI after Lua evaluation | No skill to deliver |
+| Command and harness arguments | `crates/ravel/src/selection.rs`, `adapters.rs` and `adapters/opencode.rs` | In the Ravel CLI | A command route places the prompt directly. It uses no harness adapter. |
 | Runner | `crates/keyed-launch/src/` | Inside the Ravel CLI | Runs `fake-advisor`, then `fake-agent` |
 | Result channel | `crates/ravel/src/completion.rs`, exported by `crates/ravel/src/lib.rs` | Inside the Ravel CLI and inside each `ravel end-session` process | Carries `advice` to the script and `finished` to the caller |
 
 The figure shows that the runner lives in the Ravel CLI, while the worker is a
 separate process. The dashed outline is the Ravel CLI process.
 
-![Source responsibilities: crates/ravel prepares skills and checks requests. Its reader thread and runtime control host calls and decide the final outcome. crates/keyed-launch supplies the runner inside that CLI process. A separate Rhai worker uses the same binary to evaluate the configuration script and request host capabilities. The runner supervises each evaluation harness run, whose data returns to the configuration script. Every host call and worker cleanup ends before the runner launches the final managed process.](figures/source-components.svg)
+![Source responsibilities: crates/ravel prepares skills and checks requests. Its reader thread and runtime serve host calls. The CLI decides the final outcome. crates/keyed-launch supplies the runner inside that CLI process. A separate Lua worker uses the same binary to evaluate the configuration script and request host capabilities. The runner supervises each evaluation harness run, whose data returns to the configuration script. Every host call and worker cleanup ends before the runner launches the final managed process.](figures/source-components.svg)
 
 [Open the source-responsibility view at full size](figures/source-components.svg).
 
@@ -275,19 +294,20 @@ reads the command line.
 | `skills resolve` | `skills::command::run` | Captures sources for Rhai directory delivery and prints the discovery instructions |
 | `skills hook` | `skills::hook::run` | Runs handlers for an event. The harness calls this command through the code that Ravel supplies for that harness. |
 
-The table follows `start-session` with the Rhai script in this example.
+Follow `start-session` with the Lua script in this example.
 
 | Step | What the Ravel CLI does | Where | In the example |
 |---|---|---|---|
-| 1 | Refuses when `RAVEL_CONFIG_RUN` is in its environment | `run::run` | The caller's environment has no marker |
-| 2 | Finds the configuration script and checks the settings and the caller inputs | `choice::prepare` | Finds `config.rhai` and reads `home/.config/ravel/settings.json` |
-| 3 | Resolves the skill sources and prepares the prompt | `skills::launch::prepare` | The example disables delivery, so the prompt stays unchanged |
-| 4 | Starts the Rhai worker, answers its host calls, checks its reply and reaps it. Then it finds the selected program on `PATH`. | `choice::choose_prepared` | Starts `fake-advisor` for the script, receives the selection of `fake-agent` and finds `bin/fake-agent` |
-| 5 | Makes the result channel, writes the routing notice and launches the managed process | `run::run` | Launches `fake-agent` with its own `RAVEL_EXIT_FILE` |
-| 6 | Reads the result after cleanup, decides the outcome and writes the result | `run::run` | Writes `finished` and exits with status 0 |
+| 1 | Refuses a new session inside a harness run | `run::reentry` | The caller has no `RAVEL_CONFIG_RUN` marker |
+| 2 | Finds the script and checks settings, project trust and caller inputs | `choice::prepare` | Finds `config.lua` and reads `home/.config/ravel/settings.json` |
+| 3 | Starts the Lua worker, answers its calls and checks the reply | `choice::evaluate_and_resolve_lua` and `config_worker/front.rs` | Runs `fake-advisor` and receives the choice of `fake-agent` |
+| 4 | Reaps the worker and removes its directory | `worker::supervise` | The script can no longer ask for a run |
+| 5 | Checks the skill selection, completes the arguments and finds the executable | `skills::delivery::deliver`, `selection::judge` and `program::resolve` | Finds `bin/fake-agent` with arguments `short` and the prompt |
+| 6 | Reserves standard output, makes the result channel, writes the routing notice and launches the job | `run::run` | Gives `fake-agent` a fresh `RAVEL_EXIT_FILE` |
+| 7 | Checks the result and cleanup, decides the outcome and writes the result | `run::run` | Writes `finished` and exits with status 0 |
 
-A failure stops the order at its step. For example, a skill refusal in step 3
-starts no worker and makes no result channel.
+If step 5 fails, the caller can still see `advisor.txt`. The earlier
+run already took place. The failure prevents the launch of `fake-agent`.
 
 The Ravel CLI also keeps the caller's environment, terminal and standard
 output while the worker runs. It reserves standard output for the result.
@@ -312,13 +332,13 @@ The table gives each decision one owner:
 
 | Decision | Owner | What crosses the boundary | In the example |
 |---|---|---|---|
-| Which program to select | Configuration script | A command or a [refusal](02-actors-and-words.md#evaluation-and-supervision) | `fake-agent` with the argument `short` |
+| Which program to select | Configuration script | A command or a [refusal](02-actors-and-words.md#evaluation-and-supervision) | `fake-agent` with `short` and the prompt |
 | Whether the script's reply is valid | Ravel CLI | A checked command, or no launch | The reply has every required field |
 | How to launch and stop a job | Runner | Launch options from the Ravel CLI | Two jobs, each with its own channel |
 | Whether to return the result | Ravel CLI | Job observations and cleanup reports | Both jobs ended, and cleanup succeeded |
 | What the result means | Caller | The result, unchanged | `finished` |
 
-## The Rhai worker evaluates the script in its own process
+## The Lua worker evaluates the script in its own process
 
 Why does Ravel run the configuration script in a separate process? Because the
 Ravel CLI must stay in control while the script runs, whatever the script
@@ -329,24 +349,20 @@ the reasons in your terms:
 
 | Problem that a thread inside the Ravel CLI would have | What the separate process gives |
 |---|---|
-| A thread cannot stop a Rhai function that does not yield. Rhai 1.27.0 has two: `sleep`, and `pad` when its fill string is empty. | At the deadline, the Ravel CLI attempts worker teardown through signals. A kernel stall can delay exit. |
-| Rhai limits the size of each value, but not the heap. A memory exhaustion or a stack overflow on a thread stops the whole Ravel CLI without cleanup. | Such a failure stops only the worker. The Ravel CLI reports it and launches nothing. |
-| Host capabilities inside the worker would make the worker the parent of each harness run | The Ravel CLI does each host capability, so a kill of the worker leaves no harness run without a parent |
+| A Lua instruction check cannot interrupt a long native call, such as a pattern search in `string.find`. | The Ravel CLI can signal the worker at the deadline. A kernel stall can still delay exit. |
+| A stack overflow in the script could stop the supervisor itself. | The failure stays in the worker. The Ravel CLI can report the failure and prevent a launch. |
+| A script that starts a harness itself could leave it alive after the script fails. | The Ravel CLI owns the harness run. It can stop that job even if the worker dies. |
 
-The price is a request and reply protocol for every host call, and the code
-that starts, watches and reaps the worker. The record says when to reopen the
-decision: when Rhai can interrupt every native function and Ravel can limit the
-heap of one thread.
+The price is a private socket and a request and reply for each operation.
+The Ravel CLI also has to start, monitor and reap the worker.
 
-How does the Ravel CLI start the worker? It starts its own executable again,
-with `argv[0]` set to `ravel-rhai-config-worker`. On Linux it executes
-`/proc/self/exe`, which names the image that runs now. On macOS it executes the
-canonical path of its own executable.
+The Ravel CLI starts its own executable with `argv[0]` set to
+`ravel-lua-config-worker`. On Linux it executes `/proc/self/exe`, the
+image that runs now. On macOS it uses the canonical executable path.
 
-The name `ravel-rhai-config-worker` is
-an internal process identity. It is not an installed file or a command for you
-to run. `crates/ravel/src/rhai_worker/front.rs` supplies the Rhai details to
-`config_worker/front.rs`, which prepares the launch. Then
+That name selects an internal role. You install no file of that name.
+`crates/ravel/src/lua_worker/front.rs` supplies the Lua details to
+`config_worker/front.rs`, which prepares the launch.
 `crates/ravel/src/worker.rs` supervises the process.
 
 The worker receives very little from the Ravel CLI:
@@ -355,11 +371,12 @@ The worker receives very little from the Ravel CLI:
 |---|---|
 | A private empty directory with mode 0700, as its working directory | The caller's environment. Its environment is empty. |
 | Standard input from `/dev/null` | `RAVEL_EXIT_FILE`, so it cannot end a session |
-| A private socket at file descriptor 3 | `RAVEL_SKILL_DIRECTORIES` in its environment, or other inherited file descriptors |
-| Standard output and standard error, which the Ravel CLI reads with a size limit | Access to files, processes or the network. The Rhai engine has no such functions. |
+| A private socket at file descriptor 3 | A skill record or descriptors above 3 after exec |
+| Standard output and standard error, which the Ravel CLI reads with a size limit | Lua functions for direct access to files, processes or the network |
 
 The first message on the socket is the worker's `hello`. It holds the protocol
-number 1, the package version, the build identity and the Rhai version. The
+number 1, package version, build identity, language and versions of Lua and `mlua`.
+The Rust library `mlua` connects Ravel to its embedded Lua engine. The
 Ravel CLI compares these values with its own before it sends the request.
 
 A different build identity refuses as `worker_identity_mismatch`. A worker that
@@ -379,16 +396,10 @@ its private directory. Only then can the managed process launch. If the reap
 or the removal fails, nothing launches. Thus, no code of the configuration
 script runs while the managed process runs.
 
-Ravel 1.x ran TypeScript configuration scripts in a Bun worker. Ravel 2.0.0
-removed that worker. Thus, the installation has no JavaScript runtime, no SDK
-and no declaration file. It has no separate worker executable under `libexec`
-either.
-
-The Lua worker uses the same process boundary. The Lua engine can check
-a limit between Lua instructions. A single call to a native function can
-take longer than the time left. The Ravel CLI can still stop the worker.
-The Lua worker reports its language, the Lua version and the version of
-the Rust library `mlua` in `hello`.
+In `lua_worker/role.rs`, one thread runs Lua. Another watches the socket.
+When the socket closes, the second thread sets a stop flag.
+Lua checks the flag between groups of instructions. The Ravel CLI
+can still stop a worker that does not reach the next check.
 
 ## The host bridge carries each request to the Ravel CLI
 
@@ -399,13 +410,13 @@ replies. Follow the `advisor` call:
 
 | Order | Who acts | Where | What happens in the example |
 |---|---|---|---|
-| 1 | The configuration script | `config.rhai` | Calls `ravel::run_harness(#{ harness: "advisor", args: [] })` |
-| 2 | The Rhai worker | `rhai_worker/bridge.rs` | Sends a `host` frame with the call `run_harness`, then waits. The script sees an ordinary call that returns a value. |
+| 1 | The configuration script | `config.lua` | Calls `ravel.run_harness { harness = "advisor", args = ravel.array() }` |
+| 2 | The Lua worker | `lua_worker/ravel.rs` and `link.rs` | Sends a `host` frame with the call `run_harness`, then waits. The script sees an ordinary call that returns a value. |
 | 3 | The Ravel CLI, runtime thread | `config_worker/serve.rs` | Receives the frame and gives the call to the reader thread. It continues to watch the deadline, cancellation, the output limit and the worker. |
 | 4 | The Ravel CLI, reader thread | `config_worker/reader.rs`, `harness.rs` | Finds the program `fake-advisor` for the entry `advisor`, makes a result channel and runs the program through the runner |
 | 5 | The runner | `crates/keyed-launch/src/run.rs`, `run_captured` | Supervises `fake-advisor` in a new POSIX session, captures its output and stops its process group after it exits |
 | 6 | The Ravel CLI | `config_worker/harness.rs`, `host.rs` | Removes the run's result channel and sends a `reply` frame with the run's map |
-| 7 | The Rhai worker | `rhai_worker/bridge.rs` | Gives the map to the script. `run.stdout` is `short`, and `run.result` is `advice`. |
+| 7 | The Lua worker | `lua_worker/ravel.rs` | Gives the map to the script. `run.stdout` is `short`, and `run.result` is `advice`. |
 
 The sequence separates the two CLI threads. The runtime can watch the worker while the reader waits for the harness run.
 
@@ -413,7 +424,7 @@ The sequence separates the two CLI threads. The runtime can watch the worker whi
 
 [Open the host bridge sequence at full size](figures/host-bridge.svg).
 
-Why are there two threads in the Ravel CLI during evaluation? The Ravel CLI
+Why separate these two threads? The Ravel CLI
 serves the socket from a Tokio runtime on one thread. Tokio is the Rust library
 for asynchronous input and output. That runtime thread never waits for a file
 or a program. A separate **reader thread** does all the file work and every
@@ -431,121 +442,120 @@ its fields:
 | Frame | From | What it carries | In the example |
 |---|---|---|---|
 | `hello` | Worker | Its identity | Sent first |
-| `evaluate` | Ravel CLI | The entry's source, the request and the limits | The source of `config.rhai` |
+| `evaluate` | Ravel CLI | The entry's source, the request and the limits | The source of `config.lua` |
 | `host` | Worker | One host call and where the script made it | The `advisor` run |
 | `reply` | Ravel CLI | The value of that call, or an error that the script can catch | The run's map |
 | `context` | Worker | What `load_context` returned | Not sent: the script has no `load_context` |
-| `delivered` | Ravel CLI | The selection context that `select` receives | Not sent |
-| `selection` | Worker | The script's `VERSION` and what `select` returned | `parts` and the selection of `fake-agent` |
+| `delivered` | Ravel CLI | The selection context for a route function | Not sent |
+| `selection` | Worker | The script's `version` and the route or refusal | `parts` and the selection of `fake-agent` |
 | `failure` | Worker | A failure of the script, with its location | Not sent |
 
 The Ravel CLI reads the entry file itself and sends its source in the
-`evaluate` frame. The worker reads no file, also for its own script. An
-`import` in the script is a host call too. The Ravel CLI reads the module and
-sends its source back.
+`evaluate` frame. When Lua needs another module,
+`require` also asks the Ravel CLI for the source.
 
-The worker uses seven host calls. Other `ravel::` functions are data helpers,
-which run inside the worker and send no frame:
-
-| Host call | Rhai function | What the Ravel CLI does |
+| Host call | Lua interface | What the Ravel CLI does |
 |---|---|---|
-| `read_text`, `read_json` | `ravel::read_text`, `ravel::read_json` | Reads and measures a file, within the limits of the settings |
-| `import` | An `import` statement | Resolves and reads a module |
-| `env` | `ravel::env` | Reads a variable of the caller's environment that the settings grant |
-| `harnesses` | `ravel::harnesses` | Reports the harness entries of the settings and whether each program is available |
-| `remaining` | `ravel::remaining` | Reports what the evaluation still has of its budgets and deadline |
-| `run_harness` | `ravel::run_harness` | Runs a harness entry through the runner and returns the outcome as a map |
+| `read_text`, `read_json` | `ravel.read_text`, `ravel.read_json` | Reads and measures a file within the limits of the settings |
+| `import` | `require` | Resolves and reads a module |
+| `env` | `ravel.env` | Reads a variable that the settings grant |
+| `harnesses` | `ravel.harnesses` | Reports the harness entries and whether each program is available |
+| `remaining` | `ravel.remaining` | Reports the time and budgets left |
+| `run_harness` | `ravel.run_harness` | Runs a harness and returns its data |
 
-An LLM call is a harness run. The script runs Claude Code or Codex
-noninteractively and reads the answer from the run's output. Ravel has no model
-adapter, holds no model credential and opens no network connection.
-
-The script is synchronous, so only one host call runs at a time. The worker
-sends its reply only after the reply to its last host call. Thus, no host call
-is in progress when evaluation ends. The Ravel CLI then shuts down the runtime,
-and no task of it remains when the managed process launches.
+The script waits for each reply. On the successful path the worker
+sends its selection only after the last host call ends. If the script
+asks a model for advice, the harness uses its own service connection.
+Ravel needs no model credential.
 
 ## The configuration module defines the interface
 
-The script in this example is a Rhai module. Its interface to Ravel is four
-exports and the `ravel` namespace:
+The Lua file returns a table. In chapter 3, the value of `kinds.demo`
+was the command itself. Here it is a function. Both paths give Ravel
+a program and a list of arguments.
 
-| Export or function | Purpose | Limit |
+| Part of `config.lua` | Who uses it | Effect in this example |
 |---|---|---|
-| `SCHEMA_VERSION` | Names the request and selection shape. Ravel 2.0.0 accepts only 4. | Another value refuses |
-| `VERSION` | Names the script's own version in diagnostics | A string that is not empty |
-| `select(request, context)` | Selects a command or refuses | `rhai_worker::judge::judge_result` checks the returned map before any launch |
-| `load_context(request)` | Optional. Assembles selection context | Selection context gives no result authority |
-| `ravel::` host calls | Ask the Ravel CLI for an effect | The settings limit each one |
-| `ravel::` data helpers, such as `ravel::json_check` | Compute in the worker | They give no access to files, processes or the network |
+| `contract = 1` | `lua_worker/routes.rs` | Checks which table shape the script uses |
+| `version = "parts"` | The worker and the Ravel CLI | Identifies this script in the JSON routing notice |
+| `kinds = { demo = demo }` | `lua_worker/engine.rs` | Calls the function on the right for the kind on the left |
+| `run.stdout` | The function `demo` | Gives the first argument its value, `short` |
+| `ravel.prompt` | `selection.rs` | Puts the prepared prompt in the second argument |
 
-The personal Rhai entry is `$HOME/.config/ravel/config.rhai`.
-The Lua entry is `$HOME/.config/ravel/config.lua`. If both exist,
-a request without `--config` fails with `config_conflict`. The example
-chooses its own file with `--config`. The settings path stays the same.
+For a different choice of program, edit `config.lua`. For a change to
+the host call itself, follow `run_harness` from `lua_worker/ravel.rs`
+to `config_worker/host.rs`. The Rhai bridge in `rhai_worker/bridge.rs`
+also uses that code.
 
-Where does a change belong? You can add a route in the script alone.
-For a change to `ravel::run_harness`, follow the request from
-`rhai_worker/bridge.rs` to `config_worker/host.rs`. The shared code
-also serves Lua. Check the Lua call in `lua_worker/ravel.rs` before you
-change the shared reply. Rhai keeps its 2.0 behaviour until a later major
-release removes it.
+## How the Ravel CLI delivers skills
 
-## The Ravel CLI prepares skill directories before the Rhai worker starts
+The advisor gets no skills. Can the final agent receive instructions
+that the advisor never saw? Yes. The script can use the answer to choose
+which instructions to give that agent.
 
-In this Rhai example the owner can give every agent the same directories.
-A **skill** gives an agent instructions for a task. A directory can hold
-`SKILL.md` and the files it names. The owner names skill sources in the
-`skills` settings. Ravel copies
-them, tells the agent where they are and leaves the choice of skills to the
-agent.
+In [the review example in chapter 4](04-write-a-configuration-script.md#test-the-decision-and-the-review),
+the same fake OpenCode program runs twice. The first run gets a question.
+Its answer selects `data`, a review of changes to database rows.
+The second run gets a rule for recovery and access to a database guide.
 
-When you enable Rhai directory delivery, the Ravel CLI does this work in step 3.
+A **skill** gives an agent instructions for a task. A **hook** asks the
+harness to act at a specific event, such as a new prompt.
 
-1. It finds the source set. Without `skills.sources`, it reads the default
-   skill directory that the record of its installation names.
-2. It copies each source into its cache, `$HOME/.cache/ravel/skills/v1`, and
-   checks the copy.
-3. It writes one descriptor, `directories.json`, with the directories and the
-   mandatory files.
-4. It prepares the prompt: a preamble with the directories, the mandatory files
-   and the descriptor path, then the caller's prompt.
+The script **applies** the recovery skill. Ravel supplies its instructions
+and sets up its prompt hook for the second run. The database guide is
+**available** for the agent to consult. Its hooks stay inactive.
 
-The prepared prompt and the descriptor path then reach each part in a
-different way:
-
-| Who | The prepared prompt | `RAVEL_SKILL_DIRECTORIES`, the descriptor path |
+| Step after Lua worker cleanup | Source under `crates/ravel/src/` | Effect for `data` |
 |---|---|---|
-| The configuration script, in the worker | In `request.prompt`. The caller's prompt stays in `request.originalPrompt`. | Not in its environment. The script reads `request.skills`. |
-| Each harness run | Only when the script passes it | In its environment |
-| The managed process | When the script passes it, as before, usually in an argument | In its environment |
+| List the skills by namespace | `skills/catalog.rs` | Finds `recovery` and `database` in the owner's `team` directory |
+| Check the choice | `skills/delivery.rs`, `inherit` and `check` | Resolves `team:recovery` and `team:database`. Checks whether the route can carry the applied hook. |
+| Copy and check the source | `skills/delivery.rs`, `watched` | Captures `team` once. Reads both skills again from that copy. |
+| Prepare delivery | `skills/delivery.rs` and `skills/native.rs` | Saves a record with the rule, guide location and hook information |
+| Build the command and set up the job | `selection.rs`, `adapters.rs`, `adapters/opencode.rs` and `run.rs` | Gives OpenCode Mini a session agent and a private plugin. `RAVEL_SKILL_DELIVERY` names the record. |
 
-In the example, the settings name an empty skill-source array. Thus,
-delivery is off in both the checkout build and a Homebrew installation.
-Without that explicit array, a Homebrew installation reads its default
-skill directory and can add a preamble to the prompt.
+A **harness adapter** builds the arguments and uses the facilities of
+one harness. OpenCode uses a plugin. Claude Code can receive a system
+file and a plugin for available skills. Codex receives a developer
+message.
 
-Why does the Ravel CLI prepare skills, and not the script? The decision record
-“The configuration script selects skills”, in
-`docs/adr/the-configuration-script-selects-skills.md`, gives the reason for a
-Rhai script. One owner gives the same behaviour to every script, and the
-script still builds its own command. A helper that each script calls would
-make delivery depend on each script. The source of this step is in
-`crates/ravel/src/skills/`. `launch.rs` holds the step, and the other modules
-copy, check, cache and list the sources.
+The fake verifies launch data. Only a test inside the harness
+can show whether a hook runs and changes the outcome.
+[Chapter 4](04-write-a-configuration-script.md#check-what-each-harness-can-do)
+gives the limits of those tests.
 
-A Lua script can choose different skills for each kind.
-The worker receives the original prompt. After the worker exits,
-`choice::evaluate_and_resolve_lua` gives the choice to `delivery::deliver`
-in `skills/delivery.rs`. The Ravel CLI adds the project skills and checks
-the choice.
+A command route such as `demo` has no adapter. It can carry skill
+instructions in the prepared prompt. An applied hook on this route
+stops the launch because there is no way to deliver the event.
+Here the script selects no skills and there are no project skills.
+Ravel leaves the prompt unchanged.
 
-For a nonempty selection, it saves a record of the instructions
-and the skills that the agent can consult. The managed process receives
-the record path in `RAVEL_SKILL_DELIVERY`. A harness run during evaluation
-cannot use this record because the choice still depends on the run.
+### Where the two languages differ
+
+For the 2.x transition, `languages.rs` still recognises `config.rhai`.
+Rhai keeps the behaviour of Ravel 2.0 until a later major release
+removes it. The point at which the script gets the prompt matters when
+you move a route to Lua.
+
+| Question | Lua | Rhai |
+|---|---|---|
+| When does the Ravel CLI prepare skills? | After the worker exits, from its choice and the inherited project skills | Before the worker starts, in `skills/launch.rs` |
+| What does the script see? | `request.originalPrompt`. The script chooses skills by name. | `request.originalPrompt`, the prepared `request.prompt` and `request.skills` |
+| How does a program find the files? | The final job can get a delivery record in `RAVEL_SKILL_DELIVERY`. | A harness run and the final job can get the directory descriptor in `RAVEL_SKILL_DIRECTORIES`. |
+| Where can a skill failure stop the session? | After an advisor run but before the final job | Before the worker or any advisor run |
+
+### Which settings apply
+
+Lua uses version 2 of the `skills` settings. Here `defaults` excludes
+installed sources. The private home also has no owner skills.
+
+Rhai uses version 1. An explicit empty `sources` list disables its
+directory delivery. When both personal entries exist, Ravel refuses
+automatic selection with `config_conflict`. An explicit `--config`
+chooses one file. It leaves the settings path unchanged.
 
 ## The runner owns the local job mechanics
+
+This chapter writes TERM and KILL without the SIG prefix.
 
 `keyed-launch` holds the code that launches and supervises a job: the process
 group, the escalation from TERM to KILL, the reap and the terminal recovery.
@@ -578,7 +588,7 @@ production code of Ravel does not call them. A test of
 `crates/ravel/src/cancellation.rs` calls `run_noninteractive`.
 
 Why is the runner a separate package? You can test its job mechanics without
-the Rhai worker or a configuration script. Its only production dependency is
+the Lua worker or a configuration script. Its only production dependency is
 `libc`, which supplies the operating-system calls. A correction to terminal
 recovery can stay inside the runner while the configuration interface stays
 the same. [Chapter 9](09-jobs-signals-and-the-terminal.md) explains the
@@ -645,12 +655,12 @@ session sends one value with `end-session`. Ravel expects a
 use. But it needs no model-provider interface from the selected program. The
 script decides whether the program receives the prompt.
 
-The code shows this separation. `rhai_worker::judge::judge_result` in
-`crates/ravel/src/rhai_worker/judge.rs` checks the shape of the selection. Then `run.rs`
-makes an `Argv` from the selected program and argument words. Ravel adds no
-prompt argument.
+For a Lua command route, `selection::judge` in
+`crates/ravel/src/selection.rs` replaces each prompt marker in `args`.
+`run.rs` passes those arguments to the runner. It adds no extra prompt.
 
-In the example, `fake-agent` received `short` and no prompt.
+In this example `fake-agent` receives `short` and the prompt.
+If you remove the marker, only `short` reaches the fake.
 `end_session` accepts text and uses the path that it inherited. The final write
 returns that text unchanged after successful cleanup.
 
@@ -660,7 +670,7 @@ parts stay the same:
 | Change | Part that owns the decision | Boundary that stays the same |
 |---|---|---|
 | Select a different harness or an ordinary program | Configuration script | The runner still receives a program and argument words |
-| Pass the prompt in a different way | Configuration script | Ravel still gives the prompt to the script in `request.prompt` |
+| Pass the prompt in a different way | Configuration script | The Lua function can still read `request.originalPrompt` |
 | Give a result a new meaning | Caller | Ravel still carries one opaque value |
 
 The program still needs to be executable. A successful session still needs a
@@ -671,13 +681,13 @@ result does not complete that contract.
 
 The package supplies `bin/ravel`, `bin/grove` and `bin/grove-llm`.
 Only `bin/ravel` serves as the configuration worker. The Ravel CLI finds its own
-executable to start the Rhai worker. Thus, a symlink to `bin/ravel` uses the
+executable to start the Lua worker. Thus, a symlink to `bin/ravel` uses the
 same binary for both roles. Ravel does not look for the worker on `PATH`.
 
 The `hello` of the worker holds its build identity. The Ravel CLI compares it
 with its own before it sends the request. Thus, a worker of another build
 refuses. The check finds a mismatch. It does not authenticate the installation
-against its owner. A change to the Rhai worker needs one new build of
+against its owner. A change to the Lua worker needs one new build of
 `bin/ravel`.
 
 The installation also has `share/ravel/examples/`, with Lua and Rhai scripts,
@@ -688,7 +698,7 @@ The [installed layout in chapter 6](06-reference.md#installed-layout) lists
 each file, and [chapter 11](11-deliver-ravel.md) explains delivery.
 
 To summarise the chapter: the Ravel CLI starts every program, decides every
-outcome and writes the only result. The Rhai worker only computes, and it asks
+outcome and writes the only result. The Lua worker only computes, and it asks
 the Ravel CLI for each effect through the host bridge. The runner supervises
 each job inside the Ravel CLI. Each job receives its own result channel.
 
