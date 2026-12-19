@@ -64,7 +64,8 @@ copy-edit. Each later stage reads the entire book.
   The owner approved the 2.1 revision with “I agree”. Keep all eleven
   chapters in order. Obtain agreement before any further structure change.
 - [Upgrade and recovery rehearsal](../../launcher/docs/package-upgrade.md).
-  The release task repeats it on the final artifacts.
+  The release owner repeats it on the final artifacts. The automatic
+  cut does not pause for this separate check before the push.
 - Use the specifications for [Lua](../../launcher/docs/specs/lua-configuration.md)
   and [Rhai](../../launcher/docs/specs/rhai-configuration.md) alongside
   the two shared specifications above. The Rhai examples in chapters 7–8
@@ -112,7 +113,20 @@ copy-edit. Each later stage reads the entire book.
   `outcome-precedence.typ`, place job directory cleanup after the signal
   check. Show the separate report of an original failure only when
   cancellation overrides it. Skill cancellation keeps its own refusal.
-- Final draft — Check the chapter 4 `counter` fragment against the
-  chapter 7 host call. The empty argument list needs `ravel.array()`.
-  The plain `{}` gave `host_request_invalid` in the chapter 5 trial.
-  The complete-example check skips this fragment.
+- Art — In `settled-exit-status.typ`, add the skill refusal and the
+  separate skill deadline to 3 and 124. Keep cancellation and operational
+  failure distinct. In `release-delivery.typ`, show the combined archives,
+  the separate manual upgrade check after smoke and before push for
+  2.1.0, and one tap commit for both `ravel.rb` and the disabled
+  `grove.rb`. Keep the three assets, tag, Pages checks and recovery
+  order in chapter 11. The 2.0.0 promotion is already complete.
+- Proof — Derive the five inventories again and check direct entries,
+  links and figure explanations after art. Use the chapter 3 version
+  check. Distinguish the private package from the release. Check the
+  rendered book in each available environment. Retain the two owner
+  checkpoints under part 4 of the contract outside the editorial chain.
+  Record what the stand-in reader actually did separately from tests
+  and earlier reads. A local build cannot verify a future Pages release.
+  Chapter 11 names the local rehearsal record, `launcher/docs/package-upgrade.md`.
+  Its GitHub main URL returned 404 during draft. Check the remote path
+  after publication before you rely on it.

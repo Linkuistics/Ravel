@@ -35,7 +35,7 @@ If you read a checkout before release, check that Homebrew offers
 that version before you change any links.
 
 Ravel 2.1 supplies three commands. Use `ravel` to run a session.
-Grove is a caller that manages a tree of tasks. Its driver, `grove`,
+[Grove](https://github.com/Linkuistics/grove) is a caller that manages a tree of tasks. Its driver, `grove`,
 and its task tool, `grove-llm`, come with Ravel.
 
 Keep your `.grove/` task directory. The disabled Homebrew entry for `grove` directs you
@@ -548,8 +548,10 @@ The worker and the managed process have different roles in this example:
 | Response to Ravel | Selection or refusal through a private socket | Opaque result through the [result channel](02-actors-and-words.md#the-managed-process-and-its-result) |
 
 After the response, the Ravel CLI confirms that the worker ended and that the
-Ravel CLI reaped it. It also removes the private directory of the worker. Only
-then does it resolve the selected executable and allow the managed launch.
+Ravel CLI reaped it. It also removes the private directory of the worker.
+
+Next it checks the Lua skill selection. This example needs no skills.
+Then it finds the selected executable and can launch it.
 Any host call also ends before that launch. If
 the worker cleanup fails, Ravel does not launch, even after a valid response.
 

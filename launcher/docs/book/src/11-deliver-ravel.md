@@ -1,69 +1,61 @@
 # Deliver Ravel
 
-Ravel 2.0.0 had a delivery problem that a version number alone could not
-solve. Grove, the task-tree driver and Ravel's first caller, had a released
-version that accepted only Ravel 1.x. Grove's formula depends on the
-unversioned Homebrew formula `ravel`. If `ravel` moved to 2.0.0 at once, every
-new installation and every upgrade of Grove would install a Ravel that this
-Grove refused. [Grove](https://github.com/Linkuistics/grove) is only an
-illustrative caller here. Any released caller that refuses a new major has the
-same problem.
+Suppose that you have Ravel and [Grove](https://github.com/Linkuistics/grove)
+on your Mac. You upgrade Ravel and Homebrew stops at `bin/grove`.
+Your shell can no longer find `ravel`. Did the new version install?
 
-Thus, the 2.0.0 delivery had two steps. First, one version cut made one tag,
-one book and three archives. It delivered them through the keg-only formula
-`ravel@2`, and unversioned `ravel` stayed at 1.1.0. Later, Grove 22.9.0
-accepted Ravel 2.0.0. Then `task release:promote` delivered the same archives
-as unversioned `ravel`. Promotion cuts no version and builds nothing.
+In a private test, it did. The separate Grove installation still owned
+that link. Homebrew installed the new files but could not connect them
+to the shared commands. For that case, follow
+[Recover the links](03-a-complete-session.md#recover-the-links).
+Do not overwrite the other program's links.
 
-| Step | Task | What changed in the tap | Unversioned `ravel` afterwards |
-|---|---|---|---|
-| The cut of 2.0.0 | `task release:major CHANNEL=versioned-2` | `Formula/ravel@2.rb` held 2.0.0 | 1.1.0 |
-| The promotion, after the caller's compatible release | `task release:promote VERSION=2.0.0` | `Formula/ravel.rb` held 2.0.0, and `ravel@2.rb` received a deprecation | 2.0.0 |
+Why does a Ravel upgrade need that name? From Ravel 2.1, one release
+supplies all three commands, the configuration examples and the skills.
+Grove drives a tree of tasks in `.grove/`. It calls the launcher,
+`ravel`, to run one session at a time. Its helper, `grove-llm`,
+works with that tree. The commands and the task directory keep their names.
 
-Both steps are complete for 2.0.0. Thus, each later version cut selects
-`CHANNEL=unversioned`, and `CHANNEL=versioned-2` refuses it. The chapter
-teaches both steps, because a later major that a released caller refuses can
-need the same two steps.
+| What you want to check | Where to start |
+|---|---|
+| The launcher alone, on your host | [Install a local build](10-develop-ravel.md#install-and-test-the-installed-files) |
+| The three programs and the files they share, on each target | [Build archives](#build-archives-before-a-release) |
+| A new installation, a link conflict or a return to the old version | [Rehearse the upgrade](#rehearse-the-upgrade) |
+| A release for users | [Prepare a version cut](#prepare-a-version-cut) |
+| An interrupted release | [Find the first incomplete step](#recover-a-partial-release-without-another-bump) |
 
-This chapter follows that delivery. It starts with what a release holds and
-how the checks show that each archive works. Then it explains the two formula
-channels, the version cut, the promotion and the recovery of a release that
-stopped part of the way.
+A change to one skill can require a new launcher feature or a skill
+from another source. A single release lets you test that combination.
+Even a change to one skill now needs a Ravel release to reach users.
+There is no separate Grove or skill release.
 
-A release carries one executable, `bin/ravel`, which supplies the
-[Ravel CLI](02-actors-and-words.md#evaluation-and-supervision), the command-line
-program, and its [Rhai worker](02-actors-and-words.md#evaluation-and-supervision).
-The worker is a second process of that executable that evaluates the Rhai
-configuration script, the owner's file that selects a program.
-[Chapter 7](07-the-parts-of-ravel.md#the-installed-executable-supplies-both-roles)
-explains the shared executable. Ravel 1.x also installed a TypeScript worker,
-its SDK and its runtime under `libexec/ravel`. Ravel 2.0.0 removed them, with
-their probe workers and their checks. No archive, formula or installation of
-2.0.0 holds them.
-
-The private runner serves the Ravel CLI, which supervises one session and
-exits. Ravel supports no separately installed worker or library. Another
-program invokes the Ravel CLI as a child process.
-
-Start with [chapter 10's install and smoke tasks](10-develop-ravel.md#install-and-test-the-installed-files).
-Those tasks test a local installation. This chapter extends that check to
-archives, to the environments where their programs run and to Homebrew.
+Run the tasks below in `launcher/` with the
+[checkout tools](10-develop-ravel.md#prepare-a-checkout) active.
+Paths start there unless the text names another directory.
 
 ## Keep the version and executable together
 
-The workspace has one Ravel version, independent of any caller. `Cargo.toml`
-supplies it to both Rust packages. Between two cuts, the checkout's version
-is the version of the last release. An unreleased archive uses the checkout's
-version even when its source differs from that version's release tag. Thus,
-the archive name alone does not make it a released artifact.
+For the combined package, `ravel --version` identifies the product
+version. Both `grove --version` and `grove-llm --version` report the
+Looper build. For the first combined release both say `22.15.0`,
+just as the last separate Grove commands do. A version check alone
+cannot tell you which package owns the command.
 
-The executable holds a source identity, which its build script computes from
-the Rust sources, the manifest and `Cargo.lock`. The Rhai worker is a second
-invocation of the same executable. Its `hello` carries the identity, and the
-Ravel CLI compares it with its own before it sends the request. A mismatch
-causes `worker_identity_mismatch`, exit 5, before evaluation. A symlink to the
-CLI still uses the same resolved executable for the worker. Installed
-execution needs no Bun or Node runtime.
+| Identity | How to check it | What it tells you |
+|---|---|---|
+| Product version | Compare `launcher/Cargo.toml` at the repository root, the tag and [chapter 3](#keep-the-book-with-its-release). | Both launcher packages take the workspace version. A checkout between cuts still reports the previous version. |
+| Source revision | Compare `share/ravel/notices/REVISION` with the commit of the tag. | The two workspaces, policy examples and skill sources come from that revision. |
+| Archive bytes | Compare the SHA-256 digest of each target file with `archive-checksums`. | A different build with the same version can have different bytes. |
+
+The [configuration worker](07-the-parts-of-ravel.md#the-installed-executable-supplies-both-roles)
+is a second copy of `bin/ravel`. It evaluates the owner's Lua or Rhai
+script in a separate process so the launcher can enforce a deadline.
+The worker gives the launcher a build identity in its first message.
+A mismatch gives `worker_identity_mismatch` and status 5 before evaluation.
+
+That check concerns the launcher alone. It cannot verify the other programs
+or the skills. The runner remains private to the launcher. Other programs
+invoke `ravel` as a child process.
 
 ## Build archives before a release
 
@@ -80,7 +72,7 @@ The target names spell arm64 as `aarch64` and x86-64 as `x86_64`. This
 chapter uses the target spelling only in target names and in the support
 statement.
 
-Run the release tasks from the checkout. The full workflow needs an Apple
+Install the tools of `looper/` through mise as well as those of `launcher/`. The full workflow needs an Apple
 silicon Mac, Bash 4 or later, Task, rustup, curl, tar with xz and ShellCheck.
 The Linux builds also need Zig, cargo-zigbuild 0.23.3 or later and both Linux
 Rust target libraries. The Linux smoke tests need an available `linux/arm64`
@@ -92,9 +84,10 @@ namespace. Thus, the registration does not change the Docker host's own. The
 requirement applies to the test environment. It is not Ravel's minimum
 kernel.
 
-`task setup` supplies the book tools of the checkout. The Rust build uses the
-pinned Rhai dependency in `crates/ravel/Cargo.toml` and `Cargo.lock`. Bun is a
-book tool only. It is not part of an installed Ravel.
+`task setup` supplies the book tools of the checkout. Each workspace has its own
+Rust dependencies and tools. The launcher embeds Lua and keeps Rhai
+for the 2.x transition. No separate language installation supplies either
+engine.
 
 The release build puts rustup's tools first on `PATH` when its shims exist.
 Those shims read `rust-toolchain.toml`, which selects Rust 1.99.1 with the
@@ -111,12 +104,17 @@ task setup
 task release:archives
 ```
 
-The build writes `target/archives/ravel-v<VERSION>-<TARGET>.tar.xz`. It
-clears `target/archives` before each build, even for one target. Thus, an
-archive from an earlier build cannot stand in for a target that failed. Each
-archive first has a temporary filename. The build gives the archive its final
-filename only after the manifest check passes, then prints its SHA-256
-digest.
+For an unreleased build, `scripts/release-build.sh` reads the commit
+that Jujutsu (`jj`) calls `@`. That commit includes your tracked edits. The release build
+uses the clean tagged commit. Both builds export source into a fresh
+directory, then build the launcher and the two Looper programs there.
+
+The local task clears `target/archives` before the build. It puts
+`ravel-v<VERSION>-<TARGET>.tar.xz` for each selected target there
+with `archive-checksums`. The first line holds the revision.
+Each later line pairs an archive digest with its file name.
+Keep the files together. A change to the revision or the archive
+bytes can make the next check fail.
 
 For a local macOS check, select only the native target. This selection
 replaces the contents of the archive directory and does not check Linux.
@@ -133,43 +131,45 @@ procedure builds fresh artifacts from the release tag into `target/dist`.
 
 ## Check the archive contents
 
-An archive has one top directory, `ravel-v<VERSION>-<TARGET>/`. That
-directory is an installation prefix. The manifest in
-`scripts/release-common.sh` permits exactly these files and their
-directories:
+Open the top directory `ravel-v<VERSION>-<TARGET>/`. For example,
+a configuration script can import `examples/grove-static` from
+`libexec/ravel-policy`. That module needs the other files in that directory.
+Copy the directory together if you move it.
 
-| Path below the prefix | Purpose |
+| Path below the top directory | What the build puts there |
 |---|---|
-| `bin/ravel` | Ravel CLI and its internal Rhai worker role |
-| `share/ravel/examples/static.rhai` | Starter configuration script |
-| `share/ravel/examples/sample.rhai` | Example that an owner can copy and edit |
-| `share/ravel/examples/llm.rhai` | Harness-assisted selection example |
-| `share/ravel/notices/THIRD-PARTY-NOTICES.md` | Rust dependency notices |
-| `README.md`, `LICENSE` | Project entry and licence |
+| `bin/ravel`, `bin/grove` and `bin/grove-llm` | Executables for one target |
+| `share/ravel/examples/` | `static`, `sample` and `llm` in both Lua and Rhai |
+| `libexec/ravel-policy/` | The files from `looper/assets/ravel-policy/` at the repository root |
+| `libexec/skill-sources/ID/` | The complete tracked tree of `skills/ID/plugins/ID/` at the repository root, with resources, links and executable permissions |
+| `share/ravel/skills/ID` | A relative [link to that source](#package-a-skill-source-for-the-default-directory) |
+| `share/ravel/notices/` | `REVISION`, the launcher and Looper licences, the skill licences and the dependency notices |
+| `README.md` and `LICENSE` | The launcher's introduction and licence |
 
-The installed-file view separates Ravel’s Homebrew record from a skill source’s payload and links.
+The seven values of `ID` are `communication`, `design`, `engineering`,
+`looper`, `process`, `requirements` and `research`.
+The build takes this list from `scripts/release-payload.py`.
+The list of packs that the Looper checks has a different purpose.
+It cannot select which files ship.
 
-![The Ravel prefix contains bin/ravel, examples, notices and the Homebrew installation record. A separate skill source keg contains the payload and alias. The shared prefix links to that alias.](figures/installed-files.svg)
+The build generates `THIRD-PARTY-NOTICES.md` for the launcher and
+`grove.md` and `grove-llm.md` for the two Looper commands. Separate scans
+keep dependencies of tools for book authors out of the Looper notices.
+
+![The three commands share one prefix. Each skill link leads to a private source. Homebrew adds the installation record and links the commands and sources into the shared prefix.](figures/installed-files.svg)
 
 [Open the installed-file view at full size](figures/installed-files.svg).
 
-[Chapter 6's installed-layout view](06-reference.md#installed-layout) shows
-the executable and the data files. `task notices` generates the notice file
-under `target/notices/`. The installation and the archive build copy those bytes unchanged.
+Compare the archive with [the installed layout](06-reference.md#installed-layout).
+Homebrew adds `share/ravel/installation.json` when it knows the shared
+prefix. The archive itself has no such record.
 
-The manifest check refuses extra files and directories, missing files,
-symlinks in place of files, and executables without execute permission. Caller
-programs, caller adapters, owner configuration, choice files and development
-dependencies do not belong in an archive. The installation record does not
-belong there either, because only an installation knows its prefix. The pack
-step also excludes macOS extended attributes and their AppleDouble metadata
-files.
-
-`task release:test` tests the manifest check. It compares the manifest with a
-fresh Ravel build, then uses deliberately incorrect archives. Each omitted
-file causes a failure. Other controls add unwanted files, change types or
-permissions, and add macOS metadata. The task needs no Docker, but its
-metadata controls use macOS tools.
+The packer compares the files, modes and link targets with the expected
+contents before extraction. It also checks the links in a temporary
+installation. A duplicate member cannot hide an incorrect file.
+`task release:test` checks the manifest with damaged archives and
+tests the product layout with stand-in programs and notices. It also
+checks the Rhai examples. The metadata checks need macOS tools.
 
 Fragment: test the manifest check. This recipe omits setup and output.
 
@@ -201,21 +201,25 @@ runs. That script tests both the direct CLI path and a relative symlink from
 another prefix. Its private utility `PATH` has no Bun, Node or Grove. It
 supplies a fresh home and temporary directory through a cleared environment.
 
-The test uses a shell fake agent, a real Rhai worker and the installed files.
-Each [session](02-actors-and-words.md#caller-and-owner) returns the
+The target check runs all three commands with `--version`. It checks
+the libraries that the system loads for each command. The list must
+include the C library and must contain no Lua library. On Linux,
+the same check finds a Lua library for `rpm`.
+
+The launcher tests use shell programs in place of agents.
+A program in a [session](02-actors-and-words.md#caller-and-owner)
+sends one value with `end-session`. The launcher returns that
 [opaque result](02-actors-and-words.md#the-managed-process-and-its-result)
-that the fake agent sends with `end-session`:
+unchanged after cleanup. The tests compare the result with the expected
+file, down to its last byte.
 
 | Check | What the test compares |
 |---|---|
-| Installed files | The three examples and the notice file exist. No `libexec/ravel` and no installation record exist |
-| Copied sample | The sample, which imports `static.rhai`, uses the selected choice and starts the fake agent |
-| Result values | Ordinary, empty, multiline and option-like values return unchanged |
-| Child output | The child's standard output goes to diagnostics, separate from the result |
-| Rhai imports and inputs | A relative module import, a measured read and `--param` values reach the configuration script |
-| Retired format | A `policy.ts` entry refuses as `config_format_retired`, with status 3 and no result |
-| Missing [session-result context](02-actors-and-words.md#three-different-kinds-of-information) | `end-session` fails and writes no result |
-| Temporary resources | The sessions leave no resources in their temporary directory |
+| Lua and Rhai | Each sample uses the copy of its static module beside it. Separate scripts check relative imports, measured reads and `--param`. |
+| Result and diagnostics | Ordinary, empty, multiline and option-like results stay intact. The child's standard output goes to diagnostics. |
+| Failures | A retired `policy.ts` entry gives `config_format_retired` and status 3. Without its inherited result path, `end-session` fails. |
+| Grove | The installed driver uses the policy examples and a fake agent in a disposable task tree. Both direct and linked paths work. |
+| Temporary resources | The sessions leave their temporary directory empty. |
 
 No model or personal configuration script runs. The test does not exercise an
 interactive terminal or all lifecycle failures.
@@ -246,9 +250,8 @@ causes SIGILL. The same probe runs under the same emulator with `-cpu max`.
 Thus, the failure at the floor comes from the CPU model, not from a defective
 probe.
 
-Each emulated route checks that `bin/ravel`, the only ELF executable in the
-archive, matches its emulator registration. Thus, the executable runs through
-QEMU, not directly on the host CPU. The routes also check the guest address
+Each emulated route checks that the Linux executables `ravel`,
+`grove` and `grove-llm` match its emulator registration. Thus, QEMU runs all three programs. The routes also check the guest address
 bounds and the presence of the vDSO, an interface that the kernel maps into a
 process. The test programs run without network access, as an unprivileged
 user, with read-only test inputs.
@@ -276,66 +279,37 @@ them.
 
 ## Choose a formula channel
 
-A Homebrew formula tells Homebrew which archive to download, how to install it and how to test the installation. A **formula channel** selects how one
-release's artifacts reach Homebrew. It selects no other build and no other
-archive layout. Ravel has two channels:
+A Homebrew formula tells Homebrew which archive to download and how
+to install and test it. A tap is a repository of formulae.
+A keg is the directory for an installed version of a formula.
+For the combined release, the tap `linkuistics/taps` changes two files
+in one commit.
 
-| `CHANNEL` | Formula | Class | Installed command |
-|---|---|---|---|
-| `versioned-2` | `ravel@2`, in `Formula/ravel@2.rb` | `RavelAT2`, with `keg_only :versioned_formula` | Only `$(brew --prefix ravel@2)/bin/ravel`. Homebrew links no command into the shared prefix |
-| `unversioned` | `ravel`, in `Formula/ravel.rb` | `Ravel` | `$(brew --prefix)/bin/ravel`, the command that `PATH` usually finds |
+| File in the tap | What happens at the switch |
+|---|---|
+| `Formula/ravel.rb` | Move from 2.0.0 to 2.1.0. This formula now installs all three programs and the seven sources. |
+| `Formula/grove.rb` | Keep the last version and checksums. Disable installation and direct the user to `linkuistics/taps/ravel` and the migration notes. |
+| `Formula/ravel@2.rb` | Leave this transition formula at 2.0.0. |
 
-A keg is Homebrew's directory for one installed version of a formula, such as
-`/opt/homebrew/Cellar/ravel/1.1.0`. A **keg-only** formula installs its keg
-but does not link its commands into the shared prefix. Thus, `ravel@2`
-installs beside unversioned `ravel` and does not change the `ravel` command that an active caller uses. A user who wants 2.0.0 before promotion names the
-prefix of `ravel@2`.
+A **channel** selects the Ravel formula for a release. Each cut needs
+`CHANNEL`. Use `CHANNEL=unversioned` after the
+[2.0.0 promotion](#promote-a-versioned-release).
+The task refuses `CHANNEL=versioned-2` now that the unversioned
+formula has reached major 2. Both names describe delivery of the
+same archives. They do not select different builds.
 
-Why did Ravel deliver 2.0.0 through `ravel@2` first? The decision record
-`docs/adr/a-caller-transition-publishes-a-versioned-formula-first.md` gives
-the reason. At the cut, the released caller Grove 22.8 accepted only stable
-Ravel 1.x from 1.1.0. Its formula depended on unversioned `ravel`, and its
-formula test required a 1.x version. Direct delivery of 2.0.0 as `ravel`
-would move every new Grove installation and every upgrade to a Ravel that this
-Grove refused.
-
-The cost was a transition formula and a second delivery step, the promotion.
-The same record applies this rule to each later major that a
-released caller refuses.
-
-Each version-cut task, `release:patch`, `release:minor` or `release:major`, requires `CHANNEL`. It has no default, so an omission never changes unversioned `ravel`. `scripts/release-channel.sh` maps the channel
-to its formula name, file, class, keg-only line and prefix. Each script of the cut that writes or reads a formula takes `--channel` as an argument.
-
-`release:promote` takes no channel. It makes the versioned release available through unversioned `ravel`. The table gives the rules that accept a channel for a version.
-
-| Channel | Delivers | Refuses |
-|---|---|---|
-| `versioned-2` | Major 2 only | Any other major. Also any version after unversioned `ravel` has major 2, because promotion is then complete |
-| `unversioned` | Any version, except major 2 before promotion | A major-2 version while unversioned `ravel` has a major below 2, or is absent |
-
-Before the cut, preparation checks the baseline release in the formula that
-delivered it. The cut of 2.0.0 checked baseline 1.1.0 in `Formula/ravel.rb`,
-then delivered 2.0.0 through `ravel@2`. A 2.x cut before promotion would
-check its baseline in `Formula/ravel@2.rb` and deliver through `ravel@2` again.
-The promotion of 2.0.0 came first, so no such cut occurred. After promotion,
-each cut selects `CHANNEL=unversioned` and checks its baseline in
-`Formula/ravel.rb`. `ravel@2` stays at the promoted version, 2.0.0, and
-receives no later release.
-
-Homebrew links a requested versioned keg-only formula into the shared prefix
-when neither that formula nor its unversioned formula is installed. Thus, the
-first installation of `ravel@2` uses `brew install --skip-link`. An upgrade
-keeps the link state of the installed keg.
+The switch also changes which package owns the shared links.
+The disabled entry stops a new separate installation. It does not
+remove an old keg, release its links or change a user's configuration.
 
 ## Package a skill source for the default directory
 
-Both channels install the same files. Each formula also writes the
-[installation record](06-reference.md#default-skill-directory),
-`share/ravel/installation.json`, into its keg. The record names the default
-skill directory, `$(brew --prefix)/share/ravel/skills`. That is a path in the
-shared prefix, not in the keg. Thus, keg-only `ravel@2` and unversioned
-`ravel` name the same directory. With no `skills.sources` in the owner's
-settings, Ravel reads that directory.
+The Ravel formula writes the
+[installation record](06-reference.md#default-skill-directory)
+into its keg. The record names `$(brew --prefix)/share/ravel/skills`,
+the default skill directory. All users of that installation share it.
+Lua adds configured sources to that set unless `defaults` is `false`.
+During the Rhai transition an explicit `sources` array replaces the set.
 
 Another formula can put a skill source into that directory. It does not
 install a real source directory there. Homebrew can replace a directory link
@@ -364,7 +338,7 @@ its measurement against Homebrew's own link code.
 Ravel's formula template is `scripts/templates/ravel.rb.tmpl`. One template
 renders both channels. The two texts differ only in the class line and the
 `keg_only` line. Each selects one of the three target archives, installs
-`bin/ravel` and the data under `share/ravel`, and writes the installation
+all three commands and the files under `libexec` and `share/ravel`, and writes the installation
 record. The template has no Grove dependency.
 
 `task release:formula` requires all three current-version archives in
@@ -388,7 +362,7 @@ tap.
 | Formula check | What it shows |
 |---|---|
 | Two channels from one template | `ravel.rb` and `ravel@2.rb` differ only in the class line and the `keg_only` line |
-| Installed paths | The temporary prefix has exactly the archive's `bin` and `share` contents and the installation record |
+| Installed paths | Check the three commands, the examples, the policy and skill files and the installation record |
 | Installation record | The record names `$(brew --prefix)/share/ravel/skills`. A copy of the installed executable, with a private record, resolves a fixture source with no settings and reports its directory |
 | Real configuration script and shell fake agent | The static example works through a symlink to the installed CLI |
 | Result comparisons | Ordinary, empty, multiline and option-like results return unchanged |
@@ -400,12 +374,73 @@ The output in `target/archives` is preparation material. Its URLs use the
 checkout's version, but its digests describe the local archives. Those bytes
 can differ from the assets at the release URLs, even when the version agrees.
 Do not copy these formulae into a tap or upload these archives as a release.
-The version-cut task builds fresh archives from the tag. It renders and tests both formulae, and it keeps only the formula of its channel.
+
+The version-cut task builds fresh archives from the tag. It renders and tests both formulae, and keeps the selected Ravel formula.
+For the combined switch it also keeps the disabled `grove.rb`.
+The renderer reads the final separate Grove formula at the same
+revision. A date from that commit at UTC−12 keeps retries consistent.
 
 The final installation uses the tap `linkuistics/taps`. Its `brew test`
 checks the real installed keg. Then `scripts/installed-record.sh` compares the
 bytes of the installed record with the record that the formula writes. The
 temporary-prefix check above does not replace that final check.
+
+## Rehearse the upgrade
+
+For example, you want to check that a user with separate Grove can
+return to the old commands after a link conflict. A private home
+alone still uses the machine's shared commands and skill directory.
+Use a separate Homebrew prefix for each test.
+
+### Prepare the private package
+
+For the move from 2.0.0 to 2.1.0, run `task release:candidate` in
+`launcher/` on Apple silicon with Docker available. It exports the
+current revision into a private jj repository under `target/`.
+Only the launcher version and its two lock entries change there.
+The task builds and tests all targets and renders `ravel.rb` and
+`grove.rb`. Keep the private repository. Verification needs its revision.
+
+Use the absolute archive directory on the last line of the report
+as `ARCHIVES`. Save the previous inputs before any real upgrade.
+
+| Input | Default or source |
+|---|---|
+| `OLD_RAVEL_FORMULA` | `$(brew --cellar)/ravel/2.0.0/.brew/ravel.rb` |
+| Grove formula | `looper/testing/grove-22.15.0/grove.rb` at the repository root |
+| `OLD_DOWNLOADS` | `$(brew --cache)/downloads` with both original macOS arm64 archives. Keep the full cache names with the URL hash and `--`. |
+
+If you saved the old formula or downloads elsewhere, export the
+variable for that file or directory with its absolute path. The checks compare
+the formula digests and Homebrew checks the downloads.
+
+### Exercise the switch
+
+Fragment of the private rehearsal. It omits the candidate build,
+the old inputs and the report. Set `ARCHIVES` as above first.
+
+```sh
+task release:upgrade ARCHIVES="$ARCHIVES"
+```
+
+The task includes `release:fresh`. Run `task release:fresh ARCHIVES="$ARCHIVES"`
+alone for a first installation. Both use disposable homes, caches and
+prefixes. Homebrew can download Ruby dependencies. Neither task changes
+your normal installation.
+
+| Initial state | What to check |
+|---|---|
+| Empty prefix | The Grove entry refuses and gives the migration link. Ravel supplies the three commands and seven sources. |
+| Ravel alone | An upgrade adds both Grove commands. |
+| Grove with Ravel as a dependency | Mark Ravel as requested. Unlink Grove, upgrade Ravel, verify and only then remove Grove. Check that you can restore the old route before removal. |
+| Grove still linked | A failed link can leave the new keg installed and the shared `ravel` absent. With normal cleanup even the old keg can disappear. Free Grove's links and link the new Ravel. |
+| Another formula owns `process` | Keep its link. Resolve ownership before you retry. |
+
+The [private rehearsal](#understand-what-the-release-checks-establish)
+covered these cases on macOS. It checked interruptions between commands.
+It gives no result for a crash inside Homebrew or a Linux Homebrew
+installation. Stand-ins checked the hook instructions at startup.
+They cannot establish how a model responds.
 
 ## Prepare a version cut
 
@@ -501,9 +536,15 @@ local or remote version tags. The historical `structured-plan-migration` tag
 is not a release baseline.
 
 Write meaningful release notes under the single `## Unreleased` heading in
-`CHANGELOG.md`. The notes of 2.0.0 name the change of the configuration
-format, the `config_format_retired` refusal and chapter 4, because the
-refusal's remedy names that chapter. Preparation keeps a nonempty body byte
+`CHANGELOG.md`. For the combined package, include the
+[upgrade and recovery steps](03-a-complete-session.md#prepare-the-upgrade).
+The disabled Grove entry points directly to these release notes.
+Name the new imports, source names and mandatory files. Explain how
+to replace the old hook registrations. Describe the experimental skill
+that `design:*` includes and the
+[limits of each adapter](06-reference.md#adapter-limits).
+
+Preparation keeps a nonempty body byte
 for byte. For an empty body, it uses the first lines of the nonempty,
 described commits since the current version tag. Then it commits those notes
 to `main` through jj. Review generated notes, because commit descriptions can
@@ -530,17 +571,35 @@ model.
 
 ## Cut and deliver a release
 
-Fragment: the command that cut 2.0.0, from Ravel's default colocated
-workspace. This recipe omits the preparation above and the output. It shows
-the tap path of one machine. A later cut names its own task with
-`CHANNEL=unversioned`, for example `task release:patch CHANNEL=unversioned`.
+For the first combined release the owner selects `release:minor`.
+It moves the launcher from 2.0.0 to 2.1.0. It makes no separate cut
+in `looper/`. Run the product checks and the
+[private rehearsal](#rehearse-the-upgrade) first.
+
+The automatic task runs from the local cut through the push and
+installation without a pause. It runs the launcher check alone.
+It does not run `release:upgrade`. For the 2.1.0 switch,
+follow the commands of the internal `release` task in `Taskfile.yml`
+in order under its lock. Stop after the local smoke test, before the
+first push, for the extra check below. Do not start a second cut.
+
+Use the default colocated jj workspace. For the commands in that
+task replace `{{.LEVEL}}` with `minor` and `{{.CHANNEL}}` with
+`unversioned`. Run `task check` for the nested check. Stop on
+the first failure. When you run the steps yourself, keep the lock
+until you finish or stop. Remove only the lock you created.
+
+Fragment of the automatic interface. It omits preparation and the extra
+check. This command can change the public release and your installation.
+Do not run it for the switch that needs the extra check.
 
 ```sh
-RAVEL_TAP_DIR=/Users/antony/Development/Delivery/homebrew-taps task release:major CHANNEL=versioned-2
+task release:minor CHANNEL=unversioned
 ```
 
-Each version-cut task calls the internal `release` task, which runs the steps
-below in order. The task first creates the `.jj/release-lock` directory.
+Each version-cut task calls the internal `release` task.
+The table shows its sequence and where you must insert the extra check.
+The task first creates the `.jj/release-lock` directory.
 While it exists, a second release task or a promotion stops. A `defer`
 command in the task removes the lock when the task succeeds or fails.
 
@@ -552,13 +611,28 @@ command in the task removes the lock when the task succeeds or fails.
 | Preview and cut | Run cargo-release first as a preview without `--execute`, then with `--execute --no-confirm` |
 | Check the tagged book | Require the tag's chapter 3 version line to match the cut |
 | Record and build the book | Move `main` to the release commit, then build the tag's book into `target/book-release/vX.Y.Z/` |
-| Build the archives | Build all archives and the channel's formula into a fresh `target/dist` |
+| Build the archives | Build all archives, checksums and the formula files into a fresh `target/dist` |
 | Test the archives | Run the smoke test for every target at its floors |
+| Manual check for the switch | Rehearse the upgrade on these same files before you send the source |
 | Send the source | Push `main`, then push the tag |
 | Deliver | Create the GitHub release. Put the book on the Pages branch and check it with `verify`. Then update the channel's formula in the tap |
 | Install | Install or upgrade the channel's formula with cleanup suppressed, run its test, and check its keg and installation record |
 | Record the evidence | Write `target/release-evidence/vX.Y.Z.json` |
 | Check the book on the site | Run `scripts/release-book.sh live vX.Y.Z` against the served pages |
+
+Fragment of the extra check in `launcher/`. It omits the local cut,
+the old inputs and all public steps.
+
+```sh
+mise exec -- task release:upgrade ARCHIVES="$PWD/target/dist"
+```
+
+Compare the revision in `archive-checksums` with the tag.
+Keep the three archives, checksums and both formula files together.
+If the rehearsal fails, keep the cut local and
+[recover that version](#recover-a-partial-release-without-another-bump).
+Before the installation step, prepare the machine for the
+[change of links](#keep-each-old-keg-for-its-active-readers).
 
 The activity shows which checks come before the first public write and where
 each failure resumes. After a version write, recovery keeps the selected
@@ -571,7 +645,7 @@ at its own step, before the later actions in that group. The book build stays
 local. The Pages branch check comes before the tap update. The check of the
 served site comes last.
 
-![The local cut, tagged-book checks, book and archive builds, formula test and every-target smoke test precede the push of main. The GitHub release precedes the Pages branch push and check, then the tap update, installation and release evidence. Recovery branches cover failures through the final Pages check. The selected channel determines the formula. A separate promotion makes the same release available through ravel. After a version write, none starts another version cut.](figures/release-delivery.svg)
+![The local cut, tagged-book checks, book and archive builds, formula test and every-target smoke test precede the push of main. The GitHub release precedes the Pages branch push and check, then the tap update, installation and release evidence. Recovery branches cover failures through the final Pages check. At the combined switch, the tap update changes both the Ravel and Grove entries. After a version write, none starts another version cut.](figures/release-delivery.svg)
 
 [Open the release activity at full size.](figures/release-delivery.svg)
 
@@ -587,26 +661,38 @@ It inserts the version heading below a fresh Unreleased heading. Thus, the
 notes become that version's notes. The same release commit updates the
 manifests, the lockfile and the book version line.
 
-The archive build checks the clean source, the exact release tag and the
-workspace version before it clears `target/dist`. It builds all three targets. It renders and tests both formulae and the deprecated `ravel@2.rb`, and it keeps only the channel's formula in `target/dist`. The next step runs the smoke test for
-every target from that directory. A failed build, formula test or smoke test
-stops before any push.
+| Before which action? | What must pass? |
+|---|---|
+| Clear `target/dist` | The archive build checks the clean source, the exact release tag and the workspace version. |
+| Test the archives | Build all three targets. Render and test both Ravel formulae and the deprecated `ravel@2.rb`. For 2.1.0 test the disabled `grove.rb` too. Keep `ravel.rb` and `grove.rb` for the switch. |
+| Push the source | Run the smoke test for each target from `target/dist`. For 2.1.0 add the manual upgrade check. |
+| Create the GitHub release | `scripts/release-publish.sh` checks the tap, the channel, the archive manifests and the formula again. It requires exactly three archives and a formula that matches their version and digests. |
 
-Before it creates the GitHub release, `scripts/release-publish.sh` checks the
-tap, the archive manifests and the rendered formula again. It requires exactly three archives and a formula that matches their version
-and digests. It also checks again that the channel accepts the version. The GitHub release takes its notes from that version's changelog section.
-
-The tap update copies only the channel's formula file. It stops if the tap then holds any other change, such
-as the other channel's formula. Every unrelated formula, such as
-`ravel-lite.rb`, stays unchanged.
+The GitHub release takes its notes from that version's changelog section.
+For 2.1.0 the script checks the two Ravel versions in the tap
+and the final Grove formula against its frozen copy. It compares the
+new formula files with fresh copies from the release revision.
+One tap commit changes `Formula/ravel.rb` and `Formula/grove.rb`.
+Keep `Formula/ravel@2.rb` at 2.0.0. Later ordinary cuts change
+only `Formula/ravel.rb`.
 
 ### Keep each old keg for its active readers
 
-A caller can still use an old keg while it runs. For example, a Grove session that
-started under Ravel 1.1.0 ends through
-`/opt/homebrew/Cellar/ravel/1.1.0/bin/ravel`. That executable runs
-`libexec/ravel/ravel-policy` and reads its SDK in the same keg. If the keg
-disappears, the session cannot end.
+A Grove driver can still need the original command that ends its
+session. Keep the complete old installations, imported files, settings,
+caches and snapshots until the supervisor reaps the last process.
+Stop new launches. Wait for each driver to finish with its original
+commands before you change its links. Use a separate terminal.
+
+If separate Grove owns the links, follow
+[Prepare the upgrade](03-a-complete-session.md#prepare-the-upgrade)
+and [Release Grove's links](03-a-complete-session.md#release-groves-links)
+before the automatic install step. Keep Ravel in the requested package
+list. Remove only the old hook registrations that you added.
+
+Use `brew unlink grove`, then check that its commands and six source
+links are free. Leave the old keg in place. The release script performs
+the Ravel upgrade itself. It cannot decide who owns a link for you.
 
 `brew install` and `brew upgrade` normally run Homebrew's cleanup, which
 removes old versions. The environment variable `HOMEBREW_NO_INSTALL_CLEANUP=1`
@@ -657,84 +743,45 @@ its class. It names the tag's commit, the SHA-256 of each asset and the book
 commit on the Pages branch. It also names the tap commit and the installed
 result.
 
-A promotion reads this record later. Keep it, with the logs of the build and the smoke test, as the delivery
-record of the release. This release procedure installs Ravel alone. It does
-not replace Grove.
+For the combined release the installation script checks all three
+shared commands against the new keg. It compares `REVISION` with
+the tag commit and verifies the policy files, sources and links.
+It refuses even a broken `grove-core` or `writing` link.
+
+Then [move the configuration](03-a-complete-session.md#move-your-configuration)
+and [verify the new routes](03-a-complete-session.md#check-the-installation).
+The installation script leaves these steps to the owner.
+
+Check unrelated sources against their saved targets. Check imports,
+mandatory files and a session with a fake agent. Remove separate Grove
+only after verification, then repeat the checks. If a link failed,
+[recover the installed version](03-a-complete-session.md#recover-the-links)
+before you retry. Keep the evidence file and the build and smoke logs.
 
 ## Promote a versioned release
 
-You may want new and upgraded default installations to use a complete
-`ravel@2` release after its callers are ready. `task release:promote` makes
-that release available as unversioned `ravel`. It cuts no version,
-builds no archive, creates no tag or GitHub release and changes no book.
+The promotion of 2.0.0 is complete. It explains why `release:promote`
+still appears in the task list. The earlier Grove required Ravel 1.x.
+A separate formula, `ravel@2`, let users try 2.0.0 from its own keg
+while the shared command stayed at 1.1.0.
 
-Fragment: the command that promoted 2.0.0, from Ravel's default colocated
-workspace. This recipe omits the readiness receipt and the output. It shows
-the tap path of one machine.
+The release owner first used `release:major CHANNEL=versioned-2`.
+The first installation used `brew install --skip-link` to protect
+the shared command. When a compatible caller was available, the
+owner used `release:promote VERSION=2.0.0`.
 
-```sh
-RAVEL_TAP_DIR=/Users/antony/Development/Delivery/homebrew-taps task release:promote VERSION=2.0.0
-```
-
-Promotion needs two local files. `EVIDENCE=FILE` names the cut's release
-evidence, by default `target/release-evidence/v2.0.0.json`. `READINESS=FILE`
-names the **consumer readiness receipt**, by default
-`target/release-evidence/v2.0.0.readiness.json`. The release owner who coordinates the products writes the receipt after the
-caller's compatible release and its installed check.
-
-The receipt names the Ravel version, its tag commit and asset
-digests, and the caller's name, version and formula file in the same tap.
-Ravel reads no table of caller versions. The receipt and the caller's formula
-in the tap are its only inputs about the caller.
-
-The task holds the release lock, and `scripts/release-promote.sh` works in
-this order:
-
-1. Check the evidence and the receipt. Each must be exactly one JSON object.
-2. Check that the public tag has the cut's commit and that the GitHub release
-   is complete.
-3. Download the three assets, and compare each SHA-256 with the evidence.
-4. Check that the cut's book commit last changed `v2.0.0/` on the Pages branch.
-5. Fetch the tap, and check that the caller's formula has the receipt's
-   version.
-6. Render both classes from the downloaded assets with the template at the
-   tag's commit. Add the deprecation to `ravel@2.rb`. Test the three files
-   through Homebrew.
-7. Change the tap to the promotion, as the table below states.
-8. Install and check unversioned `ravel`, with cleanup suppressed and every
-   earlier keg kept.
-9. Write `target/release-evidence/v2.0.0.promotion.json`.
-
-The two receipt files are local, so a missing receipt refuses before any
-network read. The deprecation is one line after the `keg_only` line of
-`ravel@2.rb`:
-
-```ruby
-  deprecate! date: "<promotion date>", because: :versioned_formula, replacement_formula: "ravel"
-```
-
-The date is the date of the tag's commit at UTC−12. Homebrew marks the
-formula deprecated only when the date is not after its local date. No time
-zone is behind UTC−12, so that date is never in the future after the tag. The
-date depends only on the tag, so each retry renders the same bytes.
-`ravel@2` stays installable at the promoted version.
-
-| Tap state on the remote | Behaviour |
+| Input or action | Purpose |
 |---|---|
-| `ravel.rb` and `ravel@2.rb` hold the promotion, and local `main` of the tap agrees with the remote | Keep both |
-| Local `main` of the tap is one promotion commit ahead of the remote | Push that commit |
-| `ravel@2.rb` is the versioned formula of the cut, and `ravel.rb` has a major below 2 or is absent | Make one commit with both files, and push it through jj |
-| Any other state | Report the difference, and change nothing |
+| `EVIDENCE` | Identify the original tag, three asset digests and book commit. |
+| `READINESS` | Identify the compatible caller, its formula and the installed checks. |
+| Promotion | Check both records and the remote files. Use the same archives for `ravel.rb` and mark `ravel@2.rb` as deprecated in one tap commit. Verify the installation. |
 
-The tap must be a jj repository without uncommitted changes. The task fetches
-and pushes the remote `origin` by name. A retry checks and keeps a formula, commit or installation that agrees. It reports a mismatch and does not overwrite
-it.
+Promotion makes no new tag, archive or book. A retry checks what
+already agrees before it continues. See the
+[release channel contract](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/specs/release-channels.md)
+for the receipt fields. This procedure has no part in the combined switch.
 
-After promotion, `CHANNEL=versioned-2` refuses every later version, and each
-later cut selects `CHANNEL=unversioned`. The promotion of 2.0.0 is complete,
-so this rule applies to each cut after 2.0.0.
-
-### See what promotion changes for an owner
+### Recognise a retired configuration script
 
 An owner who still has only the old TypeScript file cannot start a session.
 Ravel 1.x read `~/.config/ravel/policy.ts`. Ravel 2.0.0 replaced it with
@@ -872,11 +919,10 @@ the Pages branch holds a release's book before the tap offers that release.
 Pages can still take time to serve the new files, so the task checks the
 served pages last.
 
-The [Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
-include a 1 GB site maximum, with soft limits of 100 GB each month and ten
-builds each hour. The script refuses a total site size of 1,000,000 KB or
-more, as `du` reports it. A local build of the current book in `target/book`
-uses about 7 MB. Later releases add their own directories, so the site grows.
+The script refuses a total site size of 1,000,000 KB or more,
+as `du` reports it. Each release adds another directory. Check the
+[Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+before the site approaches that size.
 
 The book stays outside the product archives and the source identity of the
 executable. The local `docs:book:build` task writes `target/book`, and
@@ -936,7 +982,7 @@ Fragment: inspect a partial release. Replace `vX.Y.Z` with its selected tag.
 This recipe omits the tap inspection and every correction.
 
 ```sh
-jj st
+jj status
 jj log --no-pager
 git status --short
 git tag --list 'v*'
@@ -946,9 +992,8 @@ gh release view vX.Y.Z --repo Linkuistics/Ravel --json isDraft,assets
 
 If Task stopped abruptly, its lock can remain. Before you remove
 `.jj/release-lock` with `rmdir`, check that no release or promotion process
-remains. Keep the saved jj change and each partial release write. The table
-has eleven recovery rows. Choose the row for the step that did not complete.
-Each command uses `CHANNEL` for the cut's channel, such as `versioned-2`.
+remains. Keep the saved jj change and each partial release write. Choose the row for the step that did not complete.
+Each command uses `CHANNEL` for the cut's channel, such as `unversioned`.
 
 The scripts of a resume run at the release commit. Each reads the tag from
 Git's `HEAD` and refuses a dirty source tree. In the colocated workspace,
@@ -963,7 +1008,7 @@ parent and the release's changes show as uncommitted. Run `jj new RELEASE_COMMIT
 | Tagged cut, but the book build, archive build, formula or smoke test failed | Correct the environment. Then build the book again and run `scripts/release-build.sh --channel CHANNEL` and the smoke test for the same release source |
 | Push of `main` or of the tag failed | After the build and smoke checks pass, retry only the missing push |
 | GitHub release, asset upload or book step failed | Complete that release and its three assets. Then run `scripts/release-publish.sh --channel CHANNEL --book-only` and `--tap-only` |
-| Tap copy, commit or push failed | Keep the local tap work and finish only the change to the channel's formula |
+| Tap copy, commit or push failed | Keep the local tap work. For the 2.1.0 switch compare and complete the pair as described below |
 | Local installation or its check failed | Correct the cause. If the script reported a changed earlier keg, restore that keg first. Then finish from the installation step. Make no new version |
 | Release evidence failed | Correct the cause, then finish from the evidence step. The script compares the public assets with the archives in `target/dist` |
 | Pages does not show the book | Check the branch and the Pages setting, then repeat only `live` |
@@ -972,8 +1017,13 @@ parent and the release's changes show as uncommitted. Run `jj new RELEASE_COMMIT
 
 Each row ends a part of the task. After the row's action, finish the later
 steps of the task in their order. After the tap update, those steps are the
-installation, the release evidence and the `live` check. A row that stops
-earlier leaves no release evidence, and a promotion refuses without it.
+installation, the release evidence and the `live` check.
+
+For 2.1.0, repeat the upgrade rehearsal on the tagged files
+after a rebuild. If a formula file alone is missing, keep the original
+three archives and `archive-checksums`. At the clean tag run
+`bash scripts/release-formula.sh target/dist unversioned`.
+Check both files against the release before a retry.
 
 Fragment: finish a release from the installation step. Replace `CHANNEL` with
 the cut's channel and `vX.Y.Z` with its tag. This recipe omits the correction
@@ -1070,18 +1120,19 @@ that the smoke test checked. A mismatch stops before a tap change.
 The script does not run the smoke test. Thus, use this mode only after the
 smoke test passes for the same archives.
 
-If the tap copy already occurred, keep that work. Do not run
-`scripts/release-publish.sh` against a tap with uncommitted changes. In a jj
-tap, finish the formula change with these steps:
+For 2.1.0, `--tap-only` keeps the remote pair if both files match.
+Preserve local changes. The script needs a clean tap.
 
-1. Describe the intended formula change, such as `ravel@2 v2.0.0`.
-2. Move `main` to that change.
-3. Create an empty successor.
-4. Push `main` to `origin`.
+1. Compare `Formula/ravel.rb` and `Formula/grove.rb` with the two files in `target/dist`.
+2. Complete a missing copy only after you confirm the original owner and version.
+3. Stop on any mismatch or unrelated change. This includes a change to `Formula/ravel@2.rb`.
+4. Commit the pair together. In a jj tap, describe the change, move `main` to it and create an empty successor.
+5. Push `main` to `origin`. If the commit already exists locally, verify both files and retry only the push.
 
-If the commit already exists, retry only its push. A Git-only tap uses its
-normal commit and push procedure. Check the remote formula file of the channel,
-`Formula/ravel@2.rb` or `Formula/ravel.rb`. Keep every unrelated formula.
+Check both remote files before installation. If Homebrew installed the
+new keg but lost the shared command, another upgrade can leave the
+command absent. Follow [Recover the links](03-a-complete-session.md#recover-the-links).
+Do not overwrite a link or reinstall the disabled formula.
 
 If only the local installation failed, finish from the installation step,
 as the fragment above shows. The installation script runs `brew update`, then installs or upgrades the channel's
@@ -1110,47 +1161,27 @@ scripts/release-book.sh live vX.Y.Z
 If Pages is disabled,
 complete [the Pages setup](#set-up-pages-for-the-first-release). After the setting is correct, repeat only the `live` check.
 
-Promotion has its own boundary. Its steps 1 to 6 change nothing. If one of
-them refuses, correct the cause that it names and run the task again. A
-refusal of the cut, such as an incomplete GitHub release or a missing book,
-needs the cut's own recovery rows first.
-
-A promotion in the tap with a failed
-installation needs only the installation. A local promotion commit that did
-not reach the tap's remote needs only its push. Neither condition needs
-another Ravel release or a manual change to the tap. Run
-`task release:promote VERSION=X.Y.Z` again for both.
-
-Its tap table above keeps a promotion on the remote, pushes a local promotion
-commit, and reports any other state without a change. The installation step
-keeps an installation that agrees and every earlier keg.
-
-A retry runs steps 1 to 6 again, with the check of the caller's formula. If
-the caller delivered another release after the first attempt, that check
-refuses. The release owner then writes a new receipt for the caller's current
-version, and the retry uses it.
-
-Fragment: retry a promotion with a new receipt. The path is the default, and
-the tap path is that of one machine. This recipe omits the receipt's content
-and the output.
-
-```sh
-RAVEL_TAP_DIR=/Users/antony/Development/Delivery/homebrew-taps task release:promote VERSION=2.0.0 READINESS=target/release-evidence/v2.0.0.readiness.json
-```
-
-The lifecycle suite tests these procedure boundaries in isolated repositories
-with local remotes and replaced service responses. It also runs real
-cargo-release previews, book-version cuts, book delivery, channel checks and promotion retries there. Those results do not show that a particular
-public recovery succeeded. The source, tags, assets and tap that you observe
-during that recovery decide its next step.
+The two promotion rows apply only to the earlier transition.
+A retry uses the original release evidence and a current receipt for
+the compatible caller. A change to the caller's version requires
+a new receipt. A failed installation or push needs no new release.
 
 ## Understand what the release checks establish
 
-The [release check record](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/evidence/develop-ravel-k308/README.md)
-gives the commands, versions and results behind this chapter's procedures.
-Those checks cover archives, both formula channels and isolated release
-fixtures. They do not establish that a public cut or recovery succeeded.
-The public tag, assets, book and tap need their own verification.
+The private installation and upgrade tests used a candidate.
+See “Candidate observations” in `docs/package-upgrade.md` in the
+launcher checkout. The tests found the link conflict at the start
+of this chapter. The old command still returned its result when the original
+keg survived.
+
+Some cleanup attempts reported permission errors.
+A later process check found none of the named groups. The cause of
+the errors remains unknown.
+
+The [earlier release checks](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/evidence/develop-ravel-k308/README.md)
+cover the separate launcher and channel fixtures. Neither set of
+checks verifies the public tag, downloads, tap or book of a later
+release. Check those for the actual release.
 
 These observations add no native x86-64, interactive-terminal, real-agent or
 reader-comprehension result. The platform limits above still apply.

@@ -1361,7 +1361,8 @@ the fake that prints a JSON integer and the route that uses the count.
 
 ```lua
 local run = ravel.run_harness {
-    harness = "counter", args = {}, stdin = "How many tests failed?", timeoutMs = 5000,
+    harness = "counter", args = ravel.array(),
+    stdin = "How many tests failed?", timeoutMs = 5000,
 }
 if run.status ~= "exited" or run.exitCode ~= 0 then
     return ravel.refuse {
@@ -1371,6 +1372,10 @@ if run.status ~= "exited" or run.exitCode ~= 0 then
 end
 local count = ravel.json_check(ravel.json_parse(run.stdout), { type = "integer" })
 ```
+
+The counter takes no arguments. Use `ravel.array()` for an empty list.
+A plain `{}` gives an object here. Ravel refuses the request with
+`host_request_invalid` before the counter can answer.
 
 Here `~=` means unequal. Check both the status and the exit code
 before you parse `stdout`. An error from a JSON helper escapes
@@ -2023,17 +2028,24 @@ Fragment of `settings.json`. It omits the budget and other settings.
 ```
 
 Fragment of a Lua `kinds` table. It omits the rest of the script
-and the skill lists. Check the model names against your account.
+and any other kinds. Check the model names against your account.
 
 ```lua
 review = { harness = "direct", provider = "anthropic", model = "sonnet" },
-fix = { harness = "code", provider = "openai", model = "gpt-6.3-astra", effort = "medium" },
+fix = {
+    harness = "code", provider = "openai", model = "gpt-6.3-astra", effort = "medium",
+    applied = { "communication:writing-in-controlled-english" },
+},
 ```
 
 | Adapter | Decision on standard input | Interactive arguments |
 |---|---|---|
 | `claude-code` | `-p` | `--model sonnet`, then any extra options, `--` and the prepared prompt |
 | `codex` | `exec` | `--model gpt-6.3-astra -c 'model_reasoning_effort="medium"'`, then any extra options, `--` and the prepared prompt |
+
+The `fix` route applies the installed writing rules. Their hooks
+include checks on questions, writes and replies. This choice lets you
+[inspect the limits](#check-the-effect-on-the-agent) before you run Codex.
 
 The Claude Code example leaves effort to the harness. Its trials
 used Sonnet at medium effort. For an explicit effort such as
@@ -2088,7 +2100,11 @@ hooks:
 ```
 
 For `question`, check `questions`. For `reply`, check the ordered
-`texts` of the turn. These include text before tool calls. Write
+`texts` of the turn. These include text before tool calls. After a block,
+they include only the correction. If the history is incomplete,
+`texts` can be `null`. Check `reply` in that case.
+
+Write
 nothing to allow the event. To stop it, exit successfully with
 one JSON object such as `{"block":"Name the file to restore."}`
 on standard output. A timeout, a failed program or invalid output
@@ -2096,7 +2112,7 @@ blocks nothing.
 
 A new question can trigger a new check. A reply block leaves the
 first text visible. The model can add a correction in the same
-turn. If `afterBlock` is true, Ravel allows no further reply block
+turn. If `afterBlock` is true, handlers still run but Ravel ignores each new block
 in that turn. This also applies if Ravel cannot tell whether a
 block already took effect.
 
@@ -2201,7 +2217,7 @@ with a `bin` subdirectory. It has four files:
 |---|---|
 | `settings.json` | Names the harness entry `claude` and permits one harness run. The first command block copies it into the private home. |
 | `config.rhai` | Asks the harness run a question, checks the answer and selects `fake-agent` |
-| `bin/claude` | A fake Claude Code. `bin` comes first on the search path, so a real Claude Code does not run. |
+| `bin/claude` | The settings name `./bin/claude` directly. A missing fake stops the call. |
 | `bin/fake-agent` | The same fake agent as in `fixed-route` |
 
 The fake `claude` writes two files when it runs: `call.args` and
@@ -2215,7 +2231,7 @@ Complete example for the Rhai transition. Ask through a fake Claude Code and ref
 **`settings.json`**
 
 ```json
-{"harnesses":{"claude":{"program":"claude"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":1,"sources":[]}}
+{"harnesses":{"claude":{"program":"./bin/claude"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":1,"sources":[]}}
 ```
 
 **`config.rhai`**
@@ -2409,7 +2425,7 @@ check the schema and inspect every argument.
 **`settings.json`**
 
 ```json
-{"harnesses":{"codex":{"program":"codex"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":1,"sources":[]}}
+{"harnesses":{"codex":{"program":"./bin/codex"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":1,"sources":[]}}
 ```
 
 **`answer-schema.json`**
@@ -2537,7 +2553,9 @@ A retry would need another run in the budget and time before the whole deadline.
 
 The fake examples prove the arguments, prompt placement and the checks of each answer.
 They do not prove that a real harness accepts the arguments. Two opt-in tasks
-in a Ravel checkout prove the recipes with real calls:
+in a Ravel checkout check the flags and schema with real calls.
+They use Lua with a 240,000 ms evaluation limit. They do not repeat
+the Rhai examples with their shorter limits.
 
 | Task | What it proves | What it needs |
 |---|---|---|
@@ -2562,7 +2580,7 @@ The tasks do not need edits to your own settings.
 A Claude Code task stops before it runs Claude Code if your environment holds
 `CLAUDE_CONFIG_DIR`, `CLAUDE_SECURESTORAGE_CONFIG_DIR` or one of the three
 `CLAUDE_CODE_PLUGIN_*` location variables. A Codex task stops if `CODEX_HOME`
-names a directory in your real home. Run the task again without that variable.
+is empty or names a path in your real home. Run the task again without that variable.
 
 The harness owns its authentication.
 See the [Claude Code setup documentation](https://code.claude.com/docs/en/setup)
@@ -2639,8 +2657,8 @@ is outside its cleanup.
 The next example is `interactive-routes`, in
 `~/ravel-chapter-4/interactive-routes` with a `bin` subdirectory. It has four
 files: `settings.json`, `config.rhai`, a fake Claude Code at `bin/claude` and a fake Codex at
-`bin/codex`. `bin` comes first on the search path, so neither real harness
-runs. Each fake sends all its arguments as the result, one per line, each in
+`bin/codex`. The script names each fake by its relative path.
+If a fake is absent, Ravel cannot select a real harness from `PATH`. Each fake sends all its arguments as the result, one per line, each in
 `<` and `>`.
 
 The first command block is a `for` loop over two kinds, `claude-demo` and
@@ -2668,11 +2686,11 @@ fn select(request, context) {
     let args = [];
     let effort = "configured-default";
     if request.kind == "claude-demo" {
-        program = "claude";
+        program = "./bin/claude";
         effort = "medium";
         args = ["--effort", effort, "--", request.prompt];
     } else if request.kind == "codex-demo" {
-        program = "codex";
+        program = "./bin/codex";
         args = ["--no-daemon", "--no-alt-screen", "--sandbox", "workspace-write",
                 "--ask-for-approval", "on-request", "--", request.prompt];
     } else {
@@ -2709,11 +2727,11 @@ ravel end-session -- "$result"
 ```console
 $ mkdir -p home/.config/ravel tmp && chmod +x bin/*
 $ cp settings.json home/.config/ravel/settings.json
-$ for kind in claude-demo codex-demo; do
+$ (for kind in claude-demo codex-demo; do
     printf '%s\n' "$kind"
-    env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind "$kind" --prompt 'Review the change. If it is correct, run ravel end-session approved. Otherwise, run ravel end-session changes-needed.' || break
+    env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind "$kind" --prompt 'Review the change. If it is correct, run ravel end-session approved. Otherwise, run ravel end-session changes-needed.' || exit "$?"
     printf '\n'
-  done
+  done)
 ```
 
 **Standard output**

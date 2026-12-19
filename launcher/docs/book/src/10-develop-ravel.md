@@ -4,10 +4,10 @@ Suppose that you change how Ravel returns a result. You want to be sure that a
 result with spaces at its ends reaches the caller with those spaces. In this
 chapter, you prepare a checkout and build Ravel. Then you find the code, choose
 where a test observes the rule, add the test and run the checks before you
-hand the change over. The same steps apply to every change to Ravel.
+hand the change over. The example changes the launcher, the part of Ravel that runs one session.
 
 The tests run real processes. They use temporary
-[configuration scripts](04-write-a-configuration-script.md), Rhai files that
+[configuration scripts](04-write-a-configuration-script.md), Lua or Rhai files that
 select programs, and fake programs that stand in for harnesses. A harness is
 an agent program, such as Claude Code or Codex, in which an LLM works.
 The tests need no model account, no personal
@@ -24,11 +24,11 @@ not restore process-wide signal state. A program that needs supervised
 harness sessions invokes the Ravel CLI as a child process. This chapter
 teaches changes to Ravel itself.
 
-Ravel 1.x evaluated configuration scripts in a TypeScript worker. The checkout
-built that worker with Bun, typechecked its SDK and installed it beside the
-CLI. Ravel 2.0.0 removed the worker, its SDK, its build and its typecheck. The
-Rhai engine is now a Rust dependency inside the one executable, `bin/ravel`.
-Bun stays in the checkout only as a tool for two book checks.
+The product also includes [Grove](https://github.com/Linkuistics/grove),
+a caller that drives work in a tree of tasks. Its two programs live in
+[`looper/`](https://github.com/Linkuistics/Ravel/tree/main/looper). A third directory, `skills/`, holds the instructions and resources
+that the launcher can supply to an agent. A change to a skill can affect
+both the caller and the agent. The product checks cover their use together.
 
 Links to files outside the book open repository sources on GitHub.
 Before a change reaches `main`, read its evidence and convention files from
@@ -36,10 +36,15 @@ the checkout.
 
 ## Prepare a checkout
 
-A checkout needs tools that an installed Ravel does not need. The build uses
-Rust 1.99.1 and a C linker. On macOS, the Command Line Tools supply the
-linker. On Linux, the system development tools supply it. The table shows
-which part of the work needs each tool.
+For the example, use the `launcher/` directory of a Ravel checkout.
+The [mise tool manager](https://mise.jdx.dev/) selects the versions
+in that directory's `mise.toml`. [Task](https://taskfile.dev/) reads
+`Taskfile.yml` there. At the repository root the same command,
+`task check`, checks the whole product.
+
+The launcher needs a C compiler to build its copy of Lua, and a linker.
+Use the Command Line Tools on macOS or the development tools on Linux.
+These are the main tools for a launcher change.
 
 | Prerequisite | Purpose |
 |---|---|
@@ -49,7 +54,8 @@ which part of the work needs each tool.
 | ShellCheck | Check the shell scripts during `task check` |
 | Bash, curl, and tar with gzip and xz | Run the scripts and unpack the downloaded book tools |
 | `shasum` or `sha256sum` | Compare each download with its committed SHA-256 pin |
-| Git | Obtain the checkout, and let scripts read the tracked files |
+| Git and Jujutsu (`jj`) | Obtain the checkout and let tests and scripts read revisions |
+| Python and Node | Run the local harness checks that need them |
 
 The file `rust-toolchain.toml` in the launcher directory selects Rust
 1.99.1, with rustfmt, Clippy and the three release target libraries. When
@@ -57,21 +63,25 @@ rustup's tools are first on `PATH`, `cargo` in that directory uses that
 toolchain. `rustup toolchain install`, run there, installs that
 toolchain when rustup does not have it.
 
-1. Obtain a checkout of the Ravel repository.
-2. Use `cd` to enter its launcher directory, `launcher/`, where the launcher's
-   `Taskfile.yml` is.
-3. Run `rustup toolchain install`.
-4. Run `task setup`.
-5. Run `task build`.
+1. Obtain the checkout and inspect the tool pins before you trust them.
+2. Use `cd launcher` from the repository root.
+3. Run `mise install` for the tools of this component.
+4. Run `mise exec -- task setup` for the book tools.
+5. Run `mise exec -- task build`.
 
-Fragment from the checkout trial for this chapter: these commands omit tool
-installation and the command output.
+Fragment of the launcher setup. It omits the checkout, mise installation
+and command output.
 
 ```sh
-rustup toolchain install
-task setup
-task build
+cd launcher
+mise install
+mise exec -- task setup
+mise exec -- task build
 ```
+
+The commands below assume that mise has activated the tools of this
+directory. Without shell activation, use `mise exec --` before each command.
+For example, use `mise exec -- task test:cli` for `task test:cli`.
 
 `task setup` needs network access on its first run. It downloads the book
 tools into `target/tools`. It does not install Rust, Task, ShellCheck or
@@ -94,23 +104,23 @@ Setup has tool pins for macOS arm64, Linux aarch64 and Linux x86_64. Native
 x86_64 Linux remains unqualified. The checkout trial below covers only macOS
 arm64.
 
-The Bun of the checkout is a development tool for the book only. No build of
-Ravel uses it, and no installation or archive holds it. The
-[Ravel CLI](02-actors-and-words.md#evaluation-and-supervision) and its
-[Rhai worker](02-actors-and-words.md#evaluation-and-supervision) need no Bun
-or Node at run time.
+The launcher uses its local Bun for book checks. Neither the
+[Ravel CLI](02-actors-and-words.md#evaluation-and-supervision) nor its
+configuration worker needs Bun, Node or a separate Lua installation.
+A harness or a hook program can have its own requirements.
 
 ## Build the executable
 
 `task build` runs `cargo build --locked --workspace`. Cargo builds both Rust
 packages and writes the executable to `target/debug/ravel`, with the default
-Cargo target directory. The Rhai worker is not a separate build. The Ravel
+Cargo target directory. The configuration worker uses that same executable. The Ravel
 CLI starts another copy of `target/debug/ravel` in an internal role to
 evaluate a configuration script.
 
-`Cargo.lock` pins every Rust dependency. `crates/ravel/Cargo.toml` pins the
-Rhai engine exactly, at version 1.27.0. A first build can need network access
-for the dependencies that the Cargo cache on the host does not hold.
+`Cargo.lock` pins the Rust dependencies. The launcher builds Lua 5.5.1
+through `mlua` 0.12.3. Its default features also include Rhai 1.27.0
+for the 2.x transition. See `crates/ravel/Cargo.toml` for both pins.
+A first build can need network access for dependencies.
 
 The build script `crates/ravel/build.rs` puts a source identity into the
 executable. That identity is a digest of the Rust sources of both packages,
@@ -143,8 +153,8 @@ real pinned cargo-about tool and its cached Rust dependencies.
 
 ## Find the source for a change
 
-The workspace has two Rust packages. `ravel` holds the CLI, the Rhai worker
-role and the result channel. `keyed-launch` holds the
+The launcher workspace has two Rust packages. `ravel` holds the CLI, both worker
+roles and the result channel. `keyed-launch` holds the
 [runner](07-the-parts-of-ravel.md#the-runner-owns-the-local-job-mechanics).
 The package boundary does not promise a separately supported component. The
 table maps each kind of source and test to its directory.
@@ -152,9 +162,10 @@ table maps each kind of source and test to its directory.
 | Path from the launcher directory | What a contributor finds there |
 |---|---|
 | `crates/ravel/src/` | CLI arguments, configuration script checks, the [result](02-actors-and-words.md#the-managed-process-and-its-result) channel and the choice of the final outcome |
-| `crates/ravel/src/rhai_worker/` | The Rhai worker role and the CLI side of the host bridge |
-| `crates/ravel/src/skills/` | Skill source resolution, the default skill directory and the preamble that Ravel adds to the prompt |
-| `crates/ravel/examples/` | The Rhai examples that an installation copies to `share/ravel/examples/` |
+| `crates/ravel/src/lua_worker/` and `rhai_worker/` | The two language engines and their worker code |
+| `crates/ravel/src/config_worker/` | The CLI side of the worker protocol, with requests to run a harness |
+| `crates/ravel/src/skills/` and `adapters/` | Source checks, skill delivery and the commands and hooks for each harness |
+| `crates/ravel/examples/` | Lua and Rhai examples for `share/ravel/examples/` |
 | `crates/ravel/build.rs` | The source identity of the executable |
 | `crates/keyed-launch/src/` | Process groups, signals, waits, terminal recovery and the completion channel |
 | `crates/ravel/tests/` | Tests through the real `ravel` executable, with fake programs |
@@ -187,17 +198,16 @@ The table connects each behaviour to a seam and a focused command.
 |---|---|---|
 | A local conversion, parser or decision | Rust unit tests beside the CLI code | `task test:session -- --bin ravel` |
 | A result, [refusal](02-actors-and-words.md#evaluation-and-supervision) or managed launch through the executable <!-- tc: depart synonym-rotation because launch names the runner's launch of a job, while start names other process creation --> | `crates/ravel/tests/cli.rs`, with temporary configuration scripts and fixture processes | `task test:cli` |
-| A configuration script, its settings, helpers, reads or harness runs | `crates/ravel/tests/rhai_*.rs`, through the real `ravel start-session` | `task test:session -- --test rhai_config` |
-| An LLM call in a configuration script | `crates/ravel/tests/rhai_llm_calls.rs`, with a fake harness that plays the model | `task test:session -- --test rhai_llm_calls` |
-| Skill source resolution and delivery | `crates/ravel/tests/skills_*.rs`, with local source trees and fake programs | `task test:session -- --test skills_launch` |
+| A Lua route or a model decision | `lua_routing.rs` and `lua_decision.rs` under `crates/ravel/tests/` | `task test:session -- --test lua_routing --test lua_decision` |
+| A Rhai script or an LLM call during the transition | `rhai_config.rs` and `rhai_llm_calls.rs` in that directory | `task test:session -- --test rhai_config --test rhai_llm_calls` |
+| Skill selection and delivery | `skills_selection.rs` and the tests for each adapter | `task test:session -- --test skills_selection --test opencode_adapter` |
 | Hostile startup files, module shadows and diagnostics | `crates/ravel/tests/hostile.rs` | `task test:session -- --test hostile` |
 | Group cleanup, escalation or child exit status | The runner, with real subprocesses under `crates/keyed-launch/tests/` | `task test:runner` |
 | Terminal foreground or modes | The linked runner in a fixture process on a private pseudo-terminal, in `tests/job.rs` | `task test:runner -- --test job` |
 | All tests in the Ravel package | Unit tests and every test file of `crates/ravel/tests/` | `task test:session` |
 | Both Rust packages | Workspace tests under nextest | `task test` |
 
-The test tasks build what they need. Cargo builds the `ravel` executable before
-the integration tests of its package, and each test starts that executable.
+Cargo builds `ravel` before its integration tests. Each test starts that executable.
 Thus, a test always uses the worker of the same build. The tests need no host
 Bun or Node, no model account and no installed Ravel.
 
@@ -213,9 +223,11 @@ A real call is a separate, opt-in check. `task harness:smoke:claude` and
 `task harness:smoke:codex` make one real call through Claude Code or Codex
 with the owner's sign-in, and that call spends subscription usage. No default
 task runs them.
-[Chapter 4](04-write-a-configuration-script.md) explains them. `task check`
-runs only `task harness:smoke:test`, which tests the smoke script against
-fake harnesses.
+For that script, `task check` runs `task harness:smoke:test` with fakes.
+
+For a change to a Lua limit, `task test:lua-bounds:mutants` rebuilds
+scratch copies with individual safeguards removed. Check which test
+in `lua_bounds.rs` detects each change.
 
 When you change the Rhai pin, run `task rhai:upgrade-proof`. It prints the pin
 and checks that `Cargo.lock` builds the same version. Then it runs each
@@ -264,7 +276,17 @@ While you edit, run the focused checks. Before handoff, run the full suite.
 
 ## Run the checks before handoff
 
-`task check` runs `scripts/check.sh`. Each stage prints one line with its
+For example, a reference to Rhai in shared launcher code can prevent
+a later removal of the engine. In `launcher/`, `task check` first checks
+the boundary of that module.
+
+| Task or script | What it checks |
+|---|---|
+| `rhai:isolation:test`, then `scripts/rhai-isolation.sh --quiet` | Check the detector with fixtures. Then look for references outside the module and its permitted exceptions. Use `task rhai:isolation` for the list. |
+| `rhai:parity:test` | Compare two invented scripts and check that a difference changes the result. The separate `rhai:parity` takes two scripts and a new output path outside the repository. |
+| `rhai:absent` | Compare the default build with one without Rhai. Check discovery and run the launcher tests outside the Rhai module on that second build. |
+
+Then Task runs `scripts/check.sh`. Each stage prints one line with its
 result. The script stops at the first stage that fails. Its last stage runs
 the workspace tests with nextest and shows their report. The earlier stages
 run in this order:
@@ -275,6 +297,7 @@ run in this order:
 | `scripts` | ShellCheck checks the shell scripts under `scripts/` |
 | `book-bun-integrity` | Offline fixtures check the book Bun's download, cache recovery and the refusal of a corrupt download |
 | `harness-smoke-fakes` | The harness smoke script runs against fake harnesses and makes no real call |
+| `claude-code-trial-fakes`, `codex-trial-fakes` and `opencode-trial-fakes` | Check the trial scripts with substitutes |
 | `installed-record` | Controls check the script that compares a Homebrew installation record |
 | `lint` | Clippy checks the workspace and all targets with the committed lockfile |
 | `terminal-recovery` | Runner tests produce real-PTY receipts, then a CLI unit test reads them |
@@ -303,16 +326,23 @@ This fragment omits the output and the log paths, which change between runs.
 task check
 ```
 
+For a product change, return to the repository root. Install the tools
+and prerequisites of each component first. Run `mise exec -- task check`.
+
+This task checks the launcher, the Looper, the skills and the grammar tools.
+It also checks the skill format, shared hooks, release files and tests of
+the regression screen. That screen compares behaviour after a skill change.
+Its live trials need separate approval.
+
 The [checkout trial record](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/evidence/develop-ravel-k308/README.md)
 gives the source revision, tool versions, commands and results. It describes
-one macOS machine with cached tools, not a clean-machine installation.
+an earlier launcher on one Mac with cached tools. Repeat the checks for your revision.
 
 ## Add a test
 
 The following fragments come from tests added to a scratch copy of the
 checkout for this chapter. They use the helpers and imports of the named
-files. All five passed on macOS arm64. They show current behaviour and do not
-change the product.
+files. All five passed on macOS arm64. The trial left the product unchanged.
 
 For a defect, first add an assertion that fails because of that defect. Then
 change the code and run the same test again. A test that passes before the
@@ -323,9 +353,8 @@ code change cannot tell the old behaviour from the new behaviour.
 This is the test for the example of this chapter. In
 `crates/ravel/tests/cli.rs`, `Fixture` gives the executable an empty
 environment with a private `HOME`, `TMPDIR` and working directory. Its `PATH`
-contains `/usr/bin:/bin`. The `selecting` helper writes a Rhai configuration
-script that selects `/bin/sh` with a script of your choice. The real Rhai
-worker evaluates that configuration script.
+contains `/usr/bin:/bin`. The `selecting` helper returns a Lua script that selects `/bin/sh`.
+The `start` helper writes it to `policy.lua`. The Lua worker evaluates it.
 
 Fragment from the scratch copy of `crates/ravel/tests/cli.rs`: this test omits
 the imports and the `Fixture` definition.
@@ -355,8 +384,7 @@ directory. A test of the parser alone cannot check this path through both
 
 ### Test an LLM call with a fake model
 
-You may want to check that a configuration script launches the route that a
-model's answer chooses. In `crates/ravel/tests/rhai_llm_calls.rs`, `SELECTION`
+This test checks the Rhai transition. The model's answer determines which program arguments the script selects. In `crates/ravel/tests/rhai_llm_calls.rs`, `SELECTION`
 is a configuration script that asks the harness `classifier` to classify the
 prompt. It maps each answer to a route. `fake_model` writes a fake
 `classifier` on the private `PATH`, and `settings` names it as a harness.
@@ -507,7 +535,11 @@ task install PREFIX=target/install-trial
 task smoke
 ```
 
-The installation puts the executable at `PREFIX/bin/ravel`, the three Rhai
+This task installs the launcher alone. Use a fresh prefix without the
+Grove commands. For the combined product, use the
+[private rehearsal](11-deliver-ravel.md#rehearse-the-upgrade).
+
+The installation puts the executable at `PREFIX/bin/ravel`, the Lua and Rhai
 examples under `PREFIX/share/ravel/examples/` and the notice file under
 `PREFIX/share/ravel/notices/`. It removes an old `PREFIX/libexec/ravel`
 directory, which held the Ravel 1.x worker and SDK. It does not add the
@@ -550,14 +582,14 @@ The installed smoke test, `scripts/installed-smoke.sh`, starts with `env -i`.
 It tests both the direct path to the executable and a relative symlink from
 another prefix, as a package manager links an installation. Its private
 `PATH` has selected system utilities and fixture programs. It refuses to run
-if that `PATH` finds `bun`, `node` or a Grove command. It checks:
+if that `PATH` finds `lua`, `bun`, `node` or a Grove command. It checks:
 
 - the version line of the executable.
 - that no `libexec/ravel` and no installation record exist.
 - the installed examples and the notice file.
 - ordinary, empty, multiline and option-like results, which return unchanged.
 - child output, which goes to diagnostics and not to the result.
-- relative Rhai imports, measured reads,
+- Lua modules, relative Rhai imports, measured reads,
   [selection context](04-write-a-configuration-script.md#supply-selection-context)
   and `--param` values.
 - the refusal of a `policy.ts` entry as `config_format_retired`, with
@@ -604,7 +636,7 @@ The [figure convention](https://github.com/Linkuistics/Ravel/blob/main/launcher/
 describes the shared modules and the visual checks. Equality with a fresh
 render does not show that a diagram explains the right behaviour.
 
-The example check builds Ravel first. It evaluates real Rhai configuration
+The example check builds Ravel first. It evaluates real Lua and Rhai configuration
 scripts and runs fake programs with a private home, temporary directory and
 `PATH`. Standard input is `/dev/null`. It compares the declared streams and
 exit status, with only the scratch path normalised. Every complete example
@@ -654,16 +686,16 @@ availability of GitHub or the book's content. Run a checker's controls when
 you change that checker. Run the related content checks when you change a
 chapter.
 
-Fragment from this chapter's final validation: these commands omit setup and
-the reports. They check the complete book, not only this chapter.
+Fragment of the book checks. The fragment omits setup and the reports.
+Use the chapter paths to restrict the strict checks to the book text.
 
 ```sh
 task docs:book:build
 task docs:figures
 task docs:examples
 task docs:excerpts
-task docs:ste -- --strict
-task docs:breaks -- --strict
+task docs:ste -- --strict docs/book/src/[0-9][0-9]-*.md
+task docs:breaks -- --strict docs/book/src/[0-9][0-9]-*.md
 ```
 
 ## Keep tests separate from live sessions
@@ -679,7 +711,7 @@ applies it.
 |---|---|---|
 | Cargo commands | Force the listed session controls to empty values | `.cargo/config.toml` |
 | Runner subprocess helpers | Remove those names from commands, or pass the names as runner scrub controls | `crates/keyed-launch/tests/support/mod.rs` |
-| CLI, Rhai, skill and hostile fixtures | Use `env_clear()`, a private `HOME` and `TMPDIR`, and a fixture `PATH` | `crates/ravel/tests/cli.rs` and `crates/ravel/tests/support/` |
+| CLI, Lua, Rhai, skill and hostile fixtures | Use `env_clear()`, a private `HOME` and `TMPDIR`, and a fixture `PATH` | `crates/ravel/tests/cli.rs` and `crates/ravel/tests/support/` |
 | Installed smoke | Start with `env -i`, then supply only fixture inputs | `scripts/install.sh` and `scripts/installed-smoke.sh` |
 
 The Cargo guards cover these names:
@@ -719,7 +751,7 @@ its observations.
 
 | Question about a change | Evidence to read | Source of its observations |
 |---|---|---|
-| Which observations support the skill directory contract and the rule for a package of a default source? | [Skill discovery design evidence](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/skill-discovery-design-evidence.md) | Source reads, local trials and the checks of each stage of the 2.0.0 line |
+| Which observations support the skill directory contract and the rule for a package of a default source? | [Skill discovery design evidence](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/skill-discovery-design-evidence.md) | Source reads, local checks and separate trials with real harnesses |
 | Did a particular release reach its remote and installed destinations? | The release evidence that the release task writes, `target/release-evidence/vX.Y.Z.json`, and the [release and installation record](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/publication-evidence.md) | The release tasks, download comparisons and installed Homebrew checks |
 | Does an archive contain and run the required files? | [Archive evidence](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/archive-evidence.md) | `release:smoke`, `release:test` and `release:formula`, at the revision named in the note |
 | Does the release procedure refuse an unsafe cut or resume the right step? | [Release lifecycle evidence](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/release-lifecycle-evidence.md) | `release:lifecycle:test` and the archive and formula checks |
@@ -749,7 +781,7 @@ names the available instruments.
 | Instrument | Tasks, purpose and evidence |
 |---|---|
 | Native entry | `native-entry:build`<br>`native-entry:front`<br>`native-entry:runner`<br>`native-entry:start`<br>`test:native-entry`<br>Build the private fixture. Run the CLI cases, the runner cases and the `start_check` cases for the runner's public API. Read the development sections of the [native-entry note](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/native-entry-development-evidence.md) |
-| Linux | `native-linux:image`<br>`test:native-linux`<br>Build the Linux environment and run the current Rust, Rhai and native-entry checks, with unchanged source digests. Earlier target measurements remain in the [Linux campaign section](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/native-entry-development-evidence.md#gnulinux-immutable-campaign-k52) |
+| Linux | `native-linux:image`<br>`test:native-linux`<br>Build the Linux environment and run the current Rust, configuration worker and native-entry checks, with unchanged source digests. Earlier target measurements remain in the [Linux campaign section](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/native-entry-development-evidence.md#gnulinux-immutable-campaign-k52) |
 
 The Linux tasks call `scripts/native-linux.sh` to stage and check the files of
 the current checkout without the host's Git objects. The native-entry tasks
@@ -758,14 +790,48 @@ show the complete campaign or the support of a new platform. The measured
 support covers aarch64 macOS and aarch64 Linux. x86_64 Linux is built and run
 only under emulation, and native qualification is still absent.
 
-Three tasks serve editable design views on localhost: `task docs:result-job`
-on port 8774, `task docs:rhai-configuration` on port 8776 and
-`task docs:skills` on port 8778. Each accepts `PORT=…` and needs network
+Four tasks serve editable design views on localhost. `task docs:result-job`
+uses port 8774, `task docs:rhai-configuration` uses 8776,
+`task docs:skills` uses 8778 and `task docs:lua-configuration` uses 8779. Each accepts `PORT=…` and needs network
 access for Mermaid. These design views are separate from the book's Typst
 figures and show no runtime result.
 
+Use `task docs:harness-views` with Mermaid CLI 11.4.2 to compare the
+five harness diagrams with their SVG files.
+
 The [retired-project record](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/retired-project.md)
 names the former actor-daemon revision for historical attribution only.
+
+## Check harness behaviour
+
+First decide what you need to observe. A fake can show that the
+trial script rejects a wrong answer. A local responder can show
+when a real harness passes a reply to its parent. Only a trial
+with the service can show how that connection behaves.
+
+Use `task harness:tools` for paths, versions and help checks.
+It checks Node, Antigravity CLI, Kimi Code CLI and OpenCode without
+sign-in. A tool in this list need not have a Ravel adapter.
+
+The tasks below start with `harness:trial:`. For example,
+`task harness:trial:codex:write:local` uses the pinned Codex
+with a responder on the same machine.
+
+| Suffix | What to check |
+|---|---|
+| `claude:test`, `codex:test`, `opencode:test` | Exercise the trial scripts with substitutes. These checks run in `task check`. |
+| `codex:write:local`, `codex:turns:local` | Check file changes, questions, queued input and what survives a summary of earlier turns. |
+| `codex:children:local`, `codex:children:held` | Check completion and cancellation. Hold the parent at its stop hook and check whether a child can restart it. |
+| `codex:pending:local`, `codex:continuations:local`, `codex:delegates:local` | Compare a patch with a summary during a turn. Check history and access across summaries, new branches and delegates. |
+| `codex:decision:local` | Check the two noninteractive decisions. |
+| `opencode:ordering`, `opencode:timing` | In Mini, check the first wait and the second background reply. Check when Mini makes an automatic summary. |
+| `claude:acp`, `codex:acp`, `opencode:acp` | Compare the Agent Client Protocol (ACP) route with the direct route on the same machine. The first two tasks download and verify trial files. |
+
+These checks need no account. The tasks with only `claude`,
+`codex` or `opencode` after the prefix use a real connection.
+Obtain permission for that use first. Keep reports outside the
+repository. See [chapter 4](04-write-a-configuration-script.md)
+for the sign-in precautions and the limits of each trial.
 
 ## Find a development task
 
@@ -782,15 +848,23 @@ and replace an installation. Thus, they are not commands for a chapter check.
 | `build`, `notices`, `notices:setup`, `notices:test`, `rhai:upgrade-proof` | [Build the executable](#build-the-executable) |
 | `test`, `test:session`, `test:cli`, `test:runner`, `test:list` | [Choose a test seam](#choose-a-test-seam) |
 | `harness:smoke:claude`, `harness:smoke:codex`, `harness:smoke:test` | [Choose a test seam](#choose-a-test-seam) |
+| `test:lua-bounds:mutants` | [Choose a test seam](#choose-a-test-seam) |
+| `harness:tools`, `harness:trial:claude`, `harness:trial:claude:test`, `harness:trial:claude:acp` | [Check harness behaviour](#check-harness-behaviour) |
+| `harness:trial:codex`, `harness:trial:codex:test`, `harness:trial:codex:acp` | [Check harness behaviour](#check-harness-behaviour) |
+| `harness:trial:codex:write:local`<br>`harness:trial:codex:turns:local`<br>`harness:trial:codex:children:local`<br>`harness:trial:codex:children:held` | [Check harness behaviour](#check-harness-behaviour) |
+| `harness:trial:codex:pending:local`<br>`harness:trial:codex:continuations:local`<br>`harness:trial:codex:delegates:local`<br>`harness:trial:codex:decision:local` | [Check harness behaviour](#check-harness-behaviour) |
+| `harness:trial:opencode`<br>`harness:trial:opencode:test`<br>`harness:trial:opencode:acp`<br>`harness:trial:opencode:ordering`<br>`harness:trial:opencode:timing` | [Check harness behaviour](#check-harness-behaviour) |
+| `rhai:isolation`, `rhai:isolation:test`, `rhai:absent`, `rhai:parity`, `rhai:parity:test` | [Run the checks before handoff](#run-the-checks-before-handoff) |
 | `check`, `test:terminal-recovery` | [Run the checks before handoff](#run-the-checks-before-handoff) |
 | `install`, `smoke`, `smoke:pair` | [Install and test the installed files](#install-and-test-the-installed-files) |
 | `docs:book`, `docs:book:build`, `docs:figures`, `docs:figures:update`, `docs:figures:test` | [Check the book](#check-the-book) |
 | `docs:examples`, `docs:examples:test`, `docs:examples:mutants`, `docs:excerpts`, `docs:excerpts:test` | [Check the book](#check-the-book) |
 | `docs:ste`, `docs:ste:test`, `docs:breaks`, `docs:breaks:test`, `book:integrity`, `book:bun:integrity` | [Check the book](#check-the-book) |
-| `docs:result-job`, `docs:rhai-configuration`, `docs:skills` | [Read the evidence for a change](#read-the-evidence-for-a-change) |
+| `docs:harness-views`, `docs:lua-configuration`, `docs:result-job`, `docs:rhai-configuration`, `docs:skills` | [Read the evidence for a change](#read-the-evidence-for-a-change) |
 | `native-entry:build`<br>`native-entry:front`<br>`native-entry:runner`<br>`native-entry:start`<br>`test:native-entry` | [Read the evidence for a change](#read-the-evidence-for-a-change) |
 | `native-linux:image`<br>`test:native-linux` | [Read the evidence for a change](#read-the-evidence-for-a-change) |
 | `release:archives`, `release:smoke`, `release:test`, `release:formula` | [Chapter 11, “Build archives before a release”](11-deliver-ravel.md#build-archives-before-a-release) |
+| `release:candidate`, `release:fresh`, `release:upgrade` | [Chapter 11, “Rehearse the upgrade”](11-deliver-ravel.md#rehearse-the-upgrade) |
 | `release:doctor`, `release:notes`, `release:lifecycle:test` | [Chapter 11, “Prepare a version cut”](11-deliver-ravel.md#prepare-a-version-cut) |
 | `release:patch`, `release:minor`, `release:major` | [Chapter 11, “Cut and deliver a release”](11-deliver-ravel.md#cut-and-deliver-a-release) |
 | `release:promote` | [Chapter 11, “Promote a versioned release”](11-deliver-ravel.md#promote-a-versioned-release) |

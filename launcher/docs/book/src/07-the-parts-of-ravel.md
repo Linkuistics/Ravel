@@ -379,8 +379,9 @@ number 1, package version, build identity, language and versions of Lua and `mlu
 The Rust library `mlua` connects Ravel to its embedded Lua engine. The
 Ravel CLI compares these values with its own before it sends the request.
 
-A different build identity refuses as `worker_identity_mismatch`. A worker that
-cannot start refuses as `worker_missing`. The identity shows that the worker
+A different build identity refuses as `worker_identity_mismatch`. If Ravel cannot find
+its executable or the system reports `NotFound` at startup, the code
+is `worker_missing`. Other errors at worker launch give `worker_failed`. The identity shows that the worker
 is the same build as the Ravel CLI. It does not prove that the installation
 belongs to its owner.
 

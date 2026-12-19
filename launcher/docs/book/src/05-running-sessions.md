@@ -1019,11 +1019,9 @@ if [ "$status" -ne 0 ]; then
   echo "orchestrator: the review failed with status $status"
   exit 1
 fi
-case $(cat result.txt) in
-  approved)
+if printf %s approved | cmp -s - result.txt; then
     echo "orchestrator: the review is complete"
-    ;;
-  changes-needed)
+elif printf %s changes-needed | cmp -s - result.txt; then
     echo "orchestrator: request a fix for these notes:"
     cat review-notes.md
     {
@@ -1033,12 +1031,10 @@ case $(cat result.txt) in
     } >fix-prompt.txt
     ravel start-session --kind fix --config config.lua --prompt-file fix-prompt.txt >fix-result.txt || exit "$?"
     echo "orchestrator: the fix session sent $(cat fix-result.txt)"
-    ;;
-  *)
+else
     echo "orchestrator: an unexpected result, so the review failed"
     exit 1
-    ;;
-esac
+fi
 ```
 
 **Command**
@@ -1083,9 +1079,9 @@ action:
 | 6 | The orchestrator | Finds `changes-needed`, writes a new prompt with the notes and requests a session of the kind `fix` |
 | 7 | `fix-agent` | Sends `fixed`. Ravel returns it to the orchestrator after cleanup. |
 
-The script reads `result.txt` only after status 0. It uses command
-substitution, `$(cat result.txt)`, because its two permitted values have no
-trailing newlines. A status other than 0 ends the script with an error. A
+The script reads `result.txt` only after status 0. The command `cmp` compares
+the file with each permitted value byte for byte. Even one extra
+newline after `approved` makes the review fail. A status other than 0 ends the script with an error. A
 real orchestrator also keeps standard error and decides whether to request
 the review again.
 
@@ -1371,16 +1367,16 @@ the caller what the script chose in the routing notice:
 
 - **Who writes it:** the Ravel CLI.
 - **When:** in text form, after the configuration script selects a program
-  and before Ravel launches it. In JSON form, after the supervision attempt.
+  and before Ravel launches it. In JSON form, before the final cleanup, even if setup prevented a launch after Ravel prepared the notice.
 - **Where:** the caller's standard error. Standard output carries only the
   result.
 - **Who reads it:** the caller, or the person who watches the terminal.
 - **Why:** this notice is the way in which Ravel tells the caller which
   harness, model and effort the configuration script chose.
 
-The text form is one line that starts with `ravel: starting provider`. It
-gives the selected provider, model, effort and kind. `--json` replaces that
-line with the JSON routing notice, a JSON document on one line. The document
+The text form starts with `ravel: starting provider`. It
+gives the selected provider, model, effort and kind. A label can contain a newline.
+`--json` replaces the text notice with the JSON routing notice, a JSON document on one line. The document
 gives more detail, such as the `reason` and the program file that Ravel found.
 When Ravel cannot complete a session, `--json` also replaces the text
 diagnostic with a JSON document, the failure document.
@@ -1617,14 +1613,15 @@ The run record contains no prompt, answer or token usage.
 The configuration script can still expose that data through its own
 diagnostics or context.
 
-Ravel writes this JSON notice after the supervision attempt and before it
-decides the final outcome. The
-[runner](02-actors-and-words.md#evaluation-and-supervision) is the part
+Ravel prepares the JSON notice after selection, output reservation
+and result channel allocation. Setup can still fail or cancellation
+can stop the launch. Ravel prints the notice before the final decision.
+
+The [runner](02-actors-and-words.md#evaluation-and-supervision) is the part
 of the Ravel CLI that launches and supervises the managed process. If the
 runner completed supervision and returned its record of how the job ended,
 `operationReports` holds the operational reports that the runner kept. The
-array is empty if there are no reports. If supervision failed before the
-runner returned that record, the notice has no such field.
+array is empty if there are no reports. Without that record the field is absent, even if supervision never started.
 
 Some reports, such as a failed stop attempt, stay visible even when later
 checks confirm successful cleanup. A report alone does not decide success,
@@ -1655,6 +1652,12 @@ configuration script refused the request. The code and the status show the
 difference between a
 [refusal](02-actors-and-words.md#evaluation-and-supervision) and an
 operational failure.
+
+A `session_result_invalid` diagnostic need not mean that the file
+is bad. If the process group remains or the runner reports an interruption,
+Ravel stops before it reads the file. On cancellation the original
+failure can appear as text even with `--json`. The final failure
+in that case is `session_cancelled`.
 
 For worker teardown and final-session cleanup, an original failure keeps its
 code and status if cleanup also fails. Ravel reports those cleanup problems
