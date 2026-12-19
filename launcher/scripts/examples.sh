@@ -185,7 +185,12 @@ run_example() {
     fi
     [[ -z "$detail" ]] || report+="$detail"$'\n'
   done
-  rm -rf "$real_tmp"
+  # Skill snapshots seal directories. Restore directory write access only
+  # inside this example, without following links such as the one to Ravel.
+  if ! find "$scratch" -type d ! -perm -0200 -exec chmod u+w {} + || ! rm -rf "$real_tmp"; then
+    report+=$'  could not remove the example directory\n'
+    failed=1
+  fi
   if ((failed)); then
     printf 'FAIL %s\n%s' "$where" "$report"
   else

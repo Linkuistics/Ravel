@@ -92,4 +92,7 @@ copy-edit. Each later stage reads the entire book.
   chapter 4, reconcile `evaluation-harness.typ` with the Lua menu.
   The fake adviser answers on standard output. The final fake sends
   `short` or `full`. The old figure describes the Rhai prime test.
-  Check the adapter examples after the rest of chapter 4 lands.
+  The later `skill-review` example in chapter 4 uses the same fake
+  OpenCode program twice. Show where the recovery rule, database
+  guide and hook go. Only Mini gets the private plugin. The earlier
+  decision reads the task and menu without skills.

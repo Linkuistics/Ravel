@@ -91,6 +91,19 @@ control_pass() {
   expect_pass pass '^examples: 3 passed, 0 failed; 1 fragment\(s\) not run; 0 page error\(s\)$' "$PAGES/pass.md"
 }
 
+control_sealed_snapshot_cleanup() {
+  local page tmp="$WORK/snapshot-test"
+  mkdir "$tmp"
+  page="$(mutated snapshot 'pwd >&2' 'pwd >&2
+mkdir -p snapshot/tree && touch snapshot/tree/guide.md && chmod 500 snapshot/tree snapshot || exit 1')"
+  TMPDIR="$tmp" expect_pass snapshot '^examples: 3 passed, 0 failed' "$page" || return 1
+  if [[ -n "$(find "$tmp" -mindepth 1 -print -quit)" ]]; then
+    echo "control snapshot: checker left files in its temporary directory" >&2
+    find "$tmp" -type d -exec chmod u+w {} +
+    return 1
+  fi
+}
+
 control_stdout_changed() {
   local page
   page="$(mutated stdout 'without a final newline**
@@ -628,7 +641,7 @@ control_seam_drift_is_noticed() {
 }
 
 CONTROLS=(
-  pass stdout_changed status_changed no_expected_output no_exit_status
+  pass sealed_snapshot_cleanup stdout_changed status_changed no_expected_output no_exit_status
   missing_fake_program without_worker missing_front unlabelled_runnable_block
   unlabelled_block_in_example unknown_label stderr_changed
   stderr_partial_is_not_exact stderr_includes_absent newline_mode

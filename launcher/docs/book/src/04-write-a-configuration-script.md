@@ -27,6 +27,9 @@ you test the script with `ravel start-session`.
 | Let the script read an environment variable | [Set bounds and grants](#set-bounds-and-environment-grants-in-the-settings) |
 | Ask a model for help | [Run a harness during evaluation](#run-a-harness-during-evaluation) |
 | Adapt a script from Ravel 2.0 | [Move from Rhai to Lua](#move-from-rhai-to-lua) |
+| Apply a rule and offer a guide | [Choose skills for a review](#choose-skills-for-a-review) |
+| Move from Gemini CLI | [Test OpenCode](#replace-a-gemini-cli-entry-with-opencode) and [check the account](#choose-a-connection-and-check-the-account) |
+| Check hooks and delegates | [Compare harnesses](#check-what-each-harness-can-do) |
 
 ## Run the examples of this chapter
 
@@ -1476,6 +1479,682 @@ the old files together. An explicit script selects one language.
 It still reads the settings of its `HOME`. A version 1 `skills`
 object does not work with a Lua script.
 
+## Choose skills for a review
+
+Suppose that every data change needs a recovery step. Some of
+these changes affect a database. Give the agent the recovery rule
+for every data review. Give it a way to find the database guide
+when it needs one.
+
+| What you want | What the agent receives | What happens to the skill's hooks |
+|---|---|---|
+| Apply the recovery rule | The instructions of the **applied skill** for the whole session | The harness can run them at the specified events |
+| Offer the database guide | A catalogue entry for the **available skill** with its identifier, description and file | They stay off, even if the agent reads the guide |
+
+A **hook** lets a skill act when an event occurs. For example, a
+hook can give the agent a reminder each time it receives a prompt.
+If you need that reminder, apply the skill. Access to the file alone
+cannot give you the reminder.
+
+### Write the two skills
+
+Use the example directory `skill-review`. Under
+`home/.config/ravel/skills/`, make `team` and `team/recovery`.
+The directory `team` gives your skills a **namespace**, the part
+of an identifier before the colon. The file `team/database.md`
+gives the skill its **bare name**, `database`. Its full identifier
+is `team:database`.
+
+Fragment of the example files. This view omits the script, the
+settings and the fake OpenCode program.
+
+```text
+home/.config/ravel/skills/team/
+├── database.md
+└── recovery/
+    ├── SKILL.md
+    └── reminder.txt
+```
+
+A file skill needs only Markdown. Put its use in the first paragraph.
+Ravel skips initial blank lines, headings that start with `#` and
+HTML comments. A list or a code block in place of that paragraph
+gives no description.
+
+A directory skill can have resources. Use `SKILL.md` as its
+entry and give paths relative to that directory. Ravel looks for
+skills at the root of the source. It does not search inside a skill
+for more skills. A file skill cannot have resources or hooks.
+
+Fragment of `recovery/SKILL.md`. It omits the instructions after
+the second `---` and the reminder file.
+
+```yaml
+---
+name: recovery
+description: Check how to undo a change.
+hooks:
+  prompt:
+    inject: reminder.txt
+---
+```
+
+These optional first lines are YAML metadata. The `description`
+takes the place of the first paragraph in the catalogue. Give it
+1 to 1,536 characters after Ravel combines spaces and line breaks.
+If you supply an empty description, Ravel refuses the skill.
+
+The optional `name` must match the bare name. Ravel uses only
+`name`, `description` and `hooks`. Check the keys that
+`inspect-config` ignores for spelling errors.
+
+### Select skills by identifier
+
+Give the script defaults for all kinds. Change a field on a route
+to replace the whole list for that field. For example, keep the
+guide for a review and give a simple test no skills.
+
+Fragment of `config.lua`. It omits the contract, version and routes.
+
+```lua
+applied = { "team:recovery" },
+available = { "team:database" },
+bare_names = { "team" },
+```
+
+Now the caller can say “Use the `database` skill”. The agent can find
+`team:database` in the map of bare names. The `bare_names` list
+does not select any skills by itself. Use the full identifier in
+the Lua lists.
+
+| Source | How to select its skills |
+|---|---|
+| Your own files | Put each namespace in a real directory under `$HOME/.config/ravel/skills`. This location stays the same with `--config`. |
+| Installed files | Use the source ID as the namespace. For example, `design:grove-design` selects one skill. `design:*` includes the experimental `design:decomposition-design`. Its evaluation is incomplete. Name individual skills to exclude it. |
+| A local checkout | Add a source to `skills.sources` in your settings. Its `id` gives the namespace. You supply and update the checkout. |
+| A [trusted project](#decide-which-projects-you-trust) | Ravel offers the nearest definition of each bare name in `.ravel/skills` automatically. Apply a project skill explicitly if it needs hooks. |
+
+Fragment of `settings.json`. It omits the other settings and the
+files in `/work/guides`. A file `/work/guides/skills/sql.md`
+gives `shared:sql`.
+
+```json
+{
+  "skills": {
+    "schemaVersion": 2,
+    "sources": [
+      {"id":"shared","type":"local","path":"/work/guides","roots":["skills"]}
+    ]
+  }
+}
+```
+
+Use an absolute source path and relative roots. Keep private data
+outside the source. Ravel saves a copy of the whole source when it
+captures a skill. The copy lets the agent read the same resources
+after the checkout changes.
+
+Use 1 to 64 lowercase ASCII letters, digits and single hyphens for
+each name. Start with a letter and end with a letter or digit.
+
+The pattern `team:*` selects all skills in `team`. Ravel expands it
+in bare name order by byte. It keeps the first position of each
+applied skill. If you also offer that skill, it stays applied.
+Do not repeat an identical reference in one list.
+
+| Situation | What the agent can use |
+|---|---|
+| Both `/work/team` and `/work/team/api` supply `.ravel/skills/database.md` | From `api/src`, `database` means `project-1:database`. You can still select `project-2:database` explicitly from the parent. Numbers count skill directories from the nearest one. Check them from the launch directory. |
+| Your script also selects `team:database` | The project wins the bare name. The full identifier still reaches your own guide. |
+| No project supplies the name and two namespaces in `bare_names` supply it among the selected skills | Ravel refuses with `skill_bare_name_conflict`. Remove one namespace from `bare_names` and use full identifiers. List order gives no priority. |
+| Two sources supply the same namespace | A selection that names it gives `skill_namespace_conflict`. Give the sources distinct IDs. |
+| A root holds both `database.md` and `database/SKILL.md` | The identifier is invalid. Remove the duplicate. Even a pattern that selects an invalid skill gives `skill_invalid`. |
+
+If both lists are empty, the script selects no skills. Ravel still
+offers inherited project skills.
+The setting `"defaults":false` excludes only installed sources.
+
+To move a mandatory file from Rhai, find the skill that supplies
+its instructions or write a skill for that file. Remove `mandatory`
+from the version 2 settings. Put the identifiers in `applied` in
+the required order.
+
+Suppose that you required the rules for English from `writing`.
+The file is now `craft/writing-in-controlled-english/SKILL.md`
+in `communication`. In Lua, use
+`applied = { "communication:writing-in-controlled-english" }`.
+This skill has hooks for all seven events. Remove any duplicate
+native hook installation to avoid two checks of the same event.
+
+## Replace a Gemini CLI entry with OpenCode
+
+The old `gemini-cli` adapter stops even an unrelated request.
+Ravel checks every entry in `settings.json` before it evaluates
+the script. For `settings_invalid` at `harnesses.NAME.adapter`,
+remove an unused entry or change both the program and the adapter.
+Inspection, preview and launch all give status 2 for this error.
+
+Keep the entry name if other files use it. Suppose its name is
+`reviewer`. The new entry lets OpenCode run the session. You
+choose the service that answers the model requests separately.
+
+Fragment of `settings.json`. It omits the budget and skill settings.
+
+```json
+{"harnesses":{"reviewer":{"program":"opencode","adapter":"opencode"}}}
+```
+
+1. Find each route and decision that uses `reviewer`. Check explicit commands in Rhai and Lua too.
+2. Replace the old model with the full connection and model ID. Set the effort separately.
+3. Remove Gemini CLI prompt options, extension arguments and home overrides. Keep shared Google data.
+4. Use `directories` for extra access. Give OpenCode absolute paths without wildcards, backslashes or `.` or `..` components.
+5. Test the new arguments with a fake before you use an account.
+
+Ravel does not translate an extension or rewrite a command that
+names `gemini`. A Gemini model on another service is a separate
+choice. The [account checks](#choose-a-connection-and-check-the-account)
+explain which choices the trials covered.
+
+### Compare the two calls
+
+Use the same program for the [menu decision](#test-a-menu-with-a-fake-adviser)
+and the review. For the decision, Ravel sends the question, menu,
+answer format and caller task on standard input. The decision has no
+session skills. For the review, Ravel starts Mini, the interactive
+interface of OpenCode. Each call has its own server.
+
+| Call | Arguments for the ChatGPT example | How the call ends |
+|---|---|---|
+| Decide | `run --standalone --format json --model openai/gpt-6.3-astra#high` | OpenCode writes events on standard output. Ravel joins the text of one complete answer and checks its choice. |
+| Review | `mini --standalone --model openai/gpt-6.3-astra#high`, a private `--agent NAME` for skills and one `--prompt=TEXT` argument | The caller tells the agent to send the result with `ravel end-session`. |
+
+The adapter joins `--prompt=` and the text so that even `--help`
+can be prompt data. Leave the prompt, mode and model options to
+the adapter. Put no `#` in `model` or `effort`. The adapter adds it
+for an explicit effort. Omit `effort` to use the harness default.
+
+### Test the decision and the review
+
+Save these files in `skill-review`. Use a system temporary directory
+outside the example tree. The commands use `TMPDIR` or, if it is
+empty or absent, `/tmp`.
+
+The private settings name the fake by path. The fake checks which
+call it receives. For a decision it writes three events for one
+answer. For the review it checks the task and the file that
+describes the skill delivery.
+
+The `data` choice uses the default skill lists. The `other` choice
+and the kind `title` use `plain`, which clears all three lists.
+The last two kinds contain deliberate errors. Keep them only in
+the test script.
+
+Complete example. Choose a review for a database change. Then test
+an empty skill selection and two refusals.
+
+**`home/.config/ravel/skills/team/database.md`**
+
+```markdown
+Use this guide for a database change.
+
+Check that the old program can read the new rows.
+```
+
+**`home/.config/ravel/skills/team/recovery/SKILL.md`**
+
+```markdown
+---
+name: recovery
+description: Check how to undo a change.
+hooks:
+  prompt:
+    inject: reminder.txt
+---
+Ask for a recovery step in every review.
+```
+
+**`home/.config/ravel/skills/team/recovery/reminder.txt`**
+
+```text
+Name the file to restore.
+```
+
+**`home/.config/ravel/settings.json`**
+
+```json
+{
+  "harnesses": {"reviewer":{"program":"./bin/opencode","adapter":"opencode"}},
+  "budgets": {"harnessRuns":1},
+  "skills": {"schemaVersion":2,"defaults":false}
+}
+```
+
+**`config.lua`**
+
+```lua
+local reviewer = {
+    harness = "reviewer", provider = "openai",
+    model = "openai/gpt-6.3-astra", effort = "high",
+}
+local plain = { reviewer, applied = {}, available = {}, bare_names = {} }
+
+return {
+    contract = 1,
+    version = "skill-review",
+    applied = { "team:recovery" },
+    available = { "team:database" },
+    bare_names = { "team" },
+    kinds = {
+        review = ravel.decide {
+            ask = reviewer,
+            choose = {
+                data = { when = "The change affects data.", route = reviewer },
+                other = { when = "Only the title changes.", route = plain },
+            },
+        },
+        title = plain,
+        typo = { reviewer, available = { "team:databse" } },
+        raw = {
+            program = "./bin/opencode", args = { ravel.prompt },
+            provider = "local", model = "fake", effort = "low",
+        },
+    },
+}
+```
+
+**`bin/opencode`**
+
+```sh
+#!/bin/sh
+set -eu
+model=openai/gpt-6.3-astra#high
+if test "$1" = run; then
+    test "$#" = 6
+    test "$2 $3 $4 $5" = "--standalone --format json --model"
+    test "$6" = "$model"
+    test -z "${RAVEL_SKILL_DELIVERY-}"
+    cat > question.txt
+    grep -Fq 'The change affects data.' question.txt
+    grep -Fq 'Review the rows.' question.txt
+    cat <<'ANSWER'
+{"sessionID":"s","type":"step_start","part":{"sessionID":"s","messageID":"m","type":"step-start"}}
+{"sessionID":"s","type":"text","part":{"sessionID":"s","messageID":"m","type":"text","text":"{\"choice\":\"data\",\"reason\":\"Rows change.\"}"}}
+{"sessionID":"s","type":"step_finish","part":{"sessionID":"s","messageID":"m","type":"step-finish","reason":"stop"}}
+ANSWER
+    exit 0
+fi
+test "$1 $2 $3" = "mini --standalone --model"
+test "$4" = "$model"
+if test "$5" = "--prompt=Check the title. Run ravel end-session plain."; then
+    test "$#" = 5
+    test -z "${RAVEL_SKILL_DELIVERY-}"
+    ravel end-session -- plain
+else
+    test "$#" = 7
+    test "$5" = --agent
+    test -n "$6"
+    case "$7" in --prompt=*) ;; *) exit 1 ;; esac
+    printf '%s\n' "$7" | grep -Fxq 'Review the rows. Run ravel end-session reviewed.'
+    grep -Fq 'Use this guide for a database change.' "$RAVEL_SKILL_DELIVERY"
+    grep -Fq 'Ask for a recovery step in every review.' "$RAVEL_SKILL_DELIVERY"
+    grep -Fq 'reminder.txt' "$RAVEL_SKILL_DELIVERY"
+    printf '%s\n' "$OPENCODE_CONFIG_CONTENT" | grep -Fq -- "$6"
+    ravel end-session -- reviewed
+fi
+```
+
+**Command**
+
+```console
+$ chmod +x bin/opencode || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="${TMPDIR:-/tmp}" PATH="$PWD/bin:$PATH" ravel start-session --json --config config.lua --kind review --prompt "Review the rows. Run ravel end-session reviewed."
+```
+
+**Standard output, without a final newline**
+
+```text
+reviewed
+```
+
+**Standard error includes**
+
+```text
+"decision":{"choice":"data","kind":"review","outcome":"chosen"
+```
+
+**Exit status**
+
+```text
+0
+```
+
+**Command**
+
+```console
+$ env -i HOME="$PWD/home" TMPDIR="${TMPDIR:-/tmp}" PATH="$PWD/bin:$PATH" ravel start-session --json --config config.lua --kind title --prompt "Check the title. Run ravel end-session plain."
+```
+
+**Standard output, without a final newline**
+
+```text
+plain
+```
+
+**Exit status**
+
+```text
+0
+```
+
+**Command**
+
+```console
+$ env -i HOME="$PWD/home" TMPDIR="${TMPDIR:-/tmp}" PATH="$PWD/bin:$PATH" ravel start-session --json --config config.lua --kind typo --prompt "Review the rows."
+```
+
+**Standard output**
+
+```text
+```
+
+**Standard error includes**
+
+```text
+"code":"skill_not_found"
+```
+
+**Exit status**
+
+```text
+3
+```
+
+**Command**
+
+```console
+$ env -i HOME="$PWD/home" TMPDIR="${TMPDIR:-/tmp}" PATH="$PWD/bin:$PATH" ravel start-session --json --config config.lua --kind raw --prompt "Review the rows."
+```
+
+**Standard output**
+
+```text
+```
+
+**Standard error includes**
+
+```text
+"code":"skill_hook_unsupported"
+```
+
+**Exit status**
+
+```text
+3
+```
+
+For `review`, the decision chose `data`. The same model name
+appears in each call. Only Mini gets `--agent` with a private name
+that the plugin supplies. The fake checks that name against the
+configuration in `OPENCODE_CONFIG_CONTENT`.
+
+The fake also reads the **delivery record**, the file that
+`RAVEL_SKILL_DELIVERY` names.
+The record holds the recovery instructions and the description of
+the database guide. The fake never loads the plugin or runs a hook.
+
+| Kind | Why the outcome differs |
+|---|---|
+| `title` | The route replaces all three lists with empty lists. Mini gets the original prompt, no private agent and no delivery record. |
+| `typo` | Ravel cannot find `team:databse`. Correct it to `team:database`. Even an optional guide must exist if you select it. |
+| `raw` | The command route inherits the recovery hook. Ravel refuses before the program starts. Use the `reviewer` route in place of the command to keep the hook. |
+
+### Check the delivery before launch
+
+Use the files from `skill-review`. Static inspection shows both menu
+choices without a model call. Preview runs the decision again. Keep
+the fake for this check. With a real program, even a preview can use
+tools and incur charges.
+
+Fragment for a manual check. It omits the files above and the reports.
+
+```sh
+env -i HOME="$PWD/home" TMPDIR="${TMPDIR:-/tmp}" PATH="$PWD/bin:$PATH" ravel inspect-config --config config.lua --kind review
+env -i HOME="$PWD/home" TMPDIR="${TMPDIR:-/tmp}" PATH="$PWD/bin:$PATH" ravel preview-session --config config.lua --kind review --prompt "Review the rows. Run ravel end-session reviewed."
+```
+
+1. Under `Harness entries`, check the path to the fake. Under `Kinds`, compare `data` and `other`.
+2. Compare the descriptions under `Skills`. The first paragraph supplies one. The metadata supplies the other.
+3. In the preview, find `chosen name data`. Check the model, effort and final prompt argument.
+4. Under `Delivery`, find `team:recovery` beside `prompt`. Check the bare name `database` and the path of its guide in the record.
+5. Read `Limitations`. Check the caller task under `Prompt`. Keep the report private.
+
+For `server_plugin_required`, the server must load the plugin for
+each agent. Even `full skill support: yes` depends on that condition.
+If the plugin fails, stop work that needs it. Check the plugin
+policy and the connection. Start a new session through Ravel.
+A separate OpenCode launch lacks the plugin.
+
+Preview creates the record but does not create the private plugin
+directory. For `session_setup_failed` at launch, check the temporary
+directory. Keep it outside the working directory, the Ravel
+configuration and the skill cache.
+
+## Choose a connection and check the account
+
+OpenCode controls the tools and the skills. The **model service**
+answers requests and charges the account. The `provider` field
+labels the choice for the caller. In an OpenCode route, the first
+part of `model` chooses the connection. A change of service keeps
+the adapter and the skill rules.
+
+The author checked the help of OpenCode 2.5.1, Claude Code 2.1.322
+and Codex CLI 0.172.0 on 19 December 2026. The account instructions
+below are for real use, outside the fake tests. See the
+[OpenCode documentation](https://opencode.ai/docs/) for installation
+and the [provider guide](https://opencode.ai/docs/providers/) for
+connections. Check current terms with the service before you sign in.
+
+### Choose a service in OpenCode
+
+Use `opencode auth login` and select the connection for your
+account. You can also give the connection ID after `login`.
+Check the account in the harness. Use `opencode models --standalone`
+to find the full model ID. A name in that list alone cannot prove
+your right to use the model or the price of a call.
+
+| Service | How to connect | What the Ravel trials established |
+|---|---|---|
+| [ChatGPT](https://opencode.ai/docs/providers/#chatgpt) | Use `opencode auth login openai`. Select the ChatGPT sign-in and complete it in the browser. Avoid the API key option for a subscription. | The trial used `openai/gpt-6.3-astra` with `effort = "high"`. |
+| [Claude Agent](https://opencode.ai/docs/claude-agent) | Install Claude Code and use `claude auth login` with the Claude plan. Then use `opencode auth login claude-agent` for the external login. | `claude-agent/opus` reached Opus 5.5. The trial set high effort on the route and as the provider default. Mini can lose the explicit effort between turns. |
+| [Kimi Code](https://www.kimi.com/code/docs/en/third-party-tools/opencode.html) | Select the membership connection for your region. Enter its membership key in OpenCode. Choose K3 or later. | The global trial used `kimi-code-plan-global/k3.1-pro` without an explicit effort. It did not test `kimi-code-plan-cn`. |
+| Gemini | Check [Google's eligibility and data terms](https://aistudio.google.com/docs/google-ai-plan-in-other-apps) before you choose `google-ai-plan`. The separate `google` connection uses an API key. | No live subscription trial. The change from Gemini CLI above uses ChatGPT. |
+| [OpenRouter](https://openrouter.ai/docs/faq) | Connect `openrouter` with its own key. Use the full `openrouter/PROVIDER/MODEL` ID. Check charges on that account even with a subscription to the model vendor. | Neither planned paid model family has a live result. |
+
+With Claude Agent, local Claude Code calls the service. OpenCode
+still controls permissions, delegates and skills. Do not assume that
+the hooks of a direct Claude Code session run there.
+
+### Check costs and permissions
+
+Ravel holds no model credentials. It cannot tell you which plan pays.
+The trials did not establish a charge for each request. A title,
+summary or delegate can use another model or account. A delegate
+is an agent that the harness starts for part of the work.
+
+| Code | Action before real use |
+|---|---|
+| `service_selection` | Check auxiliary requests as well as the main model. Set limits at the service. Check credits and extra usage when the plan allowance ends. |
+| `credential_override` | Check the variable names in the report. A key or cloud setting can change the account. Remove unintended overrides from the launch environment. |
+| `decision_tools` | Limit the tools of the adviser. The caller's text can direct those tools even in a preview. |
+
+Keep keys out of the script and the prompt. Use the harness's own
+sign-in. Check its permissions in the actual project.
+
+OpenCode project plugins can run before the session plugin. If Ravel cannot
+rule them out, move trusted plugins to your own OpenCode configuration.
+Use plain JSON for the project. Leave `OPENCODE_CONFIG_CONTENT`
+and the skill route's `--agent` option to Ravel.
+
+In your real settings, change `./bin/opencode` to `opencode`.
+Remove the example's `bin` from the search path. Copy only the
+routes you need and check the real skill identifiers. Run
+`ravel inspect-config --kind review` from the launch directory.
+Check the executable, menu and warnings again. Preview a real
+decision only when you accept its data access and possible cost.
+
+## Check what each harness can do
+
+A session can use Claude Code or Codex directly. In that case
+the program you select also controls the tools and skills. Use
+[Claude Code](https://code.claude.com/docs/en/authentication) with
+`claude auth login` or [Codex](https://developers.openai.com/codex/auth/)
+with `codex login`. Choose the plan sign-in that you intend to use.
+Check the account separately for each program.
+
+Fragment of `settings.json`. It omits the budget and other settings.
+
+```json
+{
+  "harnesses": {
+    "direct": {"program":"claude","adapter":"claude-code"},
+    "code": {"program":"codex","adapter":"codex"}
+  }
+}
+```
+
+Fragment of a Lua `kinds` table. It omits the rest of the script
+and the skill lists. Check the model names against your account.
+
+```lua
+review = { harness = "direct", provider = "anthropic", model = "sonnet" },
+fix = { harness = "code", provider = "openai", model = "gpt-6.3-astra", effort = "medium" },
+```
+
+| Adapter | Decision on standard input | Interactive arguments |
+|---|---|---|
+| `claude-code` | `-p` | `--model sonnet`, then any extra options, `--` and the prepared prompt |
+| `codex` | `exec` | `--model gpt-6.3-astra -c 'model_reasoning_effort="medium"'`, then any extra options, `--` and the prepared prompt |
+
+The Claude Code example leaves effort to the harness. Its trials
+used Sonnet at medium effort. For an explicit effort such as
+`medium`, the adapter adds `--effort medium`. Codex takes the
+effort as a quoted value after `-c`.
+
+The decision gets the same model and effort options as the
+interactive route. Both direct adapters add `--add-dir` for each
+extra directory.
+
+For an interactive session with skills, the adapter adds delivery
+options before your own arguments. The prepared prompt contains a
+short introduction and the unchanged caller task. Put the instruction
+to end the session in that task.
+
+### Choose a hook for an event
+
+A reminder gives the agent information. A check can ask the model
+to change a question or correct a reply. Choose the event that lets the check act in time.
+
+A **turn** starts when the model takes a new human prompt with
+no turn open. One turn can include several messages and tool calls.
+To save space, a harness can replace earlier messages with a
+summary. This is **compaction**.
+
+| Event | When it acts | What the handler can do |
+|---|---|---|
+| `session-start` | At startup, resume, clear or compaction | Add instructions |
+| `delegate-start` | A delegate starts | Add instructions for that delegate |
+| `prompt` | A new prompt arrives | Add instructions for the model |
+| `after-write` | A file tool changes a file | Add feedback. Check shell writes separately. |
+| `question` | Before the harness shows a question from its question tool | Stop the dialog and give the model a reason to revise the question |
+| `reply` | Before the turn ends | Keep the turn open for one correction |
+| `delegate-reply` | A delegate replies | Observe the reply. Ravel ignores the output. |
+
+For a fixed reminder, use `inject` as in the recovery example.
+Only the first four events in the table allow `inject`.
+For a check, place an executable in the skill directory and use
+`run`. Ravel runs the program from the directory of the event.
+It passes the arguments directly and supplies one JSON object on
+standard input.
+
+Fragment of the YAML metadata of a directory skill. It omits the
+marker lines, instructions and executable.
+
+```yaml
+hooks:
+  question:
+    run: [scripts/check, question]
+  reply:
+    run: [scripts/check, reply]
+```
+
+For `question`, check `questions`. For `reply`, check the ordered
+`texts` of the turn. These include text before tool calls. Write
+nothing to allow the event. To stop it, exit successfully with
+one JSON object such as `{"block":"Name the file to restore."}`
+on standard output. A timeout, a failed program or invalid output
+blocks nothing.
+
+A new question can trigger a new check. A reply block leaves the
+first text visible. The model can add a correction in the same
+turn. If `afterBlock` is true, Ravel allows no further reply block
+in that turn. This also applies if Ravel cannot tell whether a
+block already took effect.
+
+### Check the effect on the agent
+
+Inspection shows which handlers the adapter can carry. To check
+a question block, verify that only the revised dialog appears.
+To check a reply block, verify that the same turn continues for the
+correction. A hook entry in a report proves neither effect.
+
+| Route | How the instructions reach the agent | What to check |
+|---|---|---|
+| OpenCode Mini | A private server plugin supplies system text and a catalogue to the parent and delegates. | Check plugin permission and the experimental callback that can delay completion. Repeat the checks after an upgrade. |
+| Direct Claude Code | A system prompt file adds the rules. Session plugins offer the other skills. | Check workspace trust and enabled hooks. If the skill list loses a description, use the catalogue in the record. |
+| Direct Codex | A developer message supplies the rules and catalogue. A hook helps a delegate whose role replaces that message. | Keep hooks enabled and the login shell silent on standard output. The native skill list alone omits the delivered catalogue. |
+| A command route | `ravel.prompt` carries all instructions and the task. Even a command that names `codex` uses this route if you set `program`. | After compaction, read the record again. Give a delegate the record and read access. For an applied hook, choose a harness route. |
+
+Keep the same record after compaction. Do not give delegates
+the caller's instructions to end the session. A delegate can
+inherit `RAVEL_EXIT_FILE`. Only the parent should send the result.
+
+The OpenCode trials on the three tested subscriptions exercised
+all seven events, both blocks, delegates and recovery after a
+summary. The Kimi and Claude Agent trials added a wait for the
+first delegate. Ordinary launches do not add that wait. Only
+offline tests cover resume and clear of the same history in Mini
+2.5.1.
+
+Direct Claude Code exercised all seven events and both blocks.
+Delegates read the record and resources. The result of a write
+reached the model after an automatic summary. Only offline checks
+cover two cases. In one, the harness cancels a delegate and
+does not notify the parent. In the other, new work starts before the
+first reply check returns.
+
+In direct Codex, the parent received fresh instructions after
+compaction. The trials saw completed delegate answers and a reason
+for a rejected question. The [open checks](https://github.com/Linkuistics/Ravel/issues/38)
+matter if your work depends on these effects.
+
+For example, to check the `fix` route, run
+`ravel inspect-config --kind fix` with your script in its default
+location. Read `limitations` under `Kinds`. The codes depend on
+the hooks that you apply. For example, `parent_reply` applies
+to a `reply` handler. Preview gives a remedy for each gap.
+
+| Direct Codex limit in inspection or preview | What to do |
+|---|---|
+| `delegate_compaction` | A delegate can lose fresh instructions or its skill selection. Ask it to read the record again and confirm the rules. Check file permissions separately. Other readable files can remain accessible. |
+| `pending_write_compaction` | A summary can lose both a write result and the feedback on that edit. Check the edit again. |
+| `revised_question` | Only Plan mode offers the question tool. The live trial did not confirm that only the revision appeared. Check the question before you answer. |
+| `parent_reply` | The final check can miss a late answer or cancellation. New input can take effect after a verdict. Wait for delegates and checks, then review the final reply. |
+| `reply_compaction` | A summary can lose part of the correction instruction. Verify the correction. |
+
+The next three recipes keep the Rhai interface for comparison.
+They construct their own arguments. Use the Lua harness routes
+above for the new skill delivery.
+
 ## Ask a model through Claude Code
 
 This Rhai transition example tests a direct call through Claude Code.
@@ -1495,10 +2174,9 @@ is an answer in JSON, in a shape that a JSON Schema describes. The script then
 checks the answer against the same schema with `ravel::json_check`. The fake
 below uses the same arguments as a real call, but it returns a fixed answer.
 
-The recipe uses Claude Code 2.1.310.
-The author checked the installed help on 2026-10-26.
-The repository's real smoke call also succeeded with that version.
-Its arguments and response field are the basis of this example.
+The example uses the arguments and response field of an earlier
+test with Claude Code 2.1.310. The author checked the flags against
+the help of 2.1.322 on 2026-12-19.
 
 | Argument | Purpose |
 |---|---|
@@ -1695,9 +2373,9 @@ The script cannot write the schema file itself.
 The example places it in the caller's working directory and reads the same
 file with `ravel::read_json`.
 
-The recipe uses Codex CLI 0.164.0.
-The author checked the installed help on 2026-10-26.
-The repository's real smoke call succeeded with that version and these arguments.
+The example uses the arguments of an earlier test with Codex CLI
+0.164.0. The author checked the flags against the help of 0.172.0
+on 2026-12-19.
 The final message on standard output is the JSON answer.
 This recipe does not use `--json`, which selects JSON Lines events instead.
 
@@ -1948,8 +2626,8 @@ Follow the review with a real Claude Code, from the selection to the result:
 | Run an interactive LLM session | Return a selected map for the harness. | A program in the session calls `end-session`. |
 
 The noninteractive recipes above are for the first row.
-The next example uses interactive arguments from the same installed versions.
-The author checked those arguments against their help on 2026-10-26.
+The author checked the interactive flags against the help of
+Claude Code 2.1.322 and Codex CLI 0.172.0 on 2026-12-19.
 Both routes use the harness's configured model default.
 Only the Claude Code route sets an explicit effort.
 
@@ -2171,6 +2849,8 @@ home and fake programs until you can explain each outcome.
 | Each kind and an unknown kind | The expected route or a refusal with a useful remedy |
 | Empty arguments, spaces and an initial dash | The fake receives each argument intact, with the prompt where you intended |
 | Absent and malformed inputs | The script distinguishes a default from a refusal and a bound breach |
+| The skill selection | Check each applied rule, each available guide and each bare name. Test missing skills too. |
+| A harness route | Verify the executable, service and effort. Check the risks to each hook, delegate and later turn. |
 | A model decision | The adviser gets the intended data. A failed choice takes only the fallback you chose or refuses. |
 | The final session | The caller supplies instructions to end the session. It reads the result only after a successful exit. |
 

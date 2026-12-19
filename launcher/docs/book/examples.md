@@ -135,10 +135,14 @@ Each command runs in `work` through `/bin/sh -c`, with null stdin and `env -i`.
 
 Examples supply their own `PATH="$PWD/bin:$PATH" ravel ...` commands.
 The reader sees the commands that run.
-A route to `claude` or `codex` reaches only the fake that the example supplies.
+A route to `claude`, `codex` or `opencode` reaches only the fake that the example supplies.
 No personal configuration script or settings enter the run, and no real model receives a call.
-The session examples explicitly disable skill sources in their private settings.
+The session examples exclude installed skill sources in their private settings.
 Thus, an installed Ravel with a default skill directory receives the same inputs.
+The OpenCode example supplies its own skills under the private home.
+Keep `TMPDIR` outside the working directory for a launch that creates a private plugin.
+After the final command, the checker restores write access to sealed directories
+inside the scratch directory so it can remove the skill snapshots.
 The retired-format example refuses before source resolution and needs no such settings.
 Real configuration script evaluation runs in the built Ravel binary, re-executed as its internal worker.
 
@@ -199,8 +203,9 @@ A chapter uses a Fragment label that identifies the omitted terminal interaction
 
 ## Real agent routes
 
-A configuration script fragment selects Claude Code or Codex.
-A complete example checks that route through a fake `bin/claude` or `bin/codex` that records its arguments.
+The examples check Claude Code and Codex arguments through fake programs.
+The fake `bin/opencode` checks both the decision and the interactive launch.
+It reads the delivery record and checks the private agent name without running the plugin.
 The chapter records the real agent's version and the date of the check against its own help.
 Those facts appear beside the route, so readers can assess their age.
 The example checker does not establish them.

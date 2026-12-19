@@ -334,6 +334,14 @@ Keep completion authority and personal settings out of that shell.
 Read 1's shell runs through `env -i` outside the repository.
 The agent's shell contains Grove's `RAVEL_EXIT_FILE`, so it cannot safely stand in for that reader shell.
 
+Check that a successful example also leaves its private directory removable.
+**Session evidence** from `book-k275`, 2026-12-19. Preview succeeded with
+the temporary directory inside the project. Launch refused that location
+when it needed a private plugin. With a separate directory, the example
+passed but the checker left a read-only snapshot on disk.
+The [OpenCode example](book/src/04-write-a-configuration-script.md#test-the-decision-and-the-review)
+uses a separate temporary directory. The checker tests cleanup with a sealed tree.
+
 ### L23. Quote source exactly and keep its explanation separate
 
 Give each quotation a tracked source path and a contiguous block of whole lines.
