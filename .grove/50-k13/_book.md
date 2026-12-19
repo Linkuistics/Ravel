@@ -27,7 +27,7 @@ inspection and the migration from Rhai.
   transition and its removal in a later major.
 - Teach fresh installation and the tested move from Ravel alone or
   Ravel with Grove. Retain `grove`, `grove-llm` and `.grove/`. Explain
-  how to move imports, names, mandatory files and hooks, verify the
+  how to move imports, names, mandatory files and hooks, check the
   combined installation and recover an interrupted switch. Show what
   the disabled Grove entry means. Explain the experimental skill
   included by `design:*`. Keep the release chapter on one Ravel cut.
@@ -53,6 +53,7 @@ book checks green.
 
 The old draft still taught Rhai throughout eleven chapters. The first
 acceptance run also exposed stale quotations and a changed refusal.
+
 The installation and first Lua session can be checked independently.
 Keep the other reader tasks as flat siblings here. Together they form
 one draft stage. Only its final whole-book check hands the book to
@@ -62,7 +63,7 @@ copy-edit. Each later stage reads the entire book.
 
 - [Structure and document contract](../../launcher/docs/book/contract.md).
   The owner approved the 2.1 revision with “I agree”. Keep all eleven
-  chapters in order. Obtain agreement before any further structure change.
+  chapters in order. Get agreement before any further structure change.
 - [Upgrade and recovery rehearsal](../../launcher/docs/package-upgrade.md).
   The release owner repeats it on the final artifacts. The automatic
   cut does not pause for this separate check before the push.
@@ -101,9 +102,9 @@ copy-edit. Each later stage reads the entire book.
   `selection-cancellation.typ` for the Lua call with the fake
   `cancel-selection` program. In `source-components.typ` show both
   workers as alternatives and the different times of skill capture.
-  In `installed-files.typ` include both engines, both sets of examples,
-  the Grove commands and policy, bundled skill sources, links and notices
-  from the installed layout in chapter 6. The shared result-path and
+  In `installed-files.typ`, include both engines, both sets of examples,
+  the Grove commands and policy, bundled skill sources, links and notices.
+  Take them from the installed layout in chapter 6. The shared result-path and
   routing figures need the same changes noted above for chapters 1 and 2.
 - Art — In chapters 7–9, show the Lua worker in `session-authority.typ`,
   `host-bridge.typ`, `session-code-path.typ` and `selection-deadline.typ`.
@@ -115,10 +116,10 @@ copy-edit. Each later stage reads the entire book.
   cancellation overrides it. Skill cancellation keeps its own refusal.
 - Art — In `settled-exit-status.typ`, add the skill refusal and the
   separate skill deadline to 3 and 124. Keep cancellation and operational
-  failure distinct. In `release-delivery.typ`, show the combined archives,
-  the separate manual upgrade check after smoke and before push for
-  2.1.0, and one tap commit for both `ravel.rb` and the disabled
-  `grove.rb`. Keep the three assets, tag, Pages checks and recovery
+  failure distinct. In `release-delivery.typ`, show the combined archives
+  and one tap commit for both `ravel.rb` and the disabled `grove.rb`.
+  Also show the separate manual upgrade check after smoke and before
+  push for 2.1.0. Keep the three assets, tag, Pages checks and recovery
   order in chapter 11. The 2.0.0 promotion is already complete.
 - Proof — Derive the five inventories again and check direct entries,
   links and figure explanations after art. Use the chapter 3 version
@@ -126,7 +127,7 @@ copy-edit. Each later stage reads the entire book.
   rendered book in each available environment. Retain the two owner
   checkpoints under part 4 of the contract outside the editorial chain.
   Record what the stand-in reader actually did separately from tests
-  and earlier reads. A local build cannot verify a future Pages release.
+  and earlier reads. A local build cannot check a future Pages release.
   Chapter 11 names the local rehearsal record, `launcher/docs/package-upgrade.md`.
   Its GitHub main URL returned 404 during draft. Check the remote path
   after publication before you rely on it.
