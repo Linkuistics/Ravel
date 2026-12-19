@@ -33,13 +33,17 @@ follows this release in the same grove.
   No effectiveness claim or trial content belongs in the release.
 - The packaging and the third-party notices match the delivered contract.
 - Check each harness against the root acceptance conditions using the
-  real trial evidence. Keep an unproved obligation open. Test the
-  migration below with disposable settings and scripts.
+  real trial evidence. The owner kept direct Codex and moved its
+  [outstanding checks](https://github.com/Linkuistics/Ravel/issues/38)
+  beyond 2.1. Name the failed and unproved cases in the release notes.
+  Check that inspection and preview expose the relevant limits. Test
+  the migration below with disposable settings and scripts.
 - The specs, the decision records and the examples match the delivered
   contract.
 - A record states how the outcome relates to Linkuistics/Ravel#4, #5 and #7.
-  It names what #4 still holds open: hooks on generic harnesses and the
-  executable plugins for interface features.
+  Leave #4 open for executable UI extensions. Generic commands receive
+  prompt delivery only. Link the landing revision and migration results
+  from #6 in #5 and the package and upgrade evidence in #24.
 - Each issue whose acceptance criteria are met is closed, and no other.
   Leave issue 9 open for `decomposition-evaluation-k242`. The release
   does not finish this grove.

@@ -5,8 +5,9 @@
 Make Ravel a universal entry point for sessions across model services.
 A caller asks for a session kind, and the owner's Lua configuration selects
 the harness, the model, the effort and the skills. The harness uses the
-owner's subscription or chosen model service. A skill has one form and the
-same behaviour on each supported harness. Linkuistics/Ravel#6 coordinates #4 and #5.
+owner's subscription or chosen model service. Use one skill form and
+the same behaviour on each supported harness, subject to the specific
+release exceptions below. Linkuistics/Ravel#6 coordinates #4 and #5.
 
 This grove also runs the first two stages of one Ravel product. The first
 merged four skill packs, UniversalGrammar and UniversalGrammar-Visualiser into
@@ -21,8 +22,8 @@ so the owner can retire both local Grove directories.
 ## Done when
 
 The running logs of `plan-k1`, `review-method-k29`,
-`antigravity-switch-k165`, `harness-contract-k221` and `pack-shipping-k12`
-record the owner's decisions.
+`antigravity-switch-k165`, `harness-contract-k221`, `harness-delivery-choice-k266`
+and `pack-shipping-k12` record the owner's decisions.
 
 - **Project discovery.** Under Lua, trusted directories share skills with
   their descendants. An untrusted `.ravel` anywhere on the path stops
@@ -52,7 +53,11 @@ record the owner's decisions.
   compaction and delegation. Each harness runs the writing rules whole,
   with handlers on all seven events. A block stops a rejected question
   before the dialog opens. A reply block keeps the turn open for one
-  correction. A missing capability remains open until it works or the
+  correction. For 2.1 the owner kept the existing routes and moved the
+  [remaining direct Codex checks](https://github.com/Linkuistics/Ravel/issues/38)
+  outside the release. Keep the limits visible in inspection, preview,
+  the book and release notes. Keep refusing handlers an adapter cannot
+  carry. Other missing capabilities stay open until they work or the
   owner changes the requirement.
 - **Model choice.** Prefer subscriptions wherever possible to avoid API
   charges. Check the ChatGPT and Claude plans and Kimi K3 or later in
@@ -109,9 +114,9 @@ record the owner's decisions.
   the blocking that its two hook checks need.
 - **Clarity reviewer.** After the review, a purpose-built kind carries the
   reviewer that judges clarity for a person.
-- **Tests.** The acceptance tests run at the four agreed seams below. The
-  real trials show the required behaviour on the supported routes. Reports
-  of those trials stay separate from simulated tests.
+- **Tests.** The acceptance tests run at the four agreed seams below.
+  Report real trial results separately from simulations. Name failed and
+  unproved cases for each route, including the exceptions below.
 - **Release.** Unversioned `ravel` 2.1.0 installs `ravel`, `grove`,
   `grove-llm`, the policy examples and all seven sources from one release.
   It keeps Rhai 2.0 behaviour. Leave `ravel@2` at 2.0.0. Grove 22.15.0 is
@@ -177,18 +182,18 @@ this order, and each increment leaves the product working.
     `claude-input-timing-k251` checks steering and queuing.
     `claude-child-settlement-k252` checks late and cancelled children,
     interruption and the combined result. `codex-trial-canaries-k136`
-    checks the direct Codex rollouts. The remaining direct Codex
-    trials below complete the shared contract.
+    checks the direct Codex rollouts. The direct Codex trials below
+    test the shared contract.
     `claude-settlement-verification-k253` verified the Claude
     repairs. See the limits in the
     [direct verdict](../launcher/docs/skill-discovery-design-evidence.md#direct-claude-code-verdict).
     `codex-settlement-verification-k262` reproduced the gaps in
     the [Codex verdict](../launcher/docs/skill-discovery-design-evidence.md#direct-codex-verdict)
     and recorded the owner's approval to compare ACP before deciding
-    how to close them. Run `codex-acp-trial-k263`,
-    `opencode-acp-trial-k264` and `claude-acp-trial-k265` under the
-    comparison conditions below. Then `harness-delivery-choice-k266`
-    owns the outstanding checks and the owner's decision before packaging.
+    how to close them. The [comparison](../launcher/docs/skill-discovery-design-evidence.md#what-the-agent-client-protocol-can-take-over)
+    covers `codex-acp-trial-k263`, `opencode-acp-trial-k264` and
+    `claude-acp-trial-k265`. In `harness-delivery-choice-k266` the
+    owner chose to ship the skills first and retain native delivery.
     The book and release use these direct trials and the separate
     OpenCode results. Per-request billing on ChatGPT and Claude remains
     unproved. Mini 2.5.1 covers resume and in-place clear only in the
@@ -370,7 +375,7 @@ record the scope. This decision applies only to direct Claude Code.
 
 ### Direct Codex trial conditions
 
-Together the direct Codex trials must demonstrate the whole writing
+For full support the direct Codex trials must demonstrate the whole writing
 skill, all seven events and both blocks. Apply `harness-contract-k221`,
 the cases in `harness-contract-k232` and the
 [Lua trial table](../launcher/docs/specs/skill-discovery.md#lua-harness-trials).
@@ -406,8 +411,11 @@ Check a summary with a write result still due in
 The file, decision, history and turn trials precede the child trial.
 The child trial records the combined verdict before packaging.
 Its subscription launch and targeted retry used the full approval.
-Keep the remaining delivery requirements live until verified or
-explicitly changed by the owner.
+The owner moved the [remaining checks](../launcher/docs/skill-discovery-design-evidence.md#what-would-change-the-direct-codex-verdict)
+to [issue 38](https://github.com/Linkuistics/Ravel/issues/38) after 2.1.
+They cover parent completion, input during a check, correction, the
+question dialog, pending writes and delegate recovery and access.
+They do not block packaging. Do not count them as passes.
 
 ## Out of scope
 

@@ -477,6 +477,18 @@ fn codex_gaps(shape: Shape) -> Vec<Gap> {
         "a larger developer message refuses as skill_limit_exceeded before the launch; apply \
          fewer skills",
     ));
+    gaps.push(Gap::new(
+        "delegate_compaction",
+        "after compaction a Codex delegate can lose fresh instructions or the skill selection",
+        "ask the delegate to reread the delivery record and confirm its instructions before continuing",
+    ));
+    if shape.after_write {
+        gaps.push(Gap::new(
+            "pending_write_compaction",
+            "compaction can remove a pending edit result and its writing feedback",
+            "review the changed files and run the writing check again",
+        ));
+    }
     if shape.available > 0 {
         gaps.push(Gap::new(
             "native_skills_only",
@@ -491,6 +503,11 @@ fn codex_gaps(shape: Shape) -> Vec<Gap> {
             "request_user_input",
             "in Plan mode, which /plan selects, and never in a delegate or in codex exec",
         ));
+        gaps.push(Gap::new(
+            "revised_question",
+            "the Codex trials did not confirm that the dialog shows only the revised question",
+            "check the wording before answering or use a route with a verified question dialog",
+        ));
     }
     if shape.reply {
         gaps.push(Gap::new(
@@ -498,6 +515,17 @@ fn codex_gaps(shape: Shape) -> Vec<Gap> {
             "Codex puts a block message of reply over about 2,500 tokens in a file, and the model \
              receives the path",
             "keep each block message short",
+        ));
+        gaps.push(Gap::new(
+            "parent_reply",
+            "a late or cancelled delegate can leave the parent reply unchecked, and new input \
+             may take effect only after a pending check finishes",
+            "wait for delegates and checks to finish before steering and review the final reply",
+        ));
+        gaps.push(Gap::new(
+            "reply_compaction",
+            "compaction can remove the instruction to correct a blocked reply",
+            "verify the correction before accepting the reply",
         ));
     }
     gaps
@@ -523,7 +551,7 @@ pub fn full_support(channel: Channel, handlers: bool) -> Option<Value> {
             "message": "the adapter codex carries every handler of the applied skills",
             "condition": "Codex runs hooks: the setting features.hooks does not turn them off, \
                           and the Codex release computes the trust hash as this Ravel release \
-                          does",
+                          does, and the session stays outside the reported limitations",
         }),
         Channel::OpenCode => json!({
             "given": true,
@@ -1169,7 +1197,8 @@ mod tests {
                 "login_shell_output",
                 "resume_outside_ravel",
                 "delegate_developer_message",
-                "developer_message_argument"
+                "developer_message_argument",
+                "delegate_compaction"
             ]
         );
         let full = codes(Shape {
@@ -1183,14 +1212,31 @@ mod tests {
         });
         assert_eq!(full[1], "after_write_shell");
         assert_eq!(
-            full[8..],
+            full[9..],
             [
+                "pending_write_compaction",
                 "native_skills_only",
                 "question_tool_offered",
-                "block_message_spill"
+                "revised_question",
+                "block_message_spill",
+                "parent_reply",
+                "reply_compaction"
             ]
         );
-        assert_eq!(full.len(), 11, "{full:?}");
+        let write = codes(Shape {
+            after_write: true,
+            ..Shape::default()
+        });
+        assert!(write.contains(&"pending_write_compaction"));
+        assert!(!write.contains(&"parent_reply"));
+        assert!(!write.contains(&"reply_compaction"));
+        let reply = codes(Shape {
+            reply: true,
+            ..Shape::default()
+        });
+        assert!(!reply.contains(&"pending_write_compaction"));
+        assert!(reply.contains(&"parent_reply"));
+        assert!(reply.contains(&"reply_compaction"));
         assert_eq!(full_support(Channel::Codex, true).unwrap()["given"], true);
         assert!(full_support(Channel::Codex, false).is_none());
     }

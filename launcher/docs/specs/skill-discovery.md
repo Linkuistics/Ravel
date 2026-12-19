@@ -1396,7 +1396,9 @@ changes the behaviour.
 | Any command route | Prompt delivery, with no handlers | Refuse an applied hook, including on a command that launches one of the three programs |
 
 An unavailable channel cannot earn credit. The [real trials](#lua-harness-trials)
-must show the effects before release. A refusal that meets the contract protects the
+must show the effects before release, with the specific exceptions
+listed there. For 2.1, keep direct Codex available with its
+[known limits](#gaps-of-each-harness). A refusal that meets the contract protects the
 caller but leaves the requirement open. Inspection shows the route's
 capability and the conditions on it. It cannot certify a plugin registration, login
 or model before the launch.
@@ -1407,8 +1409,8 @@ run. The **model service** runs the model and bills its use, through a
 subscription sign-in or an API account. The harness connects to it with its
 own sign-in or key, and the route's `provider` only labels it. Ravel holds no
 credential, as [credentials](configuration-evaluation.md#credentials) states.
-An API-billed service therefore receives full skill support through a
-supported harness that can use that service.
+An API-billed service uses the same delivery channels and has the
+same harness limits as a subscription on that route.
 
 The owner selects the service through the program, its connection and
 the model ID. OpenCode can change services within one entry. Ravel never chooses
@@ -1473,8 +1475,13 @@ inspection and `preview-session` show each gap that applies to a kind.
 | Codex | A resume keeps the first developer message | A new session through Ravel |
 | Codex | A role or `multi_agent_v2.subagent_developer_instructions` replaces the developer message of a delegate | Ravel's own `SubagentStart` hook gives that delegate the delegate preamble, and the delegate reads the record |
 | Codex | The developer message is one argument, which the platform bounds | `skill_limit_exceeded` before the launch, with fewer applied skills as the remedy |
+| Codex | After compaction a delegate can lose fresh instructions or the skill selection (`delegate_compaction`) | Ask the delegate to reread the record and confirm its instructions |
+| Codex | Compaction can lose a pending tool result and writing feedback (`pending_write_compaction`) | For `after-write`, review the edit and repeat the writing check |
 | Codex | Codex lists its own native skills only | The catalogue in the developer message names each delivered skill |
+| Codex | The trials did not confirm that only the revised question appears in the dialog (`revised_question`) | For `question`, check the wording before answering |
 | Codex | Codex puts a block message of `reply` over about 2,500 tokens in a file, and the model receives the path | The skill keeps each block message short. Inspection shows the limit |
+| Codex | Late or cancelled delegates can leave a parent reply unchecked. New input can take effect after a pending verdict (`parent_reply`) | For `reply`, wait for delegates and checks before steering and review the final reply |
+| Codex | Compaction can lose a correction instruction (`reply_compaction`) | For `reply`, confirm that the correction took effect |
 | OpenCode | The server reports a plugin failure or the plugin cannot supply required context | Stop dependent work. Check plugin policy and the chosen connection, or use a tested native route |
 | OpenCode | The service can omit context after the plugin supplies it | Check receipt in the trial. A loss fails the trial. Without evidence, the route remains unproved |
 | OpenCode | A change to the idle callback can let the first answer finish the turn | Test the pinned version before use. Report a lost block as a failure and use a verified route |
@@ -1691,7 +1698,10 @@ A route that a function computes gives no channel and no limitation, because
 inspection cannot know it. It refuses no hook either, because the function
 can return a route that carries every handler. Each route also holds
 `fullSkillSupport`: `null` without an applied hook, or an object with
-`given`, `message` and `condition`.
+`given`, `message` and `condition`. A true `given` means the adapter
+carries the selected handlers under the stated conditions. Read
+`limitations` alongside it. Only a trial can show whether a particular
+check ran in time.
 
 The status is 0 when the command reports, also with invalid skills and
 refusals to come. It is 2 for a command-line or settings problem, and 3 when
@@ -3172,6 +3182,15 @@ not hold up packaging. The [turn rules](#one-correction-per-turn)
 still apply. An observed failure, including a parent finishing
 without its final check, blocks packaging. Repeat the live checks
 on upgrade or when a supported control can trigger either order.
+
+For direct Codex 0.172.0, report the [failed and unproved
+cases](../skill-discovery-design-evidence.md#what-would-change-the-direct-codex-verdict)
+in the 2.1 release notes. The owner moved those checks to
+[issue 38](https://github.com/Linkuistics/Ravel/issues/38) after 2.1.
+They cover parent completion after a late or cancelled child, input
+during a check, correction, the question dialog, pending edits and
+delegate recovery and access. Keep these cases open for full support.
+Reproducing a failure in an offline test does not establish delivery.
 
 For OpenCode Mini 2.5.1, end the live trial after the queued turn.
 Report [same-job resume and in-place clear](../skill-discovery-design-evidence.md#resume-and-clear-in-mini-251)

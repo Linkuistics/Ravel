@@ -35,7 +35,10 @@ inspection and the migration from Rhai.
   Include sign-in, arguments, billing and the check before launch. Explain
   the skill behaviour on retained routes. Cover the subscription paths,
   Kimi K3 or later, and OpenRouter separately. Keep
-  examples within what the trials established.
+  examples within what the trials established. Explain the
+  [direct Codex limits](../launcher/docs/skill-discovery-design-evidence.md#what-would-change-the-direct-codex-verdict)
+  and how to see relevant warnings before launch. Distinguish carrying a
+  hook from observing its effect.
 - The examples, excerpts and figures that the book's checks cover pass.
 
 ## Notes

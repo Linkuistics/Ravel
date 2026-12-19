@@ -509,6 +509,10 @@ fn a_codex_route_delivers_natively_and_runs_the_hooks_of_its_applied_skills() {
         "hook_trust_hash",
         "delegate_developer_message",
         "native_skills_only",
+        "delegate_compaction",
+        "pending_write_compaction",
+        "parent_reply",
+        "reply_compaction",
     ] {
         assert!(codes.contains(&json!(code)), "{code} in {codes:?}");
     }
@@ -580,7 +584,12 @@ fn a_codex_route_delivers_natively_and_runs_the_hooks_of_its_applied_skills() {
         "  argument 6: \"developer_instructions=<skill-text>\"\n",
         "  hook: after-write as the native event PostToolUse with the matcher apply_patch, for antony:rules\n",
         "  full skill support: yes, because the adapter codex carries every handler",
+        "outside the reported limitations",
         "  gap native_skills_only: ",
+        "  gap delegate_compaction: ",
+        "  gap pending_write_compaction: ",
+        "  gap parent_reply: ",
+        "  gap reply_compaction: ",
     ] {
         assert!(text.stdout.contains(line), "{line} in {}", text.stdout);
     }

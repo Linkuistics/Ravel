@@ -47,6 +47,12 @@ Keep [event results](../specs/skill-discovery.md#hooks-on-each-harness)
 with the history of their receiving agent. Adding a fresh copy on
 every call could duplicate instructions that a native hook already kept.
 
+Keep the native terminals and sign-ins. In the [Agent Client Protocol
+trials](../skill-discovery-design-evidence.md#what-the-agent-client-protocol-can-take-over),
+all three programs could return a prompt result while a child still
+worked. A shared client would have to follow later updates and still
+need native hooks to block a question or a reply in time.
+
 ## The trade-off
 
 Ravel now depends on options and configuration keys specific to each
@@ -79,13 +85,21 @@ every applied skill, and the harness runs hooks. Every supported harness
 must carry the owner's writing rules whole. They use all seven events of
 the form and the blocks of `question` and `reply`.
 
+The owner chose to ship the reworked skills in 2.1 while retaining
+direct Codex. Its adapter carries the handlers. In the [direct
+trials](../skill-discovery-design-evidence.md#direct-codex-verdict),
+some parent replies escaped the check and compaction lost context.
+Refusing all skill selections would also remove working delivery.
+Expose those limits before launch and keep the [remaining checks](https://github.com/Linkuistics/Ravel/issues/38)
+open for full support. Never switch the selected route silently.
+
 A command route carries
 no hook. A route that cannot carry a handler refuses the session and
 names a capable route. A refusal prevents a silent loss of behaviour.
 The harness must still demonstrate the missing behaviour to qualify.
 
-The model service is a separate choice. An API-billed service receives full
-skill support through a supported harness that can use that service. A
+The model service is a separate choice. An API-billed service inherits
+the skills and limits of its harness route. A
 harness entry can name a wrapper program that sets the credential of the
 service.
 
@@ -116,7 +130,7 @@ its own for an arbitrary command.
   hooks of the owner and of the project.
 - **A generic hook bridge for a command route.** Ravel would run the handlers
   around an arbitrary command. The owner did not require it, and each harness
-  would need an event source, which issue 4 owns.
+  would need an event source.
 - **An applied skill with hooks moved to `available` on a limited route.** The
   owner rejected it as no equivalent. The agent would read the skill only on
   demand, and no hook would run.
@@ -124,5 +138,5 @@ its own for an arbitrary command.
   The writing rules would lose their log and their off switch.
 
 Reopen a channel when its harness offers a launch option that outlasts
-compaction with less coupling. Reopen the prompt route of a generic harness
-when issue 4 adds executable plugins.
+compaction with less coupling. [Issue 4](https://github.com/Linkuistics/Ravel/issues/4)
+explores executable UI extensions separately.

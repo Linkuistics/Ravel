@@ -438,6 +438,18 @@ fn a_kind_that_a_launch_would_refuse_shows_the_code_of_that_refusal() {
         kind(&report, Some("carried_codex"))["skills"]["channels"]["available"],
         "developer message"
     );
+    let limits = kind(&report, Some("carried_codex"))["limitations"]
+        .as_array()
+        .unwrap();
+    assert!(limits.contains(&json!("delegate_compaction")));
+    for unrelated in [
+        "pending_write_compaction",
+        "parent_reply",
+        "reply_compaction",
+        "revised_question",
+    ] {
+        assert!(!limits.contains(&json!(unrelated)), "{limits:?}");
+    }
     assert_eq!(
         kind(&report, Some("hooked"))["fullSkillSupport"]["given"],
         false

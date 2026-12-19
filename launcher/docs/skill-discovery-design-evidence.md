@@ -3117,6 +3117,9 @@ Summary requests did not expose effort. The traces and rate
 reports leave service-side settings, per-request charges and
 traffic outside the recorded threads unproved.
 
+Ravel 2.1 retains this route. See the [remaining checks](#what-would-change-the-direct-codex-verdict)
+for the limits on that decision.
+
 | Case | Evidence and remaining limits |
 | --- | --- |
 | Launch and decision | The [parent](#parent-history-on-chatgpt) received the prepared prompt and selected instructions and took later inputs. Each [decision](#direct-codex-decision-trial) received the question, choices, answer format and caller task without the session skill. Each returned one choice. |
@@ -3684,6 +3687,123 @@ cancellation and admission before a verdict do not extend to ACP.
 Both orders remain unproved here. The [Codex results](#codex-acp-comparison)
 and the [OpenCode results](#opencode-acp-comparison) must be judged
 against the same requirements before any switch.
+
+## What the Agent Client Protocol can take over
+
+The Agent Client Protocol (ACP) lets a client send a prompt to an
+agent program and display its updates. All three programs returned
+a prompt result while a child was still working. For example,
+[OpenCode](#when-the-parent-finishes) returned
+after the parent said Waiting. The child then finished. Only a client
+that stayed connected saw Returned and Corrected. The plugin checked
+Waiting and Returned together before asking for that correction.
+Stopping at the result would lose the check. Waiting longer in the
+client cannot make a program offer the check. The trials therefore
+favour keeping the existing terminals and their native checks.
+
+The comparisons used local responders on 19 December 2026. They tested
+[Codex 0.172.0 with codex-acp 2.13.0](#codex-acp-comparison),
+[OpenCode 2.5.1](#opencode-acp-comparison) and
+[Claude Agent ACP 0.118.1](#claude-agent-acp-comparison). The last
+bundled Claude Code 2.1.347. The direct pin, 2.1.322, failed to start
+with the default transport. The experiment that passed settings as
+arguments was outside the adapter's supported range.
+
+### Three ways to deliver a session
+
+| Approach | What the user gets | What Ravel would maintain |
+| --- | --- | --- |
+| Replace the integrations with an ACP client | One interface for prompts, progress, changes, permission requests, forms and cancellation. Users would leave the programs' own terminals. Some checks would run too late or lose their input. | The client could replace the [interactive handoff](../crates/ravel/src/adapters.rs). Removing native hooks, history readers and the OpenCode plugin would leave the gaps below. Ravel would have to provide the terminal, sign-in flow, input queue, recovery and checks for each adapter version. |
+| Share the ACP interface and keep native hooks | The same common interface, with checks where the program still permits them. The Codex failures remain. | Add the client and keep the [native settings](../crates/ravel/src/skills/native.rs), [history reader](../crates/ravel/src/skills/turn.rs), [turn state](../crates/ravel/src/skills/turn_state.rs) and [OpenCode callbacks](../crates/ravel/src/adapters/events.mjs). Match children and messages across late updates, replay and reconnect. Test steering, forms and the SDKs on upgrades. |
+| Keep the current routes | Users keep the Claude Code and Codex terminals and OpenCode Mini, with their existing controls and sign-ins. Direct Codex still falls short of the [trial contract](specs/skill-discovery.md#lua-harness-trials). | Keep the launch arguments, instructions, hooks and per-program checks. Retest Codex hook trust and the experimental OpenCode completion callback on upgrades. No common terminal or new adapter runtime is needed. |
+
+All three choices still need selection, preview, project trust,
+permission checks and supervision. ACP v1 provided prompt exchange,
+updates and cancellation. Steering depended on extensions. A client
+could share display code and parts of the trial drivers. Replacing
+a trial driver saves no installed code. Keep the separate headless
+decision paths until each replacement rejects disallowed tools and
+invalid answers. Codex ACP changed the approval policy and did not
+test decisions. Claude returned a valid choice after a denied tool.
+OpenCode asked the client for permission where the headless command
+refused. Neither comparison passed the ACP choice through Ravel's
+decision checks.
+
+### Evidence for each event
+
+The [direct Claude Code verdict](#direct-claude-code-verdict),
+[direct Codex verdict](#direct-codex-verdict) and
+[Mini trials](#subscription-results-through-17-december-2026) give
+the existing routes' evidence. The ACP column includes observations
+from the programs' own hooks and the outgoing model requests. A
+client update alone cannot establish what reached the model.
+
+| Event | Existing routes | Through ACP |
+| --- | --- | --- |
+| Session start (`session-start`) | Claude delivered fresh context on startup, resume, clear and compaction. Codex did so for the parent. Mini tested same-job resume and in-place clear offline only. | Claude resumed with fresh context but refused clear. OpenCode resumed with the old marker. Codex replay did not test resume. Neither Codex child received fresh context after a summary. |
+| Human input (`prompt`) | The hooks distinguish human inputs from summaries and corrections. A queued input can start a new turn. | To get the Codex parent to respond to both late answers, the client sent two extra instructions. That caused nine prompt checks for seven human inputs. Empty steering failed. |
+| Delegate start (`delegate-start`) | The trials observed distinct instructions in two children. The Codex auditor lost the selection after compaction. | Native instructions reached the two Claude children. OpenCode kept each child's start marker separate. Codex repeated the auditor loss. A child ID cannot restore instructions or reveal the assignment text. |
+| Successful edit (`after-write`) | Claude preserved pending feedback through a summary. Mini preserved its marker in the local timing trial. Codex lost the pending tool output and joined feedback. | A diff shows an edit. Only the receiver showed whether feedback followed. Claude kept both results, OpenCode kept the marker without the original creation message and Codex lost both. |
+| Question and its block (`question`) | Claude and Mini showed the revision and returned the answer. Direct Codex demonstrated a local [human relay](#visible-question-control). | Native checks denied the original and returned the reason. Only the revision became a form. Clients answered automatically. Claude and OpenCode still exposed rejected wording in tool updates. Declining the original OpenCode form without the plugin cancelled the prompt. |
+| Child answer (`delegate-reply`) | Each completed assignment produced one answer. Cancelled children supplied none. | Native checks distinguished answers from cancellation. OpenCode omitted the background child's live text. Codex could report activity without a delivered message. History replay must never trigger another answer. |
+| Parent reply and its block (`reply`) | Claude and Mini checked earlier text with the response to a late child and limited correction to one. Direct Codex missed four final checks. | Claude and OpenCode needed native intervention to continue after a block. The fast cancellation on the experimental Claude 2.1.322 route lost the check. Codex still missed both silent cancellations in the run with text steering. |
+
+The [Claude exceptions](#direct-claude-code-verdict) for two
+untested orders and the [Mini limits](#resume-and-clear-in-mini-251)
+belong only to those versions and routes. The Mini trials used a
+first-child wait for testing and a matching effort default for Claude.
+They exercised ChatGPT, Claude Agent and Kimi Code. The direct trials
+used the programs' own subscription sign-ins. None of the ACP trials
+established subscription access, effective service settings or billing.
+A login menu leaves those questions open. Even on the existing routes,
+aggregate usage cannot establish a price for an individual request.
+
+### What would change the direct Codex verdict
+
+For 2.1 the owner kept direct Claude Code, direct Codex and OpenCode
+Mini. Ship the reworked skills with the direct Codex limits visible.
+[Issue 38](https://github.com/Linkuistics/Ravel/issues/38) tracks
+the checks below after release. They remain open for full support.
+
+The [held stop](#direct-codex-settlement-checks) and
+[steering experiment](#where-the-parent-ends) rule out waiting in
+the hook or adding a prompt as remedies on this version. A new
+completion control would need to keep the original turn open
+without spending its correction or inventing input. Test that
+locally before requesting another subscription run.
+
+The account-free repeat on 19 December matched 27 sender requests
+in each child run. Without the hold, the parent finished before
+both late answers and both silent cancellations. With the hold,
+both answers and the first silent cancellation preceded parent
+completion. The same four final checks were missing in both runs.
+This rules out treating the order of completion alone as a fix.
+
+- Check the earlier parent text together with its response to a late
+  answer. After cancellation without a wake, check the earlier text
+  alone. Repeat during correction, including a false native flag.
+  The [command-line controls](../crates/ravel/tests/support/direct.py)
+  supply the final callback. They test duplicate and late reports,
+  but cannot show that Codex will call back. The [live child trials](#direct-codex-child-trial)
+  did confirm one answer per completed child, none on cancellation
+  and no reply after interrupting the parent.
+- Observe new work starting before the pending check returns and the
+  old verdict being discarded. [Acknowledgement](#when-the-new-input-reached-codex)
+  preceded the verdict, but admission followed it. Check the full
+  correction instruction after compaction. It survived on ChatGPT
+  and disappeared locally.
+- Show only the revised question in the terminal and trace the
+  person's answer to the next model request. The human relay leaves
+  native display unproved. The subscription client supplied its own
+  answer.
+- Compare an ordinary write with [one intervening summary](#direct-codex-pending-write).
+  Require the original tool result and joined feedback on the next
+  ordinary request. Check fresh instructions in the parent and both
+  children, including the auditor's selection. Allow the required
+  record read. [Encrypted assignments](#child-histories-on-chatgpt)
+  cannot establish that the children found the files unaided.
+  A file with no read permissions and a denied write test two specific
+  operations. Other readable neighbours remained accessible.
 
 ## Subscription access through one harness
 
