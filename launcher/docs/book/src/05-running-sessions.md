@@ -531,7 +531,7 @@ gives the limits on the copy.
 Suppose your review must use a subscription. Your shell has a variable
 for an API key. Does the selected program get that variable?
 
-Start with `inspect-config`. Even an empty variable can trigger `credential_override`.
+Run `inspect-config` first. Even an empty variable can trigger `credential_override`.
 Check the sign-in before you try a preview. A preview can ask a model
 to choose the route, use tools and incur a charge.
 
@@ -700,9 +700,10 @@ The refusal belongs to `otherwise`, the rule for every other kind.
 Status 0 means you got a report. The last command requests `deploy`
 and gets that refusal with status 3.
 
+<!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step -->
 The review preview starts with a clean environment and omits the key.
 Check `Evaluation` for account warnings even if `Limitations` says
-`none`. An empty list cannot confirm the account or the charge.
+`none`. An empty list proves nothing about the account or the charge.
 For OpenCode, check the service for titles, summaries and child work too.
 See [account checks](04-write-a-configuration-script.md#check-costs-and-permissions).
 
@@ -752,7 +753,7 @@ process exits with status 0 and sends no result, the status is 1. Ravel then
 returns no result to the caller. But if a program sends a result and the child
 then exits with a nonzero status, `start-session` can still give status 0.
 Ravel's status shows whether Ravel delivered a sent result after cleanup. It
-does not show whether the work in the prompt was correct.
+does not show whether the work in the prompt was correct. <!-- tc: depart synonym-rotation because correct is an adjective for the work, while fix is the example's kind name -->
 
 `end-session` takes one UTF-8 argument with a maximum size of 1 MiB. Quote
 it, and put `--` before a value that looks like an option, such as `--help`.

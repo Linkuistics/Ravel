@@ -263,7 +263,7 @@ return {
 }
 ```
 
-Start at `review`. Read the fields of that table to find what the
+Look first at `review`. Read the fields of that table to find what the
 program receives. Then look at the other fields of the script.
 
 | Part | What it does |
@@ -271,7 +271,7 @@ program receives. Then look at the other fields of the script.
 | `program` | Names the fake agent |
 | `args` | Gives it one argument. The operator `..` joins an instruction to the prompt. The marker `ravel.prompt` tells Ravel where to put the prepared prompt at launch. |
 | `kinds` | Holds the route for `review`. The field `kinds.review` names that route. |
-| `otherwise` | For any other kind, `ravel.refuse` gives a reason and a way to correct the request |
+| `otherwise` | For any other kind, `ravel.refuse` gives a reason and a way to correct the request <!-- tc: depart synonym-rotation because fix is the caller's kind name, while correct names a change to a request --> |
 | `contract = 1` | Identifies the interface between Ravel and the Lua script |
 | `version` | Names the owner's revision of the script |
 | `return { ... }` | Gives the whole configuration table to Ravel |
@@ -396,7 +396,7 @@ teaches both forms of the routing notice.
 Suppose that a short review and a detailed review need different
 programs. The owner can give a model a menu of routes with
 `ravel.decide`. Ravel runs a harness from the settings and asks
-the model to choose a name. The menu fixes the commands. The answer
+the model to choose a name. The menu holds the only commands. The answer
 cannot add a command.
 
 This [harness run](02-actors-and-words.md#evaluation-and-supervision)
@@ -446,6 +446,7 @@ then stops that program and the rest of its process group. After cleanup,
 `changes-needed` becomes the result of `ravel start-session`.
 
 Ravel writes `changes-needed` unchanged on the caller's standard output. The
+<!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step -->
 orchestrator interprets `changes-needed` as a request to read the notes and to
 request a `fix` session. Ravel gives `changes-needed` no meaning and starts no
 next task. The book calls this text an

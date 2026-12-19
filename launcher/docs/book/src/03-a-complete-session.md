@@ -47,7 +47,7 @@ Homebrew puts links to the programs in a shared directory on your
 package can own each link. If the old Grove still owns `bin/grove`,
 an upgrade can leave you without a shared `ravel` command.
 
-| What you have | Where to start |
+| What you have | Section to read |
 |---|---|
 | Neither package | [Install the three commands](#install-the-three-commands) |
 | Ravel 2.0 alone or with separate Grove | [Prepare the upgrade](#prepare-the-upgrade) |
@@ -139,7 +139,7 @@ Pi has no replacement extension. Keep your logs and off switch.
 Run `brew unlink grove`. Check that both Grove command names and its six
 skill links are free. Then run `brew upgrade ravel`. On any error, stop
 and [recover the links](#recover-the-links). Keep launches on hold until
-you verify the complete set of skills.
+you check the complete set of skills.
 
 ### Move your configuration
 
@@ -226,7 +226,7 @@ a model call. Replace `impl` with a kind in your script.
 |---|---|
 | Rhai | Run `ravel skills resolve --json`. Test the route that uses the import. |
 | Lua | Run `ravel inspect-config --json` and `ravel preview-session --kind impl --prompt probe --json`. Check the command, skills, limitations and hook handlers. Preview cannot prove that a hook stops a question. |
-| Grove | Use stand-ins in a disposable task tree. Check that the driver starts a session and the stand-in can resolve its task. |
+| Grove | Use stand-ins in a disposable task tree. Check that the driver starts a session and the stand-in can resolve its task. <!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step --> |
 
 Only after all checks pass and all old readers finish, run
 `brew uninstall grove` if you still have the separate package.
@@ -242,7 +242,7 @@ The tests did not interrupt Homebrew inside a command.
 
 | What you find | How to recover |
 |---|---|
-| Grove has no links and Ravel is still at 2.0.0 | Run `brew link grove` and verify the old route. Unlink Grove again before another attempt. |
+| Grove has no links and Ravel is still at 2.0.0 | Run `brew link grove` and check the old route. Unlink Grove again before another attempt. |
 | Homebrew installed 2.1.0 but `bin/ravel` is absent and Grove still has links | Check the package requests and plugin registrations. Run `brew unlink grove`, then `brew link ravel`. An upgrade alone can report the latest version. |
 | Another package owns a required path | Leave its link intact. Resolve the conflict with its owner before you retry `brew link ravel`. |
 | Ravel 2.1.0 has links but verification stopped | If you kept both old packages, use the temporary return procedure below. Otherwise complete the switch to 2.1.0. |

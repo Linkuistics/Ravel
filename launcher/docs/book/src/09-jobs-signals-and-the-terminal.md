@@ -395,7 +395,7 @@ The Lua worker waits for its reply. The Ravel CLI closes its end of
 the socket before it tries to stop the worker. In `worker.rs`,
 `bounded_stop` allows two seconds in all for the worker stop and reap.
 If it cannot confirm the reap, Ravel reports the failure and launches
-no managed process.
+no managed process. <!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step -->
 
 `Host::settle` waits at most 8 seconds for the runner. That is the 5-second
 kill grace, plus the runner's bounds for a failed reap and for the group
@@ -1020,7 +1020,7 @@ every descendant or hostile same-user process is absent.
 | Ravel keeps the first complete result through a private inherited channel and rejects invalid result files | The channel does not authenticate against hostile same-user code. Directory identity checks do not make concurrent pathname changes atomic |
 | Ravel asks the runner to stop each harness run before it stops the worker, and launches nothing after a stop | A process that leaves the run's group lies outside this stop. A run that the runner does not settle in 8 seconds gives `harness_cleanup_failed`, without a confirmed reap. A stop of an LLM call ends only local work: the model service can still finish a request that it accepted |
 | Ravel verifies and reaps the Lua worker before the managed launch | The configuration script remains trusted executable code. The worker starts no process. Its harness runs have the group limit above |
-| A signal that the Ravel CLI consumes before its final read wins over the deadline, a breached limit and a cleanup failure | Each latch keeps its own observation. The final decision compares sources in a fixed order, without timestamps. |
+| A signal that the Ravel CLI consumes before its final read wins over the deadline, a breached limit and a cleanup failure | Each latch keeps its own observation. The final decision compares sources in a fixed order, without timestamps. <!-- tc: depart synonym-rotation because fixed is an adjective for the order, while repair restores a resource --> |
 | Ravel checks terminal recovery under the holder rules above | Failed-spawn and unknown-status handback require exclusive foreground authority and no unrelated group-ID reuse. Terminal tests cannot establish these conditions for a caller |
 | Ravel retains failure reports and attempts required cleanup | A failed operation or expired retry bound can leave cleanup unconfirmed and processes alive. Ravel reports failure and returns no result |
 | Cancellation observed by the final decision suppresses the result | A new signal can arrive after that decision. There is no atomic operation across signal delivery and the final output write |

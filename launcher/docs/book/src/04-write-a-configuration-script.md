@@ -204,7 +204,7 @@ table. Each key in it is a nonempty kind.
 | Collect facts | An optional function, `load_context`, can read data for this choice. The first example needs none. |
 | Choose | The worker finds `review` in `kinds`. The entry gives the route directly. A function there could choose one for this request. |
 | Prepare | The Ravel CLI checks the response and completes worker cleanup. It prepares the prompt for the chosen skills and replaces the marker. |
-| Launch | The Ravel CLI reports the choice on standard error and starts `fake-agent`. The fake alone receives the new result path. |
+| Launch | The Ravel CLI reports the choice on standard error and starts `fake-agent`. The fake alone receives the new result path. <!-- tc: depart synonym-rotation because the step name Launch labels the managed launch, while start describes the process that begins --> |
 
 The parent can enforce a deadline and handle requests while the worker
 runs. A failure in the worker leaves the parent able to report it.
@@ -381,6 +381,7 @@ refusal, give `ravel.refuse` exactly three nonblank strings. Use
 `code` for a stable name, `message` for the problem and `remedy` for
 the action the caller can take.
 
+<!-- tc: depart synonym-rotation because validate names the complete trial of a script with fake agents, which the contract names, while check names one inspection -->
 ## Validate a configuration script with fake agents
 
 Can a mistake in the rule for fixes prevent a review? Ravel checks
@@ -1119,7 +1120,7 @@ this test to send a secret as a result.
 
 A missing settings file selects defaults. Ravel rejects unknown
 keys and duplicate keys, even inside objects. A flag can replace
-a valid limit. It cannot repair an invalid setting.
+a valid limit. It cannot make an invalid setting valid.
 
 | Limit for one evaluation | Default and control |
 |---|---|
@@ -1910,7 +1911,7 @@ the database guide. The fake never loads the plugin or runs a hook.
 | Kind | Why the outcome differs |
 |---|---|
 | `title` | The route replaces all three lists with empty lists. Mini gets the original prompt, no private agent and no delivery record. |
-| `typo` | Ravel cannot find `team:databse`. Correct it to `team:database`. Even an optional guide must exist if you select it. |
+| `typo` | Ravel cannot find `team:databse`. Change it to `team:database`. Even an optional guide must exist if you select it. |
 | `raw` | The command route inherits the recovery hook. Ravel refuses before the program starts. Use the `reviewer` route in place of the command to keep the hook. |
 
 ### Check the delivery before launch
@@ -2063,6 +2064,7 @@ to end the session in that task.
 
 ### Choose a hook for an event
 
+<!-- tc: depart synonym-rotation because fix is the example's kind name, while correct names a change to a reply -->
 A reminder gives the agent information. A check can ask the model
 to change a question or correct a reply. Choose the event that lets the check act in time.
 
@@ -2118,9 +2120,9 @@ block already took effect.
 
 ### Check the effect on the agent
 
-Inspection shows which handlers the adapter can carry. To check
-a question block, verify that only the revised dialog appears.
-To check a reply block, verify that the same turn continues for the
+Inspection shows which handlers the adapter can carry. For a
+question block, check that only the revised dialog appears.
+For a reply block, check that the same turn continues for the
 correction. A hook entry in a report proves neither effect.
 
 | Route | How the instructions reach the agent | What to check |
@@ -2161,11 +2163,11 @@ to a `reply` handler. Preview gives a remedy for each gap.
 
 | Direct Codex limit in inspection or preview | What to do |
 |---|---|
-| `delegate_compaction` | A delegate can lose fresh instructions or its skill selection. Ask it to read the record again and confirm the rules. Check file permissions separately. Other readable files can remain accessible. |
+| `delegate_compaction` | A delegate can lose fresh instructions or its skill selection. Ask it to read the record again and state the rules. Check file permissions separately. Other readable files can remain accessible. |
 | `pending_write_compaction` | A summary can lose both a write result and the feedback on that edit. Check the edit again. |
-| `revised_question` | Only Plan mode offers the question tool. The live trial did not confirm that only the revision appeared. Check the question before you answer. |
+| `revised_question` | Only Plan mode offers the question tool. The live trial did not show that only the revision appeared. Check the question before you answer. |
 | `parent_reply` | The final check can miss a late answer or cancellation. New input can take effect after a verdict. Wait for delegates and checks, then review the final reply. |
-| `reply_compaction` | A summary can lose part of the correction instruction. Verify the correction. |
+| `reply_compaction` | A summary can lose part of the correction instruction. Check the correction. |
 
 The next three recipes keep the Rhai interface for comparison.
 They construct their own arguments. Use the Lua harness routes
@@ -2868,7 +2870,7 @@ home and fake programs until you can explain each outcome.
 | Empty arguments, spaces and an initial dash | The fake receives each argument intact, with the prompt where you intended |
 | Absent and malformed inputs | The script distinguishes a default from a refusal and a bound breach |
 | The skill selection | Check each applied rule, each available guide and each bare name. Test missing skills too. |
-| A harness route | Verify the executable, service and effort. Check the risks to each hook, delegate and later turn. |
+| A harness route | Check the executable, service and effort. Then check the risks to each hook, delegate and later turn. |
 | A model decision | The adviser gets the intended data. A failed choice takes only the fallback you chose or refuses. |
 | The final session | The caller supplies instructions to end the session. It reads the result only after a successful exit. |
 

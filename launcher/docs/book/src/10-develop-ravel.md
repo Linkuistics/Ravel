@@ -825,7 +825,7 @@ with a responder on the same machine.
 | `codex:pending:local`, `codex:continuations:local`, `codex:delegates:local` | Compare a patch with a summary during a turn. Check history and access across summaries, new branches and delegates. |
 | `codex:decision:local` | Check the two noninteractive decisions. |
 | `opencode:ordering`, `opencode:timing` | In Mini, check the first wait and the second background reply. Check when Mini makes an automatic summary. |
-| `claude:acp`, `codex:acp`, `opencode:acp` | Compare the Agent Client Protocol (ACP) route with the direct route on the same machine. The first two tasks download and verify trial files. |
+| `claude:acp`, `codex:acp`, `opencode:acp` | Compare the Agent Client Protocol (ACP) route with the direct route on the same machine. The first two tasks download and check trial files. |
 
 These checks need no account. The tasks with only `claude`,
 `codex` or `opencode` after the prefix use a real connection.

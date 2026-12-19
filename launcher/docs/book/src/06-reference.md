@@ -171,7 +171,7 @@ session from your command to your result:
 | Order | Who acts | What happens |
 |---|---|---|
 | 1 | The caller | Runs `ravel start-session` with a kind, a prompt and optional caller data |
-| 2 | The Ravel CLI | Reads the settings and checks the entry. For Rhai it prepares skills now. Then it starts the worker. |
+| 2 | The Ravel CLI | Reads the settings and checks the entry. For Rhai it prepares skills now. Then it starts the worker. <!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step --> |
 | 3 | The configuration script | Supplies a route or refuses the request. |
 | 4 | The Ravel CLI | Reaps the worker. For Lua it now prepares skills. It writes the text routing notice on standard error and launches the program. With `--json` the notice follows the supervision attempt. |
 | 5 | The managed process | Does the work, then runs `ravel end-session RESULT` |
@@ -357,6 +357,7 @@ meaning. See
 
 ### `--context PATH`
 
+<!-- tc: depart synonym-rotation because modify occurs only in the owner's kept phrase "extend or modify the prompt" -->
 You may want facts about the task to change the choice of the configuration
 script. For example, a large change can go to a higher effort.
 **Selection context** is a JSON document of such facts, such as a summary and
@@ -858,6 +859,7 @@ Two runs can add the same object at the same time. A reader sees no object or
 a complete object. A run that finds an object with the same name reads all of
 it again.
 When the object holds other content, the run refuses as `skill_cache_corrupt`.
+<!-- tc: depart synonym-rotation because fixed describes an unchanging route or bound, while repair restores a damaged resource -->
 Ravel does not repair the object, because other readers can use it.
 
 These skill refusals have stage `skills` and status 3:
@@ -1434,7 +1436,7 @@ reports stay as diagnostics. See
 |---|---|---|
 | `0` | `start-session` wrote the sent result unchanged to standard output and flushed it. This occurs after the reap, the confirmed absence of the group and the required cleanup. An empty result is valid. A later nonzero exit of the managed process does not make the sent result invalid. Ravel does not interpret the result. Interpret it with the caller's convention. For `end-session`, status 0 confirms only that it sent the result, or that a valid first result was already present. An explicit help or version request also gives status 0. | [Accept a result](05-running-sessions.md#accept-a-result-only-after-success) |
 | `1` | `start-session` reports `session_result_missing`, even when the managed process exits 0. For `end-session`, status 1 means that it could not send the result. For example, the session-result context was missing, empty or stale, or the value was too large. Check that the call occurs inside a live session. A missing result is not an empty result. | [The sent result and its absence](05-running-sessions.md#accept-a-result-only-after-success) |
-| `2` | Malformed command-line input or settings, an unusable `--exit-dir`, or a withdrawn confinement flag. Without a verb, `ravel` prints help with this status. Correct the named input or setting before you try again. | [Caller inputs](05-running-sessions.md#supply-the-prompt-and-caller-data), [what the managed process receives](05-running-sessions.md#know-what-the-managed-process-receives) |
+| `2` | Malformed command-line input or settings, an unusable `--exit-dir`, or a withdrawn confinement flag. Without a verb, `ravel` prints help with this status. Correct the named input or setting before you try again. <!-- tc: depart synonym-rotation because fixed describes an unchanging route or bound, while correct changes an input --> | [Caller inputs](05-running-sessions.md#supply-the-prompt-and-caller-data), [what the managed process receives](05-running-sessions.md#know-what-the-managed-process-receives) |
 | `3` | The configuration script refused, or Ravel could not accept its entry, behaviour, shape or selection result, or the selection context. Evaluation bounds and a `start-session` inside an evaluation harness run also use 3. No fallback route runs. Read the code, the stage and the remedy. For `config_refused`, also read `configCode`. Skill-source, resource and cache refusals also use 3. Read their `skills` stage and remedy. | [Select or refuse](04-write-a-configuration-script.md#select-a-command-or-refuse) |
 | `5` | A worker or supervision failed, or the result was invalid. Required cleanup or terminal recovery failed, a group survived, or the result output failed. A failed worker re-execution, identity mismatch or evaluation harness cleanup also gives 5. Retain the diagnostics, repair the installation or the named resource, and discard any partial result bytes. | [Operational diagnostics](05-running-sessions.md#read-notices-separately-from-results) <!-- tc: depart synonym-rotation because repair restores a resource, while correct also describes a valid value --> |
 | `124` | The evaluation of the configuration script timed out, and Ravel launched no managed process. Examine the work of the script before you increase `timeoutMs` or `--timeout-ms`. Failed harness cleanup or cancellation can replace this outcome. The deadline does not limit the managed process. Skill resolution has a separate deadline, `skills.resolutionTimeoutMs`, and reports `skill_resolution_timeout` with 124 before Rhai evaluation or after Lua evaluation. | [Bounds](04-write-a-configuration-script.md#set-bounds-and-environment-grants-in-the-settings) |

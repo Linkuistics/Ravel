@@ -40,7 +40,7 @@ the job-control details.
 
 This chapter writes INT, TERM, HUP and KILL without the SIG prefix. Other
 signal names keep that prefix. Code and diagnostic text keep their literal
-names. Paths start in `launcher/` in the Ravel checkout.
+names. Paths are relative to `launcher/` in the Ravel checkout.
 
 ## Trace the example
 

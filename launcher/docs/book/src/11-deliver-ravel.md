@@ -53,7 +53,7 @@ script in a separate process so the launcher can enforce a deadline.
 The worker gives the launcher a build identity in its first message.
 A mismatch gives `worker_identity_mismatch` and status 5 before evaluation.
 
-That check concerns the launcher alone. It cannot verify the other programs
+That check concerns the launcher alone. It cannot check the other programs
 or the skills. The runner remains private to the launcher. Other programs
 invoke `ravel` as a child process.
 
@@ -411,7 +411,7 @@ as `ARCHIVES`. Save the previous inputs before any real upgrade.
 | `OLD_DOWNLOADS` | `$(brew --cache)/downloads` with both original macOS arm64 archives. Keep the full cache names with the URL hash and `--`. |
 
 If you saved the old formula or downloads elsewhere, export the
-variable for that file or directory with its absolute path. The checks compare
+variable for each one with its absolute path. The checks compare
 the formula digests and Homebrew checks the downloads.
 
 ### Exercise the switch
@@ -432,7 +432,7 @@ your normal installation.
 |---|---|
 | Empty prefix | The Grove entry refuses and gives the migration link. Ravel supplies the three commands and seven sources. |
 | Ravel alone | An upgrade adds both Grove commands. |
-| Grove with Ravel as a dependency | Mark Ravel as requested. Unlink Grove, upgrade Ravel, verify and only then remove Grove. Check that you can restore the old route before removal. |
+| Grove with Ravel as a dependency | Mark Ravel as requested. Unlink Grove, upgrade Ravel, check the installation and only then remove Grove. Check that you can restore the old route before removal. |
 | Grove still linked | A failed link can leave the new keg installed and the shared `ravel` absent. With normal cleanup even the old keg can disappear. Free Grove's links and link the new Ravel. |
 | Another formula owns `process` | Keep its link. Resolve ownership before you retry. |
 
@@ -681,6 +681,7 @@ only `Formula/ravel.rb`.
 A Grove driver can still need the original command that ends its
 session. Keep the complete old installations, imported files, settings,
 caches and snapshots until the supervisor reaps the last process.
+<!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step -->
 Stop new launches. Wait for each driver to finish with its original
 commands before you change its links. Use a separate terminal.
 
@@ -745,11 +746,11 @@ result.
 
 For the combined release the installation script checks all three
 shared commands against the new keg. It compares `REVISION` with
-the tag commit and verifies the policy files, sources and links.
+the tag commit and checks the policy files, sources and links.
 It refuses even a broken `grove-core` or `writing` link.
 
 Then [move the configuration](03-a-complete-session.md#move-your-configuration)
-and [verify the new routes](03-a-complete-session.md#check-the-installation).
+and [check the new routes](03-a-complete-session.md#check-the-installation).
 The installation script leaves these steps to the owner.
 
 Check unrelated sources against their saved targets. Check imports,
@@ -774,7 +775,7 @@ owner used `release:promote VERSION=2.0.0`.
 |---|---|
 | `EVIDENCE` | Identify the original tag, three asset digests and book commit. |
 | `READINESS` | Identify the compatible caller, its formula and the installed checks. |
-| Promotion | Check both records and the remote files. Use the same archives for `ravel.rb` and mark `ravel@2.rb` as deprecated in one tap commit. Verify the installation. |
+| Promotion | Check both records and the remote files. Use the same archives for `ravel.rb` and mark `ravel@2.rb` as deprecated in one tap commit. Check the installation. |
 
 Promotion makes no new tag, archive or book. A retry checks what
 already agrees before it continues. See the
@@ -1124,10 +1125,10 @@ For 2.1.0, `--tap-only` keeps the remote pair if both files match.
 Preserve local changes. The script needs a clean tap.
 
 1. Compare `Formula/ravel.rb` and `Formula/grove.rb` with the two files in `target/dist`.
-2. Complete a missing copy only after you confirm the original owner and version.
+2. Complete a missing copy only after you check the original owner and version.
 3. Stop on any mismatch or unrelated change. This includes a change to `Formula/ravel@2.rb`.
 4. Commit the pair together. In a jj tap, describe the change, move `main` to it and create an empty successor.
-5. Push `main` to `origin`. If the commit already exists locally, verify both files and retry only the push.
+5. Push `main` to `origin`. If the commit already exists locally, check both files and retry only the push.
 
 Check both remote files before installation. If Homebrew installed the
 new keg but lost the shared command, another upgrade can leave the
@@ -1180,7 +1181,7 @@ the errors remains unknown.
 
 The [earlier release checks](https://github.com/Linkuistics/Ravel/blob/main/launcher/docs/evidence/develop-ravel-k308/README.md)
 cover the separate launcher and channel fixtures. Neither set of
-checks verifies the public tag, downloads, tap or book of a later
+checks examines the public tag, downloads, tap or book of a later
 release. Check those for the actual release.
 
 These observations add no native x86-64, interactive-terminal, real-agent or

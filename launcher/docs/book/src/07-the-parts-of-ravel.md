@@ -263,7 +263,7 @@ The table shows where each part runs. Paths in this chapter start in `launcher/`
 The figure shows that the runner lives in the Ravel CLI, while the worker is a
 separate process. The dashed outline is the Ravel CLI process.
 
-![Source responsibilities: crates/ravel prepares skills and checks requests. Its reader thread and runtime serve host calls. The CLI decides the final outcome. crates/keyed-launch supplies the runner inside that CLI process. A separate Lua worker uses the same binary to evaluate the configuration script and request host capabilities. The runner supervises each evaluation harness run, whose data returns to the configuration script. Every host call and worker cleanup ends before the runner launches the final managed process.](figures/source-components.svg)
+![Source responsibilities: crates/ravel prepares skills, checks requests and serves host calls through its reader thread and runtime. The CLI decides the final outcome. crates/keyed-launch supplies the runner inside that CLI process. A separate Lua worker uses the same binary to evaluate the configuration script and request host capabilities. The runner supervises each evaluation harness run, whose data returns to the configuration script. Every host call and worker cleanup ends before the runner launches the final managed process.](figures/source-components.svg)
 
 [Open the source-responsibility view at full size](figures/source-components.svg).
 
