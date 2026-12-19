@@ -41,6 +41,14 @@ files of this pack own. The records of intended semantics are in
 The pack directory holds the files that the pack does not deliver. They are
 this README, the records, the licence and the Taskfile.
 
+## Install
+
+[Ravel 2.1.0](../../README.md#installed-skills) includes this pack in
+the unversioned `ravel` formula. The source ID is `process`. Homebrew
+links it into `$(brew --prefix)/share/ravel/skills/process`.
+Ravel delivers the skills to sessions. No native plugin registration
+is needed.
+
 ## Checks
 
 Run every check of the pack in this directory. mise supplies each program that

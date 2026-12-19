@@ -1,7 +1,7 @@
 # RequirementsSkills
 
 RequirementsSkills is the requirements pack of
-[Grove](https://github.com/Linkuistics/grove). It ships Grove's requirements
+[Grove](../../looper/). It ships Grove's requirements
 session kinds as agent skills. Grove's core supplies the common skill, `grove`,
 that each kind loads.
 
@@ -37,9 +37,8 @@ directory, in Ravel's one skill form, with no harness manifest. Its only root is
 three kind skills. The repository root holds the files that the pack does not
 deliver: this README, the licence, the Taskfile and the documents in `docs/`.
 
-Grove's external pack contract, `docs/specs/external-pack-contract.md` in the
-Grove repository, states the layout, the references between skills and the
-conformance rules.
+Grove's [pack contract](../../looper/docs/specs/external-pack-contract.md)
+states the layout, the references between skills and the conformance rules.
 
 ## Documents
 
@@ -56,42 +55,16 @@ proposed.
 
 ## Install
 
-Install the `grove` formula with Homebrew:
-
-```sh
-brew tap linkuistics/taps
-brew trust linkuistics/taps
-brew install grove
-```
-
-Homebrew 6.0.0 and later do not trust a tap that `brew tap` adds. Grove's
-formula loads its dependency `ravel` from the same tap, so trust the tap
-before the first install. [Install Grove](https://github.com/Linkuistics/grove#install-grove)
-in Grove's README gives Homebrew's rules.
-
-Grove's formula, from the release after 22.8, carries Grove's core and the five
-domain packs, and this pack is one of them. Core supplies the `grove` skill
-that each kind loads. Each pack is at the commit that Grove's pack check
-accepted, so a change to this pack reaches users through a Grove release. The
-keg holds the source directory `plugins/requirements` at
-`share/ravel/skills/requirements`. Homebrew links it into
-`$(brew --prefix)/share/ravel/skills/`.
-
-Ravel 2 delivers the skills. Ravel 2.0.0 reads that directory when its settings
-name no sources, and it gives each session that it starts the skills of
-the root `skills`. `brew upgrade` keeps the pack current. No harness finds the
-skills in the keg alone, and this pack has no native marketplace entry or
-installer step.
-
-Ravel 1.x delivers no skill. While the unversioned `ravel` formula is
-Ravel 1.x, use the keg-only `ravel@2` for each Grove invocation.
-[Skills](https://github.com/Linkuistics/grove#skills) in Grove's README gives
-the commands and the upgrade order.
+[Ravel 2.1.0](../../README.md#installed-skills) includes this pack in
+the unversioned `ravel` formula. The source ID is `requirements`. Homebrew
+links it into `$(brew --prefix)/share/ravel/skills/requirements`.
+Ravel delivers the skills to sessions. No native plugin registration
+is needed.
 
 ### Development
 
 A checkout of this repository can serve as a trial source. Name
-`<checkout>/plugins/requirements` with the root `skills` in the `skills` object of the
+`<checkout>/skills/requirements/plugins/requirements` with the root `skills` in the `skills` object of the
 Ravel settings. Ravel captures the uncommitted changes of the checkout. It
 does not fetch or update the checkout.
 

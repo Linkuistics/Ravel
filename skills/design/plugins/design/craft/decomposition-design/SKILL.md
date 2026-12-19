@@ -1,6 +1,6 @@
 ---
 name: decomposition-design
-description: A bounded redesign campaign that changes the decisions keeping a system's parts from being understood, changed or checked separately — declared scenarios and bounds, next-entanglement selection, materially different alternatives from a strategy catalogue, two separate verdicts, existing-system transition and obligation-carrying views. Use when creating or iterating a decomposition, redesigning from a brief, recomposing an existing system, or when an entanglement blocks a requested change or a separate check.
+description: An experimental bounded redesign campaign that changes the decisions keeping a system's parts from being understood, changed or checked separately — declared scenarios and bounds, next-entanglement selection, materially different alternatives from a strategy catalogue, two separate verdicts, existing-system transition and obligation-carrying views. Use when creating or iterating a decomposition, redesigning from a brief, recomposing an existing system, or when an entanglement blocks a requested change or a separate check.
 harnesses: [any]
 ---
 

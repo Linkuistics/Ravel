@@ -25,8 +25,9 @@ The check fails in each of these cases:
   does not deny a coded question or hold a coded turn, or the reply log lacks
   a record, a model or the marks of a text.
 
-The work folder lies in the ignored `skills/.cache`, because the document gate
-skips every file below a temporary root such as `/var/folders`.
+The work folder lies in a private directory under ~/.cache. Project discovery
+would see this checkout's .ravel, and the document gate skips files below
+temporary roots such as /var/folders.
 
 Usage:
   pack-form.py RAVEL
@@ -269,11 +270,15 @@ def inspect(sandbox: Sandbox, *, applied: bool) -> tuple[dict, dict]:
     """Check the skills and the routes that static inspection reports."""
     result = sandbox.ravel_run("inspect-config", "--json")
     if result.returncode != 0:
-        raise CheckError(f"inspect-config: exit {result.returncode}: {result.stdout[:300]}")
+        detail = (result.stderr or result.stdout)[:600]
+        raise CheckError(f"inspect-config: exit {result.returncode}: {detail}")
     report = json.loads(result.stdout)
     if report["invalid"]:
         raise CheckError("Ravel finds invalid skills: " + json.dumps(report["invalid"])[:600])
     skills = {skill["identifier"]: skill for skill in report["skills"]}
+    method = "design:decomposition-design"
+    if "experimental" not in skills.get(method, {}).get("description", "").lower():
+        raise CheckError(f"inspection must identify {method} as experimental")
     for pack in PACKS:
         if not any(skill["namespace"] == pack for skill in skills.values()):
             raise CheckError(f"the namespace {pack} has no skill")
@@ -523,10 +528,10 @@ def launch(sandbox: Sandbox, skills: list[str]) -> None:
     events = [
         ("claude-code--SessionStart", {**claude, "source": "startup"},
          ("context", INSTRUCTION_MARK)),
-        ("claude-code--SubagentStart", {**claude, "agent_id": "d1"},
-         ("context", INSTRUCTION_MARK)),
         ("claude-code--UserPromptSubmit", {**claude, "prompt": "Write the notes."},
          ("context", REMINDER_MARK)),
+        ("claude-code--SubagentStart", {**claude, "agent_id": "d1"},
+         ("context", INSTRUCTION_MARK)),
         ("claude-code--PostToolUse", {**claude, "tool_name": "Write",
                                       "tool_input": {"file_path": str(sandbox.work / DOCUMENT)}},
          ("context", GATE_MARK)),
@@ -534,24 +539,24 @@ def launch(sandbox: Sandbox, skills: list[str]) -> None:
                                      **ask(CODED_QUESTION)}, ("deny", QUESTION_MARK)),
         ("claude-code--PreToolUse", {**claude, "tool_name": "AskUserQuestion",
                                      **ask(PLAIN_QUESTION)}, None),
+        ("claude-code--SubagentStop", {**claude, "agent_id": "d1",
+                                       "last_assistant_message": REPLY,
+                                       "agent_transcript_path": str(agent_transcript)}, None),
         ("claude-code--Stop", {**claude, "last_assistant_message": CODED_TEXTS[1]},
          ("block", STOP_MARK)),
         ("claude-code--Stop", {**claude, "transcript_path": str(corrected),
                                "stop_hook_active": True,
                                "last_assistant_message": CORRECTION}, None),
-        ("claude-code--SubagentStop", {**claude, "agent_id": "d1",
-                                       "last_assistant_message": REPLY,
-                                       "agent_transcript_path": str(agent_transcript)}, None),
         ("codex--session-start", {**codex, "source": "startup"}, ("context", INSTRUCTION_MARK)),
-        ("codex--delegate-start", {**codex, "agent_id": "d2"}, ("context", INSTRUCTION_MARK)),
         ("codex--prompt", {**codex, "prompt": "Write the notes."}, ("context", REMINDER_MARK)),
+        ("codex--delegate-start", {**codex, "agent_id": "d2"}, ("context", INSTRUCTION_MARK)),
         ("codex--after-write", {**codex, "tool_input": {"command": patch}},
          ("context", GATE_MARK)),
         ("codex--question", {**codex, "tool_name": "request_user_input",
                              **ask(CODED_QUESTION)}, ("deny", QUESTION_MARK)),
-        ("codex--reply", {**codex, "last_assistant_message": REPLY}, None),
         ("codex--delegate-reply", {**codex, "agent_id": "d2", "last_assistant_message": REPLY},
          None),
+        ("codex--reply", {**codex, "last_assistant_message": REPLY}, None),
     ]
     files = []
     for index, (name, payload, _) in enumerate(events):
@@ -595,14 +600,14 @@ def launch(sandbox: Sandbox, skills: list[str]) -> None:
     expected = {
         ("claude-code", "cc"): [("start", None, "startup", None, None, None),
                                 ("start", "d1", "subagent", None, None, None),
+                                ("reply", "d1", None, DELEGATE_MODEL, True, False),
                                 ("reply", None, None, SESSION_MODEL, False, False),
                                 ("reply", None, None, SESSION_MODEL, True, False),
-                                ("reply", None, None, SESSION_MODEL, True, True),
-                                ("reply", "d1", None, DELEGATE_MODEL, True, False)],
+                                ("reply", None, None, SESSION_MODEL, True, True)],
         ("codex", "cx"): [("start", None, "startup", None, None, None),
                           ("start", "d2", "subagent", None, None, None),
-                          ("reply", None, None, CODEX_MODEL, True, False),
-                          ("reply", "d2", None, CODEX_MODEL, True, False)],
+                          ("reply", "d2", None, CODEX_MODEL, True, False),
+                          ("reply", None, None, CODEX_MODEL, True, False)],
     }
     for (harness, session), rows in expected.items():
         found = [(r["kind"], r["agent"], r.get("source"), r.get("model"), r.get("last"),
@@ -651,6 +656,10 @@ def mutate(packs: Path, target: Path, name: str) -> str:
         manifest.parent.mkdir()
         manifest.write_text('{"name": "communication"}\n', encoding="utf-8")
         return "harness manifest"
+    if name == "experimental":
+        method = target / "design/plugins/design/craft/decomposition-design/SKILL.md"
+        method.write_text(re.sub("experimental", "stable", method.read_text(), flags=re.I))
+        return "inspection must identify design:decomposition-design as experimental"
     if name == "no-execute-bit":
         (rules / HANDLER[0]).chmod(0o644)
         return "invalid skills"
@@ -695,8 +704,8 @@ def mutate(packs: Path, target: Path, name: str) -> str:
 
 def controls(packs: Path, scratch: Path, ravel: Path) -> list[str]:
     notes = []
-    for name in ("manifest", "no-execute-bit", "lost-event", "inject", "bare-name-clash",
-                 "bytecode", "no-question-block", "no-reply-block"):
+    for name in ("manifest", "experimental", "no-execute-bit", "lost-event", "inject",
+                 "bare-name-clash", "bytecode", "no-question-block", "no-reply-block"):
         target = scratch / f"mutant-{name}"
         expected = mutate(packs, target / "skills", name)
         try:
@@ -718,7 +727,7 @@ def main() -> int:
     args = parser.parse_args()
     ravel = args.ravel.resolve()
     packs = Path(__file__).resolve().parent.parent
-    cache = packs / ".cache"
+    cache = Path.home() / ".cache"
     cache.mkdir(exist_ok=True)
     scratch = Path(tempfile.mkdtemp(prefix="pack-form-", dir=cache))
     try:

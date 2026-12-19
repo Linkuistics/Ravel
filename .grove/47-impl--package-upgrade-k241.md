@@ -9,7 +9,7 @@ repeatable check for the final artifacts. Change no live installation.
 ## Context
 
 - The installed package checks in the root brief and `pack-shipping-k12`.
-- `combined-package-k240` supplies the candidate and tap changes.
+- `combined-package-k269` supplies the candidate and tap changes.
   `release-k14` lists the policy, hook, service and skill migrations.
 - Adapt the private-prefix tests in the Looper's release guide and the
   launcher's release lifecycle fixtures. Use real Homebrew in isolation.

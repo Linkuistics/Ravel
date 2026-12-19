@@ -1,7 +1,7 @@
 # CommunicationSkills
 
 CommunicationSkills is the communication pack of
-[Grove](https://github.com/Linkuistics/grove). It ships Grove's editorial
+[Grove](../../looper/). It ships Grove's editorial
 session kinds, their shared procedure, the clarity-review kind and six craft
 skills as agent skills.
 Two craft skills hold writing rules, and two hold the rules for documents and
@@ -88,9 +88,8 @@ the craft skills.
 The pack directory holds the files that the pack does not deliver. They are
 this README, the licence, the Taskfile and the documents in `docs/`.
 
-Grove's external pack contract, `docs/specs/external-pack-contract.md` in the
-Grove repository, states the layout, the references between skills and the
-conformance rules.
+Grove's [pack contract](../../looper/docs/specs/external-pack-contract.md)
+states the layout, the references between skills and the conformance rules.
 
 ## Documents
 
@@ -127,36 +126,11 @@ assertion of the template test no longer holds.
 
 ### Skills
 
-Install the `grove` formula with Homebrew:
-
-```sh
-brew tap linkuistics/taps
-brew trust linkuistics/taps
-brew install grove
-```
-
-Homebrew 6.0.0 and later do not trust a tap that `brew tap` adds. Grove's
-formula loads its dependency `ravel` from the same tap, so trust the tap
-before the first install. [Install Grove](https://github.com/Linkuistics/grove#install-grove)
-in Grove's README gives Homebrew's rules.
-
-Grove's formula, from the release after 22.8, carries Grove's core and the five
-domain packs, and this pack is one of them. Each pack is at the commit that
-Grove's pack check accepted, so a change to this pack reaches users through a
-Grove release. The keg holds the source directory `plugins/communication` at
-`share/ravel/skills/communication`. Homebrew links it into
-`$(brew --prefix)/share/ravel/skills/`.
-
-Ravel 2 delivers the skills. Ravel 2.0.0 reads that directory when its settings
-name no sources, and it gives each session that it starts the skills of both
-roots. `brew upgrade` keeps the pack current. No harness finds the skills in
-the keg alone, and this pack has no native marketplace entry or installer
-step.
-
-Ravel 1.x delivers no skill. While the unversioned `ravel` formula is
-Ravel 1.x, use the keg-only `ravel@2` for each Grove invocation.
-[Skills](https://github.com/Linkuistics/grove#skills) in Grove's README gives
-the commands and the upgrade order.
+[Ravel 2.1.0](../../README.md#installed-skills) includes this pack in
+the unversioned `ravel` formula. The source ID is `communication`. Homebrew
+links it into `$(brew --prefix)/share/ravel/skills/communication`.
+Ravel delivers the skills to sessions. No native plugin registration
+is needed.
 
 ### The route of `clarity-review`
 

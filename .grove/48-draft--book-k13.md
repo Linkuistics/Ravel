@@ -12,7 +12,7 @@ inspection and the migration from Rhai.
 - The specs `configuration-evaluation` and `skill-discovery`, and the decision
   records that this grove reworked.
 - The running log of `pack-shipping-k12`, the candidate in
-  `combined-package-k240` and the rehearsal in `package-upgrade-k241`.
+  `combined-package-k269` and the rehearsal in `package-upgrade-k241`.
 - The contract from `harness-contract-k221` and the launcher's real
   trial evidence for the routes retained in the root brief.
 - The hooks of the skill form, with the event `question`, the blocks and the

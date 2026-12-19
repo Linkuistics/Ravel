@@ -198,8 +198,15 @@ this order, and each increment leaves the product working.
     OpenCode results. Per-request billing on ChatGPT and Claude remains
     unproved. Mini 2.5.1 covers resume and in-place clear only in the
     offline tests.
-12. **Package and rehearse.** `combined-package-k240` builds the combined
-    archives and formula. `package-upgrade-k241` exercises the upgrade and
+12. **Package and rehearse.** `combined-package-k240` stages and checks
+    the seven sources and policy examples. `product-archives-k267` builds
+    and smokes all targets from one revision. `retire-grove-publication-k268`
+    retires the separate cut. `combined-package-k269` prepares both tap
+    entries, checks recovery without another cut, verifies a private fresh
+    installation and commissions the review of the complete candidate.
+    All targets must preserve the three programs, launcher assets, sources,
+    links, modes, policy imports, licences and notices from that revision.
+    `package-upgrade-k241` exercises the upgrade and
     recovery in isolation. These siblings supply working paths and tested
     instructions for the book and release.
 13. **Book and release.** `book-k13` follows its editorial pipeline. Then

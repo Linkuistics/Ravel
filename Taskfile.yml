@@ -23,6 +23,7 @@ tasks:
       - mise exec -C skills/design -- task check
       - task: check:shared-hooks
       - task: check:pack-form
+      - task: check:release-payload
       - mise exec -C skills/scripts/regression-screen -- task check
       - task: check:regression-screen
       - mise exec -C universal-grammar/core -- task check
@@ -87,3 +88,11 @@ tasks:
       vars: [REPORT]
     cmds:
       - mise exec -C skills/scripts/regression-screen -- python3 -I harness.py report "{{.REPORT}}"
+
+  check:release-payload:
+    desc: Check one revision's skill sources and policy examples in a disposable installation
+    cmds:
+      - mise exec -C launcher -- cargo build --locked -p ravel
+      - |
+        revision="$(mise exec -C launcher -- jj log --no-pager --no-graph -r @ -T commit_id)"
+        mise exec -C launcher -- python3 -I ../skills/scripts/check-release-payload.py "$revision"

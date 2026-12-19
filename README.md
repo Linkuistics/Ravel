@@ -20,8 +20,8 @@ explains the layout.
   programs.
 - **Skills**, in `skills/`. This directory holds every skill of the product.
   Each folder in it holds one skill pack and takes the source ID of the pack
-  as its name. Each pack ships session kinds of [Grove](looper/) as agent
-  skills. The packs share their tool pins in `skills/mise.toml`. A tool that
+  as its name. Packs supply [Grove](looper/) session kinds, general skills or
+  both. The packs share their tool pins in `skills/mise.toml`. A tool that
   several packs use lives in `skills/scripts/`.
   - **[Looper](skills/looper/)**, in `skills/looper/`. It ships Grove's core
     skills: the spine, the `planning` and `finish` kinds and
@@ -34,8 +34,8 @@ explains the layout.
     research kinds.
   - **[Communication](skills/communication/)**, in `skills/communication/`.
     It ships the editorial kinds and writing craft skills.
-  - **[Process](skills/process/)**, in `skills/process/`. It is for the
-    general skills that keep a project's records, and it holds no skill yet.
+  - **[Process](skills/process/)**, in `skills/process/`. It supplies
+    the skills for decision records, specifications and the glossary.
   - **[Design](skills/design/)**, in `skills/design/`. It ships the design
     kinds and design craft skills.
 - **Universal Refinement Grammar**, in `universal-grammar/`. Its two
@@ -51,6 +51,28 @@ explains the layout.
     grammars of steps. It traces sequences of steps through a grammar and
     draws the rules as diagrams.
 
+## Installed skills
+
+Starting with Ravel 2.1.0, the unversioned `linkuistics/taps/ravel`
+formula supplies `ravel`, `grove`, `grove-llm` and all seven sources
+[at one revision](docs/adr/the-programs-and-skills-ship-together.md).
+For a fresh installation, install that formula from the trusted tap.
+If you already have Grove, follow the migration notes for the release
+before upgrading. The two formulae need some of the same links.
+
+Homebrew exposes each source in `$(brew --prefix)/share/ravel/skills`.
+Each entry leads to that release's private copy under
+`$(brew --prefix ravel)/libexec/skill-sources`. The core source is now
+`looper`, and `communication` replaces `writing`. Update explicit source
+names and point imports of Grove's examples at
+`$(brew --prefix ravel)/libexec/ravel-policy`. Keep the examples together
+so their relative imports work.
+
+Under Lua, select the skills you need in the configuration. Under Rhai,
+explicit sources replace the default sources. See
+[skill discovery](launcher/docs/specs/skill-discovery.md#default-skill-directory)
+for the settings and the installed layout.
+
 ## Work in a checkout
 
 [mise](https://mise.jdx.dev/) supplies the tools. Each component declares the
@@ -65,7 +87,10 @@ mise exec -- task check
 ```
 
 The root `check` runs the `check` task of each component in that component's
-directory and tool environment.
+directory and tool environment. To check the packaged skills and policy
+examples alone, run `mise exec -- task check:release-payload`. It stages
+the current jj revision in a disposable directory, runs the development
+launcher with isolated settings and checks that damaged copies fail.
 
 To run another task of a component, run it in that component's directory.
 For example, this command builds the launcher from the root:

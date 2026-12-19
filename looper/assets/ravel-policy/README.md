@@ -1,8 +1,10 @@
 # Grove policy assets for Ravel
 
-These readable caller assets belong to Grove. Grove ships this complete tree at
-`libexec/ravel-policy` in its own installation. The same files can be used
-directly from this checkout. Ravel embeds no Grove adapter or example.
+Ravel 2.1.0 installs this tree at
+`$(brew --prefix ravel)/libexec/ravel-policy`. Update imports that name
+the old Grove installation. Keep the tree intact so relative imports
+resolve beside the example that uses them. The same files work directly
+from the checkout.
 
 The tree holds one asset set for each admitted major of Ravel:
 

@@ -1,7 +1,7 @@
 # DesignSkills
 
 DesignSkills is the design pack of
-[Grove](https://github.com/Linkuistics/grove). It ships Grove's design session
+[Grove](../../looper/). It ships Grove's design session
 kinds, four design craft skills and one entry skill as agent skills. Grove's
 core supplies the spine that each kind loads.
 
@@ -42,9 +42,11 @@ kinds loads the `grove` skill and then reads its family file there.
 A craft skill is guidance that a session of any kind can use. No Grove mandate
 names it.
 
-`decomposition-design` is untrialled. Its strategy catalogue holds 124
-entries, and no trial has tested them yet. Linkuistics/Ravel#9 continues its
-work.
+**Experimental.** The Lua selection `design:*` includes
+`design:decomposition-design`. The trials ran, but the blind review
+paused before the evaluation finished. The method's effectiveness
+remains unproved. [Issue 9](https://github.com/Linkuistics/Ravel/issues/9)
+tracks the remaining review.
 
 The ADR and spec formats are in the general skills `recording-decisions` and
 `writing-specs` of the process folder. The craft skill `designing-code-structure-and-interfaces`
@@ -81,47 +83,21 @@ deliver: this README, the licence, the Taskfile and the material below.
 The crate and the scripts are authoring tools. No skill tells an agent to run
 them, and nothing that a user installs reads them.
 
-Grove's external pack contract, `docs/specs/external-pack-contract.md` in the
-Grove repository, states the layout, the references between skills and the
-conformance rules.
+Grove's [pack contract](../../looper/docs/specs/external-pack-contract.md)
+states the layout, the references between skills and the conformance rules.
 
 ## Install
 
-Install the `grove` formula with Homebrew:
-
-```sh
-brew tap linkuistics/taps
-brew trust linkuistics/taps
-brew install grove
-```
-
-Homebrew 6.0.0 and later do not trust a tap that `brew tap` adds. Grove's
-formula loads its dependency `ravel` from the same tap, so trust the tap
-before the first install. [Install Grove](https://github.com/Linkuistics/grove#install-grove)
-in Grove's README gives Homebrew's rules.
-
-Grove's formula, from the release after 22.8, carries Grove's core and the five
-domain packs, and this pack is one of them. Core supplies the `grove` skill
-that each kind loads. Each pack is at the commit that Grove's pack check
-accepted, so a change to this pack reaches users through a Grove release. The
-keg holds the source directory `plugins/design` at `share/ravel/skills/design`.
-Homebrew links it into `$(brew --prefix)/share/ravel/skills/`.
-
-Ravel 2 delivers the skills. Ravel 2.0.0 reads that directory when its settings
-name no sources, and it gives each session that it starts the skills of
-both roots. `brew upgrade` keeps the pack current. No harness finds the
-skills in the keg alone, and this pack has no native marketplace entry or
-installer step.
-
-Ravel 1.x delivers no skill. While the unversioned `ravel` formula is
-Ravel 1.x, use the keg-only `ravel@2` for each Grove invocation.
-[Skills](https://github.com/Linkuistics/grove#skills) in Grove's README gives
-the commands and the upgrade order.
+[Ravel 2.1.0](../../README.md#installed-skills) includes this pack in
+the unversioned `ravel` formula. The source ID is `design`. Homebrew
+links it into `$(brew --prefix)/share/ravel/skills/design`.
+Ravel delivers the skills to sessions. No native plugin registration
+is needed.
 
 ### Development
 
 A checkout of this repository can serve as a trial source. Name
-`<checkout>/plugins/design` with the roots `skills` and `craft` in the `skills` object of the
+`<checkout>/skills/design/plugins/design` with the roots `skills` and `craft` in the `skills` object of the
 Ravel settings. Ravel captures the uncommitted changes of the checkout. It
 does not fetch or update the checkout.
 

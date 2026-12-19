@@ -2,12 +2,9 @@
 
 This folder holds Grove's core skills, the skill source `looper`. The Looper
 is Grove's programs, in `looper/` of this repository, and these skills drive
-it. The source ID was `grove-core` until the second merge stage. Grove
-v22.15.0 still installs these skills as `grove-core`, and `pack-shipping-k12`
-settles when users receive the source `looper`.
+it. Ravel 2.1.0 changes the source ID from `grove-core` to `looper`.
 
-Homebrew installs Grove's methodology with Grove, and Ravel delivers it to each
-session ([`looper/plugins/README.md`](../../looper/plugins/README.md)). The `grove` binary installs no skills.
+The `grove` binary installs no skills.
 The methodology has one shared **spine** skill, with one `grove-<kind>` skill
 beside it for each session kind. **A kind exists iff a skill of that name
 exists**, so core's set is whatever `skills/` holds. External packs such as
@@ -24,7 +21,7 @@ does not use the `grove-<kind>` prefix because it is not a lifecycle task kind.
 | | |
 |---|---|
 | skills | `grove` — the shared spine — and one `grove-<kind>` per kind |
-| installation | Grove's formula stores `libexec/skill-sources/grove-core/` and exposes it through the relative directory symlink `share/ravel/skills/grove-core` |
+| installation | Ravel's formula stores `libexec/skill-sources/looper/` and exposes it through the relative directory symlink `share/ravel/skills/looper` |
 | conformance | [`conformance.sh`](../scripts/conformance.sh) and its engine [`conformance.awk`](../scripts/conformance.awk), with the controls in [`conformance.test.sh`](../scripts/conformance.test.sh) |
 | design | [`looper/docs/specs/module-decomposition.md`](../../looper/docs/specs/module-decomposition.md), decision 11 and test seam 4 |
 
@@ -152,13 +149,11 @@ parameter to policy; naming the session belongs to the methodology.
 
 ## Installing
 
-Homebrew installs this skill source with Grove, at
-`libexec/skill-sources/grove-core/` of the keg. A relative directory symlink
-at `share/ravel/skills/grove-core` exposes it to Homebrew. Homebrew links that entry into Ravel's
-default skill directory, `$(brew --prefix)/share/ravel/skills/`. Ravel 2.0
-reads it there with no settings and delivers it to each session. `brew install`
-and `brew upgrade` are the whole setup. Grove ships no manual installer, and no
-marketplace lists this source.
+[Ravel 2.1.0](../../README.md#installed-skills) includes this pack in
+the unversioned `ravel` formula. The source ID is `looper`. Homebrew
+links it into `$(brew --prefix)/share/ravel/skills/looper`.
+Ravel delivers the skills to sessions. No native plugin registration
+is needed.
 
 <!-- tc: pending because the conversion has not reached this part of the document -->
 

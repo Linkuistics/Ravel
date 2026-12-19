@@ -1,4 +1,4 @@
-# combined-package-k240
+# combined-package-k269
 
 ## Goal
 
@@ -58,3 +58,12 @@ candidate. Keep both as later siblings. Before that rehearsal, insert a
 `review-impl` of the package using the same stem. Ask whether any supported
 archive or retry can deliver commands and skills from different revisions,
 lose a required source or revive an independent Grove publication.
+
+This is the final integration and tap change. Reuse the payload of
+combined-package-k240, archives of product-archives-k267 and retirement
+of retire-grove-publication-k268. Verify their combined result against
+the criteria above. Include all four handles in the review scope.
+Exercise the unversioned formula and disabled entry together through
+local release, retry and recovery checks. Use a private Homebrew prefix
+for the fresh installation. Keep the built candidate and reproducible
+instructions available for package-upgrade-k241.

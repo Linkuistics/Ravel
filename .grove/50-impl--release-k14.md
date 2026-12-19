@@ -9,7 +9,7 @@ follows this release in the same grove.
 ## Context
 
 - The running log of `pack-shipping-k12`, the combined release tasks of
-  `combined-package-k240` and the rehearsal in `package-upgrade-k241`.
+  `combined-package-k269` and the rehearsal in `package-upgrade-k241`.
 - The switch in `antigravity-switch-k165`, the contract in
   `harness-contract-k221` and the launcher's separate real trial evidence.
 - The decision record `a-caller-transition-publishes-a-versioned-formula-first`.
