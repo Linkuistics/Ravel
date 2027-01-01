@@ -197,7 +197,10 @@ On 19 December 2026 the rehearsal used macOS 27.2.1 arm64, Homebrew
 `7.0.21-36-g9e3fd98` and private revision
 `38d26d325aee302b7f535bfab6c35607cac4a977`. The macOS archive SHA-256 was
 `58eb074fa272f8860b8706fc0fb38d6e4246d84d292bdd78550086c759c0612a`.
-These are pre-publication observations. Repeat on the final artifacts.
+The rehearsal on 2 January 2027 used macOS 27.3 arm64 and Homebrew
+`7.0.25-55-g191449d`. It reproduced the cases below with the updated
+launch guide. Both runs used private builds. Repeat on the tagged archives
+before publication.
 
 | Starting state | Observation |
 | --- | --- |
@@ -230,9 +233,12 @@ not establish model behaviour or hook timing. See the separate
 and [OpenCode trials](skill-discovery-design-evidence.md#subscription-results-through-17-december-2026).
 The rehearsal covers no Linux Homebrew installation.
 
-All six Homebrew formula tests passed. Each installation verified 2,398
-payload entries against the revision. Homebrew warned about the custom
-prefix and source installation. Some fixture sessions logged permission
+All six Homebrew formula tests passed. Each installation verified its
+payload against the matching revision. The January package added the
+launch guide's `config.lua` and `settings.json` examples. The fresh install
+check ran the guide from the installation and from a captured source.
+Homebrew warned about the custom prefix and source installation.
+Some fixture sessions logged permission
 errors while signalling a process group during cleanup. A process listing
 after the run found none of the reported groups. All six temporary
 prefixes were gone. That check cannot establish the cause of the warnings.

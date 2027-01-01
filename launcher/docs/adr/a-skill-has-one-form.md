@@ -27,9 +27,8 @@ The owner stated the requirement on 2026-11-26:
 <!-- tc: on -->
 
 The author of a skill therefore writes no manifest and no hook file for any
-harness. The form is the shape of the Agent Skills standard, which every one of
-the 64 installed skills already uses. Those skills fit the form with no edit,
-Grove's skills and DesignSkills included.
+harness. The directory form follows the Agent Skills standard, so the
+Grove and design skills can keep their guidance and resources together.
 
 ## The trade-off
 
@@ -98,9 +97,8 @@ a Ravel release.
 ## Considered options
 
 - **Refuse a skill with a key outside the form.** The owner rejected it on
-  2026-11-27. It would catch a misspelt key. But 46 installed skills carry
-  `harnesses`, and Grove's skills cannot change in this grove, so they would
-  need an exception.
+  2026-11-27. It would catch a misspelt key, but would also reject
+  existing skills with extra metadata such as `harnesses`.
 - **Copy a key outside the form into the native skill files.** The owner
   rejected it on 2026-11-27. Claude Code would keep `paths`, and the same skill
   would then behave differently on each harness.

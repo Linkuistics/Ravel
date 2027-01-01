@@ -41,8 +41,9 @@ The owner chose addition for Lua on 2026-11-26:
 - Ravel knows no package manager. The record names a path, and each packaging
   writes its own.
 - An upgrade removes the links of a formula during its installation. A Rhai
-  launch in that interval delivers the other sources and refuses nothing. A
-  Lua launch refuses only when its skill selection names an absent namespace.
+  launch in that interval delivers the remaining sources unless a mandatory
+  file needs a missing source. A Lua launch refuses a selection that names
+  an absent namespace. See [changes under running sessions](../specs/skill-discovery.md#changes-under-running-sessions).
 - Ravel names two roots, `skills` and `craft`, for each default source. The
   users of a package with another layout name its source in their settings.
 - An owner who moves from Rhai to Lua changes the version, and checks each

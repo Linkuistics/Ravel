@@ -20,7 +20,7 @@ exact ending instructions.
 
 This specification states two contracts.
 
-- **The Lua contract** is a design that no release implements yet. The owner
+- **The Lua contract** applies from Ravel 2.1.0. The owner
   agreed its skill form, identifiers, sources and skill selection on
   2026-11-27. The owner agreed its [delivery](#delivery-under-lua) and its
   [inspection commands](#inspection-under-lua) on 2026-11-28. An adversarial
@@ -611,13 +611,16 @@ carries the fields in the same way. A refusal carries none.
 
 **Fragment** (`config.lua`, without `contract`, `version` and the other kinds)
 
+This example assumes the `claude` harness and an owner skill named
+`antony:house-style`. The other skills come from the combined installation.
+
 ```lua
 local opus = { harness = "claude", provider = "anthropic", model = "claude-opus-5-5" }
 
 return {
   applied = { "communication:writing-in-controlled-english" },
-  available = { "grove-core:*", "design:*", "superpowers:*" },
-  bare_names = { "grove-core", "design" },
+  available = { "looper:*", "design:*", "process:*", "communication:*" },
+  bare_names = { "looper", "design", "process", "communication" },
   kinds = {
     design = { opus, effort = "xhigh" },
     ["copy-edit"] = { opus, effort = "high",
@@ -631,9 +634,8 @@ The kind `design` receives the three defaults. `copy-edit` replaces `applied`
 with two skills. `release-notes` applies no skill, and it keeps the default
 `available` and `bare_names`.
 
-A session whose configuration sets none of the three fields receives no skills.
-The owner chose that default on 2026-11-27. The configuration therefore shows
-every skill of every kind.
+With none of the three fields set, the script selects no skills.
+The session still receives inherited project skills as available.
 
 ### Order and overlap
 
@@ -2089,7 +2091,7 @@ a directory in the source, in that order. Ravel looks for no other root. The
 users of a package with another layout name its source in `sources`.
 
 The source path of a default source is the path of its entry, such as
-`/opt/homebrew/share/ravel/skills/grove-core`. Capture applies every rule of
+`/opt/homebrew/share/ravel/skills/looper`. Capture applies every rule of
 [sources and retained resources](#sources-and-retained-resources) to that path.
 Capture canonicalises the source root, so `originPath` names the directory that
 the link reaches. The protected paths of
@@ -2944,8 +2946,8 @@ only after the compatible pair is installed. Installed skill sources activate
 delivery at the first 2.0 launch, with no settings change. Grove's
 coordinated-release design owns the order between the products.
 
-Ravel ships no skill. The default skill directory holds only what packages
-install. This feature adds no native installer, skill execution engine,
+Ravel 2.0.0 ships no skill. The default skill directory holds only what packages
+install. Directory delivery adds no native installer, skill execution engine,
 caller-kind registry or provider integration. It adds no task parser,
 result-token interpreter or persistent session database. The retained content
 cache is the one new persistence surface. The feature manages no marketplace,
@@ -2965,17 +2967,20 @@ changes:
 3. Check `sources`. Under Lua, each record adds to the installed sources. A
    record that repeats an installed source then gives a namespace conflict. To
    keep exactly the configured sources, set `defaults` to `false`.
-4. Select the skills of each kind. A Lua configuration that names no skills
-   delivers none. Add `available` for the namespaces that the sessions use, and
-   `bare_names` for the namespaces whose bare names the callers use.
+4. Select the skills of each kind. Without an explicit selection, only
+   inherited project skills are available. Use `available` to offer skills
+   and `bare_names` to identify the namespaces that answer bare names.
 5. Check the route of each kind that applies a skill with hooks. A command
    route carries no handler. Such a
    kind needs a route with [full skill support](#full-skill-support). An API
    service reaches that support through a supported harness that can use it.
 
-For Grove, `bare_names` lists the namespaces of Grove's sources, such as
-`grove-core` and `design`. Without the skill selection, a Grove session reports
-its kind skill missing and stops without completion.
+For Grove, select the common skill, the kind skill and the skills they
+use. Include their namespaces in `bare_names`. For example, a design
+session can use `looper`, `design` and `process`. If the agent cannot find
+its kind skill, it reports the missing skill and stops without completion.
+When upgrading from separate Grove, follow the
+[source and policy migration](../package-upgrade.md#move-the-configuration).
 
 Existing skills need no change. Grove's skills and the skills of DesignSkills
 keep their present form. Each is a directory with `SKILL.md`, front matter

@@ -1371,7 +1371,7 @@ Completion authority stays separate:
 
 ### Installed layout and delivery
 
-The installation holds these files:
+The launcher's `task install` supplies the following files.
 
 - `bin/ravel`, the only executable. Its configuration workers are the same binary in internal roles.
 - `share/ravel/examples/`, with `static.lua`, `sample.lua` and `llm.lua`, and the Rhai examples `static.rhai`, `sample.rhai` and `llm.rhai`.
@@ -1399,8 +1399,18 @@ Each run has its own temporary home, and a guard denies both runs the real home.
 
 `task release:archives` builds unreleased archives for aarch64-apple-darwin,
 aarch64-unknown-linux-gnu and x86_64-unknown-linux-gnu.
-Each archive contains the installation above, README and LICENSE.
-An exact manifest refuses omissions, extras, probes and caller assets.
+Each archive contains the launcher files above, README and LICENSE.
+Under the [combined release contract](release-channels.md#combined-release-at-210),
+each archive also contains these files from the same revision.
+
+- `bin/grove` and `bin/grove-llm`, with the policy examples in `libexec/ravel-policy`.
+- The seven product sources in `libexec/skill-sources` and their
+  [relative aliases](skill-discovery.md#packaging-a-default-source) in `share/ravel/skills`.
+- The source revision in `share/ravel/notices/REVISION`. The same directory
+  holds the component and pack licences and the notices for both Grove commands.
+
+The archive check compares the members with the expected paths, types,
+modes, link targets and contents. It rejects missing, extra or duplicate entries.
 The Linux build uses Zig's glibc 2.17 target.
 
 `task release:smoke` rebuilds and checks the archives on their target userlands. The macOS target runs natively. Linux targets run in pinned glibc 2.17 userlands.
@@ -1416,14 +1426,16 @@ Floor and above-floor symbol probes check the libc boundary. QEMU models Nehalem
 The same direct/symlink installation check runs on every target. Containers and QEMU do not measure a kernel floor.
 Skill publication needs a kernel and a cache filesystem with a rename that does not replace, as the [skill discovery specification](skill-discovery.md#publication-concurrency-and-cleanup) states.
 
-The Homebrew formula installs the same files and requires no Grove dependency.
+The unversioned Homebrew formula installs the combined product and writes
+the [installation record](skill-discovery.md#the-installation-record).
+It needs no separate Grove installation.
 Its temporary-prefix test requires the installed Lua static example and checks exact result bytes through a symlink.
 The release scripts take every file of the examples directory, `crates/ravel/examples/`, so they name no language.
 That directory holds only the shipped examples.
 These preparation tasks neither cut nor publish a release.
 The [delivery instructions](../book/src/11-deliver-ravel.md) own prerequisites, publication and recovery procedures.
 
-The shared archive test names the shared entries and the Lua examples.
+The launcher-only archive test names the shared entries and the Lua examples.
 It accepts any other entry only as a file of the examples directory.
 The test of each language module names the examples of that module.
 The installed smoke, `scripts/installed-smoke.sh`, runs its shared cases in Lua.
