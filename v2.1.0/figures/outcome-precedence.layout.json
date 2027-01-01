@@ -1,0 +1,1102 @@
+{
+  "w": 780.3515625,
+  "h": 1198.23125,
+  "elements": [
+    {
+      "id": "title",
+      "shape": "text",
+      "role": "label",
+      "face": "title",
+      "text": "How the outcome is chosen — UML activity",
+      "x": 390.17578125,
+      "y": 6.078125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 387.234375,
+      "h": 12.15625
+    },
+    {
+      "id": "start",
+      "shape": "circle",
+      "role": "initial",
+      "x": 211.234375,
+      "y": 35.15625,
+      "r": 9
+    },
+    {
+      "id": "cleanup",
+      "shape": "box",
+      "role": "phase",
+      "x0": 40.41943359375,
+      "y0": 74.15625,
+      "x1": 382.04931640625,
+      "y1": 121.1296875
+    },
+    {
+      "id": "cleanup-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Restore the entry mask, remove the result\nchannel and restore standard output",
+      "x": 211.234375,
+      "y": 97.64296875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 297.6298828125,
+      "h": 28.9734375
+    },
+    {
+      "id": "signals",
+      "shape": "box",
+      "role": "phase",
+      "x0": 49.125,
+      "y0": 151.1296875,
+      "x1": 373.34375,
+      "y1": 234.7765625
+    },
+    {
+      "id": "signals-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Take the first available signal source:\nearly Ravel CLI latch, runner outcome,\nlate runner latch, another Ravel CLI\nlatch read, then the look(true) snapshot",
+      "x": 211.234375,
+      "y": 192.953125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 280.21875,
+      "h": 65.64687500000001
+    },
+    {
+      "id": "job-dir",
+      "shape": "box",
+      "role": "phase",
+      "x0": 90.1474609375,
+      "y0": 264.7765625,
+      "x1": 332.3212890625,
+      "y1": 311.75
+    },
+    {
+      "id": "job-dir-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Clean up the job directory.\nAdd any signal-state reports",
+      "x": 211.234375,
+      "y": 288.26328125000003,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 198.173828125,
+      "h": 28.9734375
+    },
+    {
+      "id": "report",
+      "shape": "box",
+      "role": "phase",
+      "x0": 29.6357421875,
+      "y0": 341.75,
+      "x1": 392.8330078125,
+      "y1": 407.06015625
+    },
+    {
+      "id": "report-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "If a signal overrides an original failure,\nreport that failure. Then report every cleanup\nerror and a process group that survives",
+      "x": 211.234375,
+      "y": 374.405078125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 319.197265625,
+      "h": 47.31015625
+    },
+    {
+      "id": "skills",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          211.234375,
+          444.546875
+        ],
+        [
+          233.234375,
+          460.546875
+        ],
+        [
+          211.234375,
+          476.546875
+        ],
+        [
+          189.234375,
+          460.546875
+        ]
+      ]
+    },
+    {
+      "id": "skills-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Skill resolution cancelled?",
+      "x": 181.234375,
+      "y": 460.546875,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 181.234375,
+      "h": 10.63671875
+    },
+    {
+      "id": "skill-cancelled",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 440.369140625,
+      "y0": 437.06015625,
+      "x1": 661.6796875,
+      "y1": 484.03359374999997
+    },
+    {
+      "id": "skill-cancelled-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "Keeps its own refusal\nskill_resolution_cancelled",
+      "x": 551.0244140625,
+      "y": 460.546875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 177.310546875,
+      "h": 28.9734375
+    },
+    {
+      "id": "signal",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          211.234375,
+          539.85703125
+        ],
+        [
+          233.234375,
+          555.85703125
+        ],
+        [
+          211.234375,
+          571.85703125
+        ],
+        [
+          189.234375,
+          555.85703125
+        ]
+      ]
+    },
+    {
+      "id": "signal-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Signal found?",
+      "x": 181.234375,
+      "y": 555.85703125,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 95.0126953125,
+      "h": 10.63671875
+    },
+    {
+      "id": "cancelled",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 440.369140625,
+      "y0": 514.0335937499999,
+      "x1": 559.4619140625,
+      "y1": 597.6804687499999
+    },
+    {
+      "id": "cancelled-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "Cancelled\n129: HUP\n130: INT\n143: TERM",
+      "x": 499.91552734375,
+      "y": 555.85703125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 75.0927734375,
+      "h": 65.64687500000001
+    },
+    {
+      "id": "cancelled-note",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          587.4619140625,
+          520.201953125
+        ],
+        [
+          770.3515625,
+          520.201953125
+        ],
+        [
+          780.3515625,
+          530.201953125
+        ],
+        [
+          780.3515625,
+          591.5121093749999
+        ],
+        [
+          587.4619140625,
+          591.5121093749999
+        ]
+      ]
+    },
+    {
+      "id": "cancelled-note-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          770.3515625,
+          520.201953125
+        ],
+        [
+          770.3515625,
+          530.201953125
+        ],
+        [
+          780.3515625,
+          530.201953125
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "cancelled-note-text",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Ravel returns no result\nto the caller. Cleanup\nfailures stay as reports.",
+      "x": 683.90673828125,
+      "y": 555.85703125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 164.8896484375,
+      "h": 47.31015625
+    },
+    {
+      "id": "failure",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          211.234375,
+          635.1671875
+        ],
+        [
+          233.234375,
+          651.1671875
+        ],
+        [
+          211.234375,
+          667.1671875
+        ],
+        [
+          189.234375,
+          651.1671875
+        ]
+      ]
+    },
+    {
+      "id": "failure-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Original failure?",
+      "x": 181.234375,
+      "y": 651.1671875,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 110.8857421875,
+      "h": 10.63671875
+    },
+    {
+      "id": "original",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 440.369140625,
+      "y0": 627.6804687499999,
+      "x1": 657.796875,
+      "y1": 674.65390625
+    },
+    {
+      "id": "original-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "Original failure\nkeeps its own exit status",
+      "x": 549.0830078125,
+      "y": 651.1671875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 173.427734375,
+      "h": 28.9734375
+    },
+    {
+      "id": "cleanup-error",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          211.234375,
+          704.65390625
+        ],
+        [
+          233.234375,
+          720.65390625
+        ],
+        [
+          211.234375,
+          736.65390625
+        ],
+        [
+          189.234375,
+          720.65390625
+        ]
+      ]
+    },
+    {
+      "id": "cleanup-error-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Cleanup step failed?",
+      "x": 181.234375,
+      "y": 720.65390625,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 142.8916015625,
+      "h": 10.63671875
+    },
+    {
+      "id": "cleanup-failed",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 440.369140625,
+      "y0": 706.335546875,
+      "x1": 628.005859375,
+      "y1": 734.972265625
+    },
+    {
+      "id": "cleanup-failed-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "5: first cleanup error",
+      "x": 534.1875,
+      "y": 720.65390625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 143.63671875,
+      "h": 10.63671875
+    },
+    {
+      "id": "group",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          211.234375,
+          766.65390625
+        ],
+        [
+          233.234375,
+          782.65390625
+        ],
+        [
+          211.234375,
+          798.65390625
+        ],
+        [
+          189.234375,
+          782.65390625
+        ]
+      ]
+    },
+    {
+      "id": "group-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Process group survived?",
+      "x": 181.234375,
+      "y": 782.65390625,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 169.982421875,
+      "h": 10.63671875
+    },
+    {
+      "id": "group-survived",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 440.369140625,
+      "y0": 768.335546875,
+      "x1": 665.685546875,
+      "y1": 796.972265625
+    },
+    {
+      "id": "group-survived-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "5: process group survived",
+      "x": 553.02734375,
+      "y": 782.65390625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 181.31640625,
+      "h": 10.63671875
+    },
+    {
+      "id": "write",
+      "shape": "box",
+      "role": "phase",
+      "x0": 100.462890625,
+      "y0": 828.65390625,
+      "x1": 322.005859375,
+      "y1": 857.290625
+    },
+    {
+      "id": "write-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Write the result and flush",
+      "x": 211.234375,
+      "y": 842.972265625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 177.54296875,
+      "h": 10.63671875
+    },
+    {
+      "id": "written",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          211.234375,
+          887.290625
+        ],
+        [
+          233.234375,
+          903.290625
+        ],
+        [
+          211.234375,
+          919.290625
+        ],
+        [
+          189.234375,
+          903.290625
+        ]
+      ]
+    },
+    {
+      "id": "written-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Write and flush succeed?",
+      "x": 181.234375,
+      "y": 903.290625,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 175.615234375,
+      "h": 10.63671875
+    },
+    {
+      "id": "write-failed",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 440.369140625,
+      "y0": 888.972265625,
+      "x1": 624.9365234375,
+      "y1": 917.608984375
+    },
+    {
+      "id": "write-failed-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "5: result write failed",
+      "x": 532.65283203125,
+      "y": 903.290625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 140.5673828125,
+      "h": 10.63671875
+    },
+    {
+      "id": "succeeded",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 69.234375,
+      "y0": 955.92734375,
+      "x1": 353.234375,
+      "y1": 1002.90078125
+    },
+    {
+      "id": "succeeded-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "0: Ravel returns the result unchanged",
+      "x": 211.234375,
+      "y": 979.4140625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 240.0,
+      "h": 28.9734375
+    },
+    {
+      "id": "flow-start-cleanup",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          211.234375,
+          44.15625
+        ],
+        [
+          211.234375,
+          74.15625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-cleanup-signals",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          211.234375,
+          121.1296875
+        ],
+        [
+          211.234375,
+          151.1296875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-signals-job-dir",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          211.234375,
+          234.7765625
+        ],
+        [
+          211.234375,
+          264.7765625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-job-dir-report",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          211.234375,
+          311.75
+        ],
+        [
+          211.234375,
+          341.75
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-report-skills",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          211.234375,
+          407.06015625
+        ],
+        [
+          211.234375,
+          444.546875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-skills-skill-cancelled",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          233.234375,
+          460.546875
+        ],
+        [
+          440.369140625,
+          460.546875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "skills-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[cancelled skill resolution]",
+      "x": 336.8017578125,
+      "y": 456.546875,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 183.134765625,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-skills-signal",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          211.234375,
+          476.546875
+        ],
+        [
+          211.234375,
+          539.85703125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-skills-signal-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[otherwise]",
+      "x": 219.234375,
+      "y": 508.201953125,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 79.4677734375,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-signal-cancelled",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          233.234375,
+          555.85703125
+        ],
+        [
+          440.369140625,
+          555.85703125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "signal-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[signal found]",
+      "x": 336.8017578125,
+      "y": 551.85703125,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 96.9130859375,
+      "h": 10.63671875
+    },
+    {
+      "id": "cancelled-note-link",
+      "shape": "line",
+      "role": "boundary",
+      "pts": [
+        [
+          559.4619140625,
+          555.85703125
+        ],
+        [
+          587.4619140625,
+          555.85703125
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "flow-signal-failure",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          211.234375,
+          571.85703125
+        ],
+        [
+          211.234375,
+          635.1671875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-signal-failure-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[no signal]",
+      "x": 219.234375,
+      "y": 603.5121093749999,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 74.224609375,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-failure-original",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          233.234375,
+          651.1671875
+        ],
+        [
+          440.369140625,
+          651.1671875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "failure-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[original failure]",
+      "x": 336.8017578125,
+      "y": 647.1671875,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 111.9248046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-failure-cleanup-error",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          211.234375,
+          667.1671875
+        ],
+        [
+          211.234375,
+          704.65390625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-failure-cleanup-error-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[no failure]",
+      "x": 219.234375,
+      "y": 685.9105468749999,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 77.0341796875,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-cleanup-error-cleanup-failed",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          233.234375,
+          720.65390625
+        ],
+        [
+          440.369140625,
+          720.65390625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "cleanup-error-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[cleanup error]",
+      "x": 336.8017578125,
+      "y": 716.65390625,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 104.6787109375,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-cleanup-error-group",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          211.234375,
+          736.65390625
+        ],
+        [
+          211.234375,
+          766.65390625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-cleanup-error-group-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[no cleanup error]",
+      "x": 219.234375,
+      "y": 751.65390625,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 126.5673828125,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-group-group-survived",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          233.234375,
+          782.65390625
+        ],
+        [
+          440.369140625,
+          782.65390625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "group-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[group survived]",
+      "x": 336.8017578125,
+      "y": 778.65390625,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 115.9169921875,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-group-write",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          211.234375,
+          798.65390625
+        ],
+        [
+          211.234375,
+          828.65390625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-group-write-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[group absent]",
+      "x": 219.234375,
+      "y": 813.65390625,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 103.76953125,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-write-written",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          211.234375,
+          857.290625
+        ],
+        [
+          211.234375,
+          887.290625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-written-write-failed",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          233.234375,
+          903.290625
+        ],
+        [
+          440.369140625,
+          903.290625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "written-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[write or flush fails]",
+      "x": 336.8017578125,
+      "y": 899.290625,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 136.2333984375,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-written-succeeded",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          211.234375,
+          919.290625
+        ],
+        [
+          211.234375,
+          955.92734375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "written-guard-down",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[succeed]",
+      "x": 219.234375,
+      "y": 937.608984375,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 68.5986328125,
+      "h": 10.63671875
+    },
+    {
+      "id": "key",
+      "shape": "box",
+      "role": "key",
+      "x0": 93.64306640625,
+      "y0": 1020.90078125,
+      "x1": 686.70849609375,
+      "y1": 1198.23125
+    },
+    {
+      "id": "key-text",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Blue: steps. Grey: outcomes. A diamond is a decision.\nThe label in square brackets is the guard of a flow.\nRavel attempts every cleanup step before it chooses an outcome.\nSignal sources have priority, not an order of arrival.\nThe look(true) snapshot uses the Ravel CLI latch, then an eligible queued signal.\nThe decisions run in order of priority: the first that applies gives the outcome.\nCancellation wins over every outcome except a cancelled skill resolution.\nAn original failure keeps its own status when cancellation does not apply.\nThe write happens only when every earlier decision passes.",
+      "x": 390.17578125,
+      "y": 1109.566015625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 565.0654296875,
+      "h": 157.33046875
+    }
+  ]
+}

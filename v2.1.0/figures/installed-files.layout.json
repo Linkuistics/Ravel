@@ -1,0 +1,1063 @@
+{
+  "w": 680.0,
+  "h": 1270.2687500000002,
+  "elements": [
+    {
+      "id": "title",
+      "shape": "text",
+      "role": "label",
+      "face": "title",
+      "text": "Installed files — UML deployment view",
+      "x": 340.0,
+      "y": 6.078125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 348.0390625,
+      "h": 12.15625
+    },
+    {
+      "id": "host",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          28.77099609375,
+          40.15625
+        ],
+        [
+          42.77099609375,
+          26.15625
+        ],
+        [
+          651.22900390625,
+          26.15625
+        ],
+        [
+          651.22900390625,
+          1024.2648437500002
+        ],
+        [
+          637.22900390625,
+          1038.2648437500002
+        ],
+        [
+          28.77099609375,
+          1038.2648437500002
+        ]
+      ]
+    },
+    {
+      "id": "host-front",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          28.77099609375,
+          40.15625
+        ],
+        [
+          637.22900390625,
+          40.15625
+        ],
+        [
+          637.22900390625,
+          1038.2648437500002
+        ],
+        [
+          28.77099609375,
+          1038.2648437500002
+        ]
+      ]
+    },
+    {
+      "id": "host-edge",
+      "shape": "line",
+      "role": "boundary",
+      "pts": [
+        [
+          637.22900390625,
+          40.15625
+        ],
+        [
+          651.22900390625,
+          26.15625
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "host-name",
+      "shape": "text",
+      "role": "label",
+      "face": "head",
+      "text": "Host",
+      "x": 333.0,
+      "y": 54.234375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 36.4296875,
+      "h": 12.15625
+    },
+    {
+      "id": "prefix",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          46.77099609375,
+          78.3125
+        ],
+        [
+          249.36474609375,
+          78.3125
+        ],
+        [
+          257.36474609375,
+          102.46875
+        ],
+        [
+          619.22900390625,
+          102.46875
+        ],
+        [
+          619.22900390625,
+          864.7984375000001
+        ],
+        [
+          46.77099609375,
+          864.7984375000001
+        ]
+      ]
+    },
+    {
+      "id": "prefix-name",
+      "shape": "text",
+      "role": "label",
+      "face": "head",
+      "text": "PREFIX (the ravel keg)",
+      "x": 148.06787109375,
+      "y": 90.390625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 178.59375,
+      "h": 12.15625
+    },
+    {
+      "id": "bin",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          142.87841796875,
+          120.46875
+        ],
+        [
+          191.62060546875,
+          120.46875
+        ],
+        [
+          199.62060546875,
+          144.625
+        ],
+        [
+          523.12158203125,
+          144.625
+        ],
+        [
+          523.12158203125,
+          268.271875
+        ],
+        [
+          142.87841796875,
+          268.271875
+        ]
+      ]
+    },
+    {
+      "id": "bin-name",
+      "shape": "text",
+      "role": "label",
+      "face": "head",
+      "text": "bin",
+      "x": 167.24951171875,
+      "y": 132.546875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 24.7421875,
+      "h": 12.15625
+    },
+    {
+      "id": "front",
+      "shape": "box",
+      "role": "ravel",
+      "x0": 160.87841796875,
+      "y0": 162.625,
+      "x1": 362.85400390625,
+      "y1": 250.27187500000002
+    },
+    {
+      "id": "front-icon",
+      "shape": "polygon",
+      "role": "ravel",
+      "pts": [
+        [
+          343.85400390625,
+          169.625
+        ],
+        [
+          350.85400390625,
+          169.625
+        ],
+        [
+          355.85400390625,
+          174.625
+        ],
+        [
+          355.85400390625,
+          185.625
+        ],
+        [
+          343.85400390625,
+          185.625
+        ]
+      ]
+    },
+    {
+      "id": "front-icon-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          350.85400390625,
+          169.625
+        ],
+        [
+          350.85400390625,
+          174.625
+        ],
+        [
+          355.85400390625,
+          174.625
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "front-text",
+      "shape": "text",
+      "role": "ravel",
+      "face": "body",
+      "text": "ravel\nRavel CLI with the Lua\nand Rhai engines and\nthe linked runner",
+      "x": 261.8662109375,
+      "y": 206.4484375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 155.9755859375,
+      "h": 65.64687500000001
+    },
+    {
+      "id": "grove",
+      "shape": "box",
+      "role": "external",
+      "x0": 392.85400390625,
+      "y0": 180.96171875,
+      "x1": 505.12158203125,
+      "y1": 231.93515624999998
+    },
+    {
+      "id": "grove-icon",
+      "shape": "polygon",
+      "role": "external",
+      "pts": [
+        [
+          486.12158203125,
+          187.96171875
+        ],
+        [
+          493.12158203125,
+          187.96171875
+        ],
+        [
+          498.12158203125,
+          192.96171875
+        ],
+        [
+          498.12158203125,
+          203.96171875
+        ],
+        [
+          486.12158203125,
+          203.96171875
+        ]
+      ]
+    },
+    {
+      "id": "grove-icon-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          493.12158203125,
+          187.96171875
+        ],
+        [
+          493.12158203125,
+          192.96171875
+        ],
+        [
+          498.12158203125,
+          192.96171875
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "grove-text",
+      "shape": "text",
+      "role": "external",
+      "face": "body",
+      "text": "grove\ngrove-llm",
+      "x": 448.98779296875,
+      "y": 206.44843749999998,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 66.267578125,
+      "h": 28.9734375
+    },
+    {
+      "id": "libexec",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          64.77099609375,
+          294.271875
+        ],
+        [
+          144.99755859375,
+          294.271875
+        ],
+        [
+          152.99755859375,
+          318.428125
+        ],
+        [
+          601.22900390625,
+          318.428125
+        ],
+        [
+          601.22900390625,
+          423.73828125
+        ],
+        [
+          64.77099609375,
+          423.73828125
+        ]
+      ]
+    },
+    {
+      "id": "libexec-name",
+      "shape": "text",
+      "role": "label",
+      "face": "head",
+      "text": "libexec",
+      "x": 104.88427734375,
+      "y": 306.35,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 56.2265625,
+      "h": 12.15625
+    },
+    {
+      "id": "policy",
+      "shape": "box",
+      "role": "external",
+      "x0": 82.77099609375,
+      "y0": 336.428125,
+      "x1": 328.53759765625,
+      "y1": 405.73828125
+    },
+    {
+      "id": "policy-icon",
+      "shape": "polygon",
+      "role": "external",
+      "pts": [
+        [
+          309.53759765625,
+          343.428125
+        ],
+        [
+          316.53759765625,
+          343.428125
+        ],
+        [
+          321.53759765625,
+          348.428125
+        ],
+        [
+          321.53759765625,
+          359.428125
+        ],
+        [
+          309.53759765625,
+          359.428125
+        ]
+      ]
+    },
+    {
+      "id": "policy-icon-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          316.53759765625,
+          343.428125
+        ],
+        [
+          316.53759765625,
+          348.428125
+        ],
+        [
+          321.53759765625,
+          348.428125
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "policy-text",
+      "shape": "text",
+      "role": "external",
+      "face": "body",
+      "text": "ravel-policy/\nRhai modules that choose\na command for a Grove task",
+      "x": 205.654296875,
+      "y": 371.083203125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 199.7666015625,
+      "h": 47.31015625
+    },
+    {
+      "id": "payload",
+      "shape": "box",
+      "role": "external",
+      "x0": 358.53759765625,
+      "y0": 336.428125,
+      "x1": 583.22900390625,
+      "y1": 405.73828125
+    },
+    {
+      "id": "payload-icon",
+      "shape": "polygon",
+      "role": "external",
+      "pts": [
+        [
+          564.22900390625,
+          343.428125
+        ],
+        [
+          571.22900390625,
+          343.428125
+        ],
+        [
+          576.22900390625,
+          348.428125
+        ],
+        [
+          576.22900390625,
+          359.428125
+        ],
+        [
+          564.22900390625,
+          359.428125
+        ]
+      ]
+    },
+    {
+      "id": "payload-icon-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          571.22900390625,
+          343.428125
+        ],
+        [
+          571.22900390625,
+          348.428125
+        ],
+        [
+          576.22900390625,
+          348.428125
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "payload-text",
+      "shape": "text",
+      "role": "external",
+      "face": "body",
+      "text": "skill-sources/ID/\nSource payload,\none for each of seven IDs",
+      "x": 470.88330078125,
+      "y": 371.083203125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 178.69140625,
+      "h": 47.31015625
+    },
+    {
+      "id": "share",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          197.89990234375,
+          449.73828125
+        ],
+        [
+          311.78271484375,
+          449.73828125
+        ],
+        [
+          319.78271484375,
+          473.89453125
+        ],
+        [
+          468.10009765625,
+          473.89453125
+        ],
+        [
+          468.10009765625,
+          846.7984375000001
+        ],
+        [
+          197.89990234375,
+          846.7984375000001
+        ]
+      ]
+    },
+    {
+      "id": "share-name",
+      "shape": "text",
+      "role": "label",
+      "face": "head",
+      "text": "share/ravel",
+      "x": 254.84130859375,
+      "y": 461.81640625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 89.8828125,
+      "h": 12.15625
+    },
+    {
+      "id": "record",
+      "shape": "box",
+      "role": "external",
+      "x0": 254.8134765625,
+      "y0": 491.89453125,
+      "x1": 411.1865234375,
+      "y1": 542.86796875
+    },
+    {
+      "id": "record-icon",
+      "shape": "polygon",
+      "role": "external",
+      "pts": [
+        [
+          392.1865234375,
+          498.89453125
+        ],
+        [
+          399.1865234375,
+          498.89453125
+        ],
+        [
+          404.1865234375,
+          503.89453125
+        ],
+        [
+          404.1865234375,
+          514.89453125
+        ],
+        [
+          392.1865234375,
+          514.89453125
+        ]
+      ]
+    },
+    {
+      "id": "record-icon-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          399.1865234375,
+          498.89453125
+        ],
+        [
+          399.1865234375,
+          503.89453125
+        ],
+        [
+          404.1865234375,
+          503.89453125
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "record-text",
+      "shape": "text",
+      "role": "external",
+      "face": "body",
+      "text": "installation.json\nHomebrew only",
+      "x": 333.0,
+      "y": 517.38125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 110.373046875,
+      "h": 28.9734375
+    },
+    {
+      "id": "examples",
+      "shape": "box",
+      "role": "external",
+      "x0": 232.55224609375,
+      "y0": 568.86796875,
+      "x1": 433.44775390625,
+      "y1": 638.178125
+    },
+    {
+      "id": "examples-icon",
+      "shape": "polygon",
+      "role": "external",
+      "pts": [
+        [
+          414.44775390625,
+          575.86796875
+        ],
+        [
+          421.44775390625,
+          575.86796875
+        ],
+        [
+          426.44775390625,
+          580.86796875
+        ],
+        [
+          426.44775390625,
+          591.86796875
+        ],
+        [
+          414.44775390625,
+          591.86796875
+        ]
+      ]
+    },
+    {
+      "id": "examples-icon-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          421.44775390625,
+          575.86796875
+        ],
+        [
+          421.44775390625,
+          580.86796875
+        ],
+        [
+          426.44775390625,
+          580.86796875
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "examples-text",
+      "shape": "text",
+      "role": "external",
+      "face": "body",
+      "text": "examples/\nstatic, sample and llm\nin .lua and .rhai",
+      "x": 333.0,
+      "y": 603.5230468750001,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 154.8955078125,
+      "h": 47.31015625
+    },
+    {
+      "id": "alias",
+      "shape": "box",
+      "role": "external",
+      "x0": 242.638671875,
+      "y0": 664.178125,
+      "x1": 423.361328125,
+      "y1": 715.1515625000001
+    },
+    {
+      "id": "alias-icon",
+      "shape": "polygon",
+      "role": "external",
+      "pts": [
+        [
+          404.361328125,
+          671.178125
+        ],
+        [
+          411.361328125,
+          671.178125
+        ],
+        [
+          416.361328125,
+          676.178125
+        ],
+        [
+          416.361328125,
+          687.178125
+        ],
+        [
+          404.361328125,
+          687.178125
+        ]
+      ]
+    },
+    {
+      "id": "alias-icon-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          411.361328125,
+          671.178125
+        ],
+        [
+          411.361328125,
+          676.178125
+        ],
+        [
+          416.361328125,
+          676.178125
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "alias-text",
+      "shape": "text",
+      "role": "external",
+      "face": "body",
+      "text": "skills/ID\nLink to the payload",
+      "x": 333.0,
+      "y": 689.66484375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 134.72265625,
+      "h": 28.9734375
+    },
+    {
+      "id": "notices",
+      "shape": "box",
+      "role": "external",
+      "x0": 215.89990234375,
+      "y0": 741.1515625,
+      "x1": 450.10009765625,
+      "y1": 828.7984375
+    },
+    {
+      "id": "notices-icon",
+      "shape": "polygon",
+      "role": "external",
+      "pts": [
+        [
+          431.10009765625,
+          748.1515625
+        ],
+        [
+          438.10009765625,
+          748.1515625
+        ],
+        [
+          443.10009765625,
+          753.1515625
+        ],
+        [
+          443.10009765625,
+          764.1515625
+        ],
+        [
+          431.10009765625,
+          764.1515625
+        ]
+      ]
+    },
+    {
+      "id": "notices-icon-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          438.10009765625,
+          748.1515625
+        ],
+        [
+          438.10009765625,
+          753.1515625
+        ],
+        [
+          443.10009765625,
+          753.1515625
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "notices-text",
+      "shape": "text",
+      "role": "external",
+      "face": "body",
+      "text": "notices/\nREVISION, licences,\nTHIRD-PARTY-NOTICES.md,\ngrove.md, grove-llm.md",
+      "x": 333.0,
+      "y": 784.9749999999999,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 188.2001953125,
+      "h": 65.64687500000001
+    },
+    {
+      "id": "shared",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          114.8203125,
+          890.7984375000001
+        ],
+        [
+          337.65625,
+          890.7984375000001
+        ],
+        [
+          345.65625,
+          914.9546875000001
+        ],
+        [
+          551.1796875,
+          914.9546875000001
+        ],
+        [
+          551.1796875,
+          1020.2648437500001
+        ],
+        [
+          114.8203125,
+          1020.2648437500001
+        ]
+      ]
+    },
+    {
+      "id": "shared-name",
+      "shape": "text",
+      "role": "label",
+      "face": "head",
+      "text": "Shared Homebrew prefix",
+      "x": 226.23828125,
+      "y": 902.8765625000001,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 198.8359375,
+      "h": 12.15625
+    },
+    {
+      "id": "shared-bin",
+      "shape": "box",
+      "role": "external",
+      "x0": 132.8203125,
+      "y0": 932.9546875000001,
+      "x1": 319.8251953125,
+      "y1": 1002.2648437500001
+    },
+    {
+      "id": "shared-bin-icon",
+      "shape": "polygon",
+      "role": "external",
+      "pts": [
+        [
+          300.8251953125,
+          939.9546875000001
+        ],
+        [
+          307.8251953125,
+          939.9546875000001
+        ],
+        [
+          312.8251953125,
+          944.9546875000001
+        ],
+        [
+          312.8251953125,
+          955.9546875000001
+        ],
+        [
+          300.8251953125,
+          955.9546875000001
+        ]
+      ]
+    },
+    {
+      "id": "shared-bin-icon-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          307.8251953125,
+          939.9546875000001
+        ],
+        [
+          307.8251953125,
+          944.9546875000001
+        ],
+        [
+          312.8251953125,
+          944.9546875000001
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "shared-bin-text",
+      "shape": "text",
+      "role": "external",
+      "face": "body",
+      "text": "bin/ravel, bin/grove,\nbin/grove-llm\nLinks to the keg",
+      "x": 226.32275390625,
+      "y": 967.6097656250001,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 141.0048828125,
+      "h": 47.31015625
+    },
+    {
+      "id": "shared-skills",
+      "shape": "box",
+      "role": "external",
+      "x0": 349.8251953125,
+      "y0": 942.1230468750001,
+      "x1": 533.1796875,
+      "y1": 993.0964843750002
+    },
+    {
+      "id": "shared-skills-icon",
+      "shape": "polygon",
+      "role": "external",
+      "pts": [
+        [
+          514.1796875,
+          949.1230468750001
+        ],
+        [
+          521.1796875,
+          949.1230468750001
+        ],
+        [
+          526.1796875,
+          954.1230468750001
+        ],
+        [
+          526.1796875,
+          965.1230468750001
+        ],
+        [
+          514.1796875,
+          965.1230468750001
+        ]
+      ]
+    },
+    {
+      "id": "shared-skills-icon-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          521.1796875,
+          949.1230468750001
+        ],
+        [
+          521.1796875,
+          954.1230468750001
+        ],
+        [
+          526.1796875,
+          954.1230468750001
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "shared-skills-text",
+      "shape": "text",
+      "role": "external",
+      "face": "body",
+      "text": "share/ravel/skills/ID\nLink to the keg link",
+      "x": 441.50244140625,
+      "y": 967.6097656250001,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 137.3544921875,
+      "h": 28.9734375
+    },
+    {
+      "id": "key",
+      "shape": "box",
+      "role": "key",
+      "x0": 6.0,
+      "y0": 1056.2648437500002,
+      "x1": 674.0,
+      "y1": 1270.2687500000002
+    },
+    {
+      "id": "key-text",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Blue: the executable. Grey: other files. Outlines group directories.\nThe Ravel CLI starts the same bin/ravel as its Lua or Rhai worker and checks its identity.\nThe worker is a process role, not another installed executable.\nID is one of communication, design, engineering, looper, process, requirements and research.\nEach skill link resolves through the keg link to its payload. Homebrew links no file inside a payload.\nThe owner copies and edits the examples. Installed execution needs no separate language runtime.\nRelease archives have the PREFIX tree without installation.json, with README.md and LICENSE at their root.",
+      "x": 340.0,
+      "y": 1163.2667968750002,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 640.0,
+      "h": 194.00390625000003
+    }
+  ]
+}

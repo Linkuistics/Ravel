@@ -1,0 +1,2691 @@
+<!DOCTYPE HTML>
+<html lang="en-GB" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Write a configuration script - The Ravel book</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="A guide to Ravel: its use, configuration, internals, development and delivery.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-0d7b5b8a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-7dd7efa8.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The Ravel book</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/Linkuistics/Ravel" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="write-a-configuration-script"><a class="header" href="#write-a-configuration-script">Write a configuration script</a></h1>
+<p>Suppose that your tool asks for a review. You want one program to
+review the change and a different program to fix it. How can you
+test that choice without a model account?</p>
+<p>Start with the <a href="03-a-complete-session.html#run-the-first-session">first session</a>.
+For the kind <code>demo</code>, a fake agent printed your prompt and sent
+<code>finished</code>. This time, ask the fake to send its first argument back
+as the result. The result is the one value that Ravel returns
+unchanged to the caller after cleanup. You can then see whether your
+script put the right instructions in the right place.</p>
+<p>Ask for a fix too. Until you give it a rule for fixes, the script
+refuses.</p>
+<p>As the <a href="02-actors-and-words.html#caller-and-owner">owner</a>, you control
+two files. Your <strong>configuration script</strong> gives each kind a route. A
+kind is the caller’s name for a sort of work, such as <code>review</code>. A
+route is the choice of program and how to run it. Your <strong>settings</strong>
+set limits and name the harnesses that the script can use. A harness
+is an agent program such as Claude Code.</p>
+<p>The <a href="02-actors-and-words.html#caller-and-owner">caller</a> is the person or
+program that invokes Ravel and interprets the result. You act as the
+caller when you test the script with <code>ravel start-session</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Your task</th><th>Where to start</th></tr>
+</thead>
+<tbody>
+<tr><td>Try a command and a refusal</td><td><a href="#run-the-examples-of-this-chapter">Run the examples</a></td></tr>
+<tr><td>Find the script that a project uses</td><td><a href="#define-a-configuration-script-and-read-the-request">Find the entry and read the request</a></td></tr>
+<tr><td>Share routes across kinds and files</td><td><a href="#put-each-kind-and-its-route-in-one-table">Put the routes in a table</a></td></tr>
+<tr><td>Choose from project data</td><td><a href="#let-a-repository-choose-an-arrangement">Read a choice file</a> or <a href="#supply-selection-context">use selection context</a></td></tr>
+<tr><td>Let the script read an environment variable</td><td><a href="#set-bounds-and-environment-grants-in-the-settings">Set bounds and grants</a></td></tr>
+<tr><td>Ask a model for help</td><td><a href="#run-a-harness-during-evaluation">Run a harness during evaluation</a></td></tr>
+<tr><td>Adapt a script from Ravel 2.0</td><td><a href="#move-from-rhai-to-lua">Move from Rhai to Lua</a></td></tr>
+<tr><td>Apply a rule and offer a guide</td><td><a href="#choose-skills-for-a-review">Choose skills for a review</a></td></tr>
+<tr><td>Move from Gemini CLI</td><td><a href="#replace-a-gemini-cli-entry-with-opencode">Test OpenCode</a> and <a href="#choose-a-connection-and-check-the-account">check the account</a></td></tr>
+<tr><td>Check hooks and delegates</td><td><a href="#check-what-each-harness-can-do">Compare harnesses</a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="run-the-examples-of-this-chapter"><a class="header" href="#run-the-examples-of-this-chapter">Run the examples of this chapter</a></h2>
+<p>Use a new directory for each complete example. The examples reuse file
+names. Some commands change the files for the next test. Use a location
+without a <code>.ravel</code> directory in it or in any parent up to the filesystem
+root. A private home isolates your settings. It does not change where
+Ravel looks for project files.</p>
+<p>The first example is <code>fixed-route</code>. Here are its paths.</p>
+<pre><code class="language-text">~/ravel-chapter-4/fixed-route/
+├── config.lua
+├── bin/
+│   └── fake-agent
+├── home/
+│   └── .config/ravel/settings.json
+└── tmp/
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Path</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>config.lua</code></td><td>A Lua script that directs only reviews to the fake</td></tr>
+<tr><td><code>bin/fake-agent</code></td><td>A shell script that returns the first argument</td></tr>
+<tr><td><code>home/.config/ravel/settings.json</code></td><td>Private settings that exclude installed skill sources. The script selects no skills.</td></tr>
+<tr><td><code>tmp/</code></td><td>The command creates this directory for the temporary files of the session</td></tr>
+</tbody>
+</table>
+</div>
+<ol>
+<li>Use the shell where <code>ravel --version</code> succeeded in chapter 3.</li>
+<li>Make the directories with the first setup command below.</li>
+<li>Use the second setup command to <code>cd</code> into <code>fixed-route</code>.</li>
+<li>Save each file at the path above its block.</li>
+<li>Run the first command block without the shell prompts <code>$ </code>.</li>
+<li>Immediately after the block, check the status with <code>echo "$?"</code>.</li>
+<li>Compare both streams and the status with the example.</li>
+<li>For each later command block, repeat steps 5 to 7 with that block.</li>
+</ol>
+<p>Some lines in the command blocks end in <code>|| exit "$?"</code>. The example check
+runs each block as one script, and this part stops the script at a failed
+line. When you type such a line in an interactive shell, omit this part.
+Otherwise a failed line closes your shell before <code>echo "$?"</code> can run.</p>
+<p>Fragment for setup. It omits the three files and the tests.
+For each later example, replace <code>fixed-route</code> in both commands with
+the example name. Make any extra directories that the example names.</p>
+<pre><code class="language-sh">mkdir -p ~/ravel-chapter-4/fixed-route/bin ~/ravel-chapter-4/fixed-route/home/.config/ravel
+cd ~/ravel-chapter-4/fixed-route
+</code></pre>
+<p>Complete example. Check the review instruction and the refusal of a fix.</p>
+<p><strong><code>home/.config/ravel/settings.json</code></strong></p>
+<pre><code class="language-json">{"skills":{"schemaVersion":2,"defaults":false}}
+</code></pre>
+<p><strong><code>config.lua</code></strong></p>
+<pre><code class="language-lua">return {
+    contract = 1,
+    version = "fixed-route",
+    kinds = {
+        review = {
+            program = "fake-agent",
+            args = { "You are a careful code reviewer. " .. ravel.prompt },
+            provider = "local",
+            model = "fake",
+            effort = "low",
+            reason = "Reviews go to the fake agent.",
+        },
+    },
+    otherwise = ravel.refuse {
+        code = "unknown_kind",
+        message = "This script only handles reviews.",
+        remedy = "Use the kind review.",
+    },
+}
+</code></pre>
+<p><strong><code>bin/fake-agent</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+set -eu
+ravel end-session -- "$1"
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ mkdir -p tmp &amp;&amp; chmod +x bin/fake-agent || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --prompt "Check the parser."
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">You are a careful code reviewer. Check the parser.
+</code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">ravel: starting provider local, model fake, effort low for kind "review"
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind fix --prompt "Fix the parser."
+</code></pre>
+<p><strong>Standard output</strong></p>
+<pre><code class="language-text"></code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">  config code: unknown_kind
+  remedy: Use the kind review.
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">3
+</code></pre>
+<p>In the first test, the text after <code>reviewer.</code> came from the caller.
+The script supplied the first sentence and the space. The fake received
+both sentences in one argument. It sent them back with <code>end-session</code>.
+Ravel wrote the result unchanged after cleanup. In a terminal, the next
+shell prompt can appear on that same line.</p>
+<p>In the second test, the caller asked for <code>fix</code>. The script chose
+<code>otherwise</code>. You get a remedy on standard error and status 3.
+No program ran to fix the parser.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part of the first test</th><th>Effect</th></tr>
+</thead>
+<tbody>
+<tr><td><code>chmod +x bin/fake-agent</code></td><td>Lets Ravel execute the file</td></tr>
+<tr><td><code>env -i</code>, <code>HOME</code> and <code>TMPDIR</code></td><td>Starts with an empty environment and gives this example its own home and temporary directory</td></tr>
+<tr><td><code>PATH="$PWD/bin:$PATH"</code></td><td>Puts the fake first. Keep the installed <code>ravel</code> on the rest of the path.</td></tr>
+<tr><td><code>--config config.lua</code></td><td>Chooses this script, with settings still in the private home</td></tr>
+<tr><td><code>--kind review</code></td><td>Asks for the route at <code>kinds.review</code></td></tr>
+<tr><td><code>--prompt "Check the parser."</code></td><td>Supplies the caller’s text. The fake runs <code>ravel end-session</code> without instructions in the prompt.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A real prompt also tells the agent what result to send and when to run
+<code>ravel end-session</code>. The <a href="01-what-ravel-is-for.html#follow-one-code-review-from-request-to-result">review prompt</a>
+gives both outcomes. Ravel adds no such instruction.</p>
+<h2 id="follow-the-evaluation-of-a-configuration-script"><a class="header" href="#follow-the-evaluation-of-a-configuration-script">Follow the evaluation of a configuration script</a></h2>
+<p>How does a file become a command? Ravel includes
+<a href="https://www.lua.org/manual/5.5/manual.html">Lua 5.5</a>, a language
+for scripts. A Lua <strong>table</strong> associates keys with values. In
+<code>fixed-route</code>, <code>return</code> gives Ravel a table.</p>
+<p>The field <code>contract</code>
+has the integer value <code>1</code>. It identifies the Lua interface. Give
+<code>version</code> a nonblank string so that you can recognise your revision
+in a JSON notice. The third required field, <code>kinds</code>, holds another
+table. Each key in it is a nonempty kind.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Step</th><th>What happens for <code>review</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Load</td><td>The Ravel CLI starts a second copy of itself, the <a href="02-actors-and-words.html#evaluation-and-supervision">configuration worker</a>. It runs the file once and checks the table.</td></tr>
+<tr><td>Collect facts</td><td>An optional function, <code>load_context</code>, can read data for this choice. The first example needs none.</td></tr>
+<tr><td>Choose</td><td>The worker finds <code>review</code> in <code>kinds</code>. The entry gives the route directly. A function there could choose one for this request.</td></tr>
+<tr><td>Prepare</td><td>The Ravel CLI checks the response and completes worker cleanup. It builds the prepared prompt for the chosen skills and puts it in place of the prompt marker.</td></tr>
+<tr><td>Launch</td><td>The Ravel CLI reports the choice on standard error and launches <code>fake-agent</code>. The fake alone receives the new result path. <!-- tc: depart synonym-rotation because the step name Launch labels the managed launch, while start describes the process that begins --></td></tr>
+</tbody>
+</table>
+</div>
+<p>The Ravel CLI is the parent process of the worker. The parent can
+enforce a deadline and handle the worker’s requests while the worker
+runs. A failure in the worker leaves the parent able to report it.
+The parent collects the worker’s exit status before the final launch.
+The worker has no <code>RAVEL_EXIT_FILE</code> with which to send the session result.</p>
+<p>The worker accepts Lua source text. You can use <code>string</code>, <code>table</code>,
+<code>math</code>, <code>utf8</code> and <code>coroutine</code>. Ravel omits direct file and process
+access through <code>io</code> and <code>os</code>. It also omits <code>package</code>, <code>debug</code>,
+<code>load</code>, <code>loadfile</code>, <code>dofile</code> and <code>string.dump</code>. A script can print
+diagnostics with <code>print</code>. Keep private data out of those messages.</p>
+<p>To read a file, the script asks the parent to do it. The book calls
+such an operation a <a href="02-actors-and-words.html#evaluation-and-supervision">host capability</a>.
+The parent can read files that your account can read. The script
+can also select a program that runs with your permissions. Use only
+code that you trust.</p>
+<h2 id="define-a-configuration-script-and-read-the-request"><a class="header" href="#define-a-configuration-script-and-read-the-request">Define a configuration script and read the request</a></h2>
+<p>Which file controls the review? The file where evaluation starts is
+the <strong>entry</strong>. In <code>fixed-route</code>, <code>--config config.lua</code> selects the
+file in the caller’s working directory. Without that option, try the
+personal path <code>$HOME/.config/ravel/config.lua</code> in a private home.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Personal files without <code>--config</code></th><th>What Ravel does</th></tr>
+</thead>
+<tbody>
+<tr><td>Only <code>config.lua</code></td><td>Uses Lua and checks for a nearer project script</td></tr>
+<tr><td>Only <code>config.rhai</code></td><td>Uses the earlier language, Rhai, which Ravel 2.x keeps for the transition. Ravel does no project discovery for Rhai.</td></tr>
+<tr><td>Both</td><td>Refuses with <code>config_conflict</code> before it opens either script</td></tr>
+<tr><td>Neither</td><td>A trusted project can supply the Lua script. With no entry, <code>config_missing</code> names the file to create. A lone retired <code>policy.ts</code> gives <code>config_format_retired</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Use an absolute <code>HOME</code> for personal discovery. An explicit <code>--config</code>
+accepts a <code>.lua</code> or <code>.rhai</code> file even when both personal files exist.
+The entry resolves to a readable regular UTF-8 file of at most 1 MiB.
+For a personal or explicit entry, a symbolic link selects the real file.
+The script cannot supply replacement settings.</p>
+<h3 id="decide-which-projects-you-trust"><a class="header" href="#decide-which-projects-you-trust">Decide which projects you trust</a></h3>
+<p>Suppose you work in <code>/work/team/api/src</code>. The team supplies
+<code>/work/team/.ravel/config.lua</code>. The API project supplies
+<code>/work/team/api/.ravel/config.lua</code>. Do you trust everyone who can
+change either tree to choose programs for your account?</p>
+<p>Fragment of personal <code>settings.json</code>. It omits the scripts and
+all other settings. This example assumes that <code>/work/team</code> is a
+physical directory that you trust, with all its present and future
+descendants.</p>
+<pre><code class="language-json">{"trustedProjectRoots":["/work/team"]}
+</code></pre>
+<p>Use absolute physical paths without <code>..</code>. The default list is empty.
+Lua discovery starts at the physical working directory and checks
+every ancestor across repository boundaries. Each <code>.ravel</code> needs a
+parent at or below a trusted root.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What Ravel finds</th><th>Consequence</th></tr>
+</thead>
+<tbody>
+<tr><td>Both project scripts, no other <code>.ravel</code></td><td>The API script replaces the whole team or personal script. A missing kind has no rule from the parent.</td></tr>
+<tr><td>Only the team script</td><td>That script supplies the routes to the API project too.</td></tr>
+<tr><td>An empty <code>/work/.ravel</code> as well</td><td><code>project_untrusted</code> names that path. Inspection, preview and launch stop before evaluation.</td></tr>
+<tr><td>An explicit Lua file</td><td>Ravel evaluates that file. Trust checks still apply because the session inherits project skills.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A project can supply skills individually through <code>.ravel/skills</code>.
+For each <a href="#write-the-two-skills">bare name</a>, the name of a skill
+without its namespace, Ravel uses the nearest definition. A project
+<code>settings.json</code> has no authority.</p>
+<p>Use real directories for <code>.ravel</code>
+and <code>skills</code> and a regular file for the project script. A link in
+place of one of these entries can cause <code>config_unreadable</code>.
+If a path surprises you, inspect it or work outside that tree.
+Do not widen trust just to run an example.</p>
+<h3 id="read-the-callers-data"><a class="header" href="#read-the-callers-data">Read the caller’s data</a></h3>
+<p>The top level of the Lua file runs before the request is available.
+If a rule needs the request, put a function in <code>kinds</code>. For example,
+let the caller request a short review.</p>
+<p>Fragment for <code>kinds.review</code>. It omits the outer configuration table
+and the two routes <code>short</code> and <code>full</code>.</p>
+<pre><code class="language-lua">review = function(request, context)
+    if request.params.scope == "short" then
+        return short
+    end
+    return full
+end
+</code></pre>
+<p>The function gets two arguments. The first holds the request.
+The second holds optional <a href="#supply-selection-context">selection context</a>,
+facts that can help the choice. This function uses only the first.</p>
+<p>The test <code>==</code> compares values. When the test succeeds, <code>return</code>
+ends the function with <code>short</code>. Otherwise the function returns <code>full</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Request field</th><th>What the caller supplies</th></tr>
+</thead>
+<tbody>
+<tr><td><code>kind</code></td><td>A nonempty token such as <code>review</code></td></tr>
+<tr><td><code>originalPrompt</code></td><td>The exact text from <code>--prompt</code> or <code>--prompt-file</code>, up to 1 MiB. The system can limit arguments further.</td></tr>
+<tr><td><code>params</code></td><td>Strings from <code>--param scope=short</code> and other distinct names. The first <code>=</code> separates name and value.</td></tr>
+<tr><td><code>cwd</code></td><td>The caller’s working directory</td></tr>
+<tr><td><code>taskFile</code>, <code>taskId</code></td><td>Optional <code>--task-file</code> and <code>--task-id</code>. Ravel makes the file path absolute without a read.</td></tr>
+<tr><td><code>context</code></td><td>The caller’s checked <code>--context</code> document, before the loader or Ravel’s measurements</td></tr>
+<tr><td><code>limits</code></td><td>The effective bounds, which the script cannot raise</td></tr>
+</tbody>
+</table>
+</div>
+<p>The request is a record with known fields. If the caller omits
+<code>--task-id</code>, <code>request.taskId</code> is <code>nil</code>, Lua’s absent value.
+A spelling error such as <code>request.taskID</code> raises an error.</p>
+<p>The keys in <code>params</code> are ordinary data. An absent <code>scope</code> there
+gives <code>nil</code>, so the function chooses <code>full</code>. In Lua, only <code>nil</code>
+and <code>false</code> fail a truth test. An empty string passes.</p>
+<h2 id="select-a-command-or-refuse"><a class="header" href="#select-a-command-or-refuse">Select a command or refuse</a></h2>
+<p>For <code>review</code>, the first script returns a <strong>command route</strong>.
+Ravel looks for <code>fake-agent</code> on the caller’s <code>PATH</code>. A program
+name with a slash can instead give an absolute path or a path
+relative to the caller’s working directory.</p>
+<p>Fragment from the review route. It omits the program and labels.</p>
+<pre><code class="language-lua">args = { "You are a careful code reviewer. " .. ravel.prompt },
+</code></pre>
+<p>Each item between these braces supplies one argument after the
+program name. Lua numbers the items from 1. The operator <code>..</code> joins
+text and a marker into one item. Separate two items with a comma.</p>
+<p>Ravel performs no shell expansion or word splitting. An empty list
+<code>{}</code> gives no arguments. An empty string gives one empty argument.
+No argument can contain NUL.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Marker in <code>args</code></th><th>What the program receives</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ravel.prompt</code></td><td>The prepared prompt, with the skill instructions and intact caller text. With no skills, just the original prompt.</td></tr>
+<tr><td><code>ravel.original_prompt</code></td><td>The caller’s text alone</td></tr>
+<tr><td><code>ravel.preamble</code></td><td>The instructions before the caller’s text, or an empty string with no skills</td></tr>
+</tbody>
+</table>
+</div>
+<p>Use markers only in the arguments of a command route. If you omit
+all markers, Ravel inserts no prompt text. If you copy
+<code>request.originalPrompt</code> directly into an argument, the JSON notice
+can expose it. A marker leaves a placeholder in that notice.</p>
+<p>For a command route, supply nonblank <code>provider</code>, <code>model</code> and <code>effort</code>
+labels. They describe the choice in the <a href="01-what-ravel-is-for.html#the-selection-and-the-routing-notice">routing notice</a>.
+The provider labels the model’s origin. A label adds no option to a
+command route. The optional <code>reason</code> explains the choice. If you
+omit it, Ravel reports where it found the route.</p>
+<p>A <strong>harness route</strong> uses <code>harness</code> in place of <code>program</code>. It names
+an entry in the settings. The adapter for that harness builds the
+arguments for the model, optional effort and prompt. The route can
+add options in <code>args</code> and absolute paths in <code>directories</code>.
+Give each route exactly one of <code>program</code> and <code>harness</code>.</p>
+<p>What happens if you cannot serve a request? Compare these cases.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Rule</th><th>What the caller sees</th></tr>
+</thead>
+<tbody>
+<tr><td>No rule for <code>fix</code> and no <code>otherwise</code></td><td><code>kind_not_routed</code>, with the kind and the file</td></tr>
+<tr><td><code>otherwise = ravel.refuse { ... }</code> as in <code>fixed-route</code></td><td><code>config_refused</code> with your own code, message and remedy</td></tr>
+<tr><td>A route function returns <code>nil</code></td><td><code>selection_abstained</code></td></tr>
+<tr><td>A route function raises an error that it does not catch</td><td><code>selection_threw</code> with the location</td></tr>
+</tbody>
+</table>
+</div>
+<p>All four cases return status 3 without a final launch. In
+<code>ravel.refuse { ... }</code>, the braces make one table argument. Lua lets a
+call omit the parentheses when its only argument is a table. For a deliberate
+refusal, give <code>ravel.refuse</code> exactly three nonblank strings. Use
+<code>code</code> for a stable name, <code>message</code> for the problem and <code>remedy</code> for
+the action the caller can take.</p>
+<!-- tc: depart synonym-rotation because validate names the complete trial of a script with fake agents, which the contract names, while check names one inspection -->
+<h2 id="validate-a-configuration-script-with-fake-agents"><a class="header" href="#validate-a-configuration-script-with-fake-agents">Validate a configuration script with fake agents</a></h2>
+<p>Can a mistake in the rule for fixes prevent a review? Ravel checks
+every fixed route when it loads the file. A function can hide a
+mistake until a request takes that path. Test both the file and
+each choice.</p>
+<p>In <code>fixed-route</code>, keep the three files. The second command below
+creates <code>broken.lua</code>, a test copy with a misspelt field. The last
+command evaluates the original file without a final launch.</p>
+<p>Fragment for a manual check. It omits the files from <code>fixed-route</code>
+and the reports. Use the same shell and directory as for the first test.</p>
+<pre><code class="language-sh">env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel inspect-config --config config.lua --kind review
+sed 's/effort =/efort =/' config.lua &gt; broken.lua
+env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel inspect-config --config broken.lua
+env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel preview-session --config config.lua --kind review --prompt "Check the parser."
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Check</th><th>What to look for</th><th>Limit</th></tr>
+</thead>
+<tbody>
+<tr><td><code>inspect-config</code></td><td>Find <code>review</code> under <code>Kinds</code>. Check the program and the prompt marker. The copy gives <code>config_invalid</code> at <code>kinds.review.efort</code>.</td><td>Inspection runs the top level, which can read files. It reports route functions and menus without a <a href="#run-a-harness-during-evaluation">harness run</a>. Status 0 can include warnings or a future refusal.</td></tr>
+<tr><td><code>preview-session</code></td><td>Compare the command, limitations and exact prepared prompt with the request. Keep this output private.</td><td>Evaluation can run a harness, use tools and spend account usage. The final program does not run.</td></tr>
+<tr><td><code>start-session</code></td><td>Compare the arguments that the fake received, the notice, the result and the status.</td><td>The fake gives no evidence about a real service or its charges.</td></tr>
+</tbody>
+</table>
+</div>
+<p>For a syntax error, use the file and line in <code>config_parse_failed</code>.
+For a worker failure, check the installation before you change a
+route. The parent needs to start the same executable in its worker role.
+A timeout applies to the whole evaluation, even before the script
+chooses a program.</p>
+<h2 id="put-each-kind-and-its-route-in-one-table"><a class="header" href="#put-each-kind-and-its-route-in-one-table">Put each kind and its route in one table</a></h2>
+<p>Now give <code>fix</code> a route. Both kinds can share the same program. Let
+the fake report each argument on a separate line. That check can
+distinguish two arguments from one with a space in it.</p>
+<p>In <code>two-kinds</code>, use the <a href="#run-the-examples-of-this-chapter">same paths</a>
+as in <code>fixed-route</code>. The new script shares a base route. The new
+fake prints the arguments and sends <code>checked</code>. The private settings
+stay the same.</p>
+<p>Complete example. Test both argument lists and an unknown kind.</p>
+<p><strong><code>home/.config/ravel/settings.json</code></strong></p>
+<pre><code class="language-json">{"skills":{"schemaVersion":2,"defaults":false}}
+</code></pre>
+<p><strong><code>config.lua</code></strong></p>
+<pre><code class="language-lua">local base = {
+    program = "fake-agent",
+    provider = "local",
+    model = "fake",
+    effort = "low",
+    args = { "--read-only", ravel.prompt },
+}
+
+return {
+    contract = 1,
+    version = "two-kinds",
+    kinds = {
+        review = base,
+        fix = { base, effort = "high", args = { "--edit", "--task=" .. ravel.prompt } },
+    },
+}
+</code></pre>
+<p><strong><code>bin/fake-agent</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+set -eu
+printf 'arg=&lt;%s&gt;\n' "$@"
+ravel end-session checked
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ mkdir -p tmp &amp;&amp; chmod +x bin/fake-agent || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --prompt "Check two files."
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">checked
+</code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">arg=&lt;--read-only&gt;
+arg=&lt;Check two files.&gt;
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind fix --prompt "Fix two files."
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">checked
+</code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">arg=&lt;--edit&gt;
+arg=&lt;--task=Fix two files.&gt;
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind test --prompt "Run tests."
+</code></pre>
+<p><strong>Standard output</strong></p>
+<pre><code class="language-text"></code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">kind_not_routed
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">3
+</code></pre>
+<p>The word <code>local</code> gives the table a name in this file. The rule
+for <code>review</code> uses it unchanged. The rule for <code>fix</code> lists <code>base</code>
+inside its own braces. Ravel takes the fields of the base, then
+replaces <code>effort</code> and the whole <code>args</code> list.</p>
+<p>Because Ravel replaces the whole list, the fake receives no
+<code>--read-only</code> for <code>fix</code>. The options <code>--read-only</code> and <code>--edit</code> are
+test options. They give the fake no access restrictions.</p>
+<p>For a kind with a dash, use a string key such as
+<code>["review-fix"] = base</code>. For several bases, list them before the
+named fields. Two bases that supply the same field give
+<code>route_conflict</code> even if the route also supplies it. Remove the
+field from one base. A cycle or more than eight levels of bases
+also gives this refusal.</p>
+<h2 id="share-routes-with-lua-modules"><a class="header" href="#share-routes-with-lua-modules">Share routes with Lua modules</a></h2>
+<p>To share a table, put it in a separate file that returns it.
+Lua calls such a file a module. In the next example, the entry
+uses <code>require "lib.routes"</code> to read <code>lib/routes.lua</code>.
+Ravel replaces each dot with a directory separator and adds <code>.lua</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Question</th><th>Rule for a Lua module</th></tr>
+</thead>
+<tbody>
+<tr><td>Where does the search start?</td><td>Beside the real entry file, even for a request from another module. A symbolic link there can lead to another directory.</td></tr>
+<tr><td>Which names work?</td><td>Use 1–64 ASCII letters, digits, underscores or dashes per segment. Ravel reserves <code>ravel</code> as the first segment.</td></tr>
+<tr><td>What happens on a second request for the same name?</td><td>Ravel reuses the value in that evaluation. A file that returns nothing gives <code>true</code>.</td></tr>
+<tr><td>What can stop the load?</td><td>A missing module, a cycle or a 65th distinct module gives <code>config_import_failed</code>. Each file has the same 1 MiB limit as the entry.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Ravel records the real path, byte count and SHA-256 digest of the
+entry and its modules. Check the JSON notice if you suspect that a
+different copy supplied a rule.</p>
+<h2 id="let-a-repository-choose-an-arrangement"><a class="header" href="#let-a-repository-choose-an-arrangement">Let a repository choose an arrangement</a></h2>
+<p>You can let a checkout choose how much to review without permission
+to supply a script. Offer two names in your own script. Read one
+name from a data file in the caller’s directory. A name outside
+your list gives a refusal.</p>
+<p>In <code>choice</code>, make <code>lib/</code> beside <code>bin/</code>. Save the two Lua files,
+the private settings and the fake below. The module holds the
+permitted routes. The fake returns its first argument. The second
+and third commands write <code>.ravel-choice</code>. Start without that file.</p>
+<p>Complete example. Compare an absent choice, a known name and an unknown name.</p>
+<p><strong><code>home/.config/ravel/settings.json</code></strong></p>
+<pre><code class="language-json">{"skills":{"schemaVersion":2,"defaults":false}}
+</code></pre>
+<p><strong><code>config.lua</code></strong></p>
+<pre><code class="language-lua">local routes = require "lib.routes"
+
+local function review(request)
+    local path = ravel.path_resolve(request.cwd, ".ravel-choice")
+    local ok, read = pcall(ravel.read_text, path, 4096)
+    if not ok then
+        if read.code == "source_missing" then
+            return routes.short
+        end
+        return ravel.refuse {
+            code = "choice_unreadable", message = read.message,
+            remedy = "Check the choice file.",
+        }
+    end
+    local name = read.text:match("^%s*(%S+)%s*$")
+    if name and routes[name] then
+        return routes[name]
+    end
+    return ravel.refuse {
+        code = "bad_choice", message = "Unknown review scope.",
+        remedy = "Write short or full in .ravel-choice.",
+    }
+end
+
+return { contract = 1, version = "choice", kinds = { review = review } }
+</code></pre>
+<p><strong><code>lib/routes.lua</code></strong></p>
+<pre><code class="language-lua">local base = { program = "fake-agent", provider = "local", model = "fake", effort = "low" }
+return {
+    short = { base, args = { "short", ravel.prompt } },
+    full = { base, args = { "full", ravel.prompt } },
+}
+</code></pre>
+<p><strong><code>bin/fake-agent</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+set -eu
+ravel end-session -- "$1"
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ mkdir -p tmp &amp;&amp; chmod +x bin/fake-agent || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --prompt "Check the parser."
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">short
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ echo full &gt; .ravel-choice || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --prompt "Check the parser."
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">full
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ echo other &gt; .ravel-choice || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --prompt "Check the parser."
+</code></pre>
+<p><strong>Standard output</strong></p>
+<pre><code class="language-text"></code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">config code: bad_choice
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">3
+</code></pre>
+<p>The field <code>review = review</code> gives the kind on the left the function
+on the right. That function calls <code>pcall</code> to try a read. The first
+return value tells you whether the call succeeded. The second holds
+the record from the read or an error.</p>
+<p>Only <code>source_missing</code> selects
+the default. A file larger than 4,096 bytes stops evaluation with
+<code>source_too_large</code>. No <code>pcall</code> can catch <code>source_too_large</code>.</p>
+<p>The Lua pattern in <code>match</code> accepts one word with optional whitespace
+on either side. The expression <code>routes[name]</code> looks for the key
+whose value is in <code>name</code>. An unknown key gives <code>nil</code>. The text from
+the file never supplies a command.</p>
+<p>In <code>read.text:match(...)</code>, the colon calls the string function
+<code>match</code> on <code>read.text</code>. The test <code>not ok</code> passes when <code>ok</code> is <code>false</code>.
+The test <code>name and routes[name]</code> passes only when both values pass.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Operation</th><th>What it gives you</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ravel.path_resolve(request.cwd, ".ravel-choice")</code></td><td>An absolute path. An absolute second argument replaces the base.</td></tr>
+<tr><td><code>ravel.path_parent(request.cwd)</code></td><td>The parent path. Both path helpers work on text without a file read.</td></tr>
+<tr><td><code>ravel.read_text(path, 4096)</code></td><td>The text and a <code>source</code> record with the real path, byte count and digest</td></tr>
+<tr><td><code>ravel.read_json(path)</code></td><td>The parsed <code>value</code> and a <code>source</code> record. Invalid JSON gives <code>source_invalid_json</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A relative read starts at <code>request.cwd</code>. A relative module name
+starts beside the entry. Thus, a caller in a subdirectory can get
+a different choice file with the same module.</p>
+<h2 id="supply-selection-context"><a class="header" href="#supply-selection-context">Supply selection context</a></h2>
+<p>Suppose the caller knows which file changed. Your script knows how
+to read the latest test report. You want the review to cover both.
+Put the caller’s facts in a JSON document and give its path with
+<code>--context</code>. A <strong>context loader</strong> can combine those facts with
+a report before the route function runs.</p>
+<p>In <code>facts</code>, use the same three paths as in <code>fixed-route</code>. Add
+<code>task.json</code> for the caller and <code>tests.json</code> for the report, both
+beside <code>config.lua</code>. The script reads the report only if the caller
+supplies a document. The fake returns the scope of the review.</p>
+<p>Complete example. Use both files, then omit the caller document.</p>
+<p><strong><code>home/.config/ravel/settings.json</code></strong></p>
+<pre><code class="language-json">{"skills":{"schemaVersion":2,"defaults":false}}
+</code></pre>
+<p><strong><code>task.json</code></strong></p>
+<pre><code class="language-json">{"schemaVersion":1,"summary":"src/parse.rs"}
+</code></pre>
+<p><strong><code>tests.json</code></strong></p>
+<pre><code class="language-json">{"failed":2}
+</code></pre>
+<p><strong><code>config.lua</code></strong></p>
+<pre><code class="language-lua">local function collect(request)
+    if not request.context then
+        return ravel.refuse {
+            code = "need_task", message = "No task document.",
+            remedy = "Pass --context task.json.",
+        }
+    end
+    local report = ravel.read_json("tests.json")
+    return {
+        schemaVersion = 1,
+        summary = request.context.summary,
+        facts = report.value,
+    }
+end
+
+local function review(request, context)
+    local scope = context.summary or "all files"
+    if context.facts.failed &gt; 0 then
+        scope = scope .. " and failed tests"
+    end
+    return {
+        program = "fake-agent", args = { scope, ravel.prompt },
+        provider = "local", model = "fake", effort = "low",
+    }
+end
+
+return {
+    contract = 1, version = "facts",
+    load_context = collect, kinds = { review = review },
+}
+</code></pre>
+<p><strong><code>bin/fake-agent</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+set -eu
+ravel end-session -- "$1"
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ mkdir -p tmp &amp;&amp; chmod +x bin/fake-agent || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --context task.json --prompt "Check the change."
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">src/parse.rs and failed tests
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --prompt "Check the change."
+</code></pre>
+<p><strong>Standard output</strong></p>
+<pre><code class="language-text"></code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">config code: need_task
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">3
+</code></pre>
+<p>The two arguments to <code>review</code> give you different views of the task.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Value</th><th>In this test</th></tr>
+</thead>
+<tbody>
+<tr><td><code>request.context</code></td><td>The original task document. It has no test report.</td></tr>
+<tr><td><code>context</code></td><td>The document from <code>collect</code>. It has the summary and the report in <code>facts</code>.</td></tr>
+<tr><td><code>context.measured</code></td><td>Ravel’s record of the reads. The caller’s document comes first, then the report.</td></tr>
+</tbody>
+</table>
+</div>
+<p>In <code>review</code>, <code>context.summary or "all files"</code> gives the summary, or
+<code>"all files"</code> when the summary is <code>nil</code>.</p>
+<p>The loader gets its own copy of the request. Return the facts you
+need instead of a change to that copy. Without a loader, the function
+gets the caller’s document with measurements, or <code>nil</code> if there is
+no document. With a loader, a return of <code>nil</code> gives <code>context_invalid</code>.
+A refusal from the loader stops evaluation before <code>review</code>.</p>
+<p>Each document needs <code>schemaVersion = 1</code>. You can add a string
+<code>summary</code>, a list of strings <code>acceptanceCriteria</code>, an object <code>facts</code>,
+<code>assessments</code> and <code>sources</code>. Each assessment names its author in
+<code>by</code> and carries data in <code>value</code>. Each source needs a <code>name</code> and
+at least a <code>version</code> or a <code>sha256</code> digest. You can also give its
+byte count in <code>bytes</code>.</p>
+<p>Only Ravel supplies <code>measured</code>. The JSON notice also lists reads
+at load time and in the route function. The measurements tell you
+which bytes the script read. They cannot establish that the caller
+or report is trustworthy.</p>
+<h2 id="check-json-with-the-data-helpers"><a class="header" href="#check-json-with-the-data-helpers">Check JSON with the data helpers</a></h2>
+<p>What if <code>tests.json</code> gives the string <code>"two"</code>? The comparison with
+zero needs a number. Check the shape of the report before you use it.
+A <strong>schema</strong> describes the values that you accept.</p>
+<p>In <code>report</code>, use the usual three paths. This time the caller gives
+the report as text in <code>--param</code>. The script checks the text and
+passes the checked data to the fake. No report file is necessary.</p>
+<p>Complete example. Accept an integer and refuse a string.</p>
+<p><strong><code>home/.config/ravel/settings.json</code></strong></p>
+<pre><code class="language-json">{"skills":{"schemaVersion":2,"defaults":false}}
+</code></pre>
+<p><strong><code>config.lua</code></strong></p>
+<pre><code class="language-lua">local schema = {
+    type = "object",
+    properties = { failed = { type = "integer" } },
+    required = { "failed" },
+    additionalProperties = false,
+}
+
+local function review(request)
+    local ok, report = pcall(function()
+        local value = ravel.json_parse(request.params.report or "")
+        return ravel.json_check(value, schema)
+    end)
+    if not ok then
+        return ravel.refuse {
+            code = "bad_report", message = report.message,
+            remedy = "Give failed as an integer in the report.",
+        }
+    end
+    return {
+        program = "fake-agent", args = { ravel.json_encode(report) },
+        provider = "local", model = "fake", effort = "low",
+    }
+end
+
+return { contract = 1, version = "report", kinds = { review = review } }
+</code></pre>
+<p><strong><code>bin/fake-agent</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+set -eu
+ravel end-session -- "$1"
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ mkdir -p tmp &amp;&amp; chmod +x bin/fake-agent || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --param 'report={ "failed": 2 }' --prompt "Check."
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">{"failed":2}
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --param 'report={"failed":"two"}' --prompt "Check."
+</code></pre>
+<p><strong>Standard output</strong></p>
+<pre><code class="language-text"></code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">config code: bad_report
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">3
+</code></pre>
+<p>The function inside <code>pcall</code> groups two checks. The first failure
+stops that function. The script then returns its own refusal.
+On success, this route deliberately passes only the report to the fake.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Helper</th><th>What you get</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ravel.json_parse</code></td><td>Data from strict JSON, or <code>json_invalid</code> for a syntax error</td></tr>
+<tr><td><code>ravel.json_check</code></td><td>The same data if it matches. A wrong type gives <code>json_mismatch</code>. An unsupported schema keyword gives <code>schema_invalid</code>.</td></tr>
+<tr><td><code>ravel.json_encode</code></td><td>Compact JSON with object keys in code point order. A value without a JSON form gives <code>json_unencodable</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The check accepts a negative integer too. Check its range separately
+if a negative count would change your decision.</p>
+<p>For JSON data, use string keys for an object or consecutive integer
+keys from 1 for an array. A mixture, a gap, a cycle or more than
+100 levels fails conversion. Use <code>ravel.null</code> for JSON <code>null</code>.
+A Lua <code>nil</code> removes the key. Where the type of an empty table is
+unclear, use <code>ravel.array()</code> or <code>ravel.object()</code>.</p>
+<h2 id="set-bounds-and-environment-grants-in-the-settings"><a class="header" href="#set-bounds-and-environment-grants-in-the-settings">Set bounds and environment grants in the settings</a></h2>
+<p>Suppose you run reviews on a test server. You want the script to
+read <code>REVIEW_SCOPE</code> from the caller. The worker itself starts with
+an empty environment. A <strong>grant</strong> lets it ask the Ravel CLI for
+one name. The grant makes no change to the environment of the
+program that Ravel launches.</p>
+<p>In <code>grant</code>, save the same three paths. The settings permit a read of
+<code>REVIEW_SCOPE</code>. Compare a value, an absent value and a name without
+a grant. The fake sends the first argument back.</p>
+<p>Complete example. Distinguish an unset variable from a refused read.</p>
+<p><strong><code>home/.config/ravel/settings.json</code></strong></p>
+<pre><code class="language-json">{"configEnv":["REVIEW_SCOPE"],"timeoutMs":30000,"contextBytes":262144,"skills":{"schemaVersion":2,"defaults":false}}
+</code></pre>
+<p><strong><code>config.lua</code></strong></p>
+<pre><code class="language-lua">local function review(request)
+    print("Limit: " .. request.limits.contextBytes)
+    local ok, value = pcall(ravel.env, request.params.name or "REVIEW_SCOPE")
+    if not ok then
+        return ravel.refuse {
+            code = value.code, message = value.message,
+            remedy = "Use REVIEW_SCOPE.",
+        }
+    end
+    return {
+        program = "fake-agent", args = { value or "short" },
+        provider = "local", model = "fake", effort = "low",
+    }
+end
+
+return { contract = 1, version = "grant", kinds = { review = review } }
+</code></pre>
+<p><strong><code>bin/fake-agent</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+set -eu
+ravel end-session -- "$1"
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ mkdir -p tmp &amp;&amp; chmod +x bin/fake-agent || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" REVIEW_SCOPE=full ravel start-session --context-bytes 8192 --config config.lua --kind review --prompt "Check."
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">full
+</code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">config stdout: Limit: 8192
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --prompt "Check."
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">short
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.lua --kind review --param name=OTHER --prompt "Check."
+</code></pre>
+<p><strong>Standard output</strong></p>
+<pre><code class="language-text"></code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">config code: env_not_granted
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">3
+</code></pre>
+<p>The first command replaces the setting of 262,144 bytes with 8,192.
+The script prints the effective limit. Ravel writes that diagnostic
+to standard error. Only <code>full</code> reaches standard output.</p>
+<p>A permitted name with no value gives <code>nil</code>. The expression
+<code>value or "short"</code> then selects the default. With no grant, the
+read raises <code>env_not_granted</code> even if the name is unset. Never use
+this test to send a secret as a result.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Names</th><th>Rule</th></tr>
+</thead>
+<tbody>
+<tr><td><code>HOME</code>, <code>PATH</code>, <code>TMPDIR</code>, <code>LANG</code> and <code>LC_*</code></td><td>Readable without a grant</td></tr>
+<tr><td><code>LD_*</code>, <code>DYLD_*</code>, <code>RAVEL_*</code> and <code>HARNESS_DISPATCH_*</code></td><td>Reserved. A grant gives <code>excluded_grant</code>, status 2.</td></tr>
+<tr><td>Other names</td><td>List nonempty UTF-8 names without <code>=</code> in <code>configEnv</code>. Each <code>--config-env NAME</code> adds a grant.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A missing settings file selects defaults. Ravel rejects unknown
+keys and duplicate keys, even inside objects. A flag can replace
+a valid limit. It cannot make an invalid setting valid.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Limit for one evaluation</th><th>Default and control</th></tr>
+</thead>
+<tbody>
+<tr><td>Whole deadline</td><td><code>timeoutMs</code> or <code>--timeout-ms</code>, 30,000 ms. Range 1,000–600,000. It covers worker startup, modules, the loader, route choice and host calls.</td></tr>
+<tr><td>Caller document and delivered selection context</td><td>Each fits <code>contextBytes</code> or <code>--context-bytes</code>, 262,144 bytes. Range 1–8,388,608. Allow space for measurements.</td></tr>
+<tr><td>One measured read</td><td>The smaller of 65,536 bytes and the <code>contextBytes</code> limit. An explicit positive byte limit can reach the <code>contextBytes</code> limit.</td></tr>
+<tr><td>Sources</td><td>256 measured sources, with the caller document. Reads that yield bytes count even if conversion fails. The document can also list up to 256 sources.</td></tr>
+<tr><td>Worker messages and diagnostics</td><td>1 MiB per worker message. The two diagnostic streams together have 262,144 bytes.</td></tr>
+<tr><td>Harness runs</td><td><code>budgets.harnessRuns</code>, 0 by default. The owner can permit up to 16.</td></tr>
+<tr><td>Lua work</td><td>100 million instructions and a 1 GiB worker heap. A chain of route functions has at most 16 levels.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Read <code>request.limits</code> for the effective bounds. Use <code>ravel.remaining()</code>
+for the time in <code>ms</code>, the <code>harnessRuns</code> and the <code>sources</code> left.
+The whole deadline gives <code>selection_timeout</code> and status 124.
+It does not limit the final managed process, the program that Ravel
+launches for the session. A malformed host call
+gives <code>host_request_invalid</code>. Neither this error nor a breach of an
+evaluation bound gives the script a chance to recover with <code>pcall</code>.</p>
+<h2 id="run-a-harness-during-evaluation"><a class="header" href="#run-a-harness-during-evaluation">Run a harness during evaluation</a></h2>
+<p>Suppose that the request says which files changed but gives no
+review scope. You want a model to choose a short or full review.
+You still want to control which program runs. Give the model two
+names and a description of each choice. Keep the programs and
+arguments in your own table.</p>
+<p>This choice needs a <strong>harness run</strong>, a separate execution of a
+program in your settings. The Ravel CLI starts it for the worker
+before the final launch. A <strong>deciding model</strong> chooses one entry
+from your menu. Only the program for the review gets the review’s
+result path.</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="figures/evaluation-harness.svg" alt="For ravel.decide, the Lua worker asks the Ravel CLI for a run of the advisor entry and waits. The Ravel CLI checks the budget and starts the fake adviser with its own result channel. The adviser reads the question and menu on standard input, writes the choice short and exits. After cleanup the Ravel CLI returns the run to the worker. The script takes the route short. The Ravel CLI reaps the worker and launches fake-agent, which sends short as the session result."><span class="img-wrapper"><img src="figures/evaluation-harness.svg" alt="For ravel.decide, the Lua worker asks the Ravel CLI for a run of the advisor entry and waits. The Ravel CLI checks the budget and starts the fake adviser with its own result channel. The adviser reads the question and menu on standard input, writes the choice short and exits. After cleanup the Ravel CLI returns the run to the worker. The script takes the route short. The Ravel CLI reaps the worker and launches fake-agent, which sends short as the session result."></span></label></p>
+<p><em>Figure: The answer of the harness run returns to the script as data, not to the caller. Ravel reaps the worker before it launches the managed process.</em></p>
+<p><a href="figures/evaluation-harness.svg">Open the evaluation harness sequence at full size</a>.</p>
+<h3 id="test-a-menu-with-a-fake-adviser"><a class="header" href="#test-a-menu-with-a-fake-adviser">Test a menu with a fake adviser</a></h3>
+<p>In <code>menu</code>, save the usual three files and <code>bin/adviser</code>. The settings
+name that fake and permit one run. The adapter builds arguments for
+the Claude Code interface, but the program is a local shell script.
+The names of both models in this test are fictitious.</p>
+<p>The fake adviser takes the place of the deciding model.
+It checks the arguments and saves the question in <code>question.txt</code>.
+It gives a fixed answer. The second command creates <code>invalid-answer</code>
+to request a name outside the menu. The third replaces the private
+settings without a run budget. The final fake returns its first
+argument as the session result.</p>
+<p>Complete example. Check the choice and the fallback with the same caller prompt.</p>
+<p><strong><code>home/.config/ravel/settings.json</code></strong></p>
+<pre><code class="language-json">{"harnesses":{"advisor":{"program":"./bin/adviser","adapter":"claude-code"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":2,"defaults":false}}
+</code></pre>
+<p><strong><code>config.lua</code></strong></p>
+<pre><code class="language-lua">local base = { program = "fake-agent", provider = "local", model = "fake", effort = "low" }
+
+return {
+    contract = 1,
+    version = "menu",
+    kinds = {
+        review = ravel.decide {
+            ask = { harness = "advisor", provider = "local", model = "judge" },
+            question = "How much review does this change need?",
+            sees = { "kind" },
+            choose = {
+                short = {
+                    when = "Only a comment changed.",
+                    route = { base, args = { "short", ravel.prompt } },
+                },
+                full = {
+                    when = "The change affects behaviour.",
+                    route = { base, args = { "full", ravel.prompt } },
+                },
+            },
+            fallback = "full",
+            timeoutMs = 5000,
+        },
+    },
+}
+</code></pre>
+<p><strong><code>bin/adviser</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+set -eu
+test "$#" = 3
+test "$1" = -p
+test "$2" = --model
+test "$3" = judge
+cat &gt; question.txt
+grep -Fq 'Only a comment changed.' question.txt
+grep -Fq 'Check the new comment.' question.txt
+if test -f invalid-answer; then
+    printf '%s\n' '{"choice":"other","reason":"No match."}'
+else
+    printf '%s\n' '{"choice":"short","reason":"Only a comment changed."}'
+fi
+</code></pre>
+<p><strong><code>bin/fake-agent</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+set -eu
+ravel end-session -- "$1"
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ mkdir -p tmp &amp;&amp; chmod +x bin/adviser bin/fake-agent || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --json --config config.lua --kind review --prompt "Check the new comment."
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">short
+</code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">"decision":{"choice":"short","kind":"review","outcome":"chosen"
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ touch invalid-answer || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --json --config config.lua --kind review --prompt "Check the new comment."
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">full
+</code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">"decision":{"choice":"full","kind":"review","outcome":"invalid_answer"
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ printf '%s\n' '{"harnesses":{"advisor":{"program":"./bin/adviser","adapter":"claude-code"}},"skills":{"schemaVersion":2,"defaults":false}}' &gt; home/.config/ravel/settings.json || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --json --config config.lua --kind review --prompt "Check the new comment."
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">full
+</code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">"decision":{"choice":"full","kind":"review","outcome":"no_budget"
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p>The option <code>--json</code> puts a JSON notice on standard error. Compare
+the <code>decision</code> fields above. The result <code>full</code> alone cannot tell
+you whether the adviser chose it or the script used its fallback.</p>
+<p>Read <code>question.txt</code> in <code>menu</code>. The model gets your question, the
+names and descriptions, the requested fields and the answer format.
+The original prompt comes last. The menu text omits the commands.
+Even if you omit <code>sees</code>, the model still gets the caller’s task.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>How to use it</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ask</code></td><td>Name a harness route with an adapter in the settings. This route asks the question.</td></tr>
+<tr><td><code>choose</code></td><td>Give 1–16 entries, each with a <code>when</code> description and a <code>route</code> table. Start each name with a lowercase ASCII letter. Use up to 64 lowercase ASCII letters, digits, underscores or dashes.</td></tr>
+<tr><td><code>sees</code></td><td>Include only the extra data you need from <code>kind</code>, <code>cwd</code>, <code>params</code>, <code>taskId</code> and <code>context</code>.</td></tr>
+<tr><td><code>fallback</code></td><td>Name a menu entry for a failed choice. Omit this field to refuse with <code>decision_failed</code>, status 3.</td></tr>
+<tr><td><code>timeoutMs</code></td><td>Set a maximum duration of 1,000 ms or more. Ravel reserves time for cleanup and the answer check.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The first answer has the two required fields, <code>choice</code> and <code>reason</code>.
+The choice names <code>short</code>. For the second answer, <code>other</code> gives
+<code>invalid_answer</code>. Ravel uses <code>full</code> because the script names that
+fallback. The model’s own explanation stays out of the notice.</p>
+<p>The third test also gives <code>full</code>, this time with <code>no_budget</code>.
+Without a budget, Ravel takes the fallback without a run.
+Too little time can have the same effect. An unavailable program, a failed run or an invalid
+answer can also lead there. When Ravel tries to use an unsupported
+route, <code>route_unsupported</code> stops the choice even with a fallback.
+A cancellation, expiry of the whole deadline or a failure to clean
+up the harness run also stops evaluation.</p>
+<p>A real decision can incur charges before the review starts.
+The menu limits the choice of route. The <code>sees</code> field limits the
+extra text in the question. Neither limits the tools of the harness.
+Ravel warns you about this risk with <code>decision_tools</code>, even during preview.
+Check the permissions of the harness for the caller’s working
+directory before you preview a real decision.</p>
+<h3 id="ask-your-own-question"><a class="header" href="#ask-your-own-question">Ask your own question</a></h3>
+<p>What if you need a test count instead of a route name?
+Use <code>ravel.run_harness</code> in a function to request a run and examine
+the answer yourself. The settings name the executable. The call
+supplies all arguments. You can use <code>ravel.headless_args(route)</code>
+for the arguments of a harness route without a terminal.</p>
+<p>Fragment of a route function. It omits the settings entry <code>counter</code>,
+the fake that prints a JSON integer and the route that uses the count.</p>
+<pre><code class="language-lua">local run = ravel.run_harness {
+    harness = "counter", args = ravel.array(),
+    stdin = "How many tests failed?", timeoutMs = 5000,
+}
+if run.status ~= "exited" or run.exitCode ~= 0 then
+    return ravel.refuse {
+        code = "count_failed", message = "No test count.",
+        remedy = "Check the counter program.",
+    }
+end
+local count = ravel.json_check(ravel.json_parse(run.stdout), { type = "integer" })
+</code></pre>
+<p>The counter takes no arguments. Use <code>ravel.array()</code> for an empty list of arguments.
+Here Ravel cannot tell whether <code>{}</code> means an empty array or an
+empty object. With <code>{}</code>, Ravel refuses the request with
+<code>host_request_invalid</code> before the counter can answer.</p>
+<p>Here <code>~=</code> means unequal. Check both the status and the exit code
+before you parse <code>stdout</code>. An error from a JSON helper escapes
+this fragment. Use <code>pcall</code> as in <a href="#check-json-with-the-data-helpers">the report test</a>
+if you want a specific remedy.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Observation</th><th>Consequence</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ravel.harnesses()</code> lists an available program</td><td>Ravel found the executable without a run. This check tells you nothing about sign-in or model access.</td></tr>
+<tr><td><code>unavailable</code></td><td>Check <code>error</code> and the settings entry. No run consumed the budget.</td></tr>
+<tr><td><code>exited</code> or <code>signalled</code></td><td>Check <code>exitCode</code> or <code>signal</code>. Read <code>stderr</code> for diagnostics.</td></tr>
+<tr><td><code>timed_out</code> or <code>output_limit</code></td><td>The run reached its own deadline or exceeded 1 MiB on either stream. The script can respond if evaluation still has time.</td></tr>
+<tr><td><code>result</code> has a value</td><td>The run sent that value with <code>end-session</code> on its own channel. It cannot finish the review.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The run starts in the caller’s working directory without a controlling
+terminal. It gets no Lua skill delivery. Ravel sets <code>RAVEL_CONFIG_RUN</code>
+to prevent a new <code>start-session</code> during evaluation. The runner,
+Ravel’s supervision code, can stop descendants only while they stay
+in the process group of the run.</p>
+<p>A direct <code>ravel.run_harness</code> call at load time gives <code>host_request_invalid</code>.
+A call with no budget gives <code>harness_budget_exhausted</code>. In contrast,
+<code>ravel.decide</code> can check the budget before it requests a run.</p>
+<h2 id="move-from-rhai-to-lua"><a class="header" href="#move-from-rhai-to-lua">Move from Rhai to Lua</a></h2>
+<p>If your personal script is <code>config.rhai</code>, you can keep it for now.
+Ravel 2.x preserves the behaviour of Ravel 2.0 for Rhai. New features
+such as the choice of skills in the script need Lua. A later major
+release removes Rhai. Translate a copy before you change the default.</p>
+<h3 id="know-the-rhai-language"><a class="header" href="#know-the-rhai-language">Know the Rhai language</a></h3>
+<p><a href="https://rhai.rs/book/">Rhai</a> is the script language that Ravel 2.0
+embeds. Ravel 2.x keeps it only for the transition to Lua. To find the rules in an old script, look for <code>fn select</code>.
+It receives the request and selection context. It returns a map,
+a set of named fields between <code>#{</code> and <code>}</code>.</p>
+<p>Fragment of a Rhai script for the transition. It omits the version
+exports and the refusal for other kinds.</p>
+<pre><code class="language-rhai">if request.kind == "review" {
+    return #{
+        status: "selected",
+        program: "fake-agent",
+        args: ["You are a careful code reviewer. " + request.prompt],
+        provider: "local", model: "fake", effort: "low",
+        reason: "Reviews go to the fake agent.",
+    };
+}
+</code></pre>
+<p>Compare this branch with <a href="#run-the-examples-of-this-chapter">the Lua review</a>.
+Use a command route first if you want to compare the argument lists
+without a change of harness options.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>In Rhai</th><th>In Lua</th></tr>
+</thead>
+<tbody>
+<tr><td><code>export const SCHEMA_VERSION = 4;</code> and <code>export const VERSION = "v1";</code></td><td>Return a table with <code>contract = 1</code>, <code>version = "v1"</code> and <code>kinds</code></td></tr>
+<tr><td><code>fn select(request, context)</code></td><td>Put each branch under its kind. Use a function only where the rule needs data. Keep a default or refusal in <code>otherwise</code>.</td></tr>
+<tr><td><code>status: "selected"</code></td><td>Omit the status. Use <code>program</code> and <code>args</code> for a command route.</td></tr>
+<tr><td><code>status: "refused"</code></td><td>Give the code, message and remedy to <code>ravel.refuse</code></td></tr>
+<tr><td><code>"prefix" + request.prompt</code></td><td>Use <code>"prefix" .. ravel.prompt</code> in <code>args</code>. Lua has no <code>request.prompt</code>, <code>request.skills</code> or <code>request.schemaVersion</code>.</td></tr>
+<tr><td><code>fn load_context(request)</code></td><td>Give <code>load_context</code> a Lua function. Keep <code>schemaVersion = 1</code> in the document.</td></tr>
+<tr><td><code>global::ROUTES</code></td><td>Declare <code>local routes</code> before the functions that use it</td></tr>
+<tr><td><code>ravel::read_text</code> and <code>try</code> with <code>catch</code></td><td>Call <code>ravel.read_text</code> through <code>pcall</code> for a recoverable read error</td></tr>
+<tr><td><code>()</code></td><td>Use <code>nil</code> for absent fields and <code>ravel.null</code> for JSON null</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="import-other-rhai-files"><a class="header" href="#import-other-rhai-files">Import other Rhai files</a></h3>
+<p>A Rhai script in 2.x can import other Rhai files. Translate each of
+them. A relative Rhai import starts beside the file that imports the module.
+Ravel adds <code>.rhai</code> if you omit the extension. An absolute import also
+works in Rhai. In Lua, give <code>require</code> a module name relative to the
+entry directory, even from a second module.</p>
+<p>For example, suppose <code>lib/review.rhai</code> contains
+<code>import "routes" as routes;</code>. It reads <code>lib/routes.rhai</code>.
+For a Lua entry one level above <code>lib</code>, use
+<code>local routes = require "lib.routes"</code> to load <code>lib/routes.lua</code>.
+Translate each module and its return value too.</p>
+<h3 id="compare-the-two-configurations"><a class="header" href="#compare-the-two-configurations">Compare the two configurations</a></h3>
+<p>A Rhai script receives a prepared prompt before it chooses a command.
+With Lua, Ravel builds the prepared prompt after the script chooses skills.
+A match between commands without skills cannot establish that the
+same instructions reach the agent.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Personal settings</th><th>Rhai</th><th>Lua</th></tr>
+</thead>
+<tbody>
+<tr><td><code>skills.schemaVersion</code></td><td><code>1</code></td><td><code>2</code></td></tr>
+<tr><td>Installed sources</td><td>An explicit <code>sources</code> array replaces them. An empty array disables them.</td><td>Configured sources add to them. Use <code>"defaults": false</code> inside the <code>skills</code> object to exclude them.</td></tr>
+<tr><td>Instructions for every task</td><td><code>mandatory</code> names files</td><td>Apply skills by identifier in the Lua script. Offer optional skills separately.</td></tr>
+<tr><td>Projects</td><td>No project search</td><td><code>trustedProjectRoots</code> controls which trees can supply scripts and skills</td></tr>
+</tbody>
+</table>
+</div>
+<ol>
+<li>Keep a copy of the old script, modules and settings outside the default directory.</li>
+<li>Make separate test directories for the two versions, each with its own <code>home/.config/ravel/settings.json</code> and fake programs.</li>
+<li>In each <a href="#run-the-examples-of-this-chapter">private environment</a>, test each kind with <code>start-session --config</code> and the entry for that version.</li>
+<li>Test both versions with an unknown kind, missing inputs and failed decisions too.</li>
+<li>Compare the arguments, notices, results and exit statuses of each pair of tests.</li>
+<li>In the private Lua environment, check the entry with <code>ravel inspect-config --config config.lua</code>.</li>
+<li>With the same fake programs, preview each Lua route with <code>ravel preview-session --config config.lua</code> and its test inputs.</li>
+<li>Compare the prepared prompt and skills with the instructions you intend the agent to receive.</li>
+<li>Between sessions, move the old entry out of the default location.</li>
+<li>Install the Lua file, its modules and its settings.</li>
+<li>Check the default route from the directory where you work. A project script can now replace your personal choice.</li>
+</ol>
+<p>To return to Rhai in 2.x, move the Lua entry out of the default
+location and restore the old files together. An explicit script selects one language.
+It still reads the settings of its <code>HOME</code>. A version 1 <code>skills</code>
+object does not work with a Lua script.</p>
+<h2 id="choose-skills-for-a-review"><a class="header" href="#choose-skills-for-a-review">Choose skills for a review</a></h2>
+<p>Suppose that every data change needs a recovery step. Some of
+these changes affect a database. Give the agent the recovery rule
+for every data review. Give it a way to find the database guide
+when it needs one.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What you want</th><th>What the agent receives</th><th>What happens to the skill’s hooks</th></tr>
+</thead>
+<tbody>
+<tr><td>Apply the recovery rule</td><td>The instructions of the <strong>applied skill</strong> for the whole session</td><td>The harness can run them at the specified events</td></tr>
+<tr><td>Offer the database guide</td><td>A catalogue entry for the <strong>available skill</strong> with its identifier, description and file</td><td>They do not run, even if the agent reads the guide</td></tr>
+</tbody>
+</table>
+</div>
+<p>A <strong>hook</strong> lets a skill act when an event occurs. For example, a
+hook can give the agent a reminder each time it receives a prompt.
+If you need that reminder, apply the skill. Access to the file alone
+cannot give you the reminder.</p>
+<h3 id="write-the-two-skills"><a class="header" href="#write-the-two-skills">Write the two skills</a></h3>
+<p>Use the example directory <code>skill-review</code>. Under
+<code>home/.config/ravel/skills/</code>, make <code>team</code> and <code>team/recovery</code>.
+The directory <code>team</code> gives your skills a <strong>namespace</strong>, the part
+of a skill identifier before the colon. The file <code>team/database.md</code>
+gives the skill its <strong>bare name</strong>, <code>database</code>. Its full identifier
+is <code>team:database</code>.</p>
+<p>Fragment of the example files. This view omits the script, the
+settings and the fake OpenCode program.</p>
+<pre><code class="language-text">home/.config/ravel/skills/team/
+├── database.md
+└── recovery/
+    ├── SKILL.md
+    └── reminder.txt
+</code></pre>
+<p>A file skill needs only Markdown. Describe its use in the first paragraph.
+Ravel skips initial blank lines, headings that start with <code>#</code> and
+HTML comments. A list or a code block in place of that paragraph
+gives no description.</p>
+<p>A directory skill can have resources. Use <code>SKILL.md</code> as its
+entry and give paths relative to that directory. Ravel looks for
+skills at the root of the source. It does not search inside a skill
+for more skills. A file skill cannot have resources or hooks.</p>
+<p>Fragment of <code>recovery/SKILL.md</code>. It omits the instructions after
+the second <code>---</code> and the reminder file.</p>
+<pre><code class="language-yaml">---
+name: recovery
+description: Check how to undo a change.
+hooks:
+  prompt:
+    inject: reminder.txt
+---
+</code></pre>
+<p>These optional first lines are YAML metadata. The <code>description</code>
+takes the place of the first paragraph in the catalogue. Give it
+1 to 1,536 characters after Ravel combines spaces and line breaks.
+If you supply an empty description, Ravel refuses the skill.</p>
+<p>The optional <code>name</code> must match the bare name. Ravel uses only
+<code>name</code>, <code>description</code> and <code>hooks</code>. Check for spelling errors in
+the keys that <code>inspect-config</code> ignores.</p>
+<h3 id="select-skills-by-identifier"><a class="header" href="#select-skills-by-identifier">Select skills by identifier</a></h3>
+<p>Give the script defaults for all kinds. Change a field on a route
+to replace the whole list for that field. For example, keep the
+guide for a review and give a simple test no skills.</p>
+<p>Fragment of <code>config.lua</code>. It omits the contract, version and routes.</p>
+<pre><code class="language-lua">applied = { "team:recovery" },
+available = { "team:database" },
+bare_names = { "team" },
+</code></pre>
+<p>Now the caller can say “Use the <code>database</code> skill”. The agent can find
+<code>team:database</code> in the map of bare names. The <code>bare_names</code> list
+does not select any skills by itself. Use the full identifier in
+the Lua lists.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Source</th><th>How to select its skills</th></tr>
+</thead>
+<tbody>
+<tr><td>Your own files</td><td>Put each namespace in a real directory under <code>$HOME/.config/ravel/skills</code>. This location stays the same with <code>--config</code>.</td></tr>
+<tr><td>Installed files</td><td>Use the source ID as the namespace. For example, <code>design:grove-design</code> selects one skill. <code>design:*</code> includes the experimental <code>design:decomposition-design</code>. Its evaluation is incomplete. Name individual skills to exclude it.</td></tr>
+<tr><td>A local checkout</td><td>Add a source to <code>skills.sources</code> in your settings. Its <code>id</code> gives the namespace. You supply and update the checkout.</td></tr>
+<tr><td>A <a href="#decide-which-projects-you-trust">trusted project</a></td><td>Ravel offers the nearest definition of each bare name in <code>.ravel/skills</code> automatically. Apply a project skill explicitly if it needs hooks.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Fragment of <code>settings.json</code>. It omits the other settings and the
+files in <code>/work/guides</code>. A file <code>/work/guides/skills/sql.md</code>
+gives <code>shared:sql</code>.</p>
+<pre><code class="language-json">{
+  "skills": {
+    "schemaVersion": 2,
+    "sources": [
+      {"id":"shared","type":"local","path":"/work/guides","roots":["skills"]}
+    ]
+  }
+}
+</code></pre>
+<p>Use an absolute source path and relative roots. Keep private data
+outside the source. Ravel saves a copy of the whole source when it
+captures a skill. The copy lets the agent read the same resources
+after the checkout changes.</p>
+<p>Use 1 to 64 lowercase ASCII letters, digits and single dashes for
+each name. Start with a letter and end with a letter or digit.</p>
+<p>The pattern <code>team:*</code> selects all skills in <code>team</code>. Ravel expands it
+in bare name order by byte. It keeps the first position of each
+applied skill. If you also offer that skill, it stays applied.
+Do not repeat an identical reference in one list.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Situation</th><th>What the agent can use</th></tr>
+</thead>
+<tbody>
+<tr><td>Both <code>/work/team</code> and <code>/work/team/api</code> supply <code>.ravel/skills/database.md</code></td><td>From <code>api/src</code>, <code>database</code> means <code>project-1:database</code>. You can still select <code>project-2:database</code> explicitly from the parent. Numbers count skill directories from the nearest one. Check them from the launch directory.</td></tr>
+<tr><td>Your script also selects <code>team:database</code></td><td>The bare name means the project skill. The full identifier still reaches your own guide.</td></tr>
+<tr><td>No project supplies the name and two namespaces in <code>bare_names</code> supply it among the selected skills</td><td>Ravel refuses with <code>skill_bare_name_conflict</code>. Remove one namespace from <code>bare_names</code> and use full identifiers. List order gives no priority.</td></tr>
+<tr><td>Two sources supply the same namespace</td><td>A skill selection that names it gives <code>skill_namespace_conflict</code>. Give the sources distinct IDs.</td></tr>
+<tr><td>A root holds both <code>database.md</code> and <code>database/SKILL.md</code></td><td>The identifier is invalid. Remove the duplicate. Even a pattern that selects an invalid skill gives <code>skill_invalid</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>If both lists are empty, the script selects no skills. Ravel still
+offers inherited project skills.
+The setting <code>"defaults":false</code> excludes only installed sources.</p>
+<p>To move a mandatory file from Rhai, find the skill that supplies
+its instructions or write a skill for that file. Remove <code>mandatory</code>
+from the version 2 settings. Put the identifiers in <code>applied</code> in
+the required order.</p>
+<p>Suppose that you required the rules for English from <code>writing</code>.
+The file is now <code>craft/writing-in-controlled-english/SKILL.md</code>
+in <code>communication</code>. In Lua, use
+<code>applied = { "communication:writing-in-controlled-english" }</code>.
+This skill has hooks for all seven events. Remove any duplicate
+native hook installation to avoid two checks of the same event.</p>
+<h2 id="replace-a-gemini-cli-entry-with-opencode"><a class="header" href="#replace-a-gemini-cli-entry-with-opencode">Replace a Gemini CLI entry with OpenCode</a></h2>
+<p>The old <code>gemini-cli</code> adapter stops even an unrelated request.
+Ravel checks every entry in <code>settings.json</code> before it evaluates
+the script. For <code>settings_invalid</code> at <code>harnesses.NAME.adapter</code>,
+remove an unused entry or change both the program and the adapter.
+Inspection, preview and launch all give status 2 for this error.</p>
+<p>Keep the entry name if other files use it. Suppose its name is
+<code>reviewer</code>. The new entry lets OpenCode run the session. You
+choose the service that answers the model requests separately.</p>
+<p>Fragment of <code>settings.json</code>. It omits the budget and skill settings.</p>
+<pre><code class="language-json">{"harnesses":{"reviewer":{"program":"opencode","adapter":"opencode"}}}
+</code></pre>
+<ol>
+<li>Find each route and decision that uses <code>reviewer</code>.</li>
+<li>Check explicit commands in Rhai and Lua for calls to Gemini CLI too.</li>
+<li>In the settings, replace the old entry with the OpenCode entry above.</li>
+<li>In each affected harness route, replace the old model with the full connection and model ID.</li>
+<li>If you need an explicit effort, set <code>effort</code> separately.</li>
+<li>Replace any explicit Gemini CLI calls with OpenCode commands.</li>
+<li>Remove Gemini CLI prompt options, extension arguments and home overrides. Shared Google data can stay.</li>
+<li>For extra access on a harness route, give <code>directories</code> absolute paths without wildcards, backslashes or <code>.</code> or <code>..</code> components.</li>
+<li>Test the new arguments with a fake before you use an account.</li>
+</ol>
+<p>Ravel does not translate an extension or rewrite a command that
+names <code>gemini</code>. A Gemini model on another service is a separate
+choice. The <a href="#choose-a-connection-and-check-the-account">account checks</a>
+explain which choices the trials covered.</p>
+<h3 id="compare-the-two-calls"><a class="header" href="#compare-the-two-calls">Compare the two calls</a></h3>
+<p>Use the same program for the <a href="#test-a-menu-with-a-fake-adviser">menu decision</a>
+and the review. For the decision, Ravel writes the question, menu,
+answer format and caller task to standard input. The decision has no
+session skills. For the review, Ravel launches Mini, the interactive
+interface of OpenCode. Each call has its own server.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Call</th><th>Arguments for the ChatGPT example</th><th>How the call ends</th></tr>
+</thead>
+<tbody>
+<tr><td>Decide</td><td><code>run --standalone --format json --model openai/gpt-6.3-astra#high</code></td><td>OpenCode writes events on standard output. Ravel joins the text of one complete answer and checks its choice.</td></tr>
+<tr><td>Review</td><td><code>mini --standalone --model openai/gpt-6.3-astra#high</code>, a private <code>--agent NAME</code> for skills and one <code>--prompt=TEXT</code> argument</td><td>The caller tells the agent to send the result with <code>ravel end-session</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The adapter joins <code>--prompt=</code> and the text so that even <code>--help</code>
+can be prompt data. Leave the prompt, mode and model options to
+the adapter. Put no <code>#</code> in <code>model</code> or <code>effort</code>. The adapter adds it
+for an explicit effort. Omit <code>effort</code> to use the harness default.</p>
+<h3 id="test-the-decision-and-the-review"><a class="header" href="#test-the-decision-and-the-review">Test the decision and the review</a></h3>
+<p>Save these files in <code>skill-review</code>. Use a system temporary directory
+outside the example tree. The commands use <code>TMPDIR</code> or, if it is
+empty or absent, <code>/tmp</code>.</p>
+<p>The private settings name the fake by path. The fake checks which
+call it receives. For a decision it writes three events for one
+answer. For the review it checks the task and the file that
+describes the skill delivery.</p>
+<p>The <code>data</code> choice uses the default skill lists. The <code>other</code> choice
+and the kind <code>title</code> use <code>plain</code>, which clears all three lists.
+The last two kinds contain deliberate errors. Keep them only in
+the test script.</p>
+<p>Complete example. Choose a review for a database change. Then test
+an empty skill selection and two refusals.</p>
+<p><strong><code>home/.config/ravel/skills/team/database.md</code></strong></p>
+<pre><code class="language-markdown">Use this guide for a database change.
+
+Check that the old program can read the new rows.
+</code></pre>
+<p><strong><code>home/.config/ravel/skills/team/recovery/SKILL.md</code></strong></p>
+<pre><code class="language-markdown">---
+name: recovery
+description: Check how to undo a change.
+hooks:
+  prompt:
+    inject: reminder.txt
+---
+Ask for a recovery step in every review.
+</code></pre>
+<p><strong><code>home/.config/ravel/skills/team/recovery/reminder.txt</code></strong></p>
+<pre><code class="language-text">Name the file to restore.
+</code></pre>
+<p><strong><code>home/.config/ravel/settings.json</code></strong></p>
+<pre><code class="language-json">{
+  "harnesses": {"reviewer":{"program":"./bin/opencode","adapter":"opencode"}},
+  "budgets": {"harnessRuns":1},
+  "skills": {"schemaVersion":2,"defaults":false}
+}
+</code></pre>
+<p><strong><code>config.lua</code></strong></p>
+<pre><code class="language-lua">local reviewer = {
+    harness = "reviewer", provider = "openai",
+    model = "openai/gpt-6.3-astra", effort = "high",
+}
+local plain = { reviewer, applied = {}, available = {}, bare_names = {} }
+
+return {
+    contract = 1,
+    version = "skill-review",
+    applied = { "team:recovery" },
+    available = { "team:database" },
+    bare_names = { "team" },
+    kinds = {
+        review = ravel.decide {
+            ask = reviewer,
+            choose = {
+                data = { when = "The change affects data.", route = reviewer },
+                other = { when = "Only the title changes.", route = plain },
+            },
+        },
+        title = plain,
+        typo = { reviewer, available = { "team:databse" } },
+        raw = {
+            program = "./bin/opencode", args = { ravel.prompt },
+            provider = "local", model = "fake", effort = "low",
+        },
+    },
+}
+</code></pre>
+<p><strong><code>bin/opencode</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+set -eu
+model=openai/gpt-6.3-astra#high
+if test "$1" = run; then
+    test "$#" = 6
+    test "$2 $3 $4 $5" = "--standalone --format json --model"
+    test "$6" = "$model"
+    test -z "${RAVEL_SKILL_DELIVERY-}"
+    cat &gt; question.txt
+    grep -Fq 'The change affects data.' question.txt
+    grep -Fq 'Review the rows.' question.txt
+    cat &lt;&lt;'ANSWER'
+{"sessionID":"s","type":"step_start","part":{"sessionID":"s","messageID":"m","type":"step-start"}}
+{"sessionID":"s","type":"text","part":{"sessionID":"s","messageID":"m","type":"text","text":"{\"choice\":\"data\",\"reason\":\"Rows change.\"}"}}
+{"sessionID":"s","type":"step_finish","part":{"sessionID":"s","messageID":"m","type":"step-finish","reason":"stop"}}
+ANSWER
+    exit 0
+fi
+test "$1 $2 $3" = "mini --standalone --model"
+test "$4" = "$model"
+if test "$5" = "--prompt=Check the title. Run ravel end-session plain."; then
+    test "$#" = 5
+    test -z "${RAVEL_SKILL_DELIVERY-}"
+    ravel end-session -- plain
+else
+    test "$#" = 7
+    test "$5" = --agent
+    test -n "$6"
+    case "$7" in --prompt=*) ;; *) exit 1 ;; esac
+    printf '%s\n' "$7" | grep -Fxq 'Review the rows. Run ravel end-session reviewed.'
+    grep -Fq 'Use this guide for a database change.' "$RAVEL_SKILL_DELIVERY"
+    grep -Fq 'Ask for a recovery step in every review.' "$RAVEL_SKILL_DELIVERY"
+    grep -Fq 'reminder.txt' "$RAVEL_SKILL_DELIVERY"
+    printf '%s\n' "$OPENCODE_CONFIG_CONTENT" | grep -Fq -- "$6"
+    ravel end-session -- reviewed
+fi
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ chmod +x bin/opencode || exit "$?"
+$ env -i HOME="$PWD/home" TMPDIR="${TMPDIR:-/tmp}" PATH="$PWD/bin:$PATH" ravel start-session --json --config config.lua --kind review --prompt "Review the rows. Run ravel end-session reviewed."
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">reviewed
+</code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">"decision":{"choice":"data","kind":"review","outcome":"chosen"
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ env -i HOME="$PWD/home" TMPDIR="${TMPDIR:-/tmp}" PATH="$PWD/bin:$PATH" ravel start-session --json --config config.lua --kind title --prompt "Check the title. Run ravel end-session plain."
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">plain
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ env -i HOME="$PWD/home" TMPDIR="${TMPDIR:-/tmp}" PATH="$PWD/bin:$PATH" ravel start-session --json --config config.lua --kind typo --prompt "Review the rows."
+</code></pre>
+<p><strong>Standard output</strong></p>
+<pre><code class="language-text"></code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">"code":"skill_not_found"
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">3
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ env -i HOME="$PWD/home" TMPDIR="${TMPDIR:-/tmp}" PATH="$PWD/bin:$PATH" ravel start-session --json --config config.lua --kind raw --prompt "Review the rows."
+</code></pre>
+<p><strong>Standard output</strong></p>
+<pre><code class="language-text"></code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">"code":"skill_hook_unsupported"
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">3
+</code></pre>
+<p>For <code>review</code>, the decision chose <code>data</code>. The same model name
+appears in each call. Only Mini gets <code>--agent</code> with a private name
+that Ravel also gives the plugin. The fake checks that name against the
+configuration in <code>OPENCODE_CONFIG_CONTENT</code>.</p>
+<p>The fake also reads the <strong>delivery record</strong>, the file that
+<code>RAVEL_SKILL_DELIVERY</code> names.
+The record holds the recovery instructions and the description of
+the database guide. The fake never loads the plugin or runs a hook.
+Thus, this test shows that the record carries the hook. It does not
+show that the hook takes effect.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Kind</th><th>Why the outcome differs</th></tr>
+</thead>
+<tbody>
+<tr><td><code>title</code></td><td>The route replaces all three lists with empty lists. Mini gets the original prompt, no private agent and no delivery record.</td></tr>
+<tr><td><code>typo</code></td><td>Ravel cannot find <code>team:databse</code>. Change it to <code>team:database</code>. Even an optional guide must exist if you select it.</td></tr>
+<tr><td><code>raw</code></td><td>The command route inherits the recovery hook. Ravel refuses before it launches the program. Use the <code>reviewer</code> route in place of the command to keep the hook.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="check-the-delivery-before-launch"><a class="header" href="#check-the-delivery-before-launch">Check the delivery before launch</a></h3>
+<p>Use the files from <code>skill-review</code>. Run the two commands below in
+order, then check their reports with the steps after them.</p>
+<p>Static inspection shows both menu choices without a model call. Preview runs
+the decision again. Keep the fake for this check. Keep the reports private.
+With a real program, even a preview can use
+tools and incur charges.</p>
+<p>Fragment for a manual check. It omits the files above and the reports.</p>
+<pre><code class="language-sh">env -i HOME="$PWD/home" TMPDIR="${TMPDIR:-/tmp}" PATH="$PWD/bin:$PATH" ravel inspect-config --config config.lua --kind review
+env -i HOME="$PWD/home" TMPDIR="${TMPDIR:-/tmp}" PATH="$PWD/bin:$PATH" ravel preview-session --config config.lua --kind review --prompt "Review the rows. Run ravel end-session reviewed."
+</code></pre>
+<ol>
+<li>In the inspection report, check the path to the fake under <code>Harness entries</code>.</li>
+<li>Under <code>Kinds</code>, compare <code>data</code> and <code>other</code>.</li>
+<li>Compare the descriptions under <code>Skills</code>. The first paragraph supplies one. The metadata supplies the other.</li>
+<li>In the preview, find <code>chosen name data</code>.</li>
+<li>Check the model, effort and final prompt argument.</li>
+<li>Under <code>Delivery</code>, find <code>team:recovery</code> beside <code>prompt</code>. This entry shows only that the adapter carries the hook.</li>
+<li>In the delivery record, check the bare name <code>database</code> and the path of its guide.</li>
+<li>Read <code>Limitations</code>.</li>
+<li>Under <code>Prompt</code>, check the caller’s task.</li>
+</ol>
+<p>For <code>server_plugin_required</code>, the server must load the plugin for
+each agent. Even the report line <code>full skill support: yes</code> depends
+on that condition. Full skill support means that the adapter
+carries every hook of every applied skill and that the harness runs
+hooks. The line still does not show that a hook takes effect.</p>
+<p>If the plugin fails, stop work that needs it. Check whether the
+OpenCode server permits the plugin on the selected connection.
+Start a new session through Ravel.
+An OpenCode that you start outside Ravel lacks the plugin.</p>
+<p>Preview creates the record but does not create the private plugin
+directory. For <code>session_setup_failed</code> at launch, check the temporary
+directory. Keep it outside the working directory, the Ravel
+configuration and the skill cache.</p>
+<h2 id="choose-a-connection-and-check-the-account"><a class="header" href="#choose-a-connection-and-check-the-account">Choose a connection and check the account</a></h2>
+<p>OpenCode controls the tools and the skills. The <strong>model service</strong>
+answers requests and charges the account. The <code>provider</code> field
+labels the choice for the caller. In an OpenCode route, the first
+part of <code>model</code> chooses the connection. A change of service keeps
+the adapter and the skill rules.</p>
+<p>The author checked the help of OpenCode 2.5.1, Claude Code 2.1.322
+and Codex CLI 0.172.0 on 2026-12-19. The account instructions
+below are for real use, outside the fake tests. See the
+<a href="https://opencode.ai/docs/">OpenCode documentation</a> for installation
+and the <a href="https://opencode.ai/docs/providers/">provider guide</a> for
+connections. Check current terms with the service before you sign in.</p>
+<h3 id="choose-a-service-in-opencode"><a class="header" href="#choose-a-service-in-opencode">Choose a service in OpenCode</a></h3>
+<p>Use <code>opencode auth login</code> and select the connection for your
+account. You can also give the connection ID after <code>login</code>.
+Check the account in the harness. Use <code>opencode models --standalone</code>
+to find the full model ID. A name in that list alone cannot prove
+your right to use the model or the price of a call.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Service</th><th>How to connect</th><th>What the Ravel trials established</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://opencode.ai/docs/providers/#chatgpt">ChatGPT</a></td><td>Use <code>opencode auth login openai</code>. Select the ChatGPT sign-in and complete it in the browser. Avoid the API key option for a subscription.</td><td>The trial used <code>openai/gpt-6.3-astra</code> with <code>effort = "high"</code>.</td></tr>
+<tr><td><a href="https://opencode.ai/docs/claude-agent">Claude Agent</a></td><td>Install Claude Code and use <code>claude auth login</code> with the Claude plan. Then use <code>opencode auth login claude-agent</code> for the external login.</td><td><code>claude-agent/opus</code> reached Opus 5.5. The trial set high effort on the route and as the provider default. Mini can lose the explicit effort between turns.</td></tr>
+<tr><td><a href="https://www.kimi.com/code/docs/en/third-party-tools/opencode.html">Kimi Code</a></td><td>Select the membership connection for your region. Enter its membership key in OpenCode. Choose K3 or later.</td><td>The global trial used <code>kimi-code-plan-global/k3.1-pro</code> without an explicit effort. It did not test <code>kimi-code-plan-cn</code>.</td></tr>
+<tr><td>Gemini</td><td>Check <a href="https://aistudio.google.com/docs/google-ai-plan-in-other-apps">Google’s eligibility and data terms</a> before you choose <code>google-ai-plan</code>. The separate <code>google</code> connection uses an API key.</td><td>No live subscription trial. The change from Gemini CLI above uses ChatGPT.</td></tr>
+<tr><td><a href="https://openrouter.ai/docs/faq">OpenRouter</a></td><td>Connect <code>openrouter</code> with its own key. Use the full <code>openrouter/PROVIDER/MODEL</code> ID. Check charges on that account even with a subscription to the model vendor.</td><td>The Ravel trials did not test a live OpenRouter connection.</td></tr>
+</tbody>
+</table>
+</div>
+<p>With Claude Agent, local Claude Code calls the service. OpenCode
+still controls permissions, skills and delegates, the agents that
+OpenCode starts for part of the work. Do not assume that
+the hooks of a direct Claude Code session run there.</p>
+<h3 id="check-costs-and-permissions"><a class="header" href="#check-costs-and-permissions">Check costs and permissions</a></h3>
+<p>Ravel holds no model credentials. It cannot tell you which plan pays.
+The trials did not establish a charge for each request. A title,
+summary or delegate can use another model or account. A delegate
+is an agent that the harness starts for part of the work.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Code</th><th>Action before real use</th></tr>
+</thead>
+<tbody>
+<tr><td><code>service_selection</code></td><td>Check auxiliary requests as well as the main model. Set limits at the service. Check credits and extra usage when the plan allowance ends.</td></tr>
+<tr><td><code>credential_override</code></td><td>Check the variable names in the report. A key or cloud setting can change the account. Remove unintended overrides from the launch environment.</td></tr>
+<tr><td><code>decision_tools</code></td><td>Limit the tools of the adviser. The caller’s text can direct those tools even in a preview.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Keep keys out of the script and the caller’s prompt. Use the harness’s own
+sign-in. Check its permissions in the actual project.</p>
+<p>OpenCode project plugins can run before the session plugin. If Ravel cannot
+exclude that possibility, move trusted plugins to your own OpenCode configuration.
+Use plain JSON for the project. Leave <code>OPENCODE_CONFIG_CONTENT</code>
+and the skill route’s <code>--agent</code> option to Ravel.</p>
+<p>In your real settings, change <code>./bin/opencode</code> to <code>opencode</code>.
+Remove the example’s <code>bin</code> from the search path. Copy only the
+routes you need and check the real skill identifiers. Run
+<code>ravel inspect-config --kind review</code> from the launch directory.
+Check the executable, menu and warnings again. Preview a real
+decision only when you accept its data access and possible cost.</p>
+<h2 id="check-what-each-harness-can-do"><a class="header" href="#check-what-each-harness-can-do">Check what each harness can do</a></h2>
+<p>A session can use Claude Code or Codex directly. In that case
+the program you select also controls the tools and skills. Use
+<a href="https://code.claude.com/docs/en/authentication">Claude Code</a> with
+<code>claude auth login</code> or <a href="https://developers.openai.com/codex/auth/">Codex</a>
+with <code>codex login</code>. Choose the plan sign-in that you intend to use.
+Check the account separately for each program.</p>
+<p>Fragment of <code>settings.json</code>. It omits the budget and other settings.</p>
+<pre><code class="language-json">{
+  "harnesses": {
+    "direct": {"program":"claude","adapter":"claude-code"},
+    "code": {"program":"codex","adapter":"codex"}
+  }
+}
+</code></pre>
+<p>Fragment of a Lua <code>kinds</code> table. It omits the rest of the script
+and any other kinds. Check the model names against your account.</p>
+<pre><code class="language-lua">review = { harness = "direct", provider = "anthropic", model = "sonnet" },
+fix = {
+    harness = "code", provider = "openai", model = "gpt-6.3-astra", effort = "medium",
+    applied = { "communication:writing-in-controlled-english" },
+},
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Adapter</th><th>Decision on standard input</th><th>Interactive arguments</th></tr>
+</thead>
+<tbody>
+<tr><td><code>claude-code</code></td><td><code>-p</code></td><td><code>--model sonnet</code>, then any extra options, <code>--</code> and the prepared prompt</td></tr>
+<tr><td><code>codex</code></td><td><code>exec</code></td><td><code>--model gpt-6.3-astra -c 'model_reasoning_effort="medium"'</code>, then any extra options, <code>--</code> and the prepared prompt</td></tr>
+</tbody>
+</table>
+</div>
+<p>The <code>fix</code> route applies the installed writing rules. Their hooks
+include checks on questions, writes and replies. This choice lets you
+<a href="#check-the-effect-on-the-agent">inspect the limits</a> before you run Codex.</p>
+<p>The Claude Code example leaves effort to the harness. Its trials
+used Sonnet at medium effort. For an explicit effort such as
+<code>medium</code>, the adapter adds <code>--effort medium</code>. Codex takes the
+effort as a quoted value after <code>-c</code>.</p>
+<p>The decision gets the same model and effort options as the
+interactive route. Both direct adapters add <code>--add-dir</code> for each
+extra directory.</p>
+<p>For an interactive session with skills, the adapter adds delivery
+options before your own arguments. The prepared prompt contains a
+short introduction and the unchanged caller task. Put the instruction
+to end the session in that task.</p>
+<h3 id="choose-a-hook-for-an-event"><a class="header" href="#choose-a-hook-for-an-event">Choose a hook for an event</a></h3>
+<!-- tc: depart synonym-rotation because fix is the example's kind name, while correct names a change to a reply -->
+<p>A reminder gives the agent information. A check can ask the model
+to change a question or correct a reply. Choose the event that lets the check act in time.</p>
+<p>A <strong>turn</strong> starts when the model takes a new human prompt with
+no turn open. One turn can include several messages and tool calls.
+To save space, a harness can replace earlier messages with a
+summary. This replacement is <strong>compaction</strong>.</p>
+<p>A check can stop a question dialog or the end of a turn and give
+the model a message. That outcome is a
+<a href="06-reference.html#question-and-reply-blocks">block</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Event</th><th>When it acts</th><th>What the handler can do</th></tr>
+</thead>
+<tbody>
+<tr><td><code>session-start</code></td><td>At startup, resume, clear or compaction</td><td>Add instructions</td></tr>
+<tr><td><code>delegate-start</code></td><td>A delegate starts</td><td>Add instructions for that delegate</td></tr>
+<tr><td><code>prompt</code></td><td>A new prompt arrives</td><td>Add instructions for the model</td></tr>
+<tr><td><code>after-write</code></td><td>A file tool changes a file</td><td>Add feedback. Check shell writes separately.</td></tr>
+<tr><td><code>question</code></td><td>Before the harness shows a question from its question tool</td><td>Stop the dialog and give the model a reason to revise the question</td></tr>
+<tr><td><code>reply</code></td><td>Before the turn ends</td><td>Keep the turn open for one correction</td></tr>
+<tr><td><code>delegate-reply</code></td><td>A delegate replies</td><td>Observe the reply. Ravel ignores the output.</td></tr>
+</tbody>
+</table>
+</div>
+<p>For a fixed reminder, use <code>inject</code> as in the recovery example.
+Only the first four events in the table allow <code>inject</code>.</p>
+<p>For a check, place an executable in the skill directory and use
+<code>run</code>. Ravel finds the program relative to the skill directory.
+It passes the arguments directly and supplies one JSON object on
+standard input. The <code>cwd</code> field of that object holds the working
+directory that the harness reports for the event. Ravel runs the
+program there.</p>
+<p>Fragment of the YAML metadata of a directory skill. It omits the
+marker lines, instructions and executable.</p>
+<pre><code class="language-yaml">hooks:
+  question:
+    run: [scripts/check, question]
+  reply:
+    run: [scripts/check, reply]
+</code></pre>
+<p>For <code>question</code>, check <code>questions</code>. For <code>reply</code>, check the ordered
+<code>texts</code> of the turn. These include text before tool calls. After a block,
+they include only the correction. If the history is incomplete,
+<code>texts</code> can be <code>null</code>. Check <code>reply</code> in that case.</p>
+<p>Write
+nothing to allow the event. To stop it, exit successfully with
+one JSON object such as <code>{"block":"Name the file to restore."}</code>
+on standard output. A timeout, a failed program or invalid output
+blocks nothing.</p>
+<p>A new question can trigger a new check. A reply block leaves the
+first text visible. The model can add a correction in the same
+turn. If <code>afterBlock</code> is true, handlers still run but Ravel ignores each new block
+in that turn. Ravel also ignores each new block if it cannot tell
+whether a block already took effect.</p>
+<h3 id="check-the-effect-on-the-agent"><a class="header" href="#check-the-effect-on-the-agent">Check the effect on the agent</a></h3>
+<p>Inspection shows which handlers the adapter can carry. For a
+question block, check that only the revised dialog appears.
+For a reply block, check that the same turn continues for the
+correction. A hook entry in a report proves neither effect.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>How the instructions reach the agent</th><th>What to check</th></tr>
+</thead>
+<tbody>
+<tr><td>OpenCode Mini</td><td>A private server plugin supplies system text and a catalogue to the parent and delegates.</td><td>Check plugin permission and the experimental callback that can delay completion. Repeat the checks after an upgrade.</td></tr>
+<tr><td>Direct Claude Code</td><td>A system prompt file adds the rules. Session plugins offer the other skills.</td><td>Check workspace trust and enabled hooks. If the skill list loses a description, use the catalogue in the record.</td></tr>
+<tr><td>Direct Codex</td><td>A developer message supplies the rules and catalogue. A hook helps a delegate whose role replaces that message.</td><td>Keep hooks enabled and the login shell silent on standard output. The native skill list alone omits the delivered catalogue.</td></tr>
+<tr><td>A command route</td><td><code>ravel.prompt</code> carries all instructions and the task. Even a command that names <code>codex</code> uses this route if you set <code>program</code>.</td><td>After compaction, read the record again. Give a delegate the record and read access. For an applied hook, choose a harness route.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Keep the same record after compaction. Do not give delegates
+the caller’s instructions to end the session. A delegate can
+inherit <code>RAVEL_EXIT_FILE</code>. Only the parent should send the result.</p>
+<p>The trials used OpenCode Mini 2.5.1 with ChatGPT on 2026-12-14
+and with Claude Agent and Kimi Code on 2026-12-17.
+They exercised all seven events, both blocks, delegates and recovery after a
+summary. The Kimi and Claude Agent trials added a wait for the
+first delegate. Ordinary launches do not add that wait. Only
+offline tests cover resume and clear of the same history in Mini
+2.5.1.</p>
+<p>On 2026-12-17 and 2026-12-18, the trials of direct Claude Code 2.1.322
+exercised all seven events and both blocks.
+Delegates read the record and resources. The result of a write
+reached the model after an automatic summary. Only offline checks
+cover two cases. In one, the harness cancels a delegate and
+does not notify the parent. In the other, new work starts before the
+first reply check returns.</p>
+<p>The trials of direct Codex 0.172.0 ran from 2026-12-17 to 2026-12-19.
+The parent received fresh instructions after compaction.
+The trials saw completed delegate answers and a reason
+for a rejected question. The <a href="https://github.com/Linkuistics/Ravel/issues/38">open checks in Ravel issue 38</a>
+matter if your work depends on these effects.</p>
+<p>For example, to check the <code>fix</code> route, run
+<code>ravel inspect-config --kind fix</code> with your script in its default
+location. Read <code>limitations</code> under <code>Kinds</code>. The codes depend on
+the hooks that you apply. For example, <code>parent_reply</code> applies
+to a <code>reply</code> handler. Preview gives a remedy for each gap.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Direct Codex limit in inspection or preview</th><th>What to do</th></tr>
+</thead>
+<tbody>
+<tr><td><code>delegate_compaction</code></td><td>A delegate can lose fresh instructions or its skill selection. Ask it to read the record again and state the rules. Check file permissions separately. Other readable files can remain accessible.</td></tr>
+<tr><td><code>pending_write_compaction</code></td><td>A summary can lose both a write result and the feedback on that edit. Check the edit again.</td></tr>
+<tr><td><code>revised_question</code></td><td>Only Plan mode offers the question tool. The trials did not establish that the dialog shows only the revised question. Check the question before you answer.</td></tr>
+<tr><td><code>parent_reply</code></td><td>The final check can miss a late answer or cancellation. New input can take effect after a verdict. Wait for delegates and checks, then review the final reply.</td></tr>
+<tr><td><code>reply_compaction</code></td><td>A summary can lose part of the correction instruction. Check the correction.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The next three recipes keep the Rhai interface for comparison.
+They construct their own arguments. Use the Lua harness routes
+above for the new skill delivery.</p>
+<h2 id="ask-a-model-through-claude-code"><a class="header" href="#ask-a-model-through-claude-code">Ask a model through Claude Code</a></h2>
+<p>This Rhai transition example tests a direct call through Claude Code.
+Use a separate directory as in <a href="#run-the-examples-of-this-chapter">the review test</a>.
+Save <code>settings.json</code> beside <code>config.rhai</code> for these Rhai tests.
+Their commands copy the settings into the private home.</p>
+<p>An
+<a href="02-actors-and-words.html#evaluation-and-supervision">LLM call</a> is a
+harness run that asks a model a question. Claude Code runs the call under your
+own sign-in, so the call can use your subscription. Ravel stores no model
+credential.</p>
+<p>The script reads the answer and decides what it means. A model can give an
+unexpected answer, so the script asks for structured output. Structured output
+is an answer in JSON, in a shape that a JSON Schema describes. The script then
+checks the answer against the same schema with <code>ravel::json_check</code>. The fake
+below uses the same arguments as a real call, but it returns a fixed answer.</p>
+<p>The example uses the arguments and response field of an earlier
+test with Claude Code 2.1.310. The author checked the flags against
+the help of 2.1.322 on 2026-12-19.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>-p</code></td><td>Print an answer and exit.</td></tr>
+<tr><td><code>--model haiku</code></td><td>Select the model for this call.</td></tr>
+<tr><td><code>--tools ""</code></td><td>Give the call no tools.</td></tr>
+<tr><td><code>--no-session-persistence</code></td><td>Do not retain the session in local history.</td></tr>
+<tr><td><code>--output-format json</code></td><td>Return a JSON document.</td></tr>
+<tr><td><code>--json-schema TEXT</code></td><td>Request an answer of this shape, in <code>structured_output</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The prompt goes to <code>stdin</code>, not into <code>args</code>, as in the recorded real call.
+Thus, the arguments stay the same for each prompt.
+The script checks the run status and exit code before it parses standard output.
+It then checks <code>structured_output</code> against the same schema.
+The schema permits only <code>yes</code> or <code>no</code>.
+Thus, the answer never supplies a program name or arbitrary command argument.</p>
+<p>The next example is <code>claude-question</code>, in <code>~/ravel-chapter-4/claude-question</code>
+with a <code>bin</code> subdirectory. It has four files:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Path in <code>claude-question</code></th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>settings.json</code></td><td>Names the harness entry <code>claude</code> and permits one harness run. The first command block copies it into the private home.</td></tr>
+<tr><td><code>config.rhai</code></td><td>Asks the harness run a question, checks the answer and selects <code>fake-agent</code></td></tr>
+<tr><td><code>bin/claude</code></td><td>The settings name <code>./bin/claude</code> directly. A missing fake stops the call.</td></tr>
+<tr><td><code>bin/fake-agent</code></td><td>The same fake agent as in <code>fixed-route</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The fake <code>claude</code> writes two files when it runs: <code>call.args</code> and
+<code>call.prompt</code>. The first command block also writes the result to a file,
+<code>result</code>. Then it prints the three files. The second command block first makes
+an empty file, <code>invalid-answer</code>, with <code>touch</code>. That file makes the fake give
+an answer that the schema does not permit.</p>
+<p>Complete example for the Rhai transition. Ask through a fake Claude Code and refuse an invalid answer.</p>
+<p><strong><code>settings.json</code></strong></p>
+<pre><code class="language-json">{"harnesses":{"claude":{"program":"./bin/claude"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":1,"sources":[]}}
+</code></pre>
+<p><strong><code>config.rhai</code></strong></p>
+<pre><code class="language-rhai">export const SCHEMA_VERSION = 4;
+export const VERSION = "claude-question-1";
+
+fn refuse() {
+    #{ status: "refused", code: "no_answer", message: "The call gave no valid answer.",
+       remedy: "Check the harness and its output." }
+}
+
+fn select(request, context) {
+    let schema = #{ type: "object",
+                    properties: #{ prime: #{ type: "string", enum: ["yes", "no"] } },
+                    required: ["prime"], additionalProperties: false };
+    let run = ravel::run_harness(#{
+        harness: "claude",
+        args: ["-p", "--model", "haiku", "--tools", "", "--no-session-persistence",
+               "--output-format", "json", "--json-schema", ravel::json_encode(schema)],
+        stdin: "Is 17 a prime number? Answer with the JSON object only.",
+        timeoutMs: 20000,
+    });
+    if run.status != "exited" || run.exitCode != 0 { return refuse(); }
+    let answer = ();
+    try {
+        let document = ravel::json_parse(run.stdout);
+        if type_of(document) != "map" || !document.contains("structured_output") {
+            return refuse();
+        }
+        answer = ravel::json_check(document.structured_output, schema);
+    } catch (error) { return refuse(); }
+    let result = if answer.prime == "yes" { "prime" } else { "not-prime" };
+    #{ status: "selected", program: "fake-agent", args: [result],
+       provider: "example", model: "fake", effort: "low", reason: "checked model answer" }
+}
+</code></pre>
+<p><strong><code>bin/claude</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+printf '%s\n' "$@" &gt; call.args
+cat &gt; call.prompt
+if test -f invalid-answer; then
+    printf '%s\n' '{"structured_output":{"prime":"perhaps"}}'
+else
+    printf '%s\n' '{"structured_output":{"prime":"yes"}}'
+fi
+</code></pre>
+<p><strong><code>bin/fake-agent</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+ravel end-session -- "$1"
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ mkdir -p home tmp &amp;&amp; chmod +x bin/*
+$ mkdir -p home/.config/ravel &amp;&amp; cp settings.json home/.config/ravel/settings.json
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind question --prompt "hello" &gt; result &amp;&amp; cat call.args &amp;&amp; cat call.prompt &amp;&amp; printf '\n' &amp;&amp; cat result
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">-p
+--model
+haiku
+--tools
+
+--no-session-persistence
+--output-format
+json
+--json-schema
+{"additionalProperties":false,"properties":{"prime":{"enum":["yes","no"],"type":"string"}},"required":["prime"],"type":"object"}
+Is 17 a prime number? Answer with the JSON object only.
+prime
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ touch invalid-answer
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind question --prompt "hello"
+</code></pre>
+<p><strong>Standard output</strong></p>
+<pre><code class="language-text"></code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">config_refused
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">3
+</code></pre>
+<p>Follow the first command block from the script to the result:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Order</th><th>Who acts</th><th>What happens in this example</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>The configuration script</td><td>Calls <code>ravel::run_harness</code> for the entry <code>claude</code>, with the arguments in the table above and the question on <code>stdin</code></td></tr>
+<tr><td>2</td><td>The fake <code>claude</code></td><td>Writes its arguments to <code>call.args</code> and its standard input to <code>call.prompt</code>. Then it prints <code>{"structured_output":{"prime":"yes"}}</code>.</td></tr>
+<tr><td>3</td><td>The Ravel CLI</td><td>Gives the script a map with <code>status: "exited"</code>, <code>exitCode: 0</code> and that line in <code>stdout</code></td></tr>
+<tr><td>4</td><td>The configuration script</td><td>Parses <code>stdout</code>, checks <code>structured_output</code> against the schema and selects <code>fake-agent</code> with the argument <code>prime</code></td></tr>
+<tr><td>5</td><td><code>fake-agent</code></td><td>Sends <code>prime</code> with <code>end-session</code>. After cleanup, <code>prime</code> becomes the result of <code>ravel start-session</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The first command block then prints <code>call.args</code>, <code>call.prompt</code> and the result. Thus, the
+output shows each argument that a real Claude Code would receive. In the
+second command, the fake answers <code>perhaps</code>. The schema permits only <code>yes</code> or
+<code>no</code>, so the script refuses.</p>
+<p><code>type_of</code> reports the Rhai type name.
+The map check and the <code>contains</code> test run before the read of <code>structured_output</code>.
+If either check fails, the script refuses.
+The schema rejects <code>perhaps</code>, and the script returns its own refusal.</p>
+<p>A different script could choose a fixed fallback after an unusable answer.
+It still cannot catch an exhausted
+<a href="02-actors-and-words.html#evaluation-and-supervision">evaluation budget</a>.
+An evaluation budget is a limit that you set in the settings for one
+evaluation, such as the number of harness runs in <code>budgets.harnessRuns</code>.</p>
+<p>The shipped Rhai example <code>llm.rhai</code> asks Claude Code to classify the caller’s prompt. It
+gives <code>request.originalPrompt</code> to the classifier.
+It limits the answer to keys from the route table of <code>static.rhai</code>.
+After an unusable answer, it uses the caller’s kind instead.
+It imports <code>static.rhai</code>, so both files must be present.</p>
+<h2 id="ask-a-model-through-codex"><a class="header" href="#ask-a-model-through-codex">Ask a model through Codex</a></h2>
+<p>This Rhai transition example tests a direct call through Codex. The
+script asks for structured output, reads the answer from standard output and
+checks it with the same schema.</p>
+<p>One difference matters.
+Codex accepts its structured-output schema as a file path, not as text.
+Keep that file where the run can read it.
+The script cannot write the schema file itself.
+The example places it in the caller’s working directory and reads the same
+file with <code>ravel::read_json</code>.</p>
+<p>The example uses the arguments of an earlier test with Codex CLI
+0.164.0. The author checked the flags against the help of 0.172.0
+on 2026-12-19.
+The final message on standard output is the JSON answer.
+This recipe does not use <code>--json</code>, which selects JSON Lines events instead.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>exec</code></td><td>Run noninteractively.</td></tr>
+<tr><td><code>--ephemeral</code></td><td>Do not retain the session in local history.</td></tr>
+<tr><td><code>--skip-git-repo-check</code></td><td>Permit the call outside a Git repository.</td></tr>
+<tr><td><code>--sandbox read-only</code></td><td>Select the harness’s read-only sandbox.</td></tr>
+<tr><td><code>-c 'model_reasoning_effort="low"'</code></td><td>Set the effort for this call.</td></tr>
+<tr><td><code>--output-schema PATH</code></td><td>Read the answer schema from a file.</td></tr>
+<tr><td><code>-</code></td><td>Read the prompt from standard input.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The next example is <code>codex-question</code>, in <code>~/ravel-chapter-4/codex-question</code>
+with a <code>bin</code> subdirectory. It has the shape of <code>claude-question</code>, with two
+differences:</p>
+<ul>
+<li><code>settings.json</code> names the harness entry <code>codex</code>, and <code>bin/codex</code> is a fake
+Codex in place of <code>bin/claude</code>.</li>
+<li>A fifth file, <code>answer-schema.json</code>, holds the schema of the answer. The
+configuration script reads it, and the fake Codex receives its path.</li>
+</ul>
+<p>The second command block makes an empty file, <code>failed-call</code>, with <code>touch</code>.
+That file makes the fake Codex fail. In the output of the first block,
+<code>&lt;scratch&gt;/work</code> stands for the example’s directory. In your shell, the line
+shows the absolute path of your <code>codex-question</code> directory.</p>
+<p>Complete example for the Rhai transition. Ask through a fake Codex,
+check the schema and inspect every argument.</p>
+<p><strong><code>settings.json</code></strong></p>
+<pre><code class="language-json">{"harnesses":{"codex":{"program":"./bin/codex"}},"budgets":{"harnessRuns":1},"skills":{"schemaVersion":1,"sources":[]}}
+</code></pre>
+<p><strong><code>answer-schema.json</code></strong></p>
+<pre><code class="language-json">{"type":"object","properties":{"prime":{"type":"string","enum":["yes","no"]}},"required":["prime"],"additionalProperties":false}
+</code></pre>
+<p><strong><code>config.rhai</code></strong></p>
+<pre><code class="language-rhai">export const SCHEMA_VERSION = 4;
+export const VERSION = "codex-question-1";
+
+fn refuse() {
+    #{ status: "refused", code: "no_answer", message: "The call gave no valid answer.",
+       remedy: "Check the harness and its output." }
+}
+
+fn select(request, context) {
+    let schema = ravel::read_json("answer-schema.json").value;
+    let run = ravel::run_harness(#{
+        harness: "codex",
+        args: ["exec", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only",
+               "-c", "model_reasoning_effort=\"low\"", "--output-schema",
+               ravel::path_resolve(request.cwd, "answer-schema.json"), "-"],
+        stdin: "Is 17 a prime number? Answer with the JSON object only.",
+        timeoutMs: 20000,
+    });
+    if run.status != "exited" || run.exitCode != 0 { return refuse(); }
+    let answer = ();
+    try { answer = ravel::json_check(ravel::json_parse(run.stdout), schema); }
+    catch (error) { return refuse(); }
+    let result = if answer.prime == "yes" { "prime" } else { "not-prime" };
+    #{ status: "selected", program: "fake-agent", args: [result],
+       provider: "example", model: "fake", effort: "low", reason: "checked model answer" }
+}
+</code></pre>
+<p><strong><code>bin/codex</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+printf '%s\n' "$@" &gt; call.args
+cat &gt; call.prompt
+if test -f failed-call; then
+    printf '%s\n' 'The fake call failed.' &gt;&amp;2
+    exit 1
+fi
+printf '%s\n' '{"prime":"yes"}'
+</code></pre>
+<p><strong><code>bin/fake-agent</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+ravel end-session -- "$1"
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ mkdir -p home tmp &amp;&amp; chmod +x bin/*
+$ mkdir -p home/.config/ravel &amp;&amp; cp settings.json home/.config/ravel/settings.json
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind question --prompt "hello" &gt; result &amp;&amp; cat call.args &amp;&amp; cat call.prompt &amp;&amp; printf '\n' &amp;&amp; cat result
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">exec
+--ephemeral
+--skip-git-repo-check
+--sandbox
+read-only
+-c
+model_reasoning_effort="low"
+--output-schema
+&lt;scratch&gt;/work/answer-schema.json
+-
+Is 17 a prime number? Answer with the JSON object only.
+prime
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ touch failed-call
+$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind question --prompt "hello"
+</code></pre>
+<p><strong>Standard output</strong></p>
+<pre><code class="language-text"></code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">config_refused
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">3
+</code></pre>
+<p>In the first command block, the fake <code>codex</code> printed <code>{"prime":"yes"}</code>. The script
+checked that answer against the schema from <code>answer-schema.json</code>, and
+<code>fake-agent</code> sent <code>prime</code> as the result. The output also shows the full path of
+the schema file. The script made that path from <code>request.cwd</code>, so Codex can
+find the file when the caller runs the example from its directory.</p>
+<p>In the second command block, the fake failed.
+The failed run returns <code>status: "exited"</code> and <code>exitCode: 1</code> to the script.
+The script then refuses. Ravel itself assigns no meaning to the harness’s text.
+A retry would need another run in the budget and time before the whole deadline.</p>
+<p>The fake examples prove the arguments, prompt placement and the checks of each answer.
+They do not prove that a real harness accepts the arguments. Two opt-in tasks
+in a Ravel checkout check the flags and schema with real calls.
+They use Lua with a 240,000 ms evaluation limit. They do not repeat
+the Rhai examples with their shorter limits.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Task</th><th>What it proves</th><th>What it needs</th></tr>
+</thead>
+<tbody>
+<tr><td><code>task harness:smoke:claude</code></td><td>The Claude Code recipe, with a real call</td><td>An installed Claude Code with the owner’s sign-in. Task and the Rust toolchain, because the task builds Ravel from the checkout. The call spends subscription usage.</td></tr>
+<tr><td><code>task harness:smoke:codex</code></td><td>The Codex recipe, with a real call</td><td>An installed Codex with the owner’s sign-in. Task and the Rust toolchain, because the task builds Ravel from the checkout. The call spends subscription usage.</td></tr>
+</tbody>
+</table>
+</div>
+<p>These tasks run from <code>launcher/</code> in the checkout. Use them only if you intend to spend account usage.
+<a href="10-develop-ravel.html#prepare-a-checkout">Chapter 10, “Prepare a checkout”</a>,
+gives the tools that a checkout needs.</p>
+<p>Those tasks use a temporary home with its own configuration. The home holds
+one link to your real home: the sign-in store of the harness.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Harness</th><th>The one link to your real home</th></tr>
+</thead>
+<tbody>
+<tr><td>Claude Code on macOS</td><td><code>Library/Keychains</code></td></tr>
+<tr><td>Claude Code on Linux</td><td><code>.claude/.credentials.json</code></td></tr>
+<tr><td>Codex</td><td><code>.codex/auth.json</code>. The task sets <code>CODEX_HOME</code> to the temporary <code>.codex</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The tasks do not need edits to your own settings.</p>
+<p>A Claude Code task stops before it runs Claude Code if your environment holds
+<code>CLAUDE_CONFIG_DIR</code>, <code>CLAUDE_SECURESTORAGE_CONFIG_DIR</code> or one of the three
+<code>CLAUDE_CODE_PLUGIN_*</code> location variables. A Codex task stops if <code>CODEX_HOME</code>
+is empty or names a path in your real home. Run the task again without that variable.</p>
+<p>The harness manages its own sign-in.
+See the <a href="https://code.claude.com/docs/en/setup">Claude Code setup documentation</a>
+and <a href="https://developers.openai.com/codex/auth/">Codex authentication documentation</a>
+for account setup. This chapter assumes an installed, signed-in harness for real calls.
+Ravel reports no token usage. Its notice lists run metadata, not the prompt or answer.
+A script that copies an answer into diagnostics or delivered selection context exposes it there.</p>
+<h2 id="select-claude-code-or-codex-for-the-callers-work"><a class="header" href="#select-claude-code-or-codex-for-the-callers-work">Select Claude Code or Codex for the caller’s work</a></h2>
+<p>This Rhai transition example tests the final launch.
+The harness runs above answer a question for the configuration script.
+Usually, you also want a harness to do the caller’s work, such as the review
+of chapter 1. Then the harness is the managed process: the program that Ravel
+launches and supervises for the session. An interactive harness waits for more
+input when its LLM completes the task. Thus, the caller’s prompt tells the LLM
+to run <code>ravel end-session RESULT</code>, and that command ends the session.</p>
+<p>A final interactive harness is the managed process, not a harness run.
+Select its <code>program</code> and <code>args</code> directly.
+This Rhai selection needs no <code>harnesses</code> entry or harness-run budget.</p>
+<p>The caller’s prompt gives the complete task. In the review of chapter 1, the
+prompt named the two files to review. It gave two permitted results,
+<code>approved</code> and <code>changes-needed</code>, and the condition for each result. It told
+the LLM to send the result with <code>ravel end-session</code>. The orchestrator then
+acted on each result.</p>
+<p>These values are the caller’s convention. Ravel assigns
+them no meaning, and it returns the value unchanged after cleanup.</p>
+<p>Your script passes <code>request.prompt</code> to the harness. With skill delivery
+enabled, that field also holds discovery instructions before the caller’s
+unchanged text. <code>request.originalPrompt</code> always holds only the caller’s text.
+Ravel does not add the instruction to end the session.</p>
+<p>How does <code>ravel end-session</code> find the session? Ravel puts the path of the
+session’s result file in the <code>RAVEL_EXIT_FILE</code> environment variable of the
+harness. The harness runs each command of the LLM in a child process, for
+example a shell. Each child inherits <code>RAVEL_EXIT_FILE</code> from its parent unless
+the parent changes it. Thus, <code>ravel end-session</code> finds the path in its own
+environment.
+<a href="01-what-ravel-is-for.html#how-end-session-finds-its-session">Chapter 1, “How <code>end-session</code> finds its session”</a>,
+shows the paths of a real nested run.</p>
+<p>Follow the review with a real Claude Code, from the script’s choice to the result:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Order</th><th>Who acts</th><th>What happens in the review</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>The configuration script</td><td>Selects <code>claude</code> with the caller’s prompt as its last argument</td></tr>
+<tr><td>2</td><td>The Ravel CLI</td><td>Writes the routing notice, puts the path of the result file in <code>RAVEL_EXIT_FILE</code> and launches <code>claude</code></td></tr>
+<tr><td>3</td><td>The LLM in Claude Code</td><td>Reviews the two files, finds a problem and writes <code>review-notes.md</code>. Then it asks Claude Code to run <code>ravel end-session changes-needed</code>.</td></tr>
+<tr><td>4</td><td><code>ravel end-session</code></td><td>Finds the path in <code>RAVEL_EXIT_FILE</code>, writes <code>changes-needed</code> there and asks Ravel to end the session</td></tr>
+<tr><td>5</td><td>The Ravel CLI</td><td>Stops Claude Code and the rest of its process group, then completes cleanup</td></tr>
+<tr><td>6</td><td>The Ravel CLI</td><td>Writes <code>changes-needed</code> unchanged on standard output. It is the result of <code>ravel start-session</code>.</td></tr>
+<tr><td>7</td><td>The orchestrator</td><td>Reads <code>review-notes.md</code>, then requests a session of the kind <code>fix</code></td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Intended use</th><th>Action of the configuration script</th><th>How it completes</th></tr>
+</thead>
+<tbody>
+<tr><td>Ask a question before the script selects a program</td><td>Call <code>ravel::run_harness</code> with noninteractive arguments.</td><td>Read its output, status or run result.</td></tr>
+<tr><td>Run an interactive LLM session</td><td>Return a selected map for the harness.</td><td>A program in the session runs <code>end-session</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The noninteractive recipes above are for the first row.
+The author checked the interactive flags against the help of
+Claude Code 2.1.322 and Codex CLI 0.172.0 on 2026-12-19.
+Both routes use the harness’s configured model default.
+Only the Claude Code route sets an explicit effort.</p>
+<p><code>--</code> separates the prompt from options, even when its first character is <code>-</code>.
+Codex’s <code>--no-daemon</code> makes Codex run without its shared background server.
+Ravel supervises the selected process group. A process that leaves that group
+is outside its cleanup.</p>
+<p>The next example is <code>interactive-routes</code>, in
+<code>~/ravel-chapter-4/interactive-routes</code> with a <code>bin</code> subdirectory. It has four
+files: <code>settings.json</code>, <code>config.rhai</code>, a fake Claude Code at <code>bin/claude</code> and a fake Codex at
+<code>bin/codex</code>. The script names each fake by its relative path.
+If a fake is absent, Ravel does not look for a real harness on <code>PATH</code>. Each fake sends all its arguments as the result, one per line, each in
+<code>&lt;</code> and <code>&gt;</code>.</p>
+<p>The first command block is a <code>for</code> loop over two kinds, <code>claude-demo</code> and
+<code>codex-demo</code>. Type it as one command over five lines. Your shell shows a
+continuation prompt for the second to fifth lines. The second block asks with
+the kind <code>other</code>.</p>
+<p>Complete example for the Rhai transition. Pass an instruction to end the session to two fake interactive
+harnesses.</p>
+<p><strong><code>settings.json</code></strong></p>
+<pre><code class="language-json">{"skills":{"schemaVersion":1,"sources":[]}}
+</code></pre>
+<p><strong><code>config.rhai</code></strong></p>
+<pre><code class="language-rhai">export const SCHEMA_VERSION = 4;
+export const VERSION = "interactive-1";
+
+fn select(request, context) {
+    let program = "";
+    let args = [];
+    let effort = "configured-default";
+    if request.kind == "claude-demo" {
+        program = "./bin/claude";
+        effort = "medium";
+        args = ["--effort", effort, "--", request.prompt];
+    } else if request.kind == "codex-demo" {
+        program = "./bin/codex";
+        args = ["--no-daemon", "--no-alt-screen", "--sandbox", "workspace-write",
+                "--ask-for-approval", "on-request", "--", request.prompt];
+    } else {
+        return #{ status: "refused", code: "unsupported_kind",
+                  message: "No interactive route matches this kind.",
+                  remedy: "Use claude-demo or codex-demo." };
+    }
+    #{ status: "selected", program: program, args: args,
+       provider: "agent-configured", model: "configured-default",
+       effort: effort, reason: "attended harness route" }
+}
+</code></pre>
+<p><strong><code>bin/claude</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+set -eu
+result=$(printf '&lt;%s&gt;\n' "$@")
+ravel end-session -- "$result"
+</code></pre>
+<p><strong><code>bin/codex</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+set -eu
+result=$(printf '&lt;%s&gt;\n' "$@")
+ravel end-session -- "$result"
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ mkdir -p home/.config/ravel tmp &amp;&amp; chmod +x bin/*
+$ cp settings.json home/.config/ravel/settings.json
+$ (for kind in claude-demo codex-demo; do
+    printf '%s\n' "$kind"
+    env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind "$kind" --prompt 'Review the change. If it is correct, run ravel end-session approved. Otherwise, run ravel end-session changes-needed.' || exit "$?"
+    printf '\n'
+  done)
+</code></pre>
+<p><strong>Standard output</strong></p>
+<pre><code class="language-text">claude-demo
+&lt;--effort&gt;
+&lt;medium&gt;
+&lt;--&gt;
+&lt;Review the change. If it is correct, run ravel end-session approved. Otherwise, run ravel end-session changes-needed.&gt;
+codex-demo
+&lt;--no-daemon&gt;
+&lt;--no-alt-screen&gt;
+&lt;--sandbox&gt;
+&lt;workspace-write&gt;
+&lt;--ask-for-approval&gt;
+&lt;on-request&gt;
+&lt;--&gt;
+&lt;Review the change. If it is correct, run ravel end-session approved. Otherwise, run ravel end-session changes-needed.&gt;
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --config config.rhai --kind other --prompt "hello"
+</code></pre>
+<p><strong>Standard output</strong></p>
+<pre><code class="language-text"></code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">config_refused
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">3
+</code></pre>
+<p>The fakes return their arguments. They do not act on the prompt.
+This check establishes prompt delivery, not whether an LLM obeys the instruction.
+Real interactive harnesses need a foreground terminal.
+Ravel can lend that terminal to the managed process and recover it afterwards.</p>
+<p>The harness needs permission to run <code>ravel</code> and write its inherited result path.
+Keep <code>ravel</code> on its <code>PATH</code>, or name the installed absolute path in the caller’s prompt.
+The harness’s sandbox and approvals must permit these actions, and the
+operating system’s file permissions must allow the result write.
+A natural exit without <code>end-session</code>, even exit status 0, returns no result to the caller.</p>
+<h2 id="copy-a-configuration-script-and-its-files"><a class="header" href="#copy-a-configuration-script-and-its-files">Copy a configuration script and its files</a></h2>
+<p>The installation includes scripts that you can copy and edit.
+Look in <code>$(brew --prefix ravel)/share/ravel/examples/</code> for a
+Homebrew installation. In a checkout, use <code>launcher/crates/ravel/examples/</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Lua file</th><th>What to change for your own test</th></tr>
+</thead>
+<tbody>
+<tr><td><code>static.lua</code></td><td>Replace <code>my-agent-wrapper</code> with your fake. Check the model and effort arguments for each kind.</td></tr>
+<tr><td><code>sample.lua</code></td><td>Copy <code>static.lua</code> beside it. Try <code>default</code> and <code>careful</code> in <code>.ravel-choice</code> in the caller’s directory. The careful choice sets high effort and replaces the arguments.</td></tr>
+<tr><td><code>llm.lua</code></td><td>Copy <code>static.lua</code> beside it. Listed kinds use their routes directly. For another kind, provide a fake <code>claude</code> entry with the <code>claude-code</code> adapter and a budget of one run.</td></tr>
+</tbody>
+</table>
+</div>
+<p>How does <code>static.lua</code> keep the label and the command consistent?
+The same local value supplies the model option and the model label.
+The function argument supplies the effort in both places.</p>
+<p>Excerpt from <code>crates/ravel/examples/static.lua</code>. The helper returns
+one command route.</p>
+<pre><code class="language-lua">local function agent(effort)
+  local model = "your-model"
+  return {
+    program = "my-agent-wrapper",
+    args = { "--model", model, "--effort", effort, ravel.prompt },
+    provider = "your-provider",
+    model = model,
+    effort = effort,
+  }
+end
+</code></pre>
+<p>Excerpt from <code>crates/ravel/examples/static.lua</code>. The entry calls
+the helper once for each kind when Ravel loads the file.</p>
+<pre><code class="language-lua">return {
+  contract = 1,
+  version = "ravel/examples/static 1",
+  kinds = {
+    question = agent("low"),
+    bugfix = agent("medium"),
+    feature = agent("high"),
+    migration = agent("xhigh"),
+    architecture = agent("xhigh"),
+  },
+}
+</code></pre>
+<p>For example, <code>agent("medium")</code> builds the route for <code>bugfix</code>.
+You can replace the kinds and efforts with your own. An unlisted
+kind gives <code>kind_not_routed</code> because this file has no <code>otherwise</code>.</p>
+<p>In <code>llm.lua</code>, a failed choice can take the <code>feature</code> route.
+With the default budget of zero, even a successful launch can
+therefore have no model decision run. Check the JSON notice.
+The Rhai files <code>static.rhai</code>, <code>sample.rhai</code> and <code>llm.rhai</code> serve
+the earlier interface, which Ravel 2.x keeps for the transition. The two latter files need <code>static.rhai</code>.
+Their choices can differ from the Lua examples.</p>
+<p>Copy modules with their entry. Preserve the paths for <code>require</code>.
+Check paths for data files from each caller’s working directory.
+Move only the settings entries and grants the new script needs.</p>
+<h2 id="review-your-configuration-script-before-real-use"><a class="header" href="#review-your-configuration-script-before-real-use">Review your configuration script before real use</a></h2>
+<p>Start with the command that your caller will use. Keep the private
+home and fake programs until you can explain each outcome.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Test</th><th>What to check</th></tr>
+</thead>
+<tbody>
+<tr><td>Each kind and an unknown kind</td><td>The expected route or a refusal with a useful remedy</td></tr>
+<tr><td>Empty arguments, spaces and an initial dash</td><td>The fake receives each argument intact, with the prompt where you intended</td></tr>
+<tr><td>Absent and malformed inputs</td><td>The script distinguishes a default from a refusal and a bound breach</td></tr>
+<tr><td>The skill selection</td><td>Check each applied rule, each available guide and each bare name. Test missing skills too.</td></tr>
+<tr><td>A harness route</td><td>Check the executable, service and effort. Then check the risks to each hook, delegate and later turn.</td></tr>
+<tr><td>A model decision</td><td>The adviser gets the intended data. A failed choice takes only the fallback you chose or refuses.</td></tr>
+<tr><td>The final session</td><td>The caller supplies instructions to end the session. The caller reads the result only after a successful exit.</td></tr>
+</tbody>
+</table>
+</div>
+<p>For a real harness, check the account, tool permissions and any
+limitations before you spend usage. <a href="05-running-sessions.html">Chapter 5, “Run sessions”</a>,
+shows how to run a session and interpret the outcome.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="03-a-complete-session.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="05-running-sessions.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="03-a-complete-session.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="05-running-sessions.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

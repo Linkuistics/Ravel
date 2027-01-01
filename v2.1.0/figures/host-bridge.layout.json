@@ -1,0 +1,743 @@
+{
+  "w": 848.44921875,
+  "h": 663.29140625,
+  "elements": [
+    {
+      "id": "title",
+      "shape": "text",
+      "role": "label",
+      "face": "title",
+      "text": "A harness call across the host bridge — UML sequence",
+      "x": 424.224609375,
+      "y": 6.078125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 492.28125,
+      "h": 12.15625
+    },
+    {
+      "id": "life-worker",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          67.28515625,
+          50.3125
+        ],
+        [
+          67.28515625,
+          608.31796875
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "life-runtime",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          229.28515625,
+          71.26875000000001
+        ],
+        [
+          229.28515625,
+          608.31796875
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "life-reader",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          396.41796875,
+          71.26875000000001
+        ],
+        [
+          396.41796875,
+          608.31796875
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "life-runner",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          558.41796875,
+          50.3125
+        ],
+        [
+          558.41796875,
+          608.31796875
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "life-advisor",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          775.43359375,
+          344.85078124999995
+        ],
+        [
+          775.43359375,
+          424.46093749999994
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "head-worker",
+      "shape": "box",
+      "role": "ravel",
+      "x0": 6.0,
+      "y0": 26.15625,
+      "x1": 128.5703125,
+      "y1": 50.3125
+    },
+    {
+      "id": "head-worker-label",
+      "shape": "text",
+      "role": "ravel",
+      "face": "name",
+      "text": "Lua worker",
+      "x": 67.28515625,
+      "y": 38.234375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 100.5703125,
+      "h": 12.15625
+    },
+    {
+      "id": "head-runtime",
+      "shape": "box",
+      "role": "ravel",
+      "x0": 149.8203125,
+      "y0": 26.156250000000004,
+      "x1": 308.75,
+      "y1": 71.26875000000001
+    },
+    {
+      "id": "head-runtime-label",
+      "shape": "text",
+      "role": "ravel",
+      "face": "name",
+      "text": "Ravel CLI\nruntime thread",
+      "x": 229.28515625,
+      "y": 48.712500000000006,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 136.9296875,
+      "h": 33.112500000000004
+    },
+    {
+      "id": "head-reader",
+      "shape": "box",
+      "role": "ravel",
+      "x0": 322.75,
+      "y0": 26.156250000000004,
+      "x1": 470.0859375,
+      "y1": 71.26875000000001
+    },
+    {
+      "id": "head-reader-label",
+      "shape": "text",
+      "role": "ravel",
+      "face": "name",
+      "text": "Ravel CLI\nreader thread",
+      "x": 396.41796875,
+      "y": 48.712500000000006,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 125.3359375,
+      "h": 33.112500000000004
+    },
+    {
+      "id": "head-runner",
+      "shape": "box",
+      "role": "ravel",
+      "x0": 517.015625,
+      "y0": 26.15625,
+      "x1": 599.8203125,
+      "y1": 50.3125
+    },
+    {
+      "id": "head-runner-label",
+      "shape": "text",
+      "role": "ravel",
+      "face": "name",
+      "text": "runner",
+      "x": 558.41796875,
+      "y": 38.234375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 60.8046875,
+      "h": 12.15625
+    },
+    {
+      "id": "msg-1",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          67.28515625,
+          116.24218750000001
+        ],
+        [
+          229.28515625,
+          116.24218750000001
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-1-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "host frame: run_harness",
+      "x": 148.28515625,
+      "y": 112.24218750000001,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 150.0,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-2",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          229.28515625,
+          142.87890625
+        ],
+        [
+          396.41796875,
+          142.87890625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-2-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Dispatch call",
+      "x": 312.8515625,
+      "y": 138.87890625,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 91.9951171875,
+      "h": 10.63671875
+    },
+    {
+      "id": "note-18",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          149.8203125,
+          154.87890625
+        ],
+        [
+          460.0859375,
+          154.87890625
+        ],
+        [
+          470.0859375,
+          164.87890625
+        ],
+        [
+          470.0859375,
+          197.85234375
+        ],
+        [
+          149.8203125,
+          197.85234375
+        ]
+      ]
+    },
+    {
+      "id": "note-18-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          460.0859375,
+          154.87890625
+        ],
+        [
+          460.0859375,
+          164.87890625
+        ],
+        [
+          470.0859375,
+          164.87890625
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-18-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Runtime continues to watch cancellation, deadline and worker.",
+      "x": 309.953125,
+      "y": 176.365625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 300.265625,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-3",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          396.41796875,
+          228.50742187499998
+        ],
+        [
+          418.41796875,
+          228.50742187499998
+        ],
+        [
+          418.41796875,
+          246.50742187499998
+        ],
+        [
+          396.41796875,
+          246.50742187499998
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-3-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Resolve advisor. Allocate its result channel.",
+      "x": 424.41796875,
+      "y": 237.50742187499998,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 122.0,
+      "h": 47.31015625
+    },
+    {
+      "id": "msg-4",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          396.41796875,
+          287.79921874999997
+        ],
+        [
+          558.41796875,
+          287.79921874999997
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-4-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Run harness",
+      "x": 477.41796875,
+      "y": 283.79921874999997,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 88.3310546875,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-5",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          558.41796875,
+          332.77265624999995
+        ],
+        [
+          708.41796875,
+          332.77265624999995
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-5-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Start in a new session",
+      "x": 633.41796875,
+      "y": 328.77265624999995,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 138.0,
+      "h": 28.9734375
+    },
+    {
+      "id": "head-advisor",
+      "shape": "box",
+      "role": "external",
+      "x0": 708.41796875,
+      "y0": 320.69453124999995,
+      "x1": 842.44921875,
+      "y1": 344.85078124999995
+    },
+    {
+      "id": "head-advisor-label",
+      "shape": "text",
+      "role": "external",
+      "face": "name",
+      "text": "fake-advisor",
+      "x": 775.43359375,
+      "y": 332.77265624999995,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 112.03125,
+      "h": 12.15625
+    },
+    {
+      "id": "msg-6",
+      "shape": "line",
+      "role": "result",
+      "pts": [
+        [
+          775.43359375,
+          367.48749999999995
+        ],
+        [
+          558.41796875,
+          367.48749999999995
+        ]
+      ],
+      "dashed": true,
+      "arrow": true
+    },
+    {
+      "id": "msg-6-label",
+      "shape": "text",
+      "role": "result",
+      "face": "body",
+      "text": "Output and result",
+      "x": 666.92578125,
+      "y": 363.48749999999995,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 125.4775390625,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-7",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          558.41796875,
+          386.97421875
+        ],
+        [
+          580.41796875,
+          386.97421875
+        ],
+        [
+          580.41796875,
+          404.97421875
+        ],
+        [
+          558.41796875,
+          404.97421875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-7-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Stop group and reap",
+      "x": 586.41796875,
+      "y": 395.97421875,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 122.0,
+      "h": 28.9734375
+    },
+    {
+      "id": "end-33-a",
+      "shape": "line",
+      "role": "end",
+      "pts": [
+        [
+          767.43359375,
+          416.46093749999994
+        ],
+        [
+          783.43359375,
+          432.46093749999994
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "end-33-b",
+      "shape": "line",
+      "role": "end",
+      "pts": [
+        [
+          767.43359375,
+          432.46093749999994
+        ],
+        [
+          783.43359375,
+          416.46093749999994
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "msg-8",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          558.41796875,
+          459.09765624999994
+        ],
+        [
+          396.41796875,
+          459.09765624999994
+        ]
+      ],
+      "dashed": true,
+      "arrow": true
+    },
+    {
+      "id": "msg-8-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Captured data",
+      "x": 477.41796875,
+      "y": 455.09765624999994,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 102.5361328125,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-9",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          396.41796875,
+          478.58437499999997
+        ],
+        [
+          418.41796875,
+          478.58437499999997
+        ],
+        [
+          418.41796875,
+          496.58437499999997
+        ],
+        [
+          396.41796875,
+          496.58437499999997
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-9-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Remove harness result channel",
+      "x": 424.41796875,
+      "y": 487.58437499999997,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 122.0,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-10",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          396.41796875,
+          528.7078124999999
+        ],
+        [
+          229.28515625,
+          528.7078124999999
+        ]
+      ],
+      "dashed": true,
+      "arrow": true
+    },
+    {
+      "id": "msg-10-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Run map",
+      "x": 312.8515625,
+      "y": 524.7078124999999,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 64.3984375,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-11",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          229.28515625,
+          555.3445312499999
+        ],
+        [
+          67.28515625,
+          555.3445312499999
+        ]
+      ],
+      "dashed": true,
+      "arrow": true
+    },
+    {
+      "id": "msg-11-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "reply frame",
+      "x": 148.28515625,
+      "y": 551.3445312499999,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 83.087890625,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-12",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          67.28515625,
+          574.83125
+        ],
+        [
+          89.28515625,
+          574.83125
+        ],
+        [
+          89.28515625,
+          592.83125
+        ],
+        [
+          67.28515625,
+          592.83125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-12-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Script receives stdout and result",
+      "x": 95.28515625,
+      "y": 583.83125,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 122.0,
+      "h": 28.9734375
+    },
+    {
+      "id": "key",
+      "shape": "box",
+      "role": "key",
+      "x0": 164.74267578125,
+      "y0": 614.31796875,
+      "x1": 683.70654296875,
+      "y1": 663.29140625
+    },
+    {
+      "id": "key-text",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Blue: Ravel. Grey: the harness. X: confirmed reap.\nThe harness result channel is separate from the final session channel.",
+      "x": 424.224609375,
+      "y": 638.8046875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 490.9638671875,
+      "h": 28.9734375
+    }
+  ]
+}

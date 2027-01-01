@@ -1,0 +1,811 @@
+{
+  "w": 705.44140625,
+  "h": 1164.3703125000002,
+  "elements": [
+    {
+      "id": "title",
+      "shape": "text",
+      "role": "label",
+      "face": "title",
+      "text": "Cancellation during selection — UML sequence",
+      "x": 352.720703125,
+      "y": 6.078125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 421.078125,
+      "h": 12.15625
+    },
+    {
+      "id": "life-caller",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          41.99609375,
+          50.3125
+        ],
+        [
+          41.99609375,
+          1036.0500000000002
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "life-cli",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          216.99609375,
+          71.26875000000001
+        ],
+        [
+          216.99609375,
+          1036.0500000000002
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "life-worker",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          434.3046875,
+          165.43515625
+        ],
+        [
+          434.3046875,
+          1036.0500000000002
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "life-harness",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          595.02734375,
+          330.91171875
+        ],
+        [
+          595.02734375,
+          1036.0500000000002
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "head-caller",
+      "shape": "box",
+      "role": "external",
+      "x0": 6.0,
+      "y0": 26.15625,
+      "x1": 77.9921875,
+      "y1": 50.3125
+    },
+    {
+      "id": "head-caller-label",
+      "shape": "text",
+      "role": "external",
+      "face": "name",
+      "text": "caller",
+      "x": 41.99609375,
+      "y": 38.234375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 49.9921875,
+      "h": 12.15625
+    },
+    {
+      "id": "head-cli",
+      "shape": "box",
+      "role": "ravel",
+      "x0": 138.40234375,
+      "y0": 26.156250000000004,
+      "x1": 295.58984375,
+      "y1": 71.26875000000001
+    },
+    {
+      "id": "head-cli-label",
+      "shape": "text",
+      "role": "ravel",
+      "face": "name",
+      "text": "Ravel CLI\n(runner inside)",
+      "x": 216.99609375,
+      "y": 48.712500000000006,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 135.1875,
+      "h": 33.112500000000004
+    },
+    {
+      "id": "msg-1",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          41.99609375,
+          97.90546875000001
+        ],
+        [
+          216.99609375,
+          97.90546875000001
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-1-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "start-session",
+      "x": 129.49609375,
+      "y": 93.90546875000001,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 91.482421875,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-2",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          216.99609375,
+          142.87890625
+        ],
+        [
+          391.99609375,
+          142.87890625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-2-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Start worker. Check identity. Send request",
+      "x": 304.49609375,
+      "y": 138.87890625,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 163.0,
+      "h": 28.9734375
+    },
+    {
+      "id": "head-worker",
+      "shape": "box",
+      "role": "ravel",
+      "x0": 391.99609375,
+      "y0": 120.32265625,
+      "x1": 476.61328125,
+      "y1": 165.43515625
+    },
+    {
+      "id": "head-worker-label",
+      "shape": "text",
+      "role": "ravel",
+      "face": "name",
+      "text": "Lua\nworker",
+      "x": 434.3046875,
+      "y": 142.87890625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 62.6171875,
+      "h": 33.112500000000004
+    },
+    {
+      "id": "note-15",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          138.40234375,
+          173.43515625
+        ],
+        [
+          466.61328125,
+          173.43515625
+        ],
+        [
+          476.61328125,
+          183.43515625
+        ],
+        [
+          476.61328125,
+          216.40859375000002
+        ],
+        [
+          138.40234375,
+          216.40859375000002
+        ]
+      ]
+    },
+    {
+      "id": "note-15-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          466.61328125,
+          173.43515625
+        ],
+        [
+          466.61328125,
+          183.43515625
+        ],
+        [
+          476.61328125,
+          183.43515625
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-15-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "The worker evaluates config.lua.\nIt has no session-result context.",
+      "x": 307.5078125,
+      "y": 194.921875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 318.2109375,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-3",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          434.3046875,
+          263.38203125
+        ],
+        [
+          216.99609375,
+          263.38203125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-3-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Host call: ravel.run_harness for the entry cancel",
+      "x": 325.650390625,
+      "y": 259.38203125,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 205.30859375,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-4",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          216.99609375,
+          308.35546875
+        ],
+        [
+          490.61328125,
+          308.35546875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-4-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Start harness run with its own result channel",
+      "x": 353.8046875,
+      "y": 304.35546875,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 261.6171875,
+      "h": 28.9734375
+    },
+    {
+      "id": "head-harness",
+      "shape": "box",
+      "role": "external",
+      "x0": 490.61328125,
+      "y0": 285.79921875,
+      "x1": 699.44140625,
+      "y1": 330.91171875
+    },
+    {
+      "id": "head-harness-label",
+      "shape": "text",
+      "role": "external",
+      "face": "name",
+      "text": "cancel-selection\n(evaluation harness)",
+      "x": 595.02734375,
+      "y": 308.35546875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 186.828125,
+      "h": 33.112500000000004
+    },
+    {
+      "id": "note-24",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          391.99609375,
+          338.91171875
+        ],
+        [
+          689.44140625,
+          338.91171875
+        ],
+        [
+          699.44140625,
+          348.91171875
+        ],
+        [
+          699.44140625,
+          418.55859375
+        ],
+        [
+          391.99609375,
+          418.55859375
+        ]
+      ]
+    },
+    {
+      "id": "note-24-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          689.44140625,
+          338.91171875
+        ],
+        [
+          689.44140625,
+          348.91171875
+        ],
+        [
+          699.44140625,
+          348.91171875
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-24-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "The script waits for data. The harness has no terminal.\nIts result channel cannot complete the outer session.",
+      "x": 545.71875,
+      "y": 378.73515625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 287.4453125,
+      "h": 65.64687500000001
+    },
+    {
+      "id": "div-27-rule-a",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          446.55859375
+        ],
+        [
+          705.44140625,
+          446.55859375
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-27-rule-b",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          450.55859375
+        ],
+        [
+          705.44140625,
+          450.55859375
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-27",
+      "shape": "box",
+      "role": "divider",
+      "x0": 221.1708984375,
+      "y0": 440.240234375,
+      "x1": 484.2705078125,
+      "y1": 456.876953125
+    },
+    {
+      "id": "div-27-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Cancellation reaches the Ravel CLI",
+      "x": 352.720703125,
+      "y": 448.55859375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 243.099609375,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-5",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          595.02734375,
+          485.1953125
+        ],
+        [
+          216.99609375,
+          485.1953125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-5-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "INT (the fake sends it to its parent)",
+      "x": 406.01171875,
+      "y": 481.1953125,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 246.890625,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-6",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          216.99609375,
+          511.83203125
+        ],
+        [
+          595.02734375,
+          511.83203125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-6-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Attempt to stop the harness run’s group",
+      "x": 406.01171875,
+      "y": 507.83203125,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 283.845703125,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-7",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          216.99609375,
+          567.9921875
+        ],
+        [
+          238.99609375,
+          567.9921875
+        ],
+        [
+          238.99609375,
+          585.9921875
+        ],
+        [
+          216.99609375,
+          585.9921875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-7-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Attempt harness reap, group confirmation\nand run-directory cleanup within the stop bound",
+      "x": 244.99609375,
+      "y": 576.9921875,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 147.0,
+      "h": 102.3203125
+    },
+    {
+      "id": "msg-8",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          216.99609375,
+          673.12578125
+        ],
+        [
+          434.3046875,
+          673.12578125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-8-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Close protocol. Attempt bounded stop and wait",
+      "x": 325.650390625,
+      "y": 669.12578125,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 205.30859375,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-9",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          216.99609375,
+          710.94921875
+        ],
+        [
+          238.99609375,
+          710.94921875
+        ],
+        [
+          238.99609375,
+          728.94921875
+        ],
+        [
+          216.99609375,
+          728.94921875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-9-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Drain bounded diagnostics. Attempt\nworker private-directory cleanup",
+      "x": 244.99609375,
+      "y": 719.94921875,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 147.0,
+      "h": 65.64687500000001
+    },
+    {
+      "id": "note-41",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          138.40234375,
+          764.7726562500001
+        ],
+        [
+          689.44140625,
+          764.7726562500001
+        ],
+        [
+          699.44140625,
+          774.7726562500001
+        ],
+        [
+          699.44140625,
+          844.4195312500001
+        ],
+        [
+          138.40234375,
+          844.4195312500001
+        ]
+      ]
+    },
+    {
+      "id": "note-41-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          689.44140625,
+          764.7726562500001
+        ],
+        [
+          689.44140625,
+          774.7726562500001
+        ],
+        [
+          699.44140625,
+          774.7726562500001
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-41-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Ravel confirms reap and removal before it reports them as complete.\nFailed attempts stay as diagnostics. No X certifies teardown here.\nRavel launches no final managed process and allocates no final-session channel.",
+      "x": 418.921875,
+      "y": 804.5960937500001,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 541.0390625,
+      "h": 65.64687500000001
+    },
+    {
+      "id": "msg-10",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          216.99609375,
+          884.24296875
+        ],
+        [
+          238.99609375,
+          884.24296875
+        ],
+        [
+          238.99609375,
+          902.24296875
+        ],
+        [
+          216.99609375,
+          902.24296875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-10-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Keep cancellation primary. Retain any\noriginal failure and teardown problems",
+      "x": 244.99609375,
+      "y": 893.24296875,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 147.0,
+      "h": 65.64687500000001
+    },
+    {
+      "id": "msg-11",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          216.99609375,
+          1026.0500000000002
+        ],
+        [
+          41.99609375,
+          1026.0500000000002
+        ]
+      ],
+      "dashed": true,
+      "arrow": true
+    },
+    {
+      "id": "msg-11-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Report cancellation and raise INT again\n(shell status 130). Return no result to the caller",
+      "x": 129.49609375,
+      "y": 1022.0500000000002,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 163.0,
+      "h": 83.98359375
+    },
+    {
+      "id": "key",
+      "shape": "box",
+      "role": "key",
+      "x0": 44.64208984375,
+      "y0": 1042.0500000000002,
+      "x1": 660.79931640625,
+      "y1": 1164.3703125000002
+    },
+    {
+      "id": "key-text",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Blue: Ravel processes. Grey: caller and evaluation harness.\nHarness cleanup precedes worker teardown. The worker itself sends no signal.\nThis example sends INT directly to the Ravel CLI. It is not keyboard delivery.\nHUP and TERM give shell statuses 129 and 143 by the same cancellation rule.\nIf signal propagation fails, Ravel exits with the numeric status for that signal.\nCancellation reports attempted teardown, not a guarantee that cleanup succeeded.",
+      "x": 352.720703125,
+      "y": 1103.2101562500002,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 588.1572265625,
+      "h": 102.3203125
+    }
+  ]
+}

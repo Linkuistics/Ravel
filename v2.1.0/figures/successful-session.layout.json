@@ -1,0 +1,1216 @@
+{
+  "w": 809.57421875,
+  "h": 1615.0234375,
+  "elements": [
+    {
+      "id": "title",
+      "shape": "text",
+      "role": "label",
+      "face": "title",
+      "text": "A successful session — UML sequence",
+      "x": 404.787109375,
+      "y": 6.078125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 342.046875,
+      "h": 12.15625
+    },
+    {
+      "id": "life-caller",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          41.99609375,
+          50.3125
+        ],
+        [
+          41.99609375,
+          1486.703125
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "life-cli",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          196.99609375,
+          71.26875000000001
+        ],
+        [
+          196.99609375,
+          1486.703125
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "life-worker",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          394.3046875,
+          283.08203125
+        ],
+        [
+          394.3046875,
+          605.6328125
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "life-managed",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          561.3046875,
+          894.2585937499999
+        ],
+        [
+          561.3046875,
+          1205.49921875
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "life-channel",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          716.3046875,
+          830.7289062499999
+        ],
+        [
+          716.3046875,
+          1307.409375
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "head-caller",
+      "shape": "box",
+      "role": "external",
+      "x0": 6.0,
+      "y0": 26.15625,
+      "x1": 77.9921875,
+      "y1": 50.3125
+    },
+    {
+      "id": "head-caller-label",
+      "shape": "text",
+      "role": "external",
+      "face": "name",
+      "text": "caller",
+      "x": 41.99609375,
+      "y": 38.234375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 49.9921875,
+      "h": 12.15625
+    },
+    {
+      "id": "head-cli",
+      "shape": "box",
+      "role": "ravel",
+      "x0": 118.40234375,
+      "y0": 26.156250000000004,
+      "x1": 275.58984375,
+      "y1": 71.26875000000001
+    },
+    {
+      "id": "head-cli-label",
+      "shape": "text",
+      "role": "ravel",
+      "face": "name",
+      "text": "Ravel CLI\n(runner inside)",
+      "x": 196.99609375,
+      "y": 48.712500000000006,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 135.1875,
+      "h": 33.112500000000004
+    },
+    {
+      "id": "msg-1",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          41.99609375,
+          116.24218750000001
+        ],
+        [
+          196.99609375,
+          116.24218750000001
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-1-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "start-session: kind and prompt",
+      "x": 119.49609375,
+      "y": 112.24218750000001,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 143.0,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-2",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          196.99609375,
+          144.897265625
+        ],
+        [
+          218.99609375,
+          144.897265625
+        ],
+        [
+          218.99609375,
+          162.897265625
+        ],
+        [
+          196.99609375,
+          162.897265625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-2-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Check inputs and configuration script path",
+      "x": 224.99609375,
+      "y": 153.897265625,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 127.0,
+      "h": 47.31015625
+    },
+    {
+      "id": "div-14-rule-a",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          203.55234375
+        ],
+        [
+          809.57421875,
+          203.55234375
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-14-rule-b",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          207.55234375
+        ],
+        [
+          809.57421875,
+          207.55234375
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-14",
+      "shape": "box",
+      "role": "divider",
+      "x0": 362.5283203125,
+      "y0": 197.233984375,
+      "x1": 447.0458984375,
+      "y1": 213.870703125
+    },
+    {
+      "id": "div-14-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Selection",
+      "x": 404.787109375,
+      "y": 205.55234375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 64.517578125,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-3",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          196.99609375,
+          260.52578125
+        ],
+        [
+          351.99609375,
+          260.52578125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-3-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Start in empty private directory",
+      "x": 274.49609375,
+      "y": 256.52578125,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 143.0,
+      "h": 28.9734375
+    },
+    {
+      "id": "head-worker",
+      "shape": "box",
+      "role": "ravel",
+      "x0": 351.99609375,
+      "y0": 237.96953125000002,
+      "x1": 436.61328125,
+      "y1": 283.08203125
+    },
+    {
+      "id": "head-worker-label",
+      "shape": "text",
+      "role": "ravel",
+      "face": "name",
+      "text": "Lua\nworker",
+      "x": 394.3046875,
+      "y": 260.52578125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 62.6171875,
+      "h": 33.112500000000004
+    },
+    {
+      "id": "msg-4",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          394.3046875,
+          324.05546875
+        ],
+        [
+          196.99609375,
+          324.05546875
+        ]
+      ],
+      "dashed": true,
+      "arrow": true
+    },
+    {
+      "id": "msg-4-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Identity. Ravel CLI checks the match",
+      "x": 295.650390625,
+      "y": 320.05546875,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 185.30859375,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-5",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          196.99609375,
+          387.36562499999997
+        ],
+        [
+          394.3046875,
+          387.36562499999997
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-5-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Send evaluation request (no session-result context)",
+      "x": 295.650390625,
+      "y": 383.36562499999997,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 185.30859375,
+      "h": 47.31015625
+    },
+    {
+      "id": "msg-6",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          394.3046875,
+          416.02070312499995
+        ],
+        [
+          416.3046875,
+          416.02070312499995
+        ],
+        [
+          416.3046875,
+          434.02070312499995
+        ],
+        [
+          394.3046875,
+          434.02070312499995
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-6-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Evaluate config.lua and return the route",
+      "x": 422.3046875,
+      "y": 425.02070312499995,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 127.0,
+      "h": 47.31015625
+    },
+    {
+      "id": "msg-7",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          394.3046875,
+          475.31249999999994
+        ],
+        [
+          196.99609375,
+          475.31249999999994
+        ]
+      ],
+      "dashed": true,
+      "arrow": true
+    },
+    {
+      "id": "msg-7-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Route on private socket",
+      "x": 295.650390625,
+      "y": 471.31249999999994,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 168.1953125,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-8",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          196.99609375,
+          531.47265625
+        ],
+        [
+          218.99609375,
+          531.47265625
+        ],
+        [
+          218.99609375,
+          549.47265625
+        ],
+        [
+          196.99609375,
+          549.47265625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-8-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Check response and confirm worker reap.\nRemove the private directory of the worker",
+      "x": 224.99609375,
+      "y": 540.47265625,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 127.0,
+      "h": 102.3203125
+    },
+    {
+      "id": "end-32-a",
+      "shape": "line",
+      "role": "end",
+      "pts": [
+        [
+          386.3046875,
+          597.6328125
+        ],
+        [
+          402.3046875,
+          613.6328125
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "end-32-b",
+      "shape": "line",
+      "role": "end",
+      "pts": [
+        [
+          386.3046875,
+          613.6328125
+        ],
+        [
+          402.3046875,
+          597.6328125
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "msg-9",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          196.99609375,
+          660.624609375
+        ],
+        [
+          218.99609375,
+          660.624609375
+        ],
+        [
+          218.99609375,
+          678.624609375
+        ],
+        [
+          196.99609375,
+          678.624609375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-9-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Check the skill selection (none here).\nResolve selected executable",
+      "x": 224.99609375,
+      "y": 669.624609375,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 127.0,
+      "h": 83.98359375
+    },
+    {
+      "id": "div-36-rule-a",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          737.61640625
+        ],
+        [
+          809.57421875,
+          737.61640625
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-36-rule-b",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          741.61640625
+        ],
+        [
+          809.57421875,
+          741.61640625
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-36",
+      "shape": "box",
+      "role": "divider",
+      "x0": 332.01611328125,
+      "y0": 731.298046875,
+      "x1": 477.55810546875,
+      "y1": 747.934765625
+    },
+    {
+      "id": "div-36-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Launch and result",
+      "x": 404.787109375,
+      "y": 739.61640625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 125.5419921875,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-10",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          196.99609375,
+          795.1726562499999
+        ],
+        [
+          629.03515625,
+          795.1726562499999
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-10-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Allocate fresh result channel",
+      "x": 413.015625,
+      "y": 791.1726562499999,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 201.814453125,
+      "h": 10.63671875
+    },
+    {
+      "id": "head-channel",
+      "shape": "cylinder",
+      "role": "temporary",
+      "x0": 629.03515625,
+      "y0": 759.61640625,
+      "x1": 803.57421875,
+      "y1": 830.7289062499999,
+      "cap": 9
+    },
+    {
+      "id": "head-channel-label",
+      "shape": "text",
+      "role": "temporary",
+      "face": "name",
+      "text": "result channel\n(temporary files)",
+      "x": 716.3046875,
+      "y": 802.1726562499999,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 152.5390625,
+      "h": 33.112500000000004
+    },
+    {
+      "id": "msg-11",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          196.99609375,
+          871.70234375
+        ],
+        [
+          508.59765625,
+          871.70234375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-11-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Launch in its own process group.\nPass session-result context",
+      "x": 352.796875,
+      "y": 867.70234375,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 232.1796875,
+      "h": 28.9734375
+    },
+    {
+      "id": "head-managed",
+      "shape": "box",
+      "role": "external",
+      "x0": 508.59765625,
+      "y0": 849.14609375,
+      "x1": 614.01171875,
+      "y1": 894.2585937499999
+    },
+    {
+      "id": "head-managed-label",
+      "shape": "text",
+      "role": "external",
+      "face": "name",
+      "text": "managed\nprocess",
+      "x": 561.3046875,
+      "y": 871.70234375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 83.4140625,
+      "h": 33.112500000000004
+    },
+    {
+      "id": "msg-12",
+      "shape": "line",
+      "role": "result",
+      "pts": [
+        [
+          561.3046875,
+          935.23203125
+        ],
+        [
+          716.3046875,
+          935.23203125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-12-label",
+      "shape": "text",
+      "role": "result",
+      "face": "body",
+      "text": "Send opaque result with end-session",
+      "x": 638.8046875,
+      "y": 931.23203125,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 143.0,
+      "h": 28.9734375
+    },
+    {
+      "id": "note-50",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          508.59765625,
+          947.23203125
+        ],
+        [
+          793.57421875,
+          947.23203125
+        ],
+        [
+          803.57421875,
+          957.23203125
+        ],
+        [
+          803.57421875,
+          990.20546875
+        ],
+        [
+          508.59765625,
+          990.20546875
+        ]
+      ]
+    },
+    {
+      "id": "note-50-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          793.57421875,
+          947.23203125
+        ],
+        [
+          793.57421875,
+          957.23203125
+        ],
+        [
+          803.57421875,
+          957.23203125
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-50-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Ravel keeps the first complete result.\nend-session does not wait for cleanup.",
+      "x": 656.0859375,
+      "y": 968.71875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 274.9765625,
+      "h": 28.9734375
+    },
+    {
+      "id": "div-53-rule-a",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          1018.20546875
+        ],
+        [
+          809.57421875,
+          1018.20546875
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-53-rule-b",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          0.0,
+          1022.20546875
+        ],
+        [
+          809.57421875,
+          1022.20546875
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-53",
+      "shape": "box",
+      "role": "divider",
+      "x0": 320.31298828125,
+      "y0": 1011.887109375,
+      "x1": 489.26123046875,
+      "y1": 1028.523828125
+    },
+    {
+      "id": "div-53-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Cleanup and delivery",
+      "x": 404.787109375,
+      "y": 1020.20546875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 148.9482421875,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-13",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          196.99609375,
+          1075.17890625
+        ],
+        [
+          561.3046875,
+          1075.17890625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-13-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Stop the managed process’s group\n(grace and escalation if needed)",
+      "x": 379.150390625,
+      "y": 1071.17890625,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 246.86328125,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-14",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          196.99609375,
+          1131.3390625
+        ],
+        [
+          218.99609375,
+          1131.3390625
+        ],
+        [
+          218.99609375,
+          1149.3390625
+        ],
+        [
+          196.99609375,
+          1149.3390625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-14-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Confirm direct-child reap. Recover terminal\nif lent. Confirm process-group absence",
+      "x": 224.99609375,
+      "y": 1140.3390625,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 127.0,
+      "h": 102.3203125
+    },
+    {
+      "id": "end-61-a",
+      "shape": "line",
+      "role": "end",
+      "pts": [
+        [
+          553.3046875,
+          1197.49921875
+        ],
+        [
+          569.3046875,
+          1213.49921875
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "end-61-b",
+      "shape": "line",
+      "role": "end",
+      "pts": [
+        [
+          553.3046875,
+          1213.49921875
+        ],
+        [
+          569.3046875,
+          1197.49921875
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "msg-15",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          196.99609375,
+          1240.1359375
+        ],
+        [
+          716.3046875,
+          1240.1359375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-15-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Validate and read sent result",
+      "x": 456.650390625,
+      "y": 1236.1359375,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 203.9609375,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-16",
+      "shape": "line",
+      "role": "result",
+      "pts": [
+        [
+          716.3046875,
+          1266.77265625
+        ],
+        [
+          196.99609375,
+          1266.77265625
+        ]
+      ],
+      "dashed": true,
+      "arrow": true
+    },
+    {
+      "id": "msg-16-label",
+      "shape": "text",
+      "role": "result",
+      "face": "body",
+      "text": "Unchanged opaque value",
+      "x": 456.650390625,
+      "y": 1262.77265625,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 181.07421875,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-17",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          196.99609375,
+          1293.409375
+        ],
+        [
+          716.3046875,
+          1293.409375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-17-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Remove result channel’s temporary directory",
+      "x": 456.650390625,
+      "y": 1289.409375,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 319.5634765625,
+      "h": 10.63671875
+    },
+    {
+      "id": "end-69-a",
+      "shape": "line",
+      "role": "end",
+      "pts": [
+        [
+          708.3046875,
+          1299.409375
+        ],
+        [
+          724.3046875,
+          1315.409375
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "end-69-b",
+      "shape": "line",
+      "role": "end",
+      "pts": [
+        [
+          708.3046875,
+          1315.409375
+        ],
+        [
+          724.3046875,
+          1299.409375
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "msg-18",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          196.99609375,
+          1362.401171875
+        ],
+        [
+          218.99609375,
+          1362.401171875
+        ],
+        [
+          218.99609375,
+          1380.401171875
+        ],
+        [
+          196.99609375,
+          1380.401171875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-18-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Decide the final outcome from the result,\ncancellation and cleanup",
+      "x": 224.99609375,
+      "y": 1371.401171875,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 127.0,
+      "h": 83.98359375
+    },
+    {
+      "id": "msg-19",
+      "shape": "line",
+      "role": "result",
+      "pts": [
+        [
+          196.99609375,
+          1476.703125
+        ],
+        [
+          41.99609375,
+          1476.703125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-19-label",
+      "shape": "text",
+      "role": "result",
+      "face": "body",
+      "text": "Write and flush opaque result. Exit 0",
+      "x": 119.49609375,
+      "y": 1472.703125,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 143.0,
+      "h": 47.31015625
+    },
+    {
+      "id": "key",
+      "shape": "box",
+      "role": "key",
+      "x0": 91.58154296875,
+      "y0": 1492.703125,
+      "x1": 717.99267578125,
+      "y1": 1615.0234375
+    },
+    {
+      "id": "key-text",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "An X ends the pictured lifetime after reap or removal, not at process exit.\nBlue: Ravel processes. Grey: external participants. Gold cylinder: temporary files.\nGreen arrows carry the opaque result.\nSuccessful path only. Recover the terminal only if Ravel lent it.\nThis chapter’s configuration script makes no host call or evaluation harness run.\nThe sent result precedes cleanup. Only the last arrow delivers the result to the caller.",
+      "x": 404.787109375,
+      "y": 1553.86328125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 598.4111328125,
+      "h": 102.3203125
+    }
+  ]
+}

@@ -1,0 +1,2556 @@
+{
+  "w": 817.697265625,
+  "h": 3357.17890625,
+  "elements": [
+    {
+      "id": "title",
+      "shape": "text",
+      "role": "label",
+      "face": "title",
+      "text": "Build, check and deliver a release — UML activity",
+      "x": 408.8486328125,
+      "y": 6.078125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 444.1484375,
+      "h": 12.15625
+    },
+    {
+      "id": "local",
+      "shape": "line",
+      "role": "boundary",
+      "pts": [
+        [
+          96.8125,
+          74.15625
+        ],
+        [
+          812.5732421875,
+          74.15625
+        ],
+        [
+          812.5732421875,
+          1131.640625
+        ],
+        [
+          96.8125,
+          1131.640625
+        ],
+        [
+          96.8125,
+          74.15625
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "local-title",
+      "shape": "text",
+      "role": "label",
+      "face": "head",
+      "text": "Local work — no push",
+      "x": 112.8125,
+      "y": 88.234375,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 175.234375,
+      "h": 12.15625
+    },
+    {
+      "id": "manual",
+      "shape": "line",
+      "role": "boundary",
+      "pts": [
+        [
+          0.0,
+          1161.640625
+        ],
+        [
+          723.56884765625,
+          1161.640625
+        ],
+        [
+          723.56884765625,
+          1335.74375
+        ],
+        [
+          0.0,
+          1335.74375
+        ],
+        [
+          0.0,
+          1161.640625
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "manual-title",
+      "shape": "text",
+      "role": "label",
+      "face": "head",
+      "text": "Manual check — 2.1.0 switch only",
+      "x": 16.0,
+      "y": 1175.71875,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 272.046875,
+      "h": 12.15625
+    },
+    {
+      "id": "public",
+      "shape": "line",
+      "role": "boundary",
+      "pts": [
+        [
+          4.1796875,
+          1365.74375
+        ],
+        [
+          817.697265625,
+          1365.74375
+        ],
+        [
+          817.697265625,
+          1961.3875000000003
+        ],
+        [
+          4.1796875,
+          1961.3875000000003
+        ],
+        [
+          4.1796875,
+          1365.74375
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "public-title",
+      "shape": "text",
+      "role": "label",
+      "face": "head",
+      "text": "Public writes — first push of main",
+      "x": 20.1796875,
+      "y": 1379.821875,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 267.8671875,
+      "h": 12.15625
+    },
+    {
+      "id": "installation",
+      "shape": "line",
+      "role": "boundary",
+      "pts": [
+        [
+          2.140625,
+          1991.3875000000003
+        ],
+        [
+          778.046875,
+          1991.3875000000003
+        ],
+        [
+          778.046875,
+          2660.378125
+        ],
+        [
+          2.140625,
+          2660.378125
+        ],
+        [
+          2.140625,
+          1991.3875000000003
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "installation-title",
+      "shape": "text",
+      "role": "label",
+      "face": "head",
+      "text": "Local installation and final checks",
+      "x": 18.140625,
+      "y": 2005.4656250000003,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 269.90625,
+      "h": 12.15625
+    },
+    {
+      "id": "promotion",
+      "shape": "line",
+      "role": "boundary",
+      "pts": [
+        [
+          61.373046875,
+          2690.378125
+        ],
+        [
+          778.046875,
+          2690.378125
+        ],
+        [
+          778.046875,
+          3106.8382812500004
+        ],
+        [
+          61.373046875,
+          3106.8382812500004
+        ],
+        [
+          61.373046875,
+          2690.378125
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "promotion-title",
+      "shape": "text",
+      "role": "label",
+      "face": "head",
+      "text": "Separate promotion",
+      "x": 77.373046875,
+      "y": 2704.45625,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 159.7421875,
+      "h": 12.15625
+    },
+    {
+      "id": "start",
+      "shape": "circle",
+      "role": "initial",
+      "x": 302.046875,
+      "y": 35.15625,
+      "r": 9
+    },
+    {
+      "id": "lock",
+      "shape": "box",
+      "role": "phase",
+      "x0": 195.85888671875,
+      "y0": 108.3125,
+      "x1": 408.23486328125,
+      "y1": 136.94921875
+    },
+    {
+      "id": "lock-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Acquire the release lock",
+      "x": 302.046875,
+      "y": 122.630859375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 168.3759765625,
+      "h": 10.63671875
+    },
+    {
+      "id": "preflight",
+      "shape": "box",
+      "role": "phase",
+      "x0": 165.20654296875,
+      "y0": 166.94921875,
+      "x1": 438.88720703125,
+      "y1": 213.92265625
+    },
+    {
+      "id": "preflight-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Run the doctor and tap preflight.\nCheck the Pages remote.",
+      "x": 302.046875,
+      "y": 190.4359375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 229.6806640625,
+      "h": 28.9734375
+    },
+    {
+      "id": "prepare",
+      "shape": "box",
+      "role": "phase",
+      "x0": 168.65185546875,
+      "y0": 243.92265625,
+      "x1": 435.44189453125,
+      "y1": 272.559375
+    },
+    {
+      "id": "prepare-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Prepare main and release notes",
+      "x": 302.046875,
+      "y": 258.241015625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 222.7900390625,
+      "h": 10.63671875
+    },
+    {
+      "id": "recheck",
+      "shape": "box",
+      "role": "phase",
+      "x0": 160.046875,
+      "y0": 302.559375,
+      "x1": 444.046875,
+      "y1": 349.5328125
+    },
+    {
+      "id": "recheck-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Repeat tap preflight, then task check",
+      "x": 302.046875,
+      "y": 326.04609374999995,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 240.0,
+      "h": 28.9734375
+    },
+    {
+      "id": "preview",
+      "shape": "box",
+      "role": "phase",
+      "x0": 202.7734375,
+      "y0": 379.5328125,
+      "x1": 401.3203125,
+      "y1": 408.16953125
+    },
+    {
+      "id": "preview-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Preview cargo-release",
+      "x": 302.046875,
+      "y": 393.851171875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 154.546875,
+      "h": 10.63671875
+    },
+    {
+      "id": "ready",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          302.046875,
+          454.82460937499997
+        ],
+        [
+          324.046875,
+          470.82460937499997
+        ],
+        [
+          302.046875,
+          486.82460937499997
+        ],
+        [
+          280.046875,
+          470.82460937499997
+        ]
+      ]
+    },
+    {
+      "id": "ready-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Passed?",
+      "x": 272.046875,
+      "y": 470.82460937499997,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 55.9111328125,
+      "h": 10.63671875
+    },
+    {
+      "id": "before-write",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 512.5732421875,
+      "y0": 438.16953125,
+      "x1": 733.466796875,
+      "y1": 503.47968749999995
+    },
+    {
+      "id": "before-write-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "Correct the cause.\nConfirm no version write.\nThen restart the task.",
+      "x": 623.02001953125,
+      "y": 470.82460937499997,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 176.8935546875,
+      "h": 47.31015625
+    },
+    {
+      "id": "cut",
+      "shape": "box",
+      "role": "phase",
+      "x0": 194.62841796875,
+      "y0": 533.4796875,
+      "x1": 409.46533203125,
+      "y1": 580.453125
+    },
+    {
+      "id": "cut-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Cut the selected version\nwith cargo-release",
+      "x": 302.046875,
+      "y": 556.96640625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 170.8369140625,
+      "h": 28.9734375
+    },
+    {
+      "id": "cut-complete",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          302.046875,
+          627.1082031249999
+        ],
+        [
+          324.046875,
+          643.1082031249999
+        ],
+        [
+          302.046875,
+          659.1082031249999
+        ],
+        [
+          280.046875,
+          643.1082031249999
+        ]
+      ]
+    },
+    {
+      "id": "cut-complete-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Cut complete?",
+      "x": 272.046875,
+      "y": 643.1082031249999,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 101.4111328125,
+      "h": 10.63671875
+    },
+    {
+      "id": "partial-cut",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 512.5732421875,
+      "y0": 610.453125,
+      "x1": 775.193359375,
+      "y1": 675.76328125
+    },
+    {
+      "id": "partial-cut-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "Complete the selected version.\nInspect each local write.\nCreate only a missing tag.",
+      "x": 643.88330078125,
+      "y": 643.1082031249999,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 218.6201171875,
+      "h": 47.31015625
+    },
+    {
+      "id": "book",
+      "shape": "box",
+      "role": "phase",
+      "x0": 178.0751953125,
+      "y0": 705.76328125,
+      "x1": 426.0185546875,
+      "y1": 752.73671875
+    },
+    {
+      "id": "book-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Check the tag’s book version\nwith the released guard",
+      "x": 302.046875,
+      "y": 729.25,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 203.943359375,
+      "h": 28.9734375
+    },
+    {
+      "id": "book-build",
+      "shape": "box",
+      "role": "phase",
+      "x0": 159.93603515625,
+      "y0": 782.73671875,
+      "x1": 444.15771484375,
+      "y1": 829.7101562500001
+    },
+    {
+      "id": "book-build-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Move main to the release commit.\nBuild the tag’s book.",
+      "x": 302.046875,
+      "y": 806.2234375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 240.2216796875,
+      "h": 28.9734375
+    },
+    {
+      "id": "build",
+      "shape": "box",
+      "role": "phase",
+      "x0": 125.5205078125,
+      "y0": 859.7101562500001,
+      "x1": 478.5732421875,
+      "y1": 906.6835937500001
+    },
+    {
+      "id": "build-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Build the three combined archives and\nthe formula files for CHANNEL in target/dist.",
+      "x": 302.046875,
+      "y": 883.1968750000001,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 309.052734375,
+      "h": 28.9734375
+    },
+    {
+      "id": "test",
+      "shape": "box",
+      "role": "phase",
+      "x0": 195.70849609375,
+      "y0": 936.6835937500001,
+      "x1": 408.38525390625,
+      "y1": 983.6570312500002
+    },
+    {
+      "id": "test-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Test the formulae, then\nsmoke-test every target",
+      "x": 302.046875,
+      "y": 960.1703125000001,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 168.6767578125,
+      "h": 28.9734375
+    },
+    {
+      "id": "checked",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          302.046875,
+          1048.6488281250001
+        ],
+        [
+          324.046875,
+          1064.6488281250001
+        ],
+        [
+          302.046875,
+          1080.6488281250001
+        ],
+        [
+          280.046875,
+          1064.6488281250001
+        ]
+      ]
+    },
+    {
+      "id": "checked-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "All passed?",
+      "x": 272.046875,
+      "y": 1064.6488281250001,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 78.791015625,
+      "h": 10.63671875
+    },
+    {
+      "id": "local-failure",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 512.5732421875,
+      "y0": 1013.6570312500002,
+      "x1": 796.5732421875,
+      "y1": 1115.640625
+    },
+    {
+      "id": "local-failure-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "Keep the cut local.\nCheck the tag and correct the cause.\nRebuild the book and archives.\nRepeat the tests.",
+      "x": 654.5732421875,
+      "y": 1064.6488281250001,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 240.0,
+      "h": 83.98359375
+    },
+    {
+      "id": "upgrade",
+      "shape": "box",
+      "role": "phase",
+      "x0": 161.33056640625,
+      "y0": 1195.796875,
+      "x1": 442.76318359375,
+      "y1": 1242.7703125
+    },
+    {
+      "id": "upgrade-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Run release:upgrade on the same\nfiles in target/dist",
+      "x": 302.046875,
+      "y": 1219.28359375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 237.4326171875,
+      "h": 28.9734375
+    },
+    {
+      "id": "upgraded",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          302.046875,
+          1280.25703125
+        ],
+        [
+          324.046875,
+          1296.25703125
+        ],
+        [
+          302.046875,
+          1312.25703125
+        ],
+        [
+          280.046875,
+          1296.25703125
+        ]
+      ]
+    },
+    {
+      "id": "upgraded-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Passed?",
+      "x": 272.046875,
+      "y": 1296.25703125,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 55.9111328125,
+      "h": 10.63671875
+    },
+    {
+      "id": "upgrade-failure",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 476.76318359375,
+      "y0": 1272.7703125,
+      "x1": 707.56884765625,
+      "y1": 1319.74375
+    },
+    {
+      "id": "upgrade-failure-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "Keep the cut local.\nRecover the same version.",
+      "x": 592.166015625,
+      "y": 1296.25703125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 186.8056640625,
+      "h": 28.9734375
+    },
+    {
+      "id": "push",
+      "shape": "box",
+      "role": "phase",
+      "x0": 176.7353515625,
+      "y0": 1399.9,
+      "x1": 427.3583984375,
+      "y1": 1428.53671875
+    },
+    {
+      "id": "push-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Push main, then push the tag",
+      "x": 302.046875,
+      "y": 1414.218359375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 206.623046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "pushed",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          302.046875,
+          1466.0234375
+        ],
+        [
+          324.046875,
+          1482.0234375
+        ],
+        [
+          302.046875,
+          1498.0234375
+        ],
+        [
+          280.046875,
+          1482.0234375
+        ]
+      ]
+    },
+    {
+      "id": "pushed-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Both sent?",
+      "x": 272.046875,
+      "y": 1482.0234375,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 74.6826171875,
+      "h": 10.63671875
+    },
+    {
+      "id": "push-failure",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 523.046875,
+      "y0": 1458.53671875,
+      "x1": 763.169921875,
+      "y1": 1505.5101562500001
+    },
+    {
+      "id": "push-failure-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "After build and smoke pass,\nretry only the missing push.",
+      "x": 643.1083984375,
+      "y": 1482.0234375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 196.123046875,
+      "h": 28.9734375
+    },
+    {
+      "id": "github",
+      "shape": "box",
+      "role": "phase",
+      "x0": 188.841796875,
+      "y0": 1535.5101562500001,
+      "x1": 415.251953125,
+      "y1": 1582.4835937500002
+    },
+    {
+      "id": "github-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Create the GitHub release\nwith its three archives",
+      "x": 302.046875,
+      "y": 1558.996875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 182.41015625,
+      "h": 28.9734375
+    },
+    {
+      "id": "pages",
+      "shape": "box",
+      "role": "phase",
+      "x0": 177.958984375,
+      "y0": 1612.4835937500002,
+      "x1": 426.134765625,
+      "y1": 1659.45703125
+    },
+    {
+      "id": "pages-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Put the book on gh-pages.\nCheck the branch with verify.",
+      "x": 302.046875,
+      "y": 1635.9703125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 204.17578125,
+      "h": 28.9734375
+    },
+    {
+      "id": "assets",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          302.046875,
+          1706.112109375
+        ],
+        [
+          324.046875,
+          1722.112109375
+        ],
+        [
+          302.046875,
+          1738.112109375
+        ],
+        [
+          280.046875,
+          1722.112109375
+        ]
+      ]
+    },
+    {
+      "id": "assets-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Complete?",
+      "x": 272.046875,
+      "y": 1722.112109375,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 74.9013671875,
+      "h": 10.63671875
+    },
+    {
+      "id": "github-failure",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 523.046875,
+      "y0": 1689.45703125,
+      "x1": 801.697265625,
+      "y1": 1754.7671875
+    },
+    {
+      "id": "github-failure-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "Complete the release and assets.\nResume with --book-only,\nthen --tap-only.",
+      "x": 662.3720703125,
+      "y": 1722.112109375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 234.650390625,
+      "h": 47.31015625
+    },
+    {
+      "id": "tap",
+      "shape": "box",
+      "role": "phase",
+      "x0": 115.046875,
+      "y0": 1784.7671875,
+      "x1": 489.046875,
+      "y1": 1868.4140625
+    },
+    {
+      "id": "tap-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Copy, commit and push the CHANNEL\nformula: ravel or ravel@2. For 2.1.0, one\ncommit changes ravel.rb and the disabled grove.rb",
+      "x": 302.046875,
+      "y": 1826.590625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 330.0,
+      "h": 65.64687500000001
+    },
+    {
+      "id": "tap-complete",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          302.046875,
+          1905.9007812500001
+        ],
+        [
+          324.046875,
+          1921.9007812500001
+        ],
+        [
+          302.046875,
+          1937.9007812500001
+        ],
+        [
+          280.046875,
+          1921.9007812500001
+        ]
+      ]
+    },
+    {
+      "id": "tap-complete-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Complete?",
+      "x": 272.046875,
+      "y": 1921.9007812500001,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 74.9013671875,
+      "h": 10.63671875
+    },
+    {
+      "id": "tap-failure",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 523.046875,
+      "y0": 1898.4140625,
+      "x1": 760.1826171875,
+      "y1": 1945.3875000000003
+    },
+    {
+      "id": "tap-failure-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "Keep the local tap work.\nFinish only this tap commit.",
+      "x": 641.61474609375,
+      "y": 1921.9007812500001,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 193.1357421875,
+      "h": 28.9734375
+    },
+    {
+      "id": "update",
+      "shape": "box",
+      "role": "phase",
+      "x0": 160.046875,
+      "y0": 2025.5437500000003,
+      "x1": 444.046875,
+      "y1": 2109.190625
+    },
+    {
+      "id": "update-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Run brew update. Install or upgrade\nthe selected formula with cleanup suppressed.",
+      "x": 302.046875,
+      "y": 2067.3671875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 240.0,
+      "h": 65.64687500000001
+    },
+    {
+      "id": "verify",
+      "shape": "box",
+      "role": "phase",
+      "x0": 163.26171875,
+      "y0": 2139.190625,
+      "x1": 440.83203125,
+      "y1": 2204.5007812500003
+    },
+    {
+      "id": "verify-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Test the selected formula.\nCheck its keg, installation record,\nrevision and skill links.",
+      "x": 302.046875,
+      "y": 2171.8457031250005,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 233.5703125,
+      "h": 47.31015625
+    },
+    {
+      "id": "installed",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          302.046875,
+          2251.155859375
+        ],
+        [
+          324.046875,
+          2267.155859375
+        ],
+        [
+          302.046875,
+          2283.155859375
+        ],
+        [
+          280.046875,
+          2267.155859375
+        ]
+      ]
+    },
+    {
+      "id": "installed-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "All passed?",
+      "x": 272.046875,
+      "y": 2267.155859375,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 78.791015625,
+      "h": 10.63671875
+    },
+    {
+      "id": "install-failure",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 478.046875,
+      "y0": 2234.5007812500003,
+      "x1": 686.8203125,
+      "y1": 2299.8109375000004
+    },
+    {
+      "id": "install-failure-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "Correct the installation.\nRepeat its checks.\nKeep the same version.",
+      "x": 582.43359375,
+      "y": 2267.155859375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 164.7734375,
+      "h": 47.31015625
+    },
+    {
+      "id": "evidence",
+      "shape": "box",
+      "role": "phase",
+      "x0": 184.5625,
+      "y0": 2329.8109375000004,
+      "x1": 419.53125,
+      "y1": 2395.12109375
+    },
+    {
+      "id": "evidence-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Compare the public assets.\nRecord release evidence\nwith release-evidence.sh",
+      "x": 302.046875,
+      "y": 2362.466015625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 190.96875,
+      "h": 47.31015625
+    },
+    {
+      "id": "evidence-complete",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          302.046875,
+          2432.6078125000004
+        ],
+        [
+          324.046875,
+          2448.6078125000004
+        ],
+        [
+          302.046875,
+          2464.6078125000004
+        ],
+        [
+          280.046875,
+          2448.6078125000004
+        ]
+      ]
+    },
+    {
+      "id": "evidence-complete-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Evidence written?",
+      "x": 272.046875,
+      "y": 2448.6078125000004,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 125.1455078125,
+      "h": 10.63671875
+    },
+    {
+      "id": "evidence-failure",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 478.046875,
+      "y0": 2425.12109375,
+      "x1": 727.8359375,
+      "y1": 2472.0945312500003
+    },
+    {
+      "id": "evidence-failure-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "Correct the evidence inputs.\nWrite the evidence file again.",
+      "x": 602.94140625,
+      "y": 2448.6078125000004,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 205.7890625,
+      "h": 28.9734375
+    },
+    {
+      "id": "live",
+      "shape": "box",
+      "role": "phase",
+      "x0": 167.923828125,
+      "y0": 2502.0945312500003,
+      "x1": 436.169921875,
+      "y1": 2530.7312500000003
+    },
+    {
+      "id": "live-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "Check the served book with live",
+      "x": 302.046875,
+      "y": 2516.4128906250003,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 224.24609375,
+      "h": 10.63671875
+    },
+    {
+      "id": "served",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          302.046875,
+          2586.5546875
+        ],
+        [
+          324.046875,
+          2602.5546875
+        ],
+        [
+          302.046875,
+          2618.5546875
+        ],
+        [
+          280.046875,
+          2602.5546875
+        ]
+      ]
+    },
+    {
+      "id": "served-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Book visible?",
+      "x": 272.046875,
+      "y": 2602.5546875,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 91.4716796875,
+      "h": 10.63671875
+    },
+    {
+      "id": "pages-failure",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 478.046875,
+      "y0": 2560.7312500000003,
+      "x1": 762.046875,
+      "y1": 2644.378125
+    },
+    {
+      "id": "pages-failure-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "Check the branch and Pages setting.\nEnable Pages if disabled.\nRepeat only live.",
+      "x": 620.046875,
+      "y": 2602.5546875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 240.0,
+      "h": 65.64687500000001
+    },
+    {
+      "id": "channel",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          302.046875,
+          2724.534375
+        ],
+        [
+          324.046875,
+          2740.534375
+        ],
+        [
+          302.046875,
+          2756.534375
+        ],
+        [
+          280.046875,
+          2740.534375
+        ]
+      ]
+    },
+    {
+      "id": "channel-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Promote versioned release?",
+      "x": 272.046875,
+      "y": 2740.534375,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 194.673828125,
+      "h": 10.63671875
+    },
+    {
+      "id": "unversioned-done",
+      "shape": "circle",
+      "role": "control",
+      "x": 489.046875,
+      "y": 2740.534375,
+      "r": 11
+    },
+    {
+      "id": "unversioned-done-core",
+      "shape": "circle",
+      "role": "initial",
+      "x": 489.046875,
+      "y": 2740.534375,
+      "r": 6
+    },
+    {
+      "id": "promote",
+      "shape": "box",
+      "role": "phase",
+      "x0": 160.046875,
+      "y0": 2786.534375,
+      "x1": 444.046875,
+      "y1": 2888.5179687500004
+    },
+    {
+      "id": "promote-text",
+      "shape": "text",
+      "role": "phase",
+      "face": "body",
+      "text": "After the compatible caller is ready:\nrelease:promote copies the same release\nfrom ravel@2 to ravel",
+      "x": 302.046875,
+      "y": 2837.5261718750003,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 240.0,
+      "h": 83.98359375
+    },
+    {
+      "id": "promotion-complete",
+      "shape": "polygon",
+      "role": "control",
+      "pts": [
+        [
+          302.046875,
+          2962.6781250000004
+        ],
+        [
+          324.046875,
+          2978.6781250000004
+        ],
+        [
+          302.046875,
+          2994.6781250000004
+        ],
+        [
+          280.046875,
+          2978.6781250000004
+        ]
+      ]
+    },
+    {
+      "id": "promotion-complete-question",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Promotion complete?",
+      "x": 272.046875,
+      "y": 2978.6781250000004,
+      "anchor": "east",
+      "align": "center",
+      "wrapped": false,
+      "w": 148.50390625,
+      "h": 10.63671875
+    },
+    {
+      "id": "promotion-failure",
+      "shape": "box",
+      "role": "outcome",
+      "x0": 478.046875,
+      "y0": 2918.5179687500004,
+      "x1": 762.046875,
+      "y1": 3038.8382812500004
+    },
+    {
+      "id": "promotion-failure-text",
+      "shape": "text",
+      "role": "outcome",
+      "face": "body",
+      "text": "Correct the cause, then retry promotion.\nIt keeps formulae that agree, pushes a\nlocal commit and finishes installation.",
+      "x": 620.046875,
+      "y": 2978.6781250000004,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 240.0,
+      "h": 102.3203125
+    },
+    {
+      "id": "done",
+      "shape": "circle",
+      "role": "control",
+      "x": 302.046875,
+      "y": 3079.8382812500004,
+      "r": 11
+    },
+    {
+      "id": "done-core",
+      "shape": "circle",
+      "role": "initial",
+      "x": 302.046875,
+      "y": 3079.8382812500004,
+      "r": 6
+    },
+    {
+      "id": "flow-start-lock",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          44.15625
+        ],
+        [
+          302.046875,
+          108.3125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-lock-preflight",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          136.94921875
+        ],
+        [
+          302.046875,
+          166.94921875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-preflight-prepare",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          213.92265625
+        ],
+        [
+          302.046875,
+          243.92265625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-prepare-recheck",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          272.559375
+        ],
+        [
+          302.046875,
+          302.559375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-recheck-preview",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          349.5328125
+        ],
+        [
+          302.046875,
+          379.5328125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-preview-ready",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          408.16953125
+        ],
+        [
+          302.046875,
+          454.82460937499997
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-ready-before-write",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          324.046875,
+          470.82460937499997
+        ],
+        [
+          512.5732421875,
+          470.82460937499997
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "ready-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[no]",
+      "x": 418.31005859375,
+      "y": 466.82460937499997,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 28.3623046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-ready-cut",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          486.82460937499997
+        ],
+        [
+          302.046875,
+          533.4796875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-ready-cut-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[yes]",
+      "x": 310.046875,
+      "y": 510.15214843749993,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 35.1162109375,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-cut-cut-complete",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          580.453125
+        ],
+        [
+          302.046875,
+          627.1082031249999
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-cut-complete-partial-cut",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          324.046875,
+          643.1082031249999
+        ],
+        [
+          512.5732421875,
+          643.1082031249999
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "cut-complete-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[no]",
+      "x": 418.31005859375,
+      "y": 639.1082031249999,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 28.3623046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-cut-complete-book",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          659.1082031249999
+        ],
+        [
+          302.046875,
+          705.76328125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-cut-complete-book-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[yes]",
+      "x": 310.046875,
+      "y": 682.4357421875,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 35.1162109375,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-book-book-build",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          752.73671875
+        ],
+        [
+          302.046875,
+          782.73671875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-book-build-build",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          829.7101562500001
+        ],
+        [
+          302.046875,
+          859.7101562500001
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-build-test",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          906.6835937500001
+        ],
+        [
+          302.046875,
+          936.6835937500001
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-test-checked",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          983.6570312500002
+        ],
+        [
+          302.046875,
+          1048.6488281250001
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-checked-local-failure",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          324.046875,
+          1064.6488281250001
+        ],
+        [
+          512.5732421875,
+          1064.6488281250001
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "checked-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[no]",
+      "x": 418.31005859375,
+      "y": 1060.6488281250001,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 28.3623046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-checked-upgrade",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          1080.6488281250001
+        ],
+        [
+          302.046875,
+          1195.796875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-checked-upgrade-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[yes]",
+      "x": 310.046875,
+      "y": 1138.2228515625002,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 35.1162109375,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-upgrade-upgraded",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          1242.7703125
+        ],
+        [
+          302.046875,
+          1280.25703125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-upgraded-upgrade-failure",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          324.046875,
+          1296.25703125
+        ],
+        [
+          476.76318359375,
+          1296.25703125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "upgraded-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[no]",
+      "x": 400.405029296875,
+      "y": 1292.25703125,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 28.3623046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-upgraded-push",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          1312.25703125
+        ],
+        [
+          302.046875,
+          1399.9
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-upgraded-push-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[yes]",
+      "x": 310.046875,
+      "y": 1356.078515625,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 35.1162109375,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-push-pushed",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          1428.53671875
+        ],
+        [
+          302.046875,
+          1466.0234375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-pushed-push-failure",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          324.046875,
+          1482.0234375
+        ],
+        [
+          523.046875,
+          1482.0234375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "pushed-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[no]",
+      "x": 423.546875,
+      "y": 1478.0234375,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 28.3623046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-pushed-github",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          1498.0234375
+        ],
+        [
+          302.046875,
+          1535.5101562500001
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-pushed-github-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[yes]",
+      "x": 310.046875,
+      "y": 1516.7667968750002,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 35.1162109375,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-github-pages",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          1582.4835937500002
+        ],
+        [
+          302.046875,
+          1612.4835937500002
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-pages-assets",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          1659.45703125
+        ],
+        [
+          302.046875,
+          1706.112109375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-assets-github-failure",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          324.046875,
+          1722.112109375
+        ],
+        [
+          523.046875,
+          1722.112109375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "assets-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[no]",
+      "x": 423.546875,
+      "y": 1718.112109375,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 28.3623046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-assets-tap",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          1738.112109375
+        ],
+        [
+          302.046875,
+          1784.7671875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-assets-tap-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[yes]",
+      "x": 310.046875,
+      "y": 1761.4396484375002,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 35.1162109375,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-tap-tap-complete",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          1868.4140625
+        ],
+        [
+          302.046875,
+          1905.9007812500001
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-tap-complete-tap-failure",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          324.046875,
+          1921.9007812500001
+        ],
+        [
+          523.046875,
+          1921.9007812500001
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "tap-complete-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[no]",
+      "x": 423.546875,
+      "y": 1917.9007812500001,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 28.3623046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-tap-complete-update",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          1937.9007812500001
+        ],
+        [
+          302.046875,
+          2025.5437500000003
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-tap-complete-update-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[yes]",
+      "x": 310.046875,
+      "y": 1981.722265625,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 35.1162109375,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-update-verify",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          2109.190625
+        ],
+        [
+          302.046875,
+          2139.190625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-verify-installed",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          2204.5007812500003
+        ],
+        [
+          302.046875,
+          2251.155859375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-installed-install-failure",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          324.046875,
+          2267.155859375
+        ],
+        [
+          478.046875,
+          2267.155859375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "installed-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[no]",
+      "x": 401.046875,
+      "y": 2263.155859375,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 28.3623046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-installed-evidence",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          2283.155859375
+        ],
+        [
+          302.046875,
+          2329.8109375000004
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-installed-evidence-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[yes]",
+      "x": 310.046875,
+      "y": 2306.4833984375,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 35.1162109375,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-evidence-evidence-complete",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          2395.12109375
+        ],
+        [
+          302.046875,
+          2432.6078125000004
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-evidence-complete-evidence-failure",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          324.046875,
+          2448.6078125000004
+        ],
+        [
+          478.046875,
+          2448.6078125000004
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "evidence-complete-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[no]",
+      "x": 401.046875,
+      "y": 2444.6078125000004,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 28.3623046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-evidence-complete-live",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          2464.6078125000004
+        ],
+        [
+          302.046875,
+          2502.0945312500003
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-evidence-complete-live-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[yes]",
+      "x": 310.046875,
+      "y": 2483.351171875,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 35.1162109375,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-live-served",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          2530.7312500000003
+        ],
+        [
+          302.046875,
+          2586.5546875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-served-pages-failure",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          324.046875,
+          2602.5546875
+        ],
+        [
+          478.046875,
+          2602.5546875
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "served-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[no]",
+      "x": 401.046875,
+      "y": 2598.5546875,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 28.3623046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-served-channel",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          2618.5546875
+        ],
+        [
+          302.046875,
+          2724.534375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-served-channel-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[yes]",
+      "x": 310.046875,
+      "y": 2671.54453125,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 35.1162109375,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-channel-unversioned-done",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          324.046875,
+          2740.534375
+        ],
+        [
+          478.046875,
+          2740.534375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "channel-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[no]",
+      "x": 401.046875,
+      "y": 2736.534375,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 28.3623046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-channel-promote",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          2756.534375
+        ],
+        [
+          302.046875,
+          2786.534375
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-channel-promote-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[yes]",
+      "x": 310.046875,
+      "y": 2771.534375,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 35.1162109375,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-promote-promotion-complete",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          2888.5179687500004
+        ],
+        [
+          302.046875,
+          2962.6781250000004
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-promotion-complete-promotion-failure",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          324.046875,
+          2978.6781250000004
+        ],
+        [
+          478.046875,
+          2978.6781250000004
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "promotion-complete-guard-right",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[no]",
+      "x": 401.046875,
+      "y": 2974.6781250000004,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": false,
+      "w": 28.3623046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "flow-promotion-complete-done",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          302.046875,
+          2994.6781250000004
+        ],
+        [
+          302.046875,
+          3068.8382812500004
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "flow-promotion-complete-done-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "[yes]",
+      "x": 310.046875,
+      "y": 3031.7582031250004,
+      "anchor": "west",
+      "align": "center",
+      "wrapped": false,
+      "w": 35.1162109375,
+      "h": 10.63671875
+    },
+    {
+      "id": "key",
+      "shape": "box",
+      "role": "key",
+      "x0": 74.8486328125,
+      "y0": 3124.8382812500004,
+      "x1": 742.8486328125,
+      "y1": 3357.17890625
+    },
+    {
+      "id": "key-text",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Blue: sequential actions. Grey: stop and recover manually.\nThe task does not run the manual check. For the 2.1.0 switch, run the task’s commands yourself and stop there.\nA failure stops at its own step. Later actions do not run.\nEach guard covers the actions since the previous decision.\nGrey exits show recovery points. The chapter table also covers evidence and promotion.\nCHANNEL selects ravel@2 or ravel through build, tap and installation.\nPromotion is separate from the version cut and needs no new archives.\nThe book build stays local. The Pages branch push precedes the tap.\nAfter a version write, keep that version. Do not start another version cut.\nA source/tag mismatch needs a decision. Never move a public tag.\nTask removes its lock on exit. After an abrupt stop, check for a live task first.",
+      "x": 408.8486328125,
+      "y": 3241.0085937500003,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 640.0,
+      "h": 212.34062500000005
+    }
+  ]
+}

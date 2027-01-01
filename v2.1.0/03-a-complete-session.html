@@ -1,0 +1,987 @@
+<!DOCTYPE HTML>
+<html lang="en-GB" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>A complete session, end to end - The Ravel book</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="A guide to Ravel: its use, configuration, internals, development and delivery.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-0d7b5b8a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-7dd7efa8.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The Ravel book</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/Linkuistics/Ravel" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="a-complete-session-end-to-end"><a class="header" href="#a-complete-session-end-to-end">A complete session, end to end</a></h1>
+<p>In this chapter, you run one
+<a href="02-actors-and-words.html#caller-and-owner">session</a>, one run of
+<code>ravel start-session</code>, on your own computer. The session uses a small
+<a href="02-actors-and-words.html#caller-and-owner">configuration script</a>, the Lua file
+that chooses the program, and a fake agent. Then you follow the request
+through selection, launch, the sent result and cleanup. During
+<strong>selection</strong>, the script chooses what to run or refuses the request.</p>
+<p>You act as both <a href="02-actors-and-words.html#caller-and-owner">owner and caller</a>.
+The owner controls the configuration of Ravel, and the caller requests the
+session and interprets its result. You write the rule in the configuration
+script, supply the prompt and choose the result that you expect. The fake is
+an ordinary shell program. It needs no model service or agent account.</p>
+<p>The fake is the <strong>managed process</strong>, the program that the configuration script
+selects.
+Its <strong>process group</strong> holds it and the descendants that stay in that group.
+Ravel can signal all members together. To <strong>reap</strong> its child, Ravel collects
+the child’s exit status from the operating system.</p>
+<p>The example returns <code>finished</code>. In chapter 1, the review prompt permitted
+<code>approved</code> and <code>changes-needed</code>, and the orchestrator had an action for each
+value. Here, the prompt permits one value, and your action as the caller is to
+check the exit status and read <code>finished</code>. That word is your convention, not a
+Ravel command to continue or stop other work. Ravel returns this word only after it
+reaps the <a href="02-actors-and-words.html#the-managed-process-and-its-result">managed process</a>,
+the whole process group is gone and cleanup succeeds. <code>start-session</code> exits
+with status 0 only if its final write to standard output also succeeds.</p>
+<h2 id="install-ravel-and-check-its-version"><a class="header" href="#install-ravel-and-check-its-version">Install Ravel and check its version</a></h2>
+<p>These instructions cover the combined package from Ravel 2.1.
+If you read a checkout before the release, check that Homebrew offers
+that version before you change any links.</p>
+<p>Ravel 2.1 supplies three commands. Use <code>ravel</code> to run a session.
+<a href="https://github.com/Linkuistics/grove">Grove</a> is a caller that manages a tree of tasks. Its driver, <code>grove</code>,
+and its task tool, <code>grove-llm</code>, come with Ravel.</p>
+<p>Keep your <code>.grove/</code> task directory. The disabled Homebrew entry for <code>grove</code> directs you
+to Ravel. It prevents a new installation of the separate package.</p>
+<p>Use Homebrew on aarch64 macOS, aarch64 GNU/Linux or x86_64 GNU/Linux.
+Homebrew puts links to the programs in a shared directory on your
+<code>PATH</code>, for example <code>/opt/homebrew/bin</code> on aarch64 macOS. Only one
+package can own each link. If the old Grove still owns <code>bin/grove</code>,
+an upgrade can leave you without a shared <code>ravel</code> command.</p>
+<p>The <a href="01-what-ravel-is-for.html#see-what-we-tested-and-what-remains-unchecked">platform evidence in chapter 1</a>
+separates the measured aarch64 macOS and aarch64 GNU/Linux targets from
+x86_64 GNU/Linux. For x86_64 GNU/Linux, the only execution evidence comes from
+emulation. <a href="11-deliver-ravel.html">Chapter 11, “Deliver Ravel”</a>, gives the installation and target
+details.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What you have</th><th>Section to read</th></tr>
+</thead>
+<tbody>
+<tr><td>Neither package</td><td><a href="#install-the-three-commands">Install the three commands</a></td></tr>
+<tr><td>Ravel 2.0 alone or with separate Grove</td><td><a href="#prepare-the-upgrade">Prepare the upgrade</a></td></tr>
+<tr><td>An incomplete upgrade</td><td><a href="#recover-the-links">Recover the links</a></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="install-the-three-commands"><a class="header" href="#install-the-three-commands">Install the three commands</a></h3>
+<p>Fragment for a fresh installation. This block omits Homebrew setup and
+the installation output.</p>
+<pre><code class="language-sh">HOMEBREW_NO_INSTALL_CLEANUP=1 brew install linkuistics/taps/ravel
+ravel --version
+</code></pre>
+<p>The full name tells Homebrew to add the tap <code>linkuistics/taps</code> if
+necessary. A tap supplies formulae, the instructions that Homebrew runs to
+install packages. With the full name, you trust only the named formula.
+Homebrew records that choice for later upgrades. See Homebrew’s
+<a href="https://docs.brew.sh/Tap-Trust#installing-from-a-tap">Tap Trust</a> rules.</p>
+<p>Go to <a href="#check-the-installation">Check the installation</a>. You need no
+personal configuration for the first session.</p>
+<h3 id="prepare-the-upgrade"><a class="header" href="#prepare-the-upgrade">Prepare the upgrade</a></h3>
+<p>Pause automatic upgrades and new launches. Let all drivers and sessions
+finish. Wait for their supervisors to reap them. Each session needs
+its original executable to end. Use a separate terminal for the upgrade.
+Keep all old versions, snapshots and caches until the checks pass.</p>
+<p>Save your settings, the values in <code>settings.json</code>, and your scripts,
+imports and plugin registrations. Record the package list and where the
+links point. Use the same shell for the rest of the upgrade. The first
+command of the fragment below stops automatic cleanup for Homebrew commands
+in that shell.
+<a href="11-deliver-ravel.html#keep-each-old-keg-for-its-active-readers">Chapter 11</a>
+explains how to protect old versions from later cleanup.</p>
+<p>Fragment for the inventory. This block omits the backup of your files.</p>
+<pre><code class="language-sh">export HOMEBREW_NO_INSTALL_CLEANUP=1
+prefix="$(brew --prefix)"
+brew list --versions
+brew list --installed-on-request
+ls -l "$prefix/bin/ravel" "$prefix/bin/grove" "$prefix/bin/grove-llm"
+ls -l "$prefix/opt/ravel" "$prefix/opt/grove"
+ls -la "$prefix/share/ravel/skills"
+</code></pre>
+<p>Some paths can be absent. If another package owns a required name,
+stop. Never overwrite its links.</p>
+<p>Use the unversioned <code>ravel</code> formula. The old <code>ravel@2</code> stays at 2.0.0.
+If you used that formula, remove its directory from <code>PATH</code>. If you lack
+unversioned Ravel and have no separate Grove, install unversioned Ravel.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Installed packages</th><th>Next action</th></tr>
+</thead>
+<tbody>
+<tr><td>Unversioned Ravel alone</td><td>Run <code>brew upgrade ravel</code>. On success, <a href="#move-your-configuration">move your configuration</a>.</td></tr>
+<tr><td>Ravel and separate Grove</td><td><a href="#release-groves-links">Release Grove’s links</a> first.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="release-groves-links"><a class="header" href="#release-groves-links">Release Grove’s links</a></h3>
+<p>Keep the separate package for recovery. Remove the request for Grove
+from your Brewfile or mise package list. Keep Ravel there.
+If Grove installed Ravel as a dependency, run
+<code>brew tab --installed-on-request ravel</code>. Check that
+<code>brew list --installed-on-request</code> now includes Ravel.</p>
+<p>Remove only the old <code>writing</code> plugins that you registered. Do this while
+their files still exist. A harness is an agent program, such as Claude Code
+or Codex, in which an LLM works on a prompt. For each harness, remove the
+plugin before its marketplace. Check each scope in which you installed it.</p>
+<p>Fragment for the old registrations. This block omits checks for other
+scopes. Run only the commands for your registrations.</p>
+<pre><code class="language-sh">claude plugin uninstall technical-communication-hooks@writing-hooks
+codex plugin remove technical-communication@writing-hooks
+claude plugin marketplace remove writing-hooks
+codex plugin marketplace remove writing-hooks
+</code></pre>
+<p>If you linked <code>~/.pi/agent/extensions/technical-communication.ts</code>,
+remove that link only if it points to the old <code>writing</code> skill source.
+A skill source is a directory of skills, which supply instructions to a
+harness. Pi has no replacement extension. Keep your logs and off switch.</p>
+<p>Run <code>brew unlink grove</code>. Check that both Grove command names and its six
+skill links are free. Then run <code>brew upgrade ravel</code>. On any error, stop
+and <a href="#recover-the-links">recover the links</a>. Keep launches paused until
+you check the complete set of skills.</p>
+<h3 id="move-your-configuration"><a class="header" href="#move-your-configuration">Move your configuration</a></h3>
+<p>Homebrew leaves your scripts and settings to you. Keep one default
+script in <code>~/.config/ravel</code>. If both <code>config.lua</code> and <code>config.rhai</code> are
+there and the command has no <code>--config</code>, Ravel refuses with
+<code>config_conflict</code>. Save the other script and
+its helpers outside that directory. Keep relative imports together.</p>
+<p>Rhai is the script language of Ravel 2.0. You can keep a Rhai script
+in 2.x and move to Lua before a later major release removes Rhai.
+<a href="04-write-a-configuration-script.html">Chapter 4</a> covers the change of
+language. Check the <code>skills</code> object in <code>settings.json</code> for your script.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Script</th><th>What to change</th></tr>
+</thead>
+<tbody>
+<tr><td><code>config.rhai</code></td><td>Keep script schema 4 and <code>skills.schemaVersion</code> 1. Omit <code>sources</code> for installed sources. An explicit array replaces them all. An empty array disables them. Update source IDs and absolute paths together.</td></tr>
+<tr><td><code>config.lua</code></td><td>Use <code>skills.schemaVersion</code> 2. Configured sources add to installed defaults. Set <code>defaults</code> to <code>false</code> to exclude the installed defaults.</td></tr>
+</tbody>
+</table>
+</div>
+<p>For a Rhai import, expand <code>$(brew --prefix ravel)/libexec/ravel-policy</code>
+in your shell and use the absolute path in the script. The old review
+examples and provenance wrapper are gone. An import from
+<code>examples/grove-review</code> gives <code>config_import_failed</code>. Use
+<code>examples/grove-static</code>, replace its example wrappers and models and
+select the review command for each kind.</p>
+<p>A skill supplies instructions to a harness. Its skill identifier names its
+source, a colon and its bare name, for example <code>process:recording-decisions</code>.
+Check mandatory files in Rhai. In Lua, check skill selections and lists of
+bare names, the names without the source.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Earlier reference</th><th>Replacement</th></tr>
+</thead>
+<tbody>
+<tr><td><code>grove-core</code> and <code>writing</code></td><td>Use <code>looper</code> and <code>communication</code> respectively. Include <code>process</code> for skills such as <code>process:recording-decisions</code>.</td></tr>
+<tr><td>Mandatory file for controlled English under <code>writing</code></td><td>Use source <code>communication</code> and path <code>craft/writing-in-controlled-english/SKILL.md</code>.</td></tr>
+<tr><td><code>configure-grove</code></td><td>Use <code>looper:configuring-grove-session-launches</code>.</td></tr>
+<tr><td><code>design:*</code></td><td>This selects the experimental skill <code>design:decomposition-design</code> too. Its evaluation is incomplete. Name individual skills to omit it.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A hook runs a check at an event such as a question. To request the
+checks, apply <code>communication:writing-in-controlled-english</code> in Lua.
+The route, the choice of program and how to run it, determines whether
+Ravel can deliver those hooks.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>What happens when you apply the skill</th></tr>
+</thead>
+<tbody>
+<tr><td>Harness route to Claude Code</td><td>Ravel builds the command and supplies the hooks. Check that the harness runs them.</td></tr>
+<tr><td>Command route to Pi</td><td>Your script supplies the command and arguments. Ravel cannot supply hooks on a command route. It refuses with <code>skill_hook_unsupported</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>To offer the text alone, make the skill available. Rhai directory
+delivery alone activates no hooks.</p>
+<p>For <code>config_invalid</code>, check for a repeated reference in one field.
+For <code>skill_not_found</code>, correct the name or restore its source.</p>
+<h3 id="check-the-installation"><a class="header" href="#check-the-installation">Check the installation</a></h3>
+<p>Check that all three commands come from the same installed version,
+which Homebrew calls a keg. A version number alone cannot prove this.
+Both the separate and bundled Grove commands report 22.15.0.</p>
+<p>The directory that <code>brew --prefix ravel</code> prints contains the
+<a href="02-actors-and-words.html#evaluation-and-supervision">Ravel CLI</a>, <code>bin/ravel</code>.
+That executable contains the Lua and Rhai engines. Ravel runs
+a second copy of that executable as a separate
+<a href="02-actors-and-words.html#evaluation-and-supervision">configuration worker</a>.
+It evaluates your script. You install no separate worker or language runtime.</p>
+<p>Fragment for the package checks. This block omits the comparison with
+the release and the tests of your routes.</p>
+<pre><code class="language-sh">brew test linkuistics/taps/ravel
+prefix="$(brew --prefix)"
+keg="$(realpath "$(brew --prefix ravel)")"
+cat "$keg/share/ravel/notices/REVISION"
+for command in ravel grove grove-llm; do
+  command -v "$command"
+  realpath "$prefix/bin/$command"
+  "$prefix/bin/$command" --version
+done
+shared="$prefix/share/ravel/skills"
+ls -la "$shared"
+for source in communication design engineering looper process requirements research; do
+  realpath "$shared/$source"
+done
+</code></pre>
+<p>Compare <code>REVISION</code> with the revision of the release. Each shell command
+must use the shared link to its program in <code>$keg/bin</code>. Each of the seven
+source links must point to <code>$keg/libexec/skill-sources/ID</code>, where <code>ID</code>
+is the source name. Check for obsolete <code>grove-core</code> and <code>writing</code> links,
+even broken ones. Other packages must keep their original sources.</p>
+<p>If you moved a configuration, test it with stand-ins for the real
+harnesses. Use a static route, one that chooses a command without
+an LLM call, a question to a model. Replace <code>impl</code> with a kind in your script.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Configuration</th><th>Check before you resume</th></tr>
+</thead>
+<tbody>
+<tr><td>Rhai</td><td>Run <code>ravel skills resolve --json</code>. Test the route that uses the import.</td></tr>
+<tr><td>Lua</td><td>Run <code>ravel inspect-config --json</code> and <code>ravel preview-session --kind impl --prompt probe --json</code>. Check the command, skills, limitations and hook handlers. Preview cannot prove that a hook stops a question.</td></tr>
+<tr><td>Grove</td><td>Use stand-ins in a disposable task tree. Check that the driver starts a session and the stand-in can resolve its task. <!-- tc: depart synonym-rotation because launch names the creation of the managed process, while start names another process or step --></td></tr>
+</tbody>
+</table>
+</div>
+<p>A driver or session can still need files from the old Grove keg.
+Wait until each such process exits and its supervisor reaps it.
+After all checks pass, run <code>brew uninstall grove</code> if you still have
+the separate package.
+Repeat the checks. Keep your source checkouts and <code>.grove/</code> intact.
+Continue with <a href="#check-the-book-version">Check the book version</a>.</p>
+<h3 id="recover-the-links"><a class="header" href="#recover-the-links">Recover the links</a></h3>
+<p>Pause launches and follow the <a href="#prepare-the-upgrade">upgrade precautions</a>.
+Check which versions remain and which package owns each link. The project tested
+these cases between Homebrew commands on a private macOS candidate.
+The tests did not interrupt Homebrew inside a command.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What you find</th><th>How to recover</th></tr>
+</thead>
+<tbody>
+<tr><td>Grove has no links and Ravel is still at 2.0.0</td><td>Run <code>brew link grove</code> and check the old route. Unlink Grove again before another attempt.</td></tr>
+<tr><td>Homebrew installed 2.1.0 but <code>bin/ravel</code> is absent and Grove still has links</td><td>Check the package requests and plugin registrations. Run <code>brew unlink grove</code>, then <code>brew link ravel</code>. A second <code>brew upgrade ravel</code> can report that 2.1.0 is current and leave the link absent.</td></tr>
+<tr><td>Another package owns a required path</td><td>Leave its link intact. Resolve the conflict with its owner before you retry <code>brew link ravel</code>.</td></tr>
+<tr><td>Ravel 2.1.0 has links but verification stopped</td><td>If you kept both old packages, use the temporary return procedure below. Otherwise complete the switch to 2.1.0.</td></tr>
+</tbody>
+</table>
+</div>
+<p>For a temporary return, run <code>brew unlink ravel</code>, then <code>brew link grove</code>.
+Restore the saved configuration. Put <code>$(brew --cellar)/ravel/2.0.0/bin</code>
+first on <code>PATH</code> in this shell only. Check absolute paths separately.
+The link <code>opt/ravel</code> still names 2.1.0. If necessary, restore the saved
+plugin registrations against the old Grove keg.</p>
+<p>To resume, remove those registrations again and restore <code>PATH</code>.
+Unlink Grove and link Ravel. If 2.0.0 is gone, use the installed 2.1.0
+keg. You need no new installation of Grove. After you restore the new
+links, <a href="#move-your-configuration">move your configuration</a> and repeat
+the checks.</p>
+<h3 id="check-the-book-version"><a class="header" href="#check-the-book-version">Check the book version</a></h3>
+<p>Before you use the examples in a release, compare the output of
+<code>ravel --version</code> with the version line below. In a checkout between
+releases, this line can still name the last release. The combined
+package and Lua examples require Ravel 2.1 or later.</p>
+<pre><code class="language-text">ravel 2.1.0
+</code></pre>
+<p>The release procedure writes the version of the release into that line. If
+the line has a placeholder, this copy of the book is not from a release. If
+the two versions are different, open the book for your installed version from
+<a href="https://linkuistics.github.io/Ravel/">the release list on GitHub Pages</a>.
+The release procedure keeps each release’s book in its own directory there.</p>
+<p>Ravel 1.1.0 was the first release that carried the book. A copy of the book
+from a checkout between releases has the placeholder or the version of the
+last release. Its text can describe changes that no release has yet.
+<a href="11-deliver-ravel.html#keep-the-book-with-its-release">Chapter 11</a> explains the
+version line and the address of each release’s book.</p>
+<h2 id="run-the-first-session"><a class="header" href="#run-the-first-session">Run the first session</a></h2>
+<p>The example of this chapter is the first session. Its directory is
+<code>~/ravel-first-session</code>, in your home directory. It holds a configuration script that selects one fake
+agent for the kind <code>demo</code>. The fake prints the prompt that it receives and
+sends the result <code>finished</code>.</p>
+<p>When you finish the steps, the directory holds these paths:</p>
+<pre><code class="language-text">~/ravel-first-session/
+├── config.lua         you save it
+├── bin/               you make it
+│   └── fake-agent     you save it
+├── home/              you make it
+│   └── .config/ravel/settings.json  you save it
+└── tmp/               the command makes it
+</code></pre>
+<p>Each path has one purpose in the session:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Path</th><th>Who makes it</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td><code>config.lua</code></td><td>You</td><td>The configuration script. The option <code>--config config.lua</code> selects it.</td></tr>
+<tr><td><code>bin/fake-agent</code></td><td>You</td><td>The fake agent, a shell script that the configuration script selects. It takes the place of a harness.</td></tr>
+<tr><td><code>home/.config/ravel/settings.json</code></td><td>You</td><td>Settings for this example. The example excludes installed skill sources and selects no skills. The fake receives only your prompt.</td></tr>
+<tr><td><code>tmp/</code></td><td>The command</td><td>A private temporary directory. Ravel makes the result channel of the session here.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Choose a new directory for this example. Check for a <code>.ravel</code> directory
+there and in each parent up to the filesystem root. Ravel looks for
+project skills even when you name the script with <code>--config</code>. The
+example trusts no projects. Even an empty <code>.ravel</code> causes
+<code>project_untrusted</code> in this case. If you find one, choose another
+location and change both paths below.</p>
+<p>Do these steps in the shell where <code>ravel --version</code> succeeded:</p>
+<ol>
+<li>Make the example directory, <code>bin</code> and <code>home/.config/ravel</code>. Then <code>cd</code> into
+the example directory. The fragment after these steps gives the two commands.</li>
+<li>Save the three files of the complete example at their labelled paths. Each
+label is a path in <code>ravel-first-session</code>.</li>
+<li>Type the command of the complete example without its first <code>$ </code>, which
+stands for the prompt of your shell.</li>
+<li>Run <code>echo "$?"</code> immediately after the command to see its exit status.
+Compare the output and the status with the example.</li>
+</ol>
+<p>Fragment: make the example directory and <code>cd</code> into it. This block omits the
+three files, which you save next. The book checker makes its own directory for
+each example and does not run this block.</p>
+<pre><code class="language-sh">mkdir -p ~/ravel-first-session/bin ~/ravel-first-session/home/.config/ravel
+cd ~/ravel-first-session
+</code></pre>
+<p>The <code>~</code> stands for your home directory, so these commands work from any
+current directory.</p>
+<p>Complete example: pass a prompt through a small configuration script to a
+fake agent. The fake prints the prompt and sends <code>finished</code>.</p>
+<p><strong><code>home/.config/ravel/settings.json</code></strong></p>
+<pre><code class="language-json">{"skills":{"schemaVersion":2,"defaults":false}}
+</code></pre>
+<p><strong><code>config.lua</code></strong></p>
+<pre><code class="language-lua">return {
+    contract = 1,
+    version = "first-session",
+    kinds = {
+        demo = {
+            program = "fake-agent",
+            args = { ravel.prompt },
+            provider = "local",
+            model = "fake",
+            effort = "none",
+            reason = "Learn the session protocol without a model service.",
+        },
+    },
+}
+</code></pre>
+<p><strong><code>bin/fake-agent</code></strong></p>
+<pre><code class="language-sh">#!/bin/sh
+set -eu
+printf 'fake-agent received: %s\n' "$1"
+ravel end-session -- "finished"
+</code></pre>
+<p><strong>Command</strong></p>
+<pre><code class="language-console">$ mkdir -p home tmp &amp;&amp; chmod +x bin/fake-agent &amp;&amp; env -i HOME="$PWD/home" TMPDIR="$PWD/tmp" PATH="$PWD/bin:$PATH" ravel start-session --kind demo --config config.lua --prompt 'Print this prompt, then call ravel end-session -- "finished".'
+</code></pre>
+<p><strong>Standard output, without a final newline</strong></p>
+<pre><code class="language-text">finished
+</code></pre>
+<p><strong>Standard error includes</strong></p>
+<pre><code class="language-text">ravel: starting provider local, model fake, effort none for kind "demo"
+fake-agent received: Print this prompt, then call ravel end-session -- "finished".
+</code></pre>
+<p><strong>Exit status</strong></p>
+<pre><code class="language-text">0
+</code></pre>
+<p>In your terminal, the lines of standard output and standard error appear
+together. The book shows each stream in its own block. Ravel writes the
+lines of the second block before the result.</p>
+<p>What did the command do? It is one line with three commands, joined by <code>&amp;&amp;</code>.
+Each command runs only if the command before it succeeded. These are its
+parts:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Part of the command</th><th>What it does in <code>ravel-first-session</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>mkdir -p home tmp</code></td><td>Makes <code>home</code> and <code>tmp</code>. With <code>-p</code>, <code>mkdir</code> gives no error when they exist already.</td></tr>
+<tr><td><code>chmod +x bin/fake-agent</code></td><td>Makes the fake executable, so that Ravel can run it as a program</td></tr>
+<tr><td><code>env -i</code></td><td>Runs the rest of the line with an empty environment. Your own variables, such as a <code>RAVEL_EXIT_FILE</code> of an enclosing session, do not enter the session.</td></tr>
+<tr><td><code>HOME="$PWD/home"</code> and <code>TMPDIR="$PWD/tmp"</code></td><td>Give Ravel the private directories. Your shell expands <code>$PWD</code> before <code>env</code> runs, so each value is an absolute path.</td></tr>
+<tr><td><code>PATH="$PWD/bin:$PATH"</code></td><td>Puts <code>bin</code> first on the search path. Your shell expands <code>$PATH</code> before <code>env -i</code> clears the environment, so your installed <code>ravel</code> stays on the path.</td></tr>
+<tr><td><code>ravel start-session</code></td><td>Asks Ravel for one session</td></tr>
+<tr><td><code>--kind demo</code></td><td>Selects the <code>demo</code> entry in <code>kinds</code></td></tr>
+<tr><td><code>--config config.lua</code></td><td>Selects the configuration script of the example, relative to the current directory</td></tr>
+<tr><td><code>--prompt '…'</code></td><td>Gives the caller’s prompt. The script passes it unchanged to the fake.</td></tr>
+</tbody>
+</table>
+</div>
+<p>With the private home, Ravel does not read your usual settings. The
+<code>skills</code> object uses version 2 for Lua. Its <code>defaults</code> field excludes
+the installed sources here. The private home contains no owner skills.
+The script selects no skills, so Ravel adds no instructions to the prompt.</p>
+<p>The option <code>--config</code> tells Ravel to use the file in the example directory.
+Without it, Ravel finds no script in this private home or in a project.
+It reports <code>config_missing</code> and exits with status 3.</p>
+<!-- tc: depart synonym-rotation because the start of a shell prompt is a text position, not a process launch -->
+<p>Ravel writes the result unchanged to standard output. Here, the output is
+the eight bytes <code>finished</code>. Ravel does not interpret the result and adds no
+newline. Thus, in an interactive shell, the next prompt starts on the same
+line, unless the shell itself marks or supplies the missing newline.</p>
+<p>The standard-error block shows the two stable lines. It does not promise
+that the stream contains only those lines. Ravel can also report cleanup operations
+with details, such as process IDs, that are different in each run.</p>
+<!-- tc: depart synonym-rotation because confirmation establishes completed cleanup, while the caller checks an exit status -->
+<p>On macOS, an attempt to stop a group whose members already exited can report
+<code>Operation not permitted</code>. Ravel writes that report to standard error. It
+allows success only after it confirms the reap, the terminal recovery and the
+absence of the group. A report alone does not prove success or failure. Check
+the exit status of <code>start-session</code>.</p>
+<p>The fake’s <code>printf</code> writes to its own standard output, but the line appears
+on the caller’s standard error. Ravel uses the caller’s standard output only
+for the <a href="02-actors-and-words.html#the-managed-process-and-its-result">opaque result</a>.
+Before the launch, Ravel redirects the standard output of the managed process
+to the caller’s standard error.</p>
+<p>The fake does not interpret the prompt. Its
+author wrote the fake to run <code>end-session</code>, which is the action that the
+prompt requests. Ravel does not understand that instruction and does not add it.</p>
+<p>The caller’s <a href="02-actors-and-words.html#caller-and-owner">kind</a> names the
+sort of work. Here it is <code>demo</code>. The entry for <code>demo</code> tells Ravel to run
+the fake. This script has only one entry.</p>
+<p>What did the configuration script choose? Look at the first line on standard
+error. This line is the <strong>routing notice</strong>. The Ravel CLI writes it on your
+standard error after the script selects a program and before the launch. It
+tells you, the caller, which provider, model and effort the script chose, and
+for which kind. The values come from the labels of the command route.</p>
+<p>The program, its arguments and the labels together form a
+<strong>command route</strong>. Ravel gets them from the entry for <code>demo</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Value in this example</th><th>Effect</th></tr>
+</thead>
+<tbody>
+<tr><td><code>program</code></td><td><code>fake-agent</code></td><td>Names the program to execute</td></tr>
+<tr><td><code>args</code></td><td><code>{ ravel.prompt }</code></td><td>Passes the unchanged prompt as one argument</td></tr>
+<tr><td><code>provider</code></td><td><code>local</code></td><td>Describes the provider in the routing notice</td></tr>
+<tr><td><code>model</code></td><td><code>fake</code></td><td>Describes the model in the routing notice</td></tr>
+<tr><td><code>effort</code></td><td><code>none</code></td><td>Describes the effort in the routing notice</td></tr>
+<tr><td><code>reason</code></td><td><code>"Learn the session protocol without a model service."</code></td><td>Explains the choice in the JSON form of the routing notice</td></tr>
+</tbody>
+</table>
+</div>
+<p>On this command route, <code>provider</code>, <code>model</code> and <code>effort</code> only report
+the choice. Put any program options in <code>args</code>. On a harness route,
+Ravel builds the arguments for the model and effort.</p>
+<p>Lua is the script language that Ravel includes. The braces in
+<code>return { ... }</code> enclose a table, a set of fields. The field
+<code>contract = 1</code> identifies the interface that Ravel must use.
+The field <code>version</code> names this revision of your script.
+The table <code>kinds</code> holds a table for each kind that you define.</p>
+<p>In <code>args</code>, the braces give a list with one item. The marker
+<code>ravel.prompt</code> tells Ravel where to put the prompt after it prepares
+any skill instructions. Here the fake gets the exact text that you typed.
+<a href="04-write-a-configuration-script.html">Chapter 4</a> teaches the other fields.</p>
+<h2 id="check-the-request-and-evaluate-the-configuration-script"><a class="header" href="#check-the-request-and-evaluate-the-configuration-script">Check the request and evaluate the configuration script</a></h2>
+<p>The Ravel CLI first reads the settings and the command-line inputs and checks
+the configuration script. <code>--config config.lua</code> names a file relative to the
+caller’s working directory. Ravel resolves its real path and requires a
+readable regular file. It does not search the caller’s repository for a
+different configuration script. Settings still come from <code>$HOME/.config/ravel/settings.json</code>, even
+when <code>--config</code> is present.</p>
+<p>The other settings use their defaults. Ravel still checks project trust.</p>
+<p>The Ravel CLI starts a second copy of its own executable, the Lua worker, in
+the worker’s empty private directory. The Lua worker is the configuration
+worker that evaluates a Lua configuration script. At the deadline, the Ravel
+CLI ends evaluation and can signal the separate worker. A kernel stall can
+delay the worker’s exit. A memory or stack failure in the script ends only
+the worker.</p>
+<p>The Ravel CLI checks the identity of the worker before it sends the evaluation
+request. The worker receives an empty environment and no
+<a href="02-actors-and-words.html#three-different-types-of-information">session-result context</a>,
+the <code>RAVEL_EXIT_FILE</code> path with which a program sends the session result.</p>
+<p>The Ravel CLI reads <code>config.lua</code> and sends the source to the worker.
+The worker evaluates the script and finds the entry for <code>demo</code>.
+The caller supplies no
+<a href="02-actors-and-words.html#three-different-types-of-information">selection context</a>,
+the optional JSON data that can inform the choice.
+This script needs no files or advice from a model.</p>
+<p>The worker sends its response through a private socket. The Ravel CLI
+checks the metadata of the script and the selected command. It prepares
+the arguments for the fake.</p>
+<p>The worker and the managed process have different roles in this example:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Property</th><th>Lua worker</th><th>Managed process</th></tr>
+</thead>
+<tbody>
+<tr><td>Purpose</td><td>Evaluate the configuration script</td><td>Execute the selected command</td></tr>
+<tr><td>Working directory</td><td>Starts in a private directory. The script cannot read files directly or change that directory.</td><td>Starts in the caller’s working directory</td></tr>
+<tr><td>Session-result context</td><td>None</td><td>Receives its own <code>RAVEL_EXIT_FILE</code> path</td></tr>
+<tr><td>Response to Ravel</td><td>Route or refusal through a private socket</td><td>Opaque result through the <a href="02-actors-and-words.html#the-managed-process-and-its-result">result channel</a></td></tr>
+</tbody>
+</table>
+</div>
+<p>After the response, the Ravel CLI confirms that the worker ended and that the
+Ravel CLI reaped it. It also removes the private directory of the worker.</p>
+<p>Next it checks the Lua skill selection. This example needs no skills.
+Then it finds the selected executable and can launch it.
+Any host call also ends before that launch. If
+the worker cleanup fails, Ravel does not launch, even after a valid response.</p>
+<p>Here, Ravel searches the caller’s <code>PATH</code> for <code>fake-agent</code>. The first directory
+in that <code>PATH</code> is the <code>bin</code> directory of the example. The selected program
+starts in the caller’s working directory. Ravel executes the selected program
+and argument list directly. It does not use shell expansion, and it does not
+split the prompt into words. The fake still runs in a shell, because its
+first line, <code>#!/bin/sh</code>, tells the operating system to run the file with
+<code>/bin/sh</code>.</p>
+<h2 id="launch-the-managed-job"><a class="header" href="#launch-the-managed-job">Launch the managed job</a></h2>
+<p>After selection, Ravel makes a new
+<a href="02-actors-and-words.html#the-managed-process-and-its-result">result channel</a>.
+This channel is a private temporary directory and a path where a program can
+send a result. Ravel puts that path in the <code>RAVEL_EXIT_FILE</code> environment
+variable of the managed process. This path is the session-result context of
+the managed process. Here, the managed process is the fake agent.</p>
+<p>How does <code>end-session</code> find that path later? Each child process gets a copy
+of the environment of its parent, unless the parent changes it. The fake
+starts <code>ravel end-session</code> as its child, so that command inherits the same
+<code>RAVEL_EXIT_FILE</code>. In a real run on macOS with <code>TMPDIR=/tmp</code>, the path was
+<code>/private/tmp/ravel-session-mlcN86/signal-c7d5f2eed4198eb768996f7b4868bbcc</code>.
+The random parts change in each run. The <code>PATH</code> of the example also lets the
+fake find the same installed <code>ravel</code> for <code>end-session</code>.</p>
+<p>The <a href="02-actors-and-words.html#evaluation-and-supervision">runner</a> in
+Ravel launches the managed process in a process group of its own. A
+<strong>process group</strong> is a set of processes. A program can send one signal to all
+processes in the group. A child inherits the group of its parent unless it moves to another group.
+Thus, with one signal to the group, Ravel can stop the fake and each
+descendant that stays in that group.</p>
+<p>The managed process and the members of its group form the <strong>job</strong> that Ravel
+supervises. Here, “job” has its job-control meaning: a process group that a
+program controls as one unit. Ravel stays the parent of the managed process
+while it supervises the process. <code>start-session</code> does not replace itself with
+the selected program.</p>
+<p>The new process group does not make a new Ravel session or a new POSIX
+session. It also does not make a new login. The table compares the
+group with the two sessions:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Unit</th><th>What it means</th><th>In this example</th></tr>
+</thead>
+<tbody>
+<tr><td>Ravel session</td><td>One <code>start-session</code> invocation</td><td>Covers selection, the managed job and cleanup</td></tr>
+<tr><td>Process group</td><td>Processes that can receive a signal as one group</td><td>The managed process leads a new group</td></tr>
+<tr><td>POSIX session</td><td>An operating-system unit that job control uses</td><td>The managed process stays in the caller’s POSIX session</td></tr>
+</tbody>
+</table>
+</div>
+<p>This chapter writes INT, TERM, HUP and KILL without the SIG prefix.
+Other signal names keep that prefix. Code and diagnostic text keep their literal names.</p>
+<p>If you start Ravel from an interactive terminal, one more group is important: the
+<strong>foreground process group</strong> of the terminal. The controlling terminal sends
+keyboard input to that group. It also sends the signals that the terminal
+makes, such as INT from Ctrl-C, to that group.</p>
+<p>If Ravel’s own process group is the foreground group, Ravel saves the
+terminal modes. Then it makes the group of the managed process the foreground
+group. Ravel does these two steps before the managed process executes the
+selected program. This book says that Ravel lends the terminal. The selected
+program can then read from the terminal as a foreground job. If a different
+job has the foreground, Ravel launches the program and does not lend the
+terminal.</p>
+<p>If Ravel lent the terminal, it checks the foreground group after the
+fake exits normally.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Group in the foreground</th><th>What Ravel does</th></tr>
+</thead>
+<tbody>
+<tr><td>The fake’s group</td><td>Ravel takes the terminal back.</td></tr>
+<tr><td>Ravel’s group</td><td>Ravel already has the terminal.</td></tr>
+<tr><td>Any other group</td><td>Ravel leaves that group in the foreground. It does not restore the terminal’s saved modes.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Ravel restores the saved modes only after it confirms that its own
+group has the foreground.</p>
+<p>The modes include options, such
+as whether the terminal shows typed characters. This recovery is important
+when a program changes the modes. The fake does not read input or change
+terminal modes. The automatic example check runs without a terminal. Thus,
+its transcript shows the choice of command and the delivery of the result,
+not a change of the foreground group.</p>
+<p><a href="09-jobs-signals-and-the-terminal.html#lend-and-recover-the-terminal">Chapter 9, “Jobs, signals and the terminal”</a>, gives the terminal rules. These
+rules include, for each case, the process group from which Ravel recovers the
+terminal. <a href="09-jobs-signals-and-the-terminal.html#preserve-the-entry-signal-state">Chapter 9</a> also gives signal masks and <a href="09-jobs-signals-and-the-terminal.html#know-the-guarantees-and-their-limits">failure guarantees</a>.</p>
+<h2 id="send-the-result-and-finish-the-job"><a class="header" href="#send-the-result-and-finish-the-job">Send the result and finish the job</a></h2>
+<p>The fake prints its argument and calls <code>ravel end-session -- "finished"</code>.
+That command reads the inherited <code>RAVEL_EXIT_FILE</code> path. It reads no
+configuration and needs no session ID. It writes the complete value into a
+temporary file. Then it sends the value into the result channel, but it does
+not replace a result that is already there. Ravel keeps the first complete
+result that it receives.</p>
+<p>Follow that command to its result. When <code>end-session</code> sends the result, it
+asks the Ravel CLI to end the session. Ravel then stops the fake and the rest
+of its process group. After cleanup, <code>finished</code> becomes the result of
+<code>ravel start-session</code>.</p>
+<p>The request does not mean that the job already ended. Also,
+<code>end-session</code> does not wait for the cleanup of the enclosing session. In this
+fake, the shell script has no more commands, so it exits.</p>
+<p>A managed process can continue to run after it sends the result. The runner
+then uses these stages. <a href="09-jobs-signals-and-the-terminal.html#follow-the-escalation-after-a-result">Chapter 9</a> gives the exact times.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Stage</th><th>When it starts</th><th>Runner action</th></tr>
+</thead>
+<tbody>
+<tr><td>Grace period</td><td>The runner detects the sent result</td><td>Allows time for the managed process to exit</td></tr>
+<tr><td>TERM</td><td>The managed process still runs after the grace period</td><td>Sends TERM to the process group, then allows a second grace period</td></tr>
+<tr><td>KILL</td><td>The managed process still runs after the second grace period</td><td>Sends KILL to the process group</td></tr>
+</tbody>
+</table>
+</div>
+<p>The exit of the managed process does not complete the cleanup. Before it
+reaps the direct child, Ravel stops the members of the process group that
+still run. To <strong>reap</strong> a finished child, the parent collects its exit status. This
+action also releases the last record of that child in the operating system.</p>
+<p>The managed process leads its group. Thus, the ID of the group is the PID of
+the managed process. The operating system does not use that PID again until
+Ravel reaps the process. Thus, Ravel sends the last group signals before the
+reap, so that they cannot go to an unrelated group that took the same ID.</p>
+<p>Then, if the runner lent the terminal, it recovers the terminal. It also
+confirms that the process group is gone. The Ravel CLI checks and reads the
+sent result. It removes the temporary directory of the result channel. Then,
+before it writes to the caller’s standard output, it checks the outcomes of
+cancellation and cleanup. The appearance of the result file does not remove
+any of these steps.</p>
+<p>Success means that the result reaches the caller only after Ravel reaps the
+managed process, the whole process group is gone and cleanup succeeds.
+<code>start-session</code> exits with status 0 only if the final write also succeeds. If
+the write fails, the caller can receive only the start of the result, and
+the invocation fails. Thus, bytes on standard output alone do not prove success.</p>
+<p>That guarantee is for the process group of the managed process. It does not
+include these three cases:</p>
+<ul>
+<li>a descendant that leaves the group</li>
+<li>a descendant of an evaluation harness run that leaves its group</li>
+<li>a KILL that stops the Ravel CLI (the Ravel CLI cannot catch KILL)</li>
+</ul>
+<p>The <a href="02-actors-and-words.html#trust-limits">trust limits in chapter 2</a>
+also explain why code that runs as the same user can change files or
+launch unrelated processes. A
+successful session shows that Ravel delivered a sent result after it confirmed
+the cleanup. It does not show that the work that the prompt requests is
+correct.</p>
+<p>The sequence below shows two orders that Ravel guarantees. Worker
+cleanup comes before the managed launch, and job cleanup comes before the
+delivery of the result. The figure follows the successful path of this
+chapter.</p>
+<p>In this UML sequence, an X ends the pictured lifetime after confirmed reap or
+removal, not at the instant that a process exits. The runner shares the Ravel
+CLI’s lifeline because it runs inside that process.</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="figures/successful-session.svg" alt="The caller requests a session. The Ravel CLI checks the request, evaluates the configuration script in its Lua worker and confirms the cleanup of the worker. Then it launches the managed process, which sends the result to the temporary result channel. The Ravel CLI stops the group before it reaps the direct child, and recovers the terminal if it lent it. It confirms that the group is gone, reads the result, removes the temporary files and decides the final outcome. Then it returns the result unchanged to the caller."><span class="img-wrapper"><img src="figures/successful-session.svg" alt="The caller requests a session. The Ravel CLI checks the request, evaluates the configuration script in its Lua worker and confirms the cleanup of the worker. Then it launches the managed process, which sends the result to the temporary result channel. The Ravel CLI stops the group before it reaps the direct child, and recovers the terminal if it lent it. It confirms that the group is gone, reads the result, removes the temporary files and decides the final outcome. Then it returns the result unchanged to the caller."></span></label></p>
+<p><em>Figure: The sent result requests the end of the session. The final write of the
+result requires successful cleanup and no cancellation.</em></p>
+<p><a href="figures/successful-session.svg">Open the successful-session sequence at full size</a>.</p>
+<p>In words, the Ravel CLI checks the request, the identity of the worker and
+the response of the configuration script. Then it confirms the reap of the worker and the removal
+of the private directory of the worker. It resolves the executable, makes
+the result channel and launches the managed process. <code>end-session</code> sends the
+value into that channel. It does not return the value to the caller.</p>
+<p>The Ravel CLI stops the group of the managed process before the reap. It
+recovers a lent terminal and confirms that the group is gone. It reads the
+value and removes the temporary directory of the channel. Then it decides the
+outcome. That decision uses any cancellation or cleanup problem. Then it
+writes the value unchanged to standard output and flushes it.</p>
+<p>The text above explains each stage. The figure does not show times or
+individual system calls.</p>
+<h2 id="recognise-the-other-outcomes"><a class="header" href="#recognise-the-other-outcomes">Recognise the other outcomes</a></h2>
+<p>Refusal, cancellation, natural exit without a result and failure are normal
+outcomes. Each one is different from the successful example and from the
+others. A caller needs to recognise each one.</p>
+<ul>
+<li>A <a href="02-actors-and-words.html#evaluation-and-supervision">refusal</a> occurs
+before the final managed launch. It occurs when the configuration script
+refuses the request, or when Ravel cannot accept the file, behaviour or
+data of the script. Evaluation harness runs can occur before the refusal.
+Ravel does not try a different route and returns no result to the caller.</li>
+<li>Cancellation by an INT, TERM or HUP signal can occur during selection or
+supervision. The session then returns no result to the caller, even if a
+program already sent a value.</li>
+<li>A natural exit without a sent result also returns no result to the caller,
+even when the managed process exits with status 0. An empty sent result is
+different. A program sent an empty value, and the session can succeed after
+cleanup.</li>
+<li>A failure of the worker, of supervision or of cleanup prevents success. A
+failure of the final write of the result also makes the invocation fail
+after cleanup.</li>
+</ul>
+<p>Also, a managed process can send a result and later exit with a nonzero
+status. That exit does not make the result invalid. Ravel checks the sent
+result, cancellation and cleanup separately from the exit status of the
+program. <a href="05-running-sessions.html#interpret-the-exit-status">Chapter 5</a> teaches
+the outcomes and their exit codes with examples.</p>
+<p>The state machine below shows why a session with a sent value can end
+without a successful result. It separates the phase in which work stops from
+the outcome that the caller receives after the cleanup attempts.</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="figures/session-outcomes.svg" alt="Selection allows a managed launch or stops before the launch. After selection or supervision, Ravel does the cleanup and decides the final outcome. Cancellation returns no result to the caller. Otherwise, a refusal, a natural exit without a sent result or a failure can stay the primary outcome. Only a valid result with a confirmed reap, the absence of the group and cleanup reaches the final write. A successful write and flush complete the session, and a failed write makes the session fail."><span class="img-wrapper"><img src="figures/session-outcomes.svg" alt="Selection allows a managed launch or stops before the launch. After selection or supervision, Ravel does the cleanup and decides the final outcome. Cancellation returns no result to the caller. Otherwise, a refusal, a natural exit without a sent result or a failure can stay the primary outcome. Only a valid result with a confirmed reap, the absence of the group and cleanup reaches the final write. A successful write and flush complete the session, and a failed write makes the session fail."></span></label></p>
+<p><em>Figure: The sent result, cleanup and the final write are separate
+conditions of success. Cancellation returns no result to the caller, even after a program sends a value.</em></p>
+<p><a href="figures/session-outcomes.svg">Open the outcome state machine at full size</a>.</p>
+<p>In words, a refusal stops selection before the launch. Cancellation and
+failure can stop selection or supervision. A natural exit without a sent
+result is part of supervision, even if the managed process exits with status
+0. On each path, Ravel attempts the necessary cleanup.</p>
+<p>Then Ravel decides the final outcome, and cancellation has priority. If no
+cancellation occurred, the outcome is the original refusal or failure. A
+missing result is one of these failures. Ravel reports any further cleanup problems
+next to that outcome. A cleanup failure
+prevents success, even when everything else succeeds.</p>
+<p>Only a valid sent value with no cancellation, a confirmed reap, confirmed
+absence of the group and confirmed cleanup reaches the final write and flush. An
+empty sent result is a value. A later nonzero exit of the managed process
+does not, by itself, make the value invalid.</p>
+<p>The machine shows the cleanup operations above as a group. It does not mean
+that a failed cleanup completed. Its cancellation conditions apply until
+Ravel decides the final outcome, and also at that decision. A signal that
+arrives after that decision can still stop the Ravel CLI while it writes the
+result. A failed write can leave only the start of the result on standard
+output. <a href="08-follow-a-session-through-the-code.html#choose-the-final-outcome">Chapter 8</a>
+gives the full outcome decision.</p>
+<p>To write rules in the configuration script beyond this single fake, continue with
+<a href="04-write-a-configuration-script.html">chapter 4, “Write a configuration script”</a>.
+To invoke Ravel from your own tool, continue with
+<a href="05-running-sessions.html">chapter 5, “Run sessions”</a>.
+<a href="08-follow-a-session-through-the-code.html">Chapter 8, “Follow a session through the code”</a>, follows this
+same sequence into the implementation.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="02-actors-and-words.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="04-write-a-configuration-script.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="02-actors-and-words.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="04-write-a-configuration-script.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

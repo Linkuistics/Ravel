@@ -1,0 +1,1558 @@
+{
+  "w": 680.0,
+  "h": 1834.7945312500005,
+  "elements": [
+    {
+      "id": "title",
+      "shape": "text",
+      "role": "label",
+      "face": "title",
+      "text": "Lend and recover the terminal — UML sequence",
+      "x": 340.0,
+      "y": 6.078125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 431.9296875,
+      "h": 12.15625
+    },
+    {
+      "id": "life-cli",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          115.88623046875,
+          71.26875000000001
+        ],
+        [
+          115.88623046875,
+          1541.4437500000004
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "life-child",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          351.64404296875,
+          285.30156249999993
+        ],
+        [
+          351.64404296875,
+          840.3992187499999
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "life-tty",
+      "shape": "line",
+      "role": "lifeline",
+      "pts": [
+        [
+          582.85986328125,
+          71.26875000000001
+        ],
+        [
+          582.85986328125,
+          1541.4437500000004
+        ]
+      ],
+      "dashed": true,
+      "arrow": false
+    },
+    {
+      "id": "head-cli",
+      "shape": "box",
+      "role": "ravel",
+      "x0": 37.29248046875,
+      "y0": 26.156250000000004,
+      "x1": 194.47998046875,
+      "y1": 71.26875000000001
+    },
+    {
+      "id": "head-cli-label",
+      "shape": "text",
+      "role": "ravel",
+      "face": "name",
+      "text": "Ravel CLI\n(runner inside)",
+      "x": 115.88623046875,
+      "y": 48.712500000000006,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 135.1875,
+      "h": 33.112500000000004
+    },
+    {
+      "id": "head-tty",
+      "shape": "box",
+      "role": "external",
+      "x0": 523.01220703125,
+      "y0": 26.156250000000004,
+      "x1": 642.70751953125,
+      "y1": 71.26875000000001
+    },
+    {
+      "id": "head-tty-label",
+      "shape": "text",
+      "role": "external",
+      "face": "name",
+      "text": "controlling\nterminal",
+      "x": 582.85986328125,
+      "y": 48.712500000000006,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 97.6953125,
+      "h": 33.112500000000004
+    },
+    {
+      "id": "note-8",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          37.29248046875,
+          83.26875000000001
+        ],
+        [
+          632.70751953125,
+          83.26875000000001
+        ],
+        [
+          642.70751953125,
+          93.26875000000001
+        ],
+        [
+          642.70751953125,
+          126.24218750000001
+        ],
+        [
+          37.29248046875,
+          126.24218750000001
+        ]
+      ]
+    },
+    {
+      "id": "note-8-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          632.70751953125,
+          83.26875000000001
+        ],
+        [
+          632.70751953125,
+          93.26875000000001
+        ],
+        [
+          642.70751953125,
+          93.26875000000001
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-8-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Ordinary launch. /dev/tty is available. The Ravel CLI group holds foreground.\nWithout a terminal, or in detached mode, there is no lease.",
+      "x": 340.0,
+      "y": 104.75546875,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 585.4150390625,
+      "h": 28.9734375
+    },
+    {
+      "id": "note-11",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          37.29248046875,
+          140.2421875
+        ],
+        [
+          632.70751953125,
+          140.2421875
+        ],
+        [
+          642.70751953125,
+          150.2421875
+        ],
+        [
+          642.70751953125,
+          183.215625
+        ],
+        [
+          37.29248046875,
+          183.215625
+        ]
+      ]
+    },
+    {
+      "id": "note-11-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          632.70751953125,
+          140.2421875
+        ],
+        [
+          632.70751953125,
+          150.2421875
+        ],
+        [
+          642.70751953125,
+          150.2421875
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-11-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "An early setup failure enters B before the later setup steps complete.\nIt need not reach the group record, terminal handoff or exec attempt.",
+      "x": 340.0,
+      "y": 161.72890625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 585.4150390625,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-1",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          115.88623046875,
+          230.18906249999998
+        ],
+        [
+          582.85986328125,
+          230.18906249999998
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-1-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Query foreground.\nSave terminal modes",
+      "x": 349.373046875,
+      "y": 226.18906249999998,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 150.7431640625,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-2",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          115.88623046875,
+          262.74531249999995
+        ],
+        [
+          269.56201171875,
+          262.74531249999995
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-2-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Spawn child",
+      "x": 192.72412109375,
+      "y": 258.74531249999995,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 86.3623046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "head-child",
+      "shape": "box",
+      "role": "external",
+      "x0": 269.56201171875,
+      "y0": 240.18906249999995,
+      "x1": 433.72607421875,
+      "y1": 285.30156249999993
+    },
+    {
+      "id": "head-child-label",
+      "shape": "text",
+      "role": "external",
+      "face": "name",
+      "text": "child /\nmanaged group",
+      "x": 351.64404296875,
+      "y": 262.74531249999995,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 142.1640625,
+      "h": 33.112500000000004
+    },
+    {
+      "id": "msg-3",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          351.64404296875,
+          295.30156249999993
+        ],
+        [
+          373.64404296875,
+          295.30156249999993
+        ],
+        [
+          373.64404296875,
+          313.30156249999993
+        ],
+        [
+          351.64404296875,
+          313.30156249999993
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-3-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Create process group",
+      "x": 379.64404296875,
+      "y": 304.30156249999993,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 151.8779296875,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-4",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          351.64404296875,
+          327.30156249999993
+        ],
+        [
+          373.64404296875,
+          327.30156249999993
+        ],
+        [
+          373.64404296875,
+          345.30156249999993
+        ],
+        [
+          351.64404296875,
+          345.30156249999993
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-4-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Suppress SIGTTOU",
+      "x": 379.64404296875,
+      "y": 336.30156249999993,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 132.1220703125,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-5",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          351.64404296875,
+          390.2749999999999
+        ],
+        [
+          115.88623046875,
+          390.2749999999999
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-5-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Write attempted group ID\nthrough private pipe",
+      "x": 233.76513671875,
+      "y": 386.2749999999999,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 181.56640625,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-6",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          351.64404296875,
+          435.2484374999999
+        ],
+        [
+          582.85986328125,
+          435.2484374999999
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-6-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Make child group foreground\nwith tcsetpgrp",
+      "x": 467.251953125,
+      "y": 431.2484374999999,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 203.2158203125,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-7",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          351.64404296875,
+          454.73515624999993
+        ],
+        [
+          373.64404296875,
+          454.73515624999993
+        ],
+        [
+          373.64404296875,
+          472.73515624999993
+        ],
+        [
+          351.64404296875,
+          472.73515624999993
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-7-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Restore entry dispositions,\nthen mask. Attempt exec",
+      "x": 379.64404296875,
+      "y": 463.73515624999993,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 188.306640625,
+      "h": 28.9734375
+    },
+    {
+      "id": "note-30",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          37.29248046875,
+          490.2218749999999
+        ],
+        [
+          632.70751953125,
+          490.2218749999999
+        ],
+        [
+          642.70751953125,
+          500.2218749999999
+        ],
+        [
+          642.70751953125,
+          569.8687499999999
+        ],
+        [
+          37.29248046875,
+          569.8687499999999
+        ]
+      ]
+    },
+    {
+      "id": "note-30-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          632.70751953125,
+          490.2218749999999
+        ],
+        [
+          632.70751953125,
+          500.2218749999999
+        ],
+        [
+          642.70751953125,
+          500.2218749999999
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-30-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "The pipe carries data, not an exec acknowledgement. Its descriptors close across exec.\nA background Ravel CLI lends only after it gains foreground, possibly at a later poll.",
+      "x": 340.0,
+      "y": 530.0453124999999,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 585.4150390625,
+      "h": 65.64687500000001
+    },
+    {
+      "id": "div-33-rule-a",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          31.29248046875,
+          597.8687499999999
+        ],
+        [
+          648.70751953125,
+          597.8687499999999
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-33-rule-b",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          31.29248046875,
+          601.8687499999999
+        ],
+        [
+          648.70751953125,
+          601.8687499999999
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-33",
+      "shape": "box",
+      "role": "divider",
+      "x0": 240.6884765625,
+      "y0": 591.5503906249999,
+      "x1": 439.3115234375,
+      "y1": 608.1871093749999
+    },
+    {
+      "id": "div-33-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "A. Spawn reports success",
+      "x": 340.0,
+      "y": 599.8687499999999,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 178.623046875,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-8",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          115.88623046875,
+          629.3554687499999
+        ],
+        [
+          137.88623046875,
+          629.3554687499999
+        ],
+        [
+          137.88623046875,
+          647.3554687499999
+        ],
+        [
+          115.88623046875,
+          647.3554687499999
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-8-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Check Started. Restore\nthe parent entry mask",
+      "x": 143.88623046875,
+      "y": 638.3554687499999,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 163.2392578125,
+      "h": 28.9734375
+    },
+    {
+      "id": "note-39",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          37.29248046875,
+          664.8421874999999
+        ],
+        [
+          632.70751953125,
+          664.8421874999999
+        ],
+        [
+          642.70751953125,
+          674.8421874999999
+        ],
+        [
+          642.70751953125,
+          726.1523437499999
+        ],
+        [
+          37.29248046875,
+          726.1523437499999
+        ]
+      ]
+    },
+    {
+      "id": "note-39-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          632.70751953125,
+          664.8421874999999
+        ],
+        [
+          632.70751953125,
+          674.8421874999999
+        ],
+        [
+          642.70751953125,
+          674.8421874999999
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-39-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Started does not prove exec. A failed Started check takes bounded cleanup with no new lend.\nThe steps below show the normal supervision path.",
+      "x": 340.0,
+      "y": 695.497265625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 585.4150390625,
+      "h": 47.31015625
+    },
+    {
+      "id": "msg-9",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          115.88623046875,
+          754.7890624999999
+        ],
+        [
+          351.64404296875,
+          754.7890624999999
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-9-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Observe exit without reap",
+      "x": 233.76513671875,
+      "y": 750.7890624999999,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 184.0068359375,
+      "h": 10.63671875
+    },
+    {
+      "id": "msg-10",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          115.88623046875,
+          799.7624999999999
+        ],
+        [
+          351.64404296875,
+          799.7624999999999
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-10-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Attempt final group stops\nwhile identity is reserved",
+      "x": 233.76513671875,
+      "y": 795.7624999999999,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 180.63671875,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-11",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          115.88623046875,
+          826.3992187499999
+        ],
+        [
+          351.64404296875,
+          826.3992187499999
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-11-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Reap the child",
+      "x": 233.76513671875,
+      "y": 822.3992187499999,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 102.2900390625,
+      "h": 10.63671875
+    },
+    {
+      "id": "end-48-a",
+      "shape": "line",
+      "role": "end",
+      "pts": [
+        [
+          343.64404296875,
+          832.3992187499999
+        ],
+        [
+          359.64404296875,
+          848.3992187499999
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "end-48-b",
+      "shape": "line",
+      "role": "end",
+      "pts": [
+        [
+          343.64404296875,
+          848.3992187499999
+        ],
+        [
+          359.64404296875,
+          832.3992187499999
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "msg-12",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          115.88623046875,
+          875.0359374999999
+        ],
+        [
+          582.85986328125,
+          875.0359374999999
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-12-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Query foreground for recovery",
+      "x": 349.373046875,
+      "y": 871.0359374999999,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 215.5,
+      "h": 10.63671875
+    },
+    {
+      "id": "note-52",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          37.29248046875,
+          887.0359374999999
+        ],
+        [
+          632.70751953125,
+          887.0359374999999
+        ],
+        [
+          642.70751953125,
+          897.0359374999999
+        ],
+        [
+          642.70751953125,
+          930.009375
+        ],
+        [
+          37.29248046875,
+          930.009375
+        ]
+      ]
+    },
+    {
+      "id": "note-52-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          632.70751953125,
+          887.0359374999999
+        ],
+        [
+          632.70751953125,
+          897.0359374999999
+        ],
+        [
+          642.70751953125,
+          897.0359374999999
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-52-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Recovery requires a lease that held foreground. Otherwise, take no foreground and restore no modes.",
+      "x": 340.0,
+      "y": 908.52265625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 585.4150390625,
+      "h": 28.9734375
+    },
+    {
+      "id": "div-55-rule-a",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          31.29248046875,
+          958.009375
+        ],
+        [
+          648.70751953125,
+          958.009375
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-55-rule-b",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          31.29248046875,
+          962.009375
+        ],
+        [
+          648.70751953125,
+          962.009375
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-55",
+      "shape": "box",
+      "role": "divider",
+      "x0": 183.546875,
+      "y0": 951.691015625,
+      "x1": 496.453125,
+      "y1": 968.327734375
+    },
+    {
+      "id": "div-55-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "A1. Normal exit: choose by current holder",
+      "x": 340.0,
+      "y": 960.009375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 292.90625,
+      "h": 10.63671875
+    },
+    {
+      "id": "note-59",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          37.29248046875,
+          982.009375
+        ],
+        [
+          632.70751953125,
+          982.009375
+        ],
+        [
+          642.70751953125,
+          992.009375
+        ],
+        [
+          642.70751953125,
+          1024.9828125
+        ],
+        [
+          37.29248046875,
+          1024.9828125
+        ]
+      ]
+    },
+    {
+      "id": "note-59-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          632.70751953125,
+          982.009375
+        ],
+        [
+          632.70751953125,
+          992.009375
+        ],
+        [
+          642.70751953125,
+          992.009375
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-59-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Child group: reclaim foreground. Ravel CLI group: keep it.\nAnother group: preserve that holder and its modes.",
+      "x": 340.0,
+      "y": 1003.49609375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 585.4150390625,
+      "h": 28.9734375
+    },
+    {
+      "id": "div-62-rule-a",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          31.29248046875,
+          1052.9828125
+        ],
+        [
+          648.70751953125,
+          1052.9828125
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-62-rule-b",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          31.29248046875,
+          1056.9828125
+        ],
+        [
+          648.70751953125,
+          1056.9828125
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-62",
+      "shape": "box",
+      "role": "divider",
+      "x0": 180.16650390625,
+      "y0": 1046.664453125,
+      "x1": 499.83349609375,
+      "y1": 1063.301171875
+    },
+    {
+      "id": "div-62-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "A2. Signal death: choose by current holder",
+      "x": 340.0,
+      "y": 1054.9828125,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 299.6669921875,
+      "h": 10.63671875
+    },
+    {
+      "id": "note-66",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          37.29248046875,
+          1076.9828125
+        ],
+        [
+          632.70751953125,
+          1076.9828125
+        ],
+        [
+          642.70751953125,
+          1086.9828125
+        ],
+        [
+          642.70751953125,
+          1138.29296875
+        ],
+        [
+          37.29248046875,
+          1138.29296875
+        ]
+      ]
+    },
+    {
+      "id": "note-66-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          632.70751953125,
+          1076.9828125
+        ],
+        [
+          632.70751953125,
+          1086.9828125
+        ],
+        [
+          642.70751953125,
+          1086.9828125
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-66-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Reclaim from another positive holder except the POSIX session leader’s group.\nKeep the Ravel CLI’s own foreground. A nested shell can lose foreground under this rule.",
+      "x": 340.0,
+      "y": 1107.637890625,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 585.4150390625,
+      "h": 47.31015625
+    },
+    {
+      "id": "msg-13",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          115.88623046875,
+          1185.26640625
+        ],
+        [
+          582.85986328125,
+          1185.26640625
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-13-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "If Ravel CLI ownership is confirmed,\nrestore saved modes",
+      "x": 349.373046875,
+      "y": 1181.26640625,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 252.236328125,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-14",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          115.88623046875,
+          1204.753125
+        ],
+        [
+          137.88623046875,
+          1204.753125
+        ],
+        [
+          137.88623046875,
+          1222.753125
+        ],
+        [
+          115.88623046875,
+          1222.753125
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-14-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "After recovery, query group\nabsence with signal 0",
+      "x": 143.88623046875,
+      "y": 1213.753125,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 195.7578125,
+      "h": 28.9734375
+    },
+    {
+      "id": "div-73-rule-a",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          31.29248046875,
+          1254.23984375
+        ],
+        [
+          648.70751953125,
+          1254.23984375
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-73-rule-b",
+      "shape": "line",
+      "role": "rule",
+      "pts": [
+        [
+          31.29248046875,
+          1258.23984375
+        ],
+        [
+          648.70751953125,
+          1258.23984375
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "div-73",
+      "shape": "box",
+      "role": "divider",
+      "x0": 160.07568359375,
+      "y0": 1247.921484375,
+      "x1": 519.92431640625,
+      "y1": 1264.558203125
+    },
+    {
+      "id": "div-73-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "B. Instead: failed spawn or unknown child status",
+      "x": 340.0,
+      "y": 1256.23984375,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": false,
+      "w": 339.8486328125,
+      "h": 10.63671875
+    },
+    {
+      "id": "note-77",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          37.29248046875,
+          1278.23984375
+        ],
+        [
+          632.70751953125,
+          1278.23984375
+        ],
+        [
+          642.70751953125,
+          1288.23984375
+        ],
+        [
+          642.70751953125,
+          1339.5500000000002
+        ],
+        [
+          37.29248046875,
+          1339.5500000000002
+        ]
+      ]
+    },
+    {
+      "id": "note-77-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          632.70751953125,
+          1278.23984375
+        ],
+        [
+          632.70751953125,
+          1288.23984375
+        ],
+        [
+          642.70751953125,
+          1288.23984375
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-77-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "No reap is promised here. Recovery requires a lease that held foreground.\nHandback requires exclusive foreground authority and no unrelated group-ID reuse through recovery.",
+      "x": 340.0,
+      "y": 1308.8949218750001,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 585.4150390625,
+      "h": 47.31015625
+    },
+    {
+      "id": "msg-15",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          115.88623046875,
+          1368.1867187500002
+        ],
+        [
+          582.85986328125,
+          1368.1867187500002
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-15-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Query foreground for recovery",
+      "x": 349.373046875,
+      "y": 1364.1867187500002,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 215.5,
+      "h": 10.63671875
+    },
+    {
+      "id": "note-82",
+      "shape": "polygon",
+      "role": "note",
+      "pts": [
+        [
+          37.29248046875,
+          1380.1867187500002
+        ],
+        [
+          632.70751953125,
+          1380.1867187500002
+        ],
+        [
+          642.70751953125,
+          1390.1867187500002
+        ],
+        [
+          642.70751953125,
+          1441.4968750000003
+        ],
+        [
+          37.29248046875,
+          1441.4968750000003
+        ]
+      ]
+    },
+    {
+      "id": "note-82-fold",
+      "shape": "line",
+      "role": "fold",
+      "pts": [
+        [
+          632.70751953125,
+          1380.1867187500002
+        ],
+        [
+          632.70751953125,
+          1390.1867187500002
+        ],
+        [
+          642.70751953125,
+          1390.1867187500002
+        ]
+      ],
+      "dashed": false,
+      "arrow": false
+    },
+    {
+      "id": "note-82-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Recorded child group: attempt handback. Ravel CLI group: keep it.\nUnrelated holder: preserve it and report recovery uncertainty.\nNo valid record supplies no authority over another group.",
+      "x": 340.0,
+      "y": 1410.8417968750002,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 585.4150390625,
+      "h": 47.31015625
+    },
+    {
+      "id": "msg-16",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          115.88623046875,
+          1488.4703125000003
+        ],
+        [
+          582.85986328125,
+          1488.4703125000003
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-16-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "If Ravel CLI ownership is confirmed,\nrestore saved modes",
+      "x": 349.373046875,
+      "y": 1484.4703125000003,
+      "anchor": "south",
+      "align": "center",
+      "wrapped": true,
+      "w": 252.236328125,
+      "h": 28.9734375
+    },
+    {
+      "id": "msg-17",
+      "shape": "line",
+      "role": "relation",
+      "pts": [
+        [
+          115.88623046875,
+          1507.9570312500002
+        ],
+        [
+          137.88623046875,
+          1507.9570312500002
+        ],
+        [
+          137.88623046875,
+          1525.9570312500002
+        ],
+        [
+          115.88623046875,
+          1525.9570312500002
+        ]
+      ],
+      "dashed": false,
+      "arrow": true
+    },
+    {
+      "id": "msg-17-label",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Keep original failure and\nrecovery reports",
+      "x": 143.88623046875,
+      "y": 1516.9570312500002,
+      "anchor": "west",
+      "align": "left",
+      "wrapped": true,
+      "w": 172.8369140625,
+      "h": 28.9734375
+    },
+    {
+      "id": "key",
+      "shape": "box",
+      "role": "key",
+      "x0": 6.0,
+      "y0": 1547.4437500000004,
+      "x1": 674.0,
+      "y1": 1834.7945312500005
+    },
+    {
+      "id": "key-text",
+      "shape": "text",
+      "role": "label",
+      "face": "body",
+      "text": "Blue: the Ravel CLI, with its runner inside. Grey: child group and terminal.\nA and B are alternative outcomes. B can begin before exec. A1 and A2 are alternative recovery rules within A.\nThe X belongs only to A: confirmed child reap. It does not mark the group’s disappearance or a reap in B.\nAnother group can hold delegated foreground. The holder notes show when Ravel preserves it or reclaims it.\nHandback and mode restoration temporarily ignore SIGTTOU, then restore its prior disposition. Ravel checks these operations.\nForeground query and handback are not atomic. Ravel CLI lifetime establishes neither of B’s two conditions.\nAfter failed spawn, the attempted group ID never authorises numeric signals. Unknown status does not permit wider takeover.\nRecovery errors return no result to the caller. Cancellation can override the original failure, but keeps recovery reports.",
+      "x": 340.0,
+      "y": 1691.1191406250005,
+      "anchor": "center",
+      "align": "center",
+      "wrapped": true,
+      "w": 640.0,
+      "h": 267.35078125000007
+    }
+  ]
+}
