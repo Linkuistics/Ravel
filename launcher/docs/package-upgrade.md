@@ -67,9 +67,12 @@ to commands in this environment. Keep other package jobs paused.
 
 ## Move the configuration
 
-Use one default script in `~/.config/ravel`. Keeping both `config.rhai`
-and `config.lua` there gives `config_conflict`. Move the unused script
-and its helpers to the backup. The installer leaves these edits to you.
+Use one default script in `~/.config/ravel`. With both `config.rhai`
+and `config.lua` present, `inspect-config` reports `config_conflict`.
+Preview and launch can report `settings_invalid` first if you already
+have Lua settings. Move the unused script and its helpers to the backup.
+Keep the matching `settings.json` with each script for rollback.
+The installer leaves these edits to you.
 
 - **Rhai.** Keep schema 4 in the script and version 1 in the `skills`
   object of `settings.json`. Omit `sources` to use installed sources.

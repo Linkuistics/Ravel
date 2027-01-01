@@ -124,6 +124,10 @@ The running logs of `plan-k1`, `review-method-k29`,
   Ship tested migration and recovery instructions. Switch the links once,
   without duplicate skills. Verify Ravel before uninstalling Grove.
   Every release this work causes carries migration notes for installed users.
+  Approve each publication step with the owner and agree the actual
+  machine handover separately. Verify the published revision, archives,
+  checksums, book, tap and installation. Link the results from #6 in
+  #5 and #24. Close only issues whose acceptance criteria are met.
 - **Issue 9.** Ship `design:decomposition-design` as experimental. After
   2.1.0, complete the paused human review, report under the frozen protocol
   and revise the guidance using the corpus review rules. Review the report
@@ -219,8 +223,11 @@ this order, and each increment leaves the product working.
     improvements out of the release path in `book-owner-read-k284`.
     `configure-grove-rewrite-k180` brings the installed launch configuration
     skill up to date. Repeat the common skill screen in
-    `looper-release-screen-k270`. Complete the review and screen before
-    `release-k14` publishes 2.1.0 with the migration notes. Recheck the final package.
+    `looper-release-screen-k270`. After the review and screen,
+    `release-k14` prepares and checks the migration notes.
+    `release-candidate-k288` checks the complete private candidate.
+    `publish-ravel-k289` owns the approved release, final tagged
+    rehearsal, live verification and issue dispositions.
 14. **Decomposition evaluation** (`decomposition-evaluation-k242`).
     Continue the review at the saved pause, report, revise and settle
     retirement. These sessions alone share the private evidence and

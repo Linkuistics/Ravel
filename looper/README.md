@@ -96,9 +96,11 @@ Other formulae of the tap install more skill sources in the same way:
 | `superpowers` | The development workflow skills of [superpowers](https://github.com/obra/superpowers) |
 | `quint-llm-kit` | The Quint specification skills of [quint-llm-kit](https://github.com/quint-co/quint-llm-kit) |
 
-See [hook adapters](docs/USAGE.md#usage-hook-adapters) before switching
-from native hooks. The old `linkuistics` marketplace is retired. Removing
-it uninstalls its plugins, so verify replacement skills and hooks first.
+Before unlinking separate Grove, follow the
+[writing-hooks removal steps](../launcher/docs/package-upgrade.md#with-separate-grove).
+See [hook adapters](docs/USAGE.md#usage-hook-adapters) for the new setup.
+The older `linkuistics` marketplace is separate. Removing it uninstalls
+its plugins, so verify replacements for those plugins first.
 
 Grove releases up to 22.8 installed Codex skills automatically in
 `~/.agents/skills` at startup. Later releases do not. They leave those links and

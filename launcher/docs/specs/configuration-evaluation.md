@@ -124,7 +124,14 @@ format names `policy.ts` and six extensions, which refuse with a remedy.
 | `--config` names a `.ts`, `.mts`, `.cts`, `.js`, `.mjs` or `.cjs` file | `config_format_retired`, exit 3 |
 | `--config` names any other file | `config_unreadable`, exit 3. The remedy asks for a `.lua` or a `.rhai` file |
 
-The table gives the defaults before project discovery. For Lua, the
+The table gives entry results before project discovery. If both default
+scripts exist, `inspect-config` reports the entry conflict first.
+`start-session` and `preview-session` still check settings under the
+2.0 rules and check caller inputs before reporting that conflict.
+For example, a version 2 `skills` object then gives `settings_invalid`,
+exit 2. Neither script runs.
+
+For Lua, the
 optional `trustedProjectRoots` array in the personal settings names physical
 absolute directories without `..`. The default is empty. Walk from the
 physical working directory to the filesystem root, across repository
@@ -1616,7 +1623,8 @@ refuse a lone `policy.ts` with the remedy that names `config.lua`.
 #### Scenario: Both files
 
 - **WHEN** both `config.lua` and `config.rhai` exist in the configuration
-  directory
+  directory, the caller supplies valid inputs without `--config` and
+  the settings pass the 2.0 checks
 - **THEN** Ravel exits 3 with `config_conflict`, the remedy names both files,
   and neither file was read
 
@@ -1675,7 +1683,7 @@ Both tasks belong to the Rhai module. `task rhai:parity OUT=DIR` runs the
 comparison. It reads `~/.config/ravel/config.rhai` and the translation
 `~/.config/ravel/lua/config.lua` by default, and `RHAI` and `LUA` name other
 entries. The translation stays in a subdirectory, because a `config.lua`
-beside `config.rhai` refuses each launch as `config_conflict`.
+beside `config.rhai` prevents a default launch.
 
 Each kind runs in four working directories: no `.jj`, a primary jj workspace,
 a secondary jj workspace and an empty `.jj/repo`. The comparison checks the

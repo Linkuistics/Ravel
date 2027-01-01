@@ -2,9 +2,8 @@
 
 ## Goal
 
-Publish Ravel 2.1.0 with the tested migration for installed users.
-Record how the outcome relates to issues 4, 5 and 7. The rest of issue 9
-follows this release in the same grove.
+Prepare the Ravel 2.1.0 release notes with the migration for installed users.
+Record how the outcome relates to issues 4, 5 and 7.
 
 ## Context
 
@@ -20,40 +19,25 @@ follows this release in the same grove.
 
 ## Done when
 
-- Publish the combined release through unversioned `ravel`. Keep
-  `ravel@2` at 2.0.0. In the same tap change disable the `grove` formula
-  with an explanation, a replacement and a pointer to migration. Publish
-  no further Grove release. Keep the commands and `.grove/` until issue 10.
-- After the launch skill, its review and the regression screen, rerun the
-  package checks and upgrade rehearsal on the final candidate. Verify
-  published artifacts, digests and installed behaviour against that
-  candidate. Include the migration and recovery steps with the release notes.
+- The Unreleased section reaches the release notes intact. Include the
+  package switch and recovery steps below. Check the skill names against
+  the installed and incoming sources. Reconcile the Looper instructions.
 - Describe `design:decomposition-design` as experimental. A selection
   of `design:*` includes it. The trials ran and evaluation is incomplete.
   No effectiveness claim or trial content belongs in the release.
-- The packaging and the third-party notices match the delivered contract.
 - Check each harness against the root acceptance conditions using the
   real trial evidence. The owner kept direct Codex and moved its
   [outstanding checks](https://github.com/Linkuistics/Ravel/issues/38)
   beyond 2.1. Name the failed and unproved cases in the release notes.
   Check that inspection and preview expose the relevant limits. Test
   the migration below with disposable settings and scripts.
-- Ship the book from proof `book-k283`. Keep its release version, example
-  checks and publication steps. Verify the instructions and examples
-  people need to install, migrate, recover and run the product. Record
-  known limits and any deferred work. Keep the specs and decision records
-  aligned with the delivered contract except for the documentation
-  findings in [issue 39](https://github.com/Linkuistics/Ravel/issues/39).
-  The owner moved both reads and further documentation improvements there
-  in `book-owner-read-k284`. Do not wait for a reader verdict or claim one.
+- Check the migration examples against the proofed book and record
+  limits and deferred work. The full package and book checks belong to
+  `release-candidate-k288`. The installed checks below repeat there and
+  on the tagged artifacts in `publish-ravel-k289`.
 - A record states how the outcome relates to Linkuistics/Ravel#4, #5 and #7.
   Leave #4 open for executable UI extensions. Generic commands receive
-  prompt delivery only. Link the landing revision and migration results
-  from #6 in #5 and the package and upgrade evidence in #24.
-- Each issue whose acceptance criteria are met is closed, and no other.
-  Leave issue 9 open for `decomposition-evaluation-k242` and issue 39
-  open for the separate documentation grove. The release does not finish
-  this grove.
+  prompt delivery only. The publication task owns external updates.
 
 ## Notes
 
@@ -229,3 +213,72 @@ new installations so the notes distinguish released and interim names.
 | `looper:configure-grove` | `looper:configuring-grove-session-launches` |
 | `process:keeping-the-glossary` | `process:maintaining-the-glossary` |
 | `research:research-family` | `research:surveying-literature-and-prior-art` |
+
+## Decisions (running log)
+
+**Placement.** Keep the release work as flat siblings before the evaluation.
+This workspace can produce and check the migration text. The private
+candidate must include those changes and the completed launch guide.
+Publication then needs the default workspace, per-step owner approval
+and a handover outside the running installation. These steps share the
+root release contract. Neither a private build nor this changelog
+establishes that the public upgrade works.
+
+**Migration text.** Use the launcher's Unreleased section because the
+publisher takes its notes directly from that section after the cut.
+Put recovery beside the switch and use the original installed IDs in
+the table. Keep the older linkuistics marketplace separate from
+writing-hooks. The Looper now points to the tested removal order.
+The issue records show #7 closed as absorbed and #4 still open.
+
+**Two default scripts.** Keep the proofed book. Its entry tables describe
+the conflict. The release notes, upgrade guide and configuration spec
+also need the earlier settings failure. With both entries present,
+inspection reports config_conflict. Preview and launch check settings
+under the 2.0 rules first. A Lua skills object can therefore give
+settings_invalid. Neither default script runs. Keep the matching settings
+with each script for rollback.
+
+## Verification
+
+The launcher release:notes task took the reviewed body and preserved it
+on a second call without a file. Applying the release.toml heading
+replacement to a temporary copy and extracting the section as the
+publisher does preserved the body byte for byte, ignoring the surrounding
+blank lines. The previous releases matched the parent. The shell blocks
+passed bash -n. The tagged links point to paths and headings present
+in the checkout. There is no public tag check in this step.
+
+All 42 installed Grove 22.15.0 skills map to distinct destinations in
+the 55 product skills. The table changes 16 bare names. The diagram
+and glossary names occur only in the transition from interim checkouts.
+The launcher build and docs:examples passed all 27 complete examples.
+The checker skipped 91 fragments. Neither reader checkpoint ran.
+
+In an empty environment with a disposable home, static inspection and
+preview agreed on the limits for OpenCode, Claude Code and Codex with
+the actual writing skill. All seven events appeared and question and
+reply had the blocking flag. The five direct Codex gaps appeared.
+This checks reporting only. The release notes draw live observations
+from the trial records. No model calls ran here.
+
+An unused gemini-cli adapter gave settings_invalid at the unused field
+and exit 2 for inspection, preview and launch. The replacement Lua
+route produced Mini arguments with the combined model and effort.
+The Rhai argument list reached a stand-in that checked the arguments
+and returned migrated through the disposable launch. Both runs with
+that stand-in succeeded. The launcher logged signal 9 permission
+warnings during cleanup. No named group remained in the process list.
+The cause is unconfirmed.
+
+The tracked launcher, Looper, skills, root task and tool file IDs and
+modes, installed skill files and launcher binary matched across the
+example run. The final checks used the same before and after comparison,
+also covering the release body, temporary programs and configurations.
+The graph CLI refused to start because of an active unverified generation.
+Direct source and CLI checks supplied the evidence.
+
+The candidate and publication tasks precede the unchanged evaluation
+subtree. The package, live links, issue updates and publication remain
+theirs. No release, tap change, live installation or subscription trial
+ran here.

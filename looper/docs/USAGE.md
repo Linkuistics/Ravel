@@ -120,10 +120,12 @@ that a launch adds, which lists each source and its directories. Empty output me
 delivery is off.
 
 <a id="usage-hook-adapters"></a>
-**Hook adapters.** With Lua, apply `communication:writing-in-controlled-english`
-to get its hooks. Merely making it available does not activate them. Avoid
-running a second copy through a writing marketplace or a Pi extension.
-Preserve native adapters while older readers need them. The separate
+**Hook adapters.** Let the old sessions finish. Before unlinking Grove,
+[remove the old writing plugins and Pi link](../../launcher/docs/package-upgrade.md#with-separate-grove)
+while their targets still exist. A cached plugin can run the checks twice.
+With Lua, apply `communication:writing-in-controlled-english` on a supported
+harness route to get its hooks. Making it available gives the text alone.
+Use that option on a Pi command route. The separate
 `personal` formula still owns the Claude Code `guardrail` plugin.
 
 **Settings.** Lua's schema 2 adds sources to the defaults unless you set
