@@ -294,7 +294,7 @@ releases, this line can still name the last release. The combined
 package and Lua examples require Ravel 2.1 or later.
 
 ```text
-ravel 2.0.0
+ravel 2.1.0
 ```
 
 The release procedure writes the version of the release into that line. If

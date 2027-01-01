@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.1.0
+
 **If you have Grove installed, unlink it before upgrading Ravel.**
 Otherwise Homebrew can leave you without a shared `ravel` command and
 remove the old version even though the upgrade failed. If this has
