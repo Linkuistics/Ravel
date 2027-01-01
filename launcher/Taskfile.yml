@@ -516,6 +516,7 @@ tasks:
     cmds:
       - bash scripts/release-fresh.sh {{shellQuote .ARCHIVES}}
 
+  # rhai-module: begin
   release:upgrade:
     desc: Rehearse the 2.1.0 handover and recovery in disposable macOS Homebrew prefixes
     requires:
@@ -528,6 +529,7 @@ tasks:
       - bash scripts/release-fresh.sh {{shellQuote .ARCHIVES}} linked
       - bash scripts/release-fresh.sh {{shellQuote .ARCHIVES}} missed
       - bash scripts/release-fresh.sh {{shellQuote .ARCHIVES}} conflict
+  # rhai-module: end
 
   release:archives:
     desc: Build exact unreleased target archives (optional TARGETS), with no version cut

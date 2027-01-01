@@ -33,7 +33,7 @@
 // gives both harnesses the main repository with `--add-dir`. In a primary
 // workspace, or anywhere else, it grants nothing more. Validate routing with
 // fake agents on a private PATH; ravel start-session launches its selected
-// command. It has no inspection verb. The caller supplies ending instructions.
+// command. Lua inspection does not apply to Rhai. The caller supplies ending instructions.
 //
 // SKILL DIRECTORIES. Each harness receives `request.prompt`, the prompt that
 // Ravel delivers. When the settings enable skill delivery, that prompt names

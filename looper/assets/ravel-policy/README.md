@@ -6,7 +6,14 @@ the old Grove installation. Keep the tree intact so relative imports
 resolve beside the example that uses them. The same files work directly
 from the checkout.
 
-The tree holds one asset set for each admitted major of Ravel:
+Lua is the primary language in Ravel 2.1. For a Lua Grove route with
+skills, read `references/policy.md` in the installed skill at
+`$(brew --prefix ravel)/libexec/skill-sources/looper/skills/configuring-grove-session-launches`.
+Keep just one of `config.lua` and `config.rhai` in `~/.config/ravel`.
+With both present, Ravel refuses with `config_conflict`.
+
+This directory supplies the Rhai examples and historical TypeScript
+examples. Ravel 2.x cannot run the TypeScript set.
 
 | Set | Runtime | Files | Owner configuration |
 | --- | --- | --- | --- |
@@ -25,9 +32,7 @@ Each file names its runtime and schema. The layout is the same for both sets:
 - `typecheck/` is TypeScript only. It holds strict development fixtures for
   the 1.x set.
 
-Grove's [delivery specification](../../docs/specs/codex-skill-provisioning.md#caller-assets)
-owns the contract of both sets. Using these files does not install or overwrite
-a personal configuration.
+Installing the examples leaves personal configuration untouched.
 
 ## The TypeScript set, for Ravel 1.x
 
@@ -90,8 +95,7 @@ Every asset routes a review by its kind alone. Grove records nothing about
 which provider produced the reviewed artifact. To give a review another model,
 route its kind to that model in your configuration.
 
-The two samples refuse alike, with three exceptions that the specification
-accepts in [Runtime parity](../../docs/specs/codex-skill-provisioning.md#runtime-parity).
+The two samples refuse alike, with three exceptions.
 Ravel 2.x measures each read. A choice file beyond 4,096 bytes, or a jj store
 file beyond Ravel's source bound, therefore ends the evaluation as
 `source_too_large`. Rhai and JavaScript split and trim U+FEFF and U+0085
@@ -107,25 +111,27 @@ belong to the owner configuration.
 `ravel start-session --config <file> --kind <kind> --prompt <text>` launches
 the selected command. The caller supplies ending instructions and result
 meaning. For Grove, that includes invoking the resolved Ravel path with
-`end-session grove-continue`. Ravel has no inspection verb. Check choices
-with temporary fake agents on a private PATH.
+`end-session grove-continue`. For Rhai, check directories with
+`ravel skills resolve` and test routes with temporary fake agents on a
+private PATH. Only Lua supports `ravel inspect-config` and
+`ravel preview-session`. Preview can spend usage during selection.
 
 ## Checks
 
-Run `task ravel:policy RAVEL=/absolute/path/to/ravel RAVEL_RUNTIME=<1.1|2.0>`
+From `looper/` in a source checkout, run
+`task ravel:policy RAVEL=/absolute/path/to/ravel RAVEL_RUNTIME=<1.1|2.0>`
 against an explicit installed build. One case table in
 `crates/grove/tests/ravel_asset_cases.rs` drives the checks of every asset in
 both sets. These are the static example and the sample. Each case states the
 expected outcome for each runtime, and an accepted difference keeps its reason
 beside its case.
 
-- With `RAVEL_RUNTIME=1.1`, or with it unset, the task typechecks the
+- With `RAVEL_RUNTIME=1.1`, the task typechecks the
   TypeScript set strictly against that installed pair's declarations. It reuses
   the repository's pinned Bun 1.4.3 and TypeScript 7.0.2. It then runs the
   table through the real worker with fake agents.
-- With `RAVEL_RUNTIME=2.0`, the task runs the table through public
-  `start-session` of the 2.0 build with fake agents. Ravel 2.0 has no
-  typechecker.
+- With `RAVEL_RUNTIME=2.0` (the default), the task runs the Rhai table
+  through public `start-session` of the 2.x build with fake agents.
 
 Runtime tests copy the independent installed build, with no Bun or Node on the
 child PATH and no model launches. The complete logs can be saved with

@@ -48,7 +48,7 @@ Use the obligations of the installed skill to tell these kinds of work apart:
 These are features of the work, not set tiers of models. For example, a short
 repair of concurrent code may require more judgement than a large mechanical
 migration.
-The `proof` kind of the writing pack may need stronger reasoning than the
+The `proof` kind of the communication pack may need stronger reasoning than the
 sentence-level edits of its `copy-edit` kind.
 
 **Higher abstraction, a higher cost of error or both justify more effort.**
@@ -92,9 +92,10 @@ review under every selection that the policy offers. Identify the underlying
 model provider, not its gateway or the executable that hosts it. Grove records
 nothing about how a producer ran, so the routes are the only check.
 
-A policy can also select per task. Its `select` receives the prompt and the
-task file. It may hand the prompt to a deciding agent that it launches and
-reaps. No such policy ships.
+A policy can also select per task. A Lua route function or Rhai `select` can read the
+prompt and, for a lifecycle session, the task file. A Lua `ravel.decide`
+can ask a model to choose from a menu. This uses the harness-run budget.
+The deciding harness receives no session skills.
 
 The prompt is a mandate to carry the task out. So
 the policy's owner must keep a deciding agent from executing the task, and

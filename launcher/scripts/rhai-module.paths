@@ -16,4 +16,7 @@ crates/ravel/tests/fixtures/*.rhai
 crates/ravel/tests/equivalence/*
 crates/ravel/examples/*.rhai
 scripts/rhai-*
+# The 2.0 to 2.1 upgrade test exercises the old Rhai policy in every case.
+# Retire it with release:upgrade. The independent release:fresh check stays.
+scripts/release-upgrade.py
 docs/specs/rhai-configuration.md

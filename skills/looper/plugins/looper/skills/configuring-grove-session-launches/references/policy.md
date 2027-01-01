@@ -1,180 +1,248 @@
-# Policy mechanics
+# Grove launch policy in Ravel 2.1
 
-This file holds the mechanics of the launch policy. Each section covers one
-of these subjects:
+## Identify the request
 
-- What Grove passes to Ravel.
-- How to install and select a policy.
-- The owner's settings.
-- How to verify choices without a model launch.
-- How to remedy a refused launch.
-- How a review is routed.
+Grove resolves the first executable regular `ravel` in an absolute PATH
+entry. It verifies the version once and uses the canonical path for launch
+and completion. For a fresh installation use
+`brew install linkuistics/taps/ravel`. For a move from separate Grove,
+finish active sessions through their original executables before switching
+links. Keep the old installation until you verify its replacement.
 
-Sources: [Ravel 2.0.0 session CLI](https://github.com/Linkuistics/Ravel/blob/v2.0.0/docs/session-cli.md),
-[Grove's supported routes](../../../../../../../looper/docs/specs/codex-skill-provisioning.md#supported-routes)
-and [readable policy assets of Grove](../../../../../../../looper/assets/ravel-policy/README.md).
-Run `ravel --version` and `ravel start-session --help` before you rely on flags.
-
-## What Grove passes
-
-Grove resolves the first executable regular `ravel` in an absolute PATH entry. It
-canonicalises the path and verifies the version once. Then it uses that exact path for
-launch and for the ending instructions of the prompt. Ravel need not share the
-prefix or the version of Grove.
-
-A missing Ravel names `brew install linkuistics/taps/ravel`. That remedy needs no
-`brew trust` step, because a fully qualified name trusts the formula that it names, and
-`ravel` loads no other formula from the tap. Grove admits stable Ravel 2.x from
-2.0.0. Homebrew’s unversioned `ravel` supplies that runtime. An unsupported
-version refuses without falling through to another installation.
-
-For lifecycle work, the sessions that work on the leaves of Grove's task tree,
-the public request runs in the working-tree root:
+For a lifecycle session Grove runs this request in the working-tree root.
 
 ```text
 ravel start-session --kind=KIND --task-file=TASK_FILE --task-id=HANDLE --prompt=MANDATE --exit-dir=LAUNCH_DIR
 ```
 
-`select` receives the kind, the task file, the task identity, the unchanged prompt and
-`request.cwd`. `request.prompt` is the prompt to pass to the harness, and
-analysis of the task reads `request.originalPrompt`. Grove passes no parameter, no settings override and no record path. The
-exit directory is supervision machinery, and it reaches no policy.
+The mandate is Grove's instruction to the session. It names the leaf and
+its kind skill. The configuration receives the kind, working directory,
+prompt and task details. Grove supplies no settings override, parameter
+or record path. The exit directory belongs to supervision.
 
-`grove run KIND` runs one standalone job of a kind. It uses the same public
-verb in its staged cwd, the working directory that Grove prepares for it, with `--kind`, `--prompt`
-and `--exit-dir`. It has no task file and no task identity. It sends no `--confine` and no
-`--runtime-read`. Its selected command must be noninteractive. Grove grants no private
-worker protocol.
+`grove run KIND` supplies the kind, mandate and exit directory in its
+staged working directory. It has no task file or task ID. Use a
+noninteractive command. Grove supplies neither `--confine` nor
+`--runtime-read`. The harness sandbox must protect the work and allow
+access to the captured skills and writes to the temporary result directory.
 
-Nothing confines a `grove run` harness. The harness sandbox in the selected arguments is
-the only boundary, so choose it in the configuration for each standalone kind. The sample
-runs the `release-notes` writer as Codex with `--sandbox workspace-write`. That sandbox must
-permit writes in the system temporary directory, because the exit channel of Ravel is
-there.
+Keep the mandate intact. It supplies the exact `ravel end-session` commands
+without a session ID. After cleanup and verification, Grove interprets
+`grove-continue` as the signal to continue and `grove-force-stop` as a stop
+without completion. A standalone force-stop publishes no outputs. A finish
+session first records teardown. Never replace a running session's commands.
 
-`grove run` gives the agent captured skill directories at absolute paths, as
-lifecycle launches do.
+## Find the active files
 
-The caller prompt supplies canonical `ravel end-session grove-continue` and
-`ravel end-session grove-force-stop` commands. Neither takes a session ID. Grove
-interprets continue as completion. Grove interprets force-stop as stopping without
-completion. A standalone force-stop publishes no outputs.
+Ravel reads personal settings from `~/.config/ravel/settings.json`.
+Keep one default script beside it, `config.lua` or `config.rhai`. Save the
+other script and its helpers elsewhere. An explicit `--config PATH` selects
+one script for a check. It leaves personal settings in force. Grove passes
+no such flag. Check the effective default again from the launch directory.
 
-Ravel returns the opaque result on stdout only after cleanup. Session output and
-diagnostics remain separate. Grove interprets that result after its own authority
-verification. A finish first records the teardown of Grove. Original installed-v22 sessions
-keep their original ending command and channel. Installing new assets never changes a
-running mandate.
+For Lua, Ravel checks every ancestor from that directory to the filesystem
+root, across repositories. Each `.ravel` needs a parent at or below a
+physical path in `trustedProjectRoots`. The list starts empty. Trust lets
+all current and future descendants choose commands. On `project_untrusted`,
+inspect the named directory and confirm that authority with the owner.
 
-## Installing and selecting a policy
+The nearest `.ravel/config.lua` replaces the entire personal Lua script.
+The nearest definition of each inherited `.ravel/skills` name becomes
+available and wins the bare name. Even `--config` retains these trust and
+skill checks. Rhai keeps personal discovery only.
 
-The personal entry is `~/.config/ravel/config.rhai`. It exports
-`SCHEMA_VERSION` 4 and defines `select(request, context)`. Ravel discovers no
-repository configuration. Explicit `--config` or personal imports execute that
-code with the authority of the owner. Authorise imported code before activation.
+## Try one Lua route
 
-Ravel has no `init` or `inspect`. When asked to install, copy
-`assets/ravel-policy/sample/config.rhai` to an absent personal entry, then edit
-the copy. Preserve an existing configuration. Installing or upgrading Grove
-writes none.
+This example routes only `impl`. Use an empty test home or merge the
+entries into the owner's files. Verify the sign-in, model ID and effort
+on the chosen connection before a launch. The model here is from the
+ChatGPT trial. The example grants no extra directories or decision runs.
+Make Python 3.9 or later available to the writing checker. Its hook
+can return silently if Python is missing.
 
-The sample disables approvals and enables full access for its concrete harness
-commands. Configure those arguments according to the request of the owner.
+Copy both example files into `~/.config/ravel/` in the test home.
 
-The `ROUTES` map of the sample assigns roles and efforts to kinds. `ARRANGEMENTS` offer
-`codex-led`, `claude-led`, `codex-design-claude-impl` and `claude-design-codex-impl`.
-`MODIFIERS` offer `codex-sol` and `high-effort`. `DEFAULT` applies without a choice file.
-A missing route refuses. A wrapper must exec its harness.
+- [settings.json](examples/settings.json) maps the harness name to
+  the OpenCode executable and adapter.
+- [config.lua](examples/config.lua) sets the route and applies
+  `writing-in-controlled-english`. Each skill identifier joins the source
+  name and the bare skill name with a colon.
 
-The readable `examples/grove-static.rhai` imports Grove’s copy
-`examples/static.rhai` by its path. Ravel embeds no Grove module. Keep the two
-files together in the same directory structure, or import an explicitly
-authorised absolute file.
+`applied` gives session instructions and enables their hooks. `available`
+offers skills on demand. A pattern such as `communication:*` offers the
+remaining skills after application. `bare_names` lets the mandate load
+`grove-impl` and lets that skill load `grove`. Listing a namespace there
+alone delivers nothing. Each route field replaces its corresponding
+default in full. Omitted fields with no default select nothing beyond
+inherited project skills.
 
-`.ravel-choice` in the launch cwd names offered options. Whitespace separates the names:
+Before using another kind, give it a route and include its skill and
+dependencies in the selection and bare-name map. For example, include
+`design:*` and `design` for design work. That pattern includes the
+experimental `decomposition-design`. Add `clarity-review` explicitly
+before offering that optional kind. The Rhai starter tables omit it.
+
+## Choose the connection
+
+Prefer a subscription. Verify sign-in and billing at the service, including
+title, summary and delegate calls. Check `accountWarnings`. A provider label
+or a zero cost display cannot identify the paying account. Ravel holds no
+model credentials. Keep API use within the owner's authorisation.
+
+| Harness | Program and adapter | What to check |
+|---|---|---|
+| OpenCode | `opencode`, `opencode` | Give the full connection/model ID. Set any variant in `effort`. Check that the server loads the plugin and the experimental idle callback still permits a correction after upgrades. |
+| Direct Claude Code | `claude`, `claude-code` | Keep hooks enabled and verify workspace trust. The trials left cancellation without a parent wake and input before the first verdict unproved. |
+| Direct Codex | `codex`, `codex` | Check hook trust. After compaction confirm delegate instructions and access, pending write feedback and corrections. Check revised questions and final replies, particularly with late children or new input during a check. |
+
+OpenCode 2.5.1 exercised all seven events with ChatGPT, Claude Agent and
+Global Kimi Code. The latter two trials waited for the first delegate.
+Claude Agent used a matching effort default and needs a signed-in local
+Claude Code. These observations establish no per-request price. Mini
+resume and in-place clear have only offline coverage. Keep direct routes
+available. Direct Codex still has gaps even when preview accepts the hooks.
+
+Rhai 2.0 used a command or wrapper for Gemini CLI. Replace its command
+and arguments together. In an earlier Lua setup, remove an unused
+`gemini-cli` adapter entry or change both program and adapter, for example
+to OpenCode as above. Even an unused
+obsolete adapter causes `settings_invalid`. Check every route, decision,
+wrapper and explicit run. Replace old prompt, directory, extension and home
+options. Check trust and the account again. Preserve shared Google data.
+A Gemini model remains possible. Gemini and paid OpenRouter connections
+lack live trial evidence here.
+
+A Lua `program` route passes skills through the prompt, even if the program
+is a supported harness. Pass `ravel.prompt` for the prepared prompt.
+Applying hooks there gives `skill_hook_unsupported`. Use a `harness` route
+with a capable adapter for required hooks. For text alone, make the skill
+available. Remove duplicate legacy writing registrations with the owner.
+
+## Move installed sources
+
+Homebrew links sources at `$(brew --prefix)/share/ravel/skills/ID` to
+`$(brew --prefix ravel)/libexec/skill-sources/ID`. The seven IDs are
+`looper`, `communication`, `process`, `design`, `engineering`, `requirements`
+and `research`. Preserve unrelated sources. Ravel captures local files
+without fetching them. No native copy is necessary.
+
+- Replace `grove-core` with `looper` and `writing` with `communication`.
+  Update IDs, absolute paths, mandatory files, selections and bare names.
+  Remove stale aliases. Inspect the installed names before reusing a list.
+  In `looper`, replace `configure-grove` with `configuring-grove-session-launches`.
+- Include `process` for `recording-decisions` (formerly `decision-records`),
+  `writing-specs` and `maintaining-the-glossary`. Include communication for
+  `communicating-clearly` and `asking-a-person-to-decide`. The old
+  `technical-communication` is now `writing-in-controlled-english`.
+- Under Lua, omit `skills` in settings for defaults or use
+  `skills.schemaVersion` 2. Local `sources` **add** namespaces. An empty
+  array keeps installed sources. Repeating an installed namespace causes a
+  conflict. Set `defaults` to false to exclude installed
+  sources. Real namespace directories in `~/.config/ravel/skills` and
+  inherited project skills still count. Move mandatory reads to `applied`.
+- Under Rhai, omit `skills.sources` for installed sources. With
+  `skills.schemaVersion` 1 an explicit array **replaces** the whole list.
+  An empty array disables delivery. Each local record needs `id`, `type`
+  set to `local`, an absolute `path` and `roots`. Include the existing
+  `skills` and `craft` roots as needed. For example, `process` uses
+  `craft`. A mandatory writing file now has `source` set to `communication`
+  and `path` set to `craft/writing-in-controlled-english/SKILL.md`.
+  Rhai delivers directories and ordered mandatory reads without hooks.
+
+## Keep or migrate a Rhai policy
+
+Find the examples independently of the skill directory. A captured copy
+contains only its source.
 
 ```sh
-printf '%s\n' 'codex-led high-effort' > .ravel-choice
+policy="$(brew --prefix ravel)/libexec/ravel-policy"
+cat "$policy/README.md"
+printf '%s\n' "$policy/examples/grove-static"
 ```
 
-It replaces the sample default whole and must contain exactly one arrangement. It
-introduces no program or argument. The sample reads it with a 4,096-byte bound. There is no parent search. Standalone work selects in its staged
-cwd, so it sees no checkout choice file.
+Use the printed absolute path in the import below. Keep
+`examples/static.rhai` beside `examples/grove-static.rhai`. Relative imports
+resolve from the importing file. Replace paths into the separate Grove
+installation. Remove the old provenance and review wrappers, including
+imports of `provenance`, `grove`, `examples/review` or `examples/grove-review`.
+They can cause `config_import_failed`. Route each `review-*` by kind.
+Old creator lines have no effect.
 
-## Owner settings
+```rhai
+import "/absolute/path/to/examples/grove-static" as grove;
+export const SCHEMA_VERSION = 4;
+export const VERSION = "my-config 1";
+fn select(request, context) { grove::select(request, context) }
+```
 
-`~/.config/ravel/settings.json` is optional. Its keys are `timeoutMs`
-(1000–600000), `contextBytes`, `configEnv` (environment names), `harnesses`,
-`budgets` and `skills`. `--config-env` adds grants. Flags override bounds.
-Grove supplies none. Unknown keys refuse as `settings_invalid`, exit 2.
+The static table needs wrappers and models that the owner supplies.
+Copy both files to edit the routes. Each wrapper must exec its harness,
+pass `request.prompt` intact and allow reads of the selected snapshot
+roots. Use `request.originalPrompt` for task analysis.
 
-Ravel reads its default skill directory when the settings name no `sources`.
+Alternatively, copy `sample/config.rhai` from that policy directory to an
+absent personal entry and edit the copy. It imports nothing. Review Codex
+`--ask-for-approval never` and `default_permissions=:danger-full-access`.
+Both interactive harnesses gain the main repository in a secondary jj
+workspace. The standalone `release-notes` route needs a caller-supplied
+`codex-headless.sh` input. Its helper uses `--sandbox workspace-write`.
 
-Homebrew links each installed skill source into that directory,
-`$(brew --prefix)/share/ravel/skills/`. The optional `skills` object adds an ordered
-`mandatory` list of files. Its `sources` array replaces the default sources with
-local directories, each with `type` `local`, an absolute `path` and its search
-`roots`. An empty `sources` array in the `skills` object turns delivery off:
-`{"skills": {"schemaVersion": 1, "sources": []}}`. Ravel 2.0.0 refuses a top-level
-`sources` key as `settings_invalid`.
+The sample maps kinds to roles and efforts in `ROUTES`. Without
+`.ravel-choice` it uses `claude-led codex-sol`. In the checkout root, a
+file containing `codex-led high-effort` replaces that default for every
+lifecycle launch until changed. Use exactly one of `codex-led`,
+`claude-led`, `codex-design-claude-impl` or `claude-design-codex-impl`.
+Repeat any desired `codex-sol` or `high-effort` modifiers. Separate names
+with whitespace. The file offers no new command or argument. The sample
+reads up to 4,096 bytes in the launch directory only.
 
-Ravel captures each source at launch,
-without `.git` and `.jj`. It runs no `git` command and makes no network request. A
-missing source refuses as `skill_source_missing`. Reinstall the formula that
-supplies it, restore the directory or change the settings deliberately. Do not
-remove the source from the settings only to make a launch pass.
+## Verify routing and repair failures
 
-`stateDir` is an obsolete unknown key, not a Ravel store location. Raise the 30-second
-default only when selection needs it.
+Read trusted code and imports before use. Personal settings also control
+`timeoutMs` (1,000 to 600,000, default 30,000), `contextBytes`,
+`configEnv` and `budgets`. Keep the minimal environment. Grant only names
+the script reads. Never grant `GROVE_LAUNCH_DIR`. Unknown settings such
+as `stateDir`, a top-level `sources` or the wrong skills schema give
+`settings_invalid`, exit 2.
 
-Never grant `GROVE_LAUNCH_DIR` through `configEnv`, because it carries
-session authority. Policy evaluation
-runs with a minimal environment. It does not inherit the Grove, Ravel or legacy
-controls. Grant only names that the selection code actually reads. Trusted policy code
-is not a sandbox against a hostile same-user script.
+For the Lua example, run these commands in the target directory.
 
-## Verify choices without a model launch
+```sh
+ravel inspect-config --kind impl --json
+ravel preview-session --kind impl --prompt probe --json
+```
 
-Read the selection code and its actual wrapper and profile settings first. There is no
-selection-only command. `start-session` executes its selected command.
+Inspection loads the table without calling route functions or harnesses.
+Preview evaluates one request. It writes snapshots and a delivery record
+and can run deciding harnesses, use tools and incur charges. It never
+starts the selected session. Use representative task, prompt and context
+inputs where selection needs them. Keep the exact prompt in the report
+private. Check the command, applied writing skill, available skills,
+bare names, seven hooks and limitations. A preview cannot prove runtime
+behaviour. Check every affected kind, choice and provider pair.
 
-For shipped assets, run `task ravel:policy RAVEL=/absolute/installed/ravel`.
-It runs temporary configurations and fake agents through an independent
-installation on a child PATH without Bun, Node or Grove. Ravel has no
-typechecker, so these launches verify the Rhai assets. The task overwrites no
-personal configuration, and it runs no model.
+For Rhai the Lua commands give `command_language_unsupported`. Check
+`ravel skills resolve --json` for directories. To verify execution for
+either language, use a disposable HOME with authorised imports, settings,
+choice files and test inputs. The installation's shared sources remain
+visible. Put executable stand-ins on a private PATH. Have each record its
+arguments and finish through the absolute installed `ravel end-session`
+with a test result. Adapt absolute commands and wrappers explicitly.
+Never use production prompts. Identify fixture changes in the report.
+`start-session` really launches the command. A live model test needs
+separate authority.
 
-For an owner policy, build an isolated temporary HOME. Copy the complete policy and the
-authorised imports, settings and choice file. Put executable fake agents on a private
-PATH. Name them as the harnesses of the policy. Make them record argv and end through
-the absolute installed Ravel with a fixture-only result. Cover every changed kind,
-choice and provider pair.
+With a Ravel source checkout, the optional command from its root is
+`mise exec -C looper -- task ravel:policy RAVEL=/absolute/path/to/ravel RAVEL_RUNTIME=2.0`.
+It checks the Rhai assets with stand-ins. The installed checks above
+need no checkout.
 
-A policy that uses absolute commands or wrappers requires an explicit fixture
-adaptation. PATH alone cannot replace those programs. Do not pass production prompts.
-Do not advertise this as an evaluation of the original policy unchanged.
-
-If selection reads the prompt or context, verify the requested prompt and context too.
-Selection reads trusted files, so inspect it before you run these fixtures.
-Verify the actual selected command and arguments.
-
-## Remedy a refused launch
-
-Ravel reports routing refusals on stderr, exits 3 and launches no selected process.
-Grove reports no supported result and stops. The leaf stays live.
-
-Read the actual policy code and remedy. `config_missing` requires an owner configuration.
-`incomplete_mapping` requires an explicit kind route. Invalid choice codes require a
-choice among offered options. Do not add a catch-all to hide a missing owner decision.
-
-Correct the source. Verify with safe fixtures. Then rerun `grove` to retry the same
-leaf. No `inspect:` reproduction is available. A public `start-session` reproduction can
-launch after the correction, and it needs its own ending instructions.
-
-## Reviews
-
-A review routes by its kind alone. The static sample sends each `review-*` kind to the
-other provider by arrangement. Grove records nothing about which provider produced the
-reviewed artifact, and no shipped asset reads one. To change a pairing, change the
-routes of the review kinds, and keep the routes of the producer and its review in one
-change.
+A routing refusal exits 3 and leaves the leaf live. Read the code and
+remedy. Supply an absent policy for `config_missing`. Correct an unoffered
+choice or add the intended route for `kind_not_routed` or the Rhai
+starter's `incomplete_mapping`. Never hide a missing decision with a
+catch-all. Restore a missing directory for `skill_source_missing`. Correct
+the identifier or restore its source for `skill_not_found`. Resolve
+`skill_bare_name_conflict` by narrowing the names that answer. Never
+drop a required source to make a launch pass. Verify the repaired policy
+before rerunning `grove` on the live leaf.

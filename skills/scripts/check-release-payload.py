@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -62,6 +63,65 @@ def check_snapshot(root: Path) -> None:
     print("pass   snapshot preserves internal links and refuses another revision")
 
 
+def check_guide_links(directory: Path) -> None:
+    if not (directory / "SKILL.md").is_file():
+        sys.exit(f"missing launch guide in {directory}")
+    for page in directory.rglob("*.md"):
+        for link in re.findall(r"\]\(([^)]+)\)", page.read_text()):
+            if link.startswith("https://"):
+                continue
+            target = (page.parent / link.split("#")[0]).resolve()
+            if not target.is_relative_to(directory) or not target.is_file():
+                sys.exit(f"unreachable in the installed skill: {page} -> {link}")
+
+
+def check_launch_guide(keg: Path, home: Path, front: Path, env: dict[str, str]) -> None:
+    name = "configuring-grove-session-launches"
+    guide = (keg / "share/ravel/skills/looper/skills" / name).resolve()
+    check_guide_links(guide)
+    for filename in ("settings.json", "config.lua"):
+        shutil.copyfile(guide / "references/examples" / filename, home / ".config/ravel" / filename)
+    (home / "opencode").symlink_to("/usr/bin/false")
+    preview = json.loads(
+        subprocess.check_output(
+            [front, "preview-session", "--kind", "impl", "--prompt", "probe", "--json"],
+            cwd=home,
+            env=env,
+            timeout=60,
+        )
+    )
+    delivery = preview["delivery"]
+    record = json.loads(Path(delivery["recordPath"]).read_text())
+    names = {item["id"] for item in record["bareNames"]}
+    required = {
+        "looper:grove",
+        "engineering:grove-impl",
+        "engineering:maintaining-a-taskfile",
+        "communication:communicating-clearly",
+        "communication:asking-a-person-to-decide",
+        "process:recording-decisions",
+        "process:maintaining-the-glossary",
+        "process:writing-specs",
+    }
+    if missing := required - names:
+        sys.exit(f"missing Grove dependencies by bare name: {sorted(missing)}")
+    writing = "communication:writing-in-controlled-english"
+    events = {h["event"] for h in delivery["hooks"] if writing in h["skills"]}
+    if delivery["mode"] != "opencode" or events != {
+        "session-start",
+        "delegate-start",
+        "prompt",
+        "after-write",
+        "question",
+        "reply",
+        "delegate-reply",
+    }:
+        sys.exit(f"expected all writing hooks on OpenCode, got {delivery['mode']} {events}")
+    captured = next(item for item in record["available"] if item["id"] == f"looper:{name}")
+    check_guide_links(Path(captured["directory"]))
+    print("pass   launch guide works from the installation and the captured source")
+
+
 def exercise(keg: Path, home: Path, prefix: Path) -> None:
     aliases = keg / "share/ravel/skills"
     shared = prefix / "share/ravel/skills"
@@ -114,6 +174,20 @@ def exercise(keg: Path, home: Path, prefix: Path) -> None:
     if result.strip() != b"imported":
         sys.exit(f"unexpected example result {result!r}")
     print("pass   installed policy imports its sibling and selects the stand-in")
+
+    codex = home / "codex"
+    codex.write_text("#!/bin/sh\nexec ravel end-session sample\n")
+    codex.chmod(0o755)
+    (home / ".ravel-choice").write_text("codex-led high-effort\n")
+    sample = keg / "libexec/ravel-policy/sample/config.rhai"
+    result = subprocess.check_output(
+        [front, "start-session", "--config", sample, "--kind", "impl", "--prompt", "probe"],
+        cwd=home, env=env, timeout=60,
+    )
+    if result.strip() != b"sample":
+        sys.exit(f"unexpected sample result {result!r}")
+    print("pass   installed Rhai sample routes the checkout choice to Codex")
+    check_launch_guide(keg, home, front, env)
 
 
 def check(keg: Path, revision: str) -> None:

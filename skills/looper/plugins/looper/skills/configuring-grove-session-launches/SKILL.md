@@ -1,185 +1,107 @@
 ---
 name: configuring-grove-session-launches
-description: Launch-policy configuration for Grove — the owner's Ravel policy, its settings file and a checkout's choice file. Use when you install, inspect, recommend or edit which harness, model and effort Grove launches for a task kind. Use it also to choose an arrangement for one checkout, or to remedy a refused launch.
+description: Use when installing, inspecting, recommending or changing the harness, model, effort or skills for a Grove session kind, choosing a checkout arrangement, migrating a launch policy or diagnosing a refused launch.
 harnesses: [any]
 ---
 
-# Configure Grove
+# Configure Grove session launches
 
-This skill guides the agent when it sets up or changes the owner's launch
-policy for Grove. The launch policy decides, for each kind of Grove session,
-which harness program runs the session, with which model and which effort. The
-agent applies the skill to install, inspect, recommend or edit that policy. It
-also applies it to choose an arrangement for one checkout, or to remedy a
-launch that Ravel refused.
+Grove asks Ravel to start each session. The owner's launch policy chooses
+the harness, model, effort and skills for the work that the session must do.
+Use this skill to help the operator. It needs no selected task and does not
+open, retire or complete a Grove session.
 
-Configure the policy from the work that each task must perform. A kind is the
-type of a Grove session, and each kind has its own skill. This skill is for
-the person who operates Grove, and it is not the skill of a kind. It needs no
-selected leaf, the task file that a session works on. It does not open, retire
-or complete a Grove session.
+## Find the policy that decides this launch
 
-## What decides a launch
+Run `ravel --version` and `ravel start-session --help` with Grove's PATH.
+Grove accepts stable Ravel 2.x from 2.0.0 and stops at the first incompatible
+executable. These instructions cover **Ravel 2.1.0**. The unversioned
+Homebrew formula installs `ravel`, `grove`, `grove-llm`, seven skill sources
+and the policy examples together. `ravel@2` still supplies 2.0.0.
 
-Grove has no launch configuration. It finds `ravel`, which is installed apart
-from Grove, on PATH. It runs `ravel start-session` for every session. A
-lifecycle session works on a leaf of Grove's task tree. `grove run KIND` runs
-one standalone job of a kind, with no leaf.
+Start in the working-tree root for a lifecycle session. It works on one
+task file, called a leaf. A standalone `grove run KIND` job starts in its
+own staged directory without a leaf. Both use `ravel start-session`.
 
-Ravel reads the owner’s Rhai configuration. Three files decide the rest. [policy.md](references/policy.md) has the mechanics of each.
+| Where to look | What to check |
+|---|---|
+| `~/.config/ravel/config.lua` | Lua is the primary language. Read the routes, skill selections and imported modules. |
+| `~/.config/ravel/config.rhai` | Ravel still reads Rhai with 2.0 behaviour. Keep only one personal entry. With both, `config_conflict` stops discovery before either runs. |
+| `~/.config/ravel/settings.json` | The owner's harness entries, budgets, environment grants, project trust and skill sources. |
+| Nearest trusted `.ravel/config.lua` | Replaces the whole personal Lua script. Check inherited project skills too. |
+| `.ravel-choice` in the launch directory | Only a policy that reads it offers this choice. The checkout's file does not govern standalone jobs. |
 
-| File | Decides | Scope |
-|---|---|---|
-| `~/.config/ravel/config.rhai` | The command for each kind: program, arguments, and its provider, model and effort labels | Every checkout |
-| `.ravel-choice` in a working-tree root | Which of the options the policy offers that checkout uses | One checkout's lifecycle sessions, and only under a policy that reads it. Never `grove run` |
-| `~/.config/ravel/settings.json` | The selection time bound, the context budget, the environment granted to the configuration and skill sources | Every launch of every kind |
+Ignore obsolete `config.kdl` and `.grove.kdl` files. There is no converter.
+Read [the policy guide](references/policy.md) for installation, migration,
+examples, verification and remedies. Its instructions also work from a
+captured skill directory.
 
-A `config.kdl` or `.grove.kdl` from an earlier release is never read. Do not
-edit one, and do not expect a converter.
-
-## Establish the effective policy
-
-Run `ravel --version` and `ravel start-session --help` with the same PATH that
-Grove runs with. They show the contract of the installed Ravel. Grove admits stable Ravel 2.x from
-2.0.0. Homebrew’s unversioned `ravel` supplies that runtime. Read
-`~/.config/ravel/config.rhai` and its imports. It exports `SCHEMA_VERSION` 4
-and defines `select(request, context)`.
-
-Homebrew installs Grove's core skills and its five domain packs of skills with
-Grove. It links each one
-into Ravel’s default skill directory, `$(brew --prefix)/share/ravel/skills/`.
-`brew install` and `brew upgrade` are the whole skill setup. Ravel adds the
-locations of those sources to each launch prompt. No native copy is necessary.
-
-An incompatible first executable on PATH refuses. Grove does not fall through
-to another copy. The PATH of the invocation selects the installed Ravel.
-
-The default skill directory belongs to the Ravel installation, not to a HOME.
-A `skills` object with `sources` replaces the default sources with the named
-local directories. An empty list there turns delivery off:
-`{"skills": {"schemaVersion": 1, "sources": []}}`. Ravel 2.0.0 refuses a
-top-level `sources` key as `settings_invalid`. Ravel runs no `git`
-command and makes no network request for a source. A missing source refuses as
-`skill_source_missing` before any configuration code runs, and the leaf stays
-live.
-
-Run `ravel skills resolve` to see the sources that a launch receives. The
-configuration must pass `request.prompt`, which holds Ravel's preamble and the
-mandate, Grove's instruction to the session. In a lifecycle session, the
-mandate names the session's leaf. A `grove run` job has no leaf, so its
-mandate names none. The
-[usage guide](../../../../../../looper/docs/USAGE.md#usage-directory-route)
-gives the details.
-
-Ravel has no verb that inspects routing, and none that installs anything.
-Establish effective routing by
-reading the owner's selection code, settings, wrappers and `.ravel-choice` from
-the relevant checkout. For execution evidence without a paid model, use temporary
-fake agents on an isolated PATH, following [policy.md](references/policy.md).
-`start-session` launches the selected process. It is never a dry run.
-
-A request to install a missing policy authorises two steps. Copy Grove's readable
-sample into the personal path, then edit the copy. The sample is
-`assets/ravel-policy/sample/config.rhai`. Preserve existing policy bytes.
-Do not overwrite an existing policy with the sample.
-
-The commands of the sample disable approvals and enable full access.
-Explain those actual arguments when you configure a first launch. Preserve the
-permission choices that the owner intends.
-
-If the command of the policy is a wrapper, or a harness profile supplies the model
-or effort, inspect that source too. The labels are the assertion of the owner about
-what the command runs. The argument list (argv) proves the invocation. It does not prove the
-settings that hide behind the command.
-
-Read the installed `grove-<kind>` skills for the kinds that you consider. Also
-read the family files that they name. A family file holds the procedure that
-several kinds share, such as the five review kinds. For a project-specific recommendation, also read the task
-description, the relevant brief chain, the acceptance criteria and the project
-instructions. A task name alone is a weak indication of difficulty.
+For Lua, run `ravel inspect-config --json` first. Check the actual entry,
+the harness adapter, invalid skills and predicted refusals even on success.
+For Rhai, run `ravel skills resolve --json` and read the selector. Inspect
+the settings, choice file, imports, wrappers and profiles. A provider label
+states the owner's intent. Arguments show the invocation. Neither proves
+the account, permissions or model the service used.
 
 ## Choose model and effort together
 
-For model-selection work, use [model-selection.md](references/model-selection.md).
-Infer the quality, time and usage priorities of the user from the request and the
-existing policy. Ask only where the unresolved trade-off would change the
-recommendation.
+Read the installed `grove-<kind>` skills and the family files they name.
+For a project, also read the task, ancestor briefs, acceptance criteria and
+project instructions. A task name alone says little about difficulty.
 
-Higher abstraction, higher consequences of error or both justify more effort.
-Account for downstream rework and verification strength. Do not impose a ceiling of
-high. Do not assume that all tasks of one kind have equal reasoning demands.
+Use [model selection](references/model-selection.md). Prefer subscription
+connections wherever possible. Keep direct Claude Code and Codex available
+alongside OpenCode. Infer the user's priorities for quality, time and usage.
+Ask only when the answer would change the recommendation. Higher abstraction
+or a costly error warrants more effort. Consider downstream rework and the
+strength of verification. Do not cap effort at high or assume that every
+task of one kind needs the same effort.
 
-**A review routes by its kind alone.** Grove records nothing about which provider
-produced an artifact, and nothing compares providers at launch. When the user wants a
-review to use a model from a different provider than its producer, route the review
-kinds to that provider. Different models or harnesses from the same provider do not
-give that separation. Preserve deliberate provider diversity in research pairs.
+Grove routes a review by kind alone. It records no producer provider.
+For separation, assign the review kinds to another model provider and
+check each pairing. Two harnesses or models from one provider do not give
+separation. Preserve deliberate diversity in research pairs.
 
-Give a concrete comparison. Include these parts:
+Show each kind or task, current and proposed model and effort, the reason
+and when a stronger choice would help. Separate published measurements,
+reported experience and inference. Keep dated rankings in the recommendation.
 
-- The task or kind.
-- The current model and effort.
-- The proposed model and effort.
-- The reason.
-- Any condition that would warrant a stronger choice.
+## Make only the requested change
 
-Distinguish published measurements, reported experience
-and your inference. Keep dated model rankings in the recommendation. Do not put them
-in this reusable skill.
+- For advice, show the mapping and exact edit without activating it.
+- To install a missing policy, prepare and edit a copy of the chosen
+  example. Preserve existing files. Explain the Rhai sample's full access
+  and disabled Codex approvals before use.
+- For a policy change, list every affected kind and checkout, including
+  shared routes. Preserve program, sandbox, approval and permission choices
+  when changing models or effort. Never relax them without authority.
+- For one checkout, use offered choices. Keep any desired modifiers.
+  Obtain authority before a wider policy edit. A project script can
+  affect descendants. Never extend trust just to clear a refusal.
+- For bounds and grants, edit personal settings. Never grant
+  `GROVE_LAUNCH_DIR`. It carries session authority.
 
-## Make the requested change at the right scope
-
-- **Recommendation:** Inspect and present the proposed mapping and the exact edit.
-  This request alone does not activate it.
-- **Every checkout:** Edit the policy file. When you change only models and effort,
-  preserve the program, permission, approval and sandbox arguments. Do not introduce
-  an unauthorised relaxation. Show every kind that the edit affects, including kinds
-  that share the table entry or harness that you changed.
-- **One checkout:** Write `.ravel-choice` in that working-tree root. Name options
-  that the policy already offers. The file replaces the default selection of the
-  policy whole. So name again any default modifier that the user wants to keep. The
-  choice is kind-wide and persistent for that checkout. It is not limited to one
-  leaf. A selection that the policy does not offer needs a policy edit first. That
-  edit is a change for every checkout. If the request covered only the project,
-  obtain authorisation for that wider scope.
-- **Every launch:** Edit the settings file for a bound or a grant. **Never grant
-  `GROVE_LAUNCH_DIR`.**
-
-A request to apply or create a policy change authorises that scoped edit. Do not
-ask again for each step. Report the affected scope and how to undo it.
+A request to apply a change authorises the scoped edit. Keep the original
+bytes, follow symlinks to their targets and preserve permissions. Prepare
+the complete change, including both sides of a provider pair. Publish each
+file by atomic rename from the same directory. Refuse to overwrite concurrent
+edits. Pause new launches during a change across files.
 
 ## Verify and report
 
-Retain the original bytes and compose the complete candidate before you publish it.
-Use a same-directory temporary file and an atomic rename. Preserve file permissions.
-Refuse to overwrite concurrent edits. If the path is a symlink, edit the file that
-it names.
+Selection runs trusted code. A selection can read files, and it writes none.
+It launches a harness only through `ravel.run_harness` in Lua or
+`ravel::run_harness` in Rhai. The budget `budgets.harnessRuns` of the
+settings limits those runs, and it is 0 by default.
 
-Keep provider-pair changes together. A running loop evaluates the policy afresh at
-its next launch. A half-published change can therefore launch.
+Before `ravel preview-session`, check for decisions that can use tools or
+spend usage. Preview each affected Lua request when authorised. Check the
+route, skills, limitations and prompt. Use isolated fake harnesses for Rhai
+and for execution evidence. The optional checkout task `ravel:policy`
+tests the Rhai assets. The [policy guide](references/policy.md) gives both
+procedures. Tree commands prove nothing about routing.
 
-Ravel has no typechecker, so launches verify a `config.rhai` candidate. Exercise
-every affected kind and checkout through the real installed Ravel
-with temporary fake agents. Compare
-the actual argv and the chosen route with the intended mapping, including the origins
-of producers and reviewers. [policy.md](references/policy.md) describes that
-test setup. A producer is the session that made an artifact, and its reviewer
-is the session that reviews it.
-
-Use `task ravel:policy RAVEL=/absolute/installed/ravel` for the shipped assets of
-Grove. An arbitrary owner policy needs fixtures for its own imports and wrappers.
-
-Selection runs trusted code. A Rhai selection can read files but writes none and
-launches no process. These fixtures
-observe the supplied inputs. The next real launch evaluates afresh. Grove's
-tree commands consult no policy, so a clean tree does not prove that a kind has a route.
-
-If verification fails, repair the change or restore only your edits. Preserve
-concurrent work. Report any remaining failure. A paid model call is a separate smoke
-test. It is useful when model access is uncertain and within the requested scope of
-the user.
-
-Return the changed paths, the effective mapping from kind to model and effort, the
-verification results and the remaining uncertainties. State when the changes take
-effect. The next launch evaluates the new policy. An already running session keeps
-its model.
+Repair a failed change or restore only your edits. Report changed paths,
+scope, effective mapping, checks, uncertainties, failures and how to undo
+the change. The next launch evaluates afresh. A running session keeps its
+model and its original ending instructions.
