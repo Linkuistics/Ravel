@@ -40,6 +40,18 @@ other script and its helpers elsewhere. An explicit `--config PATH` selects
 one script for a check. It leaves personal settings in force. Grove passes
 no such flag. Check the effective default again from the launch directory.
 
+Both languages accept `timeoutMs`, `contextBytes`, `configEnv`, `harnesses`,
+`budgets` and `skills`. Only Lua accepts `trustedProjectRoots`. Even an
+empty list stops Rhai. If you set `skills`, use `schemaVersion` 2 for Lua
+or 1 for Rhai. The other version gives `settings_invalid` even with
+`--config`.
+
+Rehearse the switch and rollback in a disposable home. Save the script,
+its imports and the settings together. Check the new pair there with the
+routing checks below. Restore the old pair and check it too. Pause
+launches while you replace or restore the files. Keep only one default
+script in place when you resume.
+
 For Lua, Ravel checks every ancestor from that directory to the filesystem
 root, across repositories. Each `.ravel` needs a parent at or below a
 physical path in `trustedProjectRoots`. The list starts empty. Trust lets
@@ -57,8 +69,9 @@ This example routes only `impl`. Use an empty test home or merge the
 entries into the owner's files. Verify the sign-in, model ID and effort
 on the chosen connection before a launch. The model here is from the
 ChatGPT trial. The example grants no extra directories or decision runs.
-Make Python 3.9 or later available to the writing checker. Its hook
-can return silently if Python is missing.
+Run `python3 --version` in the harness environment. Give the writing
+checker Python 3.9 or later. Its hook can return silently if Python is
+missing, even when the preview lists every event.
 
 Copy both example files into `~/.config/ravel/` in the test home.
 
@@ -76,18 +89,40 @@ alone delivers nothing. Each route field replaces its corresponding
 default in full. Omitted fields with no default select nothing beyond
 inherited project skills.
 
-Before using another kind, give it a route and include its skill and
-dependencies in the selection and bare-name map. For example, include
-`design:*` and `design` for design work. That pattern includes the
+Keep the example's four namespaces for every kind. The common skill
+`grove` in `looper` needs `engineering` even for design work. It loads
+`maintaining-a-taskfile` at the start of work. Delegation, claims about
+the whole repository and measurements need `supervising-delegated-work`,
+`checking-a-repository-wide-claim` and `taking-a-measurement`. Keep
+`communication` for `asking-a-person-to-decide`, `communicating-clearly`,
+`writing-documents` and `drawing-figures`. Include `process` for
+`recording-decisions`, `writing-specs` and `maintaining-the-glossary`.
+
+For a new kind, add its route, skill and dependencies. For example, for
+design work add `design:*` to the example's `available` list and `design`
+to `bare_names`. If you set either list on the route, copy the full
+list before adding to it. Check the bare names in the preview. Ravel
+cannot infer what Grove needs from the mandate. The pattern includes the
 experimental `decomposition-design`. Add `clarity-review` explicitly
 before offering that optional kind. The Rhai starter tables omit it.
 
 ## Choose the connection
 
-Prefer a subscription. Verify sign-in and billing at the service, including
-title, summary and delegate calls. Check `accountWarnings`. A provider label
-or a zero cost display cannot identify the paying account. Ravel holds no
-model credentials. Keep API use within the owner's authorisation.
+Prefer a subscription. Before launching the example or previewing an
+OpenCode decision, check the account in the environment that will run it.
+With OpenCode 2.5.1, run `opencode auth list --standalone --format json`.
+Keep the output private. Find the entry with `id` of `openai`. The ChatGPT
+trial had one entry in `connections`. To use the same sign-in method,
+verify that `type` is `credential`, `method` is `oauth` and no error status
+appears. A method of `key` means an API key. If you cannot verify the
+connection, confirm the intended account with the owner before using it.
+
+Check `accountWarnings` in static inspection for environment overrides.
+The absence of a warning about credentials cannot identify the login.
+Verify plan usage, credit fallback and billing at the service. Check title,
+summary and delegate calls too. They can use another model or service.
+Neither OAuth nor a zero cost display proves what a request costs.
+Ravel holds no model credentials. Keep API use within the owner's authority.
 
 | Harness | Program and adapter | What to check |
 |---|---|---|
@@ -129,11 +164,7 @@ without fetching them. No native copy is necessary.
 - Replace `grove-core` with `looper` and `writing` with `communication`.
   Update IDs, absolute paths, mandatory files, selections and bare names.
   Remove stale aliases. Inspect the installed names before reusing a list.
-  In `looper`, replace `configure-grove` with `configuring-grove-session-launches`.
-- Include `process` for `recording-decisions` (formerly `decision-records`),
-  `writing-specs` and `maintaining-the-glossary`. Include communication for
-  `communicating-clearly` and `asking-a-person-to-decide`. The old
-  `technical-communication` is now `writing-in-controlled-english`.
+  Keep the four common sources from the Lua example in explicit lists.
 - Under Lua, omit `skills` in settings for defaults or use
   `skills.schemaVersion` 2. Local `sources` **add** namespaces. An empty
   array keeps installed sources. Repeating an installed namespace causes a
@@ -148,6 +179,33 @@ without fetching them. No native copy is necessary.
   `craft`. A mandatory writing file now has `source` set to `communication`
   and `path` set to `craft/writing-in-controlled-english/SKILL.md`.
   Rhai delivers directories and ordered mandatory reads without hooks.
+
+### Update skill names and paths
+
+For a Lua identifier, join the new source and name with a colon.
+For a Rhai mandatory file, use the new source as `source` and form
+`path` as `ROOT/NAME/SKILL.md`. Check that the source includes that root.
+
+| Old name | New source | Root | New name |
+|---|---|---|---|
+| `configure-grove` | `looper` | `skills` | `configuring-grove-session-launches` |
+| `decision-records` | `process` | `craft` | `recording-decisions` |
+| `keeping-the-glossary` | `process` | `craft` | `maintaining-the-glossary` |
+| `technical-communication` | `communication` | `craft` | `writing-in-controlled-english` |
+| `editorial-family` | `communication` | `skills` | `coordinating-editorial-stages` |
+| `research-family` | `research` | `skills` | `surveying-literature-and-prior-art` |
+| `visual-design-discussion` | `design` | `skills` | `discussing-designs-with-diagrams` |
+| `cli-tool-design` | `design` | `craft` | `designing-command-line-tools-for-ai-agents` |
+| `codebase-design` | `design` | `craft` | `designing-code-structure-and-interfaces` |
+| `model-led-development` | `design` | `craft` | `choosing-design-checks-and-implementing-from-checked-models` |
+| `doubt-driven-development` | `engineering` | `craft` | `challenging-decisions-during-development` |
+| `simplify-project` | `engineering` | `craft` | `simplifying-a-repository-while-preserving-its-contracts` |
+| `coding-style-bash` | `engineering` | `craft` | `applying-bash-coding-conventions` |
+| `coding-style-elixir` | `engineering` | `craft` | `applying-elixir-coding-conventions` |
+| `coding-style-python` | `engineering` | `craft` | `applying-python-coding-conventions` |
+| `coding-style-rust` | `engineering` | `craft` | `applying-rust-coding-conventions` |
+| `coding-style-swift` | `engineering` | `craft` | `applying-swift-coding-conventions` |
+| `coding-style-typescript` | `engineering` | `craft` | `applying-typescript-coding-conventions` |
 
 ## Keep or migrate a Rhai policy
 

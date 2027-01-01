@@ -12,8 +12,9 @@ The original three files came from Grove v22.15.0 at `a0e7825e`. Snapshot
 `d6f362ff` holds them under `looper/plugins/grove/skills/configure-grove/`.
 Commit `f8ca3a1d` moved them without edits. They adapt no upstream prose.
 `looper-kinds-k99` clarified the instructions. `looper-decisions-k100`
-removed mandatory provider separation and approved the harness-run wording
-and release rewrite in questions 13, 15 and 16. The removal of provider
+removed mandatory provider separation and approved the release rewrite
+in questions 13, 15 and 16. The owner approved the revised harness-run
+wording in `configure-grove-rewrite-k287`. The removal of provider
 evidence and the rename precede this rewrite.
 
 The [combined release](../../../../docs/adr/the-programs-and-skills-ship-together.md),
@@ -43,6 +44,9 @@ through the installed formula prefix.
   complete script and inherit skills by nearest bare name. Check all
   ancestors and the trust granted to descendants. Explicit script checks
   still use personal settings and Lua project skill and trust checks.
+  Only Lua accepts `trustedProjectRoots`. Rehearse the switch and rollback
+  in a disposable home. Switch or restore the script, imports and matching
+  settings together while launches are paused.
 - Read the effective script, authorised imports, settings, wrappers,
   profiles and checkout choices. Check actual arguments separately from
   labels, account and service behaviour. Inspect the installed kind skills,
@@ -50,7 +54,7 @@ through the installed formula prefix.
   relevant to the recommendation.
 - Read the Lua table with `ravel inspect-config`. Check invalid entries,
   refusals, warnings, adapter and selection even on exit 0. For Rhai use
-  `ravel skills resolve` for directories and inspect the selector itself.
+  `ravel skills resolve` for directories and read `select` in the script.
 
 ## Install or migrate
 
@@ -58,13 +62,15 @@ through the installed formula prefix.
   a copy of an example. Preserve existing files and explain the Rhai
   sample's Codex permissions and its grants in secondary jj workspaces.
 - The Lua example pairs an OpenCode harness entry with a static `impl`
-  route. It applies the writing rules. It makes the kind, common skill,
-  communication, engineering and process dependencies available by bare
-  name. Extend routes and dependencies together. A route replaces each
-  selection field it supplies. Apply hooks only on a capable harness.
+  route. It applies the writing rules. Keep the dependencies from
+  `looper`, `communication`, `engineering` and `process` available by bare
+  name for every kind. Check Python in the harness environment. Extend
+  routes and dependencies together. A route replaces each selection
+  field it supplies. Apply hooks only on a capable harness.
   A command route uses the prepared prompt and refuses applied hooks.
 - Use the seven installed sources. Replace old source IDs and paths,
-  selections, bare names and mandatory references. Include the process
+  selections, bare names and mandatory references. Use the name table
+  for each new source, root and name. Include the process
   skills for decisions, specs and glossary work. Lua settings version 2
   adds sources and can exclude installed defaults. Owner and project
   skills remain distinct. Rhai version 1 replaces defaults on an explicit
@@ -78,7 +84,9 @@ through the installed formula prefix.
   offers four arrangements and two modifiers. Its checkout choice replaces
   the default whole. Standalone jobs do not inherit the checkout choice.
 - Prefer subscription connections and check auxiliary use and account
-  warnings. Keep OpenCode and direct Claude Code and Codex routes. State
+  warnings. Check the OpenCode connection for ChatGPT OAuth before use,
+  including decisions during preview. Verify account and billing separately.
+  Keep OpenCode and direct Claude Code and Codex routes. State
   the trials' limits. Migrate obsolete Gemini CLI settings, decisions and
   direct commands together. Preserve shared Google data. A model name
   cannot prove sign-in, billing or effective service settings.
@@ -120,10 +128,12 @@ through the installed formula prefix.
 
 ### Verify and report
 
-- Selection runs trusted code. A selection can read files, and it writes none.
-  It launches a harness only through `ravel.run_harness` in Lua or
-  `ravel::run_harness` in Rhai. The budget `budgets.harnessRuns` of the
-  settings limits those runs, and it is 0 by default.
+- Selection runs trusted code. The script can read files but cannot write
+  them directly. Lua can request a harness run through `ravel.run_harness`
+  or `ravel.decide`. Rhai uses `ravel::run_harness`. The setting
+  `budgets.harnessRuns` limits these runs and defaults to 0. Even during a
+  Lua preview, a harness can spend usage and use its permissions to write
+  files or run commands.
 - Use `ravel preview-session` for authorised Lua evaluations. It can run a
   deciding harness, use tools, spend usage and write captures. It starts
   no selected session. Check the effective route, delivery, hooks, limits
@@ -208,5 +218,6 @@ through the installed formula prefix.
 
 The Looper's plugin fallback test uses `ravel:policy` in `SKILL.md` as
 a task name. The root release payload check exercises both installed Rhai
-examples, previews the documented Lua route and checks local links in
-the installation and the captured skill.
+examples, previews the documented Lua route, checks common dependencies
+by bare name and checks inline file links in the installation and the
+captured skill.

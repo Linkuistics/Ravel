@@ -4,7 +4,7 @@
 # Each line is one bash pattern, relative to the launcher directory. A `*`
 # also matches a `/`. Every pattern must match at least one file.
 #
-# A later major deletes the module in these steps:
+# A later major deletes the launcher module in these steps:
 # 1. Delete every file that a pattern below matches.
 # 2. Delete each `# rhai-module: begin` region in the shared manifests.
 # 3. Regenerate Cargo.lock.
@@ -17,6 +17,8 @@ crates/ravel/tests/equivalence/*
 crates/ravel/examples/*.rhai
 scripts/rhai-*
 # The 2.0 to 2.1 upgrade test exercises the old Rhai policy in every case.
-# Retire it with release:upgrade. The independent release:fresh check stays.
+# Retire it with release:upgrade and its scenario branch in release-fresh.sh.
+# Keep release:fresh. Update ../skills/scripts/check-release-payload.py
+# as the specification describes.
 scripts/release-upgrade.py
 docs/specs/rhai-configuration.md

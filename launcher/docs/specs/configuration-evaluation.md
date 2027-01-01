@@ -213,12 +213,13 @@ It is also the build feature with its dependency pin, the notice entry and the
 Rhai configuration specification. Second, it changes the Rhai entry of the registry
 to a retired format, whose remedy names `config.lua`.
 
-A check lists every file outside the Rhai module that names Rhai. Only the
-registry, the documentation and the changelog may appear. The positive control
+A check lists every file under `launcher/` outside the Rhai module that
+names Rhai. Only the registry, documentation and changelog may appear.
+The positive control
 of the check is the Rhai module itself. The task `rhai:isolation` runs the
 check, and `task check` runs it too.
 
-The file `scripts/rhai-module.paths` lists the paths of the module. Five shared
+The file `scripts/rhai-module.paths` lists the launcher paths of the module. Five shared
 manifests hold lines of the module beside shared lines: `Cargo.toml`,
 `crates/ravel/Cargo.toml`, `about.toml`, `Taskfile.yml` and
 `.config/nextest.toml`. In these files, each line of the module lies between a
@@ -230,9 +231,26 @@ the lock.
 
 Each language has a nextest profile, `<language>-worker` in
 `.config/nextest.toml`, that selects the tests of its worker. The campaign of
-`task test:native-linux` runs each such profile as one step of its own. So the
-scripts of the release, the smoke and the campaign name no language. A language
-module puts its own cases in files that a name pattern selects.
+`task test:native-linux` runs each such profile as one step of its own. The
+shared launcher scripts for release, smoke and campaign name no language.
+A language module puts its own cases in files that a name pattern selects.
+
+The 2.0 to 2.1 upgrade rehearsal belongs to the Rhai module. Each scenario
+tests the old configuration. When retiring `release:upgrade` and
+`scripts/release-upgrade.py`, remove the scenario argument and branches
+that invoke it from `scripts/release-fresh.sh`. Keep the fresh installation
+check and its verification of the installed product.
+
+The launcher scan cannot check files in other components. The root
+`check:release-payload` and the launcher's `release:fresh` both use
+[`skills/scripts/check-release-payload.py`](../../../skills/scripts/check-release-payload.py).
+Its Rhai cases run the static and sample policies from
+[`looper/assets/ravel-policy`](../../../looper/assets/ravel-policy/).
+The root check also removes `examples/static.rhai` to test detection
+of a missing policy file. When removing Rhai, replace these cases with
+checks of the remaining examples, including the missing-file test.
+Update the Looper policy checks and the upgrade and release instructions
+at the same time.
 
 ### Request, context and selection
 

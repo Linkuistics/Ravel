@@ -27,7 +27,7 @@ own staged directory without a leaf. Both use `ravel start-session`.
 |---|---|
 | `~/.config/ravel/config.lua` | Lua is the primary language. Read the routes, skill selections and imported modules. |
 | `~/.config/ravel/config.rhai` | Ravel still reads Rhai with 2.0 behaviour. Keep only one personal entry. With both, `config_conflict` stops discovery before either runs. |
-| `~/.config/ravel/settings.json` | The owner's harness entries, budgets, environment grants, project trust and skill sources. |
+| `~/.config/ravel/settings.json` | Check the harness entries, budgets and environment grants. Lua alone accepts project trust. The skill settings use version 2 for Lua and version 1 for Rhai. |
 | Nearest trusted `.ravel/config.lua` | Replaces the whole personal Lua script. Check inherited project skills too. |
 | `.ravel-choice` in the launch directory | Only a policy that reads it offers this choice. The checkout's file does not govern standalone jobs. |
 
@@ -38,8 +38,9 @@ captured skill directory.
 
 For Lua, run `ravel inspect-config --json` first. Check the actual entry,
 the harness adapter, invalid skills and predicted refusals even on success.
-For Rhai, run `ravel skills resolve --json` and read the selector. Inspect
-the settings, choice file, imports, wrappers and profiles. A provider label
+For Rhai, run `ravel skills resolve --json` to check the directories.
+Read the `select` function in the script. Inspect the settings, choice
+file, imports, wrappers and profiles. A provider label
 states the owner's intent. Arguments show the invocation. Neither proves
 the account, permissions or model the service used.
 
@@ -89,10 +90,12 @@ edits. Pause new launches during a change across files.
 
 ## Verify and report
 
-Selection runs trusted code. A selection can read files, and it writes none.
-It launches a harness only through `ravel.run_harness` in Lua or
-`ravel::run_harness` in Rhai. The budget `budgets.harnessRuns` of the
-settings limits those runs, and it is 0 by default.
+Selection runs trusted code. The script can read files but cannot write
+them directly. Lua can request a harness run through `ravel.run_harness`
+or `ravel.decide`. Rhai uses `ravel::run_harness`. The setting
+`budgets.harnessRuns` limits these runs and defaults to 0. Even during a
+Lua preview, a harness can spend usage and use its permissions to write
+files or run commands.
 
 Before `ravel preview-session`, check for decisions that can use tools or
 spend usage. Preview each affected Lua request when authorised. Check the
